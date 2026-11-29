@@ -1,661 +1,236 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071126">
-
   <title>AYNA BOOK ★ — Login</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      background: #050912;
-      color: #fff;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
-
-    button,
-    input {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; background: #050912; color: white; font-family: Arial, sans-serif; }
+    body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; }
+    button, input { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
 
     .page {
-      width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
       justify-content: center;
-      padding:
-        max(18px, env(safe-area-inset-top))
-        14px
-        max(24px, env(safe-area-inset-bottom));
-
-      background:
-        radial-gradient(
-          circle at 50% 0%,
-          rgba(31, 66, 130, .35),
-          transparent 42%
-        ),
-        linear-gradient(
-          180deg,
-          #071126 0%,
-          #050a18 50%,
-          #03060d 100%
-        );
+      padding: max(18px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 0%, rgba(31,66,130,.35), transparent 42%),
+        linear-gradient(180deg,#071126,#050a18 55%,#03060d);
     }
-
-    .container {
-      width: 100%;
-      max-width: 720px;
-    }
-
-    .brand {
-      text-align: center;
-      padding: 12px 8px 22px;
-    }
-
-    .brand-title {
-      margin: 0;
-      color: #ffd84a;
-      font-size: clamp(30px, 8vw, 52px);
-      font-weight: 900;
-    }
-
-    .brand-subtitle {
-      margin-top: 9px;
-      color: #fff;
-      font-size: clamp(19px, 5vw, 29px);
-      font-weight: 700;
-    }
+    .container { width: 100%; max-width: 720px; }
+    .brand { text-align: center; padding: 12px 8px 22px; }
+    .brand-title { margin: 0; color: #ffd84a; font-size: clamp(30px,8vw,52px); font-weight: 900; }
+    .brand-subtitle { margin-top: 8px; font-size: clamp(19px,5vw,29px); font-weight: 700; }
 
     .card {
-      width: 100%;
       border: 1px solid #d4af37;
-      border-radius: 22px;
-      background:
-        linear-gradient(
-          180deg,
-          rgba(13,24,48,.98),
-          rgba(5,10,24,.98)
-        );
-      box-shadow:
-        0 0 25px rgba(212,175,55,.10),
-        0 15px 45px rgba(0,0,0,.45);
-      padding: 22px 18px;
+      border-radius: 20px;
+      padding: 22px 16px;
+      background: linear-gradient(180deg,rgba(13,24,48,.98),rgba(5,10,24,.98));
+      box-shadow: 0 0 25px rgba(212,175,55,.1),0 15px 45px rgba(0,0,0,.45);
     }
+    .section-title { margin: 0; text-align: center; font-size: clamp(24px,6vw,36px); line-height: 1.3; }
+    .section-description { margin: 10px 0 20px; text-align: center; color: #d7deed; font-size: 17px; line-height: 1.5; }
+    .firebase-label { margin-bottom: 16px; padding: 12px; border: 1px solid #8b742e; border-radius: 12px; background: rgba(212,175,55,.07); color: #ffd84a; text-align: center; font-weight: 800; }
 
-    .section-title {
-      margin: 0;
-      text-align: center;
-      color: #fff;
-      font-size: clamp(25px, 6vw, 38px);
-      font-weight: 900;
-    }
-
-    .section-description {
-      margin: 10px 0 22px;
-      text-align: center;
-      color: #d7deed;
-      font-size: clamp(17px, 4.5vw, 22px);
-      line-height: 1.55;
-    }
-
-    .firebase-label {
-      display: block;
-      margin-bottom: 15px;
-      padding: 13px 14px;
-      border: 1px solid rgba(212,175,55,.55);
-      border-radius: 13px;
-      background: rgba(212,175,55,.07);
-      color: #ffd84a;
-      text-align: center;
-      font-size: clamp(17px,4.4vw,22px);
-      font-weight: 800;
-    }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 9px;
-      color: #fff;
-      font-size: clamp(18px,4.8vw,23px);
-      font-weight: 800;
-    }
-
+    .form-group { margin-bottom: 17px; }
+    label { display: block; margin-bottom: 8px; font-size: 18px; font-weight: 800; }
     input {
-      width: 100%;
-      min-height: 58px;
-      padding: 14px 16px;
-      border: 1px solid #52617e;
-      border-radius: 14px;
-      outline: none;
-      background: #080f20;
-      color: #fff;
-      font-size: clamp(17px,4.7vw,21px);
-      -webkit-user-select: text;
-      user-select: text;
+      width: 100%; min-height: 56px; padding: 13px 14px;
+      border: 1px solid #52617e; border-radius: 13px;
+      outline: none; background: #080f20; color: white; font-size: 17px;
+      -webkit-user-select: text; user-select: text;
     }
-
-    input::placeholder {
-      color: #8d99ad;
-    }
-
-    input:focus {
-      border-color: #ffd84a;
-      box-shadow: 0 0 0 3px rgba(255,216,74,.12);
-    }
-
-    .password-wrap {
-      position: relative;
-    }
-
-    .password-wrap input {
-      padding-right: 90px;
-    }
-
+    input::placeholder { color: #8d99ad; }
+    input:focus { border-color: #ffd84a; box-shadow: 0 0 0 3px rgba(255,216,74,.12); }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 85px; }
     .show-password {
-      position: absolute;
-      right: 7px;
-      top: 7px;
-      bottom: 7px;
-      min-width: 76px;
-      border: 1px solid #d4af37;
-      border-radius: 10px;
-      background: #101b34;
-      color: #ffd84a;
-      font-size: 15px;
-      font-weight: 800;
+      position: absolute; right: 6px; top: 6px; bottom: 6px; min-width: 72px;
+      border: 1px solid #d4af37; border-radius: 9px;
+      background: #101b34; color: #ffd84a; font-weight: 800;
     }
 
     .primary-button {
-      width: 100%;
-      min-height: 62px;
-      margin-top: 4px;
-      border: 1px solid #ffd84a;
-      border-radius: 15px;
+      width: 100%; min-height: 60px; margin-top: 4px;
+      border: 1px solid #ffd84a; border-radius: 14px;
       background: linear-gradient(180deg,#d4af37,#a78317);
-      color: #050912;
-      font-size: clamp(21px,5.5vw,27px);
-      font-weight: 900;
+      color: #050912; font-size: 23px; font-weight: 900;
     }
+    .primary-button:disabled, .secondary-button:disabled { opacity: .6; cursor: wait; }
 
-    .primary-button:disabled {
-      opacity: .65;
-    }
-
-    .links {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 18px;
-    }
-
+    .links { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
     .action-link {
-      width: 100%;
-      min-height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #394a68;
-      border-radius: 13px;
-      background: #0a1328;
-      color: #fff;
-      text-decoration: none;
-      font-size: clamp(17px,4.5vw,21px);
-      font-weight: 800;
-      text-align: center;
+      width: 100%; min-height: 52px; padding: 10px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid #394a68; border-radius: 12px;
+      background: #0a1328; color: white; text-decoration: none;
+      text-align: center; font-size: 17px; font-weight: 800;
     }
-
-    .action-link.gold {
-      border-color: #d4af37;
-      color: #ffd84a;
-    }
+    .action-link.gold { border-color: #d4af37; color: #ffd84a; }
 
     .message {
-      display: none;
-      margin: 18px 0 0;
-      padding: 14px;
-      border-radius: 13px;
-      border: 1px solid #59677f;
-      background: #0a1222;
-      color: #fff;
-      font-size: 17px;
-      line-height: 1.5;
-      text-align: center;
-      white-space: pre-line;
+      display: none; margin-top: 15px; padding: 13px;
+      border: 1px solid #59677f; border-radius: 12px;
+      background: #0a1222; color: white; font-size: 16px;
+      line-height: 1.5; text-align: center; white-space: pre-line;
     }
+    .message.show { display: block; }
+    .message.error { border-color: #ff6666; color: #ffd2d2; }
+    .message.success { border-color: #57d68d; color: #c8ffe0; }
+    .message.info { border-color: #d4af37; color: #ffe99a; }
 
-    .message.show {
-      display: block;
-    }
-
-    .message.error {
-      border-color: #ff6666;
-      color: #ffd2d2;
-    }
-
-    .message.success {
-      border-color: #57d68d;
-      color: #c8ffe0;
-    }
-
-    .message.info {
-      border-color: #d4af37;
-      color: #ffe99a;
-    }
-
-    .reset-box,
-    .help-box {
-      margin-top: 25px;
-      padding-top: 22px;
-      border-top: 1px solid #293752;
-    }
-
-    .reset-title,
-    .register-title {
-      color: #ffd84a;
-      font-size: clamp(21px,5.2vw,27px);
-      font-weight: 900;
-    }
-
-    .reset-description,
-    .register-description,
-    .help-text {
-      color: #c5cede;
-      font-size: 16px;
-      line-height: 1.5;
-    }
-
+    .section-box { margin-top: 23px; padding-top: 20px; border-top: 1px solid #293752; }
+    .section-box h3 { margin: 0 0 9px; color: #ffd84a; font-size: 22px; }
+    .section-box p { color: #c5cede; font-size: 16px; line-height: 1.55; }
     .secondary-button {
-      width: 100%;
-      min-height: 58px;
-      border: 1px solid #d4af37;
-      border-radius: 14px;
-      background: #101a30;
-      color: #ffd84a;
-      font-size: clamp(18px,4.8vw,22px);
-      font-weight: 900;
+      width: 100%; min-height: 55px; border: 1px solid #d4af37;
+      border-radius: 12px; background: #101a30; color: #ffd84a;
+      font-size: 18px; font-weight: 900;
     }
+    .ai-box { margin-top: 14px; padding: 15px; border: 1px solid #31598b; border-radius: 14px; background: rgba(20,51,100,.25); }
+    .ai-title { color: #70d7ff; font-size: 20px; font-weight: 900; }
+    .ai-buttons { display: flex; gap: 9px; }
+    .ai-button { flex: 1; min-height: 48px; border: 1px solid #52617e; border-radius: 10px; background: #0a1429; color: white; font-weight: 800; }
+    .footer { padding: 22px 10px 5px; text-align: center; color: #9da8bb; font-size: 14px; line-height: 1.6; }
+    .footer strong { color: #ffd84a; }
 
-    .ai-box {
-      margin-top: 16px;
-      padding: 17px;
-      border: 1px solid #31598b;
-      border-radius: 15px;
-      background: #07152d;
-    }
-
-    .ai-title {
-      color: #70d7ff;
-      font-size: clamp(19px,4.8vw,24px);
-      font-weight: 900;
-      margin-bottom: 9px;
-    }
-
-    .ai-text {
-      color: #fff;
-      font-size: 17px;
-      line-height: 1.55;
-      margin-bottom: 14px;
-    }
-
-    .ai-buttons {
-      display: flex;
-      gap: 10px;
-    }
-
-    .ai-button {
-      flex: 1;
-      min-height: 52px;
-      border: 1px solid #52617e;
-      border-radius: 12px;
-      background: #0a1429;
-      color: #fff;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .register-box {
-      margin-top: 25px;
-      padding: 20px 0 0;
-      border-top: 1px solid #293752;
-      text-align: center;
-    }
-
-    .footer {
-      padding: 22px 10px 5px;
-      text-align: center;
-      color: #9da8bb;
-      font-size: 15px;
-    }
-
-    .footer strong {
-      color: #ffd84a;
-    }
-
-    .loading-dots {
-      display: inline-flex;
-      gap: 5px;
-      margin-left: 7px;
-    }
-
-    .loading-dots span {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: dot 1s infinite ease-in-out;
-    }
-
-    .loading-dots span:nth-child(2) {
-      animation-delay: .15s;
-    }
-
-    .loading-dots span:nth-child(3) {
-      animation-delay: .30s;
-    }
-
-    @keyframes dot {
-      0%,80%,100% {
-        opacity:.25;
-        transform:scale(.8);
-      }
-      40% {
-        opacity:1;
-        transform:scale(1);
-      }
-    }
-
-    @media (min-width:700px) {
-      .page {
-        padding-top:35px;
-        padding-bottom:40px;
-      }
-
-      .card {
-        padding:30px;
-      }
-
-      .links {
-        flex-direction:row;
-      }
-
-      .links .action-link {
-        flex:1;
-      }
+    @media (min-width: 650px) {
+      .page { padding-top: 35px; }
+      .card { padding: 30px; }
+      .links { flex-direction: row; }
+      .links .action-link { flex: 1; }
     }
   </style>
 </head>
 
 <body>
-
 <main class="page">
-
-<div class="container">
-
-<header class="brand">
-  <h1 class="brand-title">AYNA BOOK ★</h1>
-  <div class="brand-subtitle">অ্যাকাউন্ট লগইন</div>
-</header>
-
-<section class="card">
-
-<h2 class="section-title">
-  আপনার অ্যাকাউন্টে লগইন করুন
-</h2>
-
-<p class="section-description">
-  আপনার AYNA BOOK অ্যাকাউন্টে নিরাপদে প্রবেশ করুন।
-</p>
-
-<div class="firebase-label">
-  🔐 Firebase Authentication Login
-</div>
-
-
-<!-- =====================================================
-     IMPORTANT:
-     এখানে FORM ব্যবহার করা হচ্ছে না।
-     তাই GitHub Pages-এ POST/405 হবে না।
-====================================================== -->
-
-<div class="form-group">
-
-<label for="loginEmail">
-আপনার জিমেইল ঠিকানা
-</label>
-
-<input
-  id="loginEmail"
-  type="email"
-  inputmode="email"
-  autocomplete="username"
-  autocapitalize="none"
-  spellcheck="false"
-  placeholder="আপনার Gmail লিখুন"
->
-
-</div>
-
-
-<div class="form-group">
-
-<label for="loginPassword">
-আপনার লগইন পাসওয়ার্ড
-</label>
-
-<div class="password-wrap">
-
-<input
-  id="loginPassword"
-  type="password"
-  autocomplete="current-password"
-  placeholder="লগইন পাসওয়ার্ড লিখুন"
->
-
-<button
-  type="button"
-  id="toggleLoginPassword"
-  class="show-password"
->
-দেখুন
-</button>
-
-</div>
-
-</div>
-
-
-<button
-  type="button"
-  id="loginButton"
-  class="primary-button"
->
-লগইন
-</button>
-
-
-<div
-  id="loginMessage"
-  class="message"
-  role="alert"
-></div>
-
-
-<div class="links">
-
-<a
-  href="#reset"
-  id="forgotPasswordLink"
-  class="action-link"
->
-পাসওয়ার্ড ভুলে গেছেন?
-</a>
-
-<a
-  href="./register.html"
-  class="action-link gold"
->
-এখনও রেজিস্ট্রেশন করেননি? রেজিস্ট্রেশন
-</a>
-
-</div>
-
-
-<section id="reset" class="reset-box">
-
-<h3 class="reset-title">
-🔍 অ্যাকাউন্ট লুকআপ
-</h3>
-
-<p class="reset-description">
-আপনার অ্যাকাউন্টের পাসওয়ার্ড ভুলে গেলে
-নিরাপদ Password Reset ব্যবহার করুন।
-</p>
-
-<div class="form-group">
-
-<label for="resetEmail">
-আপনার ইমেইল ঠিকানা
-</label>
-
-<input
-  id="resetEmail"
-  type="email"
-  inputmode="email"
-  autocomplete="email"
-  autocapitalize="none"
-  spellcheck="false"
-  placeholder="ইমেইল ঠিকানা লিখুন"
->
-
-</div>
-
-<button
-  type="button"
-  id="resetPasswordButton"
-  class="secondary-button"
->
-পাসওয়ার্ড রিসেট লিংক পাঠান
-</button>
-
-<div
-  id="resetMessage"
-  class="message"
-></div>
-
-</section>
-
-
-<section class="help-box">
-
-<h3 class="help-title">
-💬 সহায়ক বার্তা
-</h3>
-
-<p class="help-text">
-প্রিয় গ্রাহক, আমরা সর্বদা চেষ্টা করি
-আপনাদের সেবা দিতে।
-</p>
-
-<div class="ai-box">
-
-<div class="ai-title">
-🤖 AYNA লগইন AI সহকারী
-</div>
-
-<div id="aiMessage" class="ai-text">
-প্রিয় স্যার, আপনার জন্য একটি বার্তা আছে...
-আপনি কি শুনতে চান?
-</div>
-
-<div class="ai-buttons">
-
-<button
-  type="button"
-  id="aiListenButton"
-  class="ai-button"
->
-🔊 শুনুন
-</button>
-
-<button
-  type="button"
-  id="aiMoreButton"
-  class="ai-button"
->
-আরো দেখুন
-</button>
-
-</div>
-
-</div>
-
-</section>
-
-
-<section class="register-box">
-
-<h3 class="register-title">
-🌍 AYNA সদস্য অ্যাকাউন্ট রেজিস্ট্রেশন
-</h3>
-
-<p class="register-description">
-নতুন সদস্য হিসেবে AYNA BOOK-এ যোগ দিন।
-</p>
-
-<a
-  href="./register.html"
-  class="action-link gold"
->
-নতুন অ্যাকাউন্ট তৈরি করুন
-</a>
-
-</section>
-
-</section>
-
-
-<footer class="footer">
-<strong>AYNA BOOK ★</strong>
-<br>
-Connect • Share • Create
-</footer>
-
-</div>
-
+  <div class="container">
+
+    <header class="brand">
+      <h1 class="brand-title">AYNA BOOK ★</h1>
+      <div class="brand-subtitle">অ্যাকাউন্ট লগইন</div>
+    </header>
+
+    <section class="card">
+      <h2 class="section-title">আপনার অ্যাকাউন্টে লগইন করুন</h2>
+      <p class="section-description">আপনার AYNA BOOK অ্যাকাউন্টে নিরাপদে প্রবেশ করুন।</p>
+      <div class="firebase-label">🔐 Firebase Authentication Login</div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">আপনার জিমেইল ঠিকানা</label>
+          <input id="loginEmail" name="email" type="email"
+            inputmode="email" autocomplete="username"
+            autocapitalize="none" spellcheck="false"
+            placeholder="আপনার Gmail লিখুন" required>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">আপনার লগইন পাসওয়ার্ড</label>
+          <div class="password-wrap">
+            <input id="loginPassword" name="password" type="password"
+              autocomplete="current-password"
+              placeholder="লগইন পাসওয়ার্ড লিখুন" required>
+            <button type="button" id="toggleLoginPassword" class="show-password">দেখুন</button>
+          </div>
+        </div>
+
+        <button type="button" id="loginButton" class="primary-button">লগইন</button>
+      </form>
+
+      <div id="loginMessage" class="message" role="alert" aria-live="polite"></div>
+
+      <div class="links">
+        <a href="#reset" id="forgotPasswordLink" class="action-link">পাসওয়ার্ড ভুলে গেছেন?</a>
+        <a href="./register.html" class="action-link gold">নতুন রেজিস্ট্রেশন</a>
+      </div>
+
+      <section id="reset" class="section-box">
+        <h3>🔍 পাসওয়ার্ড রিসেট</h3>
+        <p>পাসওয়ার্ড ভুলে গেলে আপনার নিবন্ধিত ইমেইলে Reset Link পাঠান।</p>
+        <div class="form-group">
+          <label for="resetEmail">আপনার ইমেইল ঠিকানা</label>
+          <input id="resetEmail" type="email" inputmode="email"
+            autocomplete="email" autocapitalize="none"
+            placeholder="ইমেইল ঠিকানা লিখুন">
+        </div>
+        <button type="button" id="resetPasswordButton" class="secondary-button">
+          পাসওয়ার্ড রিসেট লিংক পাঠান
+        </button>
+        <div id="resetMessage" class="message" role="alert" aria-live="polite"></div>
+      </section>
+
+      <section class="section-box">
+        <h3>💬 সহায়ক বার্তা</h3>
+        <p>প্রিয় গ্রাহক, আমরা সর্বদা চেষ্টা করি আপনাদের সেবা দিতে।</p>
+        <div class="ai-box">
+          <div class="ai-title">🤖 AYNA লগইন সহকারী</div>
+          <p id="aiMessage">আপনার Gmail এবং পাসওয়ার্ড সঠিকভাবে লিখুন।</p>
+          <div class="ai-buttons">
+            <button type="button" id="aiListenButton" class="ai-button">🔊 শুনুন</button>
+            <button type="button" id="aiMoreButton" class="ai-button">আরো দেখুন</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-box">
+        <h3>🌍 AYNA সদস্য অ্যাকাউন্ট রেজিস্ট্রেশন</h3>
+        <p>নতুন সদস্য হিসেবে AYNA BOOK-এ যোগ দিন।</p>
+        <a href="./register.html" class="action-link gold">নতুন অ্যাকাউন্ট তৈরি করুন</a>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <strong>AYNA BOOK ★</strong><br>
+      Connect • Share • Create
+    </footer>
+
+  </div>
 </main>
-
 
 <script type="module" src="./login.js"></script>
 
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const password = document.getElementById("loginPassword");
+    const toggle = document.getElementById("toggleLoginPassword");
+
+    toggle.addEventListener("click", () => {
+      const show = password.type === "password";
+      password.type = show ? "text" : "password";
+      toggle.textContent = show ? "লুকান" : "দেখুন";
+    });
+
+    document.getElementById("forgotPasswordLink").addEventListener("click", () => {
+      setTimeout(() => document.getElementById("resetEmail").focus(), 250);
+    });
+
+    document.getElementById("aiListenButton").addEventListener("click", () => {
+      const text = document.getElementById("aiMessage").textContent;
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("aiMessage").textContent = "আপনার ফোনে Voice Assistant সমর্থিত নয়।";
+        return;
+      }
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "bn-BD";
+      utterance.rate = 0.9;
+      speechSynthesis.speak(utterance);
+    });
+
+    document.getElementById("aiMoreButton").addEventListener("click", () => {
+      document.getElementById("aiMessage").textContent =
+        "সঠিক Gmail ও পাসওয়ার্ড দিয়ে লগইন করুন। পাসওয়ার্ড ভুলে গেলে Reset Link পাঠান। নতুন সদস্য হলে রেজিস্ট্রেশন করুন।";
+    });
+  });
+</script>
 </body>
 </html>
