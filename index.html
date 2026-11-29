@@ -6,242 +6,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071b49">
 <title>AYNA BOOK ★</title>
+
 <style>
-:root{
- --navy:#071b49;
- --navy2:#102b60;
- --gold:#ffd700;
- --white:#fff;
-}
+:root{--navy:#071b49;--navy2:#102b60;--gold:#ffd700;--white:#fff}
 *{box-sizing:border-box}
-body{
- margin:0;
- background:var(--navy);
- color:white;
- font-family:Arial,Helvetica,sans-serif;
-}
+body{margin:0;background:var(--navy);color:white;font-family:Arial,Helvetica,sans-serif}
 button,input{font:inherit}
-button,a{-webkit-tap-highlight-color:transparent}
-button{cursor:pointer}
-#loading{
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- text-align:center;
- font-size:19px;
-}
+a{-webkit-tap-highlight-color:transparent}
+#loading{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px}
 #app{display:none;padding-bottom:100px}
-header{
- padding:14px 12px 0;
- background:linear-gradient(145deg,#173b78,#071b49);
- border:2px solid var(--gold);
- border-radius:0 0 18px 18px;
-}
-.topbar{display:flex;align-items:center;gap:14px}
-.menu-button{
- width:46px;height:46px;
- display:flex;flex-direction:column;
- justify-content:center;align-items:center;
- gap:5px;background:transparent;
- border:1px solid var(--gold);
- border-radius:9px;
-}
-.menu-button span{
- width:26px;height:3px;
- background:white;border-radius:5px;
-}
-.brand{
- font-size:clamp(27px,7vw,43px);
- font-weight:900;
- text-shadow:0 0 12px #9ec8ff;
-}
+header{padding:12px;background:linear-gradient(145deg,#173b78,#071b49);border:2px solid var(--gold);border-radius:0 0 18px 18px}
+.topbar{display:flex;align-items:center;gap:12px}
+.menu-button{width:48px;height:46px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:transparent;border:2px solid var(--gold);border-radius:10px}
+.menu-button span{width:27px;height:3px;background:white;border-radius:5px}
+.brand{font-size:clamp(25px,7vw,43px);font-weight:900;text-shadow:0 0 12px #9ec8ff}
 .star{color:var(--gold)}
-.identity-row{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- margin:18px 0 10px;
-}
-.identity-item{
- width:48%;
- display:flex;
- flex-direction:column;
- align-items:center;
- gap:5px;
-}
-.square-frame{
- width:clamp(112px,34vw,145px);
- height:clamp(112px,34vw,145px);
- border:3px solid var(--gold);
- border-radius:12px;
- overflow:hidden;
- background:#102b60;
- display:flex;
- align-items:center;
- justify-content:center;
-}
+.identity-row{display:grid;grid-template-columns:clamp(100px,29vw,145px) minmax(0,1fr) clamp(100px,29vw,145px);align-items:center;gap:8px;margin:18px 0 12px}
+.square-frame{width:100%;aspect-ratio:1/1;border:3px solid var(--gold);border-radius:13px;overflow:hidden;background:#102b60;display:flex;align-items:center;justify-content:center}
 #profilePhoto{width:100%;height:100%;object-fit:cover}
-#qrCode{
- width:100%;height:100%;
- background:white;
- display:flex;align-items:center;justify-content:center;
- padding:4px;
-}
-#qrCode img,#qrCode canvas{
- width:100%!important;height:100%!important;
- object-fit:contain;
-}
-.identity-label{
- color:white;font-size:12px;font-weight:bold;
-}
-.account-info{text-align:center;padding:8px 0 14px}
-#userName{font-size:19px;font-weight:bold}
-#userEmail{font-size:12px;margin-top:5px;color:#fff}
-.ticker{
- margin:0 -12px;
- padding:10px 0;
- overflow:hidden;
- border-top:1px solid var(--gold);
- background:#102b60;
-}
-.ticker-track{
- display:inline-block;
- white-space:nowrap;
- padding-left:100%;
- color:var(--gold);
- font-weight:bold;
- animation:ticker 24s linear infinite;
-}
-@keyframes ticker{
- from{transform:translateX(0)}
- to{transform:translateX(-100%)}
-}
+#qrCode{width:100%;height:100%;background:white;display:flex;align-items:center;justify-content:center;padding:5px}
+#qrCode img,#qrCode canvas{max-width:100%!important;max-height:100%!important;object-fit:contain}
+.account-info{text-align:center;min-width:0;overflow-wrap:anywhere}
+#userName{font-size:clamp(13px,3.5vw,20px);font-weight:bold}
+#userEmail{font-size:11px;margin-top:6px;overflow-wrap:anywhere}
+#friendCount{font-size:13px;margin-top:8px;color:#fff;font-weight:bold}
+.identity-label{text-align:center;font-size:10px;font-weight:bold;margin-top:5px;color:white}
+.ticker{margin:0 -12px;padding:10px 0;overflow:hidden;border-top:1px solid var(--gold);background:#102b60}
+.ticker-track{display:inline-block;white-space:nowrap;padding-left:100%;color:var(--gold);font-weight:bold;animation:ticker 24s linear infinite}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 main{max-width:1200px;margin:auto;padding:12px}
-.quick-post{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;
- margin:12px 0 18px;
-}
-.quick-button{
- min-height:62px;
- border:2px solid var(--gold);
- border-radius:12px;
- background:linear-gradient(145deg,#173b78,#102b60);
- color:white;
- font-weight:bold;
- font-size:16px;
- text-decoration:none;
- display:flex;
- justify-content:center;
- align-items:center;
- gap:8px;
-}
-.search-area{
- position:sticky;top:0;z-index:5;
- padding:8px 0;background:#071b49;
-}
-#search{
- width:100%;padding:14px;
- border:2px solid var(--gold);
- border-radius:12px;
- color:white;background:#102b60;
- font-size:16px;outline:none;
-}
+.quick-post{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.quick-button{min-height:65px;border:2px solid var(--gold);border-radius:12px;background:linear-gradient(145deg,#173b78,#102b60);color:white;font-weight:bold;font-size:15px;text-decoration:none;display:flex;justify-content:center;align-items:center;gap:7px;text-align:center;padding:8px}
+.search-area{position:sticky;top:0;z-index:5;padding:8px 0;background:#071b49}
+#search{width:100%;padding:14px;border:2px solid var(--gold);border-radius:12px;color:white;background:#102b60;font-size:16px;outline:none}
 #search::placeholder{color:white}
 .section{margin:22px 0}
-.section-title{
- margin:0 0 12px;padding:12px;
- border-left:5px solid var(--gold);
- border-radius:7px;
- background:#102b60;
- color:white;font-size:18px;
-}
-.feature-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:11px;
-}
-.feature{
- min-height:145px;
- aspect-ratio:1/1;
- display:flex;flex-direction:column;
- justify-content:center;align-items:center;
- gap:10px;padding:10px;
- text-align:center;text-decoration:none;
- color:white;font-weight:bold;
- font-size:15px;line-height:1.35;
- border:2px solid var(--gold);
- border-radius:14px;
- background:linear-gradient(145deg,#173b78,#0b204b);
- box-shadow:0 3px 10px #0005;
-}
-.feature .emoji{font-size:34px}
+.section-title{margin:0 0 12px;padding:12px;border-left:5px solid var(--gold);border-radius:7px;background:#102b60;color:white;font-size:18px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.feature{width:100%;aspect-ratio:1/1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:10px;text-align:center;text-decoration:none;color:white;font-weight:bold;font-size:clamp(13px,3.5vw,17px);line-height:1.4;border:2px solid var(--gold);border-radius:14px;background:linear-gradient(145deg,#173b78,#0b204b);box-shadow:0 3px 10px #0005}
+.feature .emoji{font-size:clamp(30px,8vw,48px)}
+.feature .feature-name{display:block;max-width:100%;overflow-wrap:anywhere}
 .feature.hidden{display:none}
 .no-results{display:none;text-align:center;padding:20px}
-.drawer-backdrop{
- display:none;position:fixed;inset:0;
- z-index:20;background:#0009;
-}
-.drawer{
- position:fixed;z-index:21;top:0;left:0;
- width:min(310px,85vw);height:100%;
- overflow-y:auto;padding:18px;
- background:#071b49;border-right:2px solid var(--gold);
- transform:translateX(-105%);transition:.25s;
-}
+.drawer-backdrop{display:none;position:fixed;inset:0;z-index:20;background:#0009}
+.drawer{position:fixed;z-index:21;top:0;left:0;width:min(310px,85vw);height:100%;overflow-y:auto;padding:18px;background:#071b49;border-right:2px solid var(--gold);transform:translateX(-105%);transition:.25s}
 .drawer.open{transform:translateX(0)}
 .drawer-backdrop.open{display:block}
 .drawer-title{font-size:25px;color:var(--gold);font-weight:bold}
-.drawer a,.drawer button{
- display:block;width:100%;padding:14px;
- margin:9px 0;color:white;
- background:#102b60;border:1px solid var(--gold);
- border-radius:9px;text-align:left;
- text-decoration:none;font-weight:bold;
-}
-.bottom-nav{
- position:fixed;bottom:0;left:0;right:0;
- z-index:15;
- display:flex;gap:4px;
- overflow-x:auto;
- padding:9px 5px calc(9px + env(safe-area-inset-bottom));
- background:#071b49;
- border-top:2px solid var(--gold);
- scrollbar-width:none;
-}
-.bottom-nav a{
- flex:0 0 19%;
- min-width:64px;
- min-height:66px;
- display:flex;flex-direction:column;
- justify-content:center;align-items:center;
- gap:4px;
- color:white;text-decoration:none;
- font-size:12px;font-weight:bold;
- border-radius:10px;
-}
-.bottom-nav .nav-icon{font-size:27px}
+.drawer a,.drawer button{display:block;width:100%;padding:14px;margin:9px 0;color:white;background:#102b60;border:1px solid var(--gold);border-radius:9px;text-align:left;text-decoration:none;font-weight:bold}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:15;display:flex;gap:4px;overflow-x:auto;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#071b49;border-top:2px solid var(--gold);scrollbar-width:none}
+.bottom-nav a{flex:0 0 19%;min-width:68px;min-height:68px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;color:white;text-decoration:none;font-size:12px;font-weight:bold;border:1px solid #b99d20;border-radius:10px}
+.nav-icon{font-size:25px}
 .bottom-nav a:active{background:#173b78}
 footer{text-align:center;padding:22px;color:white}
 footer strong{color:var(--gold)}
 @media(min-width:750px){
  main{padding:22px}
  .feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .feature{min-height:170px;font-size:17px}
+ .feature{font-size:17px}
  .quick-post{grid-template-columns:repeat(4,1fr)}
- .identity-row{max-width:500px}
+ .identity-row{max-width:700px;margin:20px auto}
 }
 </style>
 </head>
-<body>
 
+<body>
 <div id="loading">
  <div>
   <div style="font-size:34px;font-weight:900">AYNA BOOK ★</div>
-  <p>অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
+  <p id="loadingText">অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
  </div>
 </div>
 
@@ -255,7 +88,7 @@ footer strong{color:var(--gold)}
  </div>
 
  <div class="identity-row">
-  <div class="identity-item">
+  <div>
    <div class="square-frame">
     <img id="profilePhoto" alt="Profile photo"
     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23102b60'/%3E%3Ccircle cx='60' cy='42' r='23' fill='white'/%3E%3Cpath d='M18 115c2-29 18-43 42-43s40 14 42 43' fill='white'/%3E%3C/svg%3E">
@@ -263,20 +96,21 @@ footer strong{color:var(--gold)}
    <div class="identity-label">PROFILE PHOTO</div>
   </div>
 
-  <div class="identity-item">
-   <div class="square-frame"><div id="qrCode"></div></div>
-   <div class="identity-label">ACCOUNT QR CODE</div>
+  <div class="account-info">
+   <div id="userName">AYNA BOOK USER</div>
+   <div id="userEmail"></div>
+   <div id="friendCount">👥 Friends: 0</div>
   </div>
- </div>
 
- <div class="account-info">
-  <div id="userName">AYNA BOOK USER</div>
-  <div id="userEmail"></div>
+  <div>
+   <div class="square-frame"><div id="qrCode"></div></div>
+   <div class="identity-label">ACCOUNT QR</div>
+  </div>
  </div>
 
  <div class="ticker">
   <div class="ticker-track">
-   AYNA BOOK GLOBAL • CONNECT • CREATE • SHARE • PROTECT •
+   AYNA BOOK GLOBAL NEWS • CONNECT • CREATE • SHARE • PROTECT •
    WORLD RADIO & TV • GPS • WEATHER • EDUCATION • TECHNOLOGY •
   </div>
  </div>
@@ -323,9 +157,9 @@ footer strong{color:var(--gold)}
  <a href="reels.html"><span class="nav-icon">▣</span>Reels</a>
  <a href="friends.html"><span class="nav-icon">♧</span>Friends</a>
  <a href="marketplace.html"><span class="nav-icon">▤</span>Market</a>
- <a href="notifications.html"><span class="nav-icon">♧</span>Alerts</a>
+ <a href="notifications.html"><span class="nav-icon">🔔</span>Alerts</a>
  <a href="profile.html"><span class="nav-icon">👤</span>Profile</a>
- <a href="messenger.html"><span class="nav-icon">💬</span>Chat</a>
+ <a href="messenger.html"><span class="nav-icon">💬</span>Messenger</a>
  <a href="groups.html"><span class="nav-icon">👥</span>Groups</a>
  <a href="live.html"><span class="nav-icon">🔴</span>Live</a>
  <a href="more.html"><span class="nav-icon">☰</span>More</a>
