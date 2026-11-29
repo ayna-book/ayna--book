@@ -41,12 +41,33 @@ const identityRow = document.getElementById("identityRow");
 const modalBackdrop = document.getElementById("featureModalBackdrop");
 const modalTitle = document.getElementById("featureModalTitle");
 const modalBody = document.getElementById("featureModalBody");
-const modalDesc = document.getElementById("featureModalDesc");
+const innerSquareGrid = document.getElementById("innerSquareGrid");
 const noteInput = document.getElementById("featureNoteInput");
 
 let activeFeatureKey = "";
 
 document.getElementById("year").textContent = new Date().getFullYear();
+
+function buildInnerSquareCards(featureName) {
+  const cards = [
+    { icon: "⭐", label: featureName, sub: "AYNA BOOK ★" },
+    { icon: "⚡", label: "দ্রুত চালু", sub: "READY" },
+    { icon: "🛡️", label: "নিরাপদ", sub: "PROTECTED" },
+    { icon: "📧", label: "সাপোর্ট", sub: OFFICIAL_SUPPORT_EMAIL }
+  ];
+
+  innerSquareGrid.innerHTML = "";
+  cards.forEach((c) => {
+    const div = document.createElement("div");
+    div.className = "inner-square-card";
+    div.innerHTML = `
+      <span class="in-icon">${c.icon}</span>
+      <span class="in-label">${c.label}</span>
+      <span class="in-sub">${c.sub}</span>
+    `;
+    innerSquareGrid.appendChild(div);
+  });
+}
 
 function openFeaturePanel(featureName, targetUrl) {
   if (targetUrl === "index.html" || featureName === "Home") {
@@ -56,8 +77,8 @@ function openFeaturePanel(featureName, targetUrl) {
   }
 
   activeFeatureKey = featureName;
-  modalTitle.textContent = `${featureName} — AYNA BOOK ★`;
-  modalDesc.textContent = `"${featureName}" সেকশনটি এখন 404 এড়াতে index-এর ভেতরেই সক্রিয় আছে (${targetUrl} পেইজ যুক্ত হলে সেখানেও ব্যবহার করা যাবে)। সহায়তা: ${OFFICIAL_SUPPORT_EMAIL}`;
+  modalTitle.textContent = `${featureName} ★`;
+  buildInnerSquareCards(featureName);
   noteInput.value = localStorage.getItem(`ayna_note_${featureName}`) || "";
   modalBody.classList.remove("collapsed");
   modalBackdrop.classList.add("open");
@@ -76,7 +97,7 @@ document.getElementById("modalCloseBtn").addEventListener("click", closeFeatureP
 document.getElementById("saveFeatureNoteBtn").addEventListener("click", () => {
   if (!activeFeatureKey) return;
   localStorage.setItem(`ayna_note_${activeFeatureKey}`, noteInput.value);
-  alert(`"${activeFeatureKey}"-এর তথ্য সংরক্ষণ করা হয়েছে।`);
+  alert(`"${activeFeatureKey}" সংরক্ষণ করা হয়েছে।`);
 });
 
 function renderFeatures() {
@@ -99,7 +120,6 @@ function renderFeatures() {
   });
 }
 
-// ড্রয়ার, কুইক পোস্ট ও বটম নেভিগেশনের সব লিংকে 404 প্রতিরোধ
 document.querySelectorAll("a[data-feature]").forEach((link) => {
   link.addEventListener("click", (e) => {
     e.preventDefault();
@@ -209,6 +229,7 @@ document.getElementById("exitAppBtn").addEventListener("click", () => {
     window.close();
   }
 });
+
 document.getElementById("logout").addEventListener("click", async () => {
   try {
     await signOut(auth);
