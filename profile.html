@@ -1,862 +1,636 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071126">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+<title>AYNA BOOK ★ — My Profile</title>
 
-  <title>AYNA BOOK — Profile</title>
+<style>
+*{box-sizing:border-box}
 
-  <style>
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  background:#050914;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
 
-    * {
-      box-sizing: border-box;
-    }
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  padding:12px;
+}
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #050912;
-      color: #ffffff;
-      font-family: Arial, sans-serif;
-    }
+.page{
+  width:100%;
+  max-width:950px;
+  min-height:calc(100vh - 24px);
+  min-height:calc(100dvh - 24px);
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
 
-    body {
-      min-height: 100vh;
-      padding: 15px;
-    }
+header{
+  min-height:65px;
+  padding:12px 18px;
+  background:#0b1833;
+  border:1px solid #d4af37;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
 
-    .container {
-      width: 100%;
-      max-width: 700px;
-      margin: 0 auto;
-    }
+header h1{
+  margin:0;
+  color:#ffd700;
+  font-size:23px;
+}
 
-    /* ================= HEADER ================= */
+button{
+  cursor:pointer;
+  font-weight:bold;
+  color:white;
+}
 
-    header {
-      background: #0b1427;
-      border: 1px solid #d4af37;
-      border-radius: 16px;
-      padding: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+.logout{
+  background:#24101a;
+  border:1px solid #ff7777;
+  border-radius:9px;
+  padding:11px 16px;
+}
 
-    header h1 {
-      margin: 0;
-      color: #ffd700;
-      font-size: 24px;
-    }
+main{
+  flex:1;
+  display:flex;
+}
 
-    .logout {
-      border: 1px solid #ff7070;
-      background: #160c12;
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: bold;
-    }
+.card{
+  width:100%;
+  flex:1;
+  padding:25px;
+  background:#0a1223;
+  border:1px solid #263550;
+  border-radius:17px;
+  display:flex;
+  flex-direction:column;
+}
 
-    /* ================= CARD ================= */
+.profile-top{
+  text-align:center;
+  padding:5px 0 20px;
+}
 
-    .card {
-      margin-top: 18px;
-      background: #0a1020;
-      border: 1px solid #263550;
-      border-radius: 18px;
-      padding: 22px;
-    }
+.photo{
+  width:145px;
+  height:145px;
+  border-radius:50%;
+  object-fit:cover;
+  border:3px solid #ffd700;
+  background:#111b31;
+}
 
-    /* ================= LOADING ================= */
+.name{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:12px;
+}
 
-    .loading {
-      text-align: center;
-      padding: 45px 15px;
-      color: #ffd700;
-      font-size: 18px;
-    }
+.id{
+  color:#ffd700;
+  font-size:17px;
+  font-weight:bold;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
 
-    /* ================= PHOTO ================= */
+.status{
+  display:inline-block;
+  margin-top:12px;
+  padding:8px 13px;
+  border-radius:20px;
+  background:#142b25;
+  color:#63e99a;
+  font-size:14px;
+}
 
-    .profile-photo {
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-      margin: 0 auto 18px;
+.status.unverified{
+  background:#332619;
+  color:#ffc46b;
+}
 
-      border: 3px solid #ffd700;
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
 
-      background: #111b31;
-    }
+.field{
+  min-width:0;
+}
 
-    /* ================= AYNA ID ================= */
+label{
+  display:block;
+  font-size:15px;
+  font-weight:bold;
+  color:#dfe7f5;
+  margin-bottom:8px;
+}
 
-    .ayna-id {
-      text-align: center;
-      color: #ffd700;
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 24px;
-      word-break: break-word;
-    }
+input{
+  width:100%;
+  min-height:49px;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #354561;
+  background:#070d19;
+  color:#fff;
+  font-size:16px;
+  outline:none;
+}
 
-    /* ================= FORM ================= */
+input:focus{
+  border-color:#ffd700;
+}
 
-    label {
-      display: block;
-      margin-top: 17px;
-      margin-bottom: 7px;
-      color: #dfe5f2;
-      font-size: 16px;
-      font-weight: bold;
-    }
+input:disabled{
+  opacity:.8;
+  cursor:not-allowed;
+}
 
-    input {
-      width: 100%;
-      padding: 15px;
+.locked{
+  color:#d6b94c;
+  font-size:12px;
+  margin-top:6px;
+}
 
-      border-radius: 11px;
-      border: 1px solid #35405a;
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:22px;
+}
 
-      background: #070d19;
-      color: #ffffff;
+.action{
+  padding:15px 10px;
+  border-radius:11px;
+  border:1px solid #d4af37;
+  background:#14223d;
+  font-size:16px;
+}
 
-      font-size: 16px;
-      outline: none;
-    }
+.action:hover{
+  background:#20365b;
+}
 
-    input:focus {
-      border-color: #ffd700;
-    }
+#saveBtn{
+  grid-column:1/-1;
+  background:#182c49;
+}
 
-    input:disabled {
-      opacity: 0.72;
-      cursor: not-allowed;
-    }
+#message{
+  text-align:center;
+  padding:12px 5px 0;
+  font-size:15px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
 
-    .locked {
-      color: #ffd700;
-      font-size: 13px;
-      margin-top: 5px;
-    }
+.success{color:#63e99a}
+.error{color:#ff8585}
+.info{color:#ffd700}
 
-    /* ================= SAVE ================= */
+.loading{
+  text-align:center;
+  padding:50px 10px;
+  color:#ffd700;
+  font-size:18px;
+}
 
-    .save {
-      width: 100%;
+footer{
+  text-align:center;
+  color:#8391aa;
+  font-size:12px;
+  padding:8px;
+}
 
-      margin-top: 24px;
+@media(max-width:600px){
+  body{padding:8px}
 
-      padding: 16px;
+  .page{
+    min-height:calc(100vh - 16px);
+    min-height:calc(100dvh - 16px);
+    gap:10px;
+  }
 
-      border: 1px solid #ffd700;
-      border-radius: 12px;
+  header{
+    min-height:58px;
+    padding:10px;
+  }
 
-      background: #111b31;
-      color: #ffffff;
+  header h1{font-size:19px}
+  .logout{padding:9px 12px}
 
-      font-size: 17px;
-      font-weight: bold;
+  .card{padding:16px}
 
-      cursor: pointer;
-    }
+  .photo{
+    width:140px;
+    height:140px;
+  }
 
-    .save:hover {
-      background: #1b2b4b;
-    }
+  .name{font-size:20px}
 
-    .save:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+  .grid{
+    grid-template-columns:1fr;
+    gap:14px;
+  }
 
-    /* ================= MESSAGE ================= */
+  input{font-size:16px}
 
-    .message {
-      text-align: center;
-      margin-top: 16px;
-      line-height: 1.5;
-      font-size: 15px;
-    }
+  .actions{
+    grid-template-columns:1fr;
+  }
 
-    .success {
-      color: #5fe28c;
-    }
+  #saveBtn{grid-column:auto}
+}
 
-    .error {
-      color: #ff7777;
-    }
-
-    /* ================= MOBILE ================= */
-
-    @media (max-width: 480px) {
-
-      body {
-        padding: 10px;
-      }
-
-      header h1 {
-        font-size: 21px;
-      }
-
-      .card {
-        padding: 18px;
-      }
-
-      .profile-photo {
-        width: 135px;
-        height: 135px;
-      }
-
-      input,
-      .save {
-        font-size: 17px;
-      }
-
-    }
-
-  </style>
-
+</style>
 </head>
-
 
 <body>
 
-  <div class="container">
+<div class="page">
 
-    <!-- ================= HEADER ================= -->
+<header>
+  <h1>AYNA BOOK ★</h1>
+  <button id="logoutBtn" class="logout">Logout</button>
+</header>
 
-    <header>
+<main>
+<section class="card">
 
-      <h1>
-        AYNA BOOK ★
-      </h1>
+<div id="loading" class="loading">
+  ⏳ Loading AYNA Profile...
+</div>
 
-      <button
-        id="logoutBtn"
-        class="logout"
-      >
-        Logout
-      </button>
+<div id="profileContent" style="display:none">
 
-    </header>
+  <div class="profile-top">
+    <img id="profilePhoto" class="photo" alt="Profile Photo">
 
+    <div id="profileName" class="name">AYNA BOOK User</div>
 
-    <!-- ================= LOADING ================= -->
+    <div id="aynaId" class="id">AYNA ID</div>
 
-    <section
-      id="loading"
-      class="card loading"
-    >
-      Profile loading...
-    </section>
+    <div id="verificationStatus" class="status">
+      Checking Email...
+    </div>
+  </div>
 
+  <div class="grid">
 
-    <!-- ================= PROFILE ================= -->
+    <div class="field">
+      <label>Full Name</label>
+      <input id="fullName" disabled>
+      <div class="locked">🔒 Registered name cannot be edited.</div>
+    </div>
 
-    <section
-      id="profileCard"
-      class="card"
-      style="display:none;"
-    >
+    <div class="field">
+      <label>Gmail</label>
+      <input id="email" type="email" disabled>
+      <div class="locked">🔒 Registered Gmail cannot be edited.</div>
+    </div>
 
-      <img
-        id="profilePhoto"
-        class="profile-photo"
-        src=""
-        alt="Profile Photo"
-      >
+    <div class="field">
+      <label>Phone</label>
+      <input id="phone" disabled>
+      <div class="locked">🔒 Registered phone cannot be edited.</div>
+    </div>
 
+    <div class="field">
+      <label>Country</label>
+      <input id="country" maxlength="60" placeholder="Enter your country">
+    </div>
 
-      <div
-        id="aynaId"
-        class="ayna-id"
-      >
-        AYNA ID
-      </div>
+    <div class="field">
+      <label>Account Type</label>
+      <input id="accountType" disabled>
+    </div>
 
+    <div class="field">
+      <label>Plan</label>
+      <input id="plan" disabled>
+    </div>
 
-      <!-- FULL NAME -->
-
-      <label for="fullName">
-        Full Name
-      </label>
-
-      <input
-        id="fullName"
-        type="text"
-        disabled
-      >
-
-      <div class="locked">
-        🔒 Registered name cannot be edited.
-      </div>
-
-
-      <!-- EMAIL -->
-
-      <label for="email">
-        Gmail
-      </label>
-
-      <input
-        id="email"
-        type="email"
-        disabled
-      >
-
-      <div class="locked">
-        🔒 Registered Gmail cannot be edited.
-      </div>
-
-
-      <!-- PHONE -->
-
-      <label for="phone">
-        Phone
-      </label>
-
-      <input
-        id="phone"
-        type="text"
-        disabled
-      >
-
-      <div class="locked">
-        🔒 Registered phone cannot be edited.
-      </div>
-
-
-      <!-- COUNTRY -->
-
-      <label for="country">
-        Country
-      </label>
-
-      <input
-        id="country"
-        type="text"
-        autocomplete="country-name"
-      >
-
-
-      <!-- ACCOUNT TYPE -->
-
-      <label for="accountType">
-        Account Type
-      </label>
-
-      <input
-        id="accountType"
-        type="text"
-        disabled
-      >
-
-
-      <!-- PLAN -->
-
-      <label for="plan">
-        Plan
-      </label>
-
-      <input
-        id="plan"
-        type="text"
-        disabled
-      >
-
-
-      <!-- SAVE -->
-
-      <button
-        id="saveBtn"
-        class="save"
-      >
-        💾 Save Profile
-      </button>
-
-
-      <div
-        id="message"
-        class="message"
-        aria-live="polite"
-      ></div>
-
-    </section>
+    <div class="field">
+      <label>Account Status</label>
+      <input id="accountStatus" disabled>
+    </div>
 
   </div>
 
+  <div class="actions">
+    <button id="saveBtn" class="action">💾 Save Profile</button>
+    <button id="refreshBtn" class="action">🔄 Refresh Profile</button>
+    <button id="homeBtn" class="action">🏠 Home</button>
+    <button id="verifyBtn" class="action">📩 Verify Email</button>
+  </div>
 
-  <!-- ================= JAVASCRIPT ================= -->
+  <div id="message" aria-live="polite"></div>
 
-  <script type="module">
+</div>
+</section>
+</main>
 
-    // =========================================================
-    // AYNA BOOK
-    // PROFILE PAGE
-    // Firebase SDK 13.4.0
-    // =========================================================
+<footer>AYNA BOOK ★ — Connect • Share • Create</footer>
 
+</div>
 
-    import {
-      auth,
-      database
-    } from "./app.js";
+<script type="module">
 
+import {
+  auth,
+  database,
+  authReady
+} from "./firebase-init.js";
 
-    import {
-      onAuthStateChanged,
-      reload,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  onAuthStateChanged,
+  reload,
+  signOut,
+  sendEmailVerification
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+import {
+  ref,
+  get,
+  update
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-    import {
-      ref,
-      get,
-      update
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const $ = id => document.getElementById(id);
 
+const loading = $("loading");
+const profileContent = $("profileContent");
 
-    // =========================================================
-    // ELEMENTS
-    // =========================================================
+let currentUser = null;
 
-    const loading =
-      document.getElementById("loading");
+const DEFAULT_PHOTO =
+"https://ui-avatars.com/api/?name=AYNA+BOOK&background=0b1833&color=ffd700&size=300";
 
-    const profileCard =
-      document.getElementById("profileCard");
+function message(text,type="info"){
+  const el=$("message");
+  el.textContent=text;
+  el.className=type;
+}
 
-    const profilePhoto =
-      document.getElementById("profilePhoto");
+function showProfile(){
+  loading.style.display="none";
+  profileContent.style.display="block";
+}
 
-    const aynaId =
-      document.getElementById("aynaId");
+function format(value,fallback="—"){
+  return value !== undefined &&
+         value !== null &&
+         String(value).trim() !== ""
+    ? String(value)
+    : fallback;
+}
 
-    const fullName =
-      document.getElementById("fullName");
+function setVerification(user){
 
-    const email =
-      document.getElementById("email");
+  const el=$("verificationStatus");
+  const btn=$("verifyBtn");
 
-    const phone =
-      document.getElementById("phone");
+  if(user.emailVerified){
+    el.textContent="✓ Email Verified";
+    el.className="status";
+    btn.textContent="✓ Email Verified";
+    btn.disabled=true;
+  }else{
+    el.textContent="⚠ Email Not Verified";
+    el.className="status unverified";
+    btn.textContent="📩 Verify Email";
+    btn.disabled=false;
+  }
+}
 
-    const country =
-      document.getElementById("country");
+async function loadProfile(user){
 
-    const accountType =
-      document.getElementById("accountType");
+  loading.textContent="⏳ Loading AYNA Profile...";
 
-    const plan =
-      document.getElementById("plan");
+  try{
 
-    const saveBtn =
-      document.getElementById("saveBtn");
+    await reload(user);
 
-    const logoutBtn =
-      document.getElementById("logoutBtn");
+    currentUser=auth.currentUser;
 
-    const message =
-      document.getElementById("message");
-
-
-    let currentUser = null;
-
-
-    // =========================================================
-    // MESSAGE
-    // =========================================================
-
-    function showMessage(
-      text,
-      type = ""
-    ) {
-
-      message.textContent = text;
-
-      message.className =
-        "message " + type;
+    if(!currentUser){
+      location.replace("./login.html");
+      return;
     }
 
+    const userRef=ref(
+      database,
+      "users/"+currentUser.uid
+    );
 
-    // =========================================================
-    // DEFAULT PHOTO
-    // =========================================================
+    const snapshot=await get(userRef);
 
-    function setDefaultPhoto() {
-
-      profilePhoto.src =
-        "https://ui-avatars.com/api/?name=AYNA&background=0b1427&color=ffd700&size=300";
+    if(!snapshot.exists()){
+      loading.textContent=
+        "Profile data not found in RTDB.";
+      return;
     }
 
+    const data=snapshot.val() || {};
 
-    // =========================================================
-    // LOAD PROFILE
-    // =========================================================
+    const name=format(
+      data.fullName || currentUser.displayName,
+      "AYNA BOOK User"
+    );
 
-    async function loadProfile(user) {
+    $("profileName").textContent=name;
+    $("fullName").value=name;
 
-      try {
+    $("email").value=format(
+      currentUser.email || data.email
+    );
 
-        loading.textContent =
-          "⏳ Profile loading...";
+    $("phone").value=format(
+      data.phone || currentUser.phoneNumber
+    );
 
+    $("country").value=format(data.country,"");
 
-        const userRef =
-          ref(
-            database,
-            "users/" + user.uid
-          );
+    $("aynaId").textContent=format(data.aynaId);
 
+    $("accountType").value=format(data.accountType,"personal");
+    $("plan").value=format(data.plan,"free");
+    $("accountStatus").value=format(data.status,"active");
 
-        const snapshot =
-          await get(userRef);
+    const photo=data.photoURL || currentUser.photoURL || DEFAULT_PHOTO;
 
+    $("profilePhoto").src=photo;
 
-        if (!snapshot.exists()) {
+    $("profilePhoto").onerror=()=>{
+      $("profilePhoto").src=DEFAULT_PHOTO;
+    };
 
-          loading.textContent =
-            "❌ Profile data পাওয়া যায়নি।";
+    setVerification(currentUser);
 
-          return;
-        }
+    showProfile();
 
+  }catch(error){
 
-        const data =
-          snapshot.val();
+    console.error("Profile error:",error);
 
+    loading.textContent=
+      "❌ Profile loading failed: "+
+      (error.message || "Please check Firebase connection.");
 
-        // -----------------------------
-        // Photo
-        // -----------------------------
+  }
+}
 
-        if (
-          data.photoURL &&
-          typeof data.photoURL === "string"
-        ) {
+onAuthStateChanged(auth,async user=>{
 
-          profilePhoto.src =
-            data.photoURL;
+  if(!user){
+    location.replace("./login.html");
+    return;
+  }
 
-        } else {
+  currentUser=user;
 
-          setDefaultPhoto();
+  await loadProfile(user);
 
-        }
+});
 
+try{
+  await authReady;
+}catch(error){
+  console.warn("Auth initialization:",error);
+}
 
-        // -----------------------------
-        // AYNA ID
-        // -----------------------------
+$("saveBtn").addEventListener("click",async()=>{
 
-        aynaId.textContent =
-          data.aynaId ||
-          "AYNA ID unavailable";
+  if(!currentUser)return;
 
+  const newCountry=$("country").value.trim();
 
-        // -----------------------------
-        // Name
-        // -----------------------------
+  if(newCountry.length<2 || newCountry.length>60){
+    message("সঠিক Country নাম লিখুন।","error");
+    $("country").focus();
+    return;
+  }
 
-        fullName.value =
-          data.fullName ||
-          user.displayName ||
-          "";
+  const btn=$("saveBtn");
+  btn.disabled=true;
+  btn.textContent="⏳ Saving...";
 
+  try{
 
-        // -----------------------------
-        // Email
-        // -----------------------------
-
-        email.value =
-          data.email ||
-          user.email ||
-          "";
-
-
-        // -----------------------------
-        // Phone
-        // -----------------------------
-
-        phone.value =
-          data.phone ||
-          "";
-
-
-        // -----------------------------
-        // Country
-        // -----------------------------
-
-        country.value =
-          data.country ||
-          "";
-
-
-        // -----------------------------
-        // Account Type
-        // -----------------------------
-
-        accountType.value =
-          data.accountType ||
-          "personal";
-
-
-        // -----------------------------
-        // Plan
-        // -----------------------------
-
-        plan.value =
-          data.plan ||
-          "free";
-
-
-        // -----------------------------
-        // Display
-        // -----------------------------
-
-        loading.style.display =
-          "none";
-
-        profileCard.style.display =
-          "block";
-
-
-      } catch (error) {
-
-        console.error(
-          "Profile loading error:",
-          error
-        );
-
-
-        loading.textContent =
-          "❌ Profile loading failed.";
-      }
-
-    }
-
-
-    // =========================================================
-    // AUTH STATE
-    // =========================================================
-
-    onAuthStateChanged(
-      auth,
-      async (user) => {
-
-        if (!user) {
-
-          window.location.href =
-            "./login.html";
-
-          return;
-        }
-
-
-        currentUser = user;
-
-
-        // Refresh Firebase user data
-        try {
-
-          await reload(user);
-
-        } catch (error) {
-
-          console.error(
-            "User reload error:",
-            error
-          );
-
-        }
-
-
-        // Email verification required
-        if (
-          !auth.currentUser.emailVerified
-        ) {
-
-          window.location.href =
-            "./verify-email.html";
-
-          return;
-        }
-
-
-        await loadProfile(
-          auth.currentUser
-        );
-
+    await update(
+      ref(database,"users/"+currentUser.uid),
+      {
+        country:newCountry,
+        updatedAt:Date.now()
       }
     );
 
+    message("✓ Profile successfully updated!","success");
 
-    // =========================================================
-    // SAVE COUNTRY
-    // =========================================================
+  }catch(error){
 
-    saveBtn.addEventListener(
-      "click",
-      async () => {
+    console.error(error);
 
-        if (!currentUser) {
-
-          return;
-        }
-
-
-        const newCountry =
-          country.value.trim();
-
-
-        if (newCountry.length < 2) {
-
-          showMessage(
-            "❌ Country সঠিকভাবে লিখুন।",
-            "error"
-          );
-
-          country.focus();
-
-          return;
-        }
-
-
-        if (newCountry.length > 60) {
-
-          showMessage(
-            "❌ Country নাম ৬০ অক্ষরের মধ্যে রাখুন।",
-            "error"
-          );
-
-          country.focus();
-
-          return;
-        }
-
-
-        saveBtn.disabled = true;
-
-        saveBtn.textContent =
-          "⏳ Saving...";
-
-
-        try {
-
-          const userRef =
-            ref(
-              database,
-              "users/" +
-              currentUser.uid
-            );
-
-
-          await update(
-            userRef,
-            {
-              country:
-                newCountry,
-
-              updatedAt:
-                Date.now()
-            }
-          );
-
-
-          showMessage(
-            "✅ Profile successfully updated.",
-            "success"
-          );
-
-
-        } catch (error) {
-
-          console.error(
-            "Profile update error:",
-            error
-          );
-
-
-          showMessage(
-            "❌ Profile update করা যায়নি। Firebase Rules পরীক্ষা করুন।",
-            "error"
-          );
-
-
-        } finally {
-
-          saveBtn.disabled = false;
-
-          saveBtn.textContent =
-            "💾 Save Profile";
-        }
-
-      }
+    message(
+      "Profile update failed. Check Firebase RTDB Rules.",
+      "error"
     );
 
+  }finally{
 
-    // =========================================================
-    // LOGOUT
-    // =========================================================
+    btn.disabled=false;
+    btn.textContent="💾 Save Profile";
 
-    logoutBtn.addEventListener(
-      "click",
-      async () => {
+  }
 
-        logoutBtn.disabled = true;
+});
 
-        logoutBtn.textContent =
-          "Signing out...";
+$("refreshBtn").addEventListener("click",async()=>{
 
+  if(currentUser){
+    await loadProfile(currentUser);
+    message("Profile refreshed.","success");
+  }
 
-        try {
+});
 
-          await signOut(auth);
+$("verifyBtn").addEventListener("click",async()=>{
 
-          window.location.href =
-            "./login.html";
+  try{
 
+    const user=auth.currentUser;
 
-        } catch (error) {
+    if(!user)return;
 
-          console.error(
-            "Logout error:",
-            error
-          );
+    await reload(user);
 
+    if(auth.currentUser.emailVerified){
+      setVerification(auth.currentUser);
+      message("✓ Email already verified.","success");
+      return;
+    }
 
-          logoutBtn.disabled = false;
+    await sendEmailVerification(auth.currentUser);
 
-          logoutBtn.textContent =
-            "Logout";
-
-          showMessage(
-            "❌ Sign Out করা যায়নি।",
-            "error"
-          );
-
-        }
-
-      }
+    message(
+      "Verification link sent. Check Gmail Inbox and Spam.",
+      "success"
     );
 
-  </script>
+  }catch(error){
+
+    console.error(error);
+
+    message(
+      "Verification email failed: "+error.message,
+      "error"
+    );
+
+  }
+
+});
+
+$("homeBtn").addEventListener("click",()=>{
+  location.href="./index.html";
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+  if(!confirm("Sign out from AYNA BOOK?"))return;
+
+  try{
+
+    await signOut(auth);
+    location.replace("./login.html");
+
+  }catch(error){
+
+    message("Logout failed: "+error.message,"error");
+
+  }
+
+});
+
+</script>
 
 </body>
-
 </html>
