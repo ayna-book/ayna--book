@@ -6,57 +6,52 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-
         ".write": "auth != null && auth.uid === $uid",
 
-        ".validate": "newData.hasChildren(['uid', 'email', 'aynaId', 'createdAt'])",
+        ".validate": "newData.hasChildren(['uid','aynaId','fullName','email','country','phone','accountType','plan','status','createdAt'])",
 
         "uid": {
           ".validate": "newData.isString() && newData.val() === $uid"
         },
 
-        "email": {
-          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 254"
-        },
-
         "aynaId": {
-          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 40"
+          ".validate": "newData.isString() && newData.val().length >= 6"
         },
 
         "fullName": {
-          ".validate": "!newData.exists() || (newData.isString() && newData.val().length >= 2 && newData.val().length <= 100)"
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
         },
 
-        "phone": {
-          ".validate": "!newData.exists() || (newData.isString() && newData.val().length >= 8 && newData.val().length <= 25)"
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/^[^\\s@]+@gmail\\.com$/)"
         },
 
         "country": {
-          ".validate": "!newData.exists() || (newData.isString() && newData.val().length >= 2 && newData.val().length <= 100)"
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
+        },
+
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length >= 7 && newData.val().length <= 20"
         },
 
         "photoURL": {
-          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 700000)"
-        },
-
-        "photoMimeType": {
-          ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'image/jpeg' || newData.val() === 'image/png' || newData.val() === 'image/webp'))"
+          ".validate": "!newData.exists() || newData.isString()"
         },
 
         "accountType": {
-          ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'personal' || newData.val() === 'business' || newData.val() === 'vip' || newData.val() === 'vvip'))"
+          ".validate": "newData.isString()"
         },
 
         "plan": {
-          ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'free' || newData.val() === 'business' || newData.val() === 'vip' || newData.val() === 'vvip'))"
+          ".validate": "newData.isString()"
+        },
+
+        "status": {
+          ".validate": "newData.isString()"
         },
 
         "emailVerified": {
           ".validate": "!newData.exists() || newData.isBoolean()"
-        },
-
-        "emailVerifiedAt": {
-          ".validate": "!newData.exists() || newData.isNumber()"
         },
 
         "createdAt": {
@@ -65,19 +60,130 @@
 
         "updatedAt": {
           ".validate": "!newData.exists() || newData.isNumber()"
-        },
-
-        "profileLocked": {
-          ".validate": "!newData.exists() || newData.isBoolean()"
-        },
-
-        "status": {
-          ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'active' || newData.val() === 'inactive' || newData.val() === 'pending' || newData.val() === 'suspended' || newData.val() === 'blocked'))"
-        },
-
-        "$other": {
-          ".validate": false
         }
+      }
+    },
+
+    "posts": {
+      "$postId": {
+        ".read": "auth != null",
+
+        ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)",
+
+        ".validate": "newData.hasChildren(['postId','uid','fullName','email','text','language','createdAt'])",
+
+        "postId": {
+          ".validate": "newData.isString() && newData.val() === $postId"
+        },
+
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+        },
+
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/^[^\\s@]+@gmail\\.com$/)"
+        },
+
+        "photoURL": {
+          ".validate": "!newData.exists() || newData.isString()"
+        },
+
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 10000"
+        },
+
+        "language": {
+          ".validate": "newData.isString() && newData.val().length <= 50"
+        },
+
+        "mediaType": {
+          ".validate": "!newData.exists() || newData.isString()"
+        },
+
+        "media": {
+          ".validate": "!newData.exists() || newData.isObject()"
+        },
+
+        "likes": {
+          ".validate": "!newData.exists() || newData.isNumber()"
+        },
+
+        "comments": {
+          ".validate": "!newData.exists() || newData.isNumber()"
+        },
+
+        "shares": {
+          ".validate": "!newData.exists() || newData.isNumber()"
+        },
+
+        "createdAt": {
+          ".validate": "newData.isNumber() || newData.val() === now"
+        }
+      }
+    },
+
+    "postLikes": {
+      "$postId": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+
+    "postComments": {
+      "$postId": {
+        "$commentId": {
+          ".read": "auth != null",
+
+          ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)",
+
+          ".validate": "newData.hasChildren(['uid','text','createdAt'])",
+
+          "uid": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5000"
+          },
+
+          "createdAt": {
+            ".validate": "newData.isNumber() || newData.val() === now"
+          }
+        }
+      }
+    },
+
+    "postShares": {
+      "$postId": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+
+    "postReactions": {
+      "$postId": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().matches(/^(like|love|haha|wow|sad|angry)$/)"
+        }
+      }
+    },
+
+    "loginActivity": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
       }
     },
 
@@ -88,61 +194,102 @@
       }
     },
 
-    "posts": {
-      ".read": "auth != null",
-      ".indexOn": [
-        "uid",
-        "createdAt"
-      ],
-
-      "$postId": {
-        ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)",
-
-        ".validate": "newData.hasChildren(['uid', 'createdAt'])",
-
-        "uid": {
-          ".validate": "newData.isString() && newData.val() === auth.uid"
-        },
-
-        "createdAt": {
-          ".validate": "newData.isNumber()"
-        },
-
-        "$other": {
-          ".validate": true
-        }
-      }
-    },
-
-    "messenger_rooms": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-
-      "$roomId": {
-        ".read": "auth != null",
-        ".write": "auth != null"
-      }
-    },
-
-    "messages": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-
-      "$chatId": {
-        ".read": "auth != null",
-        ".write": "auth != null",
-
-        "$messageId": {
-          ".validate": "newData.hasChildren(['senderId', 'createdAt'])"
-        }
-      }
-    },
-
     "typing": {
       "$chatId": {
         "$uid": {
           ".read": "auth != null",
           ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+
+    "chats": {
+      "$chatId": {
+        ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
+
+        ".write": "auth != null && (data.child('members').child(auth.uid).val() === true || newData.child('members').child(auth.uid).val() === true)",
+
+        "members": {
+          "$uid": {
+            ".validate": "newData.val() === true"
+          }
+        },
+
+        "lastMessage": {
+          ".validate": "!newData.exists() || newData.isString()"
+        },
+
+        "updatedAt": {
+          ".validate": "!newData.exists() || newData.isNumber() || newData.val() === now"
+        }
+      }
+    },
+
+    "messages": {
+      "$chatId": {
+        "$messageId": {
+          ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
+
+          ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
+
+          ".validate": "newData.hasChildren(['uid','type','createdAt'])",
+
+          "uid": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+
+          "type": {
+            ".validate": "newData.isString() && newData.val().matches(/^(text|image|video|audio|document|location|voice)$/)"
+          },
+
+          "text": {
+            ".validate": "!newData.exists() || newData.isString() && newData.val().length <= 10000"
+          },
+
+          "media": {
+            ".validate": "!newData.exists() || newData.isObject()"
+          },
+
+          "createdAt": {
+            ".validate": "newData.isNumber() || newData.val() === now"
+          }
+        }
+      }
+    },
+
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$notificationId": {
+          ".write": "auth != null"
+        }
+      }
+    },
+
+    "calls": {
+      "$callId": {
+        ".read": "auth != null && (data.child('callerId').val() === auth.uid || data.child('receiverId').val() === auth.uid)",
+
+        ".write": "auth != null && (newData.child('callerId').val() === auth.uid || newData.child('receiverId').val() === auth.uid)",
+
+        "callerId": {
+          ".validate": "newData.isString()"
+        },
+
+        "receiverId": {
+          ".validate": "newData.isString()"
+        },
+
+        "type": {
+          ".validate": "newData.isString() && newData.val().matches(/^(voice|video)$/)"
+        },
+
+        "status": {
+          ".validate": "newData.isString()"
+        },
+
+        "createdAt": {
+          ".validate": "newData.isNumber() || newData.val() === now"
         }
       }
     }
