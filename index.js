@@ -32,6 +32,123 @@ const FEATURES = [
   { icon: "❤️", line1: "Following &", line2: "Followers", url: "following.html" }
 ];
 
+const FEATURE_CARDS_MAP = {
+  "My Profile": [
+    { icon: "🪪", label: "প্রোফাইল তথ্য", sub: "PROFILE INFO" },
+    { icon: "🖼️", label: "ছবি ও ব্যানার", sub: "AVATAR & COVER" },
+    { icon: "📱", label: "QR আইডি", sub: "MY QR CODE" },
+    { icon: "⚙️", label: "অ্যাকাউন্ট সেটআপ", sub: "SETTINGS" }
+  ],
+  "Profile": [
+    { icon: "🪪", label: "প্রোফাইল তথ্য", sub: "PROFILE INFO" },
+    { icon: "🖼️", label: "ছবি ও ব্যানার", sub: "AVATAR & COVER" },
+    { icon: "📱", label: "QR আইডি", sub: "MY QR CODE" },
+    { icon: "⚙️", label: "অ্যাকাউন্ট সেটআপ", sub: "SETTINGS" }
+  ],
+  "Friends & Connections": [
+    { icon: "👥", label: "সব বন্ধু", sub: "FRIENDS LIST" },
+    { icon: "➕", label: "নতুন রিকোয়েস্ট", sub: "REQUESTS" },
+    { icon: "🔎", label: "বন্ধু খুঁজুন", sub: "FIND PEOPLE" },
+    { icon: "🤝", label: "কানেকশন", sub: "CONNECTIONS" }
+  ],
+  "Friends": [
+    { icon: "👥", label: "সব বন্ধু", sub: "FRIENDS LIST" },
+    { icon: "➕", label: "নতুন রিকোয়েস্ট", sub: "REQUESTS" },
+    { icon: "🔎", label: "বন্ধু খুঁজুন", sub: "FIND PEOPLE" },
+    { icon: "🤝", label: "কানেকশন", sub: "CONNECTIONS" }
+  ],
+  "Stories": [
+    { icon: "⭕", label: "লাইভ স্টোরি", sub: "ACTIVE 24H" },
+    { icon: "➕", label: "স্টোরি দিন", sub: "CREATE STORY" },
+    { icon: "👁️", label: "ভিউয়ার লিস্ট", sub: "STORY VIEWS" },
+    { icon: "🗂️", label: "স্টোরি আর্কাইভ", sub: "ARCHIVE" }
+  ],
+  "Reels & Short Videos": [
+    { icon: "🎬", label: "রিলস ফিড", sub: "SHORT VIDEOS" },
+    { icon: "🎥", label: "রিল বানান", sub: "NEW REEL" },
+    { icon: "🔥", label: "ট্রেন্ডিং রিল", sub: "POPULAR" },
+    { icon: "🔖", label: "সেভ করা রিল", sub: "SAVED REELS" }
+  ],
+  "Reels": [
+    { icon: "🎬", label: "রিলস ফিড", sub: "SHORT VIDEOS" },
+    { icon: "🎥", label: "রিল বানান", sub: "NEW REEL" },
+    { icon: "🔥", label: "ট্রেন্ডিং রিল", sub: "POPULAR" },
+    { icon: "🔖", label: "সেভ করা রিল", sub: "SAVED REELS" }
+  ],
+  "Notifications": [
+    { icon: "🔔", label: "নতুন অ্যালার্ট", sub: "UNREAD ALERTS" },
+    { icon: "💬", label: "কমেন্ট ও সাড়া", sub: "INTERACTIONS" },
+    { icon: "📢", label: "সিস্টেম বার্তা", sub: "AYNA NOTICE" },
+    { icon: "✅", label: "সব পঠিত মার্ক", sub: "MARK ALL READ" }
+  ],
+  "Alerts": [
+    { icon: "🔔", label: "নতুন অ্যালার্ট", sub: "UNREAD ALERTS" },
+    { icon: "💬", label: "কমেন্ট ও সাড়া", sub: "INTERACTIONS" },
+    { icon: "📢", label: "সিস্টেম বার্তা", sub: "AYNA NOTICE" },
+    { icon: "✅", label: "সব পঠিত মার্ক", sub: "MARK ALL READ" }
+  ],
+  "Memories": [
+    { icon: "🖼️", label: "আজকের স্মৃতি", sub: "ON THIS DAY" },
+    { icon: "📅", label: "বছরের স্মৃতি", sub: "YEARLY ARCHIVE" },
+    { icon: "📤", label: "স্মৃতি শেয়ার", sub: "SHARE MEMORY" },
+    { icon: "⭐", label: "প্রিয় মুহূর্ত", sub: "FAVORITES" }
+  ],
+  "Saved Items": [
+    { icon: "🏷️", label: "সেভ করা পোস্ট", sub: "SAVED POSTS" },
+    { icon: "🎬", label: "সেভ করা ভিডিও", sub: "SAVED VIDEOS" },
+    { icon: "🔗", label: "সেভ করা লিংক", sub: "SAVED LINKS" },
+    { icon: "📁", label: "কালেকশন", sub: "COLLECTIONS" }
+  ],
+  "Following & Followers": [
+    { icon: "❤️", label: "ফলোয়িং", sub: "FOLLOWING" },
+    { icon: "🌟", label: "ফলোয়ার", sub: "FOLLOWERS" },
+    { icon: "✨", label: "সাজেস্টেড পেইজ", sub: "SUGGESTIONS" },
+    { icon: "📊", label: "রিচ ও এনগেজমেন্ট", sub: "INSIGHTS" }
+  ],
+  "Market": [
+    { icon: "🛍️", label: "নতুন পণ্য", sub: "AYNA MARKET" },
+    { icon: "📦", label: "আমার অর্ডার", sub: "MY ORDERS" },
+    { icon: "🏷️", label: "পণ্য বিক্রি", sub: "SELL ITEM" },
+    { icon: "💳", label: "পেমেন্ট ও অফার", sub: "OFFERS" }
+  ],
+  "লেখা পোস্ট": [
+    { icon: "✏️", label: "নতুন লেখা", sub: "TEXT POST" },
+    { icon: "✨", label: "AI ক্যাপশন", sub: "SMART CAPTION" },
+    { icon: "🌐", label: "পাবলিক / বন্ধু", sub: "PRIVACY" },
+    { icon: "💾", label: "ড্রাফট সেভ", sub: "DRAFTS" }
+  ],
+  "লেখা পোস্ট ও AI ক্যাপশন": [
+    { icon: "✏️", label: "পোস্ট লিখুন", sub: "WRITE POST" },
+    { icon: "🤖", label: "AI ক্যাপশন জেনারেটর", sub: "AI CAPTION" },
+    { icon: "#️⃣", label: "হ্যাশট্যাগ টুল", sub: "HASHTAGS" },
+    { icon: "📌", label: "পাবলিশ করুন", sub: "PUBLISH" }
+  ],
+  "অডিও পোস্ট": [
+    { icon: "🎙️", label: "ভয়েস রেকর্ড", sub: "RECORD AUDIO" },
+    { icon: "🎧", label: "অডিও প্রিভিউ", sub: "LISTEN" },
+    { icon: "🎚️", label: "সাউন্ড ফিল্টার", sub: "AUDIO FX" },
+    { icon: "📤", label: "অডিও শেয়ার", sub: "POST AUDIO" }
+  ],
+  "ভিডিও পোস্ট": [
+    { icon: "▶", label: "ভিডিও আপলোড", sub: "UPLOAD VIDEO" },
+    { icon: "✂️", label: "ট্রিম ও থাম্বনেইল", sub: "THUMBNAIL" },
+    { icon: "🎞️", label: "HD কোয়ালিটি", sub: "HD STREAM" },
+    { icon: "🚀", label: "ভিডিও প্রকাশ", sub: "PUBLISH VIDEO" }
+  ],
+  "লাইভ ভিডিও": [
+    { icon: "((•))", label: "লাইভ শুরু করুন", sub: "GO LIVE" },
+    { icon: "👁️", label: "লাইভ দর্শক", sub: "LIVE VIEWERS" },
+    { icon: "💬", label: "লাইভ চ্যাট", sub: "LIVE COMMENTS" },
+    { icon: "🛡️", label: "লাইভ সেফটি", sub: "MODERATION" }
+  ],
+  "LOG OUT সম্পন্ন": [
+    { icon: "🔐", label: "সেশন সমাপ্ত", sub: "SIGNED OUT" },
+    { icon: "🔑", label: "পুনরায় লগইন", sub: "SIGN IN AGAIN" },
+    { icon: "🛡️", label: "অ্যাকাউন্ট সুরক্ষা", sub: "SECURITY" },
+    { icon: "📧", label: "সাপোর্ট মেইল", sub: OFFICIAL_SUPPORT_EMAIL }
+  ]
+};
+
 const loadingEl = document.getElementById("loading");
 const appEl = document.getElementById("app");
 const featureContainer = document.getElementById("featureContainer");
@@ -49,7 +166,7 @@ let activeFeatureKey = "";
 document.getElementById("year").textContent = new Date().getFullYear();
 
 function buildInnerSquareCards(featureName) {
-  const cards = [
+  const cards = FEATURE_CARDS_MAP[featureName] || [
     { icon: "⭐", label: featureName, sub: "AYNA BOOK ★" },
     { icon: "⚡", label: "দ্রুত চালু", sub: "READY" },
     { icon: "🛡️", label: "নিরাপদ", sub: "PROTECTED" },
@@ -65,6 +182,13 @@ function buildInnerSquareCards(featureName) {
       <span class="in-label">${c.label}</span>
       <span class="in-sub">${c.sub}</span>
     `;
+    div.addEventListener("click", () => {
+      const currentVal = noteInput.value.trim();
+      const snippet = `[${featureName} - ${c.label}] `;
+      if (!currentVal.includes(snippet)) {
+        noteInput.value = currentVal ? `${currentVal}\n${snippet}` : snippet;
+      }
+    });
     innerSquareGrid.appendChild(div);
   });
 }
