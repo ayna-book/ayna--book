@@ -1,5 +1,5 @@
 
-import { auth } from "./firebase-init.js";
+import { auth, database } from "./firebase-init.js";
 
 import {
   onAuthStateChanged,
@@ -7,7 +7,6 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  getDatabase,
   ref,
   onValue,
   push,
@@ -15,74 +14,179 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-const db = getDatabase(auth.app);
-
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let selectedFeature = null;
-let stopUserListener = null;
 
 const features = [
-  {icon:"🌐",name:"সোশ্যাল ও<br>কমিউনিকেশন",title:"SOCIAL & COMMUNICATION",items:[["💬","Messenger"],["👥","Friends"],["👨‍👩‍👧‍👦","Groups"],["🎬","Reels"],["📖","Stories"],["🔔","Notifications"]]},
-  {icon:"🤖",name:"আর্টিফিশিয়াল<br>ইন্টেলিজেন্স",title:"ARTIFICIAL INTELLIGENCE",items:[["🤖","AYNA AI"],["✍️","AI Writing"],["🌐","AI Translation"],["🎨","AI Creator"]]},
-  {icon:"⚛️",name:"কোয়ান্টাম ও<br>প্রযুক্তি",title:"QUANTUM & TECHNOLOGY",items:[["⚛️","Quantum"],["💻","Technology"],["🔬","Research"],["🛰️","Satellite"]]},
-  {icon:"🌍",name:"বিশ্ব সংবাদ ও<br>তথ্য",title:"WORLD NEWS & INFORMATION",items:[["📰","World News"],["📻","World Radio"],["📺","World TV"],["🌏","Countries"]]},
-  {icon:"📡",name:"GPS, রাডার ও<br>আবহাওয়া",title:"GPS, RADAR & WEATHER",items:[["📍","GPS Location"],["🧭","Compass"],["📡","Civil Radar"],["🌦️","Weather"]]},
-  {icon:"🎓",name:"শিক্ষা, বিজ্ঞান<br>ও গবেষণা",title:"EDUCATION & SCIENCE",items:[["📚","Education"],["🔬","Science"],["🧮","Learning"],["🌱","Environment"]]},
-  {icon:"🕌",name:"ধর্ম, কুরআন<br>ও হাদিস",title:"QURAN & HADITH",items:[["📖","Al Quran"],["🕌","Prayer Times"],["📿","Hadith"],["🌙","Islamic Calendar"]]},
-  {icon:"🚨",name:"সতর্কতা ও<br>জরুরি সেবা",title:"ALERTS & EMERGENCY",items:[["🚨","Global Alerts"],["🆘","Emergency"],["🏥","Health Help"],["☎️","Important Contacts"]]},
-  {icon:"💼",name:"ব্যবসা ও<br>মার্কেটপ্লেস",title:"BUSINESS & MARKETPLACE",items:[["🏪","Marketplace"],["💼","Business"],["🛍️","Shopping"],["💳","Payments"]]},
-  {icon:"🛡️",name:"নিরাপত্তা ও<br>সেটিংস",title:"SECURITY & SETTINGS",items:[["🛡️","Privacy"],["🔐","Security"],["⚙️","Settings"],["👤","My Profile"]]}
+  {
+    title:"সামাজিক যোগাযোগ",
+    icon:"🌐",
+    items:[
+      ["💬","Messenger","messenger.html"],
+      ["👥","Friends","friends.html"],
+      ["✍️","Create Post","post.html"],
+      ["🎬","Reels","reels.html"],
+      ["📖","Stories","stories.html"],
+      ["🔔","Notifications","notifications.html"],
+      ["🖼️","Photos","photos.html"],
+      ["🎥","Videos","videos.html"]
+    ]
+  },
+  {
+    title:"AI ও ডিজিটাল সেবা",
+    icon:"🤖",
+    items:[
+      ["🧠","AYNA BOOK HUB","ayna-book-complete-hub.html"],
+      ["🎨","Creative Studio","studio.html"],
+      ["🌍","World Information","countries.html"]
+    ]
+  },
+  {
+    title:"বিশ্ব সংবাদ ও মিডিয়া",
+    icon:"🌍",
+    items:[
+      ["📰","Breaking News","breaking-news.html"],
+      ["📻","Radio & TV","radio-tv.html"],
+      ["📺","World TV","world-tv.html"],
+      ["🌎","Countries","countries.html"],
+      ["👑","World Leaders","world-leaders.html"],
+      ["🏛️","World Officials","world-officials.html"]
+    ]
+  },
+  {
+    title:"GPS ও রাডার",
+    icon:"📡",
+    items:[
+      ["📍","GPS Location","gps.html"],
+      ["🧭","Compass","compass.html"],
+      ["🌦️","Weather Radar","weather-radar.html"],
+      ["✈️","Aviation Radar","aviation-radar.html"],
+      ["🛰️","Radar Compass","radar-compass.html"]
+    ]
+  },
+  {
+    title:"শিক্ষা ও গবেষণা",
+    icon:"📚",
+    items:[
+      ["📚","Education Hub","ayna-book-complete-hub.html"],
+      ["🔬","Quantum","quantum.html"],
+      ["⚛️","Quantum Engine","ayna-quantum-engine.html"],
+      ["🖥️","Supercomputer","supercomputer.html"],
+      ["📖","Research","ulema-research.html"]
+    ]
+  },
+  {
+    title:"ইসলামিক সেবা",
+    icon:"🕌",
+    items:[
+      ["📖","Quran & Hadith","ayna-book-complete-hub.html"],
+      ["🕌","Prayer Times","prayer.html"],
+      ["🌙","Arabic Calendar","arabic-calendar.html"]
+    ]
+  },
+  {
+    title:"জরুরি সেবা",
+    icon:"🚨",
+    items:[
+      ["🚨","Global Alert","global-alert.html"],
+      ["📍","Location Alert","location-alert.html"],
+      ["🇧🇩","Bangladesh Directory","bd-directory.html"]
+    ]
+  },
+  {
+    title:"ব্যবসা ও বাজার",
+    icon:"💼",
+    items:[
+      ["🛍️","Marketplace","marketplace.html"],
+      ["🌐","World Market","world-market.html"],
+      ["🚗","Auto Market","world-bazaar-auto.html"],
+      ["💳","Payment","payment.html"],
+      ["💱","Currency Exchange","currency-exchange.html"],
+      ["🛒","World Grocery","world-grocery.html"]
+    ]
+  },
+  {
+    title:"নিরাপত্তা ও অ্যাকাউন্ট",
+    icon:"🔐",
+    items:[
+      ["🔒","Privacy","privacy.html"],
+      ["🛡️","Security","security.html"],
+      ["⚙️","Account Security","account-security.html"],
+      ["👤","My Profile","profile.html"],
+      ["📱","Login Activity","login-activity.html"]
+    ]
+  }
 ];
+
+function showToast(message){
+  const toast = $("toast");
+  if(!toast) return;
+
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(()=>{
+    toast.style.display = "none";
+  },3000);
+}
 
 function renderFeatures(){
   const container = $("featureContainer");
+  if(!container) return;
+
   container.innerHTML = "";
 
   features.forEach((feature,index)=>{
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "square-box";
+    const button = document.createElement("button");
+    button.className = "feature-card";
+    button.type = "button";
 
     const icon = document.createElement("span");
-    icon.className = "icon";
+    icon.className = "emoji";
     icon.textContent = feature.icon;
 
-    const label = document.createElement("span");
-    label.className = "label";
-    label.innerHTML = feature.name;
+    const title = document.createElement("span");
+    title.textContent = feature.title;
 
-    card.append(icon,label);
-    card.addEventListener("click",()=>openFeature(index));
-    container.appendChild(card);
+    const count = document.createElement("small");
+    count.textContent = feature.items.length + " টি সেবা";
+
+    button.append(icon,title,count);
+
+    button.addEventListener("click",()=>{
+      openFeature(index);
+    });
+
+    container.appendChild(button);
   });
 }
 
 function openFeature(index){
-  selectedFeature = features[index];
+  const feature = features[index];
+  if(!feature) return;
 
-  $("modalTitle").textContent = selectedFeature.title;
-  $("featureNote").value = "";
-  $("syncStatus").textContent = "Firebase সংযোগ প্রস্তুত হচ্ছে...";
+  selectedFeature = feature;
+
+  $("modalTitle").textContent =
+    feature.icon + " " + feature.title;
 
   const grid = $("innerGrid");
   grid.innerHTML = "";
 
-  selectedFeature.items.forEach(item=>{
-    const card = document.createElement("div");
-    card.className = "inner-card";
+  feature.items.forEach(item=>{
+    const [icon,name,url] = item;
 
-    const icon = document.createElement("span");
-    icon.textContent = item[0];
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = icon + " " + name;
 
-    const label = document.createElement("span");
-    label.textContent = item[1];
-
-    card.append(icon,label);
-    grid.appendChild(card);
+    grid.appendChild(link);
   });
 
+  $("featureNote").value = "";
   $("modalBackdrop").classList.add("open");
 }
 
@@ -90,112 +194,111 @@ function closeFeature(){
   $("modalBackdrop").classList.remove("open");
 }
 
-$("modalClose").addEventListener("click",closeFeature);
+$("modalClose")?.addEventListener("click",closeFeature);
 
-$("modalBackdrop").addEventListener("click",event=>{
-  if(event.target === $("modalBackdrop")) closeFeature();
+$("modalBackdrop")?.addEventListener("click",event=>{
+  if(event.target === $("modalBackdrop")){
+    closeFeature();
+  }
 });
 
 async function saveFeatureNote(){
-  if(!currentUser){
-    $("syncStatus").textContent = "প্রথমে লগইন করুন।";
+  if(!currentUser || !selectedFeature){
+    showToast("প্রথমে লগইন করুন");
     return;
   }
 
-  const message = $("featureNote").value.trim();
+  const note = $("featureNote").value.trim();
 
-  if(!message){
-    $("syncStatus").textContent = "লেখা লিখুন।";
+  if(!note){
+    showToast("নোট লিখুন");
     return;
   }
-
-  $("saveNote").disabled = true;
-  $("syncStatus").textContent = "Firebase-এ সংরক্ষণ হচ্ছে...";
 
   try{
     const notesRef = ref(
-      db,
+      database,
       "users/" + currentUser.uid + "/featureNotes"
     );
 
-    await push(notesRef,{
-      feature: selectedFeature.title,
-      message: message,
-      createdAt: serverTimestamp()
+    await set(push(notesRef),{
+      feature:selectedFeature.title,
+      note:note,
+      createdAt:serverTimestamp()
     });
 
+    showToast("নোট সংরক্ষণ হয়েছে");
     $("featureNote").value = "";
-    $("syncStatus").textContent = "Firebase-এ সফলভাবে সংরক্ষিত হয়েছে।";
+
   }catch(error){
     console.error(error);
-    $("syncStatus").textContent =
-      "সংরক্ষণ হয়নি: " + error.message;
-  }finally{
-    $("saveNote").disabled = false;
+    showToast("নোট সংরক্ষণ হয়নি: " + error.message);
   }
 }
 
-$("saveNote").addEventListener("click",saveFeatureNote);
+$("saveNote")?.addEventListener("click",saveFeatureNote);
 
 function makeQRCode(user){
-  const qrBox = $("qrCode");
-  qrBox.innerHTML = "";
+  const qr = $("qrCode");
+  if(!qr) return;
 
-  if(typeof window.QRCode !== "function"){
-    qrBox.textContent = "QR";
-    return;
-  }
+  qr.innerHTML = "";
 
   const profileURL =
-    window.location.origin +
-    window.location.pathname.replace(/[^/]*$/,"") +
+    location.origin +
+    location.pathname.replace(/[^/]*$/,"") +
     "public-profile.html?uid=" +
     encodeURIComponent(user.uid);
 
-  new window.QRCode(qrBox,{
-    text:profileURL,
-    width:150,
-    height:150,
-    colorDark:"#000000",
-    colorLight:"#ffffff",
-    correctLevel:window.QRCode.CorrectLevel.H
-  });
+  if(window.QRCode){
+    new window.QRCode(qr,{
+      text:profileURL,
+      width:82,
+      height:82
+    });
+  }else{
+    qr.textContent = "QR";
+    qr.style.color = "#071b49";
+    qr.style.display = "grid";
+    qr.style.placeItems = "center";
+  }
 }
 
 function loadUserData(user){
-  if(stopUserListener) stopUserListener();
+  const userRef = ref(database,"users/" + user.uid);
 
-  const userRef = ref(db,"users/" + user.uid);
-
-  stopUserListener = onValue(userRef,snapshot=>{
+  onValue(userRef,snapshot=>{
     const data = snapshot.val() || {};
 
     $("userName").textContent =
-      data.name || user.displayName || "AYNA BOOK USER";
+      data.name || user.displayName || "AYNA User";
 
     $("userEmail").textContent =
-      user.email || "";
+      user.email || "Email নেই";
 
     $("friendCount").textContent =
-      "Friends: " + (data.friendCount || 0);
+      "AYNA BOOK GLOBAL MEMBER";
 
     if(data.photoURL){
       $("profilePhoto").src = data.photoURL;
     }else if(user.photoURL){
       $("profilePhoto").src = user.photoURL;
     }
+
+    $("syncStatus").textContent =
+      "Firebase সংযোগ সক্রিয়";
   },error=>{
-    console.error("Profile read error:",error);
-    $("userName").textContent =
-      user.displayName || "AYNA BOOK USER";
-    $("userEmail").textContent = user.email || "";
-    $("friendCount").textContent = "Friends: 0";
+    console.error("Database error:",error);
+    $("syncStatus").textContent =
+      "ডাটাবেস সংযোগে সমস্যা: " + error.message;
   });
 }
 
 function setupDrawer(){
   const drawer = $("drawer");
   const backdrop = $("drawerBackdrop");
+
+  if(!drawer || !backdrop) return;
 
   function open(){
     drawer.classList.add("open");
@@ -207,17 +310,22 @@ function setupDrawer(){
     backdrop.classList.remove("open");
   }
 
-  $("menuButton").addEventListener("click",open);
-  $("closeMenu").addEventListener("click",close);
+  $("menuButton")?.addEventListener("click",open);
+  $("closeMenu")?.addEventListener("click",close);
   backdrop.addEventListener("click",close);
+
+  drawer.querySelectorAll("a").forEach(link=>{
+    link.addEventListener("click",close);
+  });
 }
 
-$("logout").addEventListener("click",async()=>{
+$("logout")?.addEventListener("click",async()=>{
   try{
     await signOut(auth);
     window.location.href = "login.html";
   }catch(error){
-    alert("লগআউট হয়নি: " + error.message);
+    console.error(error);
+    showToast("লগআউট হয়নি: " + error.message);
   }
 });
 
@@ -242,6 +350,6 @@ onAuthStateChanged(auth,user=>{
   makeQRCode(user);
   loadUserData(user);
 
-  $("loading").style.display = "none";
+  $("loading")?.style.setProperty("display","none");
   $("app").style.display = "block";
 });
