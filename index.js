@@ -1,333 +1,228 @@
+import { auth } from "./firebase-init.js";
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-/* =====================================================
-   AYNA BOOK — MAIN INDEX CONTROLLER
-   File: index.js
-   ===================================================== */
+const sections = [
+  {
+    id: "social",
+    title: "🌐 SOCIAL & COMMUNICATION",
+    items: [
+      ["👤", "My Profile", "profile.html"],
+      ["👥", "Friends", "friends.html"],
+      ["💬", "AYNA Messenger", "messenger.html"],
+      ["📝", "Posts", "posts.html"],
+      ["⭕", "Stories", "stories.html"],
+      ["🎬", "Reels", "reels.html"],
+      ["📡", "Live Streaming", "live.html"],
+      ["📹", "Video & Voice Calls", "video-call.html"]
+    ]
+  },
+  {
+    id: "ai",
+    title: "🤖 ARTIFICIAL INTELLIGENCE",
+    items: [
+      ["🤖", "AYNA AI Hub", "ai-hub.html"],
+      ["🧠", "AI Assistant", "ai-assistant.html"],
+      ["🌍", "AI Translator", "ai-translate.html"],
+      ["✍️", "AI Writing", "ai-writing.html"],
+      ["🎨", "AI Image Studio", "ai-image.html"],
+      ["🎙️", "AI Audio Studio", "ai-audio.html"]
+    ]
+  },
+  {
+    id: "world",
+    title: "🌎 WORLD INFORMATION",
+    items: [
+      ["🌐", "World News", "world-news.html"],
+      ["📺", "World TV", "world-tv.html"],
+      ["📻", "Bangladesh Radio & TV", "bangla-radio-tv.html"],
+      ["🗺️", "World Map", "world-map.html"],
+      ["🕒", "World Time", "world-time.html"],
+      ["💱", "World Currency", "world-currency.html"]
+    ]
+  },
+  {
+    id: "radar",
+    title: "🛰️ GPS, RADAR & WEATHER",
+    items: [
+      ["📡", "Radar", "radar.html"],
+      ["🛡️", "Military Radar Information", "military-radar.html"],
+      ["🌦️", "Weather", "weather.html"],
+      ["🌀", "Cyclone Tracker", "cyclone.html"],
+      ["🛰️", "Satellite", "satellite.html"],
+      ["📍", "GPS Location", "gps.html"],
+      ["🧭", "Compass", "compass.html"]
+    ]
+  },
+  {
+    id: "education",
+    title: "🎓 EDUCATION & RESEARCH",
+    items: [
+      ["🎓", "Education", "education.html"],
+      ["📚", "Digital Library", "digital-library.html"],
+      ["➗", "Mathematics", "mathematics.html"],
+      ["⚛️", "Physics", "physics.html"],
+      ["🧪", "Chemistry", "chemistry.html"],
+      ["🔭", "Space", "space.html"]
+    ]
+  },
+  {
+    id: "business",
+    title: "💼 BUSINESS & ACCOUNT",
+    items: [
+      ["🏢", "Business", "business.html"],
+      ["⭐", "VIP", "vip.html"],
+      ["👑", "VVIP", "vvip.html"],
+      ["⚙️", "Account Settings", "account-settings.html"],
+      ["🔐", "Security", "security.html"],
+      ["❓", "Help", "help.html"]
+    ]
+  }
+];
 
-/* ---------- SETTINGS ---------- */
+const container = document.getElementById("featureContainer");
 
-const AYNA_CONFIG = {
-  appName: "AYNA BOOK",
-  homePage: "./index.html",
-  loginPage: "./login.html",
-  profilePage: "./profile.html",
-  checkLinks: false
-};
+if (container) {
+  sections.forEach(section => {
+    const sectionBox = document.createElement("section");
+    sectionBox.className = "section";
+    sectionBox.id = section.id;
 
-/* ---------- HELPERS ---------- */
+    const heading = document.createElement("h2");
+    heading.className = "section-title";
+    heading.textContent = section.title;
 
-const $ = id => document.getElementById(id);
+    const grid = document.createElement("div");
+    grid.className = "feature-grid";
 
-function showMessage(message) {
-  let box = $("aynaMessage");
+    section.items.forEach(item => {
+      const link = document.createElement("a");
+      link.className = "feature";
+      link.href = item[2];
 
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "aynaMessage";
+      const emoji = document.createElement("span");
+      emoji.className = "emoji";
+      emoji.textContent = item[0];
 
-    Object.assign(box.style, {
-      position: "fixed",
-      bottom: "15px",
-      left: "12px",
-      right: "12px",
-      zIndex: "99999",
-      padding: "16px",
-      border: "2px solid #ffd700",
-      borderRadius: "12px",
-      background: "#102342",
-      color: "#ffffff",
-      fontSize: "18px",
-      textAlign: "center"
+      const name = document.createElement("span");
+      name.className = "feature-name";
+      name.textContent = item[1];
+
+      link.append(emoji, name);
+      grid.appendChild(link);
     });
 
-    document.body.appendChild(box);
-  }
-
-  box.textContent = message;
-  box.hidden = false;
-
-  clearTimeout(showMessage.timer);
-  showMessage.timer = setTimeout(() => {
-    box.hidden = true;
-  }, 3500);
+    sectionBox.append(heading, grid);
+    container.appendChild(sectionBox);
+  });
 }
 
-/* ---------- FEATURE SEARCH ---------- */
+const search = document.getElementById("search");
 
-function initializeFeatureSearch() {
-  const search = $("featureSearch");
-
-  if (!search) return;
-
-  const cards = [
-    ...document.querySelectorAll(".feature")
-  ];
-
-  const noResults = $("noResults");
-
+if (search) {
   search.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
     let count = 0;
 
-    cards.forEach(card => {
-      const content = (
-        card.innerText + " " +
-        (card.dataset.search || "")
-      ).toLowerCase();
+    document.querySelectorAll(".section").forEach(section => {
+      let sectionCount = 0;
 
-      const matched = content.includes(query);
+      section.querySelectorAll(".feature").forEach(card => {
+        const match = card.textContent.toLowerCase().includes(query);
+        card.classList.toggle("hidden", !match);
+        if (match) {
+          count++;
+          sectionCount++;
+        }
+      });
 
-      card.classList.toggle("hidden", !matched);
-
-      if (matched) count++;
+      section.style.display = sectionCount ? "" : "none";
     });
 
+    const noResults = document.getElementById("noResults");
     if (noResults) {
       noResults.style.display = count ? "none" : "block";
     }
   });
 }
 
-/* ---------- FULL SCREEN ---------- */
+const menuButton = document.getElementById("menuButton");
+const drawer = document.getElementById("drawer");
+const backdrop = document.getElementById("drawerBackdrop");
 
-async function toggleFullScreen() {
-  try {
-    if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen();
-    } else {
-      await document.exitFullscreen();
-    }
-  } catch (error) {
-    showMessage("Full Screen চালু করা যায়নি।");
-    console.error(error);
-  }
+function closeDrawer() {
+  drawer?.classList.remove("open");
+  backdrop?.classList.remove("open");
+  menuButton?.setAttribute("aria-expanded", "false");
 }
 
-function initializeFullScreen() {
-  $("fullScreenBtn")?.addEventListener(
-    "click",
-    toggleFullScreen
-  );
-}
+menuButton?.addEventListener("click", () => {
+  drawer?.classList.add("open");
+  backdrop?.classList.add("open");
+  menuButton.setAttribute("aria-expanded", "true");
+});
 
-/* ---------- ACCOUNT STATUS ---------- */
+document.getElementById("closeMenu")?.addEventListener("click", closeDrawer);
+backdrop?.addEventListener("click", closeDrawer);
 
-function initializeAccountStatus() {
-  const status = $("accountStatus");
-  const nameBox = $("accountName");
+drawer?.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", closeDrawer);
+});
 
-  /*
-    Firebase Auth modular SDK 13.x
-    Firebase initialize হওয়ার পর window.AYNA_AUTH
-    অথবা window.AYNA_FIREBASE_AUTH-এ Auth instance
-    প্রকাশ করা থাকলে এটি ব্যবহার করতে পারবে।
-  */
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
 
-  const auth =
-    window.AYNA_AUTH ||
-    window.AYNA_FIREBASE_AUTH ||
-    null;
-
-  if (!auth) {
-    if (status) {
-      status.textContent = "Account status: Login করুন";
-    }
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    location.replace("login.html");
     return;
   }
 
-  import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js")
-    .then(({ onAuthStateChanged }) => {
-      onAuthStateChanged(auth, user => {
-        if (user) {
-          if (status) {
-            status.textContent = "✓ Logged In";
-          }
+  if (!user.emailVerified) {
+    location.replace("verify-email.html");
+    return;
+  }
 
-          if (nameBox) {
-            nameBox.textContent =
-              user.displayName ||
-              user.email ||
-              "AYNA BOOK User";
-          }
-        } else {
-          if (status) {
-            status.textContent = "Login Required";
-          }
+  const name = document.getElementById("userName");
+  const email = document.getElementById("userEmail");
+  const photo = document.getElementById("profilePhoto");
 
-          if (nameBox) {
-            nameBox.textContent = "Guest User";
-          }
-        }
-      });
-    })
-    .catch(error => {
-      console.error("Firebase Auth:", error);
+  if (name) name.textContent = user.displayName || "AYNA BOOK USER";
+  if (email) email.textContent = user.email || "";
+  if (photo && user.photoURL) photo.src = user.photoURL;
 
-      if (status) {
-        status.textContent = "Account status unavailable";
-      }
-    });
-}
+  const qr = document.getElementById("qrCode");
+  if (qr) {
+    qr.innerHTML = "";
+    const accountLink =
+      location.origin +
+      location.pathname.replace(/index\.html$/, "") +
+      "public-profile.html?uid=" +
+      encodeURIComponent(user.uid);
 
-/* ---------- LINK VALIDATION ---------- */
-
-async function checkFeatureLinks() {
-  const links = [
-    ...document.querySelectorAll("a.feature[href]")
-  ];
-
-  const results = [];
-
-  for (const link of links) {
-    const href = link.getAttribute("href");
-
-    if (
-      !href ||
-      href.startsWith("http") ||
-      href.startsWith("#")
-    ) {
-      continue;
-    }
-
-    try {
-      const response = await fetch(href, {
-        method: "HEAD",
-        cache: "no-store"
-      });
-
-      results.push({
-        href,
-        ok: response.ok,
-        status: response.status
-      });
-    } catch (error) {
-      results.push({
-        href,
-        ok: false,
-        status: "Network error"
+    if (window.QRCode) {
+      new window.QRCode(qr, {
+        text: accountLink,
+        width: 130,
+        height: 130
       });
     }
   }
 
-  const missing = results.filter(item => !item.ok);
+  const loading = document.getElementById("loading");
+  const app = document.getElementById("app");
 
-  console.table(results);
+  if (loading) loading.style.display = "none";
+  if (app) app.style.display = "block";
+});
 
-  if (missing.length) {
-    console.warn("Missing feature pages:", missing);
-    showMessage(
-      `${missing.length}টি পেজের লিংক পরীক্ষা করা দরকার।`
-    );
-  } else {
-    showMessage("পরীক্ষা করা পেজগুলোর লিংক ঠিক আছে।");
+document.getElementById("logout")?.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    location.replace("login.html");
+  } catch (error) {
+    alert("Logout failed: " + error.message);
   }
-
-  return results;
-}
-
-/* ---------- QUICK NAVIGATION ---------- */
-
-function initializeNavigation() {
-  document.querySelectorAll("[data-ayna-home]")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        window.location.href = AYNA_CONFIG.homePage;
-      });
-    });
-
-  document.querySelectorAll("[data-ayna-profile]")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        window.location.href = AYNA_CONFIG.profilePage;
-      });
-    });
-
-  document.querySelectorAll("[data-ayna-login]")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        window.location.href = AYNA_CONFIG.loginPage;
-      });
-    });
-}
-
-/* ---------- KEYBOARD SUPPORT ---------- */
-
-function initializeKeyboardSupport() {
-  document.addEventListener("keydown", event => {
-    if (
-      event.key === "/" &&
-      !["INPUT", "TEXTAREA"].includes(
-        document.activeElement?.tagName
-      )
-    ) {
-      event.preventDefault();
-      $("featureSearch")?.focus();
-    }
-
-    if (event.key === "Escape") {
-      const search = $("featureSearch");
-
-      if (search && search.value) {
-        search.value = "";
-        search.dispatchEvent(new Event("input"));
-      }
-    }
-  });
-}
-
-/* ---------- ONLINE STATUS ---------- */
-
-function initializeOnlineStatus() {
-  function updateStatus() {
-    if (navigator.onLine) {
-      document.documentElement.dataset.connection = "online";
-    } else {
-      document.documentElement.dataset.connection = "offline";
-      showMessage("ইন্টারনেট সংযোগ নেই।");
-    }
-  }
-
-  window.addEventListener("online", updateStatus);
-  window.addEventListener("offline", updateStatus);
-
-  updateStatus();
-}
-
-/* ---------- APP START ---------- */
-
-function initializeAYNABook() {
-  initializeFeatureSearch();
-  initializeFullScreen();
-  initializeAccountStatus();
-  initializeNavigation();
-  initializeKeyboardSupport();
-  initializeOnlineStatus();
-
-  if (AYNA_CONFIG.checkLinks) {
-    checkFeatureLinks();
-  }
-
-  console.log(
-    `${AYNA_CONFIG.appName} main controller loaded successfully.`
-  );
-}
-
-/* ---------- PUBLIC API ---------- */
-
-window.AYNA_BOOK = {
-  config: AYNA_CONFIG,
-  search: initializeFeatureSearch,
-  fullScreen: toggleFullScreen,
-  checkLinks: checkFeatureLinks,
-  showMessage
-};
-
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initializeAYNABook,
-    { once: true }
-  );
-} else {
-  initializeAYNABook();
-}
+});
