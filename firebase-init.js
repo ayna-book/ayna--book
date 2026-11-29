@@ -1,13 +1,15 @@
 
 // =========================================================
 // AYNA BOOK ★
-// Firebase Compatibility File
+// FIREBASE INITIALIZATION COMPATIBILITY
 // Firebase SDK 13.4.0
-// DO NOT initialize Firebase again.
 // =========================================================
 
 import {
-  auth
+  app,
+  auth,
+  database,
+  firebaseConfig
 } from "./app.js";
 
 import {
@@ -15,29 +17,17 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 // =========================================================
-// EXPORT EXISTING FIREBASE CONNECTION
-// =========================================================
-
-export {
-  app,
-  auth,
-  database,
-  firebaseConfig
-} from "./app.js";
-
-// =========================================================
 // AUTH READY
-// Wait until Firebase checks the login session.
 // =========================================================
 
-export const authReady = new Promise((resolve, reject) => {
+const authReady = new Promise((resolve, reject) => {
 
-  let unsubscribe;
+  let unsubscribe = null;
 
   unsubscribe = onAuthStateChanged(
     auth,
 
-    (user) => {
+    user => {
 
       if (unsubscribe) {
         unsubscribe();
@@ -47,7 +37,7 @@ export const authReady = new Promise((resolve, reject) => {
 
     },
 
-    (error) => {
+    error => {
 
       if (unsubscribe) {
         unsubscribe();
@@ -59,3 +49,15 @@ export const authReady = new Promise((resolve, reject) => {
   );
 
 });
+
+// =========================================================
+// EXPORT
+// =========================================================
+
+export {
+  app,
+  auth,
+  database,
+  firebaseConfig,
+  authReady
+};
