@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#071126">
+
+  <title>AYNA BOOK ★ — Create Post</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #050a18;
+      color: #ffffff;
+      font-family:
+        Arial,
+        "Noto Sans",
+        "Noto Sans Bengali",
+        sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .header {
+      background: linear-gradient(
+        135deg,
+        #102653,
+        #071126
+      );
+
+      border: 1px solid #d4af37;
+      border-radius: 20px;
+
+      padding: 18px;
+      margin-bottom: 16px;
+
+      box-shadow:
+        0 0 20px rgba(212, 175, 55, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+
+      display: grid;
+      place-items: center;
+
+      background: #071126;
+      border: 2px solid #d4af37;
+
+      color: #ffd84d;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .brand-title {
+      font-size: clamp(24px, 6vw, 34px);
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .brand-subtitle {
+      margin-top: 3px;
+      color: #d4af37;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* =========================
+       CARD
+    ========================= */
+
+    .card {
+      background: #0a1225;
+
+      border: 1px solid #263858;
+      border-radius: 20px;
+
+      padding: 18px;
+      margin-bottom: 16px;
+
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    /* =========================
+       USER
+    ========================= */
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .user-photo {
+      width: 58px;
+      height: 58px;
+
+      border-radius: 50%;
+      object-fit: cover;
+
+      border: 2px solid #d4af37;
+      background: #111a30;
+    }
+
+    .user-name {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .user-status {
+      color: #9eacc5;
+      font-size: 14px;
+      margin-top: 3px;
+    }
+
+    /* =========================
+       LANGUAGE
+    ========================= */
+
+    .language-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+
+      margin-bottom: 14px;
+    }
+
+    .language-box,
+    .detect-button {
+      min-height: 52px;
+
+      border-radius: 14px;
+      border: 1px solid #3b5278;
+
+      background: #071126;
+      color: #ffffff;
+    }
+
+    .language-box {
+      padding: 0 14px;
+      outline: none;
+    }
+
+    .language-box:focus {
+      border-color: #d4af37;
+    }
+
+    .detect-button {
+      padding: 0 16px;
+      color: #ffd84d;
+      font-weight: 900;
+    }
+
+    /* =========================
+       POST EDITOR
+    ========================= */
+
+    .editor {
+      position: relative;
+    }
+
+    #postText {
+      width: 100%;
+      min-height: 230px;
+
+      resize: vertical;
+
+      background: #050a18;
+      color: #ffffff;
+
+      border: 2px solid #263858;
+      border-radius: 18px;
+
+      padding: 18px;
+
+      outline: none;
+
+      font-size: clamp(19px, 4.8vw, 25px);
+      line-height: 1.65;
+
+      transition: 0.2s;
+    }
+
+    #postText:focus {
+      border-color: #d4af37;
+
+      box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.08);
+    }
+
+    #postText::placeholder {
+      color: #71809a;
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+
+      margin-top: 8px;
+
+      color: #8492aa;
+      font-size: 13px;
+    }
+
+    /* =========================
+       AI BAR
+    ========================= */
+
+    .ai-bar {
+      margin-top: 14px;
+
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .ai-button {
+      width: 100%;
+      min-height: 58px;
+
+      border: 1px solid #d4af37;
+      border-radius: 15px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #152c61,
+          #09152e
+        );
+
+      color: #ffffff;
+
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .ai-button:active {
+      transform: scale(0.98);
+    }
+
+    .ai-button .ai-icon {
+      color: #ffd84d;
+      margin-right: 6px;
+    }
+
+    /* =========================
+       AI STATUS
+    ========================= */
+
+    .ai-status {
+      display: none;
+
+      margin-top: 12px;
+      padding: 13px;
+
+      border-radius: 13px;
+
+      background: #101d36;
+      border: 1px solid #34496c;
+
+      color: #dce6f8;
+
+      line-height: 1.5;
+    }
+
+    .ai-status.show {
+      display: block;
+    }
+
+    .ai-status.success {
+      border-color: #4caf50;
+    }
+
+    .ai-status.error {
+      border-color: #d9534f;
+    }
+
+    /* =========================
+       CORRECTION PANEL
+    ========================= */
+
+    .correction-panel {
+      display: none;
+
+      margin-top: 16px;
+
+      border: 1px solid #d4af37;
+      border-radius: 18px;
+
+      padding: 15px;
+
+      background: #081126;
+    }
+
+    .correction-panel.show {
+      display: block;
+    }
+
+    .correction-title {
+      font-size: 20px;
+      font-weight: 900;
+
+      color: #ffd84d;
+
+      margin-bottom: 12px;
+    }
+
+    .text-box {
+      background: #050a18;
+
+      border: 1px solid #2c3f61;
+      border-radius: 14px;
+
+      padding: 14px;
+
+      margin-bottom: 12px;
+
+      line-height: 1.6;
+      font-size: 17px;
+
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .text-label {
+      color: #8fa0bd;
+      font-size: 13px;
+      font-weight: 800;
+
+      margin-bottom: 5px;
+    }
+
+    .corrected-box {
+      border-color: #4caf50;
+    }
+
+    .correction-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .accept-button,
+    .reject-button {
+      min-height: 54px;
+
+      border-radius: 14px;
+
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .accept-button {
+      border: 1px solid #4caf50;
+      background: #123b24;
+      color: #ffffff;
+    }
+
+    .reject-button {
+      border: 1px solid #7a8498;
+      background: #111a2d;
+      color: #ffffff;
+    }
+
+    /* =========================
+       MEDIA
+    ========================= */
+
+    .media-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .media-button {
+      min-height: 70px;
+
+      border-radius: 14px;
+      border: 1px solid #354a70;
+
+      background: #071126;
+      color: #ffffff;
+
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .media-button span {
+      display: block;
+      font-size: 25px;
+      margin-bottom: 4px;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .selected-file {
+      display: none;
+
+      margin-top: 12px;
+
+      padding: 12px;
+
+      border-radius: 12px;
+
+      background: #111c34;
+      border: 1px solid #334a70;
+
+      overflow-wrap: anywhere;
+    }
+
+    .selected-file.show {
+      display: block;
+    }
+
+    /* =========================
+       POST BUTTON
+    ========================= */
+
+    .post-button {
+      width: 100%;
+      min-height: 64px;
+
+      border: 2px solid #d4af37;
+      border-radius: 17px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #d4af37,
+          #a87d16
+        );
+
+      color: #050a18;
+
+      font-size: 22px;
+      font-weight: 1000;
+
+      margin-top: 16px;
+
+      box-shadow:
+        0 8px 25px rgba(212, 175, 55, 0.18);
+    }
+
+    .post-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* =========================
+       BACK
+    ========================= */
+
+    .bottom-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+
+      margin-top: 16px;
+    }
+
+    .bottom-link {
+      min-height: 50px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 13px;
+
+      border: 1px solid #304465;
+      background: #091329;
+
+      color: #ffffff;
+      text-decoration: none;
+
+      font-weight: 800;
+    }
+
+    /* =========================
+       LOADING
+    ========================= */
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+
+      display: none;
+      place-items: center;
+
+      background: rgba(3, 7, 18, 0.88);
+
+      z-index: 9999;
+    }
+
+    .loading-overlay.show {
+      display: grid;
+    }
+
+    .loading-box {
+      width: min(90%, 360px);
+
+      padding: 25px;
+
+      text-align: center;
+
+      border: 1px solid #d4af37;
+      border-radius: 20px;
+
+      background: #091329;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+
+      margin: 0 auto 15px;
+
+      border-radius: 50%;
+
+      border: 4px solid #273754;
+      border-top-color: #d4af37;
+
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (min-width: 700px) {
+
+      .ai-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .media-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 430px) {
+
+      body {
+        padding: 10px;
+      }
+
+      .card {
+        padding: 13px;
+        border-radius: 17px;
+      }
+
+      .media-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .correction-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .language-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="app">
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <header class="header">
+
+      <div class="brand">
+
+        <div class="logo">
+          ★
+        </div>
+
+        <div>
+          <div class="brand-title">
+            AYNA BOOK
+          </div>
+
+          <div class="brand-subtitle">
+            Connect • Share • Create
+          </div>
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <!-- =========================
+         POST CARD
+    ========================== -->
+
+    <section class="card">
+
+      <div class="section-title">
+        Create Post
+      </div>
+
+
+      <!-- USER -->
+
+      <div class="user-row">
+
+        <img
+          id="userPhoto"
+          class="user-photo"
+          src="https://ui-avatars.com/api/?name=AYNA+BOOK&background=071126&color=FFD84D"
+          alt="Profile"
+        >
+
+        <div>
+
+          <div
+            id="userName"
+            class="user-name"
+          >
+            Loading...
+          </div>
+
+          <div class="user-status">
+            Public Post
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- LANGUAGE -->
+
+      <div class="language-row">
+
+        <select
+          id="languageSelect"
+          class="language-box"
+          aria-label="Post language"
+        >
+
+          <option value="auto">
+            🌐 Auto Detect Language
+          </option>
+
+          <option value="bn">
+            বাংলা
+          </option>
+
+          <option value="en">
+            English
+          </option>
+
+          <option value="ar">
+            العربية
+          </option>
+
+          <option value="hi">
+            हिन्दी
+          </option>
+
+          <option value="ur">
+            اردو
+          </option>
+
+          <option value="es">
+            Español
+          </option>
+
+          <option value="fr">
+            Français
+          </option>
+
+          <option value="de">
+            Deutsch
+          </option>
+
+          <option value="pt">
+            Português
+          </option>
+
+          <option value="ru">
+            Русский
+          </option>
+
+          <option value="zh">
+            中文
+          </option>
+
+          <option value="ja">
+            日本語
+          </option>
+
+          <option value="ko">
+            한국어
+          </option>
+
+          <option value="tr">
+            Türkçe
+          </option>
+
+          <option value="id">
+            Bahasa Indonesia
+          </option>
+
+        </select>
+
+        <button
+          id="detectLanguageBtn"
+          class="detect-button"
+          type="button"
+        >
+          🌐 Detect
+        </button>
+
+      </div>
+
+
+      <!-- EDITOR -->
+
+      <div class="editor">
+
+        <textarea
+          id="postText"
+          maxlength="10000"
+          autocomplete="off"
+          spellcheck="true"
+          placeholder="What's on your mind? / কী লিখতে চান?"
+        ></textarea>
+
+        <div class="editor-footer">
+
+          <span>
+            ✨ AI Auto-Correct
+          </span>
+
+          <span>
+            <span id="charCount">0</span> / 10000
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- AI -->
+
+      <div class="ai-bar">
+
+        <button
+          id="correctBtn"
+          class="ai-button"
+          type="button"
+        >
+          <span class="ai-icon">✨</span>
+          AI Auto-Correct
+        </button>
+
+        <button
+          id="clearBtn"
+          class="ai-button"
+          type="button"
+        >
+          🗑️ Clear
+        </button>
+
+      </div>
+
+
+      <!-- AI STATUS -->
+
+      <div
+        id="aiStatus"
+        class="ai-status"
+      ></div>
+
+
+      <!-- CORRECTION -->
+
+      <div
+        id="correctionPanel"
+        class="correction-panel"
+      >
+
+        <div class="correction-title">
+          ✨ AI Correction
+        </div>
+
+        <div class="text-label">
+          Original
+        </div>
+
+        <div
+          id="originalText"
+          class="text-box"
+        ></div>
+
+
+        <div class="text-label">
+          Corrected
+        </div>
+
+        <div
+          id="correctedText"
+          class="text-box corrected-box"
+        ></div>
+
+
+        <div class="correction-actions">
+
+          <button
+            id="acceptCorrectionBtn"
+            class="accept-button"
+            type="button"
+          >
+            ✅ Accept Correction
+          </button>
+
+          <button
+            id="rejectCorrectionBtn"
+            class="reject-button"
+            type="button"
+          >
+            ↩️ Keep Original
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =========================
+         MEDIA
+    ========================== -->
+
+    <section class="card">
+
+      <div class="media-title">
+        Add to your post
+      </div>
+
+      <div class="media-grid">
+
+        <button
+          id="photoBtn"
+          class="media-button"
+          type="button"
+        >
+          <span>📷</span>
+          Photo
+        </button>
+
+        <button
+          id="videoBtn"
+          class="media-button"
+          type="button"
+        >
+          <span>🎬</span>
+          Video
+        </button>
+
+        <button
+          id="audioBtn"
+          class="media-button"
+          type="button"
+        >
+          <span>🎵</span>
+          Audio
+        </button>
+
+      </div>
+
+
+      <input
+        id="photoInput"
+        class="file-input"
+        type="file"
+        accept="image/*"
+      >
+
+      <input
+        id="videoInput"
+        class="file-input"
+        type="file"
+        accept="video/*"
+      >
+
+      <input
+        id="audioInput"
+        class="file-input"
+        type="file"
+        accept="audio/*"
+      >
+
+
+      <div
+        id="selectedFile"
+        class="selected-file"
+      ></div>
+
+    </section>
+
+
+    <!-- =========================
+         PUBLISH
+    ========================== -->
+
+    <section class="card">
+
+      <button
+        id="postBtn"
+        class="post-button"
+        type="button"
+      >
+        🚀 Publish Post
+      </button>
+
+      <div class="bottom-links">
+
+        <a
+          class="bottom-link"
+          href="./index.html"
+        >
+          🏠 Home
+        </a>
+
+        <a
+          class="bottom-link"
+          href="./profile.html"
+        >
+          👤 Profile
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =========================
+       LOADING
+  ========================== -->
+
+  <div
+    id="loadingOverlay"
+    class="loading-overlay"
+  >
+
+    <div class="loading-box">
+
+      <div class="spinner"></div>
+
+      <div
+        id="loadingText"
+        style="font-size:18px;font-weight:900;"
+      >
+        Processing...
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       JAVASCRIPT
+  ========================== -->
+
+  <script type="module">
+
+    /*
+     * IMPORTANT
+     *
+     * All real Firebase + AI logic is kept in post.js
+     *
+     * This page only loads post.js.
+     */
+
+    import "./post.js";
+
+  </script>
+
+</body>
+</html>
