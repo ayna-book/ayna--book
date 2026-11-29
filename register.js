@@ -28,9 +28,6 @@ import {
 // ============================================================
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-
-// RTDB-তে Base64 profile photo রাখার জন্য
-// compressed image সাধারণত এই সীমার নিচে থাকবে।
 const MAX_PHOTO_BASE64_LENGTH = 650000;
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -95,8 +92,30 @@ const toggleRegConfirmPassword =
 
 let selectedPhotoBase64 = "";
 let selectedPhotoMimeType = "";
-
 let registerBusy = false;
+
+
+// ============================================================
+// PREVENT ACCIDENTAL FORM NAVIGATION
+// ============================================================
+
+if (registerForm) {
+
+  registerForm.setAttribute(
+    "action",
+    "javascript:void(0)"
+  );
+
+  registerForm.setAttribute(
+    "method",
+    "post"
+  );
+
+  registerForm.setAttribute(
+    "novalidate",
+    ""
+  );
+}
 
 
 // ============================================================
@@ -138,9 +157,10 @@ function setLoading(isLoading) {
 
     registerButton.disabled = isLoading;
 
-    registerButton.textContent = isLoading
-      ? "⏳ Account তৈরি হচ্ছে..."
-      : "🚀 Create AYNA BOOK Account";
+    registerButton.textContent =
+      isLoading
+        ? "⏳ Account তৈরি হচ্ছে..."
+        : "🚀 Create AYNA BOOK Account";
   }
 
   if (loadingOverlay) {
@@ -164,24 +184,36 @@ function setupPasswordToggle(button, input) {
 
   if (!button || !input) return;
 
-  button.addEventListener("click", () => {
+  button.type = "button";
 
-    const isPassword =
-      input.type === "password";
+  button.addEventListener(
+    "click",
+    function (event) {
 
-    input.type =
-      isPassword ? "text" : "password";
+      event.preventDefault();
+      event.stopPropagation();
 
-    button.textContent =
-      isPassword ? "🙈" : "👁";
+      const isPassword =
+        input.type === "password";
 
-    button.setAttribute(
-      "aria-label",
-      isPassword
-        ? "Hide password"
-        : "Show password"
-    );
-  });
+      input.type =
+        isPassword
+          ? "text"
+          : "password";
+
+      button.textContent =
+        isPassword
+          ? "🙈"
+          : "👁";
+
+      button.setAttribute(
+        "aria-label",
+        isPassword
+          ? "Hide password"
+          : "Show password"
+      );
+    }
+  );
 }
 
 
@@ -189,7 +221,6 @@ setupPasswordToggle(
   toggleRegPassword,
   regPassword
 );
-
 
 setupPasswordToggle(
   toggleRegConfirmPassword,
@@ -217,22 +248,23 @@ function isAllowedImageType(type) {
 
 function readFileAsDataURL(file) {
 
-  return new Promise((resolve, reject) => {
+  return new Promise(
+    (resolve, reject) => {
 
-    const reader = new FileReader();
+      const reader =
+        new FileReader();
 
-    reader.onload = () => {
-      resolve(reader.result);
-    };
+      reader.onload =
+        () => resolve(reader.result);
 
-    reader.onerror = () => {
-      reject(
-        new Error("PHOTO_READ_FAILED")
-      );
-    };
+      reader.onerror =
+        () => reject(
+          new Error("PHOTO_READ_FAILED")
+        );
 
-    reader.readAsDataURL(file);
-  });
+      reader.readAsDataURL(file);
+    }
+  );
 }
 
 
@@ -242,22 +274,23 @@ function readFileAsDataURL(file) {
 
 function loadImage(dataURL) {
 
-  return new Promise((resolve, reject) => {
+  return new Promise(
+    (resolve, reject) => {
 
-    const image = new Image();
+      const image =
+        new Image();
 
-    image.onload = () => {
-      resolve(image);
-    };
+      image.onload =
+        () => resolve(image);
 
-    image.onerror = () => {
-      reject(
-        new Error("PHOTO_INVALID")
-      );
-    };
+      image.onerror =
+        () => reject(
+          new Error("PHOTO_INVALID")
+        );
 
-    image.src = dataURL;
-  });
+      image.src = dataURL;
+    }
+  );
 }
 
 
@@ -285,17 +318,20 @@ async function compressProfilePhoto(file) {
   const image =
     await loadImage(originalDataURL);
 
+  const sourceWidth =
+    image.naturalWidth;
 
-  // ----------------------------------------------------------
-  // Square crop
-  // ----------------------------------------------------------
-
-  const sourceWidth = image.naturalWidth;
-  const sourceHeight = image.naturalHeight;
+  const sourceHeight =
+    image.naturalHeight;
 
   if (!sourceWidth || !sourceHeight) {
     throw new Error("PHOTO_INVALID");
   }
+
+
+  // ----------------------------------------------------------
+  // Square crop
+  // ----------------------------------------------------------
 
   const squareSize =
     Math.min(
@@ -303,9 +339,6 @@ async function compressProfilePhoto(file) {
       sourceHeight
     );
 
-
-  // Center crop.
-  // মাথা সাধারণত কেন্দ্রে রাখার জন্য crop করা হচ্ছে।
   const sourceX =
     Math.floor(
       (sourceWidth - squareSize) / 2
@@ -318,7 +351,7 @@ async function compressProfilePhoto(file) {
 
 
   // ----------------------------------------------------------
-  // Output size
+  // Output
   // ----------------------------------------------------------
 
   const outputSize = 700;
@@ -330,20 +363,20 @@ async function compressProfilePhoto(file) {
   canvas.height = outputSize;
 
   const ctx =
-    canvas.getContext("2d", {
-      alpha: false
-    });
+    canvas.getContext(
+      "2d",
+      {
+        alpha: false
+      }
+    );
 
   if (!ctx) {
     throw new Error("CANVAS_FAILED");
   }
 
 
-  // ----------------------------------------------------------
-  // Background
-  // ----------------------------------------------------------
-
-  ctx.fillStyle = "#080d1a";
+  ctx.fillStyle =
+    "#080d1a";
 
   ctx.fillRect(
     0,
@@ -352,10 +385,6 @@ async function compressProfilePhoto(file) {
     outputSize
   );
 
-
-  // ----------------------------------------------------------
-  // Draw image
-  // ----------------------------------------------------------
 
   ctx.drawImage(
     image,
@@ -383,7 +412,6 @@ async function compressProfilePhoto(file) {
     );
 
 
-  // Reduce until RTDB-safe size
   while (
     dataURL.length >
       MAX_PHOTO_BASE64_LENGTH &&
@@ -428,7 +456,9 @@ if (profilePhotoInput) {
 
   profilePhotoInput.addEventListener(
     "change",
-    async () => {
+    async function (event) {
+
+      event.stopPropagation();
 
       const file =
         profilePhotoInput.files?.[0];
@@ -451,7 +481,6 @@ if (profilePhotoInput) {
           result.mimeType;
 
 
-        // Preview
         if (previewImage) {
 
           previewImage.src =
@@ -500,35 +529,35 @@ if (profilePhotoInput) {
 
         switch (error.message) {
 
-          case "PHOTO_REQUIRED":
-            showMessage(
-              "Profile Photo নির্বাচন করুন।",
-              "error"
-            );
-            break;
-
           case "PHOTO_TYPE":
+
             showMessage(
               "শুধু JPG, PNG অথবা WebP ছবি ব্যবহার করুন।",
               "error"
             );
+
             break;
 
           case "PHOTO_TOO_LARGE":
+
             showMessage(
               "Profile Photo সর্বোচ্চ 5 MB হতে পারবে।",
               "error"
             );
+
             break;
 
           case "PHOTO_COMPRESS_FAILED":
+
             showMessage(
               "ছবিটি ছোট করা যায়নি। অন্য ছবি ব্যবহার করুন।",
               "error"
             );
+
             break;
 
           default:
+
             showMessage(
               "Profile Photo পড়া যায়নি। অন্য ছবি ব্যবহার করুন।",
               "error"
@@ -564,7 +593,7 @@ function isValidGmail(email) {
 
 
 // ============================================================
-// PHONE VALIDATION
+// PHONE
 // ============================================================
 
 function normalizePhone(phone) {
@@ -586,7 +615,7 @@ function isValidPhone(phone) {
 
 
 // ============================================================
-// PASSWORD VALIDATION
+// PASSWORD
 // ============================================================
 
 function validatePassword(password) {
@@ -612,7 +641,7 @@ function validatePassword(password) {
 
 
 // ============================================================
-// NAME VALIDATION
+// NAME
 // ============================================================
 
 function validateName(name) {
@@ -635,7 +664,7 @@ function validateName(name) {
 
 
 // ============================================================
-// COUNTRY VALIDATION
+// COUNTRY
 // ============================================================
 
 function validateCountry(country) {
@@ -658,20 +687,29 @@ function validateCountry(country) {
 
 
 // ============================================================
-// GENERATE AYNA ID
+// AYNA ID
 // ============================================================
 
 function generateAynaId() {
 
-  const randomPart =
-    crypto.randomUUID
-      ? crypto.randomUUID()
-      : (
-          Date.now().toString(36) +
-          Math.random()
-            .toString(36)
-            .substring(2, 12)
-        );
+  let randomPart = "";
+
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+
+    randomPart =
+      crypto.randomUUID();
+
+  } else {
+
+    randomPart =
+      Date.now().toString(36) +
+      Math.random()
+        .toString(36)
+        .substring(2, 12);
+  }
 
   return (
     "AYNA-" +
@@ -684,7 +722,7 @@ function generateAynaId() {
 
 
 // ============================================================
-// CREATE USER DATABASE RECORD
+// CREATE USER RECORD
 // ============================================================
 
 async function createUserRecord(
@@ -698,12 +736,13 @@ async function createUserRecord(
       `users/${user.uid}`
     );
 
-
-  const now = Date.now();
+  const now =
+    Date.now();
 
   const userData = {
 
-    uid: user.uid,
+    uid:
+      user.uid,
 
     aynaId:
       profileData.aynaId,
@@ -754,7 +793,6 @@ async function createUserRecord(
     userData
   );
 
-
   return userData;
 }
 
@@ -774,7 +812,7 @@ async function sendVerification(user) {
 
 
 // ============================================================
-// FIREBASE ERROR MESSAGE
+// FIREBASE ERROR
 // ============================================================
 
 function getFirebaseErrorMessage(error) {
@@ -832,6 +870,11 @@ function getFirebaseErrorMessage(error) {
       return "Firebase Realtime Database permission denied। Database Rules পরীক্ষা করুন।";
 
 
+    case "auth/internal-error":
+
+      return "Firebase-এর একটি অভ্যন্তরীণ সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+
+
     default:
 
       return (
@@ -846,7 +889,7 @@ function getFirebaseErrorMessage(error) {
 
 
 // ============================================================
-// FORM VALIDATION
+// VALIDATE FORM
 // ============================================================
 
 function validateForm() {
@@ -882,9 +925,7 @@ function validateForm() {
     );
 
 
-  // ----------------------------------------------------------
-  // Profile Photo
-  // ----------------------------------------------------------
+  // PHOTO
 
   if (!selectedPhotoBase64) {
 
@@ -899,9 +940,7 @@ function validateForm() {
   }
 
 
-  // ----------------------------------------------------------
-  // Name
-  // ----------------------------------------------------------
+  // NAME
 
   const nameError =
     validateName(fullName);
@@ -919,9 +958,7 @@ function validateForm() {
   }
 
 
-  // ----------------------------------------------------------
-  // Gmail
-  // ----------------------------------------------------------
+  // GMAIL
 
   if (!isValidGmail(email)) {
 
@@ -936,9 +973,7 @@ function validateForm() {
   }
 
 
-  // ----------------------------------------------------------
-  // Country
-  // ----------------------------------------------------------
+  // COUNTRY
 
   const countryError =
     validateCountry(country);
@@ -956,9 +991,7 @@ function validateForm() {
   }
 
 
-  // ----------------------------------------------------------
-  // Phone
-  // ----------------------------------------------------------
+  // PHONE
 
   if (!isValidPhone(phone)) {
 
@@ -973,9 +1006,7 @@ function validateForm() {
   }
 
 
-  // ----------------------------------------------------------
-  // Password
-  // ----------------------------------------------------------
+  // PASSWORD
 
   const passwordError =
     validatePassword(password);
@@ -993,9 +1024,7 @@ function validateForm() {
   }
 
 
-  // ----------------------------------------------------------
-  // Confirm Password
-  // ----------------------------------------------------------
+  // CONFIRM PASSWORD
 
   if (
     password !==
@@ -1013,9 +1042,7 @@ function validateForm() {
   }
 
 
-  // ----------------------------------------------------------
-  // Terms
-  // ----------------------------------------------------------
+  // TERMS
 
   if (
     !termsCheckbox?.checked
@@ -1041,14 +1068,18 @@ function validateForm() {
 
 
 // ============================================================
-// REGISTER
+// REGISTER USER
 // ============================================================
 
 async function registerUser(event) {
 
+  // VERY IMPORTANT
   event.preventDefault();
+  event.stopPropagation();
 
-  if (registerBusy) return;
+  if (registerBusy) {
+    return;
+  }
 
   registerBusy = true;
 
@@ -1071,24 +1102,26 @@ async function registerUser(event) {
   try {
 
     // --------------------------------------------------------
-    // Wait for Firebase Auth persistence
+    // Firebase ready
     // --------------------------------------------------------
 
     try {
 
-      await authReady;
+      if (authReady) {
+        await authReady;
+      }
 
     } catch (error) {
 
       console.warn(
-        "Auth persistence warning:",
+        "Auth ready warning:",
         error
       );
     }
 
 
     // --------------------------------------------------------
-    // Create Firebase Authentication Account
+    // CREATE AUTH ACCOUNT
     // --------------------------------------------------------
 
     const credential =
@@ -1104,6 +1137,7 @@ async function registerUser(event) {
 
 
     if (!user) {
+
       throw new Error(
         "USER_CREATION_FAILED"
       );
@@ -1111,7 +1145,7 @@ async function registerUser(event) {
 
 
     // --------------------------------------------------------
-    // Generate AYNA ID
+    // AYNA ID
     // --------------------------------------------------------
 
     const aynaId =
@@ -1119,7 +1153,7 @@ async function registerUser(event) {
 
 
     // --------------------------------------------------------
-    // Save profile in RTDB
+    // RTDB PROFILE
     // --------------------------------------------------------
 
     await createUserRecord(
@@ -1137,14 +1171,14 @@ async function registerUser(event) {
 
 
     // --------------------------------------------------------
-    // Send Email Verification
+    // EMAIL VERIFICATION
     // --------------------------------------------------------
 
     await sendVerification(user);
 
 
     // --------------------------------------------------------
-    // Refresh Firebase user
+    // RELOAD USER
     // --------------------------------------------------------
 
     try {
@@ -1161,10 +1195,7 @@ async function registerUser(event) {
 
 
     // --------------------------------------------------------
-    // IMPORTANT:
-    // DO NOT SIGN OUT HERE.
-    //
-    // verify-email.js needs auth.currentUser.
+    // DO NOT SIGN OUT
     // --------------------------------------------------------
 
     showMessage(
@@ -1173,9 +1204,7 @@ async function registerUser(event) {
     );
 
 
-    // --------------------------------------------------------
-    // Clear sensitive password fields
-    // --------------------------------------------------------
+    // Clear password fields
 
     if (regPassword) {
       regPassword.value = "";
@@ -1187,15 +1216,19 @@ async function registerUser(event) {
 
 
     // --------------------------------------------------------
-    // Go to verification page
+    // VERIFICATION PAGE
     // --------------------------------------------------------
 
-    setTimeout(() => {
+    setTimeout(
+      function () {
 
-      window.location.href =
-        "./verify-email.html";
+        window.location.replace(
+          "./verify-email.html"
+        );
 
-    }, 1000);
+      },
+      1000
+    );
 
 
   } catch (error) {
@@ -1205,18 +1238,10 @@ async function registerUser(event) {
       error
     );
 
-
-    // --------------------------------------------------------
-    // If Auth account was created but RTDB failed,
-    // user may still exist in Firebase Authentication.
-    // Do not automatically create another account.
-    // --------------------------------------------------------
-
     showMessage(
       getFirebaseErrorMessage(error),
       "error"
     );
-
 
   } finally {
 
@@ -1228,14 +1253,46 @@ async function registerUser(event) {
 
 
 // ============================================================
-// FORM EVENT
+// FORM SUBMIT
 // ============================================================
 
 if (registerForm) {
 
   registerForm.addEventListener(
     "submit",
-    registerUser
+    registerUser,
+    false
+  );
+}
+
+
+// ============================================================
+// BLOCK ENTER FROM ACCIDENTAL NAVIGATION
+// ============================================================
+
+if (registerForm) {
+
+  registerForm.addEventListener(
+    "keydown",
+    function (event) {
+
+      if (
+        event.key === "Enter" &&
+        event.target &&
+        event.target.tagName !== "TEXTAREA"
+      ) {
+
+        // Allow Enter only when submitting from
+        // the actual register button.
+
+        if (
+          event.target !== registerButton
+        ) {
+
+          event.preventDefault();
+        }
+      }
+    }
   );
 }
 
@@ -1248,7 +1305,7 @@ if (regConfirmPassword) {
 
   regConfirmPassword.addEventListener(
     "input",
-    () => {
+    function () {
 
       const password =
         regPassword?.value || "";
@@ -1256,7 +1313,13 @@ if (regConfirmPassword) {
       const confirm =
         regConfirmPassword.value || "";
 
-      if (!confirm) return;
+      if (!confirm) {
+
+        regConfirmPassword.style.borderColor =
+          "";
+
+        return;
+      }
 
       if (password === confirm) {
 
@@ -1281,7 +1344,7 @@ if (regEmail) {
 
   regEmail.addEventListener(
     "blur",
-    () => {
+    function () {
 
       regEmail.value =
         normalizeEmail(
@@ -1300,12 +1363,30 @@ if (regPhone) {
 
   regPhone.addEventListener(
     "blur",
-    () => {
+    function () {
 
       regPhone.value =
         normalizePhone(
           regPhone.value
         );
+    }
+  );
+}
+
+
+// ============================================================
+// PREVENT BUTTON DEFAULT ACTION
+// ============================================================
+
+if (registerButton) {
+
+  registerButton.type = "submit";
+
+  registerButton.addEventListener(
+    "click",
+    function (event) {
+
+      event.stopPropagation();
     }
   );
 }
