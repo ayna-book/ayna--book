@@ -38,7 +38,46 @@ const featureContainer = document.getElementById("featureContainer");
 const qrContainer = document.getElementById("qrCode");
 const identityRow = document.getElementById("identityRow");
 
+const modalBackdrop = document.getElementById("featureModalBackdrop");
+const modalTitle = document.getElementById("featureModalTitle");
+const modalBody = document.getElementById("featureModalBody");
+const modalDesc = document.getElementById("featureModalDesc");
+const noteInput = document.getElementById("featureNoteInput");
+
+let activeFeatureKey = "";
+
 document.getElementById("year").textContent = new Date().getFullYear();
+
+function openFeaturePanel(featureName, targetUrl) {
+  if (targetUrl === "index.html" || featureName === "Home") {
+    closeFeaturePanel();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  activeFeatureKey = featureName;
+  modalTitle.textContent = `${featureName} — AYNA BOOK ★`;
+  modalDesc.textContent = `"${featureName}" সেকশনটি এখন 404 এড়াতে index-এর ভেতরেই সক্রিয় আছে (${targetUrl} পেইজ যুক্ত হলে সেখানেও ব্যবহার করা যাবে)। সহায়তা: ${OFFICIAL_SUPPORT_EMAIL}`;
+  noteInput.value = localStorage.getItem(`ayna_note_${featureName}`) || "";
+  modalBody.classList.remove("collapsed");
+  modalBackdrop.classList.add("open");
+}
+
+function closeFeaturePanel() {
+  modalBackdrop.classList.remove("open");
+}
+
+document.getElementById("modalMinBtn").addEventListener("click", () => {
+  modalBody.classList.toggle("collapsed");
+});
+
+document.getElementById("modalCloseBtn").addEventListener("click", closeFeaturePanel);
+
+document.getElementById("saveFeatureNoteBtn").addEventListener("click", () => {
+  if (!activeFeatureKey) return;
+  localStorage.setItem(`ayna_note_${activeFeatureKey}`, noteInput.value);
+  alert(`"${activeFeatureKey}"-এর তথ্য সংরক্ষণ করা হয়েছে।`);
+});
 
 function renderFeatures() {
   featureContainer.innerHTML = "";
@@ -46,14 +85,30 @@ function renderFeatures() {
     const card = document.createElement("a");
     card.className = "square-box";
     card.href = item.url;
+    const fullName = item.line2 ? `${item.line1} ${item.line2}` : item.line1;
     const labelHtml = item.line2 ? `${item.line1}<br>${item.line2}` : item.line1;
     card.innerHTML = `
       <span class="icon">${item.icon}</span>
       <span class="label">${labelHtml}</span>
     `;
+    card.addEventListener("click", (e) => {
+      e.preventDefault();
+      openFeaturePanel(fullName, item.url);
+    });
     featureContainer.appendChild(card);
   });
 }
+
+// ড্রয়ার, কুইক পোস্ট ও বটম নেভিগেশনের সব লিংকে 404 প্রতিরোধ
+document.querySelectorAll("a[data-feature]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const fname = link.getAttribute("data-feature") || link.textContent.trim();
+    const href = link.getAttribute("href") || "";
+    closeDrawer();
+    openFeaturePanel(fname, href);
+  });
+});
 
 function generateAccountQR(uid) {
   qrContainer.innerHTML = "";
@@ -142,13 +197,11 @@ document.getElementById("closeMenu").addEventListener("click", closeDrawer);
 document.getElementById("drawerMinBtn").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
 
-// ছোট '_' আইকন: প্রোফাইল ও QR সারি সংকুচিত/প্রসারিত করে
 document.getElementById("minimizeBarBtn").addEventListener("click", () => {
   if (!identityRow) return;
   identityRow.style.display = identityRow.style.display === "none" ? "grid" : "none";
 });
 
-// ছোট '✕' আইকন: পেইজ থেকে বেরিয়ে আসার চেষ্টা করে (অথবা আগের পেইজে ফিরে যায়)
 document.getElementById("exitAppBtn").addEventListener("click", () => {
   if (window.history.length > 1) {
     window.history.back();
@@ -160,7 +213,7 @@ document.getElementById("exitAppBtn").addEventListener("click", () => {
 document.getElementById("logout").addEventListener("click", async () => {
   try {
     await signOut(auth);
-    window.location.href = "login.html";
+    openFeaturePanel("LOG OUT সম্পন্ন", "login.html");
   } catch (error) {
     alert("লগআউট করতে সমস্যা হয়েছে: " + error.message);
   }
