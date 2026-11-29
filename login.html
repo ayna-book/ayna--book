@@ -13,6 +13,11 @@
     content="#071126"
   >
 
+  <meta
+    name="mobile-web-app-capable"
+    content="yes"
+  >
+
   <title>AYNA BOOK ★ — Login</title>
 
   <style>
@@ -21,173 +26,275 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
+    html {
       width: 100%;
       min-height: 100%;
-      background: #050912;
-      color: #ffffff;
-      font-family: Arial, Helvetica, sans-serif;
+      background: #03060d;
     }
 
     body {
+      margin: 0;
+      width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
+
+      background:
+        radial-gradient(
+          circle at 50% 0%,
+          rgba(28, 65, 130, 0.42),
+          transparent 42%
+        ),
+        linear-gradient(
+          180deg,
+          #071126 0%,
+          #050a18 55%,
+          #02050b 100%
+        );
+
+      color: #ffffff;
+
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
       overflow-x: hidden;
     }
 
+    body.keyboard-open {
+      min-height: 100%;
+    }
+
     button,
-    input {
+    input,
+    a {
       font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     button {
       cursor: pointer;
     }
 
+    /* =====================================================
+       MAIN PHONE SCREEN
+    ===================================================== */
+
     .page {
       width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
+
       display: flex;
       justify-content: center;
-      padding:
-        max(18px, env(safe-area-inset-top))
-        14px
-        max(24px, env(safe-area-inset-bottom));
 
-      background:
-        radial-gradient(
-          circle at 50% 0%,
-          rgba(31, 66, 130, 0.35),
-          transparent 42%
-        ),
-        linear-gradient(
-          180deg,
-          #071126 0%,
-          #050a18 50%,
-          #03060d 100%
-        );
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
     }
 
     .container {
       width: 100%;
-      max-width: 720px;
+      max-width: 620px;
     }
 
+    /* =====================================================
+       BRAND
+    ===================================================== */
+
     .brand {
+      width: 100%;
       text-align: center;
-      padding: 12px 8px 22px;
+
+      padding:
+        12px
+        4px
+        14px;
     }
 
     .brand-title {
       margin: 0;
+
       color: #ffd84a;
-      font-size: clamp(30px, 8vw, 52px);
+
+      font-size:
+        clamp(30px, 9vw, 48px);
+
       font-weight: 900;
-      letter-spacing: 1px;
-      line-height: 1.1;
+
+      line-height: 1.05;
+
+      letter-spacing: 0.5px;
+
+      text-shadow:
+        0 3px 18px rgba(255, 216, 74, 0.12);
     }
 
     .brand-subtitle {
-      margin-top: 9px;
+      margin-top: 7px;
+
       color: #ffffff;
-      font-size: clamp(19px, 5vw, 29px);
-      font-weight: 700;
+
+      font-size:
+        clamp(18px, 5vw, 26px);
+
+      font-weight: 800;
+
+      line-height: 1.2;
     }
+
+    /* =====================================================
+       CARD
+    ===================================================== */
 
     .card {
       width: 100%;
-      border: 1px solid #d4af37;
-      border-radius: 22px;
+
+      border:
+        1px solid #d4af37;
+
+      border-radius: 18px;
 
       background:
         linear-gradient(
           180deg,
-          rgba(13, 24, 48, 0.98),
-          rgba(5, 10, 24, 0.98)
+          rgba(13, 25, 50, 0.98),
+          rgba(5, 10, 24, 0.99)
         );
 
       box-shadow:
-        0 0 25px rgba(212, 175, 55, 0.10),
-        0 15px 45px rgba(0, 0, 0, 0.45);
+        0 0 25px rgba(212, 175, 55, 0.08),
+        0 12px 35px rgba(0, 0, 0, 0.45);
 
-      padding: 22px 18px;
+      padding:
+        18px 13px 16px;
     }
+
+    /* =====================================================
+       TITLES
+    ===================================================== */
 
     .section-title {
       margin: 0;
+
       text-align: center;
+
       color: #ffffff;
-      font-size: clamp(25px, 6vw, 38px);
+
+      font-size:
+        clamp(24px, 7vw, 36px);
+
       font-weight: 900;
-      line-height: 1.25;
+
+      line-height: 1.2;
     }
 
     .section-description {
-      margin: 10px 0 22px;
+      margin:
+        8px 0 16px;
+
       text-align: center;
-      color: #d7deed;
-      font-size: clamp(17px, 4.5vw, 22px);
-      line-height: 1.55;
+
+      color: #cfd8e8;
+
+      font-size:
+        clamp(15px, 4.3vw, 20px);
+
+      line-height: 1.45;
     }
 
     .firebase-label {
-      display: block;
-      margin-bottom: 15px;
-      padding: 13px 14px;
+      width: 100%;
 
-      border: 1px solid rgba(212, 175, 55, 0.55);
-      border-radius: 13px;
+      margin-bottom: 16px;
 
-      background: rgba(212, 175, 55, 0.07);
+      padding: 10px;
+
+      border:
+        1px solid rgba(212, 175, 55, 0.55);
+
+      border-radius: 11px;
+
+      background:
+        rgba(212, 175, 55, 0.06);
+
       color: #ffd84a;
 
       text-align: center;
-      font-size: clamp(17px, 4.4vw, 22px);
+
+      font-size:
+        clamp(15px, 4vw, 20px);
+
       font-weight: 800;
     }
 
+    /* =====================================================
+       FORM
+    ===================================================== */
+
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 15px;
     }
 
     label {
       display: block;
-      margin-bottom: 9px;
+
+      margin-bottom: 7px;
+
       color: #ffffff;
-      font-size: clamp(18px, 4.8vw, 23px);
+
+      font-size:
+        clamp(17px, 4.7vw, 22px);
+
       font-weight: 800;
+
+      line-height: 1.3;
     }
 
     input {
+      display: block;
+
       width: 100%;
-      min-height: 58px;
 
-      padding: 14px 16px;
+      min-height: 56px;
 
-      border: 1px solid #52617e;
-      border-radius: 14px;
+      padding:
+        13px 14px;
+
+      border:
+        1px solid #52617e;
+
+      border-radius: 13px;
 
       outline: none;
 
       background: #080f20;
+
       color: #ffffff;
 
-      font-size: clamp(17px, 4.7vw, 21px);
+      font-size:
+        clamp(16px, 4.6vw, 21px);
 
-      /* IMPORTANT:
-         Prevent mobile browser weird text selection/navigation */
+      line-height: 1.2;
+
       -webkit-user-select: text;
       user-select: text;
 
       touch-action: manipulation;
+
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     input::placeholder {
-      color: #8d99ad;
+      color: #8996aa;
       opacity: 1;
     }
 
@@ -195,67 +302,106 @@
       border-color: #ffd84a;
 
       box-shadow:
-        0 0 0 3px rgba(255, 216, 74, 0.12);
+        0 0 0 3px
+        rgba(255, 216, 74, 0.12);
     }
+
+    input:-webkit-autofill {
+      -webkit-text-fill-color: #ffffff;
+
+      box-shadow:
+        0 0 0 1000px #080f20 inset;
+
+      transition:
+        background-color 9999s ease-out;
+    }
+
+    /* =====================================================
+       PASSWORD
+    ===================================================== */
 
     .password-wrap {
       position: relative;
+      width: 100%;
     }
 
     .password-wrap input {
-      padding-right: 90px;
+      padding-right: 88px;
     }
 
     .show-password {
       position: absolute;
-      right: 7px;
-      top: 7px;
-      bottom: 7px;
 
-      min-width: 76px;
+      right: 5px;
+      top: 5px;
+      bottom: 5px;
 
-      border: 1px solid #d4af37;
-      border-radius: 10px;
+      min-width: 74px;
 
-      background: #101b34;
+      border:
+        1px solid #d4af37;
+
+      border-radius: 9px;
+
+      background: #111c34;
+
       color: #ffd84a;
 
-      font-size: 15px;
-      font-weight: 800;
+      font-size: 14px;
 
-      z-index: 2;
+      font-weight: 900;
+
+      touch-action: manipulation;
     }
 
     .show-password:active {
       transform: scale(0.97);
     }
 
+    /* =====================================================
+       LOGIN BUTTON
+    ===================================================== */
+
     .primary-button {
+      display: flex;
+
       width: 100%;
-      min-height: 62px;
+
+      min-height: 58px;
+
       margin-top: 4px;
 
-      border: 1px solid #ffd84a;
-      border-radius: 15px;
+      align-items: center;
+      justify-content: center;
+
+      border:
+        1px solid #ffd84a;
+
+      border-radius: 13px;
 
       background:
         linear-gradient(
           180deg,
-          #d4af37,
+          #e0ba3e,
           #a78317
         );
 
       color: #050912;
 
-      font-size: clamp(21px, 5.5vw, 27px);
+      font-size:
+        clamp(20px, 5.8vw, 27px);
+
       font-weight: 900;
 
       box-shadow:
-        0 7px 20px rgba(212, 175, 55, 0.16);
+        0 6px 18px
+        rgba(212, 175, 55, 0.15);
+
+      touch-action: manipulation;
     }
 
     .primary-button:active {
-      transform: translateY(1px);
+      transform: scale(0.99);
     }
 
     .primary-button:disabled {
@@ -263,31 +409,51 @@
       cursor: wait;
     }
 
+    /* =====================================================
+       LINKS
+    ===================================================== */
+
     .links {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 18px;
+      display: grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap: 8px;
+
+      margin-top: 12px;
     }
 
     .action-link {
       width: 100%;
-      min-height: 52px;
+
+      min-height: 51px;
 
       display: flex;
+
       align-items: center;
       justify-content: center;
 
-      border: 1px solid #394a68;
-      border-radius: 13px;
+      padding: 8px;
+
+      border:
+        1px solid #394a68;
+
+      border-radius: 11px;
 
       background: #0a1328;
+
       color: #ffffff;
 
       text-decoration: none;
 
-      font-size: clamp(17px, 4.5vw, 21px);
+      font-size:
+        clamp(14px, 4vw, 19px);
+
       font-weight: 800;
+
+      line-height: 1.25;
+
       text-align: center;
 
       touch-action: manipulation;
@@ -302,20 +468,32 @@
       transform: scale(0.985);
     }
 
+    /* =====================================================
+       MESSAGE
+    ===================================================== */
+
     .message {
       display: none;
 
-      margin: 18px 0 0;
-      padding: 14px;
+      width: 100%;
 
-      border-radius: 13px;
-      border: 1px solid #59677f;
+      margin-top: 12px;
+
+      padding: 11px;
+
+      border:
+        1px solid #52617e;
+
+      border-radius: 11px;
 
       background: #0a1222;
+
       color: #ffffff;
 
-      font-size: 17px;
-      line-height: 1.5;
+      font-size: 15px;
+
+      line-height: 1.45;
+
       text-align: center;
 
       white-space: pre-line;
@@ -342,38 +520,80 @@
       color: #ffe99a;
     }
 
-    .reset-box {
-      margin-top: 25px;
-      padding-top: 22px;
-      border-top: 1px solid #293752;
+    /* =====================================================
+       SECTIONS
+    ===================================================== */
+
+    .reset-box,
+    .help-box,
+    .register-box {
+      margin-top: 18px;
+
+      padding-top: 17px;
+
+      border-top:
+        1px solid #293752;
     }
 
-    .reset-title {
-      margin: 0 0 8px;
+    .reset-title,
+    .help-title,
+    .register-title {
+      margin:
+        0 0 7px;
+
       color: #ffd84a;
-      font-size: clamp(21px, 5.2vw, 27px);
+
+      font-size:
+        clamp(19px, 5vw, 26px);
+
       font-weight: 900;
+
+      line-height: 1.25;
     }
 
-    .reset-description {
-      margin: 0 0 17px;
+    .help-title {
+      color: #ffffff;
+    }
+
+    .reset-description,
+    .help-text,
+    .register-description {
+      margin:
+        0 0 12px;
+
       color: #c5cede;
-      font-size: 16px;
+
+      font-size:
+        clamp(14px, 3.8vw, 17px);
+
       line-height: 1.5;
     }
 
     .secondary-button {
-      width: 100%;
-      min-height: 58px;
+      display: flex;
 
-      border: 1px solid #d4af37;
-      border-radius: 14px;
+      width: 100%;
+
+      min-height: 54px;
+
+      align-items: center;
+      justify-content: center;
+
+      border:
+        1px solid #d4af37;
+
+      border-radius: 12px;
 
       background: #101a30;
+
       color: #ffd84a;
 
-      font-size: clamp(18px, 4.8vw, 22px);
+      font-size:
+        clamp(16px, 4.5vw, 21px);
+
       font-weight: 900;
+
+      touch-action: manipulation;
     }
 
     .secondary-button:disabled {
@@ -381,32 +601,19 @@
       cursor: wait;
     }
 
-    .help-box {
-      margin-top: 25px;
-      padding-top: 22px;
-      border-top: 1px solid #293752;
-    }
-
-    .help-title {
-      margin: 0 0 10px;
-      color: #ffffff;
-      font-size: clamp(21px, 5vw, 27px);
-      font-weight: 900;
-    }
-
-    .help-text {
-      margin: 0;
-      color: #c5cede;
-      font-size: 17px;
-      line-height: 1.6;
-    }
+    /* =====================================================
+       AI BOX
+    ===================================================== */
 
     .ai-box {
-      margin-top: 16px;
-      padding: 17px;
+      margin-top: 12px;
 
-      border: 1px solid #31598b;
-      border-radius: 15px;
+      padding: 13px;
+
+      border:
+        1px solid #31598b;
+
+      border-radius: 13px;
 
       background:
         linear-gradient(
@@ -417,81 +624,87 @@
     }
 
     .ai-title {
+      margin-bottom: 7px;
+
       color: #70d7ff;
-      font-size: clamp(19px, 4.8vw, 24px);
+
+      font-size:
+        clamp(17px, 4.6vw, 23px);
+
       font-weight: 900;
-      margin-bottom: 9px;
     }
 
     .ai-text {
+      margin-bottom: 11px;
+
       color: #ffffff;
-      font-size: 17px;
-      line-height: 1.55;
-      margin-bottom: 14px;
+
+      font-size:
+        clamp(14px, 4vw, 17px);
+
+      line-height: 1.5;
     }
 
     .ai-buttons {
-      display: flex;
-      gap: 10px;
+      display: grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap: 7px;
     }
 
     .ai-button {
-      flex: 1;
-      min-height: 52px;
+      min-height: 47px;
 
-      border: 1px solid #52617e;
-      border-radius: 12px;
+      border:
+        1px solid #52617e;
+
+      border-radius: 10px;
 
       background: #0a1429;
+
       color: #ffffff;
 
-      font-size: 16px;
+      font-size: 14px;
+
       font-weight: 800;
+
+      touch-action: manipulation;
     }
 
-    .register-box {
-      margin-top: 25px;
-      padding: 20px 0 0;
-
-      border-top: 1px solid #293752;
-
-      text-align: center;
-    }
-
-    .register-title {
-      margin: 0 0 8px;
-      color: #ffd84a;
-      font-size: clamp(21px, 5vw, 27px);
-      font-weight: 900;
-    }
-
-    .register-description {
-      margin: 0 0 16px;
-      color: #c5cede;
-      font-size: 17px;
-      line-height: 1.5;
-    }
+    /* =====================================================
+       FOOTER
+    ===================================================== */
 
     .footer {
-      padding: 22px 10px 5px;
+      padding:
+        14px 5px 5px;
 
       text-align: center;
 
-      color: #9da8bb;
+      color: #7f8ca1;
 
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 13px;
+
+      line-height: 1.4;
     }
 
     .footer strong {
       color: #ffd84a;
     }
 
+    /* =====================================================
+       LOADING DOTS
+    ===================================================== */
+
     .loading-dots {
       display: inline-flex;
-      gap: 5px;
+
+      gap: 4px;
+
       align-items: center;
-      justify-content: center;
+
       margin-left: 7px;
     }
 
@@ -529,42 +742,48 @@
       }
     }
 
-    @media (max-width: 380px) {
+    /* =====================================================
+       SMALL PHONES
+    ===================================================== */
+
+    @media (max-width: 360px) {
+
       .page {
-        padding-left: 10px;
-        padding-right: 10px;
+        padding-left: 7px;
+        padding-right: 7px;
       }
 
       .card {
-        padding: 18px 13px;
-        border-radius: 18px;
-      }
-
-      input {
-        min-height: 55px;
-      }
-
-      .primary-button {
-        min-height: 58px;
-      }
-    }
-
-    @media (min-width: 700px) {
-      .page {
-        padding-top: 35px;
-        padding-bottom: 40px;
-      }
-
-      .card {
-        padding: 30px;
+        padding:
+          16px 11px 14px;
       }
 
       .links {
-        flex-direction: row;
+        grid-template-columns:
+          1fr 1fr;
       }
 
-      .links .action-link {
-        flex: 1;
+      input {
+        min-height: 54px;
+      }
+    }
+
+    /* =====================================================
+       LARGE SCREENS
+    ===================================================== */
+
+    @media (min-width: 700px) {
+
+      .page {
+        padding-top: 28px;
+      }
+
+      .card {
+        padding: 26px;
+      }
+
+      .links {
+        gap: 12px;
       }
     }
   </style>
@@ -604,18 +823,12 @@
         </div>
 
 
-        <!-- =================================================
-             LOGIN FORM
-             IMPORTANT:
-             onsubmit prevents browser navigation.
-        ================================================== -->
+        <!-- LOGIN -->
 
         <form
           id="loginForm"
-          action="javascript:void(0)"
           method="post"
           novalidate
-          onsubmit="return false;"
         >
 
           <div class="form-group">
@@ -703,11 +916,13 @@
             id="registerLink"
             class="action-link gold"
           >
-            এখনও রেজিস্ট্রেশন করেননি? রেজিস্ট্রেশন
+            রেজিস্ট্রেশন করুন
           </a>
 
         </div>
 
+
+        <!-- RESET -->
 
         <section
           id="reset"
@@ -715,12 +930,12 @@
         >
 
           <h3 class="reset-title">
-            🔍 অ্যাকাউন্ট লুকআপ
+            🔍 পাসওয়ার্ড রিসেট
           </h3>
 
           <p class="reset-description">
-            আপনার অ্যাকাউন্টের পাসওয়ার্ড ভুলে গেলে
-            নিরাপদ Password Reset ব্যবহার করুন।
+            পাসওয়ার্ড ভুলে গেলে আপনার Gmail দিয়ে
+            নিরাপদ Password Reset Link পাঠান।
           </p>
 
           <div class="form-group">
@@ -759,6 +974,8 @@
         </section>
 
 
+        <!-- HELP -->
+
         <section class="help-box">
 
           <h3 class="help-title">
@@ -766,8 +983,8 @@
           </h3>
 
           <p class="help-text">
-            প্রিয় গ্রাহক, আমরা সর্বদা চেষ্টা করি
-            আপনাদের সেবা দিতে।
+            আপনার অ্যাকাউন্টে প্রবেশ করতে Gmail এবং
+            সঠিক পাসওয়ার্ড ব্যবহার করুন।
           </p>
 
           <div class="ai-box">
@@ -780,8 +997,8 @@
               id="aiMessage"
               class="ai-text"
             >
-              প্রিয় স্যার, আপনার জন্য একটি বার্তা আছে...
-              আপনি কি শুনতে চান?
+              আপনার Login বা Registration সম্পর্কে
+              সাহায্য দরকার?
             </div>
 
             <div class="ai-buttons">
@@ -809,10 +1026,12 @@
         </section>
 
 
+        <!-- REGISTER -->
+
         <section class="register-box">
 
           <h3 class="register-title">
-            🌍 AYNA সদস্য অ্যাকাউন্ট রেজিস্ট্রেশন
+            🌍 AYNA সদস্য অ্যাকাউন্ট
           </h3>
 
           <p class="register-description">
@@ -833,9 +1052,15 @@
 
 
       <footer class="footer">
-        <strong>AYNA BOOK ★</strong>
+
+        <strong>
+          AYNA BOOK ★
+        </strong>
+
         <br>
+
         Connect • Share • Create
+
       </footer>
 
     </div>
@@ -843,223 +1068,12 @@
   </main>
 
 
-  <!-- =====================================================
-       LOGIN JAVASCRIPT
-  ====================================================== -->
+  <!-- শুধুমাত্র একটি JavaScript -->
 
-  <script type="module">
-    import "./login.js";
-
-    /*
-      Extra protection:
-      Browser যেন form-এর default navigation না করে।
-      login.js নিজের submit listener দিয়ে Firebase Login
-      চালাতে পারবে।
-    */
-
-    const form =
-      document.getElementById("loginForm");
-
-    if (form) {
-
-      form.addEventListener(
-        "submit",
-        function (event) {
-
-          event.preventDefault();
-          event.stopPropagation();
-
-        },
-        true
-      );
-
-    }
-  </script>
-
-
-  <!-- =====================================================
-       UI JAVASCRIPT
-  ====================================================== -->
-
-  <script>
-    document.addEventListener(
-      "DOMContentLoaded",
-      function () {
-
-        /* ===============================================
-           PASSWORD SHOW / HIDE
-        =============================================== */
-
-        const password =
-          document.getElementById(
-            "loginPassword"
-          );
-
-        const toggle =
-          document.getElementById(
-            "toggleLoginPassword"
-          );
-
-        if (password && toggle) {
-
-          toggle.addEventListener(
-            "click",
-            function (event) {
-
-              event.preventDefault();
-              event.stopPropagation();
-
-              const hidden =
-                password.type === "password";
-
-              password.type =
-                hidden
-                  ? "text"
-                  : "password";
-
-              toggle.textContent =
-                hidden
-                  ? "লুকান"
-                  : "দেখুন";
-
-            }
-          );
-
-        }
-
-
-        /* ===============================================
-           FORGOT PASSWORD
-        =============================================== */
-
-        const forgot =
-          document.getElementById(
-            "forgotPasswordLink"
-          );
-
-        const reset =
-          document.getElementById(
-            "reset"
-          );
-
-        if (forgot && reset) {
-
-          forgot.addEventListener(
-            "click",
-            function (event) {
-
-              event.preventDefault();
-
-              reset.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-              });
-
-              setTimeout(
-                function () {
-
-                  const input =
-                    document.getElementById(
-                      "resetEmail"
-                    );
-
-                  if (input) {
-                    input.focus();
-                  }
-
-                },
-                450
-              );
-
-            }
-          );
-
-        }
-
-
-        /* ===============================================
-           AI VOICE
-        =============================================== */
-
-        const listen =
-          document.getElementById(
-            "aiListenButton"
-          );
-
-        const aiMessage =
-          document.getElementById(
-            "aiMessage"
-          );
-
-        if (listen && aiMessage) {
-
-          listen.addEventListener(
-            "click",
-            function (event) {
-
-              event.preventDefault();
-
-              if (
-                !("speechSynthesis" in window)
-              ) {
-
-                aiMessage.textContent =
-                  "আপনার ডিভাইসে Voice Assistant সমর্থিত নয়।";
-
-                return;
-              }
-
-              window.speechSynthesis.cancel();
-
-              const utterance =
-                new SpeechSynthesisUtterance(
-                  aiMessage.textContent
-                );
-
-              utterance.lang = "bn-BD";
-              utterance.rate = 0.9;
-              utterance.pitch = 1;
-
-              window.speechSynthesis.speak(
-                utterance
-              );
-
-            }
-          );
-
-        }
-
-
-        /* ===============================================
-           AI MORE
-        =============================================== */
-
-        const more =
-          document.getElementById(
-            "aiMoreButton"
-          );
-
-        if (more && aiMessage) {
-
-          more.addEventListener(
-            "click",
-            function (event) {
-
-              event.preventDefault();
-
-              aiMessage.textContent =
-                "আপনার Gmail এবং পাসওয়ার্ড সঠিকভাবে দিন। " +
-                "পাসওয়ার্ড ভুলে গেলে Password Reset ব্যবহার করুন। " +
-                "নতুন সদস্য হলে রেজিস্ট্রেশন করুন।";
-
-            }
-          );
-
-        }
-
-      }
-    );
-  </script>
+  <script
+    type="module"
+    src="./login.js"
+  ></script>
 
 </body>
 </html>
