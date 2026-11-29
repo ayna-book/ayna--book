@@ -1,53 +1,81 @@
-// =========================================================
-// AYNA BOOK
-// FIREBASE APP COMPATIBILITY FILE
-// Firebase SDK: 13.4.0
-// Main initialization: firebase-init.js
-// =========================================================
+// ============================================================
+// AYNA BOOK ★
+// FIREBASE APP CONFIGURATION
+// GitHub Pages / HTML / JavaScript
+// Firebase SDK 13.4.0
+// ============================================================
 
 import {
-  app,
-  auth,
-  database,
-  firebaseConfig,
-  authReady,
-  watchFirebaseConnection,
-  setUserPresence,
-  setUserOffline
-} from "./firebase-init.js";
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-// =========================================================
-// GLOBAL ACCESS
-// =========================================================
+import {
+  getAuth
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-window.AYNA_APP = {
-  app,
-  auth,
-  database,
-  firebaseConfig,
-  authReady,
-  watchFirebaseConnection,
-  setUserPresence,
-  setUserOffline
+import {
+  getDatabase
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+// ============================================================
+// FIREBASE CONFIG
+// ============================================================
+
+const firebaseConfig = {
+
+  apiKey:
+    "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+
+  authDomain:
+    "ayna-book.firebaseapp.com",
+
+  databaseURL:
+    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+  projectId:
+    "ayna-book",
+
+  storageBucket:
+    "ayna-book.firebasestorage.app",
+
+  messagingSenderId:
+    "805601138500",
+
+  appId:
+    "1:805601138500:web:47acdc90cb0cb521626911",
+
+  measurementId:
+    "G-RKHHSKNB4B"
 };
 
-window.AYNA_AUTH = auth;
-window.AYNA_DATABASE = database;
-window.AYNA_FIREBASE = window.AYNA_APP;
+// ============================================================
+// INITIALIZE FIREBASE
+// ============================================================
 
-// =========================================================
+const app =
+  initializeApp(firebaseConfig);
+
+// ============================================================
+// FIREBASE AUTHENTICATION
+// ============================================================
+
+const auth =
+  getAuth(app);
+
+// ============================================================
+// REALTIME DATABASE
+// ============================================================
+
+const database =
+  getDatabase(app);
+
+// ============================================================
 // EXPORT
-// =========================================================
+// ============================================================
 
 export {
   app,
   auth,
   database,
-  firebaseConfig,
-  authReady,
-  watchFirebaseConnection,
-  setUserPresence,
-  setUserOffline
+  firebaseConfig
 };
-
-console.log("AYNA BOOK Firebase connected successfully.");
