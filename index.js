@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 export const OFFICIAL_SUPPORT_EMAIL = "aynabookofficial@gmail.com";
 
@@ -160,10 +160,38 @@ const modalTitle = document.getElementById("featureModalTitle");
 const modalBody = document.getElementById("featureModalBody");
 const innerSquareGrid = document.getElementById("innerSquareGrid");
 const noteInput = document.getElementById("featureNoteInput");
+const syncStatusEl = document.getElementById("syncStatus");
 
 let activeFeatureKey = "";
+let currentUser = null;
+let unsubscribeFeatureListener = null;
 
 document.getElementById("year").textContent = new Date().getFullYear();
+
+function sanitizePathSegment(text) {
+  return encodeURIComponent(text.trim()).replace(/\./g, "%2E");
+}
+
+function getFeatureDbPath(featureName) {
+  const safeKey = sanitizePathSegment(featureName);
+  if (currentUser && currentUser.uid) {
+    return `users/${currentUser.uid}/featureNotes/${safeKey}`;
+  }
+  return `publicFeatures/${safeKey}`;
+}
+
+function setSyncStatus(message) {
+  if (syncStatusEl) {
+    syncStatusEl.textContent = message;
+  }
+}
+
+function detachFeatureListener() {
+  if (typeof unsubscribeFeatureListener === "function") {
+    unsubscribeFeatureListener();
+    unsubscribeFeatureListener = null;
+  }
+}
 
 function buildInnerSquareCards(featureName) {
   const cards = FEATURE_CARDS_MAP[featureName] || [
@@ -187,10 +215,39 @@ function buildInnerSquareCards(featureName) {
       const snippet = `[${featureName} - ${c.label}] `;
       if (!currentVal.includes(snippet)) {
         noteInput.value = currentVal ? `${currentVal}\n${snippet}` : snippet;
+        setSyncStatus("অপশন যুক্ত হয়েছে — সংরক্ষণ করুন চাপুন");
       }
     });
     innerSquareGrid.appendChild(div);
   });
+}
+
+function subscribeToFeatureData(featureName) {
+  detachFeatureListener();
+  const localKey = `ayna_note_${featureName}`;
+  const localSaved = localStorage.getItem(localKey) || "";
+  noteInput.value = localSaved;
+
+  const dbPath = getFeatureDbPath(featureName);
+  const featureRef = ref(db, dbPath);
+  setSyncStatus("Firebase থেকে ডেটা লোড হচ্ছে...");
+
+  unsubscribeFeatureListener = onValue(
+    featureRef,
+    (snapshot) => {
+      const data = snapshot.val();
+      if (data && typeof data.text === "string") {
+        noteInput.value = data.text;
+        localStorage.setItem(localKey, data.text);
+        setSyncStatus("Firebase-এর সাথে সিঙ্ক হয়েছে");
+      } else {
+        setSyncStatus(currentUser ? "Firebase ইউজার পাথ প্রস্তুত" : "Firebase পাবলিক পাথ প্রস্তুত");
+      }
+    },
+    (error) => {
+      setSyncStatus(`স্থানীয় মোড সক্রিয় (${error.code || "Firebase সীমাবদ্ধতা"})`);
+    }
+  );
 }
 
 function openFeaturePanel(featureName, targetUrl) {
@@ -203,12 +260,13 @@ function openFeaturePanel(featureName, targetUrl) {
   activeFeatureKey = featureName;
   modalTitle.textContent = `${featureName} ★`;
   buildInnerSquareCards(featureName);
-  noteInput.value = localStorage.getItem(`ayna_note_${featureName}`) || "";
   modalBody.classList.remove("collapsed");
   modalBackdrop.classList.add("open");
+  subscribeToFeatureData(featureName);
 }
 
 function closeFeaturePanel() {
+  detachFeatureListener();
   modalBackdrop.classList.remove("open");
 }
 
@@ -218,10 +276,28 @@ document.getElementById("modalMinBtn").addEventListener("click", () => {
 
 document.getElementById("modalCloseBtn").addEventListener("click", closeFeaturePanel);
 
-document.getElementById("saveFeatureNoteBtn").addEventListener("click", () => {
+document.getElementById("saveFeatureNoteBtn").addEventListener("click", async () => {
   if (!activeFeatureKey) return;
-  localStorage.setItem(`ayna_note_${activeFeatureKey}`, noteInput.value);
-  alert(`"${activeFeatureKey}" সংরক্ষণ করা হয়েছে।`);
+  const textToSave = noteInput.value;
+  localStorage.setItem(`ayna_note_${activeFeatureKey}`, textToSave);
+
+  const dbPath = getFeatureDbPath(activeFeatureKey);
+  setSyncStatus("Firebase-এ সংরক্ষণ হচ্ছে...");
+
+  try {
+    await set(ref(db, dbPath), {
+      feature: activeFeatureKey,
+      text: textToSave,
+      updatedAt: new Date().toISOString(),
+      uid: currentUser ? currentUser.uid : "guest",
+      supportEmail: OFFICIAL_SUPPORT_EMAIL
+    });
+    setSyncStatus("Firebase-এ সফলভাবে সংরক্ষিত হয়েছে ✓");
+    alert(`"${activeFeatureKey}" Firebase-এ সংরক্ষণ করা হয়েছে।`);
+  } catch (error) {
+    setSyncStatus("ডিভাইসে সেভ হয়েছে; Firebase অনুমতি যাচাই করুন");
+    alert(`ডিভাইসে সংরক্ষণ হয়েছে, তবে Firebase-এ সেভ হয়নি: ${error.message}`);
+  }
 });
 
 function renderFeatures() {
@@ -291,6 +367,12 @@ function showApp(userData) {
 }
 
 onAuthStateChanged(auth, (user) => {
+  currentUser = user || null;
+
+  if (activeFeatureKey && modalBackdrop.classList.contains("open")) {
+    subscribeToFeatureData(activeFeatureKey);
+  }
+
   if (user) {
     const userRef = ref(db, `users/${user.uid}`);
     onValue(userRef, (snapshot) => {
