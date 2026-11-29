@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 export const OFFICIAL_SUPPORT_EMAIL = "aynabookofficial@gmail.com";
 
@@ -165,6 +165,8 @@ const syncStatusEl = document.getElementById("syncStatus");
 let activeFeatureKey = "";
 let currentUser = null;
 let unsubscribeFeatureListener = null;
+let currentFriendsCount = 0;
+let currentUnreadAlerts = 6;
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -190,6 +192,37 @@ function detachFeatureListener() {
   if (typeof unsubscribeFeatureListener === "function") {
     unsubscribeFeatureListener();
     unsubscribeFeatureListener = null;
+  }
+}
+
+async function syncStatsToFirebase(nextFriends, nextAlerts) {
+  const safeFriends = Math.max(0, Number(nextFriends) || 0);
+  const safeAlerts = Math.max(0, Number(nextAlerts) || 0);
+
+  currentFriendsCount = safeFriends;
+  currentUnreadAlerts = safeAlerts;
+
+  document.getElementById("friendCount").textContent = `${safeFriends} friends`;
+  const badge = document.getElementById("alertBadge");
+  badge.textContent = safeAlerts;
+  badge.style.display = safeAlerts > 0 ? "inline-block" : "none";
+
+  try {
+    if (currentUser && currentUser.uid) {
+      await update(ref(db, `users/${currentUser.uid}`), {
+        friendsCount: safeFriends,
+        unreadAlerts: safeAlerts,
+        updatedAt: new Date().toISOString()
+      });
+    } else {
+      await update(ref(db, "publicStats/demoAccount"), {
+        friendsCount: safeFriends,
+        unreadAlerts: safeAlerts,
+        updatedAt: new Date().toISOString()
+      });
+    }
+  } catch (error) {
+    console.warn("Stats sync warning:", error);
   }
 }
 
@@ -300,6 +333,22 @@ document.getElementById("saveFeatureNoteBtn").addEventListener("click", async ()
   }
 });
 
+document.getElementById("addFriendBtn").addEventListener("click", () => {
+  syncStatsToFirebase(currentFriendsCount + 1, currentUnreadAlerts);
+});
+
+document.getElementById("subFriendBtn").addEventListener("click", () => {
+  syncStatsToFirebase(currentFriendsCount - 1, currentUnreadAlerts);
+});
+
+document.getElementById("addAlertBtn").addEventListener("click", () => {
+  syncStatsToFirebase(currentFriendsCount, currentUnreadAlerts + 1);
+});
+
+document.getElementById("clearAlertBtn").addEventListener("click", () => {
+  syncStatsToFirebase(currentFriendsCount, 0);
+});
+
 function renderFeatures() {
   featureContainer.innerHTML = "";
   FEATURES.forEach((item) => {
@@ -345,19 +394,20 @@ function generateAccountQR(uid) {
 }
 
 function showApp(userData) {
+  currentFriendsCount = userData.friends ?? 0;
+  currentUnreadAlerts = userData.unreadAlerts ?? 6;
+
   document.getElementById("userName").textContent = userData.name || "AYNA BOOK USER";
   document.getElementById("userEmail").textContent = userData.email || OFFICIAL_SUPPORT_EMAIL;
-  document.getElementById("friendCount").textContent = `${userData.friends ?? 0} friends`;
+  document.getElementById("friendCount").textContent = `${currentFriendsCount} friends`;
 
   if (userData.photoURL) {
     document.getElementById("profilePhoto").src = userData.photoURL;
   }
 
-  if (typeof userData.unreadAlerts === "number") {
-    const badge = document.getElementById("alertBadge");
-    badge.textContent = userData.unreadAlerts;
-    badge.style.display = userData.unreadAlerts > 0 ? "inline-block" : "none";
-  }
+  const badge = document.getElementById("alertBadge");
+  badge.textContent = currentUnreadAlerts;
+  badge.style.display = currentUnreadAlerts > 0 ? "inline-block" : "none";
 
   generateAccountQR(userData.uid || "AYNA-GUEST-001");
   renderFeatures();
@@ -396,13 +446,16 @@ onAuthStateChanged(auth, (user) => {
       });
     });
   } else {
-    showApp({
-      uid: "AYNA-BOOK-DEMO",
-      name: "AYNA BOOK USER",
-      email: OFFICIAL_SUPPORT_EMAIL,
-      friends: 0,
-      unreadAlerts: 6
-    });
+    onValue(ref(db, "publicStats/demoAccount"), (snapshot) => {
+      const demoStats = snapshot.val() || {};
+      showApp({
+        uid: "AYNA-BOOK-DEMO",
+        name: "AYNA BOOK USER",
+        email: OFFICIAL_SUPPORT_EMAIL,
+        friends: demoStats.friendsCount ?? 0,
+        unreadAlerts: demoStats.unreadAlerts ?? 6
+      });
+    }, { onlyOnce: true });
   }
 });
 
