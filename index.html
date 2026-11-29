@@ -1,188 +1,314 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07152f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b49">
 <meta name="description" content="AYNA BOOK - My World, My Story, My AYNA BOOK">
-<title>AYNA BOOK ★ | Global Digital Hub</title>
+<title>AYNA BOOK ★</title>
 
 <style>
 :root{
-  --bg:#050b19;
-  --navy:#0b1c3b;
-  --card:#101f3b;
-  --gold:#d4af37;
+  --navy:#071b49;
+  --navy2:#102b60;
+  --gold:#ffd700;
   --white:#ffffff;
-  --muted:#c5d2e8;
+  --muted:#dce6f7;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0;
   min-height:100vh;
-  background:var(--bg);
+  background:var(--navy);
   color:var(--white);
   font-family:Arial,Helvetica,sans-serif;
 }
 button,input{font:inherit}
 button,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+
 #loading{
   min-height:100vh;
   display:flex;
   align-items:center;
   justify-content:center;
   text-align:center;
-  padding:25px;
   font-size:19px;
-  color:white;
+  padding:20px;
 }
 #app{display:none}
+
+/* TOP HEADER */
 header{
-  background:linear-gradient(145deg,#15366c,#07152f);
+  padding:17px 13px 18px;
+  background:linear-gradient(145deg,#173b78,#071b49);
+  border:2px solid var(--gold);
+  border-radius:0 0 20px 20px;
+  box-shadow:0 5px 20px #0007;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:15px;
+  min-height:58px;
+}
+.menu-button{
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  background:transparent;
   border:1px solid var(--gold);
-  border-radius:0 0 22px 22px;
-  padding:25px 15px 20px;
-  text-align:center;
+  border-radius:10px;
+}
+.menu-button span{
+  display:block;
+  width:27px;
+  height:3px;
+  border-radius:5px;
+  background:white;
 }
 .brand{
-  font-size:clamp(34px,8vw,55px);
+  font-size:clamp(27px,7vw,48px);
   font-weight:900;
+  color:white;
   letter-spacing:1px;
-  color:#fff;
-  text-shadow:0 0 15px #315b9b;
+  text-shadow:0 0 14px #8ebaff;
+  line-height:1.15;
 }
-.slogan{
-  margin-top:9px;
-  font-size:clamp(12px,3vw,16px);
-  font-weight:bold;
-  letter-spacing:1px;
-  color:#fff;
+.brand .star{color:var(--gold)}
+
+/* PROFILE PHOTO AND QR */
+.identity-row{
+  width:100%;
+  max-width:500px;
+  margin:23px auto 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
 }
-.subtitle{
-  color:#e5eaf5;
-  margin:13px 0 0;
-  font-size:14px;
+.identity-item{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
 }
-.account{
-  margin:15px auto 0;
-  max-width:600px;
-  padding:12px;
-  border:1px solid #d4af37;
+.square-frame{
+  width:clamp(105px,32vw,145px);
+  height:clamp(105px,32vw,145px);
+  aspect-ratio:1/1;
+  flex-shrink:0;
+  border:3px solid var(--gold);
   border-radius:12px;
-  background:#07152f;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#102b60;
+}
+#profilePhoto{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+#qrCode{
+  width:100%;
+  height:100%;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:5px;
+}
+#qrCode img,#qrCode canvas{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain;
+}
+.identity-label{
+  text-align:center;
+  color:white;
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:.5px;
+}
+.account-info{
+  text-align:center;
+  margin:15px auto 0;
   overflow-wrap:anywhere;
 }
-.account-name{font-size:17px;font-weight:bold}
-.account-email{font-size:13px;color:#d5dfef;margin-top:5px}
-.actions{
-  display:flex;
-  gap:9px;
-  margin-top:12px;
+#userName{font-size:18px;font-weight:bold}
+#userEmail{font-size:13px;color:var(--muted);margin-top:5px}
+
+/* MOVING HEADLINE */
+.ticker{
+  margin:17px -13px -18px;
+  padding:11px 0;
+  overflow:hidden;
+  background:#102b60;
+  border-top:1px solid var(--gold);
+  border-radius:0 0 18px 18px;
 }
-.action-btn{
-  flex:1;
-  border:1px solid var(--gold);
-  background:#10264c;
+.ticker-track{
+  display:inline-block;
+  white-space:nowrap;
+  padding-left:100%;
+  font-size:15px;
+  font-weight:bold;
+  color:var(--gold);
+  animation:moveTicker 24s linear infinite;
+}
+@keyframes moveTicker{
+  from{transform:translateX(0)}
+  to{transform:translateX(-100%)}
+}
+
+/* MENU DRAWER */
+.drawer-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:#0009;
+}
+.drawer{
+  position:fixed;
+  z-index:21;
+  top:0;
+  left:0;
+  width:min(310px,85vw);
+  height:100%;
+  overflow-y:auto;
+  padding:20px;
+  background:#071b49;
+  border-right:2px solid var(--gold);
+  transform:translateX(-105%);
+  transition:transform .25s ease;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-backdrop.open{display:block}
+.drawer-title{
+  font-size:25px;
+  font-weight:900;
+  color:var(--gold);
+  margin:8px 0 20px;
+}
+.drawer a,.drawer button{
+  width:100%;
+  display:block;
+  padding:14px 12px;
+  margin:8px 0;
   color:white;
-  padding:11px 8px;
+  text-align:left;
+  text-decoration:none;
+  background:#102b60;
+  border:1px solid var(--gold);
   border-radius:9px;
   font-weight:bold;
-  text-decoration:none;
-  cursor:pointer;
 }
-.action-btn.logout{background:#402020}
+.drawer .close-menu{text-align:right;background:#402020}
+
+/* MAIN CONTENT */
 main{
-  width:100%;
-  max-width:1100px;
+  max-width:1200px;
   margin:auto;
-  padding:15px;
+  padding:14px;
 }
 .search-area{
   position:sticky;
   top:0;
   z-index:5;
   padding:10px 0;
-  background:rgba(5,11,25,.96);
+  background:#071b49f5;
 }
 #search{
   width:100%;
   padding:15px;
-  border:1px solid var(--gold);
+  border:2px solid var(--gold);
   border-radius:12px;
   outline:none;
   color:white;
-  background:#0c1a34;
-  font-size:16px;
+  background:#102b60;
+  font-size:17px;
 }
-.section{
-  margin:22px 0;
-}
+#search::placeholder{color:#dce6f7}
+
+.section{margin:24px 0}
 .section-title{
-  border-left:4px solid var(--gold);
-  padding:10px 12px;
-  margin:0 0 12px;
-  background:#0c1a34;
-  border-radius:5px;
-  font-size:20px;
-  font-weight:bold;
-  color:#fff;
+  margin:0 0 13px;
+  padding:12px;
+  color:white;
+  font-size:19px;
+  border-left:5px solid var(--gold);
+  border-radius:7px;
+  background:#102b60;
 }
 .feature-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:11px;
+  gap:12px;
 }
 .feature{
+  aspect-ratio:1/1;
+  min-width:0;
   display:flex;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
-  min-height:86px;
-  padding:13px 8px;
-  border:1px solid var(--gold);
-  border-radius:13px;
-  background:linear-gradient(145deg,#142b50,#09162d);
+  gap:10px;
+  padding:10px;
   color:white;
-  text-align:center;
   text-decoration:none;
-  font-size:15px;
-  line-height:1.45;
+  text-align:center;
+  font-size:clamp(14px,3.5vw,17px);
+  line-height:1.35;
   font-weight:bold;
   overflow-wrap:anywhere;
+  border:2px solid var(--gold);
+  border-radius:14px;
+  background:linear-gradient(145deg,#173b78,#0b204b);
+  box-shadow:0 3px 10px #0005;
   transition:transform .15s,background .15s;
 }
 .feature:active{
-  transform:scale(.97);
-  background:#1a3766;
+  transform:scale(.96);
+  background:#244c8b;
 }
-.feature .emoji{
-  display:block;
-  font-size:25px;
-  margin-bottom:6px;
-}
+.feature .emoji{font-size:clamp(27px,7vw,38px)}
 .feature.hidden{display:none}
 .no-results{
   display:none;
-  text-align:center;
-  color:#fff;
   padding:25px;
+  text-align:center;
   border:1px solid var(--gold);
   border-radius:12px;
 }
 footer{
-  text-align:center;
+  margin-top:30px;
   padding:25px 12px;
-  color:#d3dced;
+  text-align:center;
+  color:var(--muted);
+  border-top:1px solid var(--gold);
   font-size:13px;
-  border-top:1px solid #34476a;
-  margin-top:25px;
 }
-footer strong{color:white}
-@media(min-width:700px){
+footer strong{color:var(--gold)}
+
+@media(min-width:750px){
   main{padding:22px}
-  .feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  .feature{min-height:100px;font-size:16px}
+  .feature-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .feature{font-size:17px}
 }
 </style>
 </head>
@@ -191,217 +317,93 @@ footer strong{color:white}
 
 <div id="loading">
   <div>
-    <div style="font-size:35px;font-weight:900">AYNA BOOK ★</div>
-    <p>Checking your secure account...</p>
+    <div style="font-size:34px;font-weight:900">AYNA BOOK ★</div>
+    <p>আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
   </div>
 </div>
 
 <div id="app">
 
 <header>
-  <div class="brand">AYNA BOOK ★</div>
-  <div class="slogan">MY WORLD • MY STORY • MY AYNA BOOK</div>
-  <p class="subtitle">GLOBAL DIGITAL IDENTITY • INFORMATION • TECHNOLOGY</p>
+  <div class="topbar">
+    <button class="menu-button" id="menuButton"
+      aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span><span></span>
+    </button>
+    <div class="brand">AYNA BOOK <span class="star">★</span></div>
+  </div>
 
-  <div class="account">
-    <div class="account-name" id="userName">Welcome to AYNA BOOK</div>
-    <div class="account-email" id="userEmail"></div>
+  <div class="identity-row">
+    <div class="identity-item">
+      <div class="square-frame">
+        <img id="profilePhoto" alt="Profile photo"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23102b60'/%3E%3Ccircle cx='60' cy='42' r='23' fill='white'/%3E%3Cpath d='M18 115c2-29 18-43 42-43s40 14 42 43' fill='white'/%3E%3C/svg%3E">
+      </div>
+      <div class="identity-label">PROFILE PHOTO</div>
+    </div>
 
-    <div class="actions">
-      <a class="action-btn" href="profile.html">MY PROFILE</a>
-      <button class="action-btn logout" id="logout">LOG OUT</button>
+    <div class="identity-item">
+      <div class="square-frame">
+        <div id="qrCode"></div>
+      </div>
+      <div class="identity-label">ACCOUNT QR CODE</div>
+    </div>
+  </div>
+
+  <div class="account-info">
+    <div id="userName">AYNA BOOK USER</div>
+    <div id="userEmail"></div>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      AYNA BOOK GLOBAL • CONNECT • CREATE • SHARE • PROTECT •
+      WORLD RADIO & TV • GPS • WEATHER • EDUCATION • TECHNOLOGY •
     </div>
   </div>
 </header>
 
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<nav class="drawer" id="drawer">
+  <div class="drawer-title">AYNA BOOK ★</div>
+  <button class="close-menu" id="closeMenu">✕ বন্ধ করুন</button>
+  <a href="#social">Social & Communication</a>
+  <a href="#ai">Artificial Intelligence</a>
+  <a href="#quantum">Quantum & Technology</a>
+  <a href="#world">World Information</a>
+  <a href="#radar">Radar & Weather</a>
+  <a href="#education">Education</a>
+  <a href="#calendar">Calendar & Prayer</a>
+  <a href="#alerts">Emergency & Safety</a>
+  <a href="#business">Business & Account</a>
+  <a href="profile.html">My Profile</a>
+  <button id="logout">LOG OUT</button>
+</nav>
+
 <main>
+  <div class="search-area">
+    <input type="search" id="search"
+      placeholder="Search AYNA BOOK features..."
+      autocomplete="off">
+  </div>
 
-<div class="search-area">
-  <input
-    type="search"
-    id="search"
-    placeholder="Search all AYNA BOOK features..."
-    autocomplete="off"
-  >
-</div>
+  <div id="featureContainer"></div>
 
-<div id="featureContainer">
-
-<!-- SOCIAL & COMMUNICATION -->
-<section class="section">
-<h2 class="section-title">🌐 SOCIAL & COMMUNICATION</h2>
-<div class="feature-grid">
-
-<a class="feature" href="profile.html"><span><span class="emoji">👤</span>My Profile</span></a>
-<a class="feature" href="friends.html"><span><span class="emoji">👥</span>Friends & Connections</span></a>
-<a class="feature" href="messenger.html"><span><span class="emoji">💬</span>AYNA Messenger</span></a>
-<a class="feature" href="posts.html"><span><span class="emoji">📝</span>Posts & News Feed</span></a>
-<a class="feature" href="stories.html"><span><span class="emoji">⭕</span>Stories</span></a>
-<a class="feature" href="reels.html"><span><span class="emoji">🎬</span>Reels & Short Videos</span></a>
-<a class="feature" href="live.html"><span><span class="emoji">📡</span>Live Streaming</span></a>
-<a class="feature" href="groups.html"><span><span class="emoji">👨‍👩‍👧‍👦</span>Groups & Communities</span></a>
-<a class="feature" href="notifications.html"><span><span class="emoji">🔔</span>Notifications</span></a>
-<a class="feature" href="memories.html"><span><span class="emoji">🖼️</span>Memories</span></a>
-<a class="feature" href="birthdays.html"><span><span class="emoji">🎂</span>Birthdays</span></a>
-<a class="feature" href="qr.html"><span><span class="emoji">🔳</span>QR Code & Identity</span></a>
-<a class="feature" href="saved.html"><span><span class="emoji">🔖</span>Saved Items</span></a>
-<a class="feature" href="following.html"><span><span class="emoji">❤️</span>Following & Followers</span></a>
-<a class="feature" href="video-call.html"><span><span class="emoji">📹</span>Video & Voice Calls</span></a>
-
-</div>
-</section>
-
-<!-- AI TECHNOLOGY -->
-<section class="section">
-<h2 class="section-title">🤖 ARTIFICIAL INTELLIGENCE</h2>
-<div class="feature-grid">
-
-<a class="feature" href="ai-hub.html"><span><span class="emoji">🤖</span>AYNA AI Hub</span></a>
-<a class="feature" href="ai-assistant.html"><span><span class="emoji">🧠</span>AI World Assistant</span></a>
-<a class="feature" href="ai-translate.html"><span><span class="emoji">🌍</span>AI Translator</span></a>
-<a class="feature" href="ai-writing.html"><span><span class="emoji">✍️</span>AI Writing Studio</span></a>
-<a class="feature" href="ai-image.html"><span><span class="emoji">🎨</span>AI Image Studio</span></a>
-<a class="feature" href="ai-audio.html"><span><span class="emoji">🎙️</span>AI Audio Studio</span></a>
-<a class="feature" href="ai-video.html"><span><span class="emoji">🎥</span>AI Video Studio</span></a>
-<a class="feature" href="ai-research.html"><span><span class="emoji">🔬</span>AI Research Assistant</span></a>
-<a class="feature" href="ai-learning.html"><span><span class="emoji">📚</span>AI Learning Assistant</span></a>
-<a class="feature" href="ai-voice.html"><span><span class="emoji">🗣️</span>AI Voice Assistant</span></a>
-
-</div>
-</section>
-
-<!-- QUANTUM & SUPERCOMPUTER -->
-<section class="section">
-<h2 class="section-title">⚛️ QUANTUM & SUPERCOMPUTING</h2>
-<div class="feature-grid">
-
-<a class="feature" href="supercomputer.html"><span><span class="emoji">🖥️</span>Supercomputer Hub</span></a>
-<a class="feature" href="quantum.html"><span><span class="emoji">⚛️</span>Quantum Computing</span></a>
-<a class="feature" href="quantum-circuit.html"><span><span class="emoji">🔗</span>Quantum Circuit Lab</span></a>
-<a class="feature" href="quantum-lab.html"><span><span class="emoji">🧪</span>Quantum Research Lab</span></a>
-<a class="feature" href="future-tech.html"><span><span class="emoji">🚀</span>Future Technology</span></a>
-<a class="feature" href="science-lab.html"><span><span class="emoji">🔭</span>Science & Innovation</span></a>
-
-</div>
-</section>
-
-<!-- WORLD INFORMATION -->
-<section class="section">
-<h2 class="section-title">🌎 WORLD INFORMATION & NEWS</h2>
-<div class="feature-grid">
-
-<a class="feature" href="world-news.html"><span><span class="emoji">🌐</span>International News</span></a>
-<a class="feature" href="viral-news.html"><span><span class="emoji">🔥</span>Viral News</span></a>
-<a class="feature" href="technology-news.html"><span><span class="emoji">💻</span>Technology News</span></a>
-<a class="feature" href="world-tv.html"><span><span class="emoji">📺</span>World Live TV</span></a>
-<a class="feature" href="bangla-radio-tv.html"><span><span class="emoji">📻</span>Radio & TV</span></a>
-<a class="feature" href="world-map.html"><span><span class="emoji">🗺️</span>World Map</span></a>
-<a class="feature" href="world-time.html"><span><span class="emoji">🕒</span>World Clock</span></a>
-<a class="feature" href="world-currency.html"><span><span class="emoji">💱</span>World Currency</span></a>
-<a class="feature" href="world-economy.html"><span><span class="emoji">📈</span>World Economy</span></a>
-<a class="feature" href="world-market.html"><span><span class="emoji">🏪</span>World Market</span></a>
-<a class="feature" href="grocery-market.html"><span><span class="emoji">🛒</span>Grocery Market</span></a>
-<a class="feature" href="vegetable-market.html"><span><span class="emoji">🥦</span>Vegetable Market</span></a>
-<a class="feature" href="construction-market.html"><span><span class="emoji">🏗️</span>Construction Market</span></a>
-
-</div>
-</section>
-
-<!-- RADAR & WEATHER -->
-<section class="section">
-<h2 class="section-title">🛰️ RADAR, WEATHER & AVIATION</h2>
-<div class="feature-grid">
-
-<a class="feature" href="radar.html"><span><span class="emoji">📡</span>Live Weather Radar</span></a>
-<a class="feature" href="military-radar.html"><span><span class="emoji">🛡️</span>Military Radar Information</span></a>
-<a class="feature" href="weather.html"><span><span class="emoji">🌦️</span>World Weather</span></a>
-<a class="feature" href="cyclone.html"><span><span class="emoji">🌀</span>Cyclone & Storm Tracker</span></a>
-<a class="feature" href="satellite.html"><span><span class="emoji">🛰️</span>Satellite Tracker</span></a>
-<a class="feature" href="aviation.html"><span><span class="emoji">✈️</span>Civil Aviation Radar</span></a>
-<a class="feature" href="gps.html"><span><span class="emoji">📍</span>GPS & Live Location</span></a>
-<a class="feature" href="compass.html"><span><span class="emoji">🧭</span>Digital Compass</span></a>
-<a class="feature" href="earthquake.html"><span><span class="emoji">🌋</span>Earthquake Monitor</span></a>
-<a class="feature" href="natural-disaster.html"><span><span class="emoji">⚠️</span>Natural Disaster Monitor</span></a>
-
-</div>
-</section>
-
-<!-- EDUCATION -->
-<section class="section">
-<h2 class="section-title">🎓 EDUCATION, SCIENCE & RESEARCH</h2>
-<div class="feature-grid">
-
-<a class="feature" href="education.html"><span><span class="emoji">🎓</span>Global Education</span></a>
-<a class="feature" href="digital-library.html"><span><span class="emoji">📚</span>Digital Library</span></a>
-<a class="feature" href="mathematics.html"><span><span class="emoji">➗</span>Mathematics Lab</span></a>
-<a class="feature" href="physics.html"><span><span class="emoji">⚛️</span>Physics Lab</span></a>
-<a class="feature" href="chemistry.html"><span><span class="emoji">🧪</span>Chemistry Lab</span></a>
-<a class="feature" href="space.html"><span><span class="emoji">🌌</span>Space & Astronomy</span></a>
-<a class="feature" href="research.html"><span><span class="emoji">🔍</span>Research Center</span></a>
-<a class="feature" href="knowledge.html"><span><span class="emoji">💡</span>Knowledge Center</span></a>
-
-</div>
-</section>
-
-<!-- CALENDAR & PRAYER -->
-<section class="section">
-<h2 class="section-title">📅 CALENDAR, TIME & PRAYER</h2>
-<div class="feature-grid">
-
-<a class="feature" href="world-calendar.html"><span><span class="emoji">📅</span>World Calendar</span></a>
-<a class="feature" href="hijri-calendar.html"><span><span class="emoji">🌙</span>Hijri Calendar</span></a>
-<a class="feature" href="holidays.html"><span><span class="emoji">🎉</span>World Holidays</span></a>
-<a class="feature" href="prayer.html"><span><span class="emoji">🕌</span>Prayer & Ramadan</span></a>
-<a class="feature" href="voice-clock.html"><span><span class="emoji">🔊</span>Voice Clock</span></a>
-<a class="feature" href="ramadan.html"><span><span class="emoji">🌙</span>Ramadan Sehri & Iftar</span></a>
-
-</div>
-</section>
-
-<!-- ALERTS & SAFETY -->
-<section class="section">
-<h2 class="section-title">🚨 ALERTS, EMERGENCY & SAFETY</h2>
-<div class="feature-grid">
-
-<a class="feature" href="us-alerts.html"><span><span class="emoji">🇺🇸</span>US Government Alerts</span></a>
-<a class="feature" href="world-alerts.html"><span><span class="emoji">🚨</span>World Emergency Alerts</span></a>
-<a class="feature" href="health-safety.html"><span><span class="emoji">🩺</span>Health & Safety Information</span></a>
-<a class="feature" href="emergency.html"><span><span class="emoji">🆘</span>Emergency Help</span></a>
-
-</div>
-</section>
-
-<!-- BUSINESS -->
-<section class="section">
-<h2 class="section-title">💼 BUSINESS & ACCOUNT SERVICES</h2>
-<div class="feature-grid">
-
-<a class="feature" href="business.html"><span><span class="emoji">🏢</span>Business Account</span></a>
-<a class="feature" href="vip.html"><span><span class="emoji">⭐</span>VIP Membership</span></a>
-<a class="feature" href="vvip.html"><span><span class="emoji">👑</span>VVIP Membership</span></a>
-<a class="feature" href="account-settings.html"><span><span class="emoji">⚙️</span>Account Settings</span></a>
-<a class="feature" href="security.html"><span><span class="emoji">🔐</span>Security & Privacy</span></a>
-<a class="feature" href="help.html"><span><span class="emoji">❓</span>Help & Support</span></a>
-
-</div>
-</section>
-
-</div>
-
-<div class="no-results" id="noResults">
-  No matching feature found.
-</div>
-
+  <div class="no-results" id="noResults">
+    কোনো ফিচার পাওয়া যায়নি।
+  </div>
 </main>
 
 <footer>
   <strong>AYNA BOOK ★</strong>
   <p>MY WORLD • MY STORY • MY AYNA BOOK</p>
-  <p>Global Digital Identity & Information Hub</p>
-  <p>© <span id="year"></span> AYNA BOOK. All rights reserved.</p>
+  <p>CONNECT • CREATE • SHARE • PROTECT</p>
+  <p>© <span id="year"></span> AYNA BOOK</p>
 </footer>
-
 </div>
+
+<!-- QR CODE LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script type="module">
 import { auth } from "./firebase-init.js";
@@ -410,68 +412,292 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+/* FEATURE LIST */
+const sections = [
+{
+ id:"social",
+ title:"🌐 SOCIAL & COMMUNICATION",
+ items:[
+ ["👤","My Profile","profile.html"],
+ ["👥","Friends & Connections","friends.html"],
+ ["💬","AYNA Messenger","messenger.html"],
+ ["📝","Posts & News Feed","posts.html"],
+ ["⭕","Stories","stories.html"],
+ ["🎬","Reels & Short Videos","reels.html"],
+ ["📡","Live Streaming","live.html"],
+ ["👨‍👩‍👧‍👦","Groups & Communities","groups.html"],
+ ["🔔","Notifications","notifications.html"],
+ ["🖼️","Memories","memories.html"],
+ ["🎂","Birthdays","birthdays.html"],
+ ["🔳","QR Code & Identity","qr.html"],
+ ["🔖","Saved Items","saved.html"],
+ ["❤️","Following & Followers","following.html"],
+ ["📹","Video & Voice Calls","video-call.html"]
+ ]
+},
+{
+ id:"ai",
+ title:"🤖 ARTIFICIAL INTELLIGENCE",
+ items:[
+ ["🤖","AYNA AI Hub","ai-hub.html"],
+ ["🧠","AI World Assistant","ai-assistant.html"],
+ ["🌍","AI Translator","ai-translate.html"],
+ ["✍️","AI Writing Studio","ai-writing.html"],
+ ["🎨","AI Image Studio","ai-image.html"],
+ ["🎙️","AI Audio Studio","ai-audio.html"],
+ ["🎥","AI Video Studio","ai-video.html"],
+ ["🔬","AI Research Assistant","ai-research.html"],
+ ["📚","AI Learning Assistant","ai-learning.html"],
+ ["🗣️","AI Voice Assistant","ai-voice.html"]
+ ]
+},
+{
+ id:"quantum",
+ title:"⚛️ QUANTUM & SUPERCOMPUTING",
+ items:[
+ ["🖥️","Supercomputer Hub","supercomputer.html"],
+ ["⚛️","Quantum Computing","quantum.html"],
+ ["🔗","Quantum Circuit Lab","quantum-circuit.html"],
+ ["🧪","Quantum Research Lab","quantum-lab.html"],
+ ["🚀","Future Technology","future-tech.html"],
+ ["🔭","Science & Innovation","science-lab.html"]
+ ]
+},
+{
+ id:"world",
+ title:"🌎 WORLD INFORMATION & NEWS",
+ items:[
+ ["🌐","International News","world-news.html"],
+ ["🔥","Viral News","viral-news.html"],
+ ["💻","Technology News","technology-news.html"],
+ ["📺","World Live TV","world-tv.html"],
+ ["📻","Radio & TV","bangla-radio-tv.html"],
+ ["🗺️","World Map","world-map.html"],
+ ["🕒","World Clock","world-time.html"],
+ ["💱","World Currency","world-currency.html"],
+ ["📈","World Economy","world-economy.html"],
+ ["🏪","World Market","world-market.html"],
+ ["🛒","Grocery Market","grocery-market.html"],
+ ["🥦","Vegetable Market","vegetable-market.html"],
+ ["🏗️","Construction Market","construction-market.html"]
+ ]
+},
+{
+ id:"radar",
+ title:"🛰️ RADAR, WEATHER & AVIATION",
+ items:[
+ ["📡","Live Weather Radar","radar.html"],
+ ["🛡️","Military Radar Information","military-radar.html"],
+ ["🌦️","World Weather","weather.html"],
+ ["🌀","Cyclone & Storm Tracker","cyclone.html"],
+ ["🛰️","Satellite Tracker","satellite.html"],
+ ["✈️","Civil Aviation Radar","aviation.html"],
+ ["📍","GPS & Live Location","gps.html"],
+ ["🧭","Digital Compass","compass.html"],
+ ["🌋","Earthquake Monitor","earthquake.html"],
+ ["⚠️","Natural Disaster Monitor","natural-disaster.html"]
+ ]
+},
+{
+ id:"education",
+ title:"🎓 EDUCATION, SCIENCE & RESEARCH",
+ items:[
+ ["🎓","Global Education","education.html"],
+ ["📚","Digital Library","digital-library.html"],
+ ["➗","Mathematics Lab","mathematics.html"],
+ ["⚛️","Physics Lab","physics.html"],
+ ["🧪","Chemistry Lab","chemistry.html"],
+ ["🌌","Space & Astronomy","space.html"],
+ ["🔍","Research Center","research.html"],
+ ["💡","Knowledge Center","knowledge.html"]
+ ]
+},
+{
+ id:"calendar",
+ title:"📅 CALENDAR, TIME & PRAYER",
+ items:[
+ ["📅","World Calendar","world-calendar.html"],
+ ["🌙","Hijri Calendar","hijri-calendar.html"],
+ ["🎉","World Holidays","holidays.html"],
+ ["🕌","Prayer & Ramadan","prayer.html"],
+ ["🔊","Voice Clock","voice-clock.html"],
+ ["🌙","Ramadan Sehri & Iftar","ramadan.html"]
+ ]
+},
+{
+ id:"alerts",
+ title:"🚨 ALERTS, EMERGENCY & SAFETY",
+ items:[
+ ["🇺🇸","US Government Alerts","us-alerts.html"],
+ ["🚨","World Emergency Alerts","world-alerts.html"],
+ ["🩺","Health & Safety Information","health-safety.html"],
+ ["🆘","Emergency Help","emergency.html"]
+ ]
+},
+{
+ id:"business",
+ title:"💼 BUSINESS & ACCOUNT SERVICES",
+ items:[
+ ["🏢","Business Account","business.html"],
+ ["⭐","VIP Membership","vip.html"],
+ ["👑","VVIP Membership","vvip.html"],
+ ["⚙️","Account Settings","account-settings.html"],
+ ["🔐","Security & Privacy","security.html"],
+ ["❓","Help & Support","help.html"]
+ ]
+}
+];
+
+/* BUILD FEATURE BOXES */
+const container = document.getElementById("featureContainer");
+
+sections.forEach(section=>{
+  const sectionElement = document.createElement("section");
+  sectionElement.className = "section";
+  sectionElement.id = section.id;
+
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.textContent = section.title;
+
+  const grid = document.createElement("div");
+  grid.className = "feature-grid";
+
+  section.items.forEach(item=>{
+    const link = document.createElement("a");
+    link.className = "feature";
+    link.href = item[2];
+    link.innerHTML =
+      '<span class="emoji"></span><span class="feature-name"></span>';
+
+    link.querySelector(".emoji").textContent = item[0];
+    link.querySelector(".feature-name").textContent = item[1];
+
+    grid.appendChild(link);
+  });
+
+  sectionElement.appendChild(heading);
+  sectionElement.appendChild(grid);
+  container.appendChild(sectionElement);
+});
+
+/* SEARCH */
+const search = document.getElementById("search");
+const noResults = document.getElementById("noResults");
+
+search.addEventListener("input",()=>{
+  const query = search.value.trim().toLowerCase();
+  let visibleCount = 0;
+
+  document.querySelectorAll(".section").forEach(section=>{
+    let sectionCount = 0;
+
+    section.querySelectorAll(".feature").forEach(card=>{
+      const match = card.textContent.toLowerCase().includes(query);
+      card.classList.toggle("hidden",!match);
+
+      if(match){
+        sectionCount++;
+        visibleCount++;
+      }
+    });
+
+    section.style.display = sectionCount ? "" : "none";
+  });
+
+  noResults.style.display = visibleCount ? "none" : "block";
+});
+
+/* MENU */
+const drawer = document.getElementById("drawer");
+const backdrop = document.getElementById("drawerBackdrop");
+const menuButton = document.getElementById("menuButton");
+
+function closeDrawer(){
+  drawer.classList.remove("open");
+  backdrop.classList.remove("open");
+  menuButton.setAttribute("aria-expanded","false");
+}
+
+menuButton.addEventListener("click",()=>{
+  drawer.classList.add("open");
+  backdrop.classList.add("open");
+  menuButton.setAttribute("aria-expanded","true");
+});
+document.getElementById("closeMenu").addEventListener("click",closeDrawer);
+backdrop.addEventListener("click",closeDrawer);
+drawer.querySelectorAll("a").forEach(link=>{
+  link.addEventListener("click",closeDrawer);
+});
+
+/* YEAR */
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+/* FIREBASE LOGIN CHECK */
 const loading = document.getElementById("loading");
 const app = document.getElementById("app");
 
-onAuthStateChanged(auth, user => {
-  if (!user) {
+onAuthStateChanged(auth,user=>{
+  if(!user){
     location.replace("login.html");
     return;
   }
 
-  if (!user.emailVerified) {
+  if(!user.emailVerified){
     location.replace("verify-email.html");
     return;
   }
 
-  document.getElementById("userEmail").textContent = user.email || "";
-
   document.getElementById("userName").textContent =
-    user.displayName || "Welcome to AYNA BOOK";
+    user.displayName || "AYNA BOOK USER";
+
+  document.getElementById("userEmail").textContent =
+    user.email || "";
+
+  if(user.photoURL){
+    const photo = document.getElementById("profilePhoto");
+    photo.src = user.photoURL;
+    photo.onerror = ()=>{
+      photo.src =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23102b60'/%3E%3Ccircle cx='60' cy='42' r='23' fill='white'/%3E%3Cpath d='M18 115c2-29 18-43 42-43s40 14 42 43' fill='white'/%3E%3C/svg%3E";
+    };
+  }
+
+  /* UNIQUE QR FOR EACH FIREBASE ACCOUNT */
+  const qrBox = document.getElementById("qrCode");
+  qrBox.innerHTML = "";
+
+  if(window.QRCode){
+    const accountLink =
+      location.origin + location.pathname.replace(/index\.html$/,"") +
+      "public-profile.html?uid=" + encodeURIComponent(user.uid);
+
+    new window.QRCode(qrBox,{
+      text:accountLink,
+      width:130,
+      height:130,
+      colorDark:"#071b49",
+      colorLight:"#ffffff",
+      correctLevel:window.QRCode.CorrectLevel.M
+    });
+  }else{
+    qrBox.textContent = "QR";
+    qrBox.style.color = "#071b49";
+  }
 
   loading.style.display = "none";
   app.style.display = "block";
 });
 
-document.getElementById("logout").addEventListener("click", async () => {
-  try {
+/* LOG OUT */
+document.getElementById("logout").addEventListener("click",async()=>{
+  try{
     await signOut(auth);
     location.replace("login.html");
-  } catch (error) {
+  }catch(error){
     alert("Logout failed: " + error.message);
   }
-});
-
-document.getElementById("year").textContent =
-  new Date().getFullYear();
-
-const search = document.getElementById("search");
-const features = [...document.querySelectorAll(".feature")];
-const sections = [...document.querySelectorAll(".section")];
-const noResults = document.getElementById("noResults");
-
-search.addEventListener("input", () => {
-  const query = search.value.trim().toLowerCase();
-  let totalVisible = 0;
-
-  sections.forEach(section => {
-    const cards = [...section.querySelectorAll(".feature")];
-    let sectionVisible = 0;
-
-    cards.forEach(card => {
-      const match = card.textContent.toLowerCase().includes(query);
-      card.classList.toggle("hidden", !match);
-
-      if (match) {
-        sectionVisible++;
-        totalVisible++;
-      }
-    });
-
-    section.style.display = sectionVisible ? "" : "none";
-  });
-
-  noResults.style.display = totalVisible ? "none" : "block";
 });
 </script>
 
