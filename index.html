@@ -5,406 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041538">
 <title>AYNA BOOK ★</title>
-<style>
-:root {
-  --navy: #041538;
-  --navy2: #0a2458;
-  --card-grad: linear-gradient(145deg, #163a76, #07193d);
-  --gold: #ffd700;
-  --white: #ffffff;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--navy);
-  color: var(--white);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-button,
-input {
-  font: inherit;
-  cursor: pointer;
-}
-
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-#loading {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 19px;
-}
-
-#app {
-  display: none;
-  padding-bottom: 84px;
-}
-
-header {
-  padding: 10px 12px 14px;
-  background: linear-gradient(180deg, #0d2b63 0%, #051638 100%);
-  border-bottom: 2px solid var(--gold);
-  box-shadow: 0 0 14px #ffd70044;
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.brand-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.menu-button {
-  width: 44px;
-  height: 40px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  background: var(--navy2);
-  border: 2px solid var(--gold);
-  border-radius: 10px;
-  box-shadow: 0 0 8px #ffd70055;
-}
-
-.menu-button span {
-  width: 22px;
-  height: 3px;
-  background: var(--white);
-  border-radius: 4px;
-}
-
-.brand {
-  font-size: clamp(22px, 6.2vw, 34px);
-  font-weight: 900;
-  letter-spacing: 0.4px;
-  text-shadow: 0 0 10px #7ab8ff88;
-}
-
-.star {
-  color: var(--gold);
-  text-shadow: 0 0 10px #ffd700aa;
-}
-
-.global-tag {
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.15;
-  text-align: center;
-  border: 1.5px solid var(--gold);
-  border-radius: 8px;
-  padding: 4px 7px;
-  background: #071d46;
-}
-
-.identity-row {
-  display: grid;
-  grid-template-columns: clamp(92px, 27vw, 126px) minmax(0, 1fr) clamp(92px, 27vw, 126px);
-  align-items: center;
-  gap: 8px;
-  margin: 14px 0 6px;
-}
-
-.square-frame {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border: 3px solid var(--gold);
-  border-radius: 12px;
-  background: var(--navy2);
-  box-shadow: 0 0 12px #ffd70055;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#profilePhoto {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-#qrCode {
-  width: 100%;
-  height: 100%;
-  background: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px;
-}
-
-#qrCode img,
-#qrCode canvas {
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain;
-}
-
-.account-info {
-  text-align: center;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-#userName {
-  font-size: clamp(17px, 4.8vw, 24px);
-  font-weight: 900;
-  color: var(--white);
-  line-height: 1.2;
-}
-
-#userEmail {
-  font-size: 10px;
-  margin-top: 3px;
-  color: #cbd5e1;
-  overflow-wrap: anywhere;
-}
-
-#friendCount {
-  font-size: clamp(14px, 4vw, 18px);
-  margin-top: 5px;
-  color: var(--white);
-  font-weight: 800;
-}
-
-main {
-  max-width: 960px;
-  margin: auto;
-  padding: 10px 10px 16px;
-}
-
-.quick-post {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin: 4px 0 14px;
-}
-
-.quick-button {
-  min-height: 60px;
-  border: 2px solid var(--gold);
-  border-radius: 11px;
-  background: var(--card-grad);
-  box-shadow: inset 0 0 8px #ffd70033, 0 0 8px #ffd70033;
-  color: var(--white);
-  font-weight: 900;
-  font-size: clamp(10px, 2.8vw, 13px);
-  text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
-  padding: 6px 4px;
-}
-
-.quick-button .q-icon {
-  font-size: 18px;
-  line-height: 1;
-}
-
-.section {
-  margin: 8px 0 14px;
-}
-
-.section-title {
-  margin: 0 0 12px;
-  padding: 9px 12px;
-  border-left: 6px solid var(--gold);
-  border-top: 1.5px solid var(--gold);
-  border-bottom: 1.5px solid var(--gold);
-  border-right: 1.5px solid var(--gold);
-  border-radius: 10px;
-  background: linear-gradient(90deg, #13346c, #081c44);
-  color: var(--white);
-  font-size: clamp(14px, 4vw, 18px);
-  font-weight: 900;
-  letter-spacing: 0.4px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 0 10px #ffd70033;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.square-box {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  min-width: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 8px;
-  text-align: center;
-  text-decoration: none;
-  color: var(--white);
-  font-weight: 900;
-  border: 2.5px solid var(--gold);
-  border-radius: 14px;
-  background: var(--card-grad);
-  box-shadow: inset 0 0 10px #ffd7002b, 0 0 10px #ffd70033;
-}
-
-.square-box .icon {
-  font-size: clamp(32px, 9vw, 46px);
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.square-box .label {
-  font-size: clamp(14px, 4.1vw, 18px);
-  line-height: 1.22;
-  max-width: 100%;
-  word-break: break-word;
-}
-
-.drawer-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  background: #0009;
-}
-
-.drawer {
-  position: fixed;
-  z-index: 21;
-  top: 0;
-  left: 0;
-  width: min(310px, 85vw);
-  height: 100%;
-  overflow-y: auto;
-  padding: 18px;
-  background: var(--navy);
-  border-right: 2px solid var(--gold);
-  transform: translateX(-105%);
-  transition: 0.25s;
-}
-
-.drawer.open {
-  transform: translateX(0);
-}
-
-.drawer-backdrop.open {
-  display: block;
-}
-
-.drawer-title {
-  font-size: 24px;
-  color: var(--gold);
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
-.drawer a,
-.drawer button {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  color: var(--white);
-  background: var(--navy2);
-  border: 1.5px solid var(--gold);
-  border-radius: 9px;
-  text-align: left;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 15;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px;
-  padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
-  background: #051434;
-  border-top: 2px solid var(--gold);
-  box-shadow: 0 -2px 12px #ffd70033;
-}
-
-.bottom-nav a {
-  position: relative;
-  min-height: 54px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
-  color: var(--white);
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 800;
-  border-radius: 8px;
-}
-
-.nav-icon {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.badge {
-  position: absolute;
-  top: 2px;
-  right: 16%;
-  background: #ef4444;
-  color: var(--white);
-  font-size: 10px;
-  font-weight: 900;
-  padding: 1px 5px;
-  border-radius: 999px;
-}
-
-footer {
-  text-align: center;
-  padding: 14px 10px 8px;
-  color: #cbd5e1;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-footer strong {
-  color: var(--gold);
-  font-size: 13px;
-}
-</style>
+<link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 <div id="loading">
  <div>
-  <div style="font-size:34px;font-weight:900">AYNA BOOK <span class="star">★</span></div>
+  <div style="font-size:38px;font-weight:900">AYNA BOOK <span class="star">★</span></div>
   <p id="loadingText">অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
  </div>
 </div>
@@ -418,10 +25,15 @@ footer strong {
    </button>
    <div class="brand">AYNA BOOK <span class="star">★</span></div>
   </div>
-  <div class="global-tag">AYNA BOOK<br>GLOBAL</div>
+
+  <div class="window-actions">
+   <button class="mini-bar-btn" id="minimizeBarBtn" type="button" title="মেনু/বার গুটিয়ে রাখুন">_</button>
+   <button class="mini-bar-btn" id="exitAppBtn" type="button" title="পেইজ থেকে বেরিয়ে যান">✕</button>
+   <div class="global-tag">AYNA BOOK<br>GLOBAL</div>
+  </div>
  </div>
 
- <div class="identity-row">
+ <div class="identity-row" id="identityRow">
   <div class="square-frame">
    <img id="profilePhoto" alt="Profile photo"
    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%230a2458'/%3E%3Ccircle cx='60' cy='42' r='23' fill='white'/%3E%3Cpath d='M18 115c2-29 18-43 42-43s40 14 42 43' fill='white'/%3E%3C/svg%3E">
@@ -429,7 +41,7 @@ footer strong {
 
   <div class="account-info">
    <div id="userName">AYNA BOOK USER</div>
-   <div id="userEmail"></div>
+   <div id="userEmail">aynabookofficial@gmail.com</div>
    <div id="friendCount">0 friends</div>
   </div>
 
@@ -438,8 +50,13 @@ footer strong {
 </header>
 
 <nav class="drawer" id="drawer">
- <div class="drawer-title">AYNA BOOK ★</div>
- <button id="closeMenu">✕ বন্ধ করুন</button>
+ <div class="drawer-top">
+  <div class="drawer-title">AYNA BOOK ★</div>
+  <div class="window-actions">
+   <button class="mini-bar-btn" id="drawerMinBtn" type="button" title="ছোট করুন">_</button>
+   <button class="mini-bar-btn" id="closeMenu" type="button" title="বন্ধ করুন">✕</button>
+  </div>
+ </div>
  <a href="posts.html">লেখা পোস্ট ও AI ক্যাপশন</a>
  <a href="profile.html">My Profile</a>
  <a href="friends.html">Friends & Connections</a>
@@ -449,7 +66,7 @@ footer strong {
  <a href="memories.html">Memories</a>
  <a href="saved.html">Saved Items</a>
  <a href="following.html">Following & Followers</a>
- <button id="logout">LOG OUT</button>
+ <button id="logout" type="button">LOG OUT</button>
 </nav>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
@@ -470,6 +87,7 @@ footer strong {
   <strong>AYNA BOOK ★</strong>
   <div>MY WORLD • MY STORY • MY AYNA BOOK</div>
   <div>CONNECT • CREATE • SHARE • PROTECT</div>
+  <div>Contact: <a href="mailto:aynabookofficial@gmail.com">aynabookofficial@gmail.com</a></div>
   <div>© <span id="year"></span> AYNA BOOK</div>
  </footer>
 </main>
