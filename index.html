@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -11,59 +10,75 @@
 :root{--navy:#071b49;--navy2:#102b60;--gold:#ffd700;--white:#fff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--navy);color:white;font-family:Arial,Helvetica,sans-serif}
-button,input{font:inherit}
+button,input{font:inherit;cursor:pointer}
 a{-webkit-tap-highlight-color:transparent}
+
 #loading{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px}
-#app{display:none;padding-bottom:100px}
+#app{display:none;padding-bottom:95px}
+
 header{padding:12px;background:linear-gradient(145deg,#173b78,#071b49);border:2px solid var(--gold);border-radius:0 0 18px 18px}
-.topbar{display:flex;align-items:center;gap:12px}
-.menu-button{width:48px;height:46px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:transparent;border:2px solid var(--gold);border-radius:10px}
-.menu-button span{width:27px;height:3px;background:white;border-radius:5px}
-.brand{font-size:clamp(25px,7vw,43px);font-weight:900;text-shadow:0 0 12px #9ec8ff}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand-wrap{display:flex;align-items:center;gap:10px}
+.menu-button{width:44px;height:42px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:transparent;border:2px solid var(--gold);border-radius:10px}
+.menu-button span{width:24px;height:3px;background:white;border-radius:5px}
+.brand{font-size:clamp(22px,6vw,38px);font-weight:900;text-shadow:0 0 12px #9ec8ff}
 .star{color:var(--gold)}
-.identity-row{display:grid;grid-template-columns:clamp(100px,29vw,145px) minmax(0,1fr) clamp(100px,29vw,145px);align-items:center;gap:8px;margin:18px 0 12px}
+.global-tag{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.5px;text-align:right}
+
+.identity-row{display:grid;grid-template-columns:clamp(95px,28vw,135px) minmax(0,1fr) clamp(95px,28vw,135px);align-items:center;gap:8px;margin:16px 0 12px}
 .square-frame{width:100%;aspect-ratio:1/1;border:3px solid var(--gold);border-radius:13px;overflow:hidden;background:#102b60;display:flex;align-items:center;justify-content:center}
 #profilePhoto{width:100%;height:100%;object-fit:cover}
 #qrCode{width:100%;height:100%;background:white;display:flex;align-items:center;justify-content:center;padding:5px}
 #qrCode img,#qrCode canvas{max-width:100%!important;max-height:100%!important;object-fit:contain}
 .account-info{text-align:center;min-width:0;overflow-wrap:anywhere}
-#userName{font-size:clamp(13px,3.5vw,20px);font-weight:bold}
-#userEmail{font-size:11px;margin-top:6px;overflow-wrap:anywhere}
-#friendCount{font-size:13px;margin-top:8px;color:#fff;font-weight:bold}
-.identity-label{text-align:center;font-size:10px;font-weight:bold;margin-top:5px;color:white}
-.ticker{margin:0 -12px;padding:10px 0;overflow:hidden;border-top:1px solid var(--gold);background:#102b60}
-.ticker-track{display:inline-block;white-space:nowrap;padding-left:100%;color:var(--gold);font-weight:bold;animation:ticker 24s linear infinite}
+#userName{font-size:clamp(14px,3.8vw,20px);font-weight:bold;color:var(--gold)}
+#userEmail{font-size:11px;margin-top:5px;overflow-wrap:anywhere;color:#e2ecff}
+#friendCount{font-size:13px;margin-top:7px;color:#fff;font-weight:bold}
+.identity-label{text-align:center;font-size:10px;font-weight:bold;margin-top:5px;color:white;letter-spacing:.4px}
+
+.ticker{margin:0 -12px;padding:9px 0;overflow:hidden;border-top:1px solid var(--gold);background:#102b60}
+.ticker-track{display:inline-block;white-space:nowrap;padding-left:100%;color:var(--gold);font-weight:bold;font-size:13px;animation:ticker 24s linear infinite}
 @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
 main{max-width:1200px;margin:auto;padding:12px}
-.quick-post{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
-.quick-button{min-height:65px;border:2px solid var(--gold);border-radius:12px;background:linear-gradient(145deg,#173b78,#102b60);color:white;font-weight:bold;font-size:15px;text-decoration:none;display:flex;justify-content:center;align-items:center;gap:7px;text-align:center;padding:8px}
+.quick-post{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.quick-button{min-height:58px;border:2px solid var(--gold);border-radius:12px;background:linear-gradient(145deg,#173b78,#102b60);color:white;font-weight:bold;font-size:15px;text-decoration:none;display:flex;justify-content:center;align-items:center;gap:7px;text-align:center;padding:8px}
+
 .search-area{position:sticky;top:0;z-index:5;padding:8px 0;background:#071b49}
-#search{width:100%;padding:14px;border:2px solid var(--gold);border-radius:12px;color:white;background:#102b60;font-size:16px;outline:none}
-#search::placeholder{color:white}
-.section{margin:22px 0}
-.section-title{margin:0 0 12px;padding:12px;border-left:5px solid var(--gold);border-radius:7px;background:#102b60;color:white;font-size:18px}
-.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.feature{width:100%;aspect-ratio:1/1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:10px;text-align:center;text-decoration:none;color:white;font-weight:bold;font-size:clamp(13px,3.5vw,17px);line-height:1.4;border:2px solid var(--gold);border-radius:14px;background:linear-gradient(145deg,#173b78,#0b204b);box-shadow:0 3px 10px #0005}
-.feature .emoji{font-size:clamp(30px,8vw,48px)}
-.feature .feature-name{display:block;max-width:100%;overflow-wrap:anywhere}
+#search{width:100%;padding:13px 15px;border:2px solid var(--gold);border-radius:12px;color:white;background:#102b60;font-size:15px;outline:none}
+#search::placeholder{color:#cbd5e1}
+
+.section{margin:18px 0}
+.section-title{margin:0 0 14px;padding:11px 12px;border-left:5px solid var(--gold);border-radius:7px;background:#102b60;color:white;font-size:16px;font-weight:900;letter-spacing:.5px}
+
+/* ২ কলামের নিখুঁত ১:১ স্কয়ার গ্রিড */
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feature{width:100%;aspect-ratio:1/1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:12px;text-align:center;text-decoration:none;color:white;font-weight:bold;font-size:clamp(14px,3.8vw,18px);line-height:1.35;border:2px solid var(--gold);border-radius:16px;background:linear-gradient(145deg,#173b78,#0b204b);box-shadow:0 4px 12px #0006;transition:transform .15s}
+.feature:active{transform:scale(0.97)}
+.feature .emoji{font-size:clamp(34px,9vw,50px);line-height:1}
+.feature .feature-name{display:block;max-width:100%}
 .feature.hidden{display:none}
-.no-results{display:none;text-align:center;padding:20px}
+.no-results{display:none;text-align:center;padding:24px;color:var(--gold);font-weight:bold}
+
 .drawer-backdrop{display:none;position:fixed;inset:0;z-index:20;background:#0009}
 .drawer{position:fixed;z-index:21;top:0;left:0;width:min(310px,85vw);height:100%;overflow-y:auto;padding:18px;background:#071b49;border-right:2px solid var(--gold);transform:translateX(-105%);transition:.25s}
 .drawer.open{transform:translateX(0)}
 .drawer-backdrop.open{display:block}
-.drawer-title{font-size:25px;color:var(--gold);font-weight:bold}
-.drawer a,.drawer button{display:block;width:100%;padding:14px;margin:9px 0;color:white;background:#102b60;border:1px solid var(--gold);border-radius:9px;text-align:left;text-decoration:none;font-weight:bold}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:15;display:flex;gap:4px;overflow-x:auto;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#071b49;border-top:2px solid var(--gold);scrollbar-width:none}
-.bottom-nav a{flex:0 0 19%;min-width:68px;min-height:68px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;color:white;text-decoration:none;font-size:12px;font-weight:bold;border:1px solid #b99d20;border-radius:10px}
-.nav-icon{font-size:25px}
+.drawer-title{font-size:24px;color:var(--gold);font-weight:bold;margin-bottom:10px}
+.drawer a,.drawer button{display:block;width:100%;padding:13px;margin:8px 0;color:white;background:#102b60;border:1px solid var(--gold);border-radius:9px;text-align:left;text-decoration:none;font-weight:bold}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:15;display:flex;gap:5px;overflow-x:auto;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:#071b49;border-top:2px solid var(--gold);scrollbar-width:none}
+.bottom-nav::-webkit-scrollbar{display:none}
+.bottom-nav a{flex:1 0 18%;min-width:64px;min-height:60px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:white;text-decoration:none;font-size:11px;font-weight:bold;border:1px solid #b99d20;border-radius:10px}
+.nav-icon{font-size:21px}
 .bottom-nav a:active{background:#173b78}
-footer{text-align:center;padding:22px;color:white}
-footer strong{color:var(--gold)}
+
+footer{text-align:center;padding:20px 12px;color:white;font-size:13px;line-height:1.6}
+footer strong{color:var(--gold);font-size:16px}
+
 @media(min-width:750px){
  main{padding:22px}
  .feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .feature{font-size:17px}
  .quick-post{grid-template-columns:repeat(4,1fr)}
  .identity-row{max-width:700px;margin:20px auto}
 }
@@ -73,7 +88,7 @@ footer strong{color:var(--gold)}
 <body>
 <div id="loading">
  <div>
-  <div style="font-size:34px;font-weight:900">AYNA BOOK ★</div>
+  <div style="font-size:34px;font-weight:900">AYNA BOOK <span class="star">★</span></div>
   <p id="loadingText">অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
  </div>
 </div>
@@ -81,10 +96,13 @@ footer strong{color:var(--gold)}
 <div id="app">
 <header>
  <div class="topbar">
-  <button class="menu-button" id="menuButton" aria-label="Menu">
-   <span></span><span></span><span></span><span></span>
-  </button>
-  <div class="brand">AYNA BOOK <span class="star">★</span></div>
+  <div class="brand-wrap">
+   <button class="menu-button" id="menuButton" aria-label="Menu">
+    <span></span><span></span><span></span>
+   </button>
+   <div class="brand">AYNA BOOK <span class="star">★</span></div>
+  </div>
+  <div class="global-tag">AYNA BOOK GLOBAL</div>
  </div>
 
  <div class="identity-row">
@@ -98,8 +116,8 @@ footer strong{color:var(--gold)}
 
   <div class="account-info">
    <div id="userName">AYNA BOOK USER</div>
-   <div id="userEmail"></div>
-   <div id="friendCount">👥 Friends: 0</div>
+   <div id="userEmail">user@aynabook.com</div>
+   <div id="friendCount">Friends: 0 👥</div>
   </div>
 
   <div>
@@ -141,15 +159,18 @@ footer strong{color:var(--gold)}
   <input id="search" type="search" placeholder="Search AYNA BOOK features...">
  </div>
 
- <div id="featureContainer"></div>
- <div class="no-results" id="noResults">কোনো ফিচার পাওয়া যায়নি।</div>
+ <section class="section">
+  <h2 class="section-title">AYNA BOOK FEATURES</h2>
+  <div class="feature-grid" id="featureContainer"></div>
+  <div class="no-results" id="noResults">কোনো ফিচার পাওয়া যায়নি।</div>
+ </section>
 </main>
 
 <footer>
  <strong>AYNA BOOK ★</strong>
- <p>MY WORLD • MY STORY • MY AYNA BOOK</p>
- <p>CONNECT • CREATE • SHARE • PROTECT</p>
- <p>© <span id="year"></span> AYNA BOOK</p>
+ <div>MY WORLD • MY STORY • MY AYNA BOOK</div>
+ <div>CONNECT • CREATE • SHARE • PROTECT</div>
+ <div>© <span id="year"></span> AYNA BOOK</div>
 </footer>
 
 <nav class="bottom-nav">
