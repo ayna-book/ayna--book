@@ -3,7 +3,9 @@ import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebas
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const firebaseConfig = {
+export const OFFICIAL_SUPPORT_EMAIL = "aynabookofficial@gmail.com";
+
+export const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
   databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -34,6 +36,7 @@ const loadingEl = document.getElementById("loading");
 const appEl = document.getElementById("app");
 const featureContainer = document.getElementById("featureContainer");
 const qrContainer = document.getElementById("qrCode");
+const identityRow = document.getElementById("identityRow");
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -68,7 +71,7 @@ function generateAccountQR(uid) {
 
 function showApp(userData) {
   document.getElementById("userName").textContent = userData.name || "AYNA BOOK USER";
-  document.getElementById("userEmail").textContent = userData.email || "";
+  document.getElementById("userEmail").textContent = userData.email || OFFICIAL_SUPPORT_EMAIL;
   document.getElementById("friendCount").textContent = `${userData.friends ?? 0} friends`;
 
   if (userData.photoURL) {
@@ -96,7 +99,7 @@ onAuthStateChanged(auth, (user) => {
       showApp({
         uid: user.uid,
         name: dbData.name || user.displayName || "AYNA BOOK USER",
-        email: user.email || dbData.email || "",
+        email: user.email || dbData.email || OFFICIAL_SUPPORT_EMAIL,
         photoURL: dbData.photoURL || user.photoURL || "",
         friends: dbData.friendsCount ?? 0,
         unreadAlerts: dbData.unreadAlerts ?? 6
@@ -105,7 +108,7 @@ onAuthStateChanged(auth, (user) => {
       showApp({
         uid: user.uid,
         name: user.displayName || "AYNA BOOK USER",
-        email: user.email || "",
+        email: user.email || OFFICIAL_SUPPORT_EMAIL,
         photoURL: user.photoURL || "",
         friends: 0,
         unreadAlerts: 6
@@ -115,7 +118,7 @@ onAuthStateChanged(auth, (user) => {
     showApp({
       uid: "AYNA-BOOK-DEMO",
       name: "AYNA BOOK USER",
-      email: "",
+      email: OFFICIAL_SUPPORT_EMAIL,
       friends: 0,
       unreadAlerts: 6
     });
@@ -136,7 +139,23 @@ function closeDrawer() {
 }
 
 document.getElementById("closeMenu").addEventListener("click", closeDrawer);
+document.getElementById("drawerMinBtn").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
+
+// ছোট '_' আইকন: প্রোফাইল ও QR সারি সংকুচিত/প্রসারিত করে
+document.getElementById("minimizeBarBtn").addEventListener("click", () => {
+  if (!identityRow) return;
+  identityRow.style.display = identityRow.style.display === "none" ? "grid" : "none";
+});
+
+// ছোট '✕' আইকন: পেইজ থেকে বেরিয়ে আসার চেষ্টা করে (অথবা আগের পেইজে ফিরে যায়)
+document.getElementById("exitAppBtn").addEventListener("click", () => {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+  }
+});
 
 document.getElementById("logout").addEventListener("click", async () => {
   try {
