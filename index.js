@@ -3,6 +3,7 @@ import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebas
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+// আপনার Firebase কনফিগারেশন
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
@@ -19,7 +20,7 @@ const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// প্রতিটি ফিচারের আলাদা HTML পেইজ ও ২ লাইনের শিরোনাম
+// ১:১ স্কয়ার ফিচার বক্স ও আলাদা পাতার লিংকসমূহ
 const FEATURES = [
   { icon: "👤", line1: "My Profile", line2: "& Account", url: "profile.html", keywords: "profile account user" },
   { icon: "👥", line1: "Friends &", line2: "Connections", url: "friends.html", keywords: "friends connections network" },
@@ -36,8 +37,10 @@ const searchInput = document.getElementById("search");
 const noResultsEl = document.getElementById("noResults");
 const qrContainer = document.getElementById("qrCode");
 
+// ফুটারে বর্তমান সাল সেট করা
 document.getElementById("year").textContent = new Date().getFullYear();
 
+// স্কয়ার বক্স রেন্ডার ফাংশন (নতুন index.html-এর .square-box ক্লাস অনুযায়ী)
 function renderFeatures(filterText = "") {
   const query = filterText.trim().toLowerCase();
   featureContainer.innerHTML = "";
@@ -49,11 +52,11 @@ function renderFeatures(filterText = "") {
 
     visibleCount++;
     const card = document.createElement("a");
-    card.className = "feature";
+    card.className = "square-box";
     card.href = item.url;
     card.innerHTML = `
-      <span class="emoji">${item.icon}</span>
-      <span class="feature-name">${item.line1}<br>${item.line2}</span>
+      <span class="icon">${item.icon}</span>
+      <span class="label">${item.line1}<br>${item.line2}</span>
     `;
     featureContainer.appendChild(card);
   });
@@ -61,6 +64,7 @@ function renderFeatures(filterText = "") {
   noResultsEl.style.display = visibleCount === 0 ? "block" : "none";
 }
 
+// প্রোফাইল QR কোড জেনারেট
 function generateAccountQR(uid) {
   qrContainer.innerHTML = "";
   if (typeof QRCode !== "undefined") {
@@ -75,18 +79,22 @@ function generateAccountQR(uid) {
   }
 }
 
+// অ্যাপের মূল ইন্টারফেস চালু করা
 function showApp(userData) {
   document.getElementById("userName").textContent = userData.name || "AYNA BOOK USER";
   document.getElementById("userEmail").textContent = userData.email || "";
   document.getElementById("friendCount").textContent = `${userData.friends ?? 0} friends`;
+
   if (userData.photoURL) {
     document.getElementById("profilePhoto").src = userData.photoURL;
   }
+
   if (typeof userData.unreadAlerts === "number") {
     const badge = document.getElementById("alertBadge");
     badge.textContent = userData.unreadAlerts;
     badge.style.display = userData.unreadAlerts > 0 ? "inline-block" : "none";
   }
+
   generateAccountQR(userData.uid || "AYNA-GUEST-001");
   renderFeatures();
 
@@ -94,6 +102,7 @@ function showApp(userData) {
   appEl.style.display = "block";
 }
 
+// Firebase Auth চেক ও ডাটাবেস থেকে তথ্য লোড
 onAuthStateChanged(auth, (user) => {
   if (user) {
     const userRef = ref(db, `users/${user.uid}`);
@@ -128,10 +137,12 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
+// সার্চ বার ফিল্টারিং
 searchInput.addEventListener("input", (e) => {
   renderFeatures(e.target.value);
 });
 
+// সাইড ড্রয়ার মেনু ওপেন ও ক্লোজ
 const drawer = document.getElementById("drawer");
 const drawerBackdrop = document.getElementById("drawerBackdrop");
 
@@ -148,6 +159,7 @@ function closeDrawer() {
 document.getElementById("closeMenu").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
 
+// লগআউট ফাংশন
 document.getElementById("logout").addEventListener("click", async () => {
   try {
     await signOut(auth);
