@@ -1,1060 +1,523 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-  >
-
-  <meta name="theme-color" content="#071126">
-
-  <title>AYNA BOOK ★ — Create Post</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #050a18;
-      color: #ffffff;
-      font-family:
-        Arial,
-        "Noto Sans",
-        "Noto Sans Bengali",
-        sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      padding: 16px;
-    }
-
-    button,
-    input,
-    textarea,
-    select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    /* =========================
-       HEADER
-    ========================= */
-
-    .header {
-      background: linear-gradient(
-        135deg,
-        #102653,
-        #071126
-      );
-
-      border: 1px solid #d4af37;
-      border-radius: 20px;
-
-      padding: 18px;
-      margin-bottom: 16px;
-
-      box-shadow:
-        0 0 20px rgba(212, 175, 55, 0.12);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-
-      display: grid;
-      place-items: center;
-
-      background: #071126;
-      border: 2px solid #d4af37;
-
-      color: #ffd84d;
-      font-size: 25px;
-      font-weight: 900;
-    }
-
-    .brand-title {
-      font-size: clamp(24px, 6vw, 34px);
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    .brand-subtitle {
-      margin-top: 3px;
-      color: #d4af37;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* =========================
-       CARD
-    ========================= */
-
-    .card {
-      background: #0a1225;
-
-      border: 1px solid #263858;
-      border-radius: 20px;
-
-      padding: 18px;
-      margin-bottom: 16px;
-
-      box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .section-title {
-      font-size: clamp(22px, 5vw, 30px);
-      font-weight: 900;
-      margin-bottom: 14px;
-    }
-
-    /* =========================
-       USER
-    ========================= */
-
-    .user-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .user-photo {
-      width: 58px;
-      height: 58px;
-
-      border-radius: 50%;
-      object-fit: cover;
-
-      border: 2px solid #d4af37;
-      background: #111a30;
-    }
-
-    .user-name {
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .user-status {
-      color: #9eacc5;
-      font-size: 14px;
-      margin-top: 3px;
-    }
-
-    /* =========================
-       LANGUAGE
-    ========================= */
-
-    .language-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-
-      margin-bottom: 14px;
-    }
-
-    .language-box,
-    .detect-button {
-      min-height: 52px;
-
-      border-radius: 14px;
-      border: 1px solid #3b5278;
-
-      background: #071126;
-      color: #ffffff;
-    }
-
-    .language-box {
-      padding: 0 14px;
-      outline: none;
-    }
-
-    .language-box:focus {
-      border-color: #d4af37;
-    }
-
-    .detect-button {
-      padding: 0 16px;
-      color: #ffd84d;
-      font-weight: 900;
-    }
-
-    /* =========================
-       POST EDITOR
-    ========================= */
-
-    .editor {
-      position: relative;
-    }
-
-    #postText {
-      width: 100%;
-      min-height: 230px;
-
-      resize: vertical;
-
-      background: #050a18;
-      color: #ffffff;
-
-      border: 2px solid #263858;
-      border-radius: 18px;
-
-      padding: 18px;
-
-      outline: none;
-
-      font-size: clamp(19px, 4.8vw, 25px);
-      line-height: 1.65;
-
-      transition: 0.2s;
-    }
-
-    #postText:focus {
-      border-color: #d4af37;
-
-      box-shadow:
-        0 0 0 3px rgba(212, 175, 55, 0.08);
-    }
-
-    #postText::placeholder {
-      color: #71809a;
-    }
-
-    .editor-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-
-      margin-top: 8px;
-
-      color: #8492aa;
-      font-size: 13px;
-    }
-
-    /* =========================
-       AI BAR
-    ========================= */
-
-    .ai-bar {
-      margin-top: 14px;
-
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .ai-button {
-      width: 100%;
-      min-height: 58px;
-
-      border: 1px solid #d4af37;
-      border-radius: 15px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #152c61,
-          #09152e
-        );
-
-      color: #ffffff;
-
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    .ai-button:active {
-      transform: scale(0.98);
-    }
-
-    .ai-button .ai-icon {
-      color: #ffd84d;
-      margin-right: 6px;
-    }
-
-    /* =========================
-       AI STATUS
-    ========================= */
-
-    .ai-status {
-      display: none;
-
-      margin-top: 12px;
-      padding: 13px;
-
-      border-radius: 13px;
-
-      background: #101d36;
-      border: 1px solid #34496c;
-
-      color: #dce6f8;
-
-      line-height: 1.5;
-    }
-
-    .ai-status.show {
-      display: block;
-    }
-
-    .ai-status.success {
-      border-color: #4caf50;
-    }
-
-    .ai-status.error {
-      border-color: #d9534f;
-    }
-
-    /* =========================
-       CORRECTION PANEL
-    ========================= */
-
-    .correction-panel {
-      display: none;
-
-      margin-top: 16px;
-
-      border: 1px solid #d4af37;
-      border-radius: 18px;
-
-      padding: 15px;
-
-      background: #081126;
-    }
-
-    .correction-panel.show {
-      display: block;
-    }
-
-    .correction-title {
-      font-size: 20px;
-      font-weight: 900;
-
-      color: #ffd84d;
-
-      margin-bottom: 12px;
-    }
-
-    .text-box {
-      background: #050a18;
-
-      border: 1px solid #2c3f61;
-      border-radius: 14px;
-
-      padding: 14px;
-
-      margin-bottom: 12px;
-
-      line-height: 1.6;
-      font-size: 17px;
-
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .text-label {
-      color: #8fa0bd;
-      font-size: 13px;
-      font-weight: 800;
-
-      margin-bottom: 5px;
-    }
-
-    .corrected-box {
-      border-color: #4caf50;
-    }
-
-    .correction-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .accept-button,
-    .reject-button {
-      min-height: 54px;
-
-      border-radius: 14px;
-
-      font-size: 17px;
-      font-weight: 900;
-    }
-
-    .accept-button {
-      border: 1px solid #4caf50;
-      background: #123b24;
-      color: #ffffff;
-    }
-
-    .reject-button {
-      border: 1px solid #7a8498;
-      background: #111a2d;
-      color: #ffffff;
-    }
-
-    /* =========================
-       MEDIA
-    ========================= */
-
-    .media-title {
-      font-size: 18px;
-      font-weight: 900;
-      margin-bottom: 10px;
-    }
-
-    .media-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .media-button {
-      min-height: 70px;
-
-      border-radius: 14px;
-      border: 1px solid #354a70;
-
-      background: #071126;
-      color: #ffffff;
-
-      font-weight: 900;
-      font-size: 15px;
-    }
-
-    .media-button span {
-      display: block;
-      font-size: 25px;
-      margin-bottom: 4px;
-    }
-
-    .file-input {
-      display: none;
-    }
-
-    .selected-file {
-      display: none;
-
-      margin-top: 12px;
-
-      padding: 12px;
-
-      border-radius: 12px;
-
-      background: #111c34;
-      border: 1px solid #334a70;
-
-      overflow-wrap: anywhere;
-    }
-
-    .selected-file.show {
-      display: block;
-    }
-
-    /* =========================
-       POST BUTTON
-    ========================= */
-
-    .post-button {
-      width: 100%;
-      min-height: 64px;
-
-      border: 2px solid #d4af37;
-      border-radius: 17px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #d4af37,
-          #a87d16
-        );
-
-      color: #050a18;
-
-      font-size: 22px;
-      font-weight: 1000;
-
-      margin-top: 16px;
-
-      box-shadow:
-        0 8px 25px rgba(212, 175, 55, 0.18);
-    }
-
-    .post-button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* =========================
-       BACK
-    ========================= */
-
-    .bottom-links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-
-      margin-top: 16px;
-    }
-
-    .bottom-link {
-      min-height: 50px;
-
-      display: grid;
-      place-items: center;
-
-      border-radius: 13px;
-
-      border: 1px solid #304465;
-      background: #091329;
-
-      color: #ffffff;
-      text-decoration: none;
-
-      font-weight: 800;
-    }
-
-    /* =========================
-       LOADING
-    ========================= */
-
-    .loading-overlay {
-      position: fixed;
-      inset: 0;
-
-      display: none;
-      place-items: center;
-
-      background: rgba(3, 7, 18, 0.88);
-
-      z-index: 9999;
-    }
-
-    .loading-overlay.show {
-      display: grid;
-    }
-
-    .loading-box {
-      width: min(90%, 360px);
-
-      padding: 25px;
-
-      text-align: center;
-
-      border: 1px solid #d4af37;
-      border-radius: 20px;
-
-      background: #091329;
-    }
-
-    .spinner {
-      width: 48px;
-      height: 48px;
-
-      margin: 0 auto 15px;
-
-      border-radius: 50%;
-
-      border: 4px solid #273754;
-      border-top-color: #d4af37;
-
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    /* =========================
-       RESPONSIVE
-    ========================= */
-
-    @media (min-width: 700px) {
-
-      .ai-bar {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .media-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (max-width: 430px) {
-
-      body {
-        padding: 10px;
-      }
-
-      .card {
-        padding: 13px;
-        border-radius: 17px;
-      }
-
-      .media-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .correction-actions {
-        grid-template-columns: 1fr;
-      }
-
-      .language-row {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b49">
+<title>লেখা পোস্ট ও AI ক্যাপশন • AYNA BOOK ★</title>
+
+<style>
+:root{
+  --navy:#071b49;
+  --navy2:#102b60;
+  --gold:#ffd700;
+  --white:#ffffff;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:var(--navy);
+  color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
+  padding-bottom:84px;
+}
+
+a,button,input,select,textarea{
+  font:inherit;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+header{
+  padding:12px;
+  background:linear-gradient(145deg,#173b78,#071b49);
+  border:2px solid var(--gold);
+  border-radius:0 0 18px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.back-btn{
+  padding:8px 12px;
+  border:2px solid var(--gold);
+  border-radius:10px;
+  background:var(--navy2);
+  color:var(--gold);
+  font-weight:900;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.brand{
+  font-size:clamp(18px,5vw,30px);
+  font-weight:900;
+  text-shadow:0 0 12px #9ec8ff;
+}
+
+.star{
+  color:var(--gold);
+}
+
+.page-tag{
+  font-size:11px;
+  color:var(--gold);
+  font-weight:900;
+}
+
+main{
+  max-width:760px;
+  margin:14px auto;
+  padding:0 12px;
+}
+
+.card{
+  background:linear-gradient(145deg,#173b78,#0b204b);
+  border:2px solid var(--gold);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+  box-shadow:0 3px 10px #0005;
+}
+
+.section-title{
+  margin:0 0 12px;
+  padding:10px 12px;
+  border-left:6px solid var(--gold);
+  border-radius:8px;
+  background:var(--navy2);
+  font-size:16px;
+  font-weight:900;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin-bottom:10px;
+}
+
+.field label{
+  font-size:13px;
+  font-weight:bold;
+  color:#dbeafe;
+}
+
+input[type="text"],select,textarea{
+  width:100%;
+  padding:11px 12px;
+  border:2px solid var(--gold);
+  border-radius:10px;
+  background:var(--navy2);
+  color:var(--white);
+  outline:none;
+}
+
+textarea{
+  min-height:130px;
+  resize:vertical;
+  line-height:1.5;
+}
+
+.caption-box{
+  min-height:76px;
+}
+
+.btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:8px;
+}
+
+.btn{
+  padding:10px 14px;
+  border:2px solid var(--gold);
+  border-radius:10px;
+  font-weight:900;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.btn-gold{
+  background:var(--gold);
+  color:var(--navy);
+}
+
+.btn-navy{
+  background:var(--navy2);
+  color:var(--white);
+}
+
+.status-msg{
+  margin-top:10px;
+  font-size:13px;
+  color:var(--gold);
+  font-weight:bold;
+}
+
+.post-item{
+  background:linear-gradient(145deg,#173b78,#0b204b);
+  border:2px solid var(--gold);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+}
+
+.post-meta{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  color:#cbd5e1;
+  margin-bottom:8px;
+}
+
+.post-body{
+  white-space:pre-line;
+  font-size:14px;
+  line-height:1.55;
+}
+
+.post-caption{
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1px solid #ffd70044;
+  color:var(--gold);
+  font-size:13px;
+  font-weight:bold;
+}
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:15;
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:3px;
+  padding:6px 5px calc(6px + env(safe-area-inset-bottom));
+  background:var(--navy);
+  border-top:2px solid var(--gold);
+}
+
+.bottom-nav a{
+  min-height:56px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  color:var(--white);
+  font-size:11px;
+  font-weight:bold;
+  border-radius:8px;
+}
+
+.nav-icon{
+  font-size:19px;
+  line-height:1;
+}
+
+@media(max-width:560px){
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+}
+</style>
 </head>
-
 <body>
 
-  <main class="app">
-
-    <!-- =========================
-         HEADER
-    ========================== -->
-
-    <header class="header">
-
-      <div class="brand">
-
-        <div class="logo">
-          ★
-        </div>
-
-        <div>
-          <div class="brand-title">
-            AYNA BOOK
-          </div>
-
-          <div class="brand-subtitle">
-            Connect • Share • Create
-          </div>
-        </div>
-
-      </div>
-
-    </header>
-
-
-    <!-- =========================
-         POST CARD
-    ========================== -->
-
-    <section class="card">
-
-      <div class="section-title">
-        Create Post
-      </div>
-
-
-      <!-- USER -->
-
-      <div class="user-row">
-
-        <img
-          id="userPhoto"
-          class="user-photo"
-          src="https://ui-avatars.com/api/?name=AYNA+BOOK&background=071126&color=FFD84D"
-          alt="Profile"
-        >
-
-        <div>
-
-          <div
-            id="userName"
-            class="user-name"
-          >
-            Loading...
-          </div>
-
-          <div class="user-status">
-            Public Post
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <!-- LANGUAGE -->
-
-      <div class="language-row">
-
-        <select
-          id="languageSelect"
-          class="language-box"
-          aria-label="Post language"
-        >
-
-          <option value="auto">
-            🌐 Auto Detect Language
-          </option>
-
-          <option value="bn">
-            বাংলা
-          </option>
-
-          <option value="en">
-            English
-          </option>
-
-          <option value="ar">
-            العربية
-          </option>
-
-          <option value="hi">
-            हिन्दी
-          </option>
-
-          <option value="ur">
-            اردو
-          </option>
-
-          <option value="es">
-            Español
-          </option>
-
-          <option value="fr">
-            Français
-          </option>
-
-          <option value="de">
-            Deutsch
-          </option>
-
-          <option value="pt">
-            Português
-          </option>
-
-          <option value="ru">
-            Русский
-          </option>
-
-          <option value="zh">
-            中文
-          </option>
-
-          <option value="ja">
-            日本語
-          </option>
-
-          <option value="ko">
-            한국어
-          </option>
-
-          <option value="tr">
-            Türkçe
-          </option>
-
-          <option value="id">
-            Bahasa Indonesia
-          </option>
-
-        </select>
-
-        <button
-          id="detectLanguageBtn"
-          class="detect-button"
-          type="button"
-        >
-          🌐 Detect
-        </button>
-
-      </div>
-
-
-      <!-- EDITOR -->
-
-      <div class="editor">
-
-        <textarea
-          id="postText"
-          maxlength="10000"
-          autocomplete="off"
-          spellcheck="true"
-          placeholder="What's on your mind? / কী লিখতে চান?"
-        ></textarea>
-
-        <div class="editor-footer">
-
-          <span>
-            ✨ AI Auto-Correct
-          </span>
-
-          <span>
-            <span id="charCount">0</span> / 10000
-          </span>
-
-        </div>
-
-      </div>
-
-
-      <!-- AI -->
-
-      <div class="ai-bar">
-
-        <button
-          id="correctBtn"
-          class="ai-button"
-          type="button"
-        >
-          <span class="ai-icon">✨</span>
-          AI Auto-Correct
-        </button>
-
-        <button
-          id="clearBtn"
-          class="ai-button"
-          type="button"
-        >
-          🗑️ Clear
-        </button>
-
-      </div>
-
-
-      <!-- AI STATUS -->
-
-      <div
-        id="aiStatus"
-        class="ai-status"
-      ></div>
-
-
-      <!-- CORRECTION -->
-
-      <div
-        id="correctionPanel"
-        class="correction-panel"
-      >
-
-        <div class="correction-title">
-          ✨ AI Correction
-        </div>
-
-        <div class="text-label">
-          Original
-        </div>
-
-        <div
-          id="originalText"
-          class="text-box"
-        ></div>
-
-
-        <div class="text-label">
-          Corrected
-        </div>
-
-        <div
-          id="correctedText"
-          class="text-box corrected-box"
-        ></div>
-
-
-        <div class="correction-actions">
-
-          <button
-            id="acceptCorrectionBtn"
-            class="accept-button"
-            type="button"
-          >
-            ✅ Accept Correction
-          </button>
-
-          <button
-            id="rejectCorrectionBtn"
-            class="reject-button"
-            type="button"
-          >
-            ↩️ Keep Original
-          </button>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =========================
-         MEDIA
-    ========================== -->
-
-    <section class="card">
-
-      <div class="media-title">
-        Add to your post
-      </div>
-
-      <div class="media-grid">
-
-        <button
-          id="photoBtn"
-          class="media-button"
-          type="button"
-        >
-          <span>📷</span>
-          Photo
-        </button>
-
-        <button
-          id="videoBtn"
-          class="media-button"
-          type="button"
-        >
-          <span>🎬</span>
-          Video
-        </button>
-
-        <button
-          id="audioBtn"
-          class="media-button"
-          type="button"
-        >
-          <span>🎵</span>
-          Audio
-        </button>
-
-      </div>
-
-
-      <input
-        id="photoInput"
-        class="file-input"
-        type="file"
-        accept="image/*"
-      >
-
-      <input
-        id="videoInput"
-        class="file-input"
-        type="file"
-        accept="video/*"
-      >
-
-      <input
-        id="audioInput"
-        class="file-input"
-        type="file"
-        accept="audio/*"
-      >
-
-
-      <div
-        id="selectedFile"
-        class="selected-file"
-      ></div>
-
-    </section>
-
-
-    <!-- =========================
-         PUBLISH
-    ========================== -->
-
-    <section class="card">
-
-      <button
-        id="postBtn"
-        class="post-button"
-        type="button"
-      >
-        🚀 Publish Post
-      </button>
-
-      <div class="bottom-links">
-
-        <a
-          class="bottom-link"
-          href="./index.html"
-        >
-          🏠 Home
-        </a>
-
-        <a
-          class="bottom-link"
-          href="./profile.html"
-        >
-          👤 Profile
-        </a>
-
-      </div>
-
-    </section>
-
-  </main>
-
-
-  <!-- =========================
-       LOADING
-  ========================== -->
-
-  <div
-    id="loadingOverlay"
-    class="loading-overlay"
-  >
-
-    <div class="loading-box">
-
-      <div class="spinner"></div>
-
-      <div
-        id="loadingText"
-        style="font-size:18px;font-weight:900;"
-      >
-        Processing...
-      </div>
-
-    </div>
-
+<header>
+ <a class="back-btn" href="index.html">← ১ম পাতা</a>
+ <div class="brand">AYNA BOOK <span class="star">★</span></div>
+ <span class="page-tag">AI POST</span>
+</header>
+
+<main>
+ <section class="card">
+  <h1 class="section-title">🤖 AI পোস্ট ও ক্যাপশন জেনারেটর</h1>
+
+  <div class="field">
+   <label for="topicInput">পোস্টের মূল বিষয় বা পয়েন্ট</label>
+   <input id="topicInput" type="text" placeholder="যেমন: আজকের সুন্দর সন্ধ্যা, নতুন প্রজেক্ট শুরু, ভ্রমণের অভিজ্ঞতা...">
   </div>
 
+  <div class="form-grid">
+   <div class="field">
+    <label for="toneSelect">লেখার ধরন (Tone)</label>
+    <select id="toneSelect">
+     <option value="friendly">বন্ধুত্বপূর্ণ ও আন্তরিক</option>
+     <option value="inspirational">অনুপ্রেরণাদায়ক</option>
+     <option value="professional">গোছানো ও পেশাদার</option>
+     <option value="short">সংক্ষিপ্ত ও আকর্ষণীয়</option>
+    </select>
+   </div>
 
-  <!-- =========================
-       JAVASCRIPT
-  ========================== -->
+   <div class="field">
+    <label for="langSelect">ভাষা</label>
+    <select id="langSelect">
+     <option value="bn">বাংলা</option>
+     <option value="en">English</option>
+     <option value="mix">বাংলা + English</option>
+    </select>
+   </div>
+  </div>
 
-  <script type="module">
+  <div class="btn-row">
+   <button class="btn btn-gold" id="generateAiBtn" type="button">✨ AI দিয়ে পোস্ট ও ক্যাপশন তৈরি করুন</button>
+   <button class="btn btn-navy" id="copyCaptionBtn" type="button">📋 ক্যাপশন কপি করুন</button>
+  </div>
+ </section>
 
-    /*
-     * IMPORTANT
-     *
-     * All real Firebase + AI logic is kept in post.js
-     *
-     * This page only loads post.js.
-     */
+ <section class="card">
+  <h2 class="section-title">✏️ লেখা পোস্ট প্রকাশ করুন</h2>
 
-    import "./post.js";
+  <div class="field">
+   <label for="postText">মূল পোস্ট</label>
+   <textarea id="postText" placeholder="এখানে আপনার পোস্ট লিখুন অথবা উপরের AI বাটনে ক্লিক করে তৈরি করুন..."></textarea>
+  </div>
 
-  </script>
+  <div class="field">
+   <label for="captionText">ক্যাপশন ও হ্যাশট্যাগ</label>
+   <textarea id="captionText" class="caption-box" placeholder="ক্যাপশন ও হ্যাশট্যাগ এখানে থাকবে..."></textarea>
+  </div>
 
+  <div class="btn-row">
+   <button class="btn btn-gold" id="publishPostBtn" type="button">🚀 পোস্ট প্রকাশ করুন</button>
+   <button class="btn btn-navy" id="clearFormBtn" type="button">মুছে ফেলুন</button>
+  </div>
+
+  <div class="status-msg" id="statusMsg"></div>
+ </section>
+
+ <section class="card">
+  <h2 class="section-title">📰 সাম্প্রতিক পোস্টসমূহ</h2>
+  <div id="postsFeed"></div>
+ </section>
+</main>
+
+<nav class="bottom-nav">
+ <a href="index.html"><span class="nav-icon">🏠</span>Home</a>
+ <a href="reels.html"><span class="nav-icon">🎬</span>Reels</a>
+ <a href="friends.html"><span class="nav-icon">👥</span>Friends</a>
+ <a href="marketplace.html"><span class="nav-icon">🏪</span>Market</a>
+ <a href="notifications.html"><span class="nav-icon">🔔</span>Alerts</a>
+ <a href="profile.html"><span class="nav-icon">👤</span>Profile</a>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, push, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  authDomain: "ayna-book.firebaseapp.com",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ayna-book",
+  storageBucket: "ayna-book.firebasestorage.app",
+  messagingSenderId: "805601138500",
+  appId: "1:805601138500:web:47acdc90cb0cb521626911",
+  measurementId: "G-RKHHSKNB4B"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+let currentUser = null;
+const localPosts = [];
+
+const topicInput = document.getElementById("topicInput");
+const toneSelect = document.getElementById("toneSelect");
+const langSelect = document.getElementById("langSelect");
+const postText = document.getElementById("postText");
+const captionText = document.getElementById("captionText");
+const statusMsg = document.getElementById("statusMsg");
+const postsFeed = document.getElementById("postsFeed");
+
+// ঐচ্ছিক ব্যাকএন্ড AI এন্ডপয়েন্ট থাকলে এখানে URL দিন (খালি রাখলে স্মার্ট টেমপ্লেট ইঞ্জিন কাজ করবে)
+const BACKEND_AI_URL = "";
+
+function buildSmartDraft(topic, tone, lang) {
+  const cleanTopic = topic.trim() || "আজকের বিশেষ মুহূর্ত";
+
+  if (lang === "en") {
+    const openers = {
+      friendly: `Sharing a quick moment on ${cleanTopic} with my AYNA BOOK circle.`,
+      inspirational: `Every step matters when it comes to ${cleanTopic}. Keep moving forward.`,
+      professional: `Key update on ${cleanTopic}: structured progress and clear next steps.`,
+      short: `${cleanTopic} — simple, clear, and focused.`
+    };
+    return {
+      post: `${openers[tone] || openers.friendly}\n\nWhat are your thoughts on this?`,
+      caption: `${cleanTopic} | #AynaBook #MyStory #Connect`
+    };
+  }
+
+  if (lang === "mix") {
+    return {
+      post: `"${cleanTopic}" নিয়ে আজকের ছোট্ট আপডেট।\n\nনতুন ভাবনা ও ইতিবাচক দৃষ্টিভঙ্গিতে এগিয়ে চলা — Next step is always ahead.`,
+      caption: `${cleanTopic} • #AynaBook #AYNABOOKGLOBAL #DailyUpdate`
+    };
+  }
+
+  const banglaOpeners = {
+    friendly: `"${cleanTopic}" নিয়ে আজকের কিছু কথা আপনাদের সাথে ভাগ করে নিচ্ছি।`,
+    inspirational: `"${cleanTopic}"—প্রতিটি নতুন চেষ্টাই আমাদের সামনে এগিয়ে নিয়ে যায়। ধৈর্য ও বিশ্বাসে লেগে থাকুন।`,
+    professional: `"${cleanTopic}" বিষয়ক সংক্ষিপ্ত আপডেট ও পরবর্তী করণীয় নিচে তুলে ধরা হলো।`,
+    short: `"${cleanTopic}" — সংক্ষিপ্ত ও স্পষ্ট আপডেট।`
+  };
+
+  return {
+    post: `${banglaOpeners[tone] || banglaOpeners.friendly}\n\nআপনাদের মতামত ও অভিজ্ঞতা জানাতে পারেন।`,
+    caption: `${cleanTopic} | #AynaBook #MyWorld #MyStory`
+  };
+}
+
+async function generatePostAndCaption() {
+  const topic = topicInput.value.trim();
+  const tone = toneSelect.value;
+  const lang = langSelect.value;
+
+  if (!topic) {
+    statusMsg.textContent = "আগে পোস্টের একটি বিষয় লিখুন।";
+    return;
+  }
+
+  statusMsg.textContent = "AI পোস্ট ও ক্যাপশন তৈরি করা হচ্ছে...";
+
+  if (BACKEND_AI_URL) {
+    try {
+      const res = await fetch(BACKEND_AI_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, tone, lang })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.post) postText.value = data.post;
+        if (data.caption) captionText.value = data.caption;
+        statusMsg.textContent = "AI ড্রাফট প্রস্তুত হয়েছে।";
+        return;
+      }
+    } catch (_) {
+      // ব্যাকএন্ড না পাওয়া গেলে নিচের ফলব্যাক ব্যবহার হবে
+    }
+  }
+
+  const draft = buildSmartDraft(topic, tone, lang);
+  postText.value = draft.post;
+  captionText.value = draft.caption;
+  statusMsg.textContent = "পোস্ট ও ক্যাপশন ড্রাফট তৈরি হয়েছে। প্রয়োজনে এডিট করে প্রকাশ করুন।";
+}
+
+function renderPostsList(items) {
+  postsFeed.innerHTML = "";
+  if (!items.length) {
+    postsFeed.innerHTML = `<div style="color:#cbd5e1;font-size:14px">এখনো কোনো পোস্ট যুক্ত করা হয়নি।</div>`;
+    return;
+  }
+
+  items.forEach((item) => {
+    const card = document.createElement("div");
+    card.className = "post-item";
+    card.innerHTML = `
+      <div class="post-meta">
+        <strong>${item.author || "AYNA BOOK USER"}</strong>
+        <span>${item.time || "এখনই"}</span>
+      </div>
+      <div class="post-body">${item.text}</div>
+      ${item.caption ? `<div class="post-caption">${item.caption}</div>` : ""}
+    `;
+    postsFeed.appendChild(card);
+  });
+}
+
+document.getElementById("generateAiBtn").addEventListener("click", generatePostAndCaption);
+
+document.getElementById("copyCaptionBtn").addEventListener("click", async () => {
+  const textToCopy = captionText.value.trim() || postText.value.trim();
+  if (!textToCopy) {
+    statusMsg.textContent = "কপি করার মতো কোনো ক্যাপশন নেই।";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(textToCopy);
+    statusMsg.textContent = "ক্যাপশন কপি করা হয়েছে।";
+  } catch (_) {
+    statusMsg.textContent = "কপি করা যায়নি; ম্যানুয়ালি সিলেক্ট করে কপি করুন।";
+  }
+});
+
+document.getElementById("clearFormBtn").addEventListener("click", () => {
+  topicInput.value = "";
+  postText.value = "";
+  captionText.value = "";
+  statusMsg.textContent = "ফর্ম পরিষ্কার করা হয়েছে।";
+});
+
+document.getElementById("publishPostBtn").addEventListener("click", async () => {
+  const body = postText.value.trim();
+  const cap = captionText.value.trim();
+
+  if (!body) {
+    statusMsg.textContent = "পোস্ট প্রকাশ করার আগে মূল পোস্ট লিখুন।";
+    return;
+  }
+
+  const newEntry = {
+    author: currentUser?.displayName || currentUser?.email || "AYNA BOOK USER",
+    uid: currentUser?.uid || "guest",
+    text: body,
+    caption: cap,
+    time: new Date().toLocaleString("bn-BD")
+  };
+
+  try {
+    await push(ref(db, "posts"), newEntry);
+    statusMsg.textContent = "পোস্ট সফলভাবে সংরক্ষিত ও প্রকাশিত হয়েছে।";
+    postText.value = "";
+    captionText.value = "";
+  } catch (_) {
+    localPosts.unshift(newEntry);
+    renderPostsList(localPosts);
+    statusMsg.textContent = "লোকাল ফিডে পোস্ট যুক্ত হয়েছে (Firebase পারমিশন যাচাই করুন)।";
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+});
+
+onValue(query(ref(db, "posts"), limitToLast(20)), (snap) => {
+  const val = snap.val();
+  if (!val) {
+    renderPostsList(localPosts);
+    return;
+  }
+  const list = Object.values(val).reverse();
+  renderPostsList(list);
+}, () => {
+  renderPostsList(localPosts);
+});
+</script>
 </body>
 </html>
