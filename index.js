@@ -1,233 +1,170 @@
+// ব্রাউজার কম্প্যাটিবল Firebase CDN ইমপোর্ট
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import { auth } from "./firebase-init.js";
-import {
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+// আপনার Firebase কনফিগারেশন
+const firebaseConfig = {
+  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  authDomain: "ayna-book.firebaseapp.com",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ayna-book",
+  storageBucket: "ayna-book.firebasestorage.app",
+  messagingSenderId: "805601138500",
+  appId: "1:805601138500:web:47acdc90cb0cb521626911",
+  measurementId: "G-RKHHSKNB4B"
+};
 
-const $ = (id) => document.getElementById(id);
+// Firebase ইনিশিয়ালাইজেশন
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
-const features = [
-  {
-    icon: "🌐",
-    name: "সোশ্যাল ও<br>কমিউনিকেশন",
-    search: "social communication",
-    link: "social.html"
-  },
-  {
-    icon: "🤖",
-    name: "আর্টিফিশিয়াল<br>ইন্টেলিজেন্স",
-    search: "artificial intelligence ai",
-    link: "ai.html"
-  },
-  {
-    icon: "⚛️",
-    name: "কোয়ান্টাম ও<br>প্রযুক্তি",
-    search: "quantum technology",
-    link: "technology.html"
-  },
-  {
-    icon: "🌍",
-    name: "বিশ্ব সংবাদ ও<br>তথ্য",
-    search: "world news information",
-    link: "world-news.html"
-  },
-  {
-    icon: "📡",
-    name: "রাডার, আবহাওয়া<br>ও লোকেশন",
-    search: "radar weather gps location",
-    link: "radar.html"
-  },
-  {
-    icon: "🎓",
-    name: "শিক্ষা, বিজ্ঞান<br>ও গবেষণা",
-    search: "education science research",
-    link: "education.html"
-  },
-  {
-    icon: "📅",
-    name: "ক্যালেন্ডার, সময়<br>ও নামাজ",
-    search: "calendar time prayer",
-    link: "calendar.html"
-  },
-  {
-    icon: "🚨",
-    name: "সতর্কতা ও<br>জরুরি সেবা",
-    search: "alerts emergency safety",
-    link: "global-alert.html"
-  },
-  {
-    icon: "💼",
-    name: "ব্যবসা ও<br>অ্যাকাউন্ট",
-    search: "business account services",
-    link: "business.html"
-  },
-  {
-    icon: "🛡️",
-    name: "সেটিংস ও<br>নিরাপত্তা",
-    search: "settings security privacy",
-    link: "account-settings.html"
-  }
+// আপনার ডিজাইন অনুযায়ী ১০টি ফিচার (প্রতিটি বক্সে আইকন + ২ লাইনের লেখা)
+const FEATURES = [
+  { icon: "🌐", line1: "সোশ্যাল ও", line2: "কমিউনিকেশন", url: "social.html", keywords: "social communication friend chat profile" },
+  { icon: "🤖", line1: "আর্টিফিশিয়াল", line2: "ইন্টেলিজেন্স", url: "ai.html", keywords: "ai artificial intelligence bot" },
+  { icon: "⚛️", line1: "কোয়ান্টাম ও", line2: "প্রযুক্তি", url: "quantum-tech.html", keywords: "quantum technology science" },
+  { icon: "🌍", line1: "বিশ্ব সংবাদ ও", line2: "তথ্য", url: "world-news.html", keywords: "world news tv radio info" },
+  { icon: "📡", line1: "রাডার, আবহাওয়া", line2: "ও লোকেশন", url: "weather-gps.html", keywords: "radar weather gps location map" },
+  { icon: "🎓", line1: "শিক্ষা, বিজ্ঞান", line2: "ও গবেষণা", url: "education.html", keywords: "education science research study" },
+  { icon: "📅", line1: "ক্যালেন্ডার, সময়", line2: "ও নামাজ", url: "calendar-prayer.html", keywords: "calendar time prayer namaz" },
+  { icon: "🚨", line1: "সতর্কতা ও", line2: "জরুরি সেবা", url: "emergency.html", keywords: "alert emergency sos safety" },
+  { icon: "💼", line1: "ব্যবসা ও", line2: "অ্যাকাউন্ট", url: "business.html", keywords: "business account market finance" },
+  { icon: "🛡️", line1: "সেটিংস ও", line2: "নিরাপত্তা", url: "account-settings.html", keywords: "settings security privacy" }
 ];
 
-function showError(message) {
-  $("loadingText").textContent = message;
-}
+// DOM এলিমেন্টসমূহ
+const loadingEl = document.getElementById("loading");
+const appEl = document.getElementById("app");
+const featureContainer = document.getElementById("featureContainer");
+const searchInput = document.getElementById("search");
+const noResultsEl = document.getElementById("noResults");
+const qrContainer = document.getElementById("qrCode");
 
-function renderFeatures() {
-  const container = $("featureContainer");
-  container.innerHTML = "";
+// বছর সেট করা
+document.getElementById("year").textContent = new Date().getFullYear();
 
-  const section = document.createElement("section");
-  section.className = "section";
+// ফিচার গ্রিড রেন্ডার ফাংশন
+function renderFeatures(filterText = "") {
+  const query = filterText.trim().toLowerCase();
+  featureContainer.innerHTML = "";
+  let visibleCount = 0;
 
-  const heading = document.createElement("h2");
-  heading.className = "section-title";
-  heading.textContent = "AYNA BOOK FEATURES";
-  section.appendChild(heading);
+  FEATURES.forEach((item) => {
+    const searchable = `${item.line1} ${item.line2} ${item.keywords}`.toLowerCase();
+    if (query && !searchable.includes(query)) return;
 
-  const grid = document.createElement("div");
-  grid.className = "feature-grid";
-
-  features.forEach((item) => {
-    const link = document.createElement("a");
-    link.className = "feature";
-    link.href = item.link;
-    link.dataset.search = item.search;
-
-    const icon = document.createElement("span");
-    icon.className = "emoji";
-    icon.textContent = item.icon;
-
-    const name = document.createElement("span");
-    name.className = "feature-name";
-    name.innerHTML = item.name;
-
-    link.append(icon, name);
-    grid.appendChild(link);
+    visibleCount++;
+    const card = document.createElement("a");
+    card.className = "feature";
+    card.href = item.url;
+    card.innerHTML = `
+      <span class="emoji">${item.icon}</span>
+      <span class="feature-name">${item.line1}<br>${item.line2}</span>
+    `;
+    featureContainer.appendChild(card);
   });
 
-  section.appendChild(grid);
-  container.appendChild(section);
+  noResultsEl.style.display = visibleCount === 0 ? "block" : "none";
 }
 
-function setupSearch() {
-  $("search").addEventListener("input", (event) => {
-    const query = event.target.value.trim().toLowerCase();
-    const cards = document.querySelectorAll(".feature");
-    let visible = 0;
-
-    cards.forEach((card) => {
-      const text = (
-        card.dataset.search + " " + card.textContent
-      ).toLowerCase();
-
-      const match = text.includes(query);
-      card.classList.toggle("hidden", !match);
-
-      if (match) visible++;
-    });
-
-    $("noResults").style.display =
-      visible === 0 ? "block" : "none";
-  });
-}
-
-function setupDrawer() {
-  const drawer = $("drawer");
-  const backdrop = $("drawerBackdrop");
-
-  function openDrawer() {
-    drawer.classList.add("open");
-    backdrop.classList.add("open");
-  }
-
-  function closeDrawer() {
-    drawer.classList.remove("open");
-    backdrop.classList.remove("open");
-  }
-
-  $("menuButton").addEventListener("click", openDrawer);
-  $("closeMenu").addEventListener("click", closeDrawer);
-  backdrop.addEventListener("click", closeDrawer);
-}
-
-function makeQRCode(user) {
-  const qrBox = $("qrCode");
-  qrBox.innerHTML = "";
-
-  if (typeof window.QRCode !== "function") {
-    qrBox.textContent = "QR";
-    return;
-  }
-
-  const profileLink =
-    window.location.origin +
-    window.location.pathname.replace(/[^/]*$/, "") +
-    "public-profile.html?uid=" +
-    encodeURIComponent(user.uid);
-
-  try {
-    new window.QRCode(qrBox, {
-      text: profileLink,
-      width: 130,
-      height: 130,
-      colorDark: "#000000",
+// QR কোড জেনারেট ফাংশন
+function generateAccountQR(uid) {
+  qrContainer.innerHTML = "";
+  if (typeof QRCode !== "undefined") {
+    new QRCode(qrContainer, {
+      text: `https://ayna-book.firebaseapp.com/profile.html?uid=${uid}`,
+      width: 110,
+      height: 110,
+      colorDark: "#071b49",
       colorLight: "#ffffff",
-      correctLevel: window.QRCode.CorrectLevel.H
+      correctLevel: QRCode.CorrectLevel.M
     });
-  } catch (error) {
-    console.error("QR error:", error);
-    qrBox.textContent = "QR";
   }
 }
 
-function showUser(user) {
-  $("userName").textContent =
-    user.displayName || "AYNA BOOK USER";
-
-  $("userEmail").textContent =
-    user.email || "";
-
-  $("friendCount").textContent = "👥 Friends: 0";
-
-  if (user.photoURL) {
-    $("profilePhoto").src = user.photoURL;
+// অ্যাপ চালু করার ফাংশন
+function showApp(userData) {
+  document.getElementById("userName").textContent = userData.name || "AYNA BOOK USER";
+  document.getElementById("userEmail").textContent = userData.email || "guest@aynabook.com";
+  document.getElementById("friendCount").textContent = `Friends: ${userData.friends ?? 0} 👥`;
+  if (userData.photoURL) {
+    document.getElementById("profilePhoto").src = userData.photoURL;
   }
+  generateAccountQR(userData.uid || "AYNA-GUEST-001");
+  renderFeatures();
 
-  makeQRCode(user);
-
-  $("loading").style.display = "none";
-  $("app").style.display = "block";
+  loadingEl.style.display = "none";
+  appEl.style.display = "block";
 }
 
-async function logout() {
+// Firebase Auth স্টেট চেক
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    // লগইন করা ইউজারের ডাটা Realtime Database থেকে পড়া
+    const userRef = ref(db, `users/${user.uid}`);
+    onValue(userRef, (snapshot) => {
+      const dbData = snapshot.val() || {};
+      showApp({
+        uid: user.uid,
+        name: dbData.name || user.displayName || "AYNA BOOK USER",
+        email: user.email || dbData.email || "",
+        photoURL: dbData.photoURL || user.photoURL || "",
+        friends: dbData.friendsCount || 0
+      });
+    }, () => {
+      // ডাটাবেস পারমিশন না থাকলে Auth ডাটা দিয়েই দেখাবে
+      showApp({
+        uid: user.uid,
+        name: user.displayName || "AYNA BOOK USER",
+        email: user.email || "",
+        photoURL: user.photoURL || "",
+        friends: 0
+      });
+    });
+  } else {
+    // ইউজার লগইন না থাকলে ডিফল্ট প্রিভিউ দেখাবে (চাইলে এখানে login.html-এ রিডাইরেক্ট করতে পারেন)
+    // window.location.href = "login.html";
+    showApp({
+      uid: "AYNA-BOOK-DEMO",
+      name: "AYNA BOOK USER",
+      email: "user@aynabook.com",
+      friends: 0
+    });
+  }
+});
+
+// সার্চ ফিল্টার
+searchInput.addEventListener("input", (e) => {
+  renderFeatures(e.target.value);
+});
+
+// সাইড ড্রয়ার মেনু কন্ট্রোল
+const drawer = document.getElementById("drawer");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+document.getElementById("menuButton").addEventListener("click", () => {
+  drawer.classList.add("open");
+  drawerBackdrop.classList.add("open");
+});
+
+function closeDrawer() {
+  drawer.classList.remove("open");
+  drawerBackdrop.classList.remove("open");
+}
+
+document.getElementById("closeMenu").addEventListener("click", closeDrawer);
+drawerBackdrop.addEventListener("click", closeDrawer);
+
+// লগআউট বাটন
+document.getElementById("logout").addEventListener("click", async () => {
   try {
     await signOut(auth);
     window.location.href = "login.html";
   } catch (error) {
-    alert("লগআউট করা যায়নি: " + error.message);
+    alert("লগআউট করতে সমস্যা হয়েছে: " + error.message);
   }
-}
-
-$("logout").addEventListener("click", logout);
-
-$("year").textContent = new Date().getFullYear();
-
-renderFeatures();
-setupSearch();
-setupDrawer();
-
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    window.location.href = "login.html";
-    return;
-  }
-
-  if (!user.emailVerified && user.email) {
-    window.location.href = "verify-email.html";
-    return;
-  }
-
-  showUser(user);
 });
