@@ -1,1228 +1,1111 @@
-/* =========================================================
-   AYNA BOOK ★ WORLD FREE LIVE TV
-   File: world-tv.js
+// ============================================================
+// AYNA BOOK ★ WORLD LIVE TV
+// File: world-tv.js
+// Version: Strong HLS / IPTV Player
+// Works with: world-tv.html
+// ============================================================
 
-   Features:
-   - Worldwide country filter
-   - Language filter
-   - Category filter
-   - Channel search
-   - Favorite channels
-   - HTML5 live player
-   - Fullscreen
-   - Mute / unmute
-   - Mobile friendly
-   - Official/free stream support
-   - External official player support
-   ========================================================= */
+const HLS_CDN =
+  "https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js";
 
-import {
-  auth,
-  authReady
-} from "./firebase-init.js";
+const IPTV_PLAYLIST =
+  "https://iptv-org.github.io/iptv/index.m3u";
 
+const FAVORITES_KEY = "ayna_world_tv_favorites_v1";
+const CACHE_KEY = "ayna_world_tv_channels_v1";
+const MAX_CACHE_AGE = 6 * 60 * 60 * 1000;
 
-/* =========================================================
-   CONFIG
-   ========================================================= */
-
-const FAVORITES_KEY =
-  "ayna_book_world_tv_favorites_v1";
-
-const LAST_CHANNEL_KEY =
-  "ayna_book_world_tv_last_channel_v1";
-
-const DEFAULT_POSTER =
-  "data:image/svg+xml;charset=UTF-8," +
-  encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg"
-         width="800"
-         height="450"
-         viewBox="0 0 800 450">
-      <rect width="800" height="450" fill="#050914"/>
-      <rect x="20" y="20"
-            width="760"
-            height="410"
-            rx="25"
-            fill="#0b1935"
-            stroke="#d4af37"
-            stroke-width="3"/>
-      <text x="400"
-            y="205"
-            text-anchor="middle"
-            fill="#ffd84d"
-            font-family="Arial"
-            font-size="54"
-            font-weight="900">
-        AYNA BOOK
-      </text>
-      <text x="400"
-            y="270"
-            text-anchor="middle"
-            fill="#ffffff"
-            font-family="Arial"
-            font-size="30">
-        WORLD LIVE TV
-      </text>
-    </svg>
-  `);
-
-
-/* =========================================================
-   DOM HELPERS
-   ========================================================= */
-
-const $ = (id) =>
-  document.getElementById(id);
-
-
-/* =========================================================
-   DOM
-   ========================================================= */
-
-const tvSearch =
-  $("tvSearch");
-
-const tvCategoryFilters =
-  $("tvCategoryFilters");
-
-const tvCountrySelect =
-  $("tvCountrySelect");
-
-const tvLanguageSelect =
-  $("tvLanguageSelect");
-
-const tvChannels =
-  $("tvChannels");
-
-const tvFavorites =
-  $("tvFavorites");
-
-const tvFavoritesSection =
-  $("tvFavoritesSection");
-
-const tvEmpty =
-  $("tvEmpty");
-
-const tvVideo =
-  $("tvVideo");
-
-const tvVideoWrap =
-  $("tvVideoWrap");
-
-const tvNowTitle =
-  $("tvNowTitle");
-
-const tvPlayerMessage =
-  $("tvPlayerMessage");
-
-const tvMuteButton =
-  $("tvMuteButton");
-
-const tvFullscreenButton =
-  $("tvFullscreenButton");
-
-const tvHomeButton =
-  $("tvHomeButton");
-
-const tvBackButton =
-  $("tvBackButton");
-
-const tvLoading =
-  $("tvLoading");
-
-const tvLoadingText =
-  $("tvLoadingText");
-
-
-/* =========================================================
-   STATE
-   ========================================================= */
-
-let allChannels = [];
-
-let filteredChannels = [];
-
-let activeCategory = "all";
-
-let activeCountry = "all";
-
-let activeLanguage = "all";
-
-let searchTerm = "";
-
+let hls = null;
 let currentChannel = null;
+let channels = [];
+let filteredChannels = [];
+let favorites = loadFavorites();
+let hlsLoadingPromise = null;
+let retryCount = 0;
+let playlistLoaded = false;
 
-let hlsInstance = null;
 
-let favorites = new Set();
+// ============================================================
+// HELPERS
+// ============================================================
 
-let currentUser = null;
+const $ = (id) => document.getElementById(id);
+
+function safeText(value) {
+  return String(value ?? "").trim();
+}
+
+function normalize(value) {
+  return safeText(value).toLowerCase();
+}
+
+function escapeHTML(value) {
+  return safeText(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function isHLS(url) {
+  return /\.m3u8($|\?)/i.test(url);
+}
+
+function isMP4(url) {
+  return /\.(mp4|webm|ogg)($|\?)/i.test(url);
+}
+
+function isPlayableURL(url) {
+  return /^https?:\/\//i.test(url);
+}
 
 
-/* =========================================================
-   AUTH
-   ========================================================= */
+// ============================================================
+// FAVORITES
+// ============================================================
 
-async function waitForAuth() {
+function loadFavorites() {
   try {
-    await authReady;
-  } catch (_) {
-    // TV page does not require login.
+    const data = localStorage.getItem(FAVORITES_KEY);
+    return new Set(JSON.parse(data || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(
+      FAVORITES_KEY,
+      JSON.stringify([...favorites])
+    );
+  } catch (_) {}
+}
+
+function toggleFavorite(id) {
+  if (favorites.has(id)) {
+    favorites.delete(id);
+  } else {
+    favorites.add(id);
   }
 
-  currentUser = auth?.currentUser || null;
+  saveFavorites();
+  renderChannels();
 }
 
 
-/* =========================================================
-   LOADING
-   ========================================================= */
+// ============================================================
+// HLS.JS LOADER
+// ============================================================
 
-function showLoading(
-  text = "Live TV loading..."
-) {
-  if (!tvLoading) return;
+function loadHLS() {
+  if (window.Hls) {
+    return Promise.resolve(window.Hls);
+  }
 
-  tvLoadingText.textContent = text;
+  if (hlsLoadingPromise) {
+    return hlsLoadingPromise;
+  }
 
-  tvLoading.classList.add("show");
+  hlsLoadingPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector(
+      'script[data-ayna-hls="true"]'
+    );
 
-  tvLoading.setAttribute(
-    "aria-hidden",
-    "false"
+    if (existing) {
+      existing.addEventListener("load", () => {
+        if (window.Hls) {
+          resolve(window.Hls);
+        } else {
+          reject(new Error("HLS.js loaded but unavailable."));
+        }
+      });
+
+      existing.addEventListener("error", () => {
+        reject(new Error("Unable to load HLS.js."));
+      });
+
+      return;
+    }
+
+    const script = document.createElement("script");
+
+    script.src = HLS_CDN;
+    script.async = true;
+    script.dataset.aynaHls = "true";
+
+    script.onload = () => {
+      if (window.Hls) {
+        resolve(window.Hls);
+      } else {
+        reject(new Error("HLS.js is unavailable."));
+      }
+    };
+
+    script.onerror = () => {
+      reject(new Error("HLS.js download failed."));
+    };
+
+    document.head.appendChild(script);
+  });
+
+  return hlsLoadingPromise;
+}
+
+
+// ============================================================
+// PLAYER STATUS
+// ============================================================
+
+function setStatus(message, type = "info") {
+  const possibleIds = [
+    "tvStatus",
+    "playerStatus",
+    "status",
+    "streamStatus"
+  ];
+
+  let element = null;
+
+  for (const id of possibleIds) {
+    const found = $(id);
+    if (found) {
+      element = found;
+      break;
+    }
+  }
+
+  if (!element) return;
+
+  element.textContent = message;
+
+  element.dataset.status = type;
+
+  if (type === "error") {
+    element.style.color = "#ff6b6b";
+  } else if (type === "success") {
+    element.style.color = "#64ff9a";
+  } else {
+    element.style.color = "#ffd84d";
+  }
+}
+
+function setPlayerTitle(channel) {
+  const possibleIds = [
+    "currentChannel",
+    "channelTitle",
+    "nowPlaying",
+    "tvTitle"
+  ];
+
+  for (const id of possibleIds) {
+    const element = $(id);
+
+    if (element) {
+      element.textContent =
+        channel
+          ? `${channel.flag || "📺"} ${channel.name}`
+          : "Select a channel";
+    }
+  }
+}
+
+
+// ============================================================
+// VIDEO ELEMENT
+// ============================================================
+
+function getVideo() {
+  let video = $("tvVideo");
+
+  if (!video) {
+    video = document.querySelector("video");
+  }
+
+  if (!video) {
+    console.error("AYNA TV: video element not found.");
+    return null;
+  }
+
+  video.setAttribute("playsinline", "");
+  video.setAttribute("controls", "");
+  video.preload = "metadata";
+
+  return video;
+}
+
+
+// ============================================================
+// DESTROY PLAYER
+// ============================================================
+
+function destroyPlayer() {
+  if (hls) {
+    try {
+      hls.destroy();
+    } catch (_) {}
+
+    hls = null;
+  }
+
+  const video = getVideo();
+
+  if (!video) return;
+
+  try {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  } catch (_) {}
+}
+
+
+// ============================================================
+// PLAY HLS
+// ============================================================
+
+async function playHLS(url) {
+  const video = getVideo();
+
+  if (!video) {
+    throw new Error("Video player not found.");
+  }
+
+  const Hls = await loadHLS();
+
+  if (!Hls || !Hls.isSupported()) {
+    throw new Error("HLS.js is not supported.");
+  }
+
+  destroyPlayer();
+
+  hls = new Hls({
+    enableWorker: true,
+
+    lowLatencyMode: true,
+
+    backBufferLength: 30,
+
+    maxBufferLength: 30,
+
+    maxMaxBufferLength: 60,
+
+    liveSyncDurationCount: 3,
+
+    liveMaxLatencyDurationCount: 8,
+
+    manifestLoadingMaxRetry: 3,
+
+    levelLoadingMaxRetry: 3,
+
+    fragLoadingMaxRetry: 3,
+
+    manifestLoadingRetryDelay: 1000,
+
+    levelLoadingRetryDelay: 1000,
+
+    fragLoadingRetryDelay: 1000
+  });
+
+  hls.attachMedia(video);
+
+  hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+    setStatus("Connecting to live stream…", "info");
+
+    hls.loadSource(url);
+  });
+
+  hls.on(Hls.Events.MANIFEST_PARSED, async () => {
+    retryCount = 0;
+
+    setStatus("● LIVE — Stream connected", "success");
+
+    try {
+      await video.play();
+    } catch (_) {
+      setStatus(
+        "Stream ready. Press ▶ Play.",
+        "success"
+      );
+    }
+  });
+
+  hls.on(Hls.Events.ERROR, async (_event, data) => {
+    console.warn("AYNA HLS error:", data);
+
+    if (!data.fatal) {
+      return;
+    }
+
+    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+      if (retryCount < 3) {
+        retryCount++;
+
+        setStatus(
+          `Network problem. Reconnecting ${retryCount}/3…`,
+          "info"
+        );
+
+        try {
+          hls.startLoad();
+        } catch (_) {}
+      } else {
+        setStatus(
+          "Live stream unavailable. Try another channel.",
+          "error"
+        );
+      }
+
+      return;
+    }
+
+    if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+      if (retryCount < 3) {
+        retryCount++;
+
+        setStatus(
+          `Recovering video ${retryCount}/3…`,
+          "info"
+        );
+
+        try {
+          hls.recoverMediaError();
+        } catch (_) {}
+      } else {
+        setStatus(
+          "Media error. Try another channel.",
+          "error"
+        );
+      }
+
+      return;
+    }
+
+    setStatus(
+      "This stream cannot be played here.",
+      "error"
+    );
+  });
+}
+
+
+// ============================================================
+// NATIVE HLS
+// ============================================================
+
+async function playNativeHLS(url) {
+  const video = getVideo();
+
+  if (!video) {
+    throw new Error("Video player not found.");
+  }
+
+  destroyPlayer();
+
+  video.src = url;
+
+  setStatus(
+    "Connecting to live stream…",
+    "info"
   );
+
+  try {
+    await video.play();
+
+    setStatus(
+      "● LIVE — Stream connected",
+      "success"
+    );
+  } catch (_) {
+    setStatus(
+      "Stream ready. Press ▶ Play.",
+      "success"
+    );
+  }
 }
 
 
-function hideLoading() {
-  if (!tvLoading) return;
+// ============================================================
+// MP4 / DIRECT VIDEO
+// ============================================================
 
-  tvLoading.classList.remove("show");
+async function playDirect(url) {
+  const video = getVideo();
 
-  tvLoading.setAttribute(
-    "aria-hidden",
-    "true"
+  if (!video) {
+    throw new Error("Video player not found.");
+  }
+
+  destroyPlayer();
+
+  video.src = url;
+
+  setStatus(
+    "Opening video…",
+    "info"
   );
+
+  try {
+    await video.play();
+
+    setStatus(
+      "● PLAYING",
+      "success"
+    );
+  } catch (_) {
+    setStatus(
+      "Video ready. Press ▶ Play.",
+      "success"
+    );
+  }
 }
 
 
-/* =========================================================
-   CHANNEL DATABASE
-   ========================================================= */
+// ============================================================
+// PLAY CHANNEL
+// ============================================================
 
-/*
-  These are safe placeholder/demo records.
+async function playChannel(channel) {
+  if (!channel) return;
 
-  IMPORTANT:
-  Real stream URLs should only be inserted when:
-  - publicly available
-  - legally permitted
-  - official/public broadcaster stream
-  - compatible with browser playback
+  currentChannel = channel;
 
-  streamType:
-  - hls
-  - mp4
-  - webm
-  - external
+  setPlayerTitle(channel);
 
-  playable:
-  true  = player can attempt direct playback
-  false = official page/link only
-*/
+  setStatus(
+    `Loading ${channel.name}…`,
+    "info"
+  );
+
+  retryCount = 0;
+
+  destroyPlayer();
+
+  const urls = Array.isArray(channel.sources)
+    ? channel.sources
+    : [channel.url];
+
+  const validUrls = urls.filter(isPlayableURL);
+
+  if (!validUrls.length) {
+    setStatus(
+      "No playable stream is available.",
+      "error"
+    );
+
+    return;
+  }
+
+  let lastError = null;
+
+  for (const url of validUrls) {
+    try {
+      if (isHLS(url)) {
+        const video = getVideo();
+
+        if (
+          video &&
+          video.canPlayType(
+            "application/vnd.apple.mpegurl"
+          )
+        ) {
+          await playNativeHLS(url);
+        } else {
+          await playHLS(url);
+        }
+
+        return;
+      }
+
+      if (isMP4(url)) {
+        await playDirect(url);
+        return;
+      }
+
+      await playDirect(url);
+
+      return;
+
+    } catch (error) {
+      console.warn(
+        "AYNA TV source failed:",
+        url,
+        error
+      );
+
+      lastError = error;
+
+      destroyPlayer();
+    }
+  }
+
+  setStatus(
+    "Unable to play this channel. The stream may be offline, blocked, or changed.",
+    "error"
+  );
+
+  console.error(lastError);
+}
+
+
+// ============================================================
+// CHANNEL DATA
+// ============================================================
+
+// Public / free streams.
+// Stream availability can change.
+// Replace/add sources when broadcasters change them.
 
 const BUILT_IN_CHANNELS = [
 
   {
-    id: "ayna-bd-news",
-    name: "Bangladesh News",
-    country: "Bangladesh",
-    countryCode: "BD",
-    flag: "🇧🇩",
-    language: "Bengali",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-bd-public",
-    name: "Bangladesh Public TV",
-    country: "Bangladesh",
-    countryCode: "BD",
-    flag: "🇧🇩",
-    language: "Bengali",
-    category: "government",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-in-news",
-    name: "India News",
-    country: "India",
-    countryCode: "IN",
-    flag: "🇮🇳",
-    language: "Hindi",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-pk-news",
-    name: "Pakistan News",
-    country: "Pakistan",
-    countryCode: "PK",
-    flag: "🇵🇰",
-    language: "Urdu",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-np-news",
-    name: "Nepal News",
-    country: "Nepal",
-    countryCode: "NP",
-    flag: "🇳🇵",
-    language: "Nepali",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-lk-news",
-    name: "Sri Lanka News",
-    country: "Sri Lanka",
-    countryCode: "LK",
-    flag: "🇱🇰",
-    language: "Sinhala",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-jp-news",
-    name: "Japan News",
-    country: "Japan",
-    countryCode: "JP",
-    flag: "🇯🇵",
-    language: "Japanese",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-kr-news",
-    name: "Korea News",
-    country: "South Korea",
-    countryCode: "KR",
-    flag: "🇰🇷",
-    language: "Korean",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-cn-news",
-    name: "China News",
-    country: "China",
-    countryCode: "CN",
-    flag: "🇨🇳",
-    language: "Chinese",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-au-news",
-    name: "Australia News",
-    country: "Australia",
-    countryCode: "AU",
-    flag: "🇦🇺",
+    id: "aljazeera-english",
+    name: "Al Jazeera English",
+    country: "Qatar",
     language: "English",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
+    category: "News",
+    flag: "🇶🇦",
+    sources: [
+      "https://live-hls-web-aje-gcp.thehlive.com/AJE/04.m3u8",
+      "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8",
+      "https://live-hls-web-aje.getaj.net/AJE/index.m3u8"
+    ]
   },
 
   {
-    id: "ayna-uk-news",
-    name: "United Kingdom News",
+    id: "aljazeera-arabic",
+    name: "Al Jazeera Arabic",
+    country: "Qatar",
+    language: "Arabic",
+    category: "News",
+    flag: "🇶🇦",
+    sources: [
+      "https://live-hls-web-aja.getaj.net/AJA/index.m3u8"
+    ]
+  },
+
+  {
+    id: "bbc-news",
+    name: "BBC News",
     country: "United Kingdom",
-    countryCode: "GB",
+    language: "English",
+    category: "News",
     flag: "🇬🇧",
-    language: "English",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-fr-news",
-    name: "France News",
-    country: "France",
-    countryCode: "FR",
-    flag: "🇫🇷",
-    language: "French",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-de-news",
-    name: "Germany News",
-    country: "Germany",
-    countryCode: "DE",
-    flag: "🇩🇪",
-    language: "German",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-it-news",
-    name: "Italy News",
-    country: "Italy",
-    countryCode: "IT",
-    flag: "🇮🇹",
-    language: "Italian",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-es-news",
-    name: "Spain News",
-    country: "Spain",
-    countryCode: "ES",
-    flag: "🇪🇸",
-    language: "Spanish",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-us-news",
-    name: "United States News",
-    country: "United States",
-    countryCode: "US",
-    flag: "🇺🇸",
-    language: "English",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-ca-news",
-    name: "Canada News",
-    country: "Canada",
-    countryCode: "CA",
-    flag: "🇨🇦",
-    language: "English",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-br-news",
-    name: "Brazil News",
-    country: "Brazil",
-    countryCode: "BR",
-    flag: "🇧🇷",
-    language: "Portuguese",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-sa-news",
-    name: "Saudi Arabia News",
-    country: "Saudi Arabia",
-    countryCode: "SA",
-    flag: "🇸🇦",
-    language: "Arabic",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-ae-news",
-    name: "UAE News",
-    country: "United Arab Emirates",
-    countryCode: "AE",
-    flag: "🇦🇪",
-    language: "Arabic",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-tr-news",
-    name: "Türkiye News",
-    country: "Türkiye",
-    countryCode: "TR",
-    flag: "🇹🇷",
-    language: "Turkish",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-za-news",
-    name: "South Africa News",
-    country: "South Africa",
-    countryCode: "ZA",
-    flag: "🇿🇦",
-    language: "English",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
-  },
-
-  {
-    id: "ayna-ng-news",
-    name: "Nigeria News",
-    country: "Nigeria",
-    countryCode: "NG",
-    flag: "🇳🇬",
-    language: "English",
-    category: "news",
-    streamType: "external",
-    streamUrl: "",
-    officialUrl: "",
-    playable: false
+    sources: [
+      "https://vs-hls-push-uk.live.fastly.md.bbci.co.uk/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/iptv_hd_abr_v1.m3u8",
+      "https://pb-iiczlgfysam0q.akamaized.net/v1/amcnetworks_bbcnews_1/samsungheadend_us/latest/main/hls/playlist.m3u8"
+    ]
   }
 
 ];
 
 
-/* =========================================================
-   LOAD OPTIONAL DATA FILE
-   ========================================================= */
+// ============================================================
+// M3U PARSER
+// ============================================================
 
-async function loadExternalChannelDatabase() {
+function parseM3U(text) {
+  const lines = text
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
 
-  try {
+  const result = [];
 
-    const module =
-      await import("./world-tv-data.js");
+  let currentInfo = null;
 
-    if (
-      module &&
-      Array.isArray(module.worldTVChannels)
-    ) {
+  for (let i = 0; i < lines.length; i++) {
 
-      return module.worldTVChannels;
+    const line = lines[i];
 
+    if (line.startsWith("#EXTINF")) {
+
+      const nameMatch =
+        line.match(/,(.*)$/);
+
+      const name =
+        nameMatch
+          ? nameMatch[1].trim()
+          : "Unknown Channel";
+
+      const getAttr = (key) => {
+
+        const regex =
+          new RegExp(
+            `${key}="([^"]*)"`
+          );
+
+        const match =
+          line.match(regex);
+
+        return match
+          ? match[1]
+          : "";
+      };
+
+      currentInfo = {
+        name,
+
+        tvgId:
+          getAttr("tvg-id"),
+
+        logo:
+          getAttr("tvg-logo"),
+
+        country:
+          getAttr("tvg-country"),
+
+        language:
+          getAttr("tvg-language"),
+
+        group:
+          getAttr("group-title")
+      };
+
+      continue;
     }
 
     if (
-      module &&
-      Array.isArray(module.channels)
+      currentInfo &&
+      !line.startsWith("#")
     ) {
 
-      return module.channels;
+      const url = line;
 
+      if (isPlayableURL(url)) {
+
+        const id =
+          (
+            currentInfo.tvgId ||
+            currentInfo.name
+          )
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+
+        result.push({
+
+          id:
+            `iptv-${id}-${result.length}`,
+
+          name:
+            currentInfo.name,
+
+          country:
+            currentInfo.country ||
+            "International",
+
+          language:
+            currentInfo.language ||
+            "Unknown",
+
+          category:
+            currentInfo.group ||
+            "Live TV",
+
+          logo:
+            currentInfo.logo,
+
+          flag:
+            "📺",
+
+          sources:
+            [url]
+
+        });
+      }
+
+      currentInfo = null;
     }
-
-  } catch (error) {
-
-    console.info(
-      "world-tv-data.js not found or not ready. Using built-in database.",
-      error
-    );
-
   }
 
-  return [];
+  return result;
 }
 
 
-/* =========================================================
-   NORMALIZE CHANNEL
-   ========================================================= */
+// ============================================================
+// LOAD REMOTE IPTV PLAYLIST
+// ============================================================
 
-function normalizeChannel(channel, index = 0) {
+async function loadIPTVPlaylist() {
 
-  const safe =
-    channel || {};
+  if (playlistLoaded) {
+    return;
+  }
 
-  return {
-
-    id:
-      String(
-        safe.id ||
-        `world-tv-${index}`
-      ),
-
-    name:
-      String(
-        safe.name ||
-        "Unknown Channel"
-      ),
-
-    country:
-      String(
-        safe.country ||
-        "Unknown"
-      ),
-
-    countryCode:
-      String(
-        safe.countryCode ||
-        ""
-      ),
-
-    flag:
-      String(
-        safe.flag ||
-        "🌍"
-      ),
-
-    language:
-      String(
-        safe.language ||
-        "International"
-      ),
-
-    category:
-      String(
-        safe.category ||
-        "news"
-      ).toLowerCase(),
-
-    streamType:
-      String(
-        safe.streamType ||
-        "external"
-      ).toLowerCase(),
-
-    streamUrl:
-      String(
-        safe.streamUrl ||
-        ""
-      ),
-
-    officialUrl:
-      String(
-        safe.officialUrl ||
-        ""
-      ),
-
-    poster:
-      String(
-        safe.poster ||
-        DEFAULT_POSTER
-      ),
-
-    playable:
-      safe.playable !== false,
-
-    description:
-      String(
-        safe.description ||
-        ""
-      )
-
-  };
-
-}
-
-
-/* =========================================================
-   LOAD CHANNELS
-   ========================================================= */
-
-async function loadChannels() {
-
-  showLoading(
-    "World TV channels loading..."
+  setStatus(
+    "Loading world TV channels…",
+    "info"
   );
 
   try {
 
-    const externalChannels =
-      await loadExternalChannelDatabase();
+    const controller =
+      new AbortController();
 
-    const combined = [
-      ...BUILT_IN_CHANNELS,
-      ...externalChannels
-    ];
-
-    const unique =
-      new Map();
-
-    combined.forEach(
-      (channel, index) => {
-
-        const normalized =
-          normalizeChannel(
-            channel,
-            index
-          );
-
-        if (
-          !unique.has(
-            normalized.id
-          )
-        ) {
-
-          unique.set(
-            normalized.id,
-            normalized
-          );
-
-        }
-
-      }
-    );
-
-    allChannels =
-      Array.from(
-        unique.values()
+    const timeout =
+      setTimeout(
+        () => controller.abort(),
+        20000
       );
 
-    populateCountrySelect();
+    const response =
+      await fetch(
+        IPTV_PLAYLIST,
+        {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        }
+      );
 
-    populateLanguageSelect();
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      throw new Error(
+        `Playlist HTTP ${response.status}`
+      );
+    }
+
+    const text =
+      await response.text();
+
+    const remoteChannels =
+      parseM3U(text);
+
+    if (!remoteChannels.length) {
+      throw new Error(
+        "No channels found."
+      );
+    }
+
+    const map =
+      new Map();
+
+    [
+      ...BUILT_IN_CHANNELS,
+      ...remoteChannels
+    ].forEach(channel => {
+
+      if (!channel.id) return;
+
+      if (!map.has(channel.id)) {
+        map.set(
+          channel.id,
+          channel
+        );
+      }
+    });
+
+    channels =
+      [...map.values()];
+
+    playlistLoaded = true;
+
+    cacheChannels(channels);
+
+    populateFilters();
 
     applyFilters();
+
+    setStatus(
+      `${channels.length.toLocaleString()} channels loaded`,
+      "success"
+    );
 
   } catch (error) {
 
-    console.error(
-      "AYNA BOOK World TV load error:",
+    console.warn(
+      "World IPTV playlist failed:",
       error
     );
 
-    allChannels =
-      BUILT_IN_CHANNELS.map(
-        normalizeChannel
+    const cached =
+      loadCachedChannels();
+
+    if (cached.length) {
+
+      channels =
+        cached;
+
+      playlistLoaded =
+        true;
+
+      populateFilters();
+
+      applyFilters();
+
+      setStatus(
+        `${channels.length.toLocaleString()} cached channels loaded`,
+        "success"
       );
 
-    populateCountrySelect();
+      return;
+    }
 
-    populateLanguageSelect();
+    channels =
+      [...BUILT_IN_CHANNELS];
+
+    populateFilters();
 
     applyFilters();
 
-  } finally {
-
-    hideLoading();
-
+    setStatus(
+      "Online world playlist unavailable. Showing available built-in channels.",
+      "error"
+    );
   }
-
 }
 
 
-/* =========================================================
-   FAVORITES
-   ========================================================= */
+// ============================================================
+// CACHE
+// ============================================================
 
-function loadFavorites() {
+function cacheChannels(data) {
+
+  try {
+
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({
+        savedAt: Date.now(),
+        channels: data
+      })
+    );
+
+  } catch (_) {}
+}
+
+function loadCachedChannels() {
 
   try {
 
     const raw =
       localStorage.getItem(
-        FAVORITES_KEY
+        CACHE_KEY
       );
 
     if (!raw) {
-
-      favorites =
-        new Set();
-
-      return;
-
+      return [];
     }
 
     const parsed =
       JSON.parse(raw);
 
     if (
-      Array.isArray(parsed)
+      !parsed.savedAt ||
+      !Array.isArray(parsed.channels)
     ) {
-
-      favorites =
-        new Set(
-          parsed.map(
-            String
-          )
-        );
-
+      return [];
     }
 
-  } catch (error) {
-
-    console.warn(
-      "Favorite loading error:",
-      error
-    );
-
-    favorites =
-      new Set();
-
-  }
-
-}
-
-
-function saveFavorites() {
-
-  try {
-
-    localStorage.setItem(
-      FAVORITES_KEY,
-      JSON.stringify(
-        Array.from(favorites)
-      )
-    );
-
-  } catch (error) {
-
-    console.warn(
-      "Favorite saving error:",
-      error
-    );
-
-  }
-
-}
-
-
-function isFavorite(channelId) {
-
-  return favorites.has(
-    String(channelId)
-  );
-
-}
-
-
-function toggleFavorite(channelId) {
-
-  const id =
-    String(channelId);
-
-  if (
-    favorites.has(id)
-  ) {
-
-    favorites.delete(id);
-
-  } else {
-
-    favorites.add(id);
-
-  }
-
-  saveFavorites();
-
-  renderFavorites();
-
-  renderChannels();
-
-}
-
-
-/* =========================================================
-   COUNTRY SELECT
-   ========================================================= */
-
-function populateCountrySelect() {
-
-  if (!tvCountrySelect) return;
-
-  const countries =
-    Array.from(
-      new Set(
-        allChannels
-          .map(
-            channel =>
-              channel.country
-          )
-          .filter(Boolean)
-      )
-    )
-    .sort(
-      (a, b) =>
-        a.localeCompare(
-          b
-        )
-    );
-
-  tvCountrySelect.innerHTML = `
-    <option value="all">
-      🌍 All Countries
-    </option>
-  `;
-
-  countries.forEach(
-    country => {
-
-      const option =
-        document.createElement(
-          "option"
-        );
-
-      option.value =
-        country;
-
-      option.textContent =
-        `🌍 ${country}`;
-
-      tvCountrySelect.appendChild(
-        option
-      );
-
+    if (
+      Date.now() -
+      parsed.savedAt >
+      MAX_CACHE_AGE
+    ) {
+      return [];
     }
-  );
 
+    return parsed.channels;
+
+  } catch (_) {
+
+    return [];
+  }
 }
 
 
-/* =========================================================
-   LANGUAGE SELECT
-   ========================================================= */
+// ============================================================
+// FIND ELEMENTS
+// ============================================================
 
-function populateLanguageSelect() {
+function findChannelContainer() {
 
-  if (!tvLanguageSelect) return;
+  const ids = [
+    "channelGrid",
+    "channelsGrid",
+    "tvGrid",
+    "channelList",
+    "tvChannels",
+    "channels"
+  ];
 
-  const languages =
-    Array.from(
-      new Set(
-        allChannels
-          .map(
-            channel =>
-              channel.language
-          )
-          .filter(Boolean)
-      )
-    )
-    .sort(
-      (a, b) =>
-        a.localeCompare(
-          b
-        )
-    );
+  for (const id of ids) {
 
-  tvLanguageSelect.innerHTML = `
-    <option value="all">
-      🗣️ All Languages
-    </option>
-  `;
+    const element = $(id);
 
-  languages.forEach(
-    language => {
-
-      const option =
-        document.createElement(
-          "option"
-        );
-
-      option.value =
-        language;
-
-      option.textContent =
-        `🗣️ ${language}`;
-
-      tvLanguageSelect.appendChild(
-        option
-      );
-
+    if (element) {
+      return element;
     }
-  );
+  }
 
+  return null;
 }
 
 
-/* =========================================================
-   FILTERS
-   ========================================================= */
-
-function applyFilters() {
-
-  const normalizedSearch =
-    searchTerm
-      .trim()
-      .toLowerCase();
-
-  filteredChannels =
-    allChannels.filter(
-      channel => {
-
-        const categoryMatch =
-          activeCategory === "all" ||
-          channel.category ===
-            activeCategory;
-
-        const countryMatch =
-          activeCountry === "all" ||
-          channel.country ===
-            activeCountry;
-
-        const languageMatch =
-          activeLanguage === "all" ||
-          channel.language ===
-            activeLanguage;
-
-        const searchMatch =
-          !normalizedSearch ||
-          [
-            channel.name,
-            channel.country,
-            channel.language,
-            channel.category,
-            channel.countryCode,
-            channel.description
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(
-              normalizedSearch
-            );
-
-        return (
-          categoryMatch &&
-          countryMatch &&
-          languageMatch &&
-          searchMatch
-        );
-
-      }
-    );
-
-  renderChannels();
-
-  renderFavorites();
-
-}
-
-
-/* =========================================================
-   CHANNEL CARD
-   ========================================================= */
+// ============================================================
+// CREATE CHANNEL CARD
+// ============================================================
 
 function createChannelCard(channel) {
 
-  const article =
-    document.createElement(
-      "article"
-    );
+  const card =
+    document.createElement("article");
 
-  article.className =
-    "_tv_channel";
+  card.className =
+    "tv-channel-card";
 
-  const favorite =
-    isFavorite(
-      channel.id
-    );
+  card.dataset.id =
+    channel.id;
 
-  const playable =
-    Boolean(
-      channel.streamUrl &&
-      channel.playable
-    );
+  const isFav =
+    favorites.has(channel.id);
 
-  article.innerHTML = `
+  const logo =
+    channel.logo
+      ? `<img
+           src="${escapeHTML(channel.logo)}"
+           alt=""
+           loading="lazy"
+           onerror="this.style.display='none'"
+         >`
+      : `<div class="tv-logo-fallback">
+           ${escapeHTML(channel.flag || "📺")}
+         </div>`;
 
-    <div class="_tv_channel_top">
+  card.innerHTML = `
 
-      <div class="_tv_channel_flag">
-        ${escapeHTML(channel.flag)}
+    <div class="tv-channel-logo">
+      ${logo}
+    </div>
+
+    <div class="tv-channel-info">
+
+      <h3>
+        ${escapeHTML(channel.name)}
+      </h3>
+
+      <div class="tv-channel-meta">
+        ${escapeHTML(channel.country || "International")}
+        •
+        ${escapeHTML(channel.language || "Unknown")}
       </div>
 
-      <div class="_tv_channel_live">
-        🔴 LIVE
+      <div class="tv-channel-category">
+        ${escapeHTML(channel.category || "Live TV")}
       </div>
 
     </div>
 
-    <div class="_tv_channel_name">
-      ${escapeHTML(channel.name)}
-    </div>
+    <button
+      class="tv-favorite"
+      type="button"
+      aria-label="Favorite"
+      title="Favorite"
+    >
+      ${isFav ? "★" : "☆"}
+    </button>
 
-    <div class="_tv_channel_country">
-      ${escapeHTML(channel.country)}
-    </div>
+    <button
+      class="tv-play-button"
+      type="button"
+    >
+      ▶ LIVE
+    </button>
 
-    <div class="_tv_channel_category">
-      ${escapeHTML(channel.category)}
-      •
-      ${escapeHTML(channel.language)}
-    </div>
-
-    <div class="_tv_channel_buttons">
-
-      <button
-        type="button"
-        class="_tv_watch"
-        data-action="watch"
-      >
-        ${
-          playable
-            ? "▶ Watch Live"
-            : "🌐 Official"
-        }
-      </button>
-
-      <button
-        type="button"
-        class="_tv_favorite ${
-          favorite
-            ? "active"
-            : ""
-        }"
-        data-action="favorite"
-        aria-label="Favorite"
-        title="Favorite"
-      >
-        ${
-          favorite
-            ? "★"
-            : "☆"
-        }
-      </button>
-
-    </div>
   `;
 
-
-  const watchButton =
-    article.querySelector(
-      '[data-action="watch"]'
+  const playButton =
+    card.querySelector(
+      ".tv-play-button"
     );
 
   const favoriteButton =
-    article.querySelector(
-      '[data-action="favorite"]'
+    card.querySelector(
+      ".tv-favorite"
     );
 
-
-  watchButton.addEventListener(
+  playButton.addEventListener(
     "click",
     () => {
+      playChannel(channel);
 
-      openChannel(
-        channel
-      );
-
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
     }
   );
 
-
   favoriteButton.addEventListener(
     "click",
-    () => {
+    event => {
+
+      event.stopPropagation();
 
       toggleFavorite(
         channel.id
       );
-
     }
   );
 
+  card.addEventListener(
+    "dblclick",
+    () => {
+      playChannel(channel);
+    }
+  );
 
-  return article;
-
+  return card;
 }
 
 
-/* =========================================================
-   RENDER CHANNELS
-   ========================================================= */
+// ============================================================
+// RENDER CHANNELS
+// ============================================================
 
 function renderChannels() {
 
-  if (!tvChannels) return;
+  const container =
+    findChannelContainer();
 
-  tvChannels.innerHTML = "";
-
-  if (
-    filteredChannels.length === 0
-  ) {
-
-    if (tvEmpty) {
-
-      tvEmpty.hidden =
-        false;
-
-    }
+  if (!container) {
+    console.warn(
+      "AYNA TV: channel container not found."
+    );
 
     return;
-
   }
 
-  if (tvEmpty) {
+  container.innerHTML = "";
 
-    tvEmpty.hidden =
-      true;
+  if (!filteredChannels.length) {
 
+    container.innerHTML = `
+
+      <div class="tv-empty">
+
+        <div style="font-size:48px">
+          📺
+        </div>
+
+        <h2>
+          No channels found
+        </h2>
+
+        <p>
+          Try another search, country,
+          language or category.
+        </p>
+
+      </div>
+
+    `;
+
+    return;
   }
 
   const fragment =
@@ -1232,787 +1115,557 @@ function renderChannels() {
     channel => {
 
       fragment.appendChild(
-        createChannelCard(
-          channel
-        )
+        createChannelCard(channel)
       );
 
     }
   );
 
-  tvChannels.appendChild(
+  container.appendChild(
     fragment
   );
 
+  updateCount();
 }
 
 
-/* =========================================================
-   RENDER FAVORITES
-   ========================================================= */
+// ============================================================
+// FILTERS
+// ============================================================
 
-function renderFavorites() {
+function findSearchInput() {
 
-  if (!tvFavorites) return;
+  const ids = [
+    "tvSearch",
+    "searchTV",
+    "channelSearch",
+    "searchInput",
+    "search"
+  ];
 
-  tvFavorites.innerHTML = "";
+  for (const id of ids) {
 
-  const favoriteChannels =
-    allChannels.filter(
-      channel =>
-        favorites.has(
-          channel.id
-        )
-    );
+    const element = $(id);
 
-  if (
-    favoriteChannels.length === 0
-  ) {
-
-    if (tvFavoritesSection) {
-
-      tvFavoritesSection.style.display =
-        "none";
-
+    if (element) {
+      return element;
     }
-
-    return;
-
   }
 
-  if (tvFavoritesSection) {
+  return null;
+}
 
-    tvFavoritesSection.style.display =
-      "";
+function findCountrySelect() {
 
+  const ids = [
+    "countryFilter",
+    "tvCountry",
+    "countrySelect"
+  ];
+
+  for (const id of ids) {
+
+    const element = $(id);
+
+    if (element) {
+      return element;
+    }
   }
 
-  favoriteChannels.forEach(
-    channel => {
+  return null;
+}
 
-      tvFavorites.appendChild(
-        createChannelCard(
-          channel
-        )
-      );
+function findLanguageSelect() {
 
+  const ids = [
+    "languageFilter",
+    "tvLanguage",
+    "languageSelect"
+  ];
+
+  for (const id of ids) {
+
+    const element = $(id);
+
+    if (element) {
+      return element;
     }
-  );
+  }
 
+  return null;
+}
+
+function findCategorySelect() {
+
+  const ids = [
+    "categoryFilter",
+    "tvCategory",
+    "categorySelect"
+  ];
+
+  for (const id of ids) {
+
+    const element = $(id);
+
+    if (element) {
+      return element;
+    }
+  }
+
+  return null;
 }
 
 
-/* =========================================================
-   OPEN CHANNEL
-   ========================================================= */
+function applyFilters() {
 
-async function openChannel(
-  channel
-) {
+  const searchInput =
+    findSearchInput();
 
-  if (!channel) return;
+  const countrySelect =
+    findCountrySelect();
 
-  currentChannel =
-    channel;
+  const languageSelect =
+    findLanguageSelect();
 
-  saveLastChannel(
-    channel.id
-  );
+  const categorySelect =
+    findCategorySelect();
 
-  updatePlayerTitle(
-    channel
-  );
-
-  showLoading(
-    `${channel.name} loading...`
-  );
-
-
-  try {
-
-    stopCurrentPlayback();
-
-
-    /*
-      DIRECT BROWSER PLAYBACK
-    */
-
-    if (
-      channel.playable &&
-      channel.streamUrl
-    ) {
-
-      await playDirectStream(
-        channel
-      );
-
-      hidePlayerMessage();
-
-      return;
-
-    }
-
-
-    /*
-      OFFICIAL PAGE
-    */
-
-    showPlayerMessage(
-      "🌐 Official Live Player",
-      channel.officialUrl
-        ? "এই channel-এর official live page খুলতে নিচের Official button ব্যবহার করুন।"
-        : "এই channel-এর সরাসরি browser stream এখনো যোগ করা হয়নি।"
+  const search =
+    normalize(
+      searchInput
+        ? searchInput.value
+        : ""
     );
 
+  const country =
+    normalize(
+      countrySelect
+        ? countrySelect.value
+        : ""
+    );
 
-    if (
-      channel.officialUrl
-    ) {
+  const language =
+    normalize(
+      languageSelect
+        ? languageSelect.value
+        : ""
+    );
 
-      const openOfficial =
-        window.confirm(
-          `${channel.name}\n\nOfficial Live Page খুলবেন?`
+  const category =
+    normalize(
+      categorySelect
+        ? categorySelect.value
+        : ""
+    );
+
+  filteredChannels =
+    channels.filter(channel => {
+
+      const haystack =
+        normalize(
+          [
+            channel.name,
+            channel.country,
+            channel.language,
+            channel.category
+          ].join(" ")
         );
 
-      if (openOfficial) {
-
-        window.open(
-          channel.officialUrl,
-          "_blank",
-          "noopener,noreferrer"
-        );
-
+      if (
+        search &&
+        !haystack.includes(search)
+      ) {
+        return false;
       }
 
-    }
+      if (
+        country &&
+        country !== "all" &&
+        normalize(channel.country) !== country
+      ) {
+        return false;
+      }
 
-  } catch (error) {
+      if (
+        language &&
+        language !== "all" &&
+        normalize(channel.language) !== language
+      ) {
+        return false;
+      }
 
-    console.error(
-      "TV playback error:",
-      error
-    );
+      if (
+        category &&
+        category !== "all" &&
+        normalize(channel.category) !== category
+      ) {
+        return false;
+      }
 
-    showPlayerMessage(
-      "⚠️ Live stream চালানো যায়নি",
-      "এই stream browser playback support করতে পারে না, অথবা stream বর্তমানে unavailable।"
-    );
+      return true;
+    });
 
-  } finally {
-
-    hideLoading();
-
-  }
-
+  renderChannels();
 }
 
 
-/* =========================================================
-   DIRECT STREAM
-   ========================================================= */
+// ============================================================
+// POPULATE FILTERS
+// ============================================================
 
-async function playDirectStream(
-  channel
+function populateSelect(
+  select,
+  values,
+  placeholder
 ) {
 
-  if (!tvVideo) {
+  if (!select) return;
 
-    throw new Error(
-      "Video player not found."
-    );
+  const oldValue =
+    select.value;
 
-  }
+  select.innerHTML = "";
 
-  const url =
-    channel.streamUrl;
+  const allOption =
+    document.createElement("option");
 
+  allOption.value = "";
+  allOption.textContent =
+    placeholder;
 
-  /*
-    Native HLS support
-  */
+  select.appendChild(
+    allOption
+  );
 
-  if (
-    channel.streamType === "hls" &&
-    tvVideo.canPlayType(
-      "application/vnd.apple.mpegurl"
+  values
+    .sort(
+      (a, b) =>
+        a.localeCompare(
+          b,
+          undefined,
+          {
+            sensitivity: "base"
+          }
+        )
     )
-  ) {
+    .forEach(value => {
 
-    tvVideo.src =
-      url;
+      const option =
+        document.createElement("option");
 
-    await safePlay();
+      option.value =
+        value;
 
-    return;
+      option.textContent =
+        value;
 
-  }
-
-
-  /*
-    MP4 / WebM / normal media
-  */
+      select.appendChild(
+        option
+      );
+    });
 
   if (
-    channel.streamType === "mp4" ||
-    channel.streamType === "webm"
+    [...select.options]
+      .some(
+        option =>
+          option.value === oldValue
+      )
   ) {
-
-    tvVideo.src =
-      url;
-
-    await safePlay();
-
-    return;
-
+    select.value =
+      oldValue;
   }
-
-
-  /*
-    Try native source anyway
-  */
-
-  tvVideo.src =
-    url;
-
-  await safePlay();
-
 }
 
 
-/* =========================================================
-   SAFE PLAY
-   ========================================================= */
+function populateFilters() {
 
-async function safePlay() {
+  const countries =
+    new Set();
 
-  try {
+  const languages =
+    new Set();
 
-    await tvVideo.play();
+  const categories =
+    new Set();
 
-  } catch (error) {
+  channels.forEach(channel => {
 
-    /*
-      Browser autoplay policy may block
-      unmuted playback.
-    */
-
-    try {
-
-      tvVideo.muted =
-        true;
-
-      updateMuteButton();
-
-      await tvVideo.play();
-
-    } catch (secondError) {
-
-      throw secondError;
-
+    if (channel.country) {
+      countries.add(
+        channel.country
+      );
     }
 
-  }
-
-}
-
-
-/* =========================================================
-   STOP PLAYBACK
-   ========================================================= */
-
-function stopCurrentPlayback() {
-
-  if (!tvVideo) return;
-
-  try {
-
-    tvVideo.pause();
-
-  } catch (_) {}
-
-  try {
-
-    tvVideo.removeAttribute(
-      "src"
-    );
-
-    tvVideo.load();
-
-  } catch (_) {}
-
-  if (hlsInstance) {
-
-    try {
-
-      hlsInstance.destroy();
-
-    } catch (_) {}
-
-    hlsInstance =
-      null;
-
-  }
-
-}
-
-
-/* =========================================================
-   PLAYER TITLE
-   ========================================================= */
-
-function updatePlayerTitle(
-  channel
-) {
-
-  if (!tvNowTitle) return;
-
-  tvNowTitle.innerHTML = `
-    <span>
-      ${escapeHTML(channel.flag)}
-      ${escapeHTML(channel.name)}
-    </span>
-    — ${escapeHTML(channel.country)}
-  `;
-
-}
-
-
-/* =========================================================
-   PLAYER MESSAGE
-   ========================================================= */
-
-function showPlayerMessage(
-  title,
-  text
-) {
-
-  if (!tvPlayerMessage) return;
-
-  tvPlayerMessage.innerHTML = `
-
-    <div class="_tv_player_message_content">
-
-      <h2>
-        ${escapeHTML(title)}
-      </h2>
-
-      <p>
-        ${escapeHTML(text)}
-      </p>
-
-    </div>
-
-  `;
-
-  tvPlayerMessage.style.display =
-    "flex";
-
-}
-
-
-function hidePlayerMessage() {
-
-  if (!tvPlayerMessage) return;
-
-  tvPlayerMessage.style.display =
-    "none";
-
-}
-
-
-/* =========================================================
-   MUTE
-   ========================================================= */
-
-function updateMuteButton() {
-
-  if (!tvMuteButton) return;
-
-  tvMuteButton.textContent =
-    tvVideo.muted
-      ? "🔇"
-      : "🔊";
-
-}
-
-
-function toggleMute() {
-
-  if (!tvVideo) return;
-
-  tvVideo.muted =
-    !tvVideo.muted;
-
-  updateMuteButton();
-
-}
-
-
-/* =========================================================
-   FULLSCREEN
-   ========================================================= */
-
-async function toggleFullscreen() {
-
-  const target =
-    tvVideoWrap ||
-    tvVideo;
-
-  if (!target) return;
-
-  try {
-
-    if (
-      document.fullscreenElement
-    ) {
-
-      await document.exitFullscreen();
-
-      return;
-
+    if (channel.language) {
+      languages.add(
+        channel.language
+      );
     }
 
-    if (
-      target.requestFullscreen
-    ) {
-
-      await target.requestFullscreen();
-
-      return;
-
+    if (channel.category) {
+      categories.add(
+        channel.category
+      );
     }
+  });
 
-    if (
-      tvVideo.webkitEnterFullscreen
-    ) {
-
-      tvVideo.webkitEnterFullscreen();
-
-    }
-
-  } catch (error) {
-
-    console.warn(
-      "Fullscreen error:",
-      error
-    );
-
-  }
-
-}
-
-
-/* =========================================================
-   LAST CHANNEL
-   ========================================================= */
-
-function saveLastChannel(
-  channelId
-) {
-
-  try {
-
-    localStorage.setItem(
-      LAST_CHANNEL_KEY,
-      String(channelId)
-    );
-
-  } catch (_) {}
-
-}
-
-
-function getLastChannel() {
-
-  try {
-
-    return localStorage.getItem(
-      LAST_CHANNEL_KEY
-    );
-
-  } catch (_) {
-
-    return null;
-
-  }
-
-}
-
-
-/* =========================================================
-   RESTORE LAST CHANNEL
-   ========================================================= */
-
-function restoreLastChannel() {
-
-  const lastId =
-    getLastChannel();
-
-  if (!lastId) return;
-
-  const channel =
-    allChannels.find(
-      item =>
-        item.id === lastId
-    );
-
-  if (!channel) return;
-
-  /*
-    Don't autoplay automatically.
-    Just prepare the title.
-  */
-
-  currentChannel =
-    channel;
-
-  updatePlayerTitle(
-    channel
+  populateSelect(
+    findCountrySelect(),
+    [...countries],
+    "🌍 All Countries"
   );
 
+  populateSelect(
+    findLanguageSelect(),
+    [...languages],
+    "🗣 All Languages"
+  );
+
+  populateSelect(
+    findCategorySelect(),
+    [...categories],
+    "📺 All Categories"
+  );
 }
 
 
-/* =========================================================
-   CATEGORY BUTTONS
-   ========================================================= */
+// ============================================================
+// COUNT
+// ============================================================
 
-function setupCategoryFilters() {
+function updateCount() {
 
-  if (!tvCategoryFilters) return;
+  const ids = [
+    "channelCount",
+    "tvCount",
+    "resultCount",
+    "totalChannels"
+  ];
 
-  const buttons =
-    tvCategoryFilters.querySelectorAll(
-      "[data-category]"
+  for (const id of ids) {
+
+    const element = $(id);
+
+    if (element) {
+
+      element.textContent =
+        filteredChannels.length.toLocaleString();
+
+    }
+  }
+}
+
+
+// ============================================================
+// EVENTS
+// ============================================================
+
+function setupFilters() {
+
+  const search =
+    findSearchInput();
+
+  const country =
+    findCountrySelect();
+
+  const language =
+    findLanguageSelect();
+
+  const category =
+    findCategorySelect();
+
+  if (search) {
+
+    search.addEventListener(
+      "input",
+      applyFilters
+    );
+  }
+
+  if (country) {
+
+    country.addEventListener(
+      "change",
+      applyFilters
+    );
+  }
+
+  if (language) {
+
+    language.addEventListener(
+      "change",
+      applyFilters
+    );
+  }
+
+  if (category) {
+
+    category.addEventListener(
+      "change",
+      applyFilters
+    );
+  }
+}
+
+
+// ============================================================
+// FAVORITES FILTER
+// ============================================================
+
+function showFavoritesOnly() {
+
+  filteredChannels =
+    channels.filter(
+      channel =>
+        favorites.has(channel.id)
     );
 
-  buttons.forEach(
-    button => {
+  renderChannels();
+}
 
-      button.addEventListener(
-        "click",
-        () => {
 
-          buttons.forEach(
-            item =>
-              item.classList.remove(
-                "active"
-              )
+// ============================================================
+// FULLSCREEN
+// ============================================================
+
+function setupFullscreen() {
+
+  const buttons = [
+
+    $("fullscreenBtn"),
+    $("tvFullscreen"),
+    $("playerFullscreen")
+
+  ].filter(Boolean);
+
+  buttons.forEach(button => {
+
+    button.addEventListener(
+      "click",
+      async () => {
+
+        const video =
+          getVideo();
+
+        if (!video) return;
+
+        try {
+
+          if (
+            document.fullscreenElement
+          ) {
+
+            await document.exitFullscreen();
+
+            return;
+          }
+
+          if (
+            video.requestFullscreen
+          ) {
+
+            await video.requestFullscreen();
+
+            return;
+          }
+
+          if (
+            video.webkitEnterFullscreen
+          ) {
+
+            video.webkitEnterFullscreen();
+
+          }
+
+        } catch (error) {
+
+          console.warn(
+            "Fullscreen error:",
+            error
           );
-
-          button.classList.add(
-            "active"
-          );
-
-          activeCategory =
-            button.dataset.category ||
-            "all";
-
-          applyFilters();
-
         }
+      }
+    );
+  });
+}
+
+
+// ============================================================
+// PLAYER EVENTS
+// ============================================================
+
+function setupPlayerEvents() {
+
+  const video =
+    getVideo();
+
+  if (!video) return;
+
+  video.addEventListener(
+    "playing",
+    () => {
+
+      setStatus(
+        "● LIVE",
+        "success"
       );
 
     }
   );
 
-}
-
-
-/* =========================================================
-   SEARCH
-   ========================================================= */
-
-function setupSearch() {
-
-  if (!tvSearch) return;
-
-  tvSearch.addEventListener(
-    "input",
+  video.addEventListener(
+    "waiting",
     () => {
 
-      searchTerm =
-        tvSearch.value ||
-        "";
-
-      applyFilters();
+      setStatus(
+        "Buffering live stream…",
+        "info"
+      );
 
     }
   );
 
-}
-
-
-/* =========================================================
-   COUNTRY
-   ========================================================= */
-
-function setupCountryFilter() {
-
-  if (!tvCountrySelect) return;
-
-  tvCountrySelect.addEventListener(
-    "change",
+  video.addEventListener(
+    "stalled",
     () => {
 
-      activeCountry =
-        tvCountrySelect.value ||
-        "all";
-
-      applyFilters();
+      setStatus(
+        "Stream stalled. Reconnecting…",
+        "info"
+      );
 
     }
   );
 
-}
-
-
-/* =========================================================
-   LANGUAGE
-   ========================================================= */
-
-function setupLanguageFilter() {
-
-  if (!tvLanguageSelect) return;
-
-  tvLanguageSelect.addEventListener(
-    "change",
+  video.addEventListener(
+    "error",
     () => {
 
-      activeLanguage =
-        tvLanguageSelect.value ||
-        "all";
-
-      applyFilters();
+      setStatus(
+        "Video error. Try another channel.",
+        "error"
+      );
 
     }
   );
 
+  video.addEventListener(
+    "ended",
+    () => {
+
+      setStatus(
+        "Stream ended.",
+        "error"
+      );
+
+    }
+  );
 }
 
 
-/* =========================================================
-   HOME / BACK
-   ========================================================= */
-
-function setupNavigation() {
-
-  if (tvHomeButton) {
-
-    tvHomeButton.addEventListener(
-      "click",
-      () => {
-
-        window.location.href =
-          "./index.html";
-
-      }
-    );
-
-  }
-
-
-  if (tvBackButton) {
-
-    tvBackButton.addEventListener(
-      "click",
-      () => {
-
-        if (
-          window.history.length > 1
-        ) {
-
-          window.history.back();
-
-        } else {
-
-          window.location.href =
-            "./index.html";
-
-        }
-
-      }
-    );
-
-  }
-
-}
-
-
-/* =========================================================
-   PLAYER CONTROLS
-   ========================================================= */
-
-function setupPlayerControls() {
-
-  if (tvMuteButton) {
-
-    tvMuteButton.addEventListener(
-      "click",
-      toggleMute
-    );
-
-  }
-
-
-  if (tvFullscreenButton) {
-
-    tvFullscreenButton.addEventListener(
-      "click",
-      toggleFullscreen
-    );
-
-  }
-
-
-  if (tvVideo) {
-
-    tvVideo.addEventListener(
-      "play",
-      () => {
-
-        hidePlayerMessage();
-
-      }
-    );
-
-
-    tvVideo.addEventListener(
-      "error",
-      () => {
-
-        if (
-          currentChannel
-        ) {
-
-          showPlayerMessage(
-            "⚠️ Stream unavailable",
-            `${currentChannel.name} এর Live stream বর্তমানে browser-এ চালানো যাচ্ছে না।`
-          );
-
-        }
-
-      }
-    );
-
-
-    tvVideo.addEventListener(
-      "loadeddata",
-      () => {
-
-        hidePlayerMessage();
-
-      }
-    );
-
-  }
-
-}
-
-
-/* =========================================================
-   KEYBOARD SHORTCUTS
-   ========================================================= */
+// ============================================================
+// KEYBOARD SHORTCUTS
+// ============================================================
 
 function setupKeyboard() {
 
@@ -2020,181 +1673,365 @@ function setupKeyboard() {
     "keydown",
     event => {
 
-      /*
-        Escape
-      */
-
       if (
-        event.key === "Escape"
+        event.target &&
+        (
+          event.target.tagName === "INPUT" ||
+          event.target.tagName === "TEXTAREA" ||
+          event.target.tagName === "SELECT"
+        )
       ) {
-
-        if (
-          document.fullscreenElement
-        ) {
-
-          document.exitFullscreen()
-            .catch(
-              () => {}
-            );
-
-        }
-
+        return;
       }
 
+      const video =
+        getVideo();
 
-      /*
-        Space = play/pause
-      */
+      if (!video) return;
 
       if (
-        event.code === "Space" &&
-        document.activeElement !== tvSearch
+        event.key === " "
       ) {
 
         event.preventDefault();
 
-        if (!tvVideo) return;
-
-        if (
-          tvVideo.paused
-        ) {
-
-          tvVideo.play()
-            .catch(
-              () => {}
-            );
-
+        if (video.paused) {
+          video.play().catch(() => {});
         } else {
-
-          tvVideo.pause();
-
+          video.pause();
         }
-
       }
-
-    }
-  );
-
-}
-
-
-/* =========================================================
-   HTML ESCAPE
-   ========================================================= */
-
-function escapeHTML(
-  value
-) {
-
-  return String(
-    value ?? ""
-  )
-    .replace(
-      /&/g,
-      "&amp;"
-    )
-    .replace(
-      /</g,
-      "&lt;"
-    )
-    .replace(
-      />/g,
-      "&gt;"
-    )
-    .replace(
-      /"/g,
-      "&quot;"
-    )
-    .replace(
-      /'/g,
-      "&#039;"
-    );
-
-}
-
-
-/* =========================================================
-   PAGE VISIBILITY
-   ========================================================= */
-
-function setupVisibility() {
-
-  document.addEventListener(
-    "visibilitychange",
-    () => {
 
       if (
-        document.hidden &&
-        tvVideo &&
-        !tvVideo.paused
+        event.key.toLowerCase() === "f"
       ) {
 
-        /*
-          Do not force pause.
-          Browser decides background
-          playback policy.
-        */
-
+        if (
+          video.requestFullscreen
+        ) {
+          video.requestFullscreen()
+            .catch(() => {});
+        }
       }
 
+      if (
+        event.key.toLowerCase() === "m"
+      ) {
+
+        video.muted =
+          !video.muted;
+      }
     }
   );
-
 }
 
 
-/* =========================================================
-   INITIALIZE
-   ========================================================= */
+// ============================================================
+// RETRY CURRENT CHANNEL
+// ============================================================
+
+function retryCurrentChannel() {
+
+  if (!currentChannel) {
+
+    setStatus(
+      "Select a channel first.",
+      "error"
+    );
+
+    return;
+  }
+
+  playChannel(
+    currentChannel
+  );
+}
+
+
+// ============================================================
+// EXTERNAL BUTTON SUPPORT
+// ============================================================
+
+function setupExtraButtons() {
+
+  const retryButtons = [
+    $("retryBtn"),
+    $("retryStream"),
+    $("reloadStream")
+  ].filter(Boolean);
+
+  retryButtons.forEach(button => {
+
+    button.addEventListener(
+      "click",
+      retryCurrentChannel
+    );
+
+  });
+
+  const favoriteButtons = [
+    $("favoritesBtn"),
+    $("showFavorites")
+  ].filter(Boolean);
+
+  favoriteButtons.forEach(button => {
+
+    button.addEventListener(
+      "click",
+      showFavoritesOnly
+    );
+
+  });
+
+  const allButtons = [
+    $("allChannelsBtn"),
+    $("showAllChannels")
+  ].filter(Boolean);
+
+  allButtons.forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        applyFilters();
+
+      }
+    );
+
+  });
+}
+
+
+// ============================================================
+// ADD MINIMUM CARD CSS
+// ============================================================
+
+function injectRequiredCSS() {
+
+  const style =
+    document.createElement("style");
+
+  style.id =
+    "ayna-world-tv-runtime-css";
+
+  style.textContent = `
+
+    .tv-channel-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(212,175,55,.55);
+      border-radius: 16px;
+      background:
+        linear-gradient(
+          145deg,
+          rgba(20,31,58,.98),
+          rgba(5,10,24,.98)
+        );
+      color: white;
+      cursor: pointer;
+      transition:
+        transform .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+    }
+
+    .tv-channel-card:hover {
+      transform: translateY(-2px);
+      border-color: #ffd84d;
+      box-shadow:
+        0 10px 35px
+        rgba(0,0,0,.35);
+    }
+
+    .tv-channel-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #081329;
+      border: 1px solid rgba(255,216,77,.35);
+    }
+
+    .tv-channel-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .tv-logo-fallback {
+      font-size: 34px;
+    }
+
+    .tv-channel-info {
+      min-width: 0;
+      padding-right: 42px;
+    }
+
+    .tv-channel-info h3 {
+      margin: 0 0 6px;
+      color: white;
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .tv-channel-meta {
+      color: #dce4f5;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .tv-channel-category {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(212,175,55,.12);
+      color: #ffd84d;
+      font-size: 11px;
+    }
+
+    .tv-favorite {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 0;
+      background: transparent;
+      color: #ffd84d;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .tv-play-button {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid #ffd84d;
+      border-radius: 12px;
+      background: #0c1833;
+      color: white;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .tv-play-button:hover {
+      background: #152b58;
+    }
+
+    .tv-empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: white;
+    }
+
+    @media (min-width: 700px) {
+
+      .tv-channel-card {
+        grid-template-columns: 82px 1fr;
+      }
+
+      .tv-channel-logo {
+        width: 82px;
+        height: 82px;
+      }
+
+    }
+
+  `;
+
+  document.head.appendChild(
+    style
+  );
+}
+
+
+// ============================================================
+// INITIALIZE
+// ============================================================
 
 async function initWorldTV() {
 
   console.log(
-    "AYNA BOOK ★ World Free Live TV starting..."
+    "AYNA BOOK ★ World TV initializing…"
   );
 
-  loadFavorites();
+  injectRequiredCSS();
 
-  setupCategoryFilters();
+  setupFilters();
 
-  setupSearch();
+  setupFullscreen();
 
-  setupCountryFilter();
-
-  setupLanguageFilter();
-
-  setupNavigation();
-
-  setupPlayerControls();
+  setupPlayerEvents();
 
   setupKeyboard();
 
-  setupVisibility();
+  setupExtraButtons();
 
-  await waitForAuth();
+  channels =
+    [...BUILT_IN_CHANNELS];
 
-  await loadChannels();
+  filteredChannels =
+    [...channels];
 
-  restoreLastChannel();
+  populateFilters();
 
-  updateMuteButton();
+  renderChannels();
+
+  await loadIPTVPlaylist();
 
   console.log(
-    "AYNA BOOK ★ World Free Live TV ready.",
-    {
-      channels:
-        allChannels.length,
-      user:
-        currentUser?.uid || null
-    }
+    "AYNA BOOK ★ World TV ready."
   );
-
 }
 
 
-/* =========================================================
-   START
-   ========================================================= */
+// ============================================================
+// GLOBAL API
+// ============================================================
+
+window.AYNA_WORLD_TV = {
+
+  playChannel,
+
+  retryCurrentChannel,
+
+  loadIPTVPlaylist,
+
+  applyFilters,
+
+  showFavoritesOnly,
+
+  toggleFavorite,
+
+  getChannels: () =>
+    [...channels],
+
+  getCurrentChannel: () =>
+    currentChannel,
+
+  stop: () => {
+    destroyPlayer();
+
+    setStatus(
+      "Player stopped.",
+      "info"
+    );
+  }
+
+};
+
+
+// ============================================================
+// START
+// ============================================================
 
 if (
   document.readyState === "loading"
