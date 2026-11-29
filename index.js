@@ -158,7 +158,6 @@ function closeDrawer() {
 
 document.getElementById("closeMenu").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
-
 // লগআউট ফাংশন
 document.getElementById("logout").addEventListener("click", async () => {
   try {
