@@ -105,7 +105,7 @@
         },
 
         "media": {
-          ".validate": "!newData.exists() || newData.isObject()"
+          ".validate": "!newData.exists() || newData.hasChildren()"
         },
 
         "likes": {
@@ -243,11 +243,11 @@
           },
 
           "text": {
-            ".validate": "!newData.exists() || newData.isString() && newData.val().length <= 10000"
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 10000)"
           },
 
           "media": {
-            ".validate": "!newData.exists() || newData.isObject()"
+            ".validate": "!newData.exists() || newData.hasChildren()"
           },
 
           "createdAt": {
@@ -260,6 +260,7 @@
     "notifications": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
+
         "$notificationId": {
           ".write": "auth != null"
         }
