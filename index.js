@@ -19,46 +19,38 @@ const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
+// ৮টি ১:১ স্কয়ার ফিচার বক্স
 const FEATURES = [
-  { icon: "✏️", line1: "AI Post &", line2: "Caption", url: "posts.html", keywords: "post ai caption লেখা পোস্ট write" },
-  { icon: "👤", line1: "My Profile", line2: "& Account", url: "profile.html", keywords: "profile account user" },
-  { icon: "👥", line1: "Friends &", line2: "Connections", url: "friends.html", keywords: "friends connections network" },
-  { icon: "⭕", line1: "Stories &", line2: "Updates", url: "stories.html", keywords: "stories updates status" },
-  { icon: "🎬", line1: "Reels & Short", line2: "Videos", url: "reels.html", keywords: "reels short videos" },
-  { icon: "🔔", line1: "Notifications", line2: "& Alerts", url: "notifications.html", keywords: "notifications alerts bell" },
-  { icon: "🖼️", line1: "Memories &", line2: "Timeline", url: "memories.html", keywords: "memories timeline history" }
+  { icon: "👤", line1: "My Profile", line2: "", url: "profile.html" },
+  { icon: "👥", line1: "Friends &", line2: "Connections", url: "friends.html" },
+  { icon: "⭕", line1: "Stories", line2: "", url: "stories.html" },
+  { icon: "🎬", line1: "Reels & Short", line2: "Videos", url: "reels.html" },
+  { icon: "🔔", line1: "Notifications", line2: "", url: "notifications.html" },
+  { icon: "🖼️", line1: "Memories", line2: "", url: "memories.html" },
+  { icon: "🏷️", line1: "Saved Items", line2: "", url: "saved.html" },
+  { icon: "❤️", line1: "Following &", line2: "Followers", url: "following.html" }
 ];
 
 const loadingEl = document.getElementById("loading");
 const appEl = document.getElementById("app");
 const featureContainer = document.getElementById("featureContainer");
-const searchInput = document.getElementById("search");
-const noResultsEl = document.getElementById("noResults");
 const qrContainer = document.getElementById("qrCode");
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-function renderFeatures(filterText = "") {
-  const query = filterText.trim().toLowerCase();
+function renderFeatures() {
   featureContainer.innerHTML = "";
-  let visibleCount = 0;
-
   FEATURES.forEach((item) => {
-    const searchable = `${item.line1} ${item.line2} ${item.keywords}`.toLowerCase();
-    if (query && !searchable.includes(query)) return;
-
-    visibleCount++;
     const card = document.createElement("a");
     card.className = "square-box";
     card.href = item.url;
+    const labelHtml = item.line2 ? `${item.line1}<br>${item.line2}` : item.line1;
     card.innerHTML = `
       <span class="icon">${item.icon}</span>
-      <span class="label">${item.line1}<br>${item.line2}</span>
+      <span class="label">${labelHtml}</span>
     `;
     featureContainer.appendChild(card);
   });
-
-  noResultsEl.style.display = visibleCount === 0 ? "block" : "none";
 }
 
 function generateAccountQR(uid) {
@@ -68,7 +60,7 @@ function generateAccountQR(uid) {
       text: `https://ayna-book.firebaseapp.com/profile.html?uid=${uid}`,
       width: 110,
       height: 110,
-      colorDark: "#071b49",
+      colorDark: "#041538",
       colorLight: "#ffffff",
       correctLevel: QRCode.CorrectLevel.M
     });
@@ -129,10 +121,6 @@ onAuthStateChanged(auth, (user) => {
       unreadAlerts: 6
     });
   }
-});
-
-searchInput.addEventListener("input", (e) => {
-  renderFeatures(e.target.value);
 });
 
 const drawer = document.getElementById("drawer");
