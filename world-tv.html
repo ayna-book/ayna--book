@@ -2,1517 +2,499 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-  >
-
-  <meta
-    name="theme-color"
-    content="#050a18"
-  >
-
-  <meta
-    name="description"
-    content="AYNA BOOK World Live TV — Search and watch publicly available live TV streams."
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050a18">
+  <meta name="description" content="AYNA BOOK World Live TV — Search and watch publicly available live TV streams.">
   <title>AYNA BOOK ★ World Live TV</title>
-
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
-
-    /* ======================================================
-       RESET
-    ====================================================== */
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      margin: 0;
-      padding: 0;
-      background: #050a18;
-      color: #ffffff;
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { margin: 0; padding: 0; background: #050a18; color: #ffffff; scroll-behavior: smooth; }
     body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(
-          circle at top,
-          #172b59 0%,
-          #0a1228 35%,
-          #050a18 75%
-        );
-      color: #ffffff;
-      font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-      font-size: 18px;
+      margin: 0; padding: 0; min-height: 100vh;
+      background: radial-gradient(circle at top, #172b59 0%, #0a1228 35%, #050a18 75%);
+      color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 18px;
     }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    /* ======================================================
-       APP
-    ====================================================== */
-
-    .app {
-      width: min(
-        1500px,
-        100%
-      );
-
-      min-height: 100vh;
-
-      margin: 0 auto;
-
-      padding:
-        0
-        14px
-        40px;
-    }
-
-    /* ======================================================
-       HEADER
-    ====================================================== */
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(1500px, 100%); min-height: 100vh; margin: 0 auto; padding: 0 14px 40px; }
 
     .top-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-
-      margin:
-        0
-        -14px
-        18px;
-
-      padding:
-        15px
-        14px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #12285a,
-          #071126
-        );
-
-      border-bottom:
-        1px solid #d4af37;
-
-      box-shadow:
-        0
-        8px
-        30px
-        rgba(0, 0, 0, .45);
-
-      backdrop-filter:
-        blur(12px);
+      position: sticky; top: 0; z-index: 1000; margin: 0 -14px 18px; padding: 15px 14px;
+      background: linear-gradient(135deg, #12285a, #071126); border-bottom: 1px solid #d4af37;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .45); backdrop-filter: blur(12px);
     }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      min-width: 0;
-    }
-
-    .brand h1 {
-      margin: 0;
-
-      color: #ffffff;
-
-      font-size:
-        clamp(
-          24px,
-          5vw,
-          38px
-        );
-
-      font-weight: 900;
-
-      letter-spacing: .5px;
-    }
-
-    .brand h1 span {
-      color: #ffd84d;
-    }
-
-    .brand p {
-      margin:
-        5px
-        0
-        0;
-
-      color: #d8e2f5;
-
-      font-size:
-        clamp(
-          12px,
-          2.5vw,
-          16px
-        );
-    }
-
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { min-width: 0; }
+    .brand h1 { margin: 0; color: #ffffff; font-size: clamp(24px, 5vw, 38px); font-weight: 900; letter-spacing: .5px; }
+    .brand h1 span { color: #ffd84d; }
+    .brand p { margin: 5px 0 0; color: #d8e2f5; font-size: clamp(12px, 2.5vw, 16px); }
     .live-badge {
-      flex-shrink: 0;
-
-      padding:
-        8px
-        12px;
-
-      border:
-        1px solid #ffd84d;
-
-      border-radius: 999px;
-
-      background:
-        rgba(
-          212,
-          175,
-          55,
-          .12
-        );
-
-      color: #ffd84d;
-
-      font-size: 13px;
-
-      font-weight: 900;
-
-      white-space: nowrap;
+      flex-shrink: 0; padding: 8px 12px; border: 1px solid #ffd84d; border-radius: 999px;
+      background: rgba(212, 175, 55, .12); color: #ffd84d; font-size: 13px; font-weight: 900; white-space: nowrap;
     }
 
-    /* ======================================================
-       NAVIGATION
-    ====================================================== */
-
-    .nav-row {
-      display: grid;
-
-      grid-template-columns:
-        repeat(
-          2,
-          minmax(
-            0,
-            1fr
-          )
-        );
-
-      gap: 10px;
-
-      margin-top: 14px;
-    }
-
+    .nav-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
     .nav-button {
-      min-height: 48px;
-
-      border:
-        1px solid
-        rgba(
-          255,
-          216,
-          77,
-          .45
-        );
-
-      border-radius: 12px;
-
-      background:
-        #0a1731;
-
-      color: #ffffff;
-
-      font-weight: 800;
-
-      font-size: 15px;
+      min-height: 48px; border: 1px solid rgba(255, 216, 77, .45); border-radius: 12px;
+      background: #0a1731; color: #ffffff; font-weight: 800; font-size: 15px;
     }
-
-    .nav-button:hover,
-    .nav-button:active {
-      background:
-        #142b57;
-
-      border-color:
-        #ffd84d;
-    }
-
-    /* ======================================================
-       PLAYER
-    ====================================================== */
+    .nav-button:hover, .nav-button:active { background: #142b57; border-color: #ffd84d; }
 
     .player-section {
-      margin-bottom: 18px;
-
-      padding: 12px;
-
-      border:
-        1px solid
-        rgba(
-          212,
-          175,
-          55,
-          .65
-        );
-
-      border-radius: 18px;
-
-      background:
-        linear-gradient(
-          145deg,
-          rgba(
-            19,
-            34,
-            67,
-            .98
-          ),
-          rgba(
-            5,
-            10,
-            24,
-            .98
-          )
-        );
-
-      box-shadow:
-        0
-        15px
-        40px
-        rgba(
-          0,
-          0,
-          0,
-          .35
-        );
+      margin-bottom: 18px; padding: 12px; border: 1px solid rgba(212, 175, 55, .65); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(19, 34, 67, .98), rgba(5, 10, 24, .98));
+      box-shadow: 0 15px 40px rgba(0, 0, 0, .35);
     }
-
-    .player-header {
-      display: flex;
-
-      align-items: center;
-
-      justify-content: space-between;
-
-      gap: 10px;
-
-      margin-bottom: 10px;
-    }
-
+    .player-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .now-playing {
-      min-width: 0;
-
-      color: #ffffff;
-
-      font-size:
-        clamp(
-          17px,
-          4vw,
-          25px
-        );
-
-      font-weight: 900;
-
-      overflow: hidden;
-
-      text-overflow: ellipsis;
-
-      white-space: nowrap;
+      min-width: 0; color: #ffffff; font-size: clamp(17px, 4vw, 25px); font-weight: 900;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-
-    .player-status {
-      flex-shrink: 0;
-
-      color: #ffd84d;
-
-      font-size: 12px;
-
-      font-weight: 800;
-    }
-
+    .player-status { flex-shrink: 0; color: #ffd84d; font-size: 12px; font-weight: 800; }
     .video-wrapper {
-      position: relative;
-
-      width: 100%;
-
-      aspect-ratio:
-        16 / 9;
-
-      overflow: hidden;
-
-      border-radius: 14px;
-
-      background:
-        #000000;
-
-      border:
-        1px solid
-        rgba(
-          255,
-          255,
-          255,
-          .12
-        );
+      position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px;
+      background: #000000; border: 1px solid rgba(255, 255, 255, .12);
     }
-
-    #tvVideo {
-      width: 100%;
-      height: 100%;
-
-      display: block;
-
-      background:
-        #000000;
-
-      object-fit:
-        contain;
-    }
-
-    .player-buttons {
-      display: grid;
-
-      grid-template-columns:
-        repeat(
-          2,
-          minmax(
-            0,
-            1fr
-          )
-        );
-
-      gap: 10px;
-
-      margin-top: 12px;
-    }
-
+    #tvVideo { width: 100%; height: 100%; display: block; background: #000000; object-fit: contain; }
+    .player-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
     .player-button {
-      min-height: 50px;
-
-      border:
-        1px solid
-        #d4af37;
-
-      border-radius: 12px;
-
-      background:
-        #0b1834;
-
-      color: #ffffff;
-
-      font-size: 15px;
-
-      font-weight: 900;
+      min-height: 50px; border: 1px solid #d4af37; border-radius: 12px; background: #0b1834;
+      color: #ffffff; font-size: 15px; font-weight: 900;
     }
-
-    .player-button:hover {
-      background:
-        #173263;
-    }
-
-    /* ======================================================
-       SEARCH
-    ====================================================== */
+    .player-button:hover { background: #173263; }
 
     .control-panel {
-      margin-bottom: 18px;
-
-      padding: 14px;
-
-      border:
-        1px solid
-        rgba(
-          212,
-          175,
-          55,
-          .45
-        );
-
-      border-radius: 18px;
-
-      background:
-        rgba(
-          7,
-          16,
-          36,
-          .92
-        );
+      margin-bottom: 18px; padding: 14px; border: 1px solid rgba(212, 175, 55, .45); border-radius: 18px;
+      background: rgba(7, 16, 36, .92);
     }
-
     .search-box {
-      width: 100%;
-
-      min-height: 54px;
-
-      padding:
-        0
-        16px;
-
-      border:
-        1px solid
-        #52617d;
-
-      border-radius: 13px;
-
-      outline: none;
-
-      background:
-        #050b1b;
-
-      color:
-        #ffffff;
-
-      font-size:
-        17px;
+      width: 100%; min-height: 54px; padding: 0 16px; border: 1px solid #52617d; border-radius: 13px;
+      outline: none; background: #050b1b; color: #ffffff; font-size: 17px;
     }
-
-    .search-box::placeholder {
-      color:
-        #9eabc2;
-    }
-
-    .search-box:focus {
-      border-color:
-        #ffd84d;
-
-      box-shadow:
-        0
-        0
-        0
-        3px
-        rgba(
-          255,
-          216,
-          77,
-          .10
-        );
-    }
-
-    .filters {
-      display: grid;
-
-      grid-template-columns:
-        repeat(
-          3,
-          minmax(
-            0,
-            1fr
-          )
-        );
-
-      gap: 10px;
-
-      margin-top: 12px;
-    }
-
+    .search-box::placeholder { color: #9eabc2; }
+    .search-box:focus { border-color: #ffd84d; box-shadow: 0 0 0 3px rgba(255, 216, 77, .10); }
+    .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
     .filter-select {
-      width: 100%;
-
-      min-height: 50px;
-
-      padding:
-        0
-        10px;
-
-      border:
-        1px solid
-        #40506c;
-
-      border-radius: 12px;
-
-      outline: none;
-
-      background:
-        #09152e;
-
-      color:
-        #ffffff;
-
-      font-size: 14px;
+      width: 100%; min-height: 50px; padding: 0 10px; border: 1px solid #40506c; border-radius: 12px;
+      outline: none; background: #09152e; color: #ffffff; font-size: 14px;
     }
-
-    .filter-select:focus {
-      border-color:
-        #ffd84d;
-    }
-
-    .filter-buttons {
-      display: grid;
-
-      grid-template-columns:
-        repeat(
-          2,
-          minmax(
-            0,
-            1fr
-          )
-        );
-
-      gap: 10px;
-
-      margin-top: 12px;
-    }
-
+    .filter-select:focus { border-color: #ffd84d; }
+    .filter-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
     .filter-button {
-      min-height: 48px;
-
-      border:
-        1px solid
-        rgba(
-          255,
-          216,
-          77,
-          .65
-        );
-
-      border-radius: 12px;
-
-      background:
-        #101f40;
-
-      color:
-        #ffffff;
-
-      font-size: 15px;
-
-      font-weight: 900;
+      min-height: 48px; border: 1px solid rgba(255, 216, 77, .65); border-radius: 12px; background: #101f40;
+      color: #ffffff; font-size: 15px; font-weight: 900;
     }
+    .filter-button:hover, .filter-button.active { background: #1d3c78; border-color: #ffd84d; }
 
-    .filter-button:hover {
-      background:
-        #19345f;
-    }
-
-    /* ======================================================
-       CHANNEL HEADER
-    ====================================================== */
-
-    .channel-heading {
-      display: flex;
-
-      align-items: center;
-
-      justify-content: space-between;
-
-      gap: 10px;
-
-      margin:
-        0
-        0
-        12px;
-    }
-
-    .channel-heading h2 {
-      margin: 0;
-
-      color: #ffffff;
-
-      font-size:
-        clamp(
-          21px,
-          5vw,
-          30px
-        );
-
-      font-weight: 900;
-    }
-
+    .channel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+    .channel-heading h2 { margin: 0; color: #ffffff; font-size: clamp(21px, 5vw, 30px); font-weight: 900; }
     .channel-count {
-      padding:
-        7px
-        10px;
-
-      border-radius: 999px;
-
-      background:
-        rgba(
-          212,
-          175,
-          55,
-          .14
-        );
-
-      border:
-        1px solid
-        rgba(
-          212,
-          175,
-          55,
-          .5
-        );
-
-      color:
-        #ffd84d;
-
-      font-size: 13px;
-
-      font-weight: 900;
-
-      white-space: nowrap;
+      padding: 7px 10px; border-radius: 999px; background: rgba(212, 175, 55, .14);
+      border: 1px solid rgba(212, 175, 55, .5); color: #ffd84d; font-size: 13px; font-weight: 900; white-space: nowrap;
     }
 
-    /* ======================================================
-       CHANNEL GRID
-    ====================================================== */
-
-    #channelGrid {
-      display: grid;
-
-      grid-template-columns:
-        repeat(
-          2,
-          minmax(
-            0,
-            1fr
-          )
-        );
-
-      gap: 14px;
-
-      align-items:
-        start;
-    }
-
-    /*
-      The JS creates .tv-channel-card.
-      Extra styling here ensures
-      cards remain strong even before
-      JavaScript runtime CSS.
-    */
-
+    #channelGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
     .tv-channel-card {
-      min-width: 0;
-
-      position: relative;
-
-      display: grid;
-
-      grid-template-columns:
-        70px
-        minmax(
-          0,
-          1fr
-        );
-
-      gap: 10px;
-
-      padding: 12px;
-
-      border:
-        1px solid
-        rgba(
-          212,
-          175,
-          55,
-          .55
-        );
-
-      border-radius: 16px;
-
-      background:
-        linear-gradient(
-          145deg,
-          #142747,
-          #070f20
-        );
-
-      color:
-        #ffffff;
+      min-width: 0; position: relative; display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px;
+      padding: 12px; border: 1px solid rgba(212, 175, 55, .55); border-radius: 16px;
+      background: linear-gradient(145deg, #142747, #070f20); color: #ffffff;
     }
-
     .tv-channel-logo {
-      width: 70px;
-      height: 70px;
-
-      overflow: hidden;
-
-      display: flex;
-
-      align-items: center;
-      justify-content: center;
-
-      border-radius: 13px;
-
-      background:
-        #081329;
-
-      border:
-        1px solid
-        rgba(
-          255,
-          216,
-          77,
-          .35
-        );
+      width: 70px; height: 70px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      border-radius: 13px; background: #081329; border: 1px solid rgba(255, 216, 77, .35);
     }
-
-    .tv-channel-logo img {
-      width: 100%;
-      height: 100%;
-
-      object-fit:
-        contain;
-    }
-
-    .tv-logo-fallback {
-      font-size: 30px;
-    }
-
-    .tv-channel-info {
-      min-width: 0;
-      padding-right: 28px;
-    }
-
-    .tv-channel-info h3 {
-      margin:
-        0
-        0
-        5px;
-
-      color:
-        #ffffff;
-
-      font-size:
-        clamp(
-          14px,
-          3vw,
-          19px
-        );
-
-      line-height: 1.25;
-    }
-
-    .tv-channel-meta {
-      color:
-        #d5deef;
-
-      font-size:
-        12px;
-
-      line-height:
-        1.45;
-    }
-
+    .tv-channel-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .tv-logo-fallback { font-size: 30px; }
+    .tv-channel-info { min-width: 0; padding-right: 28px; }
+    .tv-channel-info h3 { margin: 0 0 5px; color: #ffffff; font-size: clamp(14px, 3vw, 19px); line-height: 1.25; }
+    .tv-channel-meta { color: #d5deef; font-size: 12px; line-height: 1.45; }
     .tv-channel-category {
-      display:
-        inline-block;
-
-      margin-top:
-        6px;
-
-      padding:
-        4px
-        7px;
-
-      border-radius:
-        999px;
-
-      background:
-        rgba(
-          212,
-          175,
-          55,
-          .12
-        );
-
-      color:
-        #ffd84d;
-
-      font-size:
-        10px;
-
-      font-weight:
-        800;
+      display: inline-block; margin-top: 6px; padding: 4px 7px; border-radius: 999px;
+      background: rgba(212, 175, 55, .12); color: #ffd84d; font-size: 10px; font-weight: 800;
     }
-
     .tv-favorite {
-      position:
-        absolute;
-
-      top:
-        7px;
-
-      right:
-        7px;
-
-      width:
-        34px;
-
-      height:
-        34px;
-
-      border:
-        0;
-
-      background:
-        transparent;
-
-      color:
-        #ffd84d;
-
-      font-size:
-        23px;
+      position: absolute; top: 7px; right: 7px; width: 34px; height: 34px; border: 0;
+      background: transparent; color: #ffd84d; font-size: 23px;
     }
-
     .tv-play-button {
-      grid-column:
-        1 / -1;
-
-      min-height:
-        44px;
-
-      border:
-        1px solid
-        #ffd84d;
-
-      border-radius:
-        11px;
-
-      background:
-        #0a1833;
-
-      color:
-        #ffffff;
-
-      font-size:
-        13px;
-
-      font-weight:
-        900;
+      grid-column: 1 / -1; min-height: 44px; border: 1px solid #ffd84d; border-radius: 11px;
+      background: #0a1833; color: #ffffff; font-size: 13px; font-weight: 900;
     }
-
-    .tv-play-button:active {
-      transform:
-        scale(.98);
-    }
-
-    /* ======================================================
-       EMPTY
-    ====================================================== */
+    .tv-play-button:hover { background: #163061; }
+    .tv-play-button:active { transform: scale(.98); }
 
     .tv-empty {
-      grid-column:
-        1 / -1;
-
-      padding:
-        50px
-        20px;
-
-      text-align:
-        center;
-
-      border:
-        1px solid
-        rgba(
-          212,
-          175,
-          55,
-          .35
-        );
-
-      border-radius:
-        18px;
-
-      background:
-        #09142b;
-
-      color:
-        #ffffff;
+      grid-column: 1 / -1; padding: 50px 20px; text-align: center;
+      border: 1px solid rgba(212, 175, 55, .35); border-radius: 18px; background: #09142b; color: #ffffff;
     }
-
-    .tv-empty h2 {
-      margin:
-        12px
-        0
-        6px;
-    }
-
-    .tv-empty p {
-      margin:
-        0;
-
-      color:
-        #aebbd2;
-    }
-
-    /* ======================================================
-       INFO
-    ====================================================== */
+    .tv-empty h2 { margin: 12px 0 6px; }
+    .tv-empty p { margin: 0; color: #aebbd2; }
 
     .info-section {
-      margin-top:
-        22px;
-
-      padding:
-        16px;
-
-      border:
-        1px solid
-        rgba(
-          212,
-          175,
-          55,
-          .35
-        );
-
-      border-radius:
-        16px;
-
-      background:
-        rgba(
-          8,
-          18,
-          39,
-          .88
-        );
+      margin-top: 22px; padding: 16px; border: 1px solid rgba(212, 175, 55, .35);
+      border-radius: 16px; background: rgba(8, 18, 39, .88);
     }
+    .info-section h3 { margin: 0 0 8px; color: #ffd84d; font-size: 19px; }
+    .info-section p { margin: 7px 0; color: #d6deed; font-size: 13px; line-height: 1.65; }
 
-    .info-section h3 {
-      margin:
-        0
-        0
-        8px;
-
-      color:
-        #ffd84d;
-
-      font-size:
-        19px;
-    }
-
-    .info-section p {
-      margin:
-        7px
-        0;
-
-      color:
-        #d6deed;
-
-      font-size:
-        13px;
-
-      line-height:
-        1.65;
-    }
-
-    /* ======================================================
-       FOOTER
-    ====================================================== */
-
-    footer {
-      margin-top:
-        30px;
-
-      padding:
-        20px
-        10px;
-
-      text-align:
-        center;
-
-      color:
-        #8795ae;
-
-      font-size:
-        12px;
-
-      line-height:
-        1.6;
-    }
-
-    footer strong {
-      color:
-        #ffd84d;
-    }
-
-    /* ======================================================
-       RESPONSIVE
-    ====================================================== */
+    footer { margin-top: 30px; padding: 20px 10px; text-align: center; color: #8795ae; font-size: 12px; line-height: 1.6; }
+    footer strong { color: #ffd84d; }
 
     @media (max-width: 700px) {
-
-      #channelGrid {
-        grid-template-columns:
-          repeat(
-            2,
-            minmax(
-              0,
-              1fr
-            )
-          );
-
-        gap: 9px;
-      }
-
-      .tv-channel-card {
-        grid-template-columns:
-          52px
-          minmax(
-            0,
-            1fr
-          );
-
-        gap: 7px;
-
-        padding: 8px;
-
-        border-radius: 12px;
-      }
-
-      .tv-channel-logo {
-        width: 52px;
-        height: 52px;
-
-        border-radius: 10px;
-      }
-
-      .tv-logo-fallback {
-        font-size: 23px;
-      }
-
-      .tv-channel-info {
-        padding-right: 22px;
-      }
-
-      .tv-channel-info h3 {
-        font-size: 13px;
-      }
-
-      .tv-channel-meta {
-        font-size: 10px;
-      }
-
-      .tv-channel-category {
-        font-size: 8px;
-        padding: 3px 5px;
-      }
-
-      .tv-favorite {
-        top: 3px;
-        right: 3px;
-
-        width: 27px;
-        height: 27px;
-
-        font-size: 18px;
-      }
-
-      .tv-play-button {
-        min-height: 38px;
-        font-size: 11px;
-      }
-
-      .filters {
-        grid-template-columns:
-          1fr;
-      }
-
-      .player-buttons {
-        grid-template-columns:
-          1fr;
-      }
-
-      .brand-row {
-        align-items:
-          flex-start;
-      }
-
-      .live-badge {
-        font-size:
-          10px;
-
-        padding:
-          6px
-          8px;
-      }
+      #channelGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .tv-channel-card { grid-template-columns: 52px minmax(0, 1fr); gap: 7px; padding: 8px; border-radius: 12px; }
+      .tv-channel-logo { width: 52px; height: 52px; border-radius: 10px; }
+      .tv-logo-fallback { font-size: 23px; }
+      .tv-channel-info { padding-right: 22px; }
+      .tv-channel-info h3 { font-size: 13px; }
+      .tv-channel-meta { font-size: 10px; }
+      .tv-channel-category { font-size: 8px; padding: 3px 5px; }
+      .tv-favorite { top: 3px; right: 3px; width: 27px; height: 27px; font-size: 18px; }
+      .tv-play-button { min-height: 38px; font-size: 11px; }
+      .filters { grid-template-columns: 1fr; }
+      .player-buttons { grid-template-columns: 1fr; }
+      .brand-row { align-items: flex-start; }
+      .live-badge { font-size: 10px; padding: 6px 8px; }
     }
-
-    @media (max-width: 380px) {
-
-      body {
-        font-size:
-          16px;
-      }
-
-      .app {
-        padding-left:
-          8px;
-
-        padding-right:
-          8px;
-      }
-
-      .top-header {
-        margin-left:
-          -8px;
-
-        margin-right:
-          -8px;
-      }
-
-      #channelGrid {
-        gap:
-          7px;
-      }
-
-      .tv-channel-card {
-        padding:
-          6px;
-      }
-
-      .tv-channel-info h3 {
-        font-size:
-          11px;
-      }
-
-      .tv-channel-meta {
-        font-size:
-          9px;
-      }
-
-      .tv-play-button {
-        font-size:
-          10px;
-      }
-    }
-
   </style>
 </head>
-
 <body>
-
   <div class="app">
-
-    <!-- ==================================================
-         HEADER
-    =================================================== -->
-
     <header class="top-header">
-
       <div class="brand-row">
-
         <div class="brand">
-
-          <h1>
-            AYNA BOOK <span>★</span>
-          </h1>
-
-          <p>
-            World Free Live TV
-          </p>
-
+          <h1>AYNA BOOK <span>★</span></h1>
+          <p>World Free Live TV</p>
         </div>
-
-        <div class="live-badge">
-          ● LIVE TV
-        </div>
-
+        <div class="live-badge">● LIVE TV</div>
       </div>
-
       <div class="nav-row">
-
-        <button
-          class="nav-button"
-          type="button"
-          onclick="location.href='index.html'"
-        >
-          🏠 AYNA BOOK
-        </button>
-
-        <button
-          class="nav-button"
-          type="button"
-          onclick="location.href='world-tv.html'"
-        >
-          📺 World TV
-        </button>
-
+        <button class="nav-button" type="button" onclick="location.href='index.html'">🏠 AYNA BOOK</button>
+        <button class="nav-button" type="button" onclick="location.reload()">📺 World TV</button>
       </div>
-
     </header>
 
-
-    <!-- ==================================================
-         PLAYER
-    =================================================== -->
-
-    <section
-      class="player-section"
-      aria-label="Live TV Player"
-    >
-
+    <section class="player-section" aria-label="Live TV Player">
       <div class="player-header">
-
-        <div
-          id="currentChannel"
-          class="now-playing"
-        >
-          Select a channel
-        </div>
-
-        <div
-          id="tvStatus"
-          class="player-status"
-        >
-          Ready
-        </div>
-
+        <div id="currentChannel" class="now-playing">Select a channel</div>
+        <div id="tvStatus" class="player-status">Ready</div>
       </div>
-
-
       <div class="video-wrapper">
-
-        <video
-          id="tvVideo"
-          controls
-          playsinline
-          preload="metadata"
-          crossorigin="anonymous"
-        ></video>
-
+        <video id="tvVideo" controls playsinline preload="metadata"></video>
       </div>
-
-
       <div class="player-buttons">
-
-        <button
-          id="retryBtn"
-          class="player-button"
-          type="button"
-        >
-          🔄 Reload Stream
-        </button>
-
-        <button
-          id="fullscreenBtn"
-          class="player-button"
-          type="button"
-        >
-          ⛶ Full Screen
-        </button>
-
+        <button id="retryBtn" class="player-button" type="button">🔄 Reload Stream</button>
+        <button id="fullscreenBtn" class="player-button" type="button">⛶ Full Screen</button>
       </div>
-
     </section>
 
-
-    <!-- ==================================================
-         SEARCH / FILTER
-    =================================================== -->
-
-    <section
-      class="control-panel"
-      aria-label="TV Search and Filters"
-    >
-
-      <input
-        id="tvSearch"
-        class="search-box"
-        type="search"
-        autocomplete="off"
-        placeholder="🔎 Search TV channel..."
-        aria-label="Search TV channel"
-      >
-
-
+    <section class="control-panel" aria-label="TV Search and Filters">
+      <input id="tvSearch" class="search-box" type="search" autocomplete="off" placeholder="🔎 Search TV channel..." aria-label="Search TV channel">
       <div class="filters">
-
-        <select
-          id="countryFilter"
-          class="filter-select"
-          aria-label="Country"
-        >
-
-          <option value="">
-            🌍 All Countries
-          </option>
-
+        <select id="countryFilter" class="filter-select" aria-label="Country">
+          <option value="">🌍 All Countries</option>
         </select>
-
-
-        <select
-          id="languageFilter"
-          class="filter-select"
-          aria-label="Language"
-        >
-
-          <option value="">
-            🗣 All Languages
-          </option>
-
+        <select id="languageFilter" class="filter-select" aria-label="Language">
+          <option value="">🗣 All Languages</option>
         </select>
-
-
-        <select
-          id="categoryFilter"
-          class="filter-select"
-          aria-label="Category"
-        >
-
-          <option value="">
-            📺 All Categories
-          </option>
-
+        <select id="categoryFilter" class="filter-select" aria-label="Category">
+          <option value="">📺 All Categories</option>
         </select>
-
       </div>
-
-
       <div class="filter-buttons">
-
-        <button
-          id="showAllChannels"
-          class="filter-button"
-          type="button"
-          onclick="window.AYNA_WORLD_TV?.applyFilters()"
-        >
-          📺 All Channels
-        </button>
-
-        <button
-          id="showFavorites"
-          class="filter-button"
-          type="button"
-          onclick="window.AYNA_WORLD_TV?.showFavoritesOnly()"
-        >
-          ★ Favorites
-        </button>
-
+        <button id="showAllChannels" class="filter-button active" type="button">📺 All Channels</button>
+        <button id="showFavorites" class="filter-button" type="button">★ Favorites</button>
       </div>
-
     </section>
-
-
-    <!-- ==================================================
-         CHANNEL LIST HEADER
-    =================================================== -->
 
     <div class="channel-heading">
-
-      <h2>
-        🌍 Live TV Channels
-      </h2>
-
-      <div
-        id="channelCount"
-        class="channel-count"
-      >
-        0
-      </div>
-
+      <h2>🌍 Live TV Channels</h2>
+      <div id="channelCount" class="channel-count">0</div>
     </div>
 
-
-    <!-- ==================================================
-         CHANNEL GRID
-    =================================================== -->
-
-    <main
-      id="channelGrid"
-      aria-live="polite"
-    >
-
+    <main id="channelGrid" aria-live="polite">
       <div class="tv-empty">
-
-        <div style="font-size:48px">
-          📡
-        </div>
-
-        <h2>
-          Loading channels...
-        </h2>
-
-        <p>
-          Please wait.
-        </p>
-
+        <div style="font-size:48px">📡</div>
+        <h2>Loading channels...</h2>
+        <p>Please wait.</p>
       </div>
-
     </main>
 
-
-    <!-- ==================================================
-         INFORMATION
-    =================================================== -->
-
     <section class="info-section">
-
-      <h3>
-        📡 AYNA BOOK Live TV
-      </h3>
-
-      <p>
-        Search channels by name, country,
-        language or category.
-      </p>
-
-      <p>
-        Select a channel and press
-        <strong>▶ LIVE</strong>
-        to start the stream.
-      </p>
-
-      <p>
-        Some public live streams may become
-        unavailable, change address, require
-        a different region, or block browser
-        playback. In that case, try another
-        channel.
-      </p>
-
-      <p>
-        Keyboard:
-        <strong>Space</strong> = Play/Pause,
-        <strong>F</strong> = Full Screen,
-        <strong>M</strong> = Mute.
-      </p>
-
+      <h3>📡 AYNA BOOK Live TV</h3>
+      <p>Search channels by name, country, language or category.</p>
+      <p>Select a channel and press <strong>▶ LIVE</strong> to start the stream.</p>
+      <p>Some public live streams may become unavailable, change address, require a different region, or block browser playback. In that case, try another channel.</p>
+      <p>Keyboard: <strong>Space</strong> = Play/Pause, <strong>F</strong> = Full Screen, <strong>M</strong> = Mute.</p>
     </section>
 
-
-    <!-- ==================================================
-         FOOTER
-    =================================================== -->
-
     <footer>
-
       <strong>AYNA BOOK ★</strong><br>
-
       Connect • Share • Create<br>
-
       World Live TV
-
     </footer>
-
   </div>
 
+  <script>
+    const FALLBACK_CHANNELS = [
+      { id: "fb-1", name: "Test Stream Mux", country: "INT", language: "English", category: "General", logo: "", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
+      { id: "fb-2", name: "DW English", country: "DE", language: "English", category: "News", logo: "", url: "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8" },
+      { id: "fb-3", name: "France 24 English", country: "FR", language: "English", category: "News", logo: "", url: "https://stream.france24.com/hls/live/2037279/F24_EN_HI_HLS/master.m3u8" },
+      { id: "fb-4", name: "Al Jazeera English", country: "QA", language: "English", category: "News", logo: "", url: "https://live-hls-web-aje.getaj.net/AJE/index.m3u8" }
+    ];
 
-  <!-- ======================================================
-       WORLD TV JAVASCRIPT
-  ======================================================= -->
+    const FAV_KEY = "ayna_world_tv_favs_v1";
+    const videoEl = document.getElementById("tvVideo");
+    const currentChannelEl = document.getElementById("currentChannel");
+    const tvStatusEl = document.getElementById("tvStatus");
+    const channelGridEl = document.getElementById("channelGrid");
+    const channelCountEl = document.getElementById("channelCount");
+    const tvSearchEl = document.getElementById("tvSearch");
+    const countryFilterEl = document.getElementById("countryFilter");
+    const languageFilterEl = document.getElementById("languageFilter");
+    const categoryFilterEl = document.getElementById("categoryFilter");
+    const showAllBtn = document.getElementById("showAllChannels");
+    const showFavBtn = document.getElementById("showFavorites");
+    const retryBtn = document.getElementById("retryBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
 
-  <script
-    type="module"
-    src="./world-tv.js"
-  ></script>
+    let channels = [...FALLBACK_CHANNELS];
+    let filtered = [...FALLBACK_CHANNELS];
+    let favoritesOnly = false;
+    let currentStream = null;
+    let hls = null;
 
+    function getFavs() {
+      try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; }
+    }
+    function setFavs(list) {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch {}
+    }
+    function isFav(url) {
+      return getFavs().some(item => item.url === url);
+    }
+    function toggleFav(ch) {
+      const list = getFavs();
+      const idx = list.findIndex(item => item.url === ch.url);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.unshift(ch);
+      setFavs(list.slice(0, 100));
+      renderChannels();
+    }
+
+    function parseAttr(extinf, attr) {
+      const m = extinf.match(new RegExp(attr + '="([^"]*)"', "i"));
+      return m ? m[1].trim() : "";
+    }
+
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const items = [];
+      let meta = null;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith("#EXTINF:")) {
+          const titleMatch = line.match(/,(.*)$/);
+          const name = (titleMatch && titleMatch[1].trim()) || parseAttr(line, "tvg-name") || `Channel ${items.length + 1}`;
+          const country = parseAttr(line, "tvg-country") || "WORLD";
+          const language = parseAttr(line, "tvg-language") || "International";
+          const category = parseAttr(line, "group-title") || "General";
+          const logo = parseAttr(line, "tvg-logo") || "";
+          meta = { name, country, language, category, logo };
+        } else if (!line.startsWith("#") && meta) {
+          items.push({
+            id: `ch-${items.length + 1}`,
+            ...meta,
+            url: line
+          });
+          meta = null;
+        }
+      }
+      return items;
+    }
+
+    function populateFilters(list) {
+      const countries = [...new Set(list.map(c => c.country).filter(Boolean))].sort();
+      const languages = [...new Set(list.map(c => c.language).filter(Boolean))].sort();
+      const categories = [...new Set(list.map(c => c.category).filter(Boolean))].sort();
+
+      countryFilterEl.innerHTML = `<option value="">🌍 All Countries (${countries.length})</option>` +
+        countries.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      languageFilterEl.innerHTML = `<option value="">🗣 All Languages (${languages.length})</option>` +
+        languages.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      categoryFilterEl.innerHTML = `<option value="">📺 All Categories (${categories.length})</option>` +
+        categories.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function applyFilters() {
+      const q = (tvSearchEl.value || "").trim().toLowerCase();
+      const c = countryFilterEl.value;
+      const l = languageFilterEl.value;
+      const cat = categoryFilterEl.value;
+      const base = favoritesOnly ? getFavs() : channels;
+
+      filtered = base.filter(ch => {
+        const matchQ = !q ||
+          ch.name.toLowerCase().includes(q) ||
+          ch.country.toLowerCase().includes(q) ||
+          ch.language.toLowerCase().includes(q) ||
+          ch.category.toLowerCase().includes(q);
+        const matchC = !c || ch.country === c;
+        const matchL = !l || ch.language === l;
+        const matchCat = !cat || ch.category === cat;
+        return matchQ && matchC && matchL && matchCat;
+      });
+      renderChannels();
+    }
+
+    function renderChannels() {
+      channelCountEl.textContent = String(filtered.length);
+      if (!filtered.length) {
+        channelGridEl.innerHTML = `
+          <div class="tv-empty">
+            <div style="font-size:48px">📺</div>
+            <h2>No channels found</h2>
+            <p>Try another search or filter.</p>
+          </div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.slice(0, 600).forEach(ch => {
+        const card = document.createElement("article");
+        card.className = "tv-channel-card";
+        const starred = isFav(ch.url);
+        card.innerHTML = `
+          <div class="tv-channel-logo">
+            ${ch.logo
+              ? `<img src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=tv-logo-fallback>📺</span>'">`
+              : `<span class="tv-logo-fallback">📺</span>`}
+          </div>
+          <div class="tv-channel-info">
+            <h3>${escapeHtml(ch.name)}</h3>
+            <div class="tv-channel-meta">${escapeHtml(ch.country)} • ${escapeHtml(ch.language)}</div>
+            <span class="tv-channel-category">${escapeHtml(ch.category)}</span>
+          </div>
+          <button class="tv-favorite" type="button" title="Favorite">${starred ? "★" : "☆"}</button>
+          <button class="tv-play-button" type="button">▶ LIVE</button>
+        `;
+        card.querySelector(".tv-favorite").addEventListener("click", e => {
+          e.stopPropagation();
+          toggleFav(ch);
+        });
+        card.querySelector(".tv-play-button").addEventListener("click", () => playChannel(ch));
+        frag.appendChild(card);
+      });
+
+      channelGridEl.innerHTML = "";
+      channelGridEl.appendChild(frag);
+    }
+
+    function destroyPlayer() {
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+    }
+
+    function playChannel(ch) {
+      if (!ch || !ch.url) return;
+      currentStream = ch;
+      currentChannelEl.textContent = ch.name;
+      tvStatusEl.textContent = "Buffering...";
+      destroyPlayer();
+
+      if (ch.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+        hls = new window.Hls({ enableWorker: true });
+        hls.loadSource(ch.url);
+        hls.attachMedia(videoEl);
+        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          videoEl.play().then(() => { tvStatusEl.textContent = "Live"; }).catch(() => { tvStatusEl.textContent = "Ready"; });
+        });
+        hls.on(window.Hls.Events.ERROR, (_, data) => {
+          if (data && data.fatal) tvStatusEl.textContent = "Stream Unavailable";
+        });
+      } else {
+        videoEl.src = ch.url;
+        videoEl.play().then(() => { tvStatusEl.textContent = "Live"; }).catch(() => { tvStatusEl.textContent = "Stream Unavailable"; });
+      }
+    }
+
+    async function loadWorldChannels() {
+      tvStatusEl.textContent = "Loading World List...";
+      try {
+        const res = await fetch("https://iptv-org.github.io/iptv/index.m3u");
+        if (!res.ok) throw new Error("Fetch failed");
+        const text = await res.text();
+        const parsed = parseM3U(text);
+        if (parsed.length > 0) {
+          channels = parsed;
+          tvStatusEl.textContent = `Loaded (${channels.length})`;
+        } else {
+          tvStatusEl.textContent = "Fallback Active";
+        }
+      } catch {
+        channels = [...FALLBACK_CHANNELS];
+        tvStatusEl.textContent = "Fallback Active";
+      }
+      populateFilters(channels);
+      applyFilters();
+    }
+
+    tvSearchEl.addEventListener("input", applyFilters);
+    countryFilterEl.addEventListener("change", applyFilters);
+    languageFilterEl.addEventListener("change", applyFilters);
+    categoryFilterEl.addEventListener("change", applyFilters);
+
+    showAllBtn.addEventListener("click", () => {
+      favoritesOnly = false;
+      showAllBtn.classList.add("active");
+      showFavBtn.classList.remove("active");
+      applyFilters();
+    });
+
+    showFavBtn.addEventListener("click", () => {
+      favoritesOnly = true;
+      showFavBtn.classList.add("active");
+      showAllBtn.classList.remove("active");
+      applyFilters();
+    });
+
+    retryBtn.addEventListener("click", () => {
+      if (currentStream) playChannel(currentStream);
+      else loadWorldChannels();
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      const target = videoEl.parentElement || videoEl;
+      if (target.requestFullscreen) target.requestFullscreen().catch(() => {});
+    });
+
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (videoEl.paused) videoEl.play().catch(() => {});
+        else videoEl.pause();
+      } else if (e.key.toLowerCase() === "f") {
+        fullscreenBtn.click();
+      } else if (e.key.toLowerCase() === "m") {
+        videoEl.muted = !videoEl.muted;
+      }
+    });
+
+    loadWorldChannels();
+  </script>
 </body>
 </html>
