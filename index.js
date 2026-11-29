@@ -209,7 +209,6 @@ document.getElementById("exitAppBtn").addEventListener("click", () => {
     window.close();
   }
 });
-
 document.getElementById("logout").addEventListener("click", async () => {
   try {
     await signOut(auth);
