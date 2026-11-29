@@ -368,14 +368,14 @@ main {
   font-size: 20px;
 }
 
-/* 404 এড়াতে বিল্ট-ইন ফিচার মোডাল প্যানেল */
+/* 404 এড়াতে বিল্ট-ইন ফিচার মোডাল প্যানেল (স্কয়ার কার্ড ও বড় লেখাসহ) */
 .feature-modal-backdrop {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: #000b;
-  padding: 16px;
+  background: #000c;
+  padding: 12px;
   align-items: center;
   justify-content: center;
 }
@@ -385,14 +385,14 @@ main {
 }
 
 .feature-modal {
-  width: min(680px, 100%);
-  max-height: 85vh;
+  width: min(760px, 100%);
+  max-height: 88vh;
   overflow-y: auto;
   background: var(--navy);
   border: 2.5px solid var(--gold);
   border-radius: 14px;
-  padding: 16px;
-  box-shadow: 0 0 20px #ffd70055;
+  padding: 14px;
+  box-shadow: 0 0 22px #ffd70066;
 }
 
 .feature-modal-head {
@@ -400,47 +400,91 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1.5px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
   padding-bottom: 10px;
   margin-bottom: 14px;
 }
 
 .feature-modal-title {
-  font-size: 24px;
+  font-size: clamp(24px, 6.5vw, 34px);
   font-weight: 900;
   color: var(--gold);
+  line-height: 1.15;
 }
 
 .feature-modal-body {
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: clamp(20px, 5.5vw, 28px);
+  line-height: 1.25;
 }
 
 .feature-modal-body.collapsed {
   display: none;
 }
 
+.inner-square-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.inner-square-card {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--card-grad);
+  border: 2.5px solid var(--gold);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font-weight: 900;
+  color: var(--white);
+  box-shadow: inset 0 0 10px #ffd7002b;
+}
+
+.inner-square-card .in-icon {
+  font-size: clamp(36px, 9.5vw, 52px);
+  line-height: 1;
+}
+
+.inner-square-card .in-label {
+  font-size: clamp(22px, 6.2vw, 32px);
+  line-height: 1.15;
+}
+
+.inner-square-card .in-sub {
+  font-size: clamp(16px, 4.5vw, 22px);
+  color: var(--gold);
+  line-height: 1.15;
+}
+
 .feature-modal textarea {
   width: 100%;
-  min-height: 110px;
+  min-height: 120px;
   margin-top: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1.5px solid var(--gold);
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
   background: var(--navy2);
   color: var(--white);
-  font-size: 16px;
+  font-size: clamp(20px, 5.5vw, 26px);
+  font-weight: 700;
 }
 
 .modal-action-btn {
+  width: 100%;
   margin-top: 12px;
-  padding: 10px 16px;
+  padding: 14px 16px;
   background: var(--gold);
   color: var(--navy);
   border: none;
-  border-radius: 9px;
+  border-radius: 12px;
   font-weight: 900;
-  font-size: 17px;
+  font-size: clamp(22px, 6vw, 28px);
 }
 
 /* নিচের ফিক্সড বটম নেভিগেশন আইকনসমূহ */
@@ -596,7 +640,7 @@ footer a {
  </footer>
 </main>
 
-<!-- 404 এড়াতে বিল্ট-ইন ফিচার উইন্ডো -->
+<!-- 404 এড়াতে বিল্ট-ইন স্কয়ার ফিচার উইন্ডো -->
 <div class="feature-modal-backdrop" id="featureModalBackdrop">
  <div class="feature-modal">
   <div class="feature-modal-head">
@@ -607,8 +651,8 @@ footer a {
    </div>
   </div>
   <div class="feature-modal-body" id="featureModalBody">
-   <p id="featureModalDesc"></p>
-   <textarea id="featureNoteInput" placeholder="এখানে আপনার নোট বা পোস্ট লিখুন..."></textarea>
+   <div class="inner-square-grid" id="innerSquareGrid"></div>
+   <textarea id="featureNoteInput" placeholder="এখানে বড় লেখায় নোট বা পোস্ট লিখুন..."></textarea>
    <button class="modal-action-btn" id="saveFeatureNoteBtn" type="button">সংরক্ষণ করুন</button>
   </div>
  </div>
@@ -623,6 +667,7 @@ footer a {
  <a href="profile.html" data-feature="Profile"><span class="nav-icon">👤</span>Profile</a>
 </nav>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module" src="./index.js"></script>
 </body>
