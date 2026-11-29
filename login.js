@@ -1,9 +1,5 @@
-// ============================================================
-// AYNA BOOK ★
-// LOGIN SYSTEM
-// File: login.js
-// Firebase SDK: 13.4.0
-// ============================================================
+
+import { auth } from "./firebase-init.js";
 
 import {
   signInWithEmailAndPassword,
@@ -12,880 +8,218 @@ import {
   reload
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-import {
-  auth
-} from "./firebase-init.js";
-
-
-// ============================================================
-// DOM
-// ============================================================
-
 const $ = (id) => document.getElementById(id);
 
-const loginEmail =
-  $("loginEmail");
+const loginForm = $("loginForm");
+const loginEmail = $("loginEmail");
+const loginPassword = $("loginPassword");
+const loginButton = $("loginButton");
+const loginMessage = $("loginMessage");
 
-const loginPassword =
-  $("loginPassword");
+const resetEmail = $("resetEmail");
+const resetButton = $("resetPasswordButton");
+const resetMessage = $("resetMessage");
 
-const loginButton =
-  $("loginButton");
+let loginInProgress = false;
 
-const loginMessage =
-  $("loginMessage");
-
-const resetEmail =
-  $("resetEmail");
-
-const resetPasswordButton =
-  $("resetPasswordButton");
-
-const resetMessage =
-  $("resetMessage");
-
-const toggleLoginPassword =
-  $("toggleLoginPassword");
-
-const forgotPasswordLink =
-  $("forgotPasswordLink");
-
-
-// ============================================================
-// MESSAGE
-// ============================================================
-
-function showMessage(
-  element,
-  message,
-  type = "info"
-) {
-
+function showMessage(element, message, type = "info") {
   if (!element) return;
-
   element.textContent = message;
-
-  element.className =
-    "message show " + type;
+  element.className = "message show " + type;
 }
-
 
 function clearMessage(element) {
-
   if (!element) return;
-
   element.textContent = "";
-
-  element.className =
-    "message";
+  element.className = "message";
 }
 
-
-// ============================================================
-// LOGIN LOADING
-// ============================================================
+function validEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 function setLoginLoading(loading) {
-
   if (!loginButton) return;
-
-  loginButton.disabled =
-    loading;
-
-  if (loading) {
-
-    loginButton.innerHTML =
-      `
-      লগইন হচ্ছে
-      <span class="loading-dots">
-        <span></span>
-        <span></span>
-        <span></span>
-      </span>
-      `;
-
-  } else {
-
-    loginButton.textContent =
-      "লগইন";
-  }
+  loginButton.disabled = loading;
+  loginButton.textContent = loading ? "লগইন হচ্ছে..." : "লগইন";
 }
-
-
-// ============================================================
-// RESET LOADING
-// ============================================================
 
 function setResetLoading(loading) {
-
-  if (!resetPasswordButton) return;
-
-  resetPasswordButton.disabled =
-    loading;
-
-  resetPasswordButton.textContent =
-    loading
-      ? "রিসেট লিংক পাঠানো হচ্ছে..."
-      : "পাসওয়ার্ড রিসেট লিংক পাঠান";
+  if (!resetButton) return;
+  resetButton.disabled = loading;
+  resetButton.textContent = loading
+    ? "রিসেট লিংক পাঠানো হচ্ছে..."
+    : "পাসওয়ার্ড রিসেট লিংক পাঠান";
 }
 
+function firebaseError(error) {
+  const code = error?.code || "";
 
-// ============================================================
-// EMAIL
-// ============================================================
+  const messages = {
+    "auth/invalid-email": "ইমেইল ঠিকানাটি সঠিক নয়।",
+    "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+    "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়।",
+    "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+    "auth/invalid-api-key": "Firebase API Key সঠিক নয়।",
+    "auth/api-key-not-valid": "Firebase API Key সঠিক নয়।",
+    "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+    "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
+    "auth/user-disabled": "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।",
+    "auth/operation-not-allowed": "Firebase Console-এ Email/Password চালু করুন।",
+    "auth/unauthorized-domain": "Firebase Authentication-এ এই ডোমেইন অনুমোদন করুন।"
+  };
 
-function isValidEmail(email) {
-
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    .test(email);
-
+  return messages[code] || ("লগইন করা যায়নি। Error: " + code);
 }
-
-
-// ============================================================
-// FIREBASE ERROR
-// ============================================================
-
-function getFirebaseErrorMessage(error) {
-
-  const code =
-    error?.code || "";
-
-  console.error(
-    "Firebase error:",
-    code,
-    error
-  );
-
-
-  switch (code) {
-
-    case "auth/invalid-email":
-      return "ইমেইল ঠিকানাটি সঠিক নয়।";
-
-
-    case "auth/user-not-found":
-      return "এই ইমেইল দিয়ে কোনো AYNA BOOK অ্যাকাউন্ট পাওয়া যায়নি।";
-
-
-    case "auth/wrong-password":
-      return "পাসওয়ার্ড সঠিক নয়।";
-
-
-    case "auth/invalid-credential":
-      return "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।";
-
-
-    case "auth/api-key-not-valid":
-    case "auth/invalid-api-key":
-      return "Firebase API Key সঠিক নয়। firebase configuration পরীক্ষা করুন।";
-
-
-    case "auth/network-request-failed":
-      return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
-
-
-    case "auth/too-many-requests":
-      return "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
-
-
-    case "auth/user-disabled":
-      return "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।";
-
-
-    case "auth/operation-not-allowed":
-      return "Firebase Console-এ Email/Password Authentication চালু করুন।";
-
-
-    case "auth/unauthorized-domain":
-      return "GitHub Pages domain Firebase Authentication-এ অনুমোদিত নয়।";
-
-
-    case "auth/weak-password":
-      return "পাসওয়ার্ডটি আরও শক্তিশালী করুন।";
-
-
-    default:
-
-      return (
-        "Login করা যায়নি। আবার চেষ্টা করুন।" +
-        (
-          code
-            ? "\nError: " + code
-            : ""
-        )
-      );
-  }
-}
-
-
-// ============================================================
-// EXISTING SESSION
-// ============================================================
-
-async function checkExistingUser() {
-
-  if (!auth) return;
-
-  const user =
-    auth.currentUser;
-
-  if (!user) return;
-
-
-  try {
-
-    await reload(user);
-
-    const currentUser =
-      auth.currentUser;
-
-    if (!currentUser) return;
-
-
-    if (!currentUser.emailVerified) {
-
-      window.location.replace(
-        "./verify-email.html"
-      );
-
-      return;
-    }
-
-
-    /*
-      Existing verified session
-      থাকলে profile.html
-    */
-
-    window.location.replace(
-      "./profile.html"
-    );
-
-  } catch (error) {
-
-    console.warn(
-      "Existing session check:",
-      error
-    );
-  }
-}
-
-
-// ============================================================
-// LOGIN
-// ============================================================
 
 async function handleLogin() {
+  if (loginInProgress) return;
 
-  clearMessage(
-    loginMessage
-  );
+  clearMessage(loginMessage);
 
-
-  const email =
-    String(
-      loginEmail?.value || ""
-    )
-    .trim()
-    .toLowerCase();
-
-
-  const password =
-    String(
-      loginPassword?.value || ""
-    );
-
-
-  // ----------------------------------------------------------
-  // EMAIL
-  // ----------------------------------------------------------
+  const email = (loginEmail?.value || "").trim().toLowerCase();
+  const password = loginPassword?.value || "";
 
   if (!email) {
-
-    showMessage(
-      loginMessage,
-      "আপনার Gmail ঠিকানা লিখুন।",
-      "error"
-    );
-
+    showMessage(loginMessage, "আপনার Gmail ঠিকানা লিখুন।", "error");
     loginEmail?.focus();
-
     return;
   }
 
-
-  if (!isValidEmail(email)) {
-
-    showMessage(
-      loginMessage,
-      "সঠিক Gmail ঠিকানা লিখুন।",
-      "error"
-    );
-
+  if (!validEmail(email)) {
+    showMessage(loginMessage, "সঠিক ইমেইল ঠিকানা লিখুন।", "error");
     loginEmail?.focus();
-
     return;
   }
-
-
-  // ----------------------------------------------------------
-  // PASSWORD
-  // ----------------------------------------------------------
 
   if (!password) {
-
-    showMessage(
-      loginMessage,
-      "আপনার লগইন পাসওয়ার্ড লিখুন।",
-      "error"
-    );
-
+    showMessage(loginMessage, "আপনার পাসওয়ার্ড লিখুন।", "error");
     loginPassword?.focus();
-
     return;
   }
-
-
-  // ----------------------------------------------------------
-  // FIREBASE
-  // ----------------------------------------------------------
 
   if (!auth) {
-
-    showMessage(
-      loginMessage,
-      "Firebase Authentication প্রস্তুত নয়।",
-      "error"
-    );
-
+    showMessage(loginMessage, "Firebase Authentication পাওয়া যায়নি। firebase-init.js পরীক্ষা করুন।", "error");
     return;
   }
 
-
-  // ----------------------------------------------------------
-  // LOGIN
-  // ----------------------------------------------------------
-
+  loginInProgress = true;
   setLoginLoading(true);
 
-
   try {
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    let user = credential.user;
 
-    const result =
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-
-    let user =
-      result.user;
-
-
-    // --------------------------------------------------------
-    // Reload
-    // --------------------------------------------------------
-
-    try {
-
-      await reload(user);
-
-      user =
-        auth.currentUser || user;
-
-    } catch (reloadError) {
-
-      console.warn(
-        "Reload warning:",
-        reloadError
-      );
-    }
-
-
-    // --------------------------------------------------------
-    // EMAIL VERIFY
-    // --------------------------------------------------------
+    await reload(user);
+    user = auth.currentUser || user;
 
     if (!user.emailVerified) {
-
       showMessage(
         loginMessage,
-        "Login সফল হয়েছে।\n" +
-        "আপনার Gmail এখনো Verify করা হয়নি।\n" +
-        "Verification সম্পন্ন করুন।",
+        "লগইন সফল হয়েছে, কিন্তু আপনার ইমেইল Verify করা হয়নি। Verification সম্পন্ন করুন।",
         "info"
       );
 
-
-      setTimeout(
-        () => {
-
-          window.location.replace(
-            "./verify-email.html"
-          );
-
-        },
-        900
-      );
+      setTimeout(() => {
+        window.location.href = "./verify-email.html";
+      }, 900);
 
       return;
     }
 
+    showMessage(loginMessage, "লগইন সফল হয়েছে। AYNA BOOK খুলছে...", "success");
 
-    // --------------------------------------------------------
-    // SUCCESS
-    // --------------------------------------------------------
-
-    showMessage(
-      loginMessage,
-      "✅ Login সফল হয়েছে।\nAYNA BOOK খুলছে...",
-      "success"
-    );
-
-
-    setTimeout(
-      () => {
-
-        window.location.replace(
-          "./profile.html"
-        );
-
-      },
-      500
-    );
-
+    setTimeout(() => {
+      window.location.href = "./profile.html";
+    }, 700);
 
   } catch (error) {
-
-    showMessage(
-      loginMessage,
-      getFirebaseErrorMessage(error),
-      "error"
-    );
+    console.error("AYNA LOGIN ERROR:", error);
+    showMessage(loginMessage, firebaseError(error), "error");
 
   } finally {
-
+    loginInProgress = false;
     setLoginLoading(false);
   }
 }
 
-
-// ============================================================
-// PASSWORD RESET
-// ============================================================
-
 async function handlePasswordReset() {
+  clearMessage(resetMessage);
 
-  clearMessage(
-    resetMessage
-  );
-
-
-  const email =
-    String(
-      resetEmail?.value || ""
-    )
-    .trim()
-    .toLowerCase();
-
+  const email = (resetEmail?.value || "").trim().toLowerCase();
 
   if (!email) {
-
-    showMessage(
-      resetMessage,
-      "Password Reset-এর জন্য আপনার Gmail লিখুন।",
-      "error"
-    );
-
+    showMessage(resetMessage, "আপনার ইমেইল ঠিকানা লিখুন।", "error");
     resetEmail?.focus();
-
     return;
   }
 
-
-  if (!isValidEmail(email)) {
-
-    showMessage(
-      resetMessage,
-      "সঠিক Gmail ঠিকানা লিখুন।",
-      "error"
-    );
-
+  if (!validEmail(email)) {
+    showMessage(resetMessage, "সঠিক ইমেইল ঠিকানা লিখুন।", "error");
     resetEmail?.focus();
-
     return;
   }
-
 
   if (!auth) {
-
-    showMessage(
-      resetMessage,
-      "Firebase Authentication প্রস্তুত নয়।",
-      "error"
-    );
-
+    showMessage(resetMessage, "Firebase Authentication পাওয়া যায়নি।", "error");
     return;
   }
-
 
   setResetLoading(true);
 
-
   try {
-
-    await sendPasswordResetEmail(
-      auth,
-      email
-    );
-
+    await sendPasswordResetEmail(auth, email);
 
     showMessage(
       resetMessage,
-      "✅ Password Reset Link আপনার Gmail-এ পাঠানো হয়েছে।\n" +
-      "Inbox এবং Spam/Junk folder পরীক্ষা করুন।",
+      "Password Reset Link পাঠানো হয়েছে। Gmail Inbox এবং Spam/Junk পরীক্ষা করুন।",
       "success"
     );
 
-
   } catch (error) {
-
-    showMessage(
-      resetMessage,
-      getFirebaseErrorMessage(error),
-      "error"
-    );
+    console.error("PASSWORD RESET ERROR:", error);
+    showMessage(resetMessage, firebaseError(error), "error");
 
   } finally {
-
     setResetLoading(false);
   }
 }
 
+// Form-এর Enter চাপলেও পেজ Reload হবে না।
+loginForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleLogin();
+});
 
-// ============================================================
-// PASSWORD SHOW / HIDE
-// ============================================================
+// Login বাটন চাপলে Firebase Login।
+loginButton?.addEventListener("click", handleLogin);
 
-function setupPasswordToggle() {
+// Password Reset।
+resetButton?.addEventListener("click", handlePasswordReset);
 
-  if (
-    !toggleLoginPassword ||
-    !loginPassword
-  ) {
-    return;
+resetEmail?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    handlePasswordReset();
   }
+});
 
+// আগে থেকেই লগইন করা থাকলে সঠিক পেজে পাঠানো।
+onAuthStateChanged(auth, async (user) => {
+  if (!user || loginInProgress) return;
 
-  toggleLoginPassword.addEventListener(
-    "click",
-    (event) => {
+  try {
+    await reload(user);
+    const currentUser = auth.currentUser || user;
 
-      event.preventDefault();
-
-      const hidden =
-        loginPassword.type === "password";
-
-
-      loginPassword.type =
-        hidden
-          ? "text"
-          : "password";
-
-
-      toggleLoginPassword.textContent =
-        hidden
-          ? "লুকান"
-          : "দেখুন";
+    if (currentUser.emailVerified) {
+      window.location.replace("./profile.html");
+    } else {
+      window.location.replace("./verify-email.html");
     }
-  );
-}
-
-
-// ============================================================
-// FORGOT LINK
-// ============================================================
-
-function setupForgotLink() {
-
-  if (!forgotPasswordLink) return;
-
-
-  forgotPasswordLink.addEventListener(
-    "click",
-    (event) => {
-
-      event.preventDefault();
-
-      const reset =
-        document.getElementById("reset");
-
-      if (reset) {
-
-        reset.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      }
-
-
-      setTimeout(
-        () => {
-
-          resetEmail?.focus();
-
-        },
-        400
-      );
-    }
-  );
-}
-
-
-// ============================================================
-// ENTER KEY
-// ============================================================
-
-function setupKeyboard() {
-
-  if (loginPassword) {
-
-    loginPassword.addEventListener(
-      "keydown",
-      (event) => {
-
-        if (event.key === "Enter") {
-
-          event.preventDefault();
-
-          handleLogin();
-        }
-      }
-    );
+  } catch (error) {
+    console.warn("Auth state check:", error);
   }
+});
 
-
-  if (resetEmail) {
-
-    resetEmail.addEventListener(
-      "keydown",
-      (event) => {
-
-        if (event.key === "Enter") {
-
-          event.preventDefault();
-
-          handlePasswordReset();
-        }
-      }
-    );
-  }
-}
-
-
-// ============================================================
-// AI VOICE
-// ============================================================
-
-function setupAI() {
-
-  const listen =
-    document.getElementById(
-      "aiListenButton"
-    );
-
-  const more =
-    document.getElementById(
-      "aiMoreButton"
-    );
-
-  const message =
-    document.getElementById(
-      "aiMessage"
-    );
-
-
-  if (listen && message) {
-
-    listen.addEventListener(
-      "click",
-      () => {
-
-        if (
-          !("speechSynthesis" in window)
-        ) {
-
-          message.textContent =
-            "আপনার ফোনে Voice Assistant সমর্থিত নয়।";
-
-          return;
-        }
-
-
-        speechSynthesis.cancel();
-
-
-        const speech =
-          new SpeechSynthesisUtterance(
-            message.textContent
-          );
-
-
-        speech.lang =
-          "bn-BD";
-
-        speech.rate =
-          0.9;
-
-        speech.pitch =
-          1;
-
-
-        speechSynthesis.speak(
-          speech
-        );
-      }
-    );
-  }
-
-
-  if (more && message) {
-
-    more.addEventListener(
-      "click",
-      () => {
-
-        message.textContent =
-          "আপনার Gmail এবং পাসওয়ার্ড সঠিকভাবে দিন। " +
-          "পাসওয়ার্ড ভুলে গেলে Password Reset ব্যবহার করুন। " +
-          "নতুন সদস্য হলে রেজিস্ট্রেশন করুন।";
-      }
-    );
-  }
-}
-
-
-// ============================================================
-// AUTH OBSERVER
-// ============================================================
-
-function setupAuthObserver() {
-
-  if (!auth) return;
-
-
-  onAuthStateChanged(
-    auth,
-    async (user) => {
-
-      if (!user) return;
-
-
-      /*
-        এখানে Login button চাপার আগেই redirect করা হবে না।
-        শুধু Firebase session change হলে পরীক্ষা করা হবে।
-      */
-
-      try {
-
-        await reload(user);
-
-        const currentUser =
-          auth.currentUser;
-
-        if (!currentUser) return;
-
-
-        /*
-          Login page-এ থাকা অবস্থায় verified session
-          থাকলে profile-এ পাঠানো হবে।
-        */
-
-        if (
-          currentUser.emailVerified &&
-          !loginButton?.disabled
-        ) {
-
-          window.location.replace(
-            "./profile.html"
-          );
-        }
-
-      } catch (error) {
-
-        console.warn(
-          "Auth observer:",
-          error
-        );
-      }
-    }
-  );
-}
-
-
-// ============================================================
-// START
-// ============================================================
-
-function start() {
-
-  console.log(
-    "AYNA BOOK Login starting..."
-  );
-
-
-  // Login button
-  if (loginButton) {
-
-    loginButton.addEventListener(
-      "click",
-      handleLogin
-    );
-  }
-
-
-  // Password reset
-  if (resetPasswordButton) {
-
-    resetPasswordButton.addEventListener(
-      "click",
-      handlePasswordReset
-    );
-  }
-
-
-  setupPasswordToggle();
-
-  setupForgotLink();
-
-  setupKeyboard();
-
-  setupAI();
-
-  setupAuthObserver();
-
-
-  /*
-    Existing Firebase session
-    check করা হবে একটু পরে।
-  */
-
-  setTimeout(
-    checkExistingUser,
-    300
-  );
-
-
-  console.log(
-    "AYNA BOOK Login ready."
-  );
-}
-
-
-// ============================================================
-// RUN
-// ============================================================
-
-start();
+console.log("AYNA BOOK Login System Ready");
