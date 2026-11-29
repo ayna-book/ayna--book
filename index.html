@@ -5,701 +5,334 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071b49">
-<meta name="description" content="AYNA BOOK - My World, My Story, My AYNA BOOK">
 <title>AYNA BOOK ★</title>
-
 <style>
 :root{
-  --navy:#071b49;
-  --navy2:#102b60;
-  --gold:#ffd700;
-  --white:#ffffff;
-  --muted:#dce6f7;
+ --navy:#071b49;
+ --navy2:#102b60;
+ --gold:#ffd700;
+ --white:#fff;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
-  margin:0;
-  min-height:100vh;
-  background:var(--navy);
-  color:var(--white);
-  font-family:Arial,Helvetica,sans-serif;
+ margin:0;
+ background:var(--navy);
+ color:white;
+ font-family:Arial,Helvetica,sans-serif;
 }
 button,input{font:inherit}
 button,a{-webkit-tap-highlight-color:transparent}
 button{cursor:pointer}
-
 #loading{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  font-size:19px;
-  padding:20px;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ font-size:19px;
 }
-#app{display:none}
-
-/* TOP HEADER */
+#app{display:none;padding-bottom:100px}
 header{
-  padding:17px 13px 18px;
-  background:linear-gradient(145deg,#173b78,#071b49);
-  border:2px solid var(--gold);
-  border-radius:0 0 20px 20px;
-  box-shadow:0 5px 20px #0007;
+ padding:14px 12px 0;
+ background:linear-gradient(145deg,#173b78,#071b49);
+ border:2px solid var(--gold);
+ border-radius:0 0 18px 18px;
 }
-.topbar{
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:15px;
-  min-height:58px;
-}
+.topbar{display:flex;align-items:center;gap:14px}
 .menu-button{
-  width:48px;
-  height:48px;
-  flex-shrink:0;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  gap:5px;
-  background:transparent;
-  border:1px solid var(--gold);
-  border-radius:10px;
+ width:46px;height:46px;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ gap:5px;background:transparent;
+ border:1px solid var(--gold);
+ border-radius:9px;
 }
 .menu-button span{
-  display:block;
-  width:27px;
-  height:3px;
-  border-radius:5px;
-  background:white;
+ width:26px;height:3px;
+ background:white;border-radius:5px;
 }
 .brand{
-  font-size:clamp(27px,7vw,48px);
-  font-weight:900;
-  color:white;
-  letter-spacing:1px;
-  text-shadow:0 0 14px #8ebaff;
-  line-height:1.15;
+ font-size:clamp(27px,7vw,43px);
+ font-weight:900;
+ text-shadow:0 0 12px #9ec8ff;
 }
-.brand .star{color:var(--gold)}
-
-/* PROFILE PHOTO AND QR */
+.star{color:var(--gold)}
 .identity-row{
-  width:100%;
-  max-width:500px;
-  margin:23px auto 0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ margin:18px 0 10px;
 }
 .identity-item{
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:flex-start;
-  gap:8px;
+ width:48%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
 }
 .square-frame{
-  width:clamp(105px,32vw,145px);
-  height:clamp(105px,32vw,145px);
-  aspect-ratio:1/1;
-  flex-shrink:0;
-  border:3px solid var(--gold);
-  border-radius:12px;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#102b60;
+ width:clamp(112px,34vw,145px);
+ height:clamp(112px,34vw,145px);
+ border:3px solid var(--gold);
+ border-radius:12px;
+ overflow:hidden;
+ background:#102b60;
+ display:flex;
+ align-items:center;
+ justify-content:center;
 }
-#profilePhoto{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
-}
+#profilePhoto{width:100%;height:100%;object-fit:cover}
 #qrCode{
-  width:100%;
-  height:100%;
-  background:#fff;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:5px;
+ width:100%;height:100%;
+ background:white;
+ display:flex;align-items:center;justify-content:center;
+ padding:4px;
 }
 #qrCode img,#qrCode canvas{
-  width:100%!important;
-  height:100%!important;
-  object-fit:contain;
+ width:100%!important;height:100%!important;
+ object-fit:contain;
 }
 .identity-label{
-  text-align:center;
-  color:white;
-  font-size:12px;
-  font-weight:bold;
-  letter-spacing:.5px;
+ color:white;font-size:12px;font-weight:bold;
 }
-.account-info{
-  text-align:center;
-  margin:15px auto 0;
-  overflow-wrap:anywhere;
-}
-#userName{font-size:18px;font-weight:bold}
-#userEmail{font-size:13px;color:var(--muted);margin-top:5px}
-
-/* MOVING HEADLINE */
+.account-info{text-align:center;padding:8px 0 14px}
+#userName{font-size:19px;font-weight:bold}
+#userEmail{font-size:12px;margin-top:5px;color:#fff}
 .ticker{
-  margin:17px -13px -18px;
-  padding:11px 0;
-  overflow:hidden;
-  background:#102b60;
-  border-top:1px solid var(--gold);
-  border-radius:0 0 18px 18px;
+ margin:0 -12px;
+ padding:10px 0;
+ overflow:hidden;
+ border-top:1px solid var(--gold);
+ background:#102b60;
 }
 .ticker-track{
-  display:inline-block;
-  white-space:nowrap;
-  padding-left:100%;
-  font-size:15px;
-  font-weight:bold;
-  color:var(--gold);
-  animation:moveTicker 24s linear infinite;
+ display:inline-block;
+ white-space:nowrap;
+ padding-left:100%;
+ color:var(--gold);
+ font-weight:bold;
+ animation:ticker 24s linear infinite;
 }
-@keyframes moveTicker{
-  from{transform:translateX(0)}
-  to{transform:translateX(-100%)}
+@keyframes ticker{
+ from{transform:translateX(0)}
+ to{transform:translateX(-100%)}
 }
-
-/* MENU DRAWER */
+main{max-width:1200px;margin:auto;padding:12px}
+.quick-post{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin:12px 0 18px;
+}
+.quick-button{
+ min-height:62px;
+ border:2px solid var(--gold);
+ border-radius:12px;
+ background:linear-gradient(145deg,#173b78,#102b60);
+ color:white;
+ font-weight:bold;
+ font-size:16px;
+ text-decoration:none;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:8px;
+}
+.search-area{
+ position:sticky;top:0;z-index:5;
+ padding:8px 0;background:#071b49;
+}
+#search{
+ width:100%;padding:14px;
+ border:2px solid var(--gold);
+ border-radius:12px;
+ color:white;background:#102b60;
+ font-size:16px;outline:none;
+}
+#search::placeholder{color:white}
+.section{margin:22px 0}
+.section-title{
+ margin:0 0 12px;padding:12px;
+ border-left:5px solid var(--gold);
+ border-radius:7px;
+ background:#102b60;
+ color:white;font-size:18px;
+}
+.feature-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:11px;
+}
+.feature{
+ min-height:145px;
+ aspect-ratio:1/1;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ gap:10px;padding:10px;
+ text-align:center;text-decoration:none;
+ color:white;font-weight:bold;
+ font-size:15px;line-height:1.35;
+ border:2px solid var(--gold);
+ border-radius:14px;
+ background:linear-gradient(145deg,#173b78,#0b204b);
+ box-shadow:0 3px 10px #0005;
+}
+.feature .emoji{font-size:34px}
+.feature.hidden{display:none}
+.no-results{display:none;text-align:center;padding:20px}
 .drawer-backdrop{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:20;
-  background:#0009;
+ display:none;position:fixed;inset:0;
+ z-index:20;background:#0009;
 }
 .drawer{
-  position:fixed;
-  z-index:21;
-  top:0;
-  left:0;
-  width:min(310px,85vw);
-  height:100%;
-  overflow-y:auto;
-  padding:20px;
-  background:#071b49;
-  border-right:2px solid var(--gold);
-  transform:translateX(-105%);
-  transition:transform .25s ease;
+ position:fixed;z-index:21;top:0;left:0;
+ width:min(310px,85vw);height:100%;
+ overflow-y:auto;padding:18px;
+ background:#071b49;border-right:2px solid var(--gold);
+ transform:translateX(-105%);transition:.25s;
 }
 .drawer.open{transform:translateX(0)}
 .drawer-backdrop.open{display:block}
-.drawer-title{
-  font-size:25px;
-  font-weight:900;
-  color:var(--gold);
-  margin:8px 0 20px;
-}
+.drawer-title{font-size:25px;color:var(--gold);font-weight:bold}
 .drawer a,.drawer button{
-  width:100%;
-  display:block;
-  padding:14px 12px;
-  margin:8px 0;
-  color:white;
-  text-align:left;
-  text-decoration:none;
-  background:#102b60;
-  border:1px solid var(--gold);
-  border-radius:9px;
-  font-weight:bold;
+ display:block;width:100%;padding:14px;
+ margin:9px 0;color:white;
+ background:#102b60;border:1px solid var(--gold);
+ border-radius:9px;text-align:left;
+ text-decoration:none;font-weight:bold;
 }
-.drawer .close-menu{text-align:right;background:#402020}
-
-/* MAIN CONTENT */
-main{
-  max-width:1200px;
-  margin:auto;
-  padding:14px;
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;
+ z-index:15;
+ display:flex;gap:4px;
+ overflow-x:auto;
+ padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+ background:#071b49;
+ border-top:2px solid var(--gold);
+ scrollbar-width:none;
 }
-.search-area{
-  position:sticky;
-  top:0;
-  z-index:5;
-  padding:10px 0;
-  background:#071b49f5;
+.bottom-nav a{
+ flex:0 0 19%;
+ min-width:64px;
+ min-height:66px;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ gap:4px;
+ color:white;text-decoration:none;
+ font-size:12px;font-weight:bold;
+ border-radius:10px;
 }
-#search{
-  width:100%;
-  padding:15px;
-  border:2px solid var(--gold);
-  border-radius:12px;
-  outline:none;
-  color:white;
-  background:#102b60;
-  font-size:17px;
-}
-#search::placeholder{color:#dce6f7}
-
-.section{margin:24px 0}
-.section-title{
-  margin:0 0 13px;
-  padding:12px;
-  color:white;
-  font-size:19px;
-  border-left:5px solid var(--gold);
-  border-radius:7px;
-  background:#102b60;
-}
-.feature-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.feature{
-  aspect-ratio:1/1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  padding:10px;
-  color:white;
-  text-decoration:none;
-  text-align:center;
-  font-size:clamp(14px,3.5vw,17px);
-  line-height:1.35;
-  font-weight:bold;
-  overflow-wrap:anywhere;
-  border:2px solid var(--gold);
-  border-radius:14px;
-  background:linear-gradient(145deg,#173b78,#0b204b);
-  box-shadow:0 3px 10px #0005;
-  transition:transform .15s,background .15s;
-}
-.feature:active{
-  transform:scale(.96);
-  background:#244c8b;
-}
-.feature .emoji{font-size:clamp(27px,7vw,38px)}
-.feature.hidden{display:none}
-.no-results{
-  display:none;
-  padding:25px;
-  text-align:center;
-  border:1px solid var(--gold);
-  border-radius:12px;
-}
-footer{
-  margin-top:30px;
-  padding:25px 12px;
-  text-align:center;
-  color:var(--muted);
-  border-top:1px solid var(--gold);
-  font-size:13px;
-}
+.bottom-nav .nav-icon{font-size:27px}
+.bottom-nav a:active{background:#173b78}
+footer{text-align:center;padding:22px;color:white}
 footer strong{color:var(--gold)}
-
 @media(min-width:750px){
-  main{padding:22px}
-  .feature-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .feature{font-size:17px}
+ main{padding:22px}
+ .feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .feature{min-height:170px;font-size:17px}
+ .quick-post{grid-template-columns:repeat(4,1fr)}
+ .identity-row{max-width:500px}
 }
 </style>
 </head>
-
 <body>
 
 <div id="loading">
-  <div>
-    <div style="font-size:34px;font-weight:900">AYNA BOOK ★</div>
-    <p>আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
-  </div>
+ <div>
+  <div style="font-size:34px;font-weight:900">AYNA BOOK ★</div>
+  <p>অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
+ </div>
 </div>
 
 <div id="app">
-
 <header>
-  <div class="topbar">
-    <button class="menu-button" id="menuButton"
-      aria-label="Open menu" aria-expanded="false">
-      <span></span><span></span><span></span><span></span>
-    </button>
-    <div class="brand">AYNA BOOK <span class="star">★</span></div>
+ <div class="topbar">
+  <button class="menu-button" id="menuButton" aria-label="Menu">
+   <span></span><span></span><span></span><span></span>
+  </button>
+  <div class="brand">AYNA BOOK <span class="star">★</span></div>
+ </div>
+
+ <div class="identity-row">
+  <div class="identity-item">
+   <div class="square-frame">
+    <img id="profilePhoto" alt="Profile photo"
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23102b60'/%3E%3Ccircle cx='60' cy='42' r='23' fill='white'/%3E%3Cpath d='M18 115c2-29 18-43 42-43s40 14 42 43' fill='white'/%3E%3C/svg%3E">
+   </div>
+   <div class="identity-label">PROFILE PHOTO</div>
   </div>
 
-  <div class="identity-row">
-    <div class="identity-item">
-      <div class="square-frame">
-        <img id="profilePhoto" alt="Profile photo"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23102b60'/%3E%3Ccircle cx='60' cy='42' r='23' fill='white'/%3E%3Cpath d='M18 115c2-29 18-43 42-43s40 14 42 43' fill='white'/%3E%3C/svg%3E">
-      </div>
-      <div class="identity-label">PROFILE PHOTO</div>
-    </div>
-
-    <div class="identity-item">
-      <div class="square-frame">
-        <div id="qrCode"></div>
-      </div>
-      <div class="identity-label">ACCOUNT QR CODE</div>
-    </div>
+  <div class="identity-item">
+   <div class="square-frame"><div id="qrCode"></div></div>
+   <div class="identity-label">ACCOUNT QR CODE</div>
   </div>
+ </div>
 
-  <div class="account-info">
-    <div id="userName">AYNA BOOK USER</div>
-    <div id="userEmail"></div>
-  </div>
+ <div class="account-info">
+  <div id="userName">AYNA BOOK USER</div>
+  <div id="userEmail"></div>
+ </div>
 
-  <div class="ticker">
-    <div class="ticker-track">
-      AYNA BOOK GLOBAL • CONNECT • CREATE • SHARE • PROTECT •
-      WORLD RADIO & TV • GPS • WEATHER • EDUCATION • TECHNOLOGY •
-    </div>
+ <div class="ticker">
+  <div class="ticker-track">
+   AYNA BOOK GLOBAL • CONNECT • CREATE • SHARE • PROTECT •
+   WORLD RADIO & TV • GPS • WEATHER • EDUCATION • TECHNOLOGY •
   </div>
+ </div>
 </header>
 
-<div class="drawer-backdrop" id="drawerBackdrop"></div>
 <nav class="drawer" id="drawer">
-  <div class="drawer-title">AYNA BOOK ★</div>
-  <button class="close-menu" id="closeMenu">✕ বন্ধ করুন</button>
-  <a href="#social">Social & Communication</a>
-  <a href="#ai">Artificial Intelligence</a>
-  <a href="#quantum">Quantum & Technology</a>
-  <a href="#world">World Information</a>
-  <a href="#radar">Radar & Weather</a>
-  <a href="#education">Education</a>
-  <a href="#calendar">Calendar & Prayer</a>
-  <a href="#alerts">Emergency & Safety</a>
-  <a href="#business">Business & Account</a>
-  <a href="profile.html">My Profile</a>
-  <button id="logout">LOG OUT</button>
+ <div class="drawer-title">AYNA BOOK ★</div>
+ <button id="closeMenu">✕ বন্ধ করুন</button>
+ <a href="profile.html">My Profile</a>
+ <a href="messenger.html">AYNA Messenger</a>
+ <a href="posts.html">Posts & News Feed</a>
+ <a href="reels.html">Reels & Videos</a>
+ <a href="friends.html">Friends</a>
+ <a href="account-settings.html">Settings</a>
+ <button id="logout">LOG OUT</button>
 </nav>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 
 <main>
-  <div class="search-area">
-    <input type="search" id="search"
-      placeholder="Search AYNA BOOK features..."
-      autocomplete="off">
-  </div>
+ <div class="quick-post">
+  <a class="quick-button" href="posts.html">✍️ লেখা পোস্ট</a>
+  <a class="quick-button" href="audio-post.html">🎙️ অডিও পোস্ট</a>
+  <a class="quick-button" href="video-post.html">🎬 ভিডিও পোস্ট</a>
+  <a class="quick-button" href="live.html">🔴 লাইভ ভিডিও</a>
+ </div>
 
-  <div id="featureContainer"></div>
+ <div class="search-area">
+  <input id="search" type="search" placeholder="Search AYNA BOOK features...">
+ </div>
 
-  <div class="no-results" id="noResults">
-    কোনো ফিচার পাওয়া যায়নি।
-  </div>
+ <div id="featureContainer"></div>
+ <div class="no-results" id="noResults">কোনো ফিচার পাওয়া যায়নি।</div>
 </main>
 
 <footer>
-  <strong>AYNA BOOK ★</strong>
-  <p>MY WORLD • MY STORY • MY AYNA BOOK</p>
-  <p>CONNECT • CREATE • SHARE • PROTECT</p>
-  <p>© <span id="year"></span> AYNA BOOK</p>
+ <strong>AYNA BOOK ★</strong>
+ <p>MY WORLD • MY STORY • MY AYNA BOOK</p>
+ <p>CONNECT • CREATE • SHARE • PROTECT</p>
+ <p>© <span id="year"></span> AYNA BOOK</p>
 </footer>
+
+<nav class="bottom-nav">
+ <a href="index.html"><span class="nav-icon">⌂</span>Home</a>
+ <a href="reels.html"><span class="nav-icon">▣</span>Reels</a>
+ <a href="friends.html"><span class="nav-icon">♧</span>Friends</a>
+ <a href="marketplace.html"><span class="nav-icon">▤</span>Market</a>
+ <a href="notifications.html"><span class="nav-icon">♧</span>Alerts</a>
+ <a href="profile.html"><span class="nav-icon">👤</span>Profile</a>
+ <a href="messenger.html"><span class="nav-icon">💬</span>Chat</a>
+ <a href="groups.html"><span class="nav-icon">👥</span>Groups</a>
+ <a href="live.html"><span class="nav-icon">🔴</span>Live</a>
+ <a href="more.html"><span class="nav-icon">☰</span>More</a>
+</nav>
 </div>
 
-<!-- QR CODE LIBRARY -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-<script type="module">
-import { auth } from "./firebase-init.js";
-import {
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-/* FEATURE LIST */
-const sections = [
-{
- id:"social",
- title:"🌐 SOCIAL & COMMUNICATION",
- items:[
- ["👤","My Profile","profile.html"],
- ["👥","Friends & Connections","friends.html"],
- ["💬","AYNA Messenger","messenger.html"],
- ["📝","Posts & News Feed","posts.html"],
- ["⭕","Stories","stories.html"],
- ["🎬","Reels & Short Videos","reels.html"],
- ["📡","Live Streaming","live.html"],
- ["👨‍👩‍👧‍👦","Groups & Communities","groups.html"],
- ["🔔","Notifications","notifications.html"],
- ["🖼️","Memories","memories.html"],
- ["🎂","Birthdays","birthdays.html"],
- ["🔳","QR Code & Identity","qr.html"],
- ["🔖","Saved Items","saved.html"],
- ["❤️","Following & Followers","following.html"],
- ["📹","Video & Voice Calls","video-call.html"]
- ]
-},
-{
- id:"ai",
- title:"🤖 ARTIFICIAL INTELLIGENCE",
- items:[
- ["🤖","AYNA AI Hub","ai-hub.html"],
- ["🧠","AI World Assistant","ai-assistant.html"],
- ["🌍","AI Translator","ai-translate.html"],
- ["✍️","AI Writing Studio","ai-writing.html"],
- ["🎨","AI Image Studio","ai-image.html"],
- ["🎙️","AI Audio Studio","ai-audio.html"],
- ["🎥","AI Video Studio","ai-video.html"],
- ["🔬","AI Research Assistant","ai-research.html"],
- ["📚","AI Learning Assistant","ai-learning.html"],
- ["🗣️","AI Voice Assistant","ai-voice.html"]
- ]
-},
-{
- id:"quantum",
- title:"⚛️ QUANTUM & SUPERCOMPUTING",
- items:[
- ["🖥️","Supercomputer Hub","supercomputer.html"],
- ["⚛️","Quantum Computing","quantum.html"],
- ["🔗","Quantum Circuit Lab","quantum-circuit.html"],
- ["🧪","Quantum Research Lab","quantum-lab.html"],
- ["🚀","Future Technology","future-tech.html"],
- ["🔭","Science & Innovation","science-lab.html"]
- ]
-},
-{
- id:"world",
- title:"🌎 WORLD INFORMATION & NEWS",
- items:[
- ["🌐","International News","world-news.html"],
- ["🔥","Viral News","viral-news.html"],
- ["💻","Technology News","technology-news.html"],
- ["📺","World Live TV","world-tv.html"],
- ["📻","Radio & TV","bangla-radio-tv.html"],
- ["🗺️","World Map","world-map.html"],
- ["🕒","World Clock","world-time.html"],
- ["💱","World Currency","world-currency.html"],
- ["📈","World Economy","world-economy.html"],
- ["🏪","World Market","world-market.html"],
- ["🛒","Grocery Market","grocery-market.html"],
- ["🥦","Vegetable Market","vegetable-market.html"],
- ["🏗️","Construction Market","construction-market.html"]
- ]
-},
-{
- id:"radar",
- title:"🛰️ RADAR, WEATHER & AVIATION",
- items:[
- ["📡","Live Weather Radar","radar.html"],
- ["🛡️","Military Radar Information","military-radar.html"],
- ["🌦️","World Weather","weather.html"],
- ["🌀","Cyclone & Storm Tracker","cyclone.html"],
- ["🛰️","Satellite Tracker","satellite.html"],
- ["✈️","Civil Aviation Radar","aviation.html"],
- ["📍","GPS & Live Location","gps.html"],
- ["🧭","Digital Compass","compass.html"],
- ["🌋","Earthquake Monitor","earthquake.html"],
- ["⚠️","Natural Disaster Monitor","natural-disaster.html"]
- ]
-},
-{
- id:"education",
- title:"🎓 EDUCATION, SCIENCE & RESEARCH",
- items:[
- ["🎓","Global Education","education.html"],
- ["📚","Digital Library","digital-library.html"],
- ["➗","Mathematics Lab","mathematics.html"],
- ["⚛️","Physics Lab","physics.html"],
- ["🧪","Chemistry Lab","chemistry.html"],
- ["🌌","Space & Astronomy","space.html"],
- ["🔍","Research Center","research.html"],
- ["💡","Knowledge Center","knowledge.html"]
- ]
-},
-{
- id:"calendar",
- title:"📅 CALENDAR, TIME & PRAYER",
- items:[
- ["📅","World Calendar","world-calendar.html"],
- ["🌙","Hijri Calendar","hijri-calendar.html"],
- ["🎉","World Holidays","holidays.html"],
- ["🕌","Prayer & Ramadan","prayer.html"],
- ["🔊","Voice Clock","voice-clock.html"],
- ["🌙","Ramadan Sehri & Iftar","ramadan.html"]
- ]
-},
-{
- id:"alerts",
- title:"🚨 ALERTS, EMERGENCY & SAFETY",
- items:[
- ["🇺🇸","US Government Alerts","us-alerts.html"],
- ["🚨","World Emergency Alerts","world-alerts.html"],
- ["🩺","Health & Safety Information","health-safety.html"],
- ["🆘","Emergency Help","emergency.html"]
- ]
-},
-{
- id:"business",
- title:"💼 BUSINESS & ACCOUNT SERVICES",
- items:[
- ["🏢","Business Account","business.html"],
- ["⭐","VIP Membership","vip.html"],
- ["👑","VVIP Membership","vvip.html"],
- ["⚙️","Account Settings","account-settings.html"],
- ["🔐","Security & Privacy","security.html"],
- ["❓","Help & Support","help.html"]
- ]
-}
-];
-
-/* BUILD FEATURE BOXES */
-const container = document.getElementById("featureContainer");
-
-sections.forEach(section=>{
-  const sectionElement = document.createElement("section");
-  sectionElement.className = "section";
-  sectionElement.id = section.id;
-
-  const heading = document.createElement("h2");
-  heading.className = "section-title";
-  heading.textContent = section.title;
-
-  const grid = document.createElement("div");
-  grid.className = "feature-grid";
-
-  section.items.forEach(item=>{
-    const link = document.createElement("a");
-    link.className = "feature";
-    link.href = item[2];
-    link.innerHTML =
-      '<span class="emoji"></span><span class="feature-name"></span>';
-
-    link.querySelector(".emoji").textContent = item[0];
-    link.querySelector(".feature-name").textContent = item[1];
-
-    grid.appendChild(link);
-  });
-
-  sectionElement.appendChild(heading);
-  sectionElement.appendChild(grid);
-  container.appendChild(sectionElement);
-});
-
-/* SEARCH */
-const search = document.getElementById("search");
-const noResults = document.getElementById("noResults");
-
-search.addEventListener("input",()=>{
-  const query = search.value.trim().toLowerCase();
-  let visibleCount = 0;
-
-  document.querySelectorAll(".section").forEach(section=>{
-    let sectionCount = 0;
-
-    section.querySelectorAll(".feature").forEach(card=>{
-      const match = card.textContent.toLowerCase().includes(query);
-      card.classList.toggle("hidden",!match);
-
-      if(match){
-        sectionCount++;
-        visibleCount++;
-      }
-    });
-
-    section.style.display = sectionCount ? "" : "none";
-  });
-
-  noResults.style.display = visibleCount ? "none" : "block";
-});
-
-/* MENU */
-const drawer = document.getElementById("drawer");
-const backdrop = document.getElementById("drawerBackdrop");
-const menuButton = document.getElementById("menuButton");
-
-function closeDrawer(){
-  drawer.classList.remove("open");
-  backdrop.classList.remove("open");
-  menuButton.setAttribute("aria-expanded","false");
-}
-
-menuButton.addEventListener("click",()=>{
-  drawer.classList.add("open");
-  backdrop.classList.add("open");
-  menuButton.setAttribute("aria-expanded","true");
-});
-document.getElementById("closeMenu").addEventListener("click",closeDrawer);
-backdrop.addEventListener("click",closeDrawer);
-drawer.querySelectorAll("a").forEach(link=>{
-  link.addEventListener("click",closeDrawer);
-});
-
-/* YEAR */
-document.getElementById("year").textContent =
-  new Date().getFullYear();
-
-/* FIREBASE LOGIN CHECK */
-const loading = document.getElementById("loading");
-const app = document.getElementById("app");
-
-onAuthStateChanged(auth,user=>{
-  if(!user){
-    location.replace("login.html");
-    return;
-  }
-
-  if(!user.emailVerified){
-    location.replace("verify-email.html");
-    return;
-  }
-
-  document.getElementById("userName").textContent =
-    user.displayName || "AYNA BOOK USER";
-
-  document.getElementById("userEmail").textContent =
-    user.email || "";
-
-  if(user.photoURL){
-    const photo = document.getElementById("profilePhoto");
-    photo.src = user.photoURL;
-    photo.onerror = ()=>{
-      photo.src =
-      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23102b60'/%3E%3Ccircle cx='60' cy='42' r='23' fill='white'/%3E%3Cpath d='M18 115c2-29 18-43 42-43s40 14 42 43' fill='white'/%3E%3C/svg%3E";
-    };
-  }
-
-  /* UNIQUE QR FOR EACH FIREBASE ACCOUNT */
-  const qrBox = document.getElementById("qrCode");
-  qrBox.innerHTML = "";
-
-  if(window.QRCode){
-    const accountLink =
-      location.origin + location.pathname.replace(/index\.html$/,"") +
-      "public-profile.html?uid=" + encodeURIComponent(user.uid);
-
-    new window.QRCode(qrBox,{
-      text:accountLink,
-      width:130,
-      height:130,
-      colorDark:"#071b49",
-      colorLight:"#ffffff",
-      correctLevel:window.QRCode.CorrectLevel.M
-    });
-  }else{
-    qrBox.textContent = "QR";
-    qrBox.style.color = "#071b49";
-  }
-
-  loading.style.display = "none";
-  app.style.display = "block";
-});
-
-/* LOG OUT */
-document.getElementById("logout").addEventListener("click",async()=>{
-  try{
-    await signOut(auth);
-    location.replace("login.html");
-  }catch(error){
-    alert("Logout failed: " + error.message);
-  }
-});
-</script>
-
+<script type="module" src="./index.js"></script>
 </body>
 </html>
