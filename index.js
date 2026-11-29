@@ -19,7 +19,6 @@ const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// ৮টি ১:১ স্কয়ার ফিচার বক্স
 const FEATURES = [
   { icon: "👤", line1: "My Profile", line2: "", url: "profile.html" },
   { icon: "👥", line1: "Friends &", line2: "Connections", url: "friends.html" },
