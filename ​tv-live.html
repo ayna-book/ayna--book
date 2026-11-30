@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYNA BOOK — বিশ্ব টেলিভিশন (১–৫০০)</title>
+<style>
+  body {
+    margin: 0;
+    background: #050a18;
+    color: #ffffff;
+    font-family: Arial, "Noto Sans Bengali", sans-serif;
+    font-size: 32px;
+  }
+  header {
+    background: linear-gradient(180deg, #122659, #060d21);
+    border-bottom: 4px solid #ffe64d;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logo {
+    color: #fff6b3;
+    font-size: 40px;
+    font-weight: 1000;
+  }
+  .container {
+    max-width: 1360px;
+    margin: auto;
+    padding: 20px;
+  }
+  .player-box {
+    background: linear-gradient(155deg, #1a3575, #08122b);
+    border: 4px solid #ffe64d;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  video {
+    width: 100%;
+    max-height: 540px;
+    background: #000000;
+    border: 3px solid #ffe64d;
+    border-radius: 8px;
+  }
+  .now-playing {
+    margin-top: 14px;
+    font-size: 34px;
+    font-weight: 900;
+    color: #38f2ff;
+  }
+  .status-msg {
+    margin-top: 8px;
+    font-size: 26px;
+    color: #e6eeff;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  input, select, button {
+    font: inherit;
+    border-radius: 8px;
+    border: 3px solid #ffe64d;
+    padding: 14px 18px;
+  }
+  input, select {
+    background: #050b1c;
+    color: #ffffff;
+    width: 100%;
+  }
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .ch-btn {
+    background: linear-gradient(155deg, #1d3b7e, #08122b);
+    color: #ffffff;
+    text-align: left;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .ch-btn.active {
+    background: linear-gradient(180deg, #ffe64d, #c99314);
+    color: #050a18;
+  }
+  .ch-serial {
+    color: #38f2ff;
+    font-weight: 1000;
+  }
+  .ch-btn.active .ch-serial {
+    color: #050a18;
+  }
+  @media (max-width: 768px) {
+    body { font-size: 26px; }
+    .controls, .channel-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+</head>
+<body>
+<header>
+  <div class="logo">📺 AYNA TV (১–৫০০)</div>
+  <a href="index.html" style="color:#fff6b3;text-decoration:none;font-weight:900;">🏠 হোম</a>
+</header>
+
+<main class="container">
+  <section class="player-box">
+    <video id="tvPlayer" controls autoplay playsinline></video>
+    <div class="now-playing" id="nowPlaying">চ্যানেল ১ নির্বাচন করুন</div>
+    <div class="status-msg" id="tvStatus">সরাসরি স্যাটেলাইট/স্ট্রিমিং লিংক লোড করার জন্য যেকোনো চ্যানেলে চাপ দিন।</div>
+  </section>
+
+  <section class="controls">
+    <input type="search" id="channelSearch" placeholder="সিরিয়াল বা চ্যানেলের নাম খুঁজুন (যেমন: 1, 2, বাংলা)...">
+    <select id="regionFilter">
+      <option value="ALL">সব অঞ্চল (১–৫০০)</option>
+      <option value="BD">বাংলাদেশ</option>
+      <option value="IN">ভারত</option>
+      <option value="ASIA">এশিয়া</option>
+      <option value="INTL">আন্তর্জাতিক</option>
+    </select>
+  </section>
+
+  <section class="channel-grid" id="channelGrid"></section>
+</main>
+
+<script type="module" src="./tv-live.js"></script>
+</body>
+</html>
