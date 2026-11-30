@@ -2,25 +2,17 @@ const $ = (id) => document.getElementById(id);
 
 const STORAGE_KEY = "ayna_book_tv_custom_urls_v1";
 
-// ওপরে রাখার ক্রম: ১. বাংলাদেশ (বা/BD), ২. ভারত (ভা/IN), ৩. পাকিস্তান (পা/PK), ৪. এশিয়া (এশিয়া/ASIA)
-const PRIORITY_REGIONS = [
-  { code: "BD", label: "বা · বাংলাদেশ" },
-  { code: "IN", label: "ভা · ভারত" },
-  { code: "PK", label: "পা · পাকিস্তান" },
-  { code: "ASIA", label: "এশিয়া · ASIA" }
-];
-
+// অগ্রাধিকার ক্রম: ১. বাংলাদেশ (BD), ২. ভারত (IN), ৩. পাকিস্তান (PK), ৪. এশিয়া (ASIA)
 const REGION_RANK = {
   BD: 1,
   IN: 2,
   PK: 3,
-  ASIA: 4,
-  INTL: 5
+  ASIA: 4
 };
 
-// ১ থেকে শুরু করে ওপরে রাখা গুরুত্বপূর্ণ চ্যানেলগুলো (নিজের বৈধ .m3u8 / .mp4 লিংক বসান)
+// ১ থেকে শুরু করে ওপরে রাখা চ্যানেলগুলো (নিজের বৈধ .m3u8 / .mp4 লিংক বসান)
 const TOP_SEED_CHANNELS = [
-  // বাংলাদেশ (বা / BD)
+  // বাংলাদেশ (BD)
   { name: "BTV National", region: "BD", url: "" },
   { name: "Somoy TV", region: "BD", url: "" },
   { name: "Jamuna TV", region: "BD", url: "" },
@@ -30,7 +22,7 @@ const TOP_SEED_CHANNELS = [
   { name: "RTV", region: "BD", url: "" },
   { name: "Independent TV", region: "BD", url: "" },
 
-  // ভারত (ভা / IN)
+  // ভারত (IN)
   { name: "DD National", region: "IN", url: "" },
   { name: "DD Bangla", region: "IN", url: "" },
   { name: "ABP Ananda", region: "IN", url: "" },
@@ -38,14 +30,14 @@ const TOP_SEED_CHANNELS = [
   { name: "India Today", region: "IN", url: "" },
   { name: "WION", region: "IN", url: "" },
 
-  // পাকিস্তান (পা / PK)
+  // পাকিস্তান (PK)
   { name: "PTV World", region: "PK", url: "" },
   { name: "PTV News", region: "PK", url: "" },
   { name: "Geo News", region: "PK", url: "" },
   { name: "ARY News", region: "PK", url: "" },
   { name: "Hum News", region: "PK", url: "" },
 
-  // এশিয়া (এশিয়া / ASIA)
+  // এশিয়া (ASIA)
   { name: "NHK World Japan", region: "ASIA", url: "" },
   { name: "CNA Singapore", region: "ASIA", url: "" },
   { name: "Arirang TV Korea", region: "ASIA", url: "" },
@@ -77,7 +69,6 @@ function build500Channels() {
   const savedUrls = loadSavedUrls();
   const rawList = [];
 
-  // আগে টপ সিড চ্যানেলগুলো যুক্ত করা হচ্ছে
   TOP_SEED_CHANNELS.forEach((item, i) => {
     rawList.push({
       name: item.name,
@@ -87,14 +78,19 @@ function build500Channels() {
     });
   });
 
-  // বাকিগুলো ৫০০ পূর্ণ করার জন্য বা, ভা, পা, এশিয়া ক্রমে তৈরি হচ্ছে
   const cycleOrder = ["BD", "IN", "PK", "ASIA"];
   let idx = 0;
   while (rawList.length < 500) {
     const reg = cycleOrder[idx % cycleOrder.length];
     const num = rawList.length + 1;
     const regLabel =
-      reg === "BD" ? "বা · BD" : reg === "IN" ? "ভা · IN" : reg === "PK" ? "পা · PK" : "এশিয়া · ASIA";
+      reg === "BD"
+        ? "বা · BD"
+        : reg === "IN"
+        ? "ভা · IN"
+        : reg === "PK"
+        ? "পা · PK"
+        : "এশিয়া · ASIA";
 
     rawList.push({
       name: `${regLabel} Channel ${num}`,
@@ -105,7 +101,6 @@ function build500Channels() {
     idx += 1;
   }
 
-  // বা -> ভা -> পা -> এশিয়া অনুযায়ী সাজিয়ে ১ থেকে ৫০০ সিরিয়াল দেওয়া হচ্ছে
   rawList.sort((a, b) => {
     const rankDiff = (REGION_RANK[a.region] || 99) - (REGION_RANK[b.region] || 99);
     if (rankDiff !== 0) return rankDiff;
@@ -145,6 +140,7 @@ function stopStream() {
   }
   const video = $("tvPlayer");
   if (video) {
+    video.onerror = null;
     video.pause();
     video.removeAttribute("src");
     video.load();
@@ -263,22 +259,32 @@ function renderChannels() {
   grid.appendChild(frag);
 }
 
-$("saveStreamBtn")?.addEventListener("click", () => {
-  if (!activeSerial) {
-    setText("tvStatus", "আগে ১ থেকে ৫০০-এর মধ্যে যেকোনো চ্যানেল নির্বাচন করুন।");
-    return;
-  }
-  const target = CHANNELS_500.find((c) => c.serial === activeSerial);
-  const newUrl = ($("streamUrlInput")?.value || "").trim();
-  if (!target) return;
+function bindEvents() {
+  $("saveStreamBtn")?.addEventListener("click", () => {
+    if (!activeSerial) {
+      setText("tvStatus", "আগে ১ থেকে ৫০০-এর মধ্যে যেকোনো চ্যানেল নির্বাচন করুন।");
+      return;
+    }
+    const target = CHANNELS_500.find((c) => c.serial === activeSerial);
+    const newUrl = ($("streamUrlInput")?.value || "").trim();
+    if (!target) return;
 
-  target.url = newUrl;
-  saveCustomUrl(activeSerial, newUrl);
+    target.url = newUrl;
+    saveCustomUrl(activeSerial, newUrl);
+    renderChannels();
+    startPlaybackWithRetry(target, 1);
+  });
+
+  $("channelSearch")?.addEventListener("input", renderChannels);
+  $("regionFilter")?.addEventListener("change", renderChannels);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    bindEvents();
+    renderChannels();
+  });
+} else {
+  bindEvents();
   renderChannels();
-  startPlaybackWithRetry(target, 1);
-});
-
-$("channelSearch")?.addEventListener("input", renderChannels);
-$("regionFilter")?.addEventListener("change", renderChannels);
-
-renderChannels();
+}
