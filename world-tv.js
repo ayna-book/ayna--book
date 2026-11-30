@@ -1,4 +1,3 @@
-// অগ্রাধিকার দেশ: বাংলাদেশ (BD), ভারত (IN), পাকিস্তান (PK) সবার ওপরে থাকবে
 const PRIORITY_CODES = ["BD", "IN", "PK"];
 
 const COUNTRY_NAMES_BN = {
@@ -17,29 +16,38 @@ const COUNTRY_NAMES_BN = {
   CN: "চীন (China)",
   RU: "রাশিয়া (Russia)",
   CA: "কানাডা (Canada)",
-  AU: "অস্ট্রেলিয়া (Australia)"
+  AU: "অস্ট্রেলিয়া (Australia)",
+  SG: "সিঙ্গাপুর (Singapore)",
+  MY: "মালয়েশিয়া (Malaysia)",
+  KW: "কুয়েত (Kuwait)",
+  OM: "ওমান (Oman)"
 };
 
-const videoEl = document.getElementById("tvVideo");
-const activeTitle = document.getElementById("activeTitle");
+const tvPlayer = document.getElementById("tvPlayer");
+const nowPlaying = document.getElementById("nowPlaying");
 const statusMsg = document.getElementById("statusMsg");
-const searchBox = document.getElementById("searchBox");
-const countrySelect = document.getElementById("countrySelect");
-const channelList = document.getElementById("channelList");
+const searchInput = document.getElementById("searchInput");
+const countryFilter = document.getElementById("countryFilter");
+const channelsContainer = document.getElementById("channelsContainer");
 
 let allChannels = [];
 let hls = null;
+let activeChannelId = null;
 
-// সরাসরি প্লেয়ারে .m3u8 লাইভ স্ট্রিম চালানোর ফাংশন
 function playStream(channel) {
-  if (!videoEl) return;
+  if (!tvPlayer || !channel) return;
 
-  if (activeTitle) {
-    activeTitle.textContent = `${channel.name} — ${channel.countryName}`;
+  activeChannelId = channel.id;
+  if (nowPlaying) {
+    nowPlaying.textContent = `${channel.name} — ${channel.countryName}`;
   }
   if (statusMsg) {
-    statusMsg.textContent = "সরাসরি সিগন্যাল সংযোগ হচ্ছে...";
+    statusMsg.textContent = "সরাসরি লাইভ সিগন্যাল সংযোগ হচ্ছে...";
   }
+
+  document.querySelectorAll(".channel-card").forEach((card) => {
+    card.classList.toggle("active", card.dataset.channelId === channel.id);
+  });
 
   if (hls) {
     hls.destroy();
@@ -49,27 +57,32 @@ function playStream(channel) {
   if (window.Hls && Hls.isSupported()) {
     hls = new Hls({ enableWorker: true });
     hls.loadSource(channel.url);
-    hls.attachMedia(videoEl);
+    hls.attachMedia(tvPlayer);
 
     hls.on(Hls.Events.MANIFEST_PARSED, () => {
-      videoEl.play().catch(() => {});
-      if (statusMsg) statusMsg.textContent = "সরাসরি লাইভ চলছে (সম্পূর্ণ ফ্রি)।";
+      tvPlayer.play().catch(() => {});
+      if (statusMsg) {
+        statusMsg.textContent = "সরাসরি লাইভ সম্প্রচার চলছে (সম্পূর্ণ ফ্রি)।";
+      }
     });
 
     hls.on(Hls.Events.ERROR, (_, data) => {
       if (data.fatal && statusMsg) {
-        statusMsg.textContent = "এই চ্যানেলের ফ্রি সিগন্যাল সাময়িকভাবে অফলাইনে আছে, অন্য চ্যানেল নির্বাচন করুন।";
+        statusMsg.textContent = "এই চ্যানেলের স্ট্রিমটি সাময়িকভাবে অফলাইনে আছে; অন্য চ্যানেল বেছে নিন।";
       }
     });
-  } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-    videoEl.src = channel.url;
-    videoEl.play().catch(() => {});
-    if (statusMsg) statusMsg.textContent = "সরাসরি লাইভ চলছে।";
+  } else if (tvPlayer.canPlayType("application/vnd.apple.mpegurl")) {
+    tvPlayer.src = channel.url;
+    tvPlayer.play().catch(() => {});
+    if (statusMsg) {
+      statusMsg.textContent = "সরাসরি লাইভ সম্প্রচার চলছে।";
+    }
+  } else if (statusMsg) {
+    statusMsg.textContent = "আপনার ব্রাউজারে HLS স্ট্রিমিং সাপোর্ট পাওয়া যায়নি।";
   }
 }
 
-// ওপেন-সোর্স ফ্রি-টু-এয়ার IPTV API থেকে সব দেশের লাইভ চ্যানেল লোড করা
-async function loadFreeLiveChannels() {
+async function loadChannels() {
   try {
     const [channelsRes, streamsRes] = await Promise.all([
       fetch("https://iptv-org.github.io/api/channels.json"),
@@ -84,17 +97,17 @@ async function loadFreeLiveChannels() {
       if (!ch.is_nsfw) channelMap.set(ch.id, ch);
     });
 
-    const merged = [];
-    const seenIds = new Set();
+    const list = [];
+    const seen = new Set();
 
     streamsData.forEach((st) => {
       if (!st.url || !st.url.includes(".m3u8")) return;
       const info = channelMap.get(st.channel);
-      if (!info || seenIds.has(info.id)) return;
-      seenIds.add(info.id);
+      if (!info || seen.has(info.id)) return;
+      seen.add(info.id);
 
       const code = (info.country || "INT").toUpperCase();
-      merged.push({
+      list.push({
         id: info.id,
         name: info.name,
         code,
@@ -103,82 +116,92 @@ async function loadFreeLiveChannels() {
       });
     });
 
-    allChannels = merged;
-    populateCountryFilter();
-    renderList();
+    allChannels = list;
+    populateCountryDropdown();
+    renderChannels();
 
     if (statusMsg) {
-      statusMsg.textContent = `মোট ${allChannels.length}টি ফ্রি সরাসরি লাইভ চ্যানেল লোড হয়েছে।`;
+      statusMsg.textContent = `মোট ${allChannels.length}টি ফ্রি সরাসরি লাইভ চ্যানেল প্রস্তুত।`;
     }
 
-    // ডিফল্টভাবে বাংলাদেশের প্রথম চ্যানেলটি প্লেয়ারে লোড করা
     const firstBD = allChannels.find((c) => c.code === "BD");
     if (firstBD) playStream(firstBD);
   } catch (err) {
     if (statusMsg) {
-      statusMsg.textContent = "চ্যানেল তালিকা লোড করতে ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+      statusMsg.textContent = "চ্যানেল তালিকা লোড করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করুন।";
     }
   }
 }
 
-// দেশগুলো সাজানো: প্রথমে BD, IN, PK — তারপর বিশ্বের বাকি দেশ
-function getSortedCountryCodes(list) {
+function getSortedCodes(list) {
   const codes = [...new Set(list.map((c) => c.code))];
   const top = PRIORITY_CODES.filter((c) => codes.includes(c));
   const others = codes.filter((c) => !PRIORITY_CODES.includes(c)).sort();
   return [...top, ...others];
 }
 
-function populateCountryFilter() {
-  if (!countrySelect) return;
-  const sortedCodes = getSortedCountryCodes(allChannels);
-  sortedCodes.forEach((code) => {
-    const opt = document.createElement("option");
-    opt.value = code;
-    opt.textContent = COUNTRY_NAMES_BN[code] || code;
-    countrySelect.appendChild(opt);
+function populateCountryDropdown() {
+  if (!countryFilter) return;
+  const codes = getSortedCodes(allChannels);
+  codes.forEach((code) => {
+    const option = document.createElement("option");
+    option.value = code;
+    option.textContent = COUNTRY_NAMES_BN[code] || code;
+    countryFilter.appendChild(option);
   });
 }
 
-function renderList() {
-  if (!channelList) return;
-  const q = searchBox ? searchBox.value.trim().toLowerCase() : "";
-  const selected = countrySelect ? countrySelect.value : "ALL";
+function renderChannels() {
+  if (!channelsContainer) return;
+  const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+  const selectedCountry = countryFilter ? countryFilter.value : "ALL";
 
   const filtered = allChannels.filter((ch) => {
-    const matchCountry = selected === "ALL" || ch.code === selected;
-    const matchText =
-      !q ||
-      ch.name.toLowerCase().includes(q) ||
-      ch.countryName.toLowerCase().includes(q) ||
-      ch.code.toLowerCase().includes(q);
-    return matchCountry && matchText;
+    const matchesCountry = selectedCountry === "ALL" || ch.code === selectedCountry;
+    const matchesQuery =
+      !query ||
+      ch.name.toLowerCase().includes(query) ||
+      ch.countryName.toLowerCase().includes(query) ||
+      ch.code.toLowerCase().includes(query);
+    return matchesCountry && matchesQuery;
   });
 
-  const codes = getSortedCountryCodes(filtered);
-  channelList.innerHTML = "";
+  const codes = getSortedCodes(filtered);
+  channelsContainer.innerHTML = "";
+
+  if (codes.length === 0) {
+    channelsContainer.innerHTML = `<p style="color: var(--muted);">কোনো চ্যানেল খুঁজে পাওয়া যায়নি।</p>`;
+    return;
+  }
 
   codes.forEach((code) => {
-    const groupChannels = filtered.filter((c) => c.code === code);
-    const section = document.createElement("div");
-    section.className = "country-group";
+    const group = filtered.filter((c) => c.code === code);
+    const section = document.createElement("section");
+    section.className = "country-section";
 
-    const label = COUNTRY_NAMES_BN[code] || code;
+    const isPriority = PRIORITY_CODES.includes(code);
+    const countryLabel = COUNTRY_NAMES_BN[code] || code;
+
     section.innerHTML = `
-      <div class="country-title">${label} (${groupChannels.length})</div>
-      <div class="grid"></div>
+      <div class="country-header">
+        <h2>${countryLabel} (${group.length})</h2>
+        ${isPriority ? `<span class="priority-tag">অগ্রাধিকার দেশ</span>` : ""}
+      </div>
+      <div class="channel-grid"></div>
     `;
-    const grid = section.querySelector(".grid");
 
-    groupChannels.forEach((ch) => {
+    const grid = section.querySelector(".channel-grid");
+
+    group.forEach((ch) => {
       const card = document.createElement("div");
-      card.className = "card";
+      card.className = `channel-card ${ch.id === activeChannelId ? "active" : ""}`;
+      card.dataset.channelId = ch.id;
       card.innerHTML = `
         <div>
-          <div class="ch-name">${ch.name}</div>
-          <div class="ch-sub">${ch.countryName}</div>
+          <div class="channel-name">${ch.name}</div>
+          <div class="channel-country">${ch.countryName}</div>
         </div>
-        <button type="button" class="watch-btn">▶ সরাসরি দেখুন</button>
+        <button type="button" class="play-btn">▶ সরাসরি দেখুন</button>
       `;
 
       card.addEventListener("click", () => {
@@ -189,11 +212,10 @@ function renderList() {
       grid.appendChild(card);
     });
 
-    channelList.appendChild(section);
+    channelsContainer.appendChild(section);
   });
 }
 
-if (searchBox) searchBox.addEventListener("input", renderList);
-if (countrySelect) countrySelect.addEventListener("change", renderList);
-
-document.addEventListener("DOMContentLoaded", loadFreeLiveChannels);
+if (searchInput) searchInput.addEventListener("input", renderChannels);
+if (countryFilter) countryFilter.addEventListener("change", renderChannels);
+document.addEventListener("DOMContentLoaded", loadChannels);
