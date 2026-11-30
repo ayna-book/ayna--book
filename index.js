@@ -5,6 +5,7 @@ import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/fi
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
@@ -43,7 +44,8 @@ function showToast(msg) {
   if (!toastEl) return;
   toastEl.textContent = msg;
   toastEl.style.display = "block";
-  setTimeout(() => {
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
     toastEl.style.display = "none";
   }, 3000);
 }
@@ -51,13 +53,13 @@ function showToast(msg) {
 // Drawer Menu Controls
 function openDrawer(e) {
   if (e) e.preventDefault();
-  drawer.classList.add("open");
-  drawerBackdrop.classList.add("open");
+  if (drawer) drawer.classList.add("open");
+  if (drawerBackdrop) drawerBackdrop.classList.add("open");
 }
 
 function closeDrawer() {
-  drawer.classList.remove("open");
-  drawerBackdrop.classList.remove("open");
+  if (drawer) drawer.classList.remove("open");
+  if (drawerBackdrop) drawerBackdrop.classList.remove("open");
 }
 
 if (menuButton) menuButton.addEventListener("click", openDrawer);
@@ -90,28 +92,27 @@ onAuthStateChanged(auth, (user) => {
   const friendCountEl = document.getElementById("friendCount");
 
   if (user) {
-    userNameEl.textContent = user.displayName || "AYNA Member";
-    userEmailEl.textContent = user.email || "Verified Member";
-    if (user.photoURL) {
+    if (userNameEl) userNameEl.textContent = user.displayName || "AYNA Member";
+    if (userEmailEl) userEmailEl.textContent = user.email || "Verified Member";
+    if (user.photoURL && profilePhotoEl) {
       profilePhotoEl.src = user.photoURL;
     }
-    generateUserQR(`https://ayna-book.web.app/profile.html?uid=${user.uid}`);
-    syncStatus.textContent = "🟢 Connected to AYNA BOOK Cloud";
+    generateUserQR(`${window.location.origin}/profile.html?uid=${user.uid}`);
+    if (syncStatus) syncStatus.textContent = "🟢 Connected to AYNA BOOK Cloud";
 
     // Sync extra profile details from Realtime Database if available
     const userRef = ref(db, `users/${user.uid}`);
     onValue(userRef, (snapshot) => {
       const data = snapshot.val();
-      if (data) {
-        if (data.name) userNameEl.textContent = data.name;
-        if (data.photo) profilePhotoEl.src = data.photo;
-        if (data.friendsCount !== undefined) {
-          friendCountEl.textContent = `FRIENDS: ${data.friendsCount}`;
-        }
+      if (!data) return;
+      if (data.name && userNameEl) userNameEl.textContent = data.name;
+      if (data.photo && profilePhotoEl) profilePhotoEl.src = data.photo;
+      if (data.friendsCount !== undefined && friendCountEl) {
+        friendCountEl.textContent = `FRIENDS: ${data.friendsCount}`;
       }
     });
   } else {
-    syncStatus.textContent = "AYNA BOOK Dashboard Ready (Guest Mode)";
+    if (syncStatus) syncStatus.textContent = "AYNA BOOK Dashboard Ready (Guest Mode)";
   }
 });
 
