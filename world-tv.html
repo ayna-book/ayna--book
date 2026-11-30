@@ -1,241 +1,371 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#050a18">
-  <meta name="description" content="AYNA BOOK World Live TV — Search and watch publicly available live TV streams.">
-  <title>AYNA BOOK ★ World Live TV</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK — ফ্রি সরাসরি লাইভ টিভি (বাংলাদেশ, ভারত, পাকিস্তান + বিশ্ব)</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { margin: 0; padding: 0; background: #050a18; color: #ffffff; scroll-behavior: smooth; }
+    :root {
+      --bg: #070d19;
+      --panel: #0e172a;
+      --card: #131f38;
+      --border: #26385c;
+      --gold: #f5b700;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --live: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0; padding: 0; min-height: 100vh;
-      background: radial-gradient(circle at top, #172b59 0%, #0a1228 35%, #050a18 75%);
-      color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
     }
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    .app { width: min(1500px, 100%); min-height: 100vh; margin: 0 auto; padding: 0 14px 40px; }
 
-    .top-header {
-      position: sticky; top: 0; z-index: 1000; margin: 0 -14px 18px; padding: 15px 14px;
-      background: linear-gradient(135deg, #12285a, #071126); border-bottom: 1px solid #d4af37;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, .45); backdrop-filter: blur(12px);
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
     }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { min-width: 0; }
-    .brand h1 { margin: 0; color: #ffffff; font-size: clamp(24px, 5vw, 38px); font-weight: 900; letter-spacing: .5px; }
-    .brand h1 span { color: #ffd84d; }
-    .brand p { margin: 5px 0 0; color: #d8e2f5; font-size: clamp(12px, 2.5vw, 16px); }
+
+    .header h1 {
+      font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+      color: var(--gold);
+    }
+
+    .player-wrap {
+      background: var(--panel);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
     .live-badge {
-      flex-shrink: 0; padding: 8px 12px; border: 1px solid #ffd84d; border-radius: 999px;
-      background: rgba(212, 175, 55, .12); color: #ffd84d; font-size: 13px; font-weight: 900; white-space: nowrap;
+      background: var(--live);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
     }
 
-    .nav-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-    .nav-button {
-      min-height: 48px; border: 1px solid rgba(255, 216, 77, .45); border-radius: 12px;
-      background: #0a1731; color: #ffffff; font-weight: 800; font-size: 15px;
-    }
-    .nav-button:hover, .nav-button:active { background: #142b57; border-color: #ffd84d; }
-
-    .player-section {
-      margin-bottom: 18px; padding: 12px; border: 1px solid rgba(212, 175, 55, .65); border-radius: 18px;
-      background: linear-gradient(145deg, rgba(19, 34, 67, .98), rgba(5, 10, 24, .98));
-      box-shadow: 0 15px 40px rgba(0, 0, 0, .35);
-    }
-    .player-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .now-playing {
-      min-width: 0; color: #ffffff; font-size: clamp(17px, 4vw, 25px); font-weight: 900;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .player-status { flex-shrink: 0; color: #ffd84d; font-size: 12px; font-weight: 800; }
-    .video-wrapper {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px;
-      background: #000000; border: 1px solid rgba(255, 255, 255, .12);
-    }
-    #tvVideo { width: 100%; height: 100%; display: block; background: #000000; object-fit: contain; }
-    .player-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-    .player-button {
-      min-height: 50px; border: 1px solid #d4af37; border-radius: 12px; background: #0b1834;
-      color: #ffffff; font-size: 15px; font-weight: 900;
-    }
-    .player-button:hover { background: #173263; }
-
-    .control-panel {
-      margin-bottom: 18px; padding: 14px; border: 1px solid rgba(212, 175, 55, .45); border-radius: 18px;
-      background: rgba(7, 16, 36, .92);
-    }
-    .search-box {
-      width: 100%; min-height: 54px; padding: 0 16px; border: 1px solid #52617d; border-radius: 13px;
-      outline: none; background: #050b1b; color: #ffffff; font-size: 17px;
-    }
-    .search-box::placeholder { color: #9eabc2; }
-    .search-box:focus { border-color: #ffd84d; box-shadow: 0 0 0 3px rgba(255, 216, 77, .10); }
-    .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-    .filter-select {
-      width: 100%; min-height: 50px; padding: 0 10px; border: 1px solid #40506c; border-radius: 12px;
-      outline: none; background: #09152e; color: #ffffff; font-size: 14px;
-    }
-    .filter-select:focus { border-color: #ffd84d; }
-    .filter-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-    .filter-button {
-      min-height: 48px; border: 1px solid rgba(255, 216, 77, .65); border-radius: 12px; background: #101f40;
-      color: #ffffff; font-size: 15px; font-weight: 900;
-    }
-    .filter-button:hover, .filter-button.active { background: #1d3c78; border-color: #ffd84d; }
-
-    .channel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
-    .channel-heading h2 { margin: 0; color: #ffffff; font-size: clamp(21px, 5vw, 30px); font-weight: 900; }
-    .channel-count {
-      padding: 7px 10px; border-radius: 999px; background: rgba(212, 175, 55, .14);
-      border: 1px solid rgba(212, 175, 55, .5); color: #ffd84d; font-size: 13px; font-weight: 900; white-space: nowrap;
+    video {
+      width: 100%;
+      max-height: 360px;
+      background: #000;
+      border-radius: 10px;
+      display: block;
     }
 
-    #channelGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-    .tv-channel-card {
-      min-width: 0; position: relative; display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px;
-      padding: 12px; border: 1px solid rgba(212, 175, 55, .55); border-radius: 16px;
-      background: linear-gradient(145deg, #142747, #070f20); color: #ffffff;
+    .status-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
     }
-    .tv-channel-logo {
-      width: 70px; height: 70px; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      border-radius: 13px; background: #081329; border: 1px solid rgba(255, 216, 77, .35);
-    }
-    .tv-channel-logo img { width: 100%; height: 100%; object-fit: contain; }
-    .tv-logo-fallback { font-size: 30px; }
-    .tv-channel-info { min-width: 0; padding-right: 28px; }
-    .tv-channel-info h3 { margin: 0 0 5px; color: #ffffff; font-size: clamp(14px, 3vw, 19px); line-height: 1.25; }
-    .tv-channel-meta { color: #d5deef; font-size: 12px; line-height: 1.45; }
-    .tv-channel-category {
-      display: inline-block; margin-top: 6px; padding: 4px 7px; border-radius: 999px;
-      background: rgba(212, 175, 55, .12); color: #ffd84d; font-size: 10px; font-weight: 800;
-    }
-    .tv-favorite {
-      position: absolute; top: 7px; right: 7px; width: 34px; height: 34px; border: 0;
-      background: transparent; color: #ffd84d; font-size: 23px;
-    }
-    .tv-play-button {
-      grid-column: 1 / -1; min-height: 44px; border: 1px solid #ffd84d; border-radius: 11px;
-      background: #0a1833; color: #ffffff; font-size: 13px; font-weight: 900;
-    }
-    .tv-play-button:hover { background: #163061; }
-    .tv-play-button:active { transform: scale(.98); }
 
-    .tv-empty {
-      grid-column: 1 / -1; padding: 50px 20px; text-align: center;
-      border: 1px solid rgba(212, 175, 55, .35); border-radius: 18px; background: #09142b; color: #ffffff;
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 18px;
     }
-    .tv-empty h2 { margin: 12px 0 6px; }
-    .tv-empty p { margin: 0; color: #aebbd2; }
 
-    .info-section {
-      margin-top: 22px; padding: 16px; border: 1px solid rgba(212, 175, 55, .35);
-      border-radius: 16px; background: rgba(8, 18, 39, .88);
+    @media (max-width: 640px) {
+      .controls { grid-template-columns: 1fr; }
     }
-    .info-section h3 { margin: 0 0 8px; color: #ffd84d; font-size: 19px; }
-    .info-section p { margin: 7px 0; color: #d6deed; font-size: 13px; line-height: 1.65; }
 
-    footer { margin-top: 30px; padding: 20px 10px; text-align: center; color: #8795ae; font-size: 12px; line-height: 1.6; }
-    footer strong { color: #ffd84d; }
+    input, select {
+      width: 100%;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+    }
 
-    @media (max-width: 700px) {
-      #channelGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-      .tv-channel-card { grid-template-columns: 52px minmax(0, 1fr); gap: 7px; padding: 8px; border-radius: 12px; }
-      .tv-channel-logo { width: 52px; height: 52px; border-radius: 10px; }
-      .tv-logo-fallback { font-size: 23px; }
-      .tv-channel-info { padding-right: 22px; }
-      .tv-channel-info h3 { font-size: 13px; }
-      .tv-channel-meta { font-size: 10px; }
-      .tv-channel-category { font-size: 8px; padding: 3px 5px; }
-      .tv-favorite { top: 3px; right: 3px; width: 27px; height: 27px; font-size: 18px; }
-      .tv-play-button { min-height: 38px; font-size: 11px; }
-      .filters { grid-template-columns: 1fr; }
-      .player-buttons { grid-template-columns: 1fr; }
-      .brand-row { align-items: flex-start; }
-      .live-badge { font-size: 10px; padding: 6px 8px; }
+    .country-group { margin-bottom: 26px; }
+
+    .country-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+      border-left: 4px solid var(--gold);
+      padding-left: 10px;
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover, .card.active {
+      border-color: var(--gold);
+      background: #192847;
+    }
+
+    .ch-name { font-weight: 700; font-size: 0.98rem; }
+    .ch-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .watch-btn {
+      background: var(--gold);
+      color: #08101e;
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="top-header">
-      <div class="brand-row">
-        <div class="brand">
-          <h1>AYNA BOOK <span>★</span></h1>
-          <p>World Free Live TV (Bangladesh • India • Asia Priority)</p>
-        </div>
-        <div class="live-badge">● LIVE TV</div>
-      </div>
-      <div class="nav-row">
-        <button class="nav-button" type="button" onclick="location.href='index.html'">🏠 AYNA BOOK</button>
-        <button class="nav-button" type="button" onclick="location.reload()">📺 World TV</button>
-      </div>
-    </header>
-
-    <section class="player-section" aria-label="Live TV Player">
-      <div class="player-header">
-        <div id="currentChannel" class="now-playing">Select a channel</div>
-        <div id="tvStatus" class="player-status">Ready</div>
-      </div>
-      <div class="video-wrapper">
-        <video id="tvVideo" controls playsinline preload="metadata"></video>
-      </div>
-      <div class="player-buttons">
-        <button id="retryBtn" class="player-button" type="button">🔄 Reload Stream</button>
-        <button id="fullscreenBtn" class="player-button" type="button">⛶ Full Screen</button>
-      </div>
-    </section>
-
-    <section class="control-panel" aria-label="TV Search and Filters">
-      <input id="tvSearch" class="search-box" type="search" autocomplete="off" placeholder="🔎 Search TV channel..." aria-label="Search TV channel">
-      <div class="filters">
-        <select id="countryFilter" class="filter-select" aria-label="Country">
-          <option value="">🌍 All Countries</option>
-        </select>
-        <select id="languageFilter" class="filter-select" aria-label="Language">
-          <option value="">🗣 All Languages</option>
-        </select>
-        <select id="categoryFilter" class="filter-select" aria-label="Category">
-          <option value="">📺 All Categories</option>
-        </select>
-      </div>
-      <div class="filter-buttons">
-        <button id="showAllChannels" class="filter-button active" type="button">📺 All Channels</button>
-        <button id="showFavorites" class="filter-button" type="button">★ Favorites</button>
-      </div>
-    </section>
-
-    <div class="channel-heading">
-      <h2>🌍 Live TV Channels</h2>
-      <div id="channelCount" class="channel-count">0</div>
+  <div class="container">
+    <div class="header">
+      <h1>AYNA BOOK — ফ্রি সরাসরি লাইভ টিভি</h1>
+      <a href="index.html" style="color:#38bdf8;text-decoration:none;font-weight:700;">← হোম</a>
     </div>
 
-    <main id="channelGrid" aria-live="polite">
-      <div class="tv-empty">
-        <div style="font-size:48px">📡</div>
-        <h2>Loading channels...</h2>
-        <p>Please wait.</p>
+    <!-- সরাসরি লাইভ প্লেয়ার -->
+    <div class="player-wrap">
+      <div class="player-top">
+        <strong id="activeTitle" style="color:var(--gold);">যেকোনো চ্যানেলে ক্লিক করে সরাসরি দেখুন</strong>
+        <span class="live-badge">FREE LIVE STREAM</span>
       </div>
-    </main>
+      <video id="tvVideo" controls playsinline autoplay></video>
+      <div class="status-text" id="statusMsg">ফ্রি-টু-এয়ার চ্যানেল তালিকা লোড হচ্ছে...</div>
+    </div>
 
-    <section class="info-section">
-      <h3>📡 AYNA BOOK Live TV</h3>
-      <p>Search channels by name, country, language or category.</p>
-      <p>Select a channel and press <strong>▶ LIVE</strong> to start the stream.</p>
-      <p>Some public live streams may become unavailable, change address, require a different region, or block browser playback. In that case, try another channel.</p>
-      <p>Keyboard: <strong>Space</strong> = Play/Pause, <strong>F</strong> = Full Screen, <strong>M</strong> = Mute.</p>
-    </section>
+    <!-- সার্চ ও দেশ ফিল্টার -->
+    <div class="controls">
+      <input type="search" id="searchBox" placeholder="চ্যানেল বা দেশের নাম লিখুন (যেমন: BTV, Jamuna, DD, PTV, Al Jazeera)..." />
+      <select id="countrySelect">
+        <option value="ALL">সব দেশ (বাংলাদেশ, ভারত, পাকিস্তান উপরে)</option>
+      </select>
+    </div>
 
-    <footer>
-      <strong>AYNA BOOK ★</strong><br>
-      Connect • Share • Create<br>
-      World Live TV
-    </footer>
+    <!-- চ্যানেল তালিকা -->
+    <div id="channelList"></div>
   </div>
 
-  <script src="world-tv.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script>
+    // অগ্রাধিকার দেশ: বাংলাদেশ (BD), ভারত (IN), পাকিস্তান (PK) সবার ওপরে থাকবে
+    const PRIORITY_CODES = ["BD", "IN", "PK"];
+    const COUNTRY_NAMES_BN = {
+      BD: "বাংলাদেশ (Bangladesh)",
+      IN: "ভারত (India)",
+      PK: "পাকিস্তান (Pakistan)",
+      US: "যুক্তরাষ্ট্র (USA)",
+      GB: "যুক্তরাজ্য (UK)",
+      QA: "কাতার (Qatar)",
+      SA: "সৌদি আরব (Saudi Arabia)",
+      AE: "সংযুক্ত আরব আমিরাত (UAE)",
+      TR: "তুরস্ক (Turkey)",
+      DE: "জার্মানি (Germany)",
+      FR: "ফ্রান্স (France)",
+      JP: "জাপান (Japan)",
+      CN: "চীন (China)",
+      RU: "রাশিয়া (Russia)",
+      CA: "কানাডা (Canada)",
+      AU: "অস্ট্রেলিয়া (Australia)"
+    };
+
+    const videoEl = document.getElementById("tvVideo");
+    const activeTitle = document.getElementById("activeTitle");
+    const statusMsg = document.getElementById("statusMsg");
+    const searchBox = document.getElementById("searchBox");
+    const countrySelect = document.getElementById("countrySelect");
+    const channelList = document.getElementById("channelList");
+
+    let allChannels = [];
+    let hls = null;
+
+    // সরাসরি প্লেয়ারে .m3u8 লিংক চালানোর ফাংশন
+    function playStream(channel) {
+      activeTitle.textContent = `${channel.name} — ${channel.countryName}`;
+      statusMsg.textContent = "সরাসরি সিগন্যাল সংযোগ হচ্ছে...";
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      if (window.Hls && Hls.isSupported()) {
+        hls = new Hls({ enableWorker: true });
+        hls.loadSource(channel.url);
+        hls.attachMedia(videoEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          videoEl.play().catch(() => {});
+          statusMsg.textContent = "সরাসরি লাইভ চলছে (কোনো চার্জ নেই)।";
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            statusMsg.textContent = "এই চ্যানেলের ফ্রি সিগন্যাল সাময়িকভাবে অফলাইনে আছে, অন্য চ্যানেল নির্বাচন করুন।";
+          }
+        });
+      } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+        videoEl.src = channel.url;
+        videoEl.play().catch(() => {});
+        statusMsg.textContent = "সরাসরি লাইভ চলছে।";
+      }
+    }
+
+    // ওপেন-সোর্স ফ্রি-টু-এয়ার IPTV API থেকে সব দেশের লাইভ চ্যানেল আনা
+    async function loadFreeLiveChannels() {
+      try {
+        const [channelsRes, streamsRes] = await Promise.all([
+          fetch("https://iptv-org.github.io/api/channels.json"),
+          fetch("https://iptv-org.github.io/api/streams.json")
+        ]);
+
+        const channelsData = await channelsRes.json();
+        const streamsData = await streamsRes.json();
+
+        const channelMap = new Map();
+        channelsData.forEach((ch) => {
+          if (!ch.is_nsfw) channelMap.set(ch.id, ch);
+        });
+
+        const merged = [];
+        const seenIds = new Set();
+
+        streamsData.forEach((st) => {
+          if (!st.url || !st.url.includes(".m3u8")) return;
+          const info = channelMap.get(st.channel);
+          if (!info || seenIds.has(info.id)) return;
+          seenIds.add(info.id);
+
+          const code = (info.country || "INT").toUpperCase();
+          merged.push({
+            id: info.id,
+            name: info.name,
+            code,
+            countryName: COUNTRY_NAMES_BN[code] || code,
+            url: st.url
+          });
+        });
+
+        allChannels = merged;
+        populateCountryFilter();
+        renderList();
+        statusMsg.textContent = `মোট ${allChannels.length}টি ফ্রি সরাসরি লাইভ চ্যানেল লোড হয়েছে।`;
+
+        // ডিফল্টভাবে বাংলাদেশের প্রথম চ্যানেলটি প্লেয়ারে প্রস্তুত রাখা
+        const firstBD = allChannels.find((c) => c.code === "BD");
+        if (firstBD) playStream(firstBD);
+      } catch (err) {
+        statusMsg.textContent = "চ্যানেল তালিকা লোড করতে ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+      }
+    }
+
+    function getSortedCountryCodes(list) {
+      const codes = [...new Set(list.map((c) => c.code))];
+      const top = PRIORITY_CODES.filter((c) => codes.includes(c));
+      const others = codes.filter((c) => !PRIORITY_CODES.includes(c)).sort();
+      return [...top, ...others];
+    }
+
+    function populateCountryFilter() {
+      const sortedCodes = getSortedCountryCodes(allChannels);
+      sortedCodes.forEach((code) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = COUNTRY_NAMES_BN[code] || code;
+        countrySelect.appendChild(opt);
+      });
+    }
+
+    function renderList() {
+      const q = searchBox.value.trim().toLowerCase();
+      const selected = countrySelect.value;
+
+      const filtered = allChannels.filter((ch) => {
+        const matchCountry = selected === "ALL" || ch.code === selected;
+        const matchText =
+          !q ||
+          ch.name.toLowerCase().includes(q) ||
+          ch.countryName.toLowerCase().includes(q) ||
+          ch.code.toLowerCase().includes(q);
+        return matchCountry && matchText;
+      });
+
+      const codes = getSortedCountryCodes(filtered);
+      channelList.innerHTML = "";
+
+      codes.forEach((code) => {
+        const groupChannels = filtered.filter((c) => c.code === code);
+        const section = document.createElement("div");
+        section.className = "country-group";
+
+        const label = COUNTRY_NAMES_BN[code] || code;
+        section.innerHTML = `<div class="country-title">${label} (${groupChannels.length})</div><div class="grid"></div>`;
+        const grid = section.querySelector(".grid");
+
+        groupChannels.slice(0, 60).forEach((ch) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <div class="ch-name">${ch.name}</div>
+              <div class="ch-sub">${ch.countryName}</div>
+            </div>
+            <button type="button" class="watch-btn">▶ সরাসরি দেখুন</button>
+          `;
+          card.addEventListener("click", () => {
+            playStream(ch);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          grid.appendChild(card);
+        });
+
+        channelList.appendChild(section);
+      });
+    }
+
+    searchBox.addEventListener("input", renderList);
+    countrySelect.addEventListener("change", renderList);
+    loadFreeLiveChannels();
+  </script>
 </body>
 </html>
