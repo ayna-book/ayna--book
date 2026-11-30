@@ -115,7 +115,7 @@ function playTvChannel(title, url, serial) {
   if (!url) {
     if (tvTitle) tvTitle.textContent = `🛰 সিরিয়াল #${bnSerial} — ${title}`;
     if (tvStatus) {
-      tvStatus.textContent = `সিরিয়াল #${bnSerial} এর স্যাটেলাইট স্ট্রিম লিংক (.m3u8) উপরে দিয়ে চালু করুন`;
+      tvStatus.textContent = `সিরিয়াল #${bnSerial} এর লাইভ স্ট্রিম লিংক (.m3u8) উপরে বক্সে দিয়ে চালু করুন`;
     }
     if (customTvUrl) customTvUrl.focus();
     showToast(`সিরিয়াল #${bnSerial}: স্ট্রিম লিংক দিন`);
