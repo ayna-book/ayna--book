@@ -2,300 +2,518 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#060d21">
-<title>AYNA BOOK — High-Speed Global AM/FM Radio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#041338">
+<title>Radio | AYNA BOOK</title>
+
 <style>
-  :root {
-    --bg: #050a18;
-    --panel: #0b1633;
-    --gold: #ffe64d;
-    --gold-bright: #fff6b3;
-    --gold-base: #8a6105;
-    --cyan: #38f2ff;
-    --text: #ffffff;
-    --muted: #dce6fa;
-  }
+:root {
+  --navy: #041338;
+  --blue: #0e2863;
+  --blue-dark: #051230;
+  --gold: #ffd500;
+  --gold-soft: #ffdc4d;
+  --gold-border: #d5ad26;
+  --danger: #78232e;
+  --white: #ffffff;
+}
 
-  * {
-    box-sizing: border-box;
-  }
+* {
+  box-sizing: border-box;
+}
 
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, "Noto Sans Bengali", sans-serif;
-    font-size: 20px;
-    padding: 16px;
-  }
+html {
+  font-size: 16px;
+}
 
-  .radio-wrap {
-    max-width: 1040px;
-    margin: 0 auto;
-    background: var(--panel);
-    border: 3px solid var(--gold);
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 0 18px rgba(255, 230, 77, 0.5), 0 7px 0 var(--gold-base);
-  }
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--white);
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+  overflow-x: hidden;
+  padding-bottom: 86px;
+}
 
-  .radio-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
-  .radio-title {
-    margin: 0;
-    font-size: 28px;
-    color: var(--gold-bright);
-  }
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
 
-  .back-link {
-    color: var(--gold);
-    text-decoration: none;
-    font-weight: bold;
-    border: 2px solid var(--gold);
-    padding: 8px 14px;
-    border-radius: 6px;
-  }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
+}
 
-  .filter-bar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 
-  .filter-btn {
-    padding: 10px 16px;
-    font-size: 18px;
-    font-weight: bold;
-    border-radius: 8px;
-    border: 2px solid var(--gold);
-    background: #050b1c;
-    color: var(--text);
-    cursor: pointer;
-  }
+#menuButton {
+  width: 44px;
+  height: 40px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-  .filter-btn.active {
-    background: linear-gradient(180deg, #ffe64d 0%, #c99314 100%);
-    color: #050a18;
-  }
+.brand {
+  font-size: clamp(20px, 4.8vw, 32px);
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-  .search-row {
-    display: grid;
-    grid-template-columns: 1fr 240px;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
+.gold {
+  color: var(--gold);
+}
 
-  @media (max-width: 700px) {
-    .search-row {
-      grid-template-columns: 1fr;
-    }
-  }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
 
-  .search-input,
-  .country-select,
-  .station-select,
-  .custom-url-input {
-    width: 100%;
-    padding: 13px 16px;
-    font-size: 19px;
-    border-radius: 8px;
-    border: 2.5px solid var(--gold);
-    margin-bottom: 12px;
-  }
+.win-btn {
+  width: 34px;
+  height: 30px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  .search-input,
-  .custom-url-input {
-    background: #050b1c;
-    color: #ffffff;
-  }
+.global-badge {
+  background: var(--blue-dark);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--gold);
+  text-align: center;
+  line-height: 1.1;
+}
 
-  .country-select,
-  .station-select {
-    background: #ffffff;
-    color: #050a18;
-    font-weight: bold;
-  }
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 10px;
+}
 
-  .freq-tuner {
-    background: #050b1c;
-    border: 2px solid var(--gold);
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-bottom: 14px;
-  }
+.player-card {
+  background: var(--blue);
+  border: 2.5px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px;
+}
 
-  .freq-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-    font-size: 18px;
-    color: var(--cyan);
-    font-weight: bold;
-  }
+.player-title {
+  margin: 0 0 6px;
+  font-size: clamp(18px, 4.2vw, 26px);
+  font-weight: 900;
+  color: var(--gold);
+}
 
-  .freq-slider {
-    width: 100%;
-    cursor: pointer;
-  }
+.player-sub {
+  margin: 0 0 10px;
+  font-size: clamp(13px, 3vw, 17px);
+  color: #dce6ff;
+  font-weight: bold;
+}
 
-  .controls {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-top: 8px;
-  }
+audio {
+  width: 100%;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: var(--blue-dark);
+}
 
-  .radio-btn {
-    padding: 12px 20px;
-    font-size: 18px;
-    font-weight: 900;
-    border-radius: 8px;
-    border: 2px solid var(--gold-bright);
-    background: linear-gradient(180deg, #ffe64d 0%, #c99314 100%);
-    color: #050a18;
-    cursor: pointer;
-    box-shadow: 0 4px 0 var(--gold-base);
-  }
+.custom-url-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 10px;
+}
 
-  .radio-btn:active {
-    transform: translateY(3px);
-  }
+#customRadioUrl {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--blue-dark);
+  color: var(--white);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
 
-  .volume-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-    color: var(--muted);
-    font-size: 18px;
-  }
+#playCustomRadioBtn {
+  padding: 10px 16px;
+  background: var(--gold);
+  color: var(--navy);
+  border: 2px solid var(--white);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 900;
+}
 
-  audio {
-    width: 100%;
-    margin-top: 16px;
-  }
+.section-banner {
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  color: var(--white);
+  font-size: clamp(16px, 3.8vw, 24px);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
 
-  .live-meta {
-    margin-top: 14px;
-    padding: 14px;
-    border-radius: 8px;
-    background: #050b1c;
-    border: 2px solid var(--gold);
-  }
+.two-line-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
 
-  .live-badge {
-    display: inline-block;
-    color: var(--cyan);
-    font-weight: bold;
-    font-size: 17px;
-    margin-bottom: 6px;
-  }
+.two-line-box {
+  aspect-ratio: 1 / 1;
+  min-height: 210px;
+  width: 100%;
+  background: linear-gradient(155deg, #133170 0%, #071842 100%);
+  border: 2.5px solid var(--gold);
+  border-radius: 10px;
+  padding: 18px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  transition: transform 0.12s ease;
+}
 
-  .status-msg {
-    font-size: 19px;
-    color: var(--muted);
-    margin: 0;
-    word-break: break-word;
+.two-line-box.active {
+  background: linear-gradient(155deg, #1f4aa3 0%, #0b245e 100%);
+  box-shadow: 0 0 0 2px var(--white) inset;
+}
+
+.two-line-box:active {
+  transform: scale(0.97);
+}
+
+.two-line-box .box-emoji {
+  font-size: clamp(44px, 10vw, 72px);
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.two-line-box .line-one {
+  font-size: clamp(20px, 4.6vw, 30px);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+.two-line-box .line-two {
+  font-size: clamp(13px, 3vw, 19px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--gold);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+#drawerBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  z-index: 19;
+}
+
+#drawerBackdrop.open {
+  display: block;
+}
+
+#drawer {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(340px, 86vw);
+  overflow-y: auto;
+  padding: 14px;
+  background: var(--blue-dark);
+  border-right: 3px solid var(--gold);
+  transform: translateX(-110%);
+  transition: transform 0.22s ease;
+}
+
+#drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--gold);
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+#closeMenu {
+  background: var(--danger);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  padding: 4px 14px;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+#drawer a,
+#logout {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  margin: 8px 0;
+  background: var(--blue);
+  border: 2px solid var(--gold-border);
+  border-radius: 8px;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+#logout {
+  background: var(--danger);
+}
+
+#syncStatus {
+  text-align: center;
+  color: var(--gold-soft);
+  padding: 16px 8px 4px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.contact-line {
+  text-align: center;
+  font-size: 13px;
+  color: #cfd8f2;
+  margin: 14px 0 6px;
+}
+
+.contact-line strong {
+  color: var(--gold);
+  display: block;
+}
+
+footer {
+  text-align: center;
+  padding: 12px 8px 24px;
+  font-size: 13px;
+  color: #dce6ff;
+}
+
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 900;
+  font-size: 16px;
+  max-width: 90%;
+  text-align: center;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--blue-dark);
+  border-top: 3px solid var(--gold);
+}
+
+.bottom-nav a {
+  padding: 8px 2px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.bottom-nav span {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 2px;
+}
+
+@media (min-width: 700px) {
+  .two-line-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .two-line-box {
+    min-height: 250px;
+  }
+}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
+
 <body>
-
-<div class="radio-wrap">
-  <div class="radio-header">
-    <h1 class="radio-title">📻 AYNA BOOK AM/FM LIVE RADIO</h1>
-    <a class="back-link" href="index.html">← হোমে ফিরুন</a>
+<header>
+  <div class="header-left">
+    <button id="menuButton" aria-label="Open menu">☰</button>
+    <div class="brand">RADIO • <span class="gold">AYNA BOOK ★</span></div>
   </div>
-
-  <div class="filter-bar" role="group" aria-label="Region & Band Filter">
-    <button type="button" class="filter-btn active" data-scope="ALL">🌐 সব (BD + বিশ্ব)</button>
-    <button type="button" class="filter-btn" data-scope="BD">🇧🇩 বাংলাদেশ</button>
-    <button type="button" class="filter-btn" data-scope="WORLD">🌍 বিশ্ব রেডিও</button>
-    <button type="button" class="filter-btn" data-scope="FM">📻 FM ফ্রিকোয়েন্সি</button>
-    <button type="button" class="filter-btn" data-scope="AM">📡 AM ফ্রিকোয়েন্সি</button>
+  <div class="header-right">
+    <button class="win-btn" id="minBtn" title="Minimize">□</button>
+    <button class="win-btn" id="closeWinBtn" title="Close">×</button>
+    <div class="global-badge">AYNA BOOK<br>GLOBAL</div>
   </div>
+</header>
 
-  <div class="search-row">
-    <input
-      type="search"
-      id="stationSearch"
-      class="search-input"
-      placeholder="স্টেশন, ফ্রিকোয়েন্সি (যেমন 693 AM, 88.8 FM, 100.8 FM, BBC) লিখে খুঁজুন..."
-    >
-    <select id="countryFilter" class="country-select" aria-label="Select Country">
-      <option value="">All World + BD</option>
-      <option value="BD">Bangladesh (BD)</option>
-      <option value="IN">India (IN)</option>
-      <option value="GB">UK (GB)</option>
-      <option value="US">USA (US)</option>
-      <option value="SA">Saudi Arabia (SA)</option>
-      <option value="AE">UAE (AE)</option>
-      <option value="DE">Germany (DE)</option>
-      <option value="FR">France (FR)</option>
-    </select>
+<div id="drawerBackdrop"></div>
+<nav id="drawer">
+  <div class="drawer-head">
+    <strong>AYNA BOOK</strong>
+    <button id="closeMenu">×</button>
   </div>
+  <a href="index.html">🏠 Home</a>
+  <a href="profile.html">👤 My Profile</a>
+  <a href="post.html">✍️ Create Post</a>
+  <a href="messenger.html">💬 Messenger</a>
+  <a href="friends.html">👥 Friends</a>
+  <a href="reels.html">🎬 Reels</a>
+  <a href="stories.html">📖 Stories</a>
+  <a href="groups.html">👨‍👩‍👧 Groups</a>
+  <a href="marketplace.html">🏪 Market</a>
+  <a href="add-product.html">🛍 নতুন পণ্য</a>
+  <a href="orders.html">📦 আমার অর্ডার</a>
+  <a href="notifications.html">🔔 Alerts</a>
+  <a href="photos.html">🖼 Photos</a>
+  <a href="videos.html">🎥 Videos</a>
+  <a href="tv.html">📺 Live TV</a>
+  <a href="radio.html">📻 Live Radio</a>
+  <a href="gps.html">📍 GPS</a>
+  <a href="weather-radar.html">🌦 Weather Radar</a>
+  <a href="privacy.html">🔐 Privacy</a>
+  <a href="security.html">🛡 Security</a>
+  <button id="logout">↪ Logout</button>
+</nav>
 
-  <div class="freq-tuner">
-    <div class="freq-top">
-      <span>⚡ HIGH-SPEED FREQUENCY TUNER</span>
-      <span id="freqReadout">98.1 FM</span>
+<main id="app">
+  <section class="player-card">
+    <h2 class="player-title" id="radioTitle">📻 একটি রেডিও স্টেশন বেছে নিন</h2>
+    <p class="player-sub" id="radioStatus">নিচের যেকোনো রেডিও বক্সে চাপ দিন অথবা অডিও স্ট্রিম লিংক দিন</p>
+    <audio id="radioAudio" controls></audio>
+
+    <div class="custom-url-row">
+      <input type="url" id="customRadioUrl" placeholder="https://example.com/radio/stream.mp3">
+      <button type="button" id="playCustomRadioBtn">▶️ প্লে রেডিও</button>
     </div>
-    <input
-      type="range"
-      id="freqSlider"
-      class="freq-slider"
-      min="0"
-      max="100"
-      value="25"
-      aria-label="Frequency Tuner"
-    >
+  </section>
+
+  <div class="section-banner">📻 LIVE RADIO STATIONS</div>
+  <div class="two-line-grid" id="radioGrid">
+    <button type="button" class="two-line-box radio-box"
+      data-title="BBC World Service Radio"
+      data-url="https://stream.live.vc.bbcmedia.co.uk/bbc_world_service">
+      <span class="box-emoji">🎙</span>
+      <span class="line-one">বিবিসি ওয়ার্ল্ড রেডিও</span>
+      <span class="line-two">BBC WORLD RADIO</span>
+    </button>
+
+    <button type="button" class="two-line-box radio-box"
+      data-title="Radio 1 Global Stream"
+      data-url="https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one">
+      <span class="box-emoji">🎵</span>
+      <span class="line-one">মিউজিক রেডিও ১</span>
+      <span class="line-two">MUSIC FM LIVE</span>
+    </button>
+
+    <button type="button" class="two-line-box radio-box"
+      data-title="World News Audio Feed"
+      data-url="https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm">
+      <span class="box-emoji">📰</span>
+      <span class="line-one">নিউজ ও টক রেডিও</span>
+      <span class="line-two">NEWS & TALK FM</span>
+    </button>
+
+    <button type="button" class="two-line-box radio-box"
+      data-title="Custom Radio Stream"
+      data-url="">
+      <span class="box-emoji">📻</span>
+      <span class="line-one">কাস্টম রেডিও</span>
+      <span class="line-two">MP3 / AAC STREAM</span>
+    </button>
   </div>
 
-  <select id="stationSelect" class="station-select" aria-label="Select Radio Station">
-    <option value="">স্টেশন লোড হচ্ছে...</option>
-  </select>
+  <div id="syncStatus">AYNA BOOK Radio Ready</div>
 
-  <input
-    type="url"
-    id="customRadioUrl"
-    class="custom-url-input"
-    placeholder="অথবা সরাসরি .mp3 / .aac / .m3u8 রেডিও স্ট্রিম লিংক দিন..."
-  >
-
-  <div class="controls">
-    <button type="button" class="radio-btn" id="playRadioBtn">▶ PLAY</button>
-    <button type="button" class="radio-btn" id="stopRadioBtn">■ STOP</button>
-    <button type="button" class="radio-btn" id="nextStationBtn">⏭ NEXT</button>
-    <button type="button" class="radio-btn" id="reloadListBtn">🔄 REFRESH ALL</button>
-
-    <div class="volume-wrap">
-      <label for="volumeRange">🔊</label>
-      <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.9">
-    </div>
+  <div class="contact-line">
+    <strong>AYNA BOOK ★</strong>
+    Contact: aynabookofficial@gmail.com
   </div>
+</main>
 
-  <audio id="radioAudio" controls preload="none"></audio>
+<nav class="bottom-nav">
+  <a href="index.html"><span>🏠</span>Home</a>
+  <a href="reels.html"><span>🎬</span>Reels</a>
+  <a href="friends.html"><span>👥</span>Friends</a>
+  <a href="marketplace.html"><span>🏪</span>Market</a>
+  <a href="notifications.html"><span>🔔</span>Alerts</a>
+  <a href="profile.html"><span>👤</span>Profile</a>
+</nav>
 
-  <div class="live-meta">
-    <div class="live-badge" id="stationBandTag">ALL.API.RADIO-BROWSER.INFO • HIGH-SPEED AM/FM ENGINE</div>
-    <p class="status-msg" id="radioStatus">বাংলাদেশ ও বিশ্ব রেডিও ফ্রিকোয়েন্সি লোড করা হচ্ছে...</p>
-  </div>
-</div>
+<div id="toast"></div>
+<footer>© <span id="year"></span> AYNA BOOK · MY WORLD. MY STORY.</footer>
 
-<script src="radio.js"></script>
+<script type="module" src="./radio.js"></script>
 </body>
 </html>
