@@ -6,110 +6,420 @@
 <meta name="theme-color" content="#061747">
 <title>AYNA BOOK | My World</title>
 
-<link rel="stylesheet" href="./style.css">
-
 <style>
-/* Home Hero & Profile Specific Layout */
-.hero {
-  text-align: center;
-  padding: 40px 16px;
-  border: 6px solid var(--gold);
-  background: var(--blue);
+:root {
+  --navy: #061747;
+  --blue: #102c68;
+  --blue-dark: #071b49;
+  --gold: #ffd500;
+  --gold-soft: #ffe58a;
+  --gold-border: #d5ad26;
+  --danger: #78232e;
+  --white: #ffffff;
 }
-.hero h1 {
-  font-size: clamp(46px, 8.5vw, 96px);
-  margin: 12px 0;
-  line-height: 1.15;
-  font-weight: 900;
+
+* {
+  box-sizing: border-box;
 }
-.hero p {
-  font-size: clamp(28px, 4.5vw, 48px);
-  font-weight: bold;
-  margin: 14px 0;
-  line-height: 1.3;
+
+html {
+  font-size: 16px;
 }
-.profile {
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--white);
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+  overflow-x: hidden;
+  padding-bottom: 84px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Top Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 30px 16px;
-  margin-top: 20px;
-  border: 6px solid var(--gold);
-  background: var(--blue);
-  text-align: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
 }
-#profilePhoto {
-  width: 180px;
-  height: 180px;
-  border: 6px solid var(--gold);
-  object-fit: cover;
-}
-.profile-info {
-  min-width: 0;
-  width: 100%;
-}
-.profile-info h2 {
-  font-size: clamp(40px, 7vw, 76px);
-  overflow-wrap: anywhere;
-  margin: 10px 0;
-  font-weight: 900;
-}
-.profile-info p {
-  font-size: clamp(26px, 4.2vw, 42px);
-  overflow-wrap: anywhere;
-  margin: 8px 0;
-  font-weight: bold;
-}
-.qr-area {
+
+.header-left {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 10px;
 }
-#qrCode {
-  width: 170px;
-  height: 170px;
-  background: white;
-  padding: 8px;
-  border: 5px solid var(--gold);
+
+#menuButton {
+  width: 44px;
+  height: 40px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  font-size: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-#qrCode img {
-  max-width: 100%;
-  height: auto;
+
+.brand {
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
 }
-.qr-area small {
+
+.gold {
+  color: var(--gold);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win-btn {
+  width: 34px;
+  height: 30px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.global-badge {
+  background: var(--blue-dark);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--gold);
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* Main Container */
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 10px;
+}
+
+/* Top Profile Bar (Like Image 2) */
+.profile-top {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--blue);
+  border: 3px solid var(--gold);
+  border-radius: 8px;
+}
+
+#profilePhoto {
+  width: 78px;
+  height: 88px;
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-meta {
+  text-align: center;
+  min-width: 0;
+}
+
+.profile-meta h2 {
+  margin: 0;
+  font-size: clamp(18px, 4.2vw, 28px);
+  font-weight: 900;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+.profile-meta p {
+  margin: 4px 0 0;
+  font-size: clamp(12px, 2.8vw, 16px);
+  color: #dce6ff;
+  overflow-wrap: anywhere;
+}
+
+.profile-meta .friends-line {
+  color: var(--gold);
+  font-size: clamp(15px, 3.6vw, 22px);
+  font-weight: 900;
+  margin-top: 4px;
+}
+
+.qr-box-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#qrCode {
+  width: 74px;
+  height: 74px;
+  background: var(--white);
+  padding: 3px;
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#qrCode img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Quick Create Strip (4 buttons in a row) */
+.quick-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quick-row a {
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 10px 4px;
+  text-align: center;
+  font-size: clamp(13px, 3vw, 18px);
+  font-weight: 900;
+  line-height: 1.25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.quick-row .q-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Section Banner */
+.section-banner {
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  color: var(--white);
+  font-size: clamp(16px, 3.8vw, 24px);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+/* 2-Column Big Square Boxes (Like Image 2) */
+.square-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sq-card {
+  aspect-ratio: 1 / 1;
+  min-height: 190px;
+  background: linear-gradient(155deg, #16377a 0%, #071944 100%);
+  border: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.sq-card:active {
+  transform: scale(0.97);
+}
+
+.sq-card .emoji {
+  font-size: clamp(46px, 11vw, 76px);
+  line-height: 1;
+}
+
+.sq-card .label {
+  font-size: clamp(20px, 4.8vw, 32px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+/* Drawer Menu */
+#drawerBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  z-index: 19;
+}
+
+#drawerBackdrop.open {
+  display: block;
+}
+
+#drawer {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(340px, 86vw);
+  overflow-y: auto;
+  padding: 14px;
+  background: var(--blue-dark);
+  border-right: 3px solid var(--gold);
+  transform: translateX(-110%);
+  transition: transform 0.22s ease;
+}
+
+#drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   color: var(--gold);
   font-size: 24px;
   font-weight: 900;
+  margin-bottom: 14px;
 }
-.ticker {
-  margin: 24px 0;
-  padding: 22px;
-  border: 5px solid var(--gold);
-  background: #091f50;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.ticker span {
-  display: inline-block;
-  color: var(--gold);
-  font-size: clamp(32px, 5vw, 54px);
+
+#closeMenu {
+  background: var(--danger);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  padding: 4px 14px;
+  font-size: 24px;
   font-weight: 900;
-  animation: scroll 24s linear infinite;
 }
-@keyframes scroll {
-  from { transform: translateX(100%); }
-  to { transform: translateX(-100%); }
+
+#drawer a,
+#logout {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  margin: 8px 0;
+  background: var(--blue);
+  border: 2px solid var(--gold-border);
+  border-radius: 8px;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 800;
 }
+
+#logout {
+  background: var(--danger);
+}
+
+/* Footer & Status */
+#syncStatus {
+  text-align: center;
+  color: var(--gold-soft);
+  padding: 18px 8px 6px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 14px 8px 24px;
+  font-size: 14px;
+  color: #dce6ff;
+}
+
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 900;
+  font-size: 16px;
+  max-width: 90%;
+  text-align: center;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--blue-dark);
+  border-top: 3px solid var(--gold);
+}
+
+.bottom-nav a {
+  padding: 8px 2px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.bottom-nav span {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 2px;
+}
+
 @media (min-width: 700px) {
-  .profile {
-    display: grid;
-    grid-template-columns: 200px 1fr 200px;
-    text-align: center;
+  .square-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sq-card {
+    min-height: 240px;
   }
 }
 </style>
@@ -117,8 +427,15 @@
 
 <body>
 <header>
-  <button id="menuButton" aria-label="Open menu">☰</button>
-  <div class="brand">AYNA <span class="gold">BOOK ★</span></div>
+  <div class="header-left">
+    <button id="menuButton" aria-label="Open menu">☰</button>
+    <div class="brand">AYNA <span class="gold">BOOK ★</span></div>
+  </div>
+  <div class="header-right">
+    <button class="win-btn" id="minBtn" title="Minimize">□</button>
+    <button class="win-btn" id="closeWinBtn" title="Close">×</button>
+    <div class="global-badge">AYNA BOOK<br>GLOBAL</div>
+  </div>
 </header>
 
 <div id="drawerBackdrop"></div>
@@ -148,66 +465,53 @@
 </nav>
 
 <main id="app">
-  <section class="hero">
-    <h1>MY WORLD. MY STORY.</h1>
-    <h1 class="gold">MY AYNA BOOK ★</h1>
-    <p>Connect • Create • Share • Protect</p>
-    <p>আপনার পৃথিবী, আপনার গল্প, আপনার আয়না বুক।</p>
-  </section>
-
-  <section class="profile">
+  <!-- Profile Card -->
+  <section class="profile-top">
     <img id="profilePhoto"
-      src="https://placehold.co/200x200/ffffff/071b49?text=AYNA"
+      src="https://placehold.co/150x170/ffffff/071b49?text=AYNA"
       alt="Profile Photo">
-    <div class="profile-info">
-      <h2 id="userName">AYNA User</h2>
+    <div class="profile-meta">
+      <h2 id="userName">AYNA BOOK USER</h2>
       <p id="userEmail">Welcome to AYNA BOOK</p>
-      <p id="friendCount">GLOBAL MEMBER</p>
+      <p class="friends-line" id="friendCount">0 friends</p>
     </div>
-    <div class="qr-area">
+    <div class="qr-box-wrap">
       <div id="qrCode"></div>
-      <small>MY QR CODE</small>
     </div>
   </section>
 
-  <div class="ticker">
-    <span>🔴 LIVE • 🌍 বাংলাদেশ ও বিশ্বের খবর • WORLD NEWS • AYNA BOOK GLOBAL • CONNECT • CREATE • SHARE •</span>
+  <!-- Quick Create Strip -->
+  <div class="quick-row">
+    <a href="post.html"><span class="q-icon">✍️</span>লেখা পোস্ট</a>
+    <a href="audio-video-messaging.html"><span class="q-icon">🎙</span>অডিও পোস্ট</a>
+    <a href="videos.html"><span class="q-icon">▶️</span>ভিডিও পোস্ট</a>
+    <a href="tv-live.html"><span class="q-icon">📡</span>লাইভ ভিডিও</a>
   </div>
 
-  <h2 class="section-title">✍️ CREATE & SHARE</h2>
-  <div class="quick">
-    <a href="post.html">✍️<br>লেখা পোস্ট</a>
-    <a href="audio-video-messaging.html">🎙<br>অডিও পোস্ট</a>
-    <a href="videos.html">▶️<br>ভিডিও পোস্ট</a>
-    <a href="tv-live.html">📡<br>লাইভ ভিডিও</a>
+  <!-- Section 1: Social & Communication -->
+  <div class="section-banner">💬 SOCIAL & COMMUNICATION</div>
+  <div class="square-grid">
+    <a class="sq-card" href="profile.html"><span class="emoji">👤</span><span class="label">My Profile</span></a>
+    <a class="sq-card" href="friends.html"><span class="emoji">👥</span><span class="label">Friends & Connections</span></a>
+    <a class="sq-card" href="stories.html"><span class="emoji">⭕</span><span class="label">Stories</span></a>
+    <a class="sq-card" href="reels.html"><span class="emoji">🎬</span><span class="label">Reels & Short Videos</span></a>
+    <a class="sq-card" href="notifications.html"><span class="emoji">🔔</span><span class="label">Notifications</span></a>
+    <a class="sq-card" href="photos.html"><span class="emoji">🖼</span><span class="label">Memories</span></a>
+    <a class="sq-card" href="messenger.html"><span class="emoji">💬</span><span class="label">Messenger</span></a>
+    <a class="sq-card" href="groups.html"><span class="emoji">👨‍👩‍👧</span><span class="label">Groups</span></a>
   </div>
 
-  <h2 class="section-title">🌍 AYNA BOOK DASHBOARD</h2>
-  <div class="quick">
-    <a href="profile.html">👤<br>MY PROFILE</a>
-    <a href="videos.html">▶️<br>VIDEO</a>
-    <a href="index.html">🏠<br>HOME</a>
-    <a href="messenger.html">💬<br>MESSENGER</a>
-  </div>
-
-  <h2 class="section-title">📱 ALL FEATURES</h2>
-  <div class="feature-grid" id="featureContainer">
-    <a class="feature-card" href="index.html"><span class="emoji">🏠</span>Home</a>
-    <a class="feature-card" href="reels.html"><span class="emoji">🎬</span>Reels</a>
-    <a class="feature-card" href="friends.html"><span class="emoji">👥</span>Friends</a>
-    <a class="feature-card" href="marketplace.html"><span class="emoji">🏪</span>Market</a>
-    <a class="feature-card" href="notifications.html"><span class="emoji">🔔</span>Alerts</a>
-    <a class="feature-card" href="profile.html"><span class="emoji">👤</span>Profile</a>
-    <a class="feature-card" href="messenger.html"><span class="emoji">💬</span>Messenger</a>
-    <a class="feature-card" href="groups.html"><span class="emoji">👨‍👩‍👧</span>Groups</a>
-    <a class="feature-card" href="tv-live.html"><span class="emoji">📡</span>Live</a>
-    <a class="feature-card" href="photos.html"><span class="emoji">🖼</span>Photos</a>
-    <a class="feature-card" href="stories.html"><span class="emoji">📖</span>Stories</a>
-    <a class="feature-card" href="gps.html"><span class="emoji">📍</span>GPS</a>
-    <a class="feature-card" href="compass.html"><span class="emoji">🧭</span>Compass</a>
-    <a class="feature-card" href="weather-radar.html"><span class="emoji">🌦</span>Weather</a>
-    <a class="feature-card" href="radio-tv.html"><span class="emoji">📻</span>Radio & TV</a>
-    <a class="feature-card" href="security.html"><span class="emoji">🛡</span>Security</a>
+  <!-- Section 2: Media, Market & Tools -->
+  <div class="section-banner">📱 MEDIA, MARKET & TOOLS</div>
+  <div class="square-grid" id="featureContainer">
+    <a class="sq-card" href="marketplace.html"><span class="emoji">🏪</span><span class="label">Market</span></a>
+    <a class="sq-card" href="videos.html"><span class="emoji">🎥</span><span class="label">Videos</span></a>
+    <a class="sq-card" href="tv-live.html"><span class="emoji">📡</span><span class="label">Live</span></a>
+    <a class="sq-card" href="radio-tv.html"><span class="emoji">📻</span><span class="label">Radio & TV</span></a>
+    <a class="sq-card" href="gps.html"><span class="emoji">📍</span><span class="label">GPS</span></a>
+    <a class="sq-card" href="compass.html"><span class="emoji">🧭</span><span class="label">Compass</span></a>
+    <a class="sq-card" href="weather-radar.html"><span class="emoji">🌦</span><span class="label">Weather</span></a>
+    <a class="sq-card" href="security.html"><span class="emoji">🛡</span><span class="label">Security</span></a>
   </div>
 
   <div id="syncStatus">AYNA BOOK Dashboard Ready</div>
@@ -217,12 +521,14 @@
   <a href="index.html"><span>🏠</span>Home</a>
   <a href="reels.html"><span>🎬</span>Reels</a>
   <a href="friends.html"><span>👥</span>Friends</a>
-  <a href="messenger.html"><span>💬</span>Chat</a>
-  <a href="#" id="moreButton"><span>•••</span>More</a>
+  <a href="marketplace.html"><span>🏪</span>Market</a>
+  <a href="notifications.html"><span>🔔</span>Alerts</a>
+  <a href="profile.html"><span>👤</span>Profile</a>
 </nav>
 
 <div id="toast"></div>
 <footer>© <span id="year"></span> AYNA BOOK · MY WORLD. MY STORY.</footer>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module" src="./index.js"></script>
 </body>
