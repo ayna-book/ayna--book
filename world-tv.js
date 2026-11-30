@@ -85,7 +85,11 @@ if (closeWinBtn) {
 function playTvChannel(title, url) {
   if (!url) {
     if (customTvUrl) customTvUrl.focus();
-    showToast("একটি টিভি স্ট্রিম লিংক (.m3u8) লিখুন");
+    if (tvTitle) tvTitle.textContent = `📺 ${title}`;
+    if (tvStatus) {
+      tvStatus.textContent = "এই চ্যানেলের লাইভ স্ট্রিম লিংক (.m3u8) নিচের বক্সে পেস্ট করে প্লে করুন";
+    }
+    showToast("স্ট্রিম লিংক (.m3u8) দিন বা পেস্ট করুন");
     return;
   }
 
@@ -107,7 +111,7 @@ function playTvChannel(title, url) {
     });
     hls.on(window.Hls.Events.ERROR, () => {
       if (tvStatus) {
-        tvStatus.textContent = "⚠️ এই টিভি স্ট্রিমটি এখন ব্রাউজারে চালানো যাচ্ছে না";
+        tvStatus.textContent = "⚠️ এই লিংকটি এখন ব্রাউজারে চালানো যাচ্ছে না (CORS/Stream অফলাইন থাকতে পারে)";
       }
     });
   } else {
@@ -124,7 +128,9 @@ tvBoxes.forEach((box) => {
   box.addEventListener("click", () => {
     tvBoxes.forEach((b) => b.classList.remove("active"));
     box.classList.add("active");
-    playTvChannel(box.dataset.title || "Live TV", box.dataset.url || "");
+    const title = box.dataset.title || "Live TV";
+    const url = box.dataset.url || "";
+    playTvChannel(title, url);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 });
@@ -136,9 +142,19 @@ if (playCustomTvBtn) {
   });
 }
 
+// Sync custom stream URLs from Firebase Realtime Database (/tv_channels)
 onValue(ref(db, "tv_channels"), (snapshot) => {
   const data = snapshot.val();
   if (!data) return;
+
+  tvBoxes.forEach((box) => {
+    const serial = box.dataset.serial;
+    if (serial && data[serial] && data[serial].url) {
+      box.dataset.url = data[serial].url;
+      if (data[serial].title) box.dataset.title = data[serial].title;
+    }
+  });
+
   if (syncStatus) syncStatus.textContent = "🟢 Live TV Channels Synced";
 });
 
