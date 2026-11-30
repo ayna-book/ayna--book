@@ -4,161 +4,307 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071b49">
-<title>AYNA BOOK</title>
+<meta name="theme-color" content="#061747">
+<title>AYNA BOOK | My World</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#071b49;color:#fff;font-family:Arial,sans-serif}
-a{text-decoration:none;color:inherit}
-button{font:inherit;cursor:pointer}
-header{height:70px;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#061538;border-bottom:2px solid #ffd700;position:sticky;top:0;z-index:10}
-#menuButton{width:48px;height:48px;font-size:29px;color:white;background:#102858;border:2px solid #ffd700;border-radius:10px}
-.brand{font-size:26px;font-weight:bold}
-.brand span{color:#ffd700}
-.header-right{margin-left:auto;color:#ffd700;font-size:13px}
-main{max-width:1100px;margin:auto;padding:14px}
-.hero{text-align:center;padding:22px 10px;background:#102858;border:2px solid #ffd700;border-radius:18px}
-.hero h1{font-size:29px;margin:8px 0}
-.hero p{font-size:17px;line-height:1.6;margin:8px}
-.gold{color:#ffd700}
-.profile{display:flex;align-items:center;gap:12px;padding:13px;margin-top:15px;background:#102858;border:2px solid #ffd700;border-radius:16px}
-#profilePhoto{width:76px;height:76px;border-radius:50%;border:3px solid #ffd700;object-fit:cover;background:white}
-.profile-info{flex:1;min-width:0}
-.profile-info h2{font-size:20px;margin:0 0 7px;overflow-wrap:anywhere}
-.profile-info p{font-size:13px;margin:4px 0;overflow-wrap:anywhere}
-.qr-area{text-align:center}
-#qrCode{width:82px;height:82px;background:white;border-radius:6px}
-.qr-area small{display:block;color:#ffd700;font-size:11px}
-.ticker{overflow:hidden;white-space:nowrap;background:#061538;border:2px solid #ffd700;border-radius:12px;margin:15px 0;padding:13px 0}
-.ticker span{display:inline-block;padding-left:100%;font-size:16px;font-weight:bold;color:#ffd700;animation:move 28s linear infinite}
-@keyframes move{to{transform:translateX(-100%)}}
-.section-title{font-size:23px;color:#ffd700;border-bottom:1px solid #a98e2b;padding-bottom:9px;margin:25px 0 13px}
-.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.feature-card{min-height:112px;border:2px solid #d9b52e;border-radius:15px;background:linear-gradient(145deg,#17376e,#0a204e);color:white;font-size:17px;font-weight:bold;padding:13px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.feature-card:active{background:#294d86}
-.feature-card .emoji{font-size:30px;margin-bottom:8px}
-.feature-card small{font-size:12px;color:#ffe58a;margin-top:5px}
-.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
-.quick a{padding:15px 7px;text-align:center;background:#17376e;border:2px solid #ffd700;border-radius:12px;font-size:16px;font-weight:bold}
-#drawerBackdrop{display:none;position:fixed;inset:0;background:#0009;z-index:19}
-#drawerBackdrop.open{display:block}
-#drawer{position:fixed;top:0;bottom:0;left:0;width:min(310px,85vw);padding:16px;background:#061538;border-right:2px solid #ffd700;z-index:20;transform:translateX(-110%);transition:.25s;overflow-y:auto}
-#drawer.open{transform:translateX(0)}
-.drawer-head{display:flex;justify-content:space-between;align-items:center;color:#ffd700;font-size:22px;margin-bottom:15px}
-#closeMenu{font-size:25px;background:#67232d;color:white;border:1px solid #ffd700;border-radius:8px;padding:3px 12px}
-#drawer a,#logout{display:block;width:100%;padding:13px;margin:8px 0;background:#102858;border:1px solid #a98e2b;border-radius:10px;text-align:left;font-size:16px;color:white}
-#logout{background:#67232d}
-#modalBackdrop{display:none;position:fixed;inset:0;background:#000b;z-index:30;padding:15px;overflow-y:auto;align-items:center;justify-content:center}
-#modalBackdrop.open{display:flex}
-.modal{width:100%;max-width:550px;max-height:90vh;overflow-y:auto;background:#0b2250;border:2px solid #ffd700;border-radius:17px;padding:16px}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#modalTitle{color:#ffd700;font-size:22px}
-#modalClose{background:#67232d;color:white;border:1px solid #ffd700;border-radius:8px;padding:8px 13px}
-#innerGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-#innerGrid a,#innerGrid button{background:#17376e;border:1px solid #ffd700;border-radius:10px;padding:14px;color:white;text-align:center;font-size:15px}
-.modal-note{margin-top:17px}
-.modal-note label{display:block;color:#ffd700;margin-bottom:7px}
-#featureNote{width:100%;min-height:75px;border-radius:9px;padding:10px}
-#saveNote{margin-top:8px;background:#ffd700;color:#071b49;border:0;border-radius:8px;padding:11px 18px;font-weight:bold}
-#featureNote{background:white;color:#111}
-#featureNote::placeholder{color:#666}
-#syncStatus{text-align:center;color:#ffe58a;font-size:13px;margin:18px 0}
-footer{text-align:center;padding:24px 10px;color:#d9dff0;font-size:13px}
-#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;background:#ffd700;color:#071b49;border-radius:10px;padding:12px 18px;font-weight:bold;max-width:90%;text-align:center}
-@media(min-width:700px){.feature-grid{grid-template-columns:repeat(3,1fr)}.quick{grid-template-columns:repeat(4,1fr)}.hero h1{font-size:38px}}
-@media(max-width:380px){.brand{font-size:22px}.profile{gap:8px;padding:10px}#profilePhoto{width:63px;height:63px}#qrCode{width:70px;height:70px}.feature-card{font-size:15px;min-height:105px}}
+:root {
+  --navy:#061747;
+  --blue:#102c68;
+  --gold:#ffd500;
+  --white:#fff;
+  --line:4px;
+}
+* {box-sizing:border-box}
+html {font-size:20px}
+body {
+  margin:0;
+  background:var(--navy);
+  color:white;
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+a {color:inherit;text-decoration:none}
+button {font:inherit;cursor:pointer;color:inherit}
+header {
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;gap:14px;
+  padding:12px;
+  background:var(--navy);
+  border:var(--line) solid var(--gold);
+}
+#menuButton {
+  width:65px;height:60px;
+  background:var(--blue);
+  border:3px solid var(--gold);
+  font-size:36px;
+}
+.brand {
+  flex:1;text-align:center;
+  font-size:clamp(25px,5vw,48px);
+  font-weight:900;
+}
+.gold {color:var(--gold)}
+main {max-width:1200px;margin:auto;padding:12px}
+.hero {
+  text-align:center;
+  padding:22px 8px;
+  border:4px solid var(--gold);
+  background:var(--blue);
+}
+.hero h1 {font-size:clamp(28px,5vw,48px);margin:8px}
+.hero p {font-size:22px}
+.profile {
+  display:grid;
+  grid-template-columns:100px 1fr 100px;
+  align-items:center;gap:12px;
+  padding:12px;margin-top:12px;
+  border:4px solid var(--gold);
+  background:var(--blue);
+}
+#profilePhoto {
+  width:100px;height:100px;
+  border:4px solid var(--gold);
+  object-fit:cover;
+}
+.profile-info {min-width:0;text-align:center}
+.profile-info h2 {
+  font-size:clamp(21px,4vw,36px);
+  overflow-wrap:anywhere;margin:5px;
+}
+.profile-info p {font-size:18px;overflow-wrap:anywhere}
+.qr-area {text-align:center}
+#qrCode {
+  width:90px;height:90px;background:white;
+  display:flex;align-items:center;justify-content:center;
+}
+#qrCode img {max-width:100%}
+.qr-area small {color:var(--gold);font-size:13px}
+.ticker {
+  margin:14px 0;padding:12px;
+  border:3px solid var(--gold);
+  background:#091f50;
+  overflow:hidden;white-space:nowrap;
+}
+.ticker span {
+  display:inline-block;
+  color:var(--gold);
+  font-size:21px;font-weight:bold;
+  animation:scroll 24s linear infinite;
+}
+@keyframes scroll {
+  from {transform:translateX(100%)}
+  to {transform:translateX(-100%)}
+}
+.section-title {
+  color:var(--gold);
+  font-size:clamp(23px,4vw,32px);
+  border-bottom:3px solid var(--gold);
+  padding-bottom:10px;
+  margin:25px 0 14px;
+}
+.quick {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.quick a,.feature-card {
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;text-align:center;
+  min-height:125px;padding:12px 5px;
+  background:linear-gradient(145deg,#173b80,#071b49);
+  border:4px solid var(--gold);
+  font-size:clamp(18px,3.5vw,27px);
+  font-weight:bold;
+}
+.feature-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.feature-card {min-height:115px}
+.feature-card .emoji {font-size:42px;margin-bottom:8px}
+.feature-card small {font-size:15px;color:#ffe58a}
+#drawerBackdrop {
+  display:none;position:fixed;inset:0;
+  background:#000b;z-index:19;
+}
+#drawerBackdrop.open {display:block}
+#drawer {
+  position:fixed;z-index:20;top:0;bottom:0;left:0;
+  width:min(350px,88vw);overflow-y:auto;
+  padding:14px;background:#061538;
+  border-right:4px solid var(--gold);
+  transform:translateX(-110%);
+  transition:.25s;
+}
+#drawer.open {transform:translateX(0)}
+.drawer-head {
+  display:flex;justify-content:space-between;
+  align-items:center;color:var(--gold);
+  font-size:24px;margin-bottom:15px;
+}
+#closeMenu {
+  background:#78232e;border:2px solid var(--gold);
+  padding:7px 16px;font-size:25px;
+}
+#drawer a,#logout {
+  display:block;width:100%;padding:14px;
+  margin:9px 0;background:var(--blue);
+  border:2px solid #d5ad26;text-align:left;
+  font-size:19px;
+}
+#logout {background:#78232e}
+#syncStatus {
+  text-align:center;color:#ffe58a;
+  padding:20px;font-size:16px;
+}
+footer {
+  text-align:center;padding:25px 8px;
+  border-top:2px solid var(--gold);
+  font-size:16px;
+}
+#toast {
+  display:none;position:fixed;bottom:90px;left:50%;
+  transform:translateX(-50%);z-index:100;
+  background:var(--gold);color:#071747;
+  padding:13px 20px;font-weight:bold;
+  max-width:90%;text-align:center;
+}
+.bottom-nav {
+  position:sticky;bottom:0;z-index:9;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:#061538;
+  border-top:3px solid var(--gold);
+}
+.bottom-nav a {
+  padding:10px 2px;text-align:center;
+  font-size:14px;font-weight:bold;
+}
+.bottom-nav span {display:block;font-size:27px}
+@media(min-width:700px) {
+  .feature-grid {grid-template-columns:repeat(4,1fr)}
+  .quick {grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:420px) {
+  .profile {grid-template-columns:72px 1fr 70px;gap:6px}
+  #profilePhoto {width:70px;height:70px}
+  #qrCode {width:65px;height:65px}
+  .profile-info p {font-size:13px}
+  .feature-card {min-height:105px}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
-<button id="menuButton" aria-label="মেনু">☰</button>
-<div class="brand">AYNA <span>BOOK</span></div>
-<div class="header-right">GLOBAL</div>
+  <button id="menuButton" aria-label="Open menu">☰</button>
+  <div class="brand">AYNA <span class="gold">BOOK ★</span></div>
 </header>
 
 <div id="drawerBackdrop"></div>
 <nav id="drawer">
-<div class="drawer-head">
-<strong>AYNA BOOK</strong>
-<button id="closeMenu">×</button>
-</div>
-<a href="index.html">🏠 হোম / ড্যাশবোর্ড</a>
-<a href="profile.html">👤 আমার প্রোফাইল</a>
-<a href="post.html">✍️ নতুন পোস্ট</a>
-<a href="messenger.html">💬 মেসেঞ্জার</a>
-<a href="friends.html">👥 বন্ধু</a>
-<a href="reels.html">🎬 রিলস</a>
-<a href="stories.html">📖 স্টোরি</a>
-<a href="notifications.html">🔔 নোটিফিকেশন</a>
-<a href="photos.html">🖼️ ছবি</a>
-<a href="videos.html">🎥 ভিডিও</a>
-<a href="radio-tv.html">📻 রেডিও ও টিভি</a>
-<a href="gps.html">📍 GPS</a>
-<a href="compass.html">🧭 কম্পাস</a>
-<a href="weather-radar.html">🌦️ আবহাওয়া রাডার</a>
-<a href="global-alert.html">🚨 জরুরি সতর্কতা</a>
-<a href="privacy.html">🔐 গোপনীয়তা</a>
-<button id="logout">↪ লগআউট</button>
+  <div class="drawer-head">
+    <strong>AYNA BOOK</strong>
+    <button id="closeMenu">×</button>
+  </div>
+  <a href="index.html">🏠 Home</a>
+  <a href="profile.html">👤 My Profile</a>
+  <a href="post.html">✍️ Create Post</a>
+  <a href="messenger.html">💬 Messenger</a>
+  <a href="friends.html">👥 Friends</a>
+  <a href="reels.html">🎬 Reels</a>
+  <a href="stories.html">📖 Stories</a>
+  <a href="groups.html">👨‍👩‍👧 Groups</a>
+  <a href="marketplace.html">🏪 Market</a>
+  <a href="notifications.html">🔔 Alerts</a>
+  <a href="photos.html">🖼 Photos</a>
+  <a href="videos.html">🎥 Videos</a>
+  <a href="radio-tv.html">📻 Radio & TV</a>
+  <a href="gps.html">📍 GPS</a>
+  <a href="weather-radar.html">🌦 Weather Radar</a>
+  <a href="privacy.html">🔐 Privacy</a>
+  <a href="security.html">🛡 Security</a>
+  <button id="logout">↪ Logout</button>
 </nav>
 
-<main id="app" style="display:none">
-<section class="hero">
-<h1>MY WORLD. MY STORY.</h1>
-<h1 class="gold">MY AYNA BOOK.</h1>
-<p>Connect. Create. Share. Protect.</p>
-<p>আপনার পৃথিবী, আপনার গল্প, আপনার আয়না বুক।</p>
-</section>
+<main id="app">
+  <section class="hero">
+    <h1>MY WORLD. MY STORY.</h1>
+    <h1 class="gold">MY AYNA BOOK ★</h1>
+    <p>Connect • Create • Share • Protect</p>
+    <p>আপনার পৃথিবী, আপনার গল্প, আপনার আয়না বুক।</p>
+  </section>
 
-<section class="profile">
-<img id="profilePhoto" src="https://placehold.co/100x100/ffffff/071b49?text=AYNA" alt="Profile">
-<div class="profile-info">
-<h2 id="userName">AYNA User</h2>
-<p id="userEmail">আপনার ইমেইল</p>
-<p id="friendCount">AYNA BOOK GLOBAL MEMBER</p>
-</div>
-<div class="qr-area">
-<div id="qrCode"></div>
-<small>MY QR CODE</small>
-</div>
-</section>
+  <section class="profile">
+    <img id="profilePhoto"
+      src="https://placehold.co/150x150/ffffff/071b49?text=AYNA"
+      alt="Profile Photo">
+    <div class="profile-info">
+      <h2 id="userName">AYNA User</h2>
+      <p id="userEmail">Welcome to AYNA BOOK</p>
+      <p id="friendCount">GLOBAL MEMBER</p>
+    </div>
+    <div class="qr-area">
+      <div id="qrCode">QR</div>
+      <small>MY QR CODE</small>
+    </div>
+  </section>
 
-<div class="ticker">
-<span>AYNA BOOK GLOBAL NEWS • বাংলাদেশ ও বিশ্বের খবর • WORLD RADIO & TV • GPS • WEATHER RADAR • CONNECT • CREATE • SHARE • PROTECT •</span>
-</div>
+  <div class="ticker">
+    <span>🔴 LIVE • 🌍 বাংলাদেশ ও বিশ্বের খবর • WORLD NEWS • AYNA BOOK GLOBAL • CONNECT • CREATE • SHARE •</span>
+  </div>
 
-<h2 class="section-title">🌍 AYNA BOOK DASHBOARD</h2>
-<div class="quick">
-<a href="post.html">✍️ নতুন পোস্ট</a>
-<a href="messenger.html">💬 মেসেঞ্জার</a>
-<a href="videos.html">🎥 ভিডিও</a>
-<a href="profile.html">👤 প্রোফাইল</a>
-</div>
+  <h2 class="section-title">✍️ CREATE & SHARE</h2>
+  <div class="quick">
+    <a href="post.html">✍️ লেখা পোস্ট</a>
+    <a href="audio-video-messaging.html">🎙 অডিও পোস্ট</a>
+    <a href="videos.html">▶️ ভিডিও পোস্ট</a>
+    <a href="tv-live.html">📡 লাইভ ভিডিও</a>
+  </div>
 
-<h2 class="section-title">📱 সকল ফিচার</h2>
-<div id="featureContainer" class="feature-grid"></div>
+  <h2 class="section-title">🌍 AYNA BOOK DASHBOARD</h2>
+  <div class="quick">
+    <a href="profile.html">👤 MY PROFILE</a>
+    <a href="videos.html">▶️ VIDEO</a>
+    <a href="index.html">🏠 HOME</a>
+    <a href="messenger.html">💬 MESSENGER</a>
+  </div>
 
-<div id="syncStatus">Firebase সংযোগ পরীক্ষা হচ্ছে...</div>
+  <h2 class="section-title">📱 ALL FEATURES</h2>
+  <div class="feature-grid" id="featureContainer">
+    <a class="feature-card" href="index.html"><span class="emoji">🏠</span>Home</a>
+    <a class="feature-card" href="reels.html"><span class="emoji">🎬</span>Reels</a>
+    <a class="feature-card" href="friends.html"><span class="emoji">👥</span>Friends</a>
+    <a class="feature-card" href="marketplace.html"><span class="emoji">🏪</span>Market</a>
+    <a class="feature-card" href="notifications.html"><span class="emoji">🔔</span>Alerts</a>
+    <a class="feature-card" href="profile.html"><span class="emoji">👤</span>Profile</a>
+    <a class="feature-card" href="messenger.html"><span class="emoji">💬</span>Messenger</a>
+    <a class="feature-card" href="groups.html"><span class="emoji">👨‍👩‍👧</span>Groups</a>
+    <a class="feature-card" href="tv-live.html"><span class="emoji">📡</span>Live</a>
+    <a class="feature-card" href="photos.html"><span class="emoji">🖼</span>Photos</a>
+    <a class="feature-card" href="stories.html"><span class="emoji">📖</span>Stories</a>
+    <a class="feature-card" href="gps.html"><span class="emoji">📍</span>GPS</a>
+    <a class="feature-card" href="compass.html"><span class="emoji">🧭</span>Compass</a>
+    <a class="feature-card" href="weather-radar.html"><span class="emoji">🌦</span>Weather</a>
+    <a class="feature-card" href="radio-tv.html"><span class="emoji">📻</span>Radio & TV</a>
+    <a class="feature-card" href="security.html"><span class="emoji">🛡</span>Security</a>
+  </div>
+
+  <div id="syncStatus">AYNA BOOK Dashboard Ready</div>
 </main>
 
-<div id="modalBackdrop">
-<div class="modal">
-<div class="modal-head">
-<h2 id="modalTitle">ফিচার</h2>
-<button id="modalClose">×</button>
-</div>
-<div id="innerGrid"></div>
-<div class="modal-note">
-<label for="featureNote">আপনার ব্যক্তিগত নোট</label>
-<textarea id="featureNote" placeholder="এখানে লিখুন..."></textarea>
-<button id="saveNote">নোট সংরক্ষণ</button>
-</div>
-</div>
-</div>
+<nav class="bottom-nav">
+  <a href="index.html"><span>🏠</span>Home</a>
+  <a href="reels.html"><span>🎬</span>Reels</a>
+  <a href="friends.html"><span>👥</span>Friends</a>
+  <a href="messenger.html"><span>💬</span>Chat</a>
+  <a href="#" id="moreButton"><span>•••</span>More</a>
+</nav>
 
 <div id="toast"></div>
 <footer>© <span id="year"></span> AYNA BOOK · MY WORLD. MY STORY.</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module" src="./index.js"></script>
 </body>
 </html>
