@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK — Live TV (1–500)</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    .tv-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      color: #f8fafc;
+    }
+    .tv-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tv-heading {
+      font-size: 32px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+    .tv-back {
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #facc15;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 800;
+      border: 2px solid #eab308;
+    }
+    .tv-stage {
+      background: #090d16;
+      border: 2px solid #eab308;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    #tvPlayer {
+      width: 100%;
+      max-height: 460px;
+      background: #000000;
+      border-radius: 10px;
+      display: block;
+    }
+    #nowPlaying {
+      margin-top: 12px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #facc15;
+    }
+    #tvStatus {
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .url-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    #streamUrlInput {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 17px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    #saveStreamBtn {
+      padding: 12px 20px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 10px;
+      border: none;
+      background: #eab308;
+      color: #090d16;
+      cursor: pointer;
+    }
+    .tv-filter-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    #channelSearch,
+    #regionFilter {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .square-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .ch-square {
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      cursor: pointer;
+    }
+    .ch-square.active {
+      border-color: #facc15;
+      background: #1e293b;
+    }
+    .ch-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: #facc15;
+    }
+    .ch-name {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .ch-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <main class="tv-wrap">
+    <div class="tv-top">
+      <h1 class="tv-heading">AYNA LIVE TV · ১–৫০০</h1>
+      <a class="tv-back" href="./index.html">হোম</a>
+    </div>
+
+    <section class="tv-stage">
+      <video id="tvPlayer" controls playsinline></video>
+      <div id="nowPlaying">কোনো চ্যানেল নির্বাচন করা হয়নি</div>
+      <div id="tvStatus">সবার ওপরে বা (BD), ভা (IN), পা (PK) ও এশিয়া (ASIA) সাজানো আছে।</div>
+      <div class="url-bar">
+        <input id="streamUrlInput" type="url" placeholder="নির্বাচিত চ্যানেলের .m3u8 বা .mp4 স্ট্রিম লিংক দিন..." />
+        <button id="saveStreamBtn" type="button">লিংক সেভ ও প্লে</button>
+      </div>
+    </section>
+
+    <section class="tv-filter-row">
+      <input id="channelSearch" type="search" placeholder="সিরিয়াল বা চ্যানেল খুঁজুন..." />
+      <select id="regionFilter">
+        <option value="ALL">সব (বা · ভা · পা · এশিয়া)</option>
+        <option value="BD">বা · বাংলাদেশ (BD)</option>
+        <option value="IN">ভা · ভারত (IN)</option>
+        <option value="PK">পা · পাকিস্তান (PK)</option>
+        <option value="ASIA">এশিয়া (ASIA)</option>
+      </select>
+    </section>
+
+    <section id="channelGrid" class="square-grid"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <script type="module" src="./tv-live.js"></script>
+</body>
+</html>
