@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#041338">
-<title>TV | AYNA BOOK</title>
+<title>TV (1–300) | AYNA BOOK</title>
 
 <style>
 :root {
@@ -46,6 +46,7 @@ button {
   color: inherit;
 }
 
+/* Header */
 header {
   position: sticky;
   top: 0;
@@ -80,7 +81,7 @@ header {
 }
 
 .brand {
-  font-size: clamp(20px, 4.8vw, 32px);
+  font-size: clamp(19px, 4.5vw, 30px);
   font-weight: 900;
   white-space: nowrap;
   overflow: hidden;
@@ -123,6 +124,7 @@ header {
   line-height: 1.1;
 }
 
+/* Main */
 main {
   max-width: 1200px;
   margin: auto;
@@ -187,6 +189,31 @@ video {
   font-weight: 900;
 }
 
+/* Search & Serial Jump */
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#channelSearch,
+#serialJumpInput {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--blue);
+  color: var(--white);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+#serialJumpInput {
+  width: 110px;
+  text-align: center;
+}
+
 .section-banner {
   margin: 14px 0 10px;
   padding: 10px 14px;
@@ -198,10 +225,12 @@ video {
   font-weight: 900;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   text-transform: uppercase;
 }
 
+/* 2-Line Square Feature Box Grid */
 .two-line-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -211,7 +240,7 @@ video {
 .two-line-box {
   position: relative;
   aspect-ratio: 1 / 1;
-  min-height: 210px;
+  min-height: 205px;
   width: 100%;
   background: linear-gradient(155deg, #133170 0%, #071842 100%);
   border: 2.5px solid var(--gold);
@@ -246,7 +275,7 @@ video {
   color: var(--navy);
   border: 2px solid var(--white);
   border-radius: 999px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -254,13 +283,13 @@ video {
 }
 
 .two-line-box .box-emoji {
-  font-size: clamp(44px, 10vw, 72px);
+  font-size: clamp(42px, 9.5vw, 68px);
   line-height: 1.1;
   margin-bottom: 4px;
 }
 
 .two-line-box .line-one {
-  font-size: clamp(20px, 4.6vw, 30px);
+  font-size: clamp(19px, 4.4vw, 28px);
   font-weight: 900;
   line-height: 1.25;
   color: var(--white);
@@ -268,7 +297,7 @@ video {
 }
 
 .two-line-box .line-two {
-  font-size: clamp(13px, 3vw, 19px);
+  font-size: clamp(12px, 2.8vw, 18px);
   font-weight: 900;
   line-height: 1.2;
   color: var(--gold);
@@ -277,6 +306,7 @@ video {
   overflow-wrap: anywhere;
 }
 
+/* Drawer */
 #drawerBackdrop {
   display: none;
   position: fixed;
@@ -345,6 +375,7 @@ video {
   background: var(--danger);
 }
 
+/* Status, Toast & Footer */
 #syncStatus {
   text-align: center;
   color: var(--gold-soft);
@@ -389,6 +420,7 @@ footer {
   text-align: center;
 }
 
+/* Bottom Navigation */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -420,7 +452,7 @@ footer {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .two-line-box {
-    min-height: 250px;
+    min-height: 240px;
   }
 }
 </style>
@@ -430,7 +462,7 @@ footer {
 <header>
   <div class="header-left">
     <button id="menuButton" aria-label="Open menu">☰</button>
-    <div class="brand">LIVE TV • <span class="gold">AYNA BOOK ★</span></div>
+    <div class="brand">TV (1–300) • <span class="gold">AYNA BOOK ★</span></div>
   </div>
   <div class="header-right">
     <button class="win-btn" id="minBtn" title="Minimize">□</button>
@@ -470,199 +502,36 @@ footer {
 
 <main id="app">
   <section class="player-card">
-    <h2 class="player-title" id="tvTitle">📺 ১, ২, ৩, ৪, ৫... সিরিয়াল থেকে চ্যানেল বেছে নিন</h2>
-    <p class="player-sub" id="tvStatus">বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়ার চ্যানেল উপরে রাখা হয়েছে</p>
+    <h2 class="player-title" id="tvTitle">📺 চ্যানেল ১ থেকে ৩০০ — যেকোনো নম্বর বেছে নিন</h2>
+    <p class="player-sub" id="tvStatus">বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১–১৫০) উপরে এবং গ্লোবাল (১৫১–৩০০) নিচে রাখা হয়েছে</p>
     <video id="tvVideo" controls playsinline></video>
 
     <div class="custom-url-row">
       <input type="url" id="customTvUrl" placeholder="https://example.com/tv/live.m3u8">
       <button type="button" id="playCustomTvBtn">▶️ প্লে টিভি</button>
     </div>
+
+    <div class="filter-bar">
+      <input type="search" id="channelSearch" placeholder="চ্যানেলের নাম বা নম্বর দিয়ে খুঁজুন (১–৩০০)...">
+      <input type="number" id="serialJumpInput" min="1" max="300" placeholder="নং ১–৩০০">
+    </div>
   </section>
 
-  <!-- উপরে: বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১, ২, ৩, ৪, ৫...) -->
-  <div class="section-banner">🌏 বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১ - ১৪)</div>
-  <div class="two-line-grid">
-    <!-- বাংলাদেশ -->
-    <button type="button" class="two-line-box tv-box"
-      data-serial="1"
-      data-title="১. বিটিভি (BTV Bangladesh)"
-      data-url="">
-      <span class="serial-badge">১</span>
-      <span class="box-emoji">📺</span>
-      <span class="line-one">১. বিটিভি</span>
-      <span class="line-two">BTV BANGLADESH</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="2"
-      data-title="২. চ্যানেল আই (Channel i)"
-      data-url="">
-      <span class="serial-badge">২</span>
-      <span class="box-emoji">📡</span>
-      <span class="line-one">২. চ্যানেল আই</span>
-      <span class="line-two">CHANNEL I LIVE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="3"
-      data-title="৩. এনটিভি (NTV Bangladesh)"
-      data-url="">
-      <span class="serial-badge">৩</span>
-      <span class="box-emoji">🎬</span>
-      <span class="line-one">৩. এনটিভি</span>
-      <span class="line-two">NTV LIVE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="4"
-      data-title="৪. যমুনা টিভি (Jamuna TV)"
-      data-url="">
-      <span class="serial-badge">৪</span>
-      <span class="box-emoji">📰</span>
-      <span class="line-one">৪. যমুনা টিভি</span>
-      <span class="line-two">JAMUNA NEWS</span>
-    </button>
-
-    <!-- ভারত -->
-    <button type="button" class="two-line-box tv-box"
-      data-serial="5"
-      data-title="৫. ডিডি নিউজ (DD News India)"
-      data-url="">
-      <span class="serial-badge">৫</span>
-      <span class="box-emoji">📺</span>
-      <span class="line-one">৫. ডিডি নিউজ</span>
-      <span class="line-two">DD NEWS INDIA</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="6"
-      data-title="৬. এবিপি আনন্দ (ABP Ananda)"
-      data-url="">
-      <span class="serial-badge">৬</span>
-      <span class="box-emoji">📡</span>
-      <span class="line-one">৬. এবিপি আনন্দ</span>
-      <span class="line-two">ABP ANANDA LIVE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="7"
-      data-title="৭. আজ তক (Aaj Tak)"
-      data-url="">
-      <span class="serial-badge">৭</span>
-      <span class="box-emoji">📰</span>
-      <span class="line-one">৭. আজ তক</span>
-      <span class="line-two">AAJ TAK LIVE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="8"
-      data-title="৮. জি নিউজ (Zee News)"
-      data-url="">
-      <span class="serial-badge">৮</span>
-      <span class="box-emoji">🎬</span>
-      <span class="line-one">৮. জি নিউজ</span>
-      <span class="line-two">ZEE NEWS INDIA</span>
-    </button>
-
-    <!-- পাকিস্তান -->
-    <button type="button" class="two-line-box tv-box"
-      data-serial="9"
-      data-title="৯. পিটিভি নিউজ (PTV News)"
-      data-url="">
-      <span class="serial-badge">৯</span>
-      <span class="box-emoji">📺</span>
-      <span class="line-one">৯. পিটিভি নিউজ</span>
-      <span class="line-two">PTV NEWS LIVE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="10"
-      data-title="১০. জিও নিউজ (Geo News)"
-      data-url="">
-      <span class="serial-badge">১০</span>
-      <span class="box-emoji">📡</span>
-      <span class="line-one">১০. জিও নিউজ</span>
-      <span class="line-two">GEO NEWS PAKISTAN</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="11"
-      data-title="১১. এআরওয়াই নিউজ (ARY News)"
-      data-url="">
-      <span class="serial-badge">১১</span>
-      <span class="box-emoji">📰</span>
-      <span class="line-one">১১. এআরওয়াই নিউজ</span>
-      <span class="line-two">ARY NEWS LIVE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="12"
-      data-title="১২. সামা টিভি (Samaa TV)"
-      data-url="">
-      <span class="serial-badge">১২</span>
-      <span class="box-emoji">🎬</span>
-      <span class="line-one">১২. সামা টিভি</span>
-      <span class="line-two">SAMAA TV LIVE</span>
-    </button>
-
-    <!-- এশিয়া -->
-    <button type="button" class="two-line-box tv-box"
-      data-serial="13"
-      data-title="১৩. আল জাজিরা (Al Jazeera Asia)"
-      data-url="https://live-hls-web-aje.getaj.net/AJE/01.m3u8">
-      <span class="serial-badge">১৩</span>
-      <span class="box-emoji">🌏</span>
-      <span class="line-one">১৩. আল জাজিরা</span>
-      <span class="line-two">AL JAZEERA ASIA</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="14"
-      data-title="১৪. এনএইচকে ওয়ার্ল্ড এশিয়া (NHK World)"
-      data-url="">
-      <span class="serial-badge">১৪</span>
-      <span class="box-emoji">🗾</span>
-      <span class="line-one">১৪. এনএইচকে এশিয়া</span>
-      <span class="line-two">NHK WORLD ASIA</span>
-    </button>
+  <!-- উপরে: বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১ - ১৫০) -->
+  <div class="section-banner">
+    <span>🌏 বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া</span>
+    <span>১ – ১৫০</span>
   </div>
+  <div class="two-line-grid" id="asiaTvGrid"></div>
 
-  <!-- নিচে: অন্যান্য গ্লোবাল ও কাস্টম -->
-  <div class="section-banner">🌍 OTHER SATELLITE & CUSTOM (১৫ - ১৬)</div>
-  <div class="two-line-grid">
-    <button type="button" class="two-line-box tv-box"
-      data-serial="15"
-      data-title="১৫. ডয়েচে ভেলে (DW News)"
-      data-url="https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8">
-      <span class="serial-badge">১৫</span>
-      <span class="box-emoji">🛰</span>
-      <span class="line-one">১৫. ডয়েচে ভেলে</span>
-      <span class="line-two">DW SATELLITE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="16"
-      data-title="১৬. ফ্রান্স ২৪ (France 24)"
-      data-url="https://stream.france24.com/en/hls/en_live.m3u8">
-      <span class="serial-badge">১৬</span>
-      <span class="box-emoji">🎥</span>
-      <span class="line-one">১৬. ফ্রান্স ২৪</span>
-      <span class="line-two">FRANCE 24 LIVE</span>
-    </button>
-
-    <button type="button" class="two-line-box tv-box"
-      data-serial="17"
-      data-title="১৭. কাস্টম স্ট্রিম (Custom URL)"
-      data-url="">
-      <span class="serial-badge">১৭</span>
-      <span class="box-emoji">🔗</span>
-      <span class="line-one">১৭. কাস্টম লিংক</span>
-      <span class="line-two">M3U8 STREAM</span>
-    </button>
+  <!-- নিচে: গ্লোবাল স্যাটেলাইট ও কাস্টম (১৫১ - ৩০০) -->
+  <div class="section-banner">
+    <span>🌍 GLOBAL SATELLITE & CUSTOM</span>
+    <span>১৫১ – ৩০০</span>
   </div>
+  <div class="two-line-grid" id="globalTvGrid"></div>
 
-  <div id="syncStatus">AYNA BOOK TV Ready</div>
+  <div id="syncStatus">AYNA BOOK TV (1–300) Ready</div>
 
   <div class="contact-line">
     <strong>AYNA BOOK ★</strong>
