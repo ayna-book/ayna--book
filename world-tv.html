@@ -189,19 +189,18 @@ video {
   font-weight: 900;
 }
 
-/* Search & Serial Jump */
 .filter-bar {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 #channelSearch,
 #serialJumpInput {
   width: 100%;
   padding: 10px 12px;
-  background: var(--blue);
+  background: var(--blue-dark);
   color: var(--white);
   border: 2px solid var(--gold);
   border-radius: 8px;
@@ -210,7 +209,7 @@ video {
 }
 
 #serialJumpInput {
-  width: 110px;
+  width: 112px;
   text-align: center;
 }
 
@@ -221,7 +220,7 @@ video {
   border: 2px solid var(--gold);
   border-radius: 8px;
   color: var(--white);
-  font-size: clamp(16px, 3.8vw, 24px);
+  font-size: clamp(15px, 3.6vw, 23px);
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -230,7 +229,6 @@ video {
   text-transform: uppercase;
 }
 
-/* 2-Line Square Feature Box Grid */
 .two-line-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -268,8 +266,8 @@ video {
   position: absolute;
   top: 8px;
   left: 8px;
-  min-width: 34px;
-  height: 34px;
+  min-width: 36px;
+  height: 36px;
   padding: 0 8px;
   background: var(--gold);
   color: var(--navy);
@@ -306,7 +304,6 @@ video {
   overflow-wrap: anywhere;
 }
 
-/* Drawer */
 #drawerBackdrop {
   display: none;
   position: fixed;
@@ -375,7 +372,6 @@ video {
   background: var(--danger);
 }
 
-/* Status, Toast & Footer */
 #syncStatus {
   text-align: center;
   color: var(--gold-soft);
@@ -420,7 +416,6 @@ footer {
   text-align: center;
 }
 
-/* Bottom Navigation */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -462,7 +457,7 @@ footer {
 <header>
   <div class="header-left">
     <button id="menuButton" aria-label="Open menu">☰</button>
-    <div class="brand">TV (1–300) • <span class="gold">AYNA BOOK ★</span></div>
+    <div class="brand">SAT TV (1–300) • <span class="gold">AYNA BOOK ★</span></div>
   </div>
   <div class="header-right">
     <button class="win-btn" id="minBtn" title="Minimize">□</button>
@@ -494,6 +489,7 @@ footer {
   <a href="tv.html">📺 Live TV</a>
   <a href="radio.html">📻 Live Radio</a>
   <a href="gps.html">📍 GPS</a>
+  <a href="compass.html">🧭 Compass</a>
   <a href="weather-radar.html">🌦 Weather Radar</a>
   <a href="privacy.html">🔐 Privacy</a>
   <a href="security.html">🛡 Security</a>
@@ -502,36 +498,36 @@ footer {
 
 <main id="app">
   <section class="player-card">
-    <h2 class="player-title" id="tvTitle">📺 চ্যানেল ১ থেকে ৩০০ — যেকোনো নম্বর বেছে নিন</h2>
-    <p class="player-sub" id="tvStatus">বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১–১৫০) উপরে এবং গ্লোবাল (১৫১–৩০০) নিচে রাখা হয়েছে</p>
+    <h2 class="player-title" id="tvTitle">🛰 স্যাটেলাইট টিভি (১ – ৩০০)</h2>
+    <p class="player-sub" id="tvStatus">বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১–১৫০) সবার উপরে এবং গ্লোবাল স্যাটেলাইট (১৫১–৩০০) নিচে</p>
     <video id="tvVideo" controls playsinline></video>
 
     <div class="custom-url-row">
-      <input type="url" id="customTvUrl" placeholder="https://example.com/tv/live.m3u8">
+      <input type="url" id="customTvUrl" placeholder="https://example.com/satellite/live.m3u8">
       <button type="button" id="playCustomTvBtn">▶️ প্লে টিভি</button>
     </div>
 
     <div class="filter-bar">
-      <input type="search" id="channelSearch" placeholder="চ্যানেলের নাম বা নম্বর দিয়ে খুঁজুন (১–৩০০)...">
-      <input type="number" id="serialJumpInput" min="1" max="300" placeholder="নং ১–৩০০">
+      <input type="search" id="channelSearch" placeholder="চ্যানেল, দেশ বা সিরিয়াল নম্বর খুঁজুন (১–৩০০)...">
+      <input type="number" id="serialJumpInput" min="1" max="300" placeholder="সিরিয়াল">
     </div>
   </section>
 
-  <!-- উপরে: বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১ - ১৫০) -->
+  <!-- সবার ওপরে: বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১ - ১৫০) -->
   <div class="section-banner">
-    <span>🌏 বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া</span>
+    <span>🇧🇩🇮🇳🇵🇰🌏 বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া</span>
     <span>১ – ১৫০</span>
   </div>
   <div class="two-line-grid" id="asiaTvGrid"></div>
 
-  <!-- নিচে: গ্লোবাল স্যাটেলাইট ও কাস্টম (১৫১ - ৩০০) -->
+  <!-- নিচে: গ্লোবাল স্যাটেলাইট (১৫১ - ৩০০) -->
   <div class="section-banner">
-    <span>🌍 GLOBAL SATELLITE & CUSTOM</span>
+    <span>🛰 GLOBAL SATELLITE CHANNELS</span>
     <span>১৫১ – ৩০০</span>
   </div>
   <div class="two-line-grid" id="globalTvGrid"></div>
 
-  <div id="syncStatus">AYNA BOOK TV (1–300) Ready</div>
+  <div id="syncStatus">AYNA BOOK Satellite TV (1–300) Ready</div>
 
   <div class="contact-line">
     <strong>AYNA BOOK ★</strong>
