@@ -147,7 +147,16 @@ function stopStream() {
   }
 }
 
-function startPlaybackWithRetry(ch, attempt = 1) {
+function updateActiveCardUI() {
+  const grid = $("channelGrid");
+  if (!grid) return;
+  grid.querySelectorAll(".ch-square").forEach((btn) => {
+    const serial = Number(btn.dataset.serial);
+    btn.classList.toggle("active", serial === activeSerial);
+  });
+}
+
+function startInstantPlayback(ch, attempt = 1) {
   const video = $("tvPlayer");
   if (!video) return;
 
@@ -156,62 +165,69 @@ function startPlaybackWithRetry(ch, attempt = 1) {
     stopStream();
     setText(
       "tvStatus",
-      `সিরিয়াল ${ch.serial} (${ch.name})-এর স্ট্রিম লিংক এখনো যুক্ত করা হয়নি। নিচে লিংক বসিয়ে সেভ করুন।`
+      `#${ch.serial} (${ch.name}) সিলেক্ট হয়েছে — .m3u8 বা .mp4 লিংক বসিয়ে "লিংক সেভ ও প্লে" চাপুন।`
     );
     return;
   }
 
   stopStream();
+  setText("tvStatus", `চালু হচ্ছে · #${ch.serial} (${ch.name})...`);
+
   const isHls = cleanUrl.toLowerCase().includes(".m3u8");
   const isMp4 = cleanUrl.toLowerCase().includes(".mp4");
 
   const handleFatal = (reason) => {
     if (attempt < 2) {
-      setText("tvStatus", `চ্যানেল ${ch.serial} পুনরায় সংযোগ করা হচ্ছে (${attempt + 1}/2)...`);
-      retryTimer = setTimeout(() => startPlaybackWithRetry(ch, attempt + 1), 1200);
+      setText("tvStatus", `#${ch.serial} আবার চালু করা হচ্ছে (${attempt + 1}/2)...`);
+      retryTimer = setTimeout(() => startInstantPlayback(ch, attempt + 1), 600);
     } else {
-      setText("tvStatus", `চ্যানেল ${ch.serial} চালু করা যায়নি: ${reason}`);
+      setText("tvStatus", `#${ch.serial} চালু করা যায়নি: ${reason}`);
     }
   };
 
   if (isHls && window.Hls && window.Hls.isSupported()) {
     hlsInstance = new window.Hls({
       enableWorker: true,
-      maxBufferLength: 30,
-      manifestLoadingTimeOut: 10000,
-      fragLoadingTimeOut: 12000
+      maxBufferLength: 20,
+      manifestLoadingTimeOut: 7000,
+      fragLoadingTimeOut: 9000
     });
     hlsInstance.loadSource(cleanUrl);
     hlsInstance.attachMedia(video);
 
     hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
       video.play().catch(() => {});
-      setText("tvStatus", `লাইভ চলছে · সিরিয়াল ${ch.serial}: ${ch.name}`);
+      setText("tvStatus", `লাইভ চলছে · #${ch.serial}: ${ch.name}`);
     });
 
     hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
       if (data?.fatal) {
-        handleFatal("HLS স্ট্রিম লিংক, CORS বা নেটওয়ার্ক সমস্যা");
+        handleFatal("HLS লিংক, CORS বা নেটওয়ার্ক সমস্যা");
       }
     });
   } else if (video.canPlayType("application/vnd.apple.mpegurl") || isMp4) {
     video.src = cleanUrl;
-    video.onerror = () => handleFatal("মিডিয়া সোর্স লোড হয়নি বা 404");
+    video.onerror = () => handleFatal("মিডিয়া লোড হয়নি বা 404");
     video.play().catch(() => {});
-    setText("tvStatus", `লাইভ চলছে · সিরিয়াল ${ch.serial}: ${ch.name}`);
+    setText("tvStatus", `লাইভ চলছে · #${ch.serial}: ${ch.name}`);
   } else {
     setText("tvStatus", "এই ব্রাউজারে স্ট্রিম ফরম্যাটটি সাপোর্ট করছে না।");
   }
 }
 
-function playChannel(ch) {
+function selectAndPlayChannel(ch) {
   activeSerial = ch.serial;
-  renderChannels();
-  setText("nowPlaying", `সিরিয়াল ${ch.serial}: ${ch.name} [${ch.region}]`);
-  if ($("streamUrlInput")) {
-    $("streamUrlInput").value = ch.url || "";
+  updateActiveCardUI();
+
+  setText("nowPlaying", `#${ch.serial}: ${ch.name} [${ch.region}]`);
+  const urlInput = $("streamUrlInput");
+  if (urlInput) {
+    urlInput.value = ch.url || "";
+    if (!ch.url) {
+      urlInput.focus();
+    }
   }
-  startPlaybackWithRetry(ch, 1);
+  startInstantPlayback(ch, 1);
 }
 
 function renderChannels() {
@@ -237,6 +253,7 @@ function renderChannels() {
   filtered.forEach((ch) => {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.dataset.serial = String(ch.serial);
     btn.className = `ch-square${activeSerial === ch.serial ? " active" : ""}`;
 
     const serialEl = document.createElement("div");
@@ -252,27 +269,57 @@ function renderChannels() {
     badgeEl.textContent = ch.url ? `${ch.region} · READY` : `${ch.region} · LINK`;
 
     btn.append(serialEl, nameEl, badgeEl);
-    btn.addEventListener("click", () => playChannel(ch));
     frag.appendChild(btn);
   });
 
   grid.appendChild(frag);
 }
 
-function bindEvents() {
-  $("saveStreamBtn")?.addEventListener("click", () => {
-    if (!activeSerial) {
-      setText("tvStatus", "আগে ১ থেকে ৫০০-এর মধ্যে যেকোনো চ্যানেল নির্বাচন করুন।");
-      return;
-    }
-    const target = CHANNELS_500.find((c) => c.serial === activeSerial);
-    const newUrl = ($("streamUrlInput")?.value || "").trim();
-    if (!target) return;
+function handleSaveAndPlay() {
+  const urlInput = $("streamUrlInput");
+  const typedUrl = (urlInput?.value || "").trim();
 
-    target.url = newUrl;
-    saveCustomUrl(activeSerial, newUrl);
-    renderChannels();
-    startPlaybackWithRetry(target, 1);
+  if (!activeSerial) {
+    const fallback = CHANNELS_500[0];
+    if (fallback) activeSerial = fallback.serial;
+  }
+
+  const target = CHANNELS_500.find((c) => c.serial === activeSerial);
+  if (!target) return;
+
+  target.url = typedUrl;
+  saveCustomUrl(activeSerial, typedUrl);
+
+  const activeBtn = $("channelGrid")?.querySelector(`.ch-square[data-serial="${activeSerial}"]`);
+  const tagEl = activeBtn?.querySelector(".ch-tag");
+  if (tagEl) {
+    tagEl.textContent = typedUrl ? `${target.region} · READY` : `${target.region} · LINK`;
+  }
+
+  startInstantPlayback(target, 1);
+}
+
+function bindEvents() {
+  // গ্রিডের যেকোনো চ্যানেলে চাপ দিলে সাথে সাথে সিলেক্ট ও প্লে
+  $("channelGrid")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".ch-square");
+    if (!btn) return;
+    const serial = Number(btn.dataset.serial);
+    const ch = CHANNELS_500.find((item) => item.serial === serial);
+    if (ch) {
+      selectAndPlayChannel(ch);
+    }
+  });
+
+  // "লিংক সেভ ও প্লে" বাটনে চাপ দিলে সাথে সাথে সেভ ও চালু
+  $("saveStreamBtn")?.addEventListener("click", handleSaveAndPlay);
+
+  // লিংক ইনপুটে Enter চাপলেও সাথে সাথে সেভ ও চালু
+  $("streamUrlInput")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSaveAndPlay();
+    }
   });
 
   $("channelSearch")?.addEventListener("input", renderChannels);
