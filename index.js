@@ -102,7 +102,6 @@ onAuthStateChanged(auth, (user) => {
     }
     generateUserQR(`${window.location.origin}/profile.html?uid=${user.uid}`);
     if (syncStatus) syncStatus.textContent = "🟢 Connected to AYNA BOOK Cloud";
-
     const userRef = ref(db, `users/${user.uid}`);
     onValue(userRef, (snapshot) => {
       const data = snapshot.val();
