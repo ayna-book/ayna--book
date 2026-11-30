@@ -43,24 +43,24 @@ const globalRadioGrid = document.getElementById("globalRadioGrid");
 
 let hls = null;
 
-// বাংলাদেশ, ভারত, পাকিস্তান, এশিয়া (১–৩০০) ও গ্লোবাল AM/FM/SAT (৩০১–৫০০)
+// বাংলাদেশ, ভারত, পাকিস্তান সবার ওপরে ও এশিয়া সবার আগে (১–৩০০), নিচে গ্লোবাল AM/FM (৩০১–৫০০)
 const presetStations = {
-  1: { emoji: "🇧🇩", lineOne: "বাংলাদেশ বেতার AM", lineTwo: "BD AM / SAT LIVE", url: "" },
+  1: { emoji: "🇧🇩", lineOne: "বাংলাদেশ বেতার AM", lineTwo: "BD AM 693 LIVE", url: "" },
   2: { emoji: "📻", lineOne: "রেডিও টুডে FM", lineTwo: "BD FM 89.6 LIVE", url: "" },
   3: { emoji: "🎙", lineOne: "রেডিও ফুর্তি FM", lineTwo: "BD FM 88.0 LIVE", url: "" },
-  4: { emoji: "📡", lineOne: "ঢাকা স্যাটেলাইট AM", lineTwo: "BD SAT RADIO", url: "" },
-  5: { emoji: "🇮🇳", lineOne: "অল ইন্ডিয়া রেডিও AM", lineTwo: "INDIA AIR AM / SAT", url: "" },
-  6: { emoji: "📻", lineOne: "রেডিও মির্চি FM", lineTwo: "INDIA FM / SAT LIVE", url: "" },
-  7: { emoji: "🎙", lineOne: "বিগ এফএম FM", lineTwo: "INDIA FM LIVE", url: "" },
-  8: { emoji: "📡", lineOne: "কলকাতা স্যাটেলাইট FM", lineTwo: "INDIA SAT RADIO", url: "" },
-  9: { emoji: "🇵🇰", lineOne: "রেডিও পাকিস্তান AM", lineTwo: "PAKISTAN AM / SAT", url: "" },
-  10: { emoji: "📻", lineOne: "এফএম ১০১ পাকিস্তান", lineTwo: "PAKISTAN FM LIVE", url: "" },
-  11: { emoji: "🎙", lineOne: "মাস্ত এফএম ১০৩", lineTwo: "PAKISTAN FM / SAT", url: "" },
-  12: { emoji: "📡", lineOne: "করাচি স্যাটেলাইট AM", lineTwo: "PAKISTAN SAT RADIO", url: "" },
-  13: { emoji: "🌏", lineOne: "এশিয়া স্যাটেলাইট FM", lineTwo: "ASIA SAT FM LIVE", url: "" },
-  14: { emoji: "🗾", lineOne: "এনএইচকে ওয়ার্ল্ড রেডিও", lineTwo: "ASIA SHORTWAVE / SAT", url: "" },
-  301: { emoji: "🛰", lineOne: "বিবিসি ওয়ার্ল্ড AM", lineTwo: "GLOBAL SAT AM / AAC", url: "" },
-  302: { emoji: "📻", lineOne: "গ্লোবাল মিউজিক FM", lineTwo: "GLOBAL SAT FM", url: "" }
+  4: { emoji: "📡", lineOne: "ঢাকা FM 90.4", lineTwo: "BD FM SAT LIVE", url: "" },
+  5: { emoji: "🇮🇳", lineOne: "অল ইন্ডিয়া রেডিও AM", lineTwo: "INDIA AM 1071 LIVE", url: "" },
+  6: { emoji: "📻", lineOne: "রেডিও মির্চি FM", lineTwo: "INDIA FM 98.3 LIVE", url: "" },
+  7: { emoji: "🎙", lineOne: "বিগ এফএম FM", lineTwo: "INDIA FM 92.7 LIVE", url: "" },
+  8: { emoji: "📡", lineOne: "কলকাতা AM 1008", lineTwo: "INDIA AM / FM LIVE", url: "" },
+  9: { emoji: "🇵🇰", lineOne: "রেডিও পাকিস্তান AM", lineTwo: "PAKISTAN AM 630 LIVE", url: "" },
+  10: { emoji: "📻", lineOne: "এফএম ১০১ পাকিস্তান", lineTwo: "PAKISTAN FM 101 LIVE", url: "" },
+  11: { emoji: "🎙", lineOne: "মাস্ত এফএম ১০৩", lineTwo: "PAKISTAN FM 103 LIVE", url: "" },
+  12: { emoji: "📡", lineOne: "করাচি AM 828", lineTwo: "PAKISTAN AM / FM LIVE", url: "" },
+  13: { emoji: "🌏", lineOne: "এশিয়া ওয়ার্ল্ড FM", lineTwo: "ASIA FM / SAT LIVE", url: "" },
+  14: { emoji: "🗾", lineOne: "এনএইচকে এশিয়া AM", lineTwo: "ASIA AM / SHORTWAVE", url: "" },
+  301: { emoji: "🛰", lineOne: "বিবিসি ওয়ার্ল্ড AM", lineTwo: "GLOBAL SAT AM LIVE", url: "" },
+  302: { emoji: "📻", lineOne: "গ্লোবাল মিউজিক FM", lineTwo: "GLOBAL SAT FM LIVE", url: "" }
 };
 
 function toBnDigits(num) {
@@ -79,10 +79,9 @@ function showToast(msg) {
   clearTimeout(showToast._timer);
   showToast._timer = setTimeout(() => {
     toastEl.style.display = "none";
-  }, 2800);
+  }, 2400);
 }
 
-// Drawer Menu Controls
 function openDrawer(e) {
   if (e) e.preventDefault();
   if (drawer) drawer.classList.add("open");
@@ -112,21 +111,23 @@ if (closeWinBtn) {
   });
 }
 
-// Play Radio Stream (MP3/AAC/OGG or .m3u8 HLS)
-function playRadioStation(title, url, serial) {
+// এক টাচে সরাসরি প্লে করার ফাংশন
+function oneTouchPlay(title, url, serial) {
   const bnSerial = toBnDigits(serial);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
   if (!url) {
-    if (radioTitle) radioTitle.textContent = `📻 সিরিয়াল #${bnSerial} — ${title}`;
+    if (radioTitle) radioTitle.textContent = `⚡ সিরিয়াল #${bnSerial} — ${title}`;
     if (radioStatus) {
-      radioStatus.textContent = `সিরিয়াল #${bnSerial} এর AM/FM/স্যাটেলাইট স্ট্রিম লিংক উপরে বক্সে দিয়ে চালু করুন`;
+      radioStatus.textContent = `সিরিয়াল #${bnSerial} এর AM/FM স্ট্রিম লিংক দিলে এক টাচেই চালু হবে`;
     }
     if (customRadioUrl) customRadioUrl.focus();
-    showToast(`সিরিয়াল #${bnSerial}: স্ট্রিম লিংক দিন`);
+    showToast(`#${bnSerial}: স্ট্রিম লিংক দিন`);
     return;
   }
 
-  if (radioTitle) radioTitle.textContent = `📻 সিরিয়াল #${bnSerial} — ${title}`;
-  if (radioStatus) radioStatus.textContent = `সিরিয়াল #${bnSerial} সংযোগ হচ্ছে...`;
+  if (radioTitle) radioTitle.textContent = `⚡ সিরিয়াল #${bnSerial} — ${title}`;
+  if (radioStatus) radioStatus.textContent = `⚡ এক টাচে সংযোগ হচ্ছে (#${bnSerial})...`;
 
   if (hls) {
     hls.destroy();
@@ -138,35 +139,40 @@ function playRadioStation(title, url, serial) {
     hls.loadSource(url);
     hls.attachMedia(radioAudio);
     hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-      radioAudio.play().catch(() => {});
-      if (radioStatus) radioStatus.textContent = `🟢 সিরিয়াল #${bnSerial} LIVE ON AIR`;
+      radioAudio.play().then(() => {
+        if (radioStatus) radioStatus.textContent = `🟢 #${bnSerial} LIVE ON AIR (ONE-TOUCH)`;
+      }).catch(() => {
+        if (radioStatus) radioStatus.textContent = `▶️ #${bnSerial} প্রস্তুত — প্লে চাপুন`;
+      });
     });
     hls.on(window.Hls.Events.ERROR, () => {
       if (radioStatus) {
-        radioStatus.textContent = `⚠️ সিরিয়াল #${bnSerial} এখন চালানো যাচ্ছে না`;
+        radioStatus.textContent = `⚠️ #${bnSerial} স্ট্রিম এখন অনুপলব্ধ`;
       }
     });
   } else {
     radioAudio.src = url;
+    radioAudio.load();
     radioAudio.play().then(() => {
-      if (radioStatus) radioStatus.textContent = `🟢 সিরিয়াল #${bnSerial} LIVE ON AIR`;
+      if (radioStatus) radioStatus.textContent = `🟢 #${bnSerial} LIVE ON AIR (ONE-TOUCH)`;
+      showToast(`▶️ ${title} চালু হয়েছে`);
     }).catch(() => {
-      if (radioStatus) radioStatus.textContent = `▶️ সিরিয়াল #${bnSerial} প্লে বাটনে চাপ দিন`;
+      if (radioStatus) radioStatus.textContent = `▶️ #${bnSerial} প্লে বাটনে চাপ দিন`;
     });
   }
 }
 
-// Create 1 to 500 Box
+// ১ থেকে ৫০০ সিরিয়াল বক্স তৈরি
 function createRadioBox(serial, isAsia) {
   const bnSerial = toBnDigits(serial);
   const preset = presetStations[serial];
-  const bandLabel = serial % 2 === 1 ? "AM / SAT" : "FM / SAT";
+  const band = serial % 2 === 1 ? "AM" : "FM";
 
   const emoji = preset ? preset.emoji : (isAsia ? "🌏" : "🛰");
   const lineOne = preset ? preset.lineOne : `রেডিও ${bnSerial}`;
   const lineTwo = preset
     ? preset.lineTwo
-    : (isAsia ? `ASIA ${bandLabel} #${serial}` : `GLOBAL ${bandLabel} #${serial}`);
+    : (isAsia ? `ASIA ${band} #${serial}` : `GLOBAL ${band} #${serial}`);
   const url = preset ? preset.url : "";
 
   const btn = document.createElement("button");
@@ -188,8 +194,7 @@ function createRadioBox(serial, isAsia) {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".radio-box.active").forEach((el) => el.classList.remove("active"));
     btn.classList.add("active");
-    playRadioStation(btn.dataset.title, btn.dataset.url, btn.dataset.serial);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    oneTouchPlay(btn.dataset.title, btn.dataset.url, btn.dataset.serial);
   });
 
   return btn;
@@ -214,7 +219,6 @@ function renderAllRadios() {
 
 renderAllRadios();
 
-// Search across 1–500
 if (radioSearch) {
   radioSearch.addEventListener("input", (e) => {
     const q = e.target.value.trim().toLowerCase();
@@ -225,7 +229,6 @@ if (radioSearch) {
   });
 }
 
-// Jump to Serial Number (1–500)
 if (radioJumpInput) {
   radioJumpInput.addEventListener("change", (e) => {
     const num = parseInt(e.target.value, 10);
@@ -244,15 +247,13 @@ if (radioJumpInput) {
   });
 }
 
-// Custom Stream URL Button
 if (playCustomRadioBtn) {
   playCustomRadioBtn.addEventListener("click", () => {
     const url = customRadioUrl ? customRadioUrl.value.trim() : "";
-    playRadioStation("কাস্টম স্যাটেলাইট রেডিও", url, "AM/FM");
+    oneTouchPlay("কাস্টম AM/FM রেডিও", url, "1-TOUCH");
   });
 }
 
-// Sync from Firebase Realtime Database (/radio_channels/{serial})
 onValue(ref(db, "radio_channels"), (snapshot) => {
   const data = snapshot.val();
   if (!data) return;
@@ -267,7 +268,7 @@ onValue(ref(db, "radio_channels"), (snapshot) => {
     }
     if (item.lineOne || item.lineTwo || item.title) {
       const l1 = item.lineOne || item.title || box.querySelector(".line-one").textContent;
-      const l2 = item.lineTwo || `RADIO SAT #${serialKey}`;
+      const l2 = item.lineTwo || `AM/FM #${serialKey}`;
       box.dataset.title = `${l1} (${l2})`;
       box.querySelector(".line-one").textContent = l1;
       box.querySelector(".line-two").textContent = l2;
@@ -275,14 +276,14 @@ onValue(ref(db, "radio_channels"), (snapshot) => {
     }
   });
 
-  if (syncStatus) syncStatus.textContent = "🟢 1–500 AM/FM/SAT Radio Synced";
+  if (syncStatus) syncStatus.textContent = "🟢 1–500 One-Touch AM/FM Radio Synced";
 });
 
 onAuthStateChanged(auth, (user) => {
   if (syncStatus) {
     syncStatus.textContent = user
       ? "🟢 Connected to AYNA BOOK Cloud"
-      : "AYNA BOOK Radio (1–500) Ready";
+      : "AYNA BOOK One-Touch AM/FM Radio (1–500) Ready";
   }
 });
 
