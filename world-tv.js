@@ -19,7 +19,6 @@ const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// DOM Elements
 const menuButton = document.getElementById("menuButton");
 const closeMenu = document.getElementById("closeMenu");
 const drawer = document.getElementById("drawer");
@@ -43,24 +42,24 @@ const globalTvGrid = document.getElementById("globalTvGrid");
 
 let hls = null;
 
-// Featured Channels at Top (Bangladesh, India, Pakistan, Asia & Global)
-const featuredChannels = {
-  1: { emoji: "📺", lineOne: "বিটিভি", lineTwo: "BTV BANGLADESH", url: "" },
-  2: { emoji: "📡", lineOne: "চ্যানেল আই", lineTwo: "CHANNEL I LIVE", url: "" },
-  3: { emoji: "🎬", lineOne: "এনটিভি", lineTwo: "NTV BANGLADESH", url: "" },
-  4: { emoji: "📰", lineOne: "যমুনা টিভি", lineTwo: "JAMUNA NEWS", url: "" },
-  5: { emoji: "📺", lineOne: "ডিডি নিউজ", lineTwo: "DD NEWS INDIA", url: "" },
-  6: { emoji: "📡", lineOne: "এবিপি আনন্দ", lineTwo: "ABP ANANDA LIVE", url: "" },
-  7: { emoji: "📰", lineOne: "আজ তক", lineTwo: "AAJ TAK LIVE", url: "" },
-  8: { emoji: "🎬", lineOne: "জি নিউজ", lineTwo: "ZEE NEWS INDIA", url: "" },
-  9: { emoji: "📺", lineOne: "পিটিভি নিউজ", lineTwo: "PTV NEWS LIVE", url: "" },
-  10: { emoji: "📡", lineOne: "জিও নিউজ", lineTwo: "GEO NEWS PAKISTAN", url: "" },
-  11: { emoji: "📰", lineOne: "এআরওয়াই নিউজ", lineTwo: "ARY NEWS LIVE", url: "" },
-  12: { emoji: "🎬", lineOne: "সামা টিভি", lineTwo: "SAMAA TV LIVE", url: "" },
-  13: { emoji: "🌏", lineOne: "আল জাজিরা", lineTwo: "AL JAZEERA ASIA", url: "https://live-hls-web-aje.getaj.net/AJE/01.m3u8" },
-  14: { emoji: "🗾", lineOne: "এনএইচকে এশিয়া", lineTwo: "NHK WORLD ASIA", url: "" },
-  151: { emoji: "🛰", lineOne: "ডয়েচে ভেলে", lineTwo: "DW SATELLITE", url: "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8" },
-  152: { emoji: "🎥", lineOne: "ফ্রান্স ২৪", lineTwo: "FRANCE 24 LIVE", url: "https://stream.france24.com/en/hls/en_live.m3u8" }
+// বাংলাদেশ, ভারত, পাকিস্তান, এশিয়া (১–১৫০) এবং গ্লোবাল স্যাটেলাইট (১৫১–৩০০)
+const presetChannels = {
+  1: { emoji: "🇧🇩", lineOne: "বিটিভি", lineTwo: "BANGLADESH SAT TV", url: "" },
+  2: { emoji: "📡", lineOne: "চ্যানেল আই", lineTwo: "BANGLADESH LIVE", url: "" },
+  3: { emoji: "🎬", lineOne: "এনটিভি", lineTwo: "BANGLADESH HD", url: "" },
+  4: { emoji: "📰", lineOne: "যমুনা টিভি", lineTwo: "BANGLADESH NEWS", url: "" },
+  5: { emoji: "🇮🇳", lineOne: "ডিডি নিউজ", lineTwo: "INDIA SATELLITE", url: "" },
+  6: { emoji: "📡", lineOne: "এবিপি আনন্দ", lineTwo: "INDIA BANGLA LIVE", url: "" },
+  7: { emoji: "📰", lineOne: "আজ তক", lineTwo: "INDIA NEWS LIVE", url: "" },
+  8: { emoji: "🎬", lineOne: "জি নিউজ", lineTwo: "INDIA SAT TV", url: "" },
+  9: { emoji: "🇵🇰", lineOne: "পিটিভি নিউজ", lineTwo: "PAKISTAN SATELLITE", url: "" },
+  10: { emoji: "📡", lineOne: "জিও নিউজ", lineTwo: "PAKISTAN LIVE", url: "" },
+  11: { emoji: "📰", lineOne: "এআরওয়াই নিউজ", lineTwo: "PAKISTAN NEWS", url: "" },
+  12: { emoji: "🎬", lineOne: "সামা টিভি", lineTwo: "PAKISTAN SAT TV", url: "" },
+  13: { emoji: "🌏", lineOne: "আল জাজিরা", lineTwo: "ASIA SATELLITE HD", url: "https://live-hls-web-aje.getaj.net/AJE/01.m3u8" },
+  14: { emoji: "🗾", lineOne: "এনএইচকে এশিয়া", lineTwo: "ASIA WORLD SAT", url: "" },
+  151: { emoji: "🛰", lineOne: "ডয়েচে ভেলে", lineTwo: "GLOBAL SATELLITE", url: "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8" },
+  152: { emoji: "🎥", lineOne: "ফ্রান্স ২৪", lineTwo: "GLOBAL SAT LIVE", url: "https://stream.france24.com/en/hls/en_live.m3u8" }
 };
 
 function toBnDigits(num) {
@@ -82,7 +81,6 @@ function showToast(msg) {
   }, 2800);
 }
 
-// Drawer Menu Controls
 function openDrawer(e) {
   if (e) e.preventDefault();
   if (drawer) drawer.classList.add("open");
@@ -101,32 +99,31 @@ if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeDrawer);
 if (minBtn) {
   minBtn.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-    showToast("Top of AYNA TV");
+    showToast("Top of AYNA Satellite TV");
   });
 }
 
 if (closeWinBtn) {
   closeWinBtn.addEventListener("click", () => {
     closeDrawer();
-    showToast("AYNA TV Active");
+    showToast("AYNA Satellite TV Active");
   });
 }
 
-// Play TV Channel
 function playTvChannel(title, url, serial) {
   const bnSerial = toBnDigits(serial);
   if (!url) {
-    if (tvTitle) tvTitle.textContent = `📺 চ্যানেল #${bnSerial} — ${title}`;
+    if (tvTitle) tvTitle.textContent = `🛰 সিরিয়াল #${bnSerial} — ${title}`;
     if (tvStatus) {
-      tvStatus.textContent = `চ্যানেল #${bnSerial} এর লাইভ স্ট্রিম লিংক (.m3u8) উপরে বক্সে দিয়ে চালু করুন`;
+      tvStatus.textContent = `সিরিয়াল #${bnSerial} এর স্যাটেলাইট স্ট্রিম লিংক (.m3u8) উপরে দিয়ে চালু করুন`;
     }
     if (customTvUrl) customTvUrl.focus();
-    showToast(`চ্যানেল #${bnSerial}: স্ট্রিম লিংক দিন`);
+    showToast(`সিরিয়াল #${bnSerial}: স্ট্রিম লিংক দিন`);
     return;
   }
 
-  if (tvTitle) tvTitle.textContent = `📺 চ্যানেল #${bnSerial} — ${title}`;
-  if (tvStatus) tvStatus.textContent = `চ্যানেল #${bnSerial} লোড হচ্ছে...`;
+  if (tvTitle) tvTitle.textContent = `🛰 সিরিয়াল #${bnSerial} — ${title}`;
+  if (tvStatus) tvStatus.textContent = `সিরিয়াল #${bnSerial} স্যাটেলাইট স্ট্রিম লোড হচ্ছে...`;
 
   if (hls) {
     hls.destroy();
@@ -139,31 +136,32 @@ function playTvChannel(title, url, serial) {
     hls.attachMedia(tvVideo);
     hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
       tvVideo.play().catch(() => {});
-      if (tvStatus) tvStatus.textContent = `🟢 চ্যানেল #${bnSerial} LIVE PLAYING`;
+      if (tvStatus) tvStatus.textContent = `🟢 সিরিয়াল #${bnSerial} LIVE SATELLITE`;
     });
     hls.on(window.Hls.Events.ERROR, () => {
       if (tvStatus) {
-        tvStatus.textContent = `⚠️ চ্যানেল #${bnSerial} এখন ব্রাউজারে চালানো যাচ্ছে না`;
+        tvStatus.textContent = `⚠️ সিরিয়াল #${bnSerial} এখন ব্রাউজারে চালানো যাচ্ছে না`;
       }
     });
   } else {
     tvVideo.src = url;
     tvVideo.play().then(() => {
-      if (tvStatus) tvStatus.textContent = `🟢 চ্যানেল #${bnSerial} LIVE PLAYING`;
+      if (tvStatus) tvStatus.textContent = `🟢 সিরিয়াল #${bnSerial} LIVE SATELLITE`;
     }).catch(() => {
-      if (tvStatus) tvStatus.textContent = `▶️ চ্যানেল #${bnSerial} প্লে বাটনে চাপ দিন`;
+      if (tvStatus) tvStatus.textContent = `▶️ সিরিয়াল #${bnSerial} প্লে বাটনে চাপ দিন`;
     });
   }
 }
 
-// Build 1 to 300 Boxes
 function createChannelBox(serial, isAsia) {
   const bnSerial = toBnDigits(serial);
-  const preset = featuredChannels[serial];
+  const preset = presetChannels[serial];
 
-  const emoji = preset ? preset.emoji : (isAsia ? "📺" : "🛰");
+  const emoji = preset ? preset.emoji : (isAsia ? "🌏" : "🛰");
   const lineOne = preset ? preset.lineOne : `চ্যানেল ${bnSerial}`;
-  const lineTwo = preset ? preset.lineTwo : (isAsia ? `ASIA TV #${serial}` : `GLOBAL TV #${serial}`);
+  const lineTwo = preset
+    ? preset.lineTwo
+    : (isAsia ? `ASIA SAT #${serial}` : `GLOBAL SAT #${serial}`);
   const url = preset ? preset.url : "";
 
   const btn = document.createElement("button");
@@ -211,7 +209,6 @@ function renderAllChannels() {
 
 renderAllChannels();
 
-// Search Filter across 1–300
 if (channelSearch) {
   channelSearch.addEventListener("input", (e) => {
     const q = e.target.value.trim().toLowerCase();
@@ -222,12 +219,11 @@ if (channelSearch) {
   });
 }
 
-// Jump to Serial Number (1–300)
 if (serialJumpInput) {
   serialJumpInput.addEventListener("change", (e) => {
     const num = parseInt(e.target.value, 10);
     if (!num || num < 1 || num > 300) {
-      showToast("১ থেকে ৩০০ এর মধ্যে নম্বর দিন");
+      showToast("১ থেকে ৩০০ এর মধ্যে সিরিয়াল দিন");
       return;
     }
     const targetBox = document.getElementById(`tv-box-${num}`);
@@ -236,20 +232,18 @@ if (serialJumpInput) {
       targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
       document.querySelectorAll(".tv-box.active").forEach((el) => el.classList.remove("active"));
       targetBox.classList.add("active");
-      showToast(`চ্যানেল #${toBnDigits(num)} পাওয়া গেছে`);
+      showToast(`সিরিয়াল #${toBnDigits(num)} পাওয়া গেছে`);
     }
   });
 }
 
-// Custom URL Play Button
 if (playCustomTvBtn) {
   playCustomTvBtn.addEventListener("click", () => {
     const url = customTvUrl ? customTvUrl.value.trim() : "";
-    playTvChannel("কাস্টম স্যাটেলাইট টিভি", url, "CUSTOM");
+    playTvChannel("কাস্টম স্যাটেলাইট টিভি", url, "SAT");
   });
 }
 
-// Sync Channel URLs & Names from Firebase Realtime Database (/tv_channels/{serial})
 onValue(ref(db, "tv_channels"), (snapshot) => {
   const data = snapshot.val();
   if (!data) return;
@@ -264,7 +258,7 @@ onValue(ref(db, "tv_channels"), (snapshot) => {
     }
     if (item.lineOne || item.lineTwo || item.title) {
       const l1 = item.lineOne || item.title || box.querySelector(".line-one").textContent;
-      const l2 = item.lineTwo || `CHANNEL #${serialKey}`;
+      const l2 = item.lineTwo || `SATELLITE #${serialKey}`;
       box.dataset.title = `${l1} (${l2})`;
       box.querySelector(".line-one").textContent = l1;
       box.querySelector(".line-two").textContent = l2;
@@ -272,14 +266,14 @@ onValue(ref(db, "tv_channels"), (snapshot) => {
     }
   });
 
-  if (syncStatus) syncStatus.textContent = "🟢 1–300 TV Channels Synced";
+  if (syncStatus) syncStatus.textContent = "🟢 1–300 Satellite TV Synced";
 });
 
 onAuthStateChanged(auth, (user) => {
   if (syncStatus) {
     syncStatus.textContent = user
       ? "🟢 Connected to AYNA BOOK Cloud"
-      : "AYNA BOOK TV (1–300) Ready";
+      : "AYNA BOOK Satellite TV (1–300) Ready";
   }
 });
 
