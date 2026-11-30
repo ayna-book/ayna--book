@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#041338">
+<title>নতুন পণ্য | AYNA MARKET</title>
+
+<style>
+:root {
+  --navy: #041338;
+  --blue: #0e2863;
+  --blue-dark: #051230;
+  --gold: #ffd500;
+  --gold-soft: #ffdc4d;
+  --gold-border: #d5ad26;
+  --danger: #78232e;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--white);
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+  overflow-x: hidden;
+  padding-bottom: 86px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#menuButton {
+  width: 44px;
+  height: 40px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: clamp(19px, 4.5vw, 30px);
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.win-btn {
+  width: 34px;
+  height: 30px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.global-badge {
+  background: var(--blue-dark);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--gold);
+  text-align: center;
+  line-height: 1.1;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 10px;
+}
+
+.section-banner {
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  background: var(--blue);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  color: var(--white);
+  font-size: clamp(16px, 3.8vw, 24px);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.panel {
+  background: var(--blue);
+  border: 2.5px solid var(--gold);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.field-group {
+  margin-bottom: 12px;
+}
+
+.field-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px;
+  background: var(--blue-dark);
+  color: var(--white);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--gold);
+  color: var(--navy);
+  border: 2.5px solid var(--white);
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.two-line-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.two-line-box {
+  aspect-ratio: 1 / 1;
+  min-height: 210px;
+  background: linear-gradient(155deg, #133170 0%, #071842 100%);
+  border: 2.5px solid var(--gold);
+  border-radius: 10px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.two-line-box .box-emoji {
+  font-size: clamp(42px, 10vw, 68px);
+  line-height: 1.1;
+}
+
+.two-line-box .line-one {
+  font-size: clamp(19px, 4.4vw, 28px);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+.two-line-box .line-two {
+  font-size: clamp(14px, 3.2vw, 20px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+#drawerBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  z-index: 19;
+}
+
+#drawerBackdrop.open {
+  display: block;
+}
+
+#drawer {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(340px, 86vw);
+  overflow-y: auto;
+  padding: 14px;
+  background: var(--blue-dark);
+  border-right: 3px solid var(--gold);
+  transform: translateX(-110%);
+  transition: transform 0.22s ease;
+}
+
+#drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--gold);
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+#closeMenu {
+  background: var(--danger);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  padding: 4px 14px;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+#drawer a,
+#logout {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  margin: 8px 0;
+  background: var(--blue);
+  border: 2px solid var(--gold-border);
+  border-radius: 8px;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+#logout {
+  background: var(--danger);
+}
+
+#syncStatus {
+  text-align: center;
+  color: var(--gold-soft);
+  padding: 16px 8px 4px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.contact-line {
+  text-align: center;
+  font-size: 13px;
+  color: #cfd8f2;
+  margin: 14px 0 6px;
+}
+
+.contact-line strong {
+  color: var(--gold);
+  display: block;
+}
+
+footer {
+  text-align: center;
+  padding: 12px 8px 24px;
+  font-size: 13px;
+  color: #dce6ff;
+}
+
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 900;
+  font-size: 16px;
+  max-width: 90%;
+  text-align: center;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--blue-dark);
+  border-top: 3px solid var(--gold);
+}
+
+.bottom-nav a {
+  padding: 8px 2px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.bottom-nav span {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 2px;
+}
+
+@media (min-width: 700px) {
+  .two-line-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .two-line-box {
+    min-height: 250px;
+  }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="header-left">
+    <button id="menuButton" aria-label="Open menu">☰</button>
+    <div class="brand">নতুন পণ্য • <span class="gold">AYNA MARKET ★</span></div>
+  </div>
+  <div class="header-right">
+    <button class="win-btn" id="minBtn" title="Minimize">□</button>
+    <button class="win-btn" id="closeWinBtn" title="Close">×</button>
+    <div class="global-badge">AYNA BOOK<br>GLOBAL</div>
+  </div>
+</header>
+
+<div id="drawerBackdrop"></div>
+<nav id="drawer">
+  <div class="drawer-head">
+    <strong>AYNA BOOK</strong>
+    <button id="closeMenu">×</button>
+  </div>
+  <a href="index.html">🏠 Home</a>
+  <a href="profile.html">👤 My Profile</a>
+  <a href="post.html">✍️ Create Post</a>
+  <a href="messenger.html">💬 Messenger</a>
+  <a href="friends.html">👥 Friends</a>
+  <a href="reels.html">🎬 Reels</a>
+  <a href="stories.html">📖 Stories</a>
+  <a href="groups.html">👨‍👩‍👧 Groups</a>
+  <a href="marketplace.html">🏪 Market</a>
+  <a href="add-product.html">🛍 নতুন পণ্য</a>
+  <a href="orders.html">📦 আমার অর্ডার</a>
+  <a href="notifications.html">🔔 Alerts</a>
+  <a href="photos.html">🖼 Photos</a>
+  <a href="videos.html">🎥 Videos</a>
+  <a href="tv.html">📺 Live TV</a>
+  <a href="radio.html">📻 Live Radio</a>
+  <a href="gps.html">📍 GPS</a>
+  <a href="compass.html">🧭 Compass</a>
+  <a href="weather-radar.html">🌦 Weather Radar</a>
+  <a href="privacy.html">🔐 Privacy</a>
+  <a href="security.html">🛡 Security</a>
+  <button id="logout">↪ Logout</button>
+</nav>
+
+<main id="app">
+  <div class="section-banner">🛍 নতুন পণ্য যুক্ত করুন</div>
+  <form class="panel" id="addProductForm">
+    <div class="field-group">
+      <label for="productName">পণ্যের নাম</label>
+      <input type="text" id="productName" placeholder="যেমন: স্মার্টওয়াচ / পাঞ্জাবি" required>
+    </div>
+    <div class="field-group">
+      <label for="productPrice">মূল্য (টাকা / USD)</label>
+      <input type="text" id="productPrice" placeholder="যেমন: ৳১২৫০" required>
+    </div>
+    <div class="field-group">
+      <label for="productCategory">ক্যাটাগরি</label>
+      <select id="productCategory">
+        <option value="🛍 ফ্যাশন">ফ্যাশন</option>
+        <option value="📱 ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
+        <option value="🏠 গৃহস্থালি">গৃহস্থালি</option>
+        <option value="📦 অন্যান্য">অন্যান্য</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label for="productDesc">বিস্তারিত বিবরণ</label>
+      <textarea id="productDesc" rows="3" placeholder="পণ্যের অবস্থা, রঙ বা ডেলিভারি তথ্য লিখুন..."></textarea>
+    </div>
+    <button type="submit" class="submit-btn">✅ পণ্য প্রকাশ করুন</button>
+  </form>
+
+  <div class="section-banner">🏪 সাম্প্রতিক পণ্যসমূহ</div>
+  <div class="two-line-grid" id="productListGrid"></div>
+
+  <div id="syncStatus">AYNA MARKET Ready</div>
+
+  <div class="contact-line">
+    <strong>AYNA BOOK ★</strong>
+    Contact: aynabookofficial@gmail.com
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html"><span>🏠</span>Home</a>
+  <a href="reels.html"><span>🎬</span>Reels</a>
+  <a href="friends.html"><span>👥</span>Friends</a>
+  <a href="marketplace.html"><span>🏪</span>Market</a>
+  <a href="notifications.html"><span>🔔</span>Alerts</a>
+  <a href="profile.html"><span>👤</span>Profile</a>
+</nav>
+
+<div id="toast"></div>
+<footer>© <span id="year"></span> AYNA BOOK · MY WORLD. MY STORY.</footer>
+
+<script type="module" src="./add-product.js"></script>
+</body>
+</html>
