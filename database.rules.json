@@ -6,123 +6,15 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
-
-        ".validate": "newData.hasChildren(['uid','aynaId','fullName','email','country','phone','accountType','plan','status','createdAt'])",
-
-        "uid": {
-          ".validate": "newData.isString() && newData.val() === $uid"
-        },
-
-        "aynaId": {
-          ".validate": "newData.isString() && newData.val().length >= 6"
-        },
-
-        "fullName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
-        },
-
-        "email": {
-          ".validate": "newData.isString() && newData.val().matches(/^[^\\s@]+@gmail\\.com$/)"
-        },
-
-        "country": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
-        },
-
-        "phone": {
-          ".validate": "newData.isString() && newData.val().length >= 7 && newData.val().length <= 20"
-        },
-
-        "photoURL": {
-          ".validate": "!newData.exists() || newData.isString()"
-        },
-
-        "accountType": {
-          ".validate": "newData.isString()"
-        },
-
-        "plan": {
-          ".validate": "newData.isString()"
-        },
-
-        "status": {
-          ".validate": "newData.isString()"
-        },
-
-        "emailVerified": {
-          ".validate": "!newData.exists() || newData.isBoolean()"
-        },
-
-        "createdAt": {
-          ".validate": "newData.isNumber()"
-        },
-
-        "updatedAt": {
-          ".validate": "!newData.exists() || newData.isNumber()"
-        }
+        ".write": "auth != null && auth.uid === $uid"
       }
     },
 
     "posts": {
+      ".read": "auth != null",
       "$postId": {
         ".read": "auth != null",
-
-        ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)",
-
-        ".validate": "newData.hasChildren(['postId','uid','fullName','email','text','language','createdAt'])",
-
-        "postId": {
-          ".validate": "newData.isString() && newData.val() === $postId"
-        },
-
-        "uid": {
-          ".validate": "newData.isString() && newData.val() === auth.uid"
-        },
-
-        "fullName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
-        },
-
-        "email": {
-          ".validate": "newData.isString() && newData.val().matches(/^[^\\s@]+@gmail\\.com$/)"
-        },
-
-        "photoURL": {
-          ".validate": "!newData.exists() || newData.isString()"
-        },
-
-        "text": {
-          ".validate": "newData.isString() && newData.val().length <= 10000"
-        },
-
-        "language": {
-          ".validate": "newData.isString() && newData.val().length <= 50"
-        },
-
-        "mediaType": {
-          ".validate": "!newData.exists() || newData.isString()"
-        },
-
-        "media": {
-          ".validate": "!newData.exists() || newData.hasChildren()"
-        },
-
-        "likes": {
-          ".validate": "!newData.exists() || newData.isNumber()"
-        },
-
-        "comments": {
-          ".validate": "!newData.exists() || newData.isNumber()"
-        },
-
-        "shares": {
-          ".validate": "!newData.exists() || newData.isNumber()"
-        },
-
-        "createdAt": {
-          ".validate": "newData.isNumber() || newData.val() === now"
-        }
+        ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)"
       }
     },
 
@@ -130,8 +22,7 @@
       "$postId": {
         "$uid": {
           ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.val() === true"
+          ".write": "auth != null && auth.uid === $uid"
         }
       }
     },
@@ -140,22 +31,7 @@
       "$postId": {
         "$commentId": {
           ".read": "auth != null",
-
-          ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)",
-
-          ".validate": "newData.hasChildren(['uid','text','createdAt'])",
-
-          "uid": {
-            ".validate": "newData.isString() && newData.val() === auth.uid"
-          },
-
-          "text": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5000"
-          },
-
-          "createdAt": {
-            ".validate": "newData.isNumber() || newData.val() === now"
-          }
+          ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)"
         }
       }
     },
@@ -164,8 +40,7 @@
       "$postId": {
         "$uid": {
           ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.val() === true"
+          ".write": "auth != null && auth.uid === $uid"
         }
       }
     },
@@ -174,8 +49,7 @@
       "$postId": {
         "$uid": {
           ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isString() && newData.val().matches(/^(like|love|haha|wow|sad|angry)$/)"
+          ".write": "auth != null && auth.uid === $uid"
         }
       }
     },
@@ -206,22 +80,7 @@
     "chats": {
       "$chatId": {
         ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
-
-        ".write": "auth != null && (data.child('members').child(auth.uid).val() === true || newData.child('members').child(auth.uid).val() === true)",
-
-        "members": {
-          "$uid": {
-            ".validate": "newData.val() === true"
-          }
-        },
-
-        "lastMessage": {
-          ".validate": "!newData.exists() || newData.isString()"
-        },
-
-        "updatedAt": {
-          ".validate": "!newData.exists() || newData.isNumber() || newData.val() === now"
-        }
+        ".write": "auth != null && (data.child('members').child(auth.uid).val() === true || newData.child('members').child(auth.uid).val() === true)"
       }
     },
 
@@ -229,30 +88,7 @@
       "$chatId": {
         "$messageId": {
           ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
-
-          ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
-
-          ".validate": "newData.hasChildren(['uid','type','createdAt'])",
-
-          "uid": {
-            ".validate": "newData.isString() && newData.val() === auth.uid"
-          },
-
-          "type": {
-            ".validate": "newData.isString() && newData.val().matches(/^(text|image|video|audio|document|location|voice)$/)"
-          },
-
-          "text": {
-            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 10000)"
-          },
-
-          "media": {
-            ".validate": "!newData.exists() || newData.hasChildren()"
-          },
-
-          "createdAt": {
-            ".validate": "newData.isNumber() || newData.val() === now"
-          }
+          ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true"
         }
       }
     },
@@ -260,7 +96,6 @@
     "notifications": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-
         "$notificationId": {
           ".write": "auth != null"
         }
@@ -270,28 +105,7 @@
     "calls": {
       "$callId": {
         ".read": "auth != null && (data.child('callerId').val() === auth.uid || data.child('receiverId').val() === auth.uid)",
-
-        ".write": "auth != null && (newData.child('callerId').val() === auth.uid || newData.child('receiverId').val() === auth.uid)",
-
-        "callerId": {
-          ".validate": "newData.isString()"
-        },
-
-        "receiverId": {
-          ".validate": "newData.isString()"
-        },
-
-        "type": {
-          ".validate": "newData.isString() && newData.val().matches(/^(voice|video)$/)"
-        },
-
-        "status": {
-          ".validate": "newData.isString()"
-        },
-
-        "createdAt": {
-          ".validate": "newData.isNumber() || newData.val() === now"
-        }
+        ".write": "auth != null && (newData.child('callerId').val() === auth.uid || newData.child('receiverId').val() === auth.uid)"
       }
     }
   }
