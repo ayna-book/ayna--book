@@ -117,6 +117,7 @@ onAuthStateChanged(auth, (user) => {
     if (syncStatus) syncStatus.textContent = "AYNA BOOK Dashboard Ready";
   }
 });
+
 if (logoutBtn) {
   logoutBtn.addEventListener("click", async () => {
     try {
