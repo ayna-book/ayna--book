@@ -1,166 +1,253 @@
 
-async function initApp() {
-  try {
-    // =========================================
-    // AYNA BOOK — FIREBASE INITIALIZATION
-    // Firebase SDK: 10.12.2
-    // =========================================
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYNA BOOK — Quantum Header</title>
 
-    const firebaseMod = await import("./js/firebase.js");
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    appInstance = firebaseMod.app;
-    auth = firebaseMod.auth;
-    database = firebaseMod.database || firebaseMod.db;
+body {
+  margin: 0;
+  background: #071326;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
 
-    const storage = firebaseMod.storage;
+.header {
+  width: 100%;
+  padding: 18px 12px;
+  background: linear-gradient(135deg, #10264b, #050d1b);
+  border-bottom: 2px solid #d6b84c;
+}
 
-    if (!appInstance || !auth || !database || !storage) {
-      throw new Error("Firebase service missing");
-    }
+.header-title {
+  text-align: center;
+  color: #ffe66d;
+  font-size: 23px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
 
-    // Firebase SDK modules
-    const [
-      authModule,
-      databaseModule
-    ] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
-    ]);
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 
-    // Auth functions
-    const {
-      onAuthStateChanged
-    } = authModule;
+.header-actions button,
+.header-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 10px 15px;
+  border: 1px solid #d6b84c;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #193967, #09172c);
+  color: #ffe66d;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: .25s;
+}
 
-    // Database functions
-    const {
-      ref,
-      get,
-      push,
-      set,
-      onValue,
-      update
-    } = databaseModule;
+.header-actions button:hover,
+.header-actions a:hover {
+  background: #294f80;
+  transform: translateY(-2px);
+  box-shadow: 0 0 14px #d6b84c55;
+}
 
-    // Shared Firebase functions
-    firebaseRef = ref;
-    firebaseUpdate = update;
-    firebasePush = push;
-    firebaseSet = set;
+.header-actions button:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
 
-    firebaseReady = true;
+.status {
+  margin: 15px auto 0;
+  text-align: center;
+  color: #b9d5ff;
+  font-size: 13px;
+  min-height: 20px;
+}
 
-    console.log("AYNA BOOK Firebase connected successfully.");
+main {
+  max-width: 900px;
+  margin: 25px auto;
+  padding: 15px;
+  text-align: center;
+}
 
-    // =========================================
-    // AUTH STATE LISTENER
-    // =========================================
+@media(max-width:480px) {
+  .header-title {
+    font-size: 19px;
+  }
 
-    onAuthStateChanged(auth, async user => {
+  .header-actions {
+    gap: 7px;
+  }
 
-      // -----------------------------------------
-      // USER NOT LOGGED IN
-      // -----------------------------------------
-
-      if (!user) {
-        currentUser = null;
-
-        $("myName").textContent = "লগইন করুন";
-        $("myEmail").textContent = "পোস্ট করতে লগইন প্রয়োজন";
-        $("publishPost").disabled = true;
-
-        notify("পোস্ট করতে আগে লগইন করুন");
-
-        setTimeout(() => {
-          window.location.href = "login.html";
-        }, 1500);
-
-        return;
-      }
-
-      // -----------------------------------------
-      // USER LOGGED IN
-      // -----------------------------------------
-
-      currentUser = user;
-
-      try {
-
-        // Load user profile
-        const snapshot = await get(
-          ref(database, "users/" + user.uid)
-        );
-
-        userProfile = snapshot.val() || {};
-
-        // Show user name
-        $("myName").textContent =
-          userProfile.fullName ||
-          user.displayName ||
-          "AYNA User";
-
-        // Show email
-        $("myEmail").textContent =
-          user.email || "AYNA BOOK Member";
-
-        // Show profile photo
-        $("myPhoto").src = safePhoto(
-          userProfile.photoURL
-        );
-
-        // Enable publishing
-        $("publishPost").disabled = false;
-
-        // Start Firebase feed
-        startFeed(ref, onValue, update);
-
-        console.log("AYNA BOOK user profile loaded.");
-
-      } catch (error) {
-
-        console.error("Profile loading error:", error);
-
-        notify("প্রোফাইল লোড করা যায়নি");
-      }
-    });
-
-    // =========================================
-    // PUBLISH POST BUTTON
-    // =========================================
-
-    $("publishPost").addEventListener("click", () => {
-
-      if (!firebaseReady || !currentUser) {
-        notify("পোস্ট করতে আগে লগইন করুন");
-        return;
-      }
-
-      publishPost(ref, push, set);
-    });
-
-  } catch (error) {
-
-    // =========================================
-    // FIREBASE CONNECTION ERROR
-    // =========================================
-
-    console.error(
-      "Firebase initialization error:",
-      error
-    );
-
-    firebaseReady = false;
-
-    $("myName").textContent = "AYNA Quantum Guest";
-
-    $("myEmail").textContent =
-      "Firebase সংযোগ পাওয়া যায়নি";
-
-    $("publishPost").disabled = true;
-
-    $("feed").textContent =
-      "Firebase সংযোগ পাওয়া যায়নি। কনফিগারেশন পরীক্ষা করুন।";
-
-    notify("Firebase সংযোগে সমস্যা হয়েছে");
+  .header-actions button,
+  .header-actions a {
+    padding: 9px 10px;
+    font-size: 12px;
   }
 }
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+  <div class="header-title">
+    AYNA BOOK ★ ⚛ QUANTUM SUPER-SPEED
+  </div>
+
+  <div class="header-actions">
+
+    <button type="button" id="quantumBoostBtn">
+      ⚡ Quantum Boost
+    </button>
+
+    <button type="button" id="autoUpdateNowBtn">
+      🔄 Auto Sync
+    </button>
+
+    <a href="notifications.html">
+      🔔 Notifications
+    </a>
+
+    <a href="messenger.html">
+      💬 Messenger
+    </a>
+
+  </div>
+
+  <div class="status" id="headerStatus" aria-live="polite">
+    AYNA BOOK প্রস্তুত
+  </div>
+
+</header>
+
+<main>
+  <h2>WELCOME TO AYNA BOOK QUANTUM</h2>
+  <p>
+    আপনার বিশ্ব, আপনার বন্ধু, আপনার গল্প।
+  </p>
+</main>
+
+<script>
+"use strict";
+
+/* ======================================
+   AYNA BOOK — HEADER ACTIONS
+====================================== */
+
+const boostBtn = document.getElementById("quantumBoostBtn");
+const syncBtn = document.getElementById("autoUpdateNowBtn");
+const statusBox = document.getElementById("headerStatus");
+
+function showHeaderStatus(message) {
+  statusBox.textContent = message;
+
+  if (typeof window.notify === "function") {
+    window.notify(message);
+  }
+}
+
+/* ======================================
+   QUANTUM BOOST
+   Lightweight browser optimization
+====================================== */
+
+async function quantumBoost() {
+  // Browser-supported optimization only.
+  // This does not increase internet speed.
+
+  if ("requestIdleCallback" in window) {
+    await new Promise(resolve => {
+      requestIdleCallback(() => resolve(), { timeout: 1000 });
+    });
+  } else {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
+  return true;
+}
+
+boostBtn.addEventListener("click", async () => {
+  boostBtn.disabled = true;
+  boostBtn.textContent = "⚡ Boosting...";
+
+  try {
+    await quantumBoost();
+
+    boostBtn.textContent = "⚡ Boost Ready";
+    showHeaderStatus("Quantum Boost সম্পন্ন হয়েছে।");
+
+  } catch (error) {
+    console.error("Quantum Boost error:", error);
+    showHeaderStatus("Quantum Boost সম্পন্ন করা যায়নি।");
+
+  } finally {
+    setTimeout(() => {
+      boostBtn.disabled = false;
+      boostBtn.textContent = "⚡ Quantum Boost";
+    }, 2000);
+  }
+});
+
+/* ======================================
+   AUTO SYNC
+   Uses existing updater when available
+====================================== */
+
+syncBtn.addEventListener("click", async () => {
+  syncBtn.disabled = true;
+  syncBtn.textContent = "🔄 Syncing...";
+
+  try {
+    if (
+      window.QuantumAutoUpdater &&
+      typeof window.QuantumAutoUpdater.syncOnce === "function"
+    ) {
+      await window.QuantumAutoUpdater.syncOnce();
+
+      syncBtn.textContent = "✓ Synced";
+      showHeaderStatus("Auto Sync সম্পন্ন হয়েছে।");
+
+    } else {
+      throw new Error(
+        "QuantumAutoUpdater.syncOnce() পাওয়া যায়নি"
+      );
+    }
+
+  } catch (error) {
+    console.error("Auto Sync error:", error);
+
+    syncBtn.textContent = "⚠ Sync Error";
+    showHeaderStatus(
+      "Auto Sync চালু হয়নি। QuantumAutoUpdater পরীক্ষা করুন।"
+    );
+
+  } finally {
+    setTimeout(() => {
+      syncBtn.disabled = false;
+      syncBtn.textContent = "🔄 Auto Sync";
+    }, 2500);
+  }
+});
+</script>
+
+</body>
+</html>
