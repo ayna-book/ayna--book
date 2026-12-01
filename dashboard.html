@@ -2,283 +2,754 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AYNA BOOK Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123c69">
+  <title>AYNA BOOK | Home</title>
 
-<style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  <style>
+    * { box-sizing: border-box; }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #263238;
-}
+    body {
+      margin: 0;
+      background: #f0f2f5;
+      color: #1c2733;
+      font-family: Arial, sans-serif;
+    }
 
-.header {
-  background: #1565c0;
-  color: white;
-  padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #123c69;
+      color: white;
+      padding: 12px 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px #0002;
+    }
 
-.header h2 {
-  font-size: 23px;
-}
+    .brand {
+      font-size: 24px;
+      font-weight: 800;
+    }
 
-.logout {
-  background: #e53935;
-  border: none;
-  color: white;
-  padding: 10px 17px;
-  border-radius: 7px;
-  cursor: pointer;
-}
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 22px;
-}
+    button {
+      cursor: pointer;
+      font: inherit;
+    }
 
-.welcome {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  margin-bottom: 22px;
-  box-shadow: 0 2px 10px #00000010;
-}
+    .logout {
+      border: 0;
+      padding: 9px 14px;
+      border-radius: 8px;
+      color: #123c69;
+      background: white;
+      font-weight: bold;
+    }
 
-.welcome h2 {
-  color: #1565c0;
-  margin-bottom: 10px;
-}
+    .search {
+      width: min(100%, 700px);
+      display: block;
+      margin: 18px auto;
+      padding: 13px 16px;
+      border: 1px solid #d5dce5;
+      border-radius: 24px;
+      font-size: 15px;
+    }
 
-.menu {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 15px;
-}
+    .layout {
+      max-width: 1100px;
+      margin: auto;
+      padding: 0 14px 40px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 18px;
+    }
 
-.card {
-  background: white;
-  padding: 23px 12px;
-  text-align: center;
-  border-radius: 12px;
-  text-decoration: none;
-  color: #263238;
-  box-shadow: 0 2px 10px #00000010;
-  transition: .2s;
-}
+    .panel, .composer, .post {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px #00000012;
+    }
 
-.card:hover {
-  transform: translateY(-4px);
-  background: #e3f2fd;
-}
+    .profile-name {
+      font-size: 18px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
 
-.card .icon {
-  font-size: 34px;
-  display: block;
-  margin-bottom: 12px;
-}
+    .muted {
+      color: #687586;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
 
-.card h3 {
-  font-size: 16px;
-  color: #1565c0;
-}
+    .menu a {
+      display: block;
+      padding: 12px 8px;
+      color: #25374a;
+      text-decoration: none;
+      border-radius: 7px;
+    }
 
-.section {
-  background: white;
-  padding: 22px;
-  border-radius: 12px;
-  margin-top: 22px;
-  box-shadow: 0 2px 10px #00000010;
-}
+    .menu a:hover {
+      background: #edf3f9;
+    }
 
-.section h3 {
-  color: #1565c0;
-  margin-bottom: 12px;
-}
+    h2, h3 { margin-top: 0; }
 
-footer {
-  text-align: center;
-  color: #888;
-  padding: 25px;
-  font-size: 13px;
-}
+    textarea {
+      width: 100%;
+      min-height: 95px;
+      resize: vertical;
+      padding: 13px;
+      border: 1px solid #d5dce5;
+      border-radius: 9px;
+      font: inherit;
+    }
 
-#loading {
-  text-align: center;
-  padding: 50px 15px;
-}
+    .composer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
 
-.hidden {
-  display: none;
-}
-</style>
+    .primary {
+      background: #123c69;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-weight: bold;
+    }
+
+    .secondary {
+      background: #eaf0f7;
+      color: #123c69;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 13px;
+    }
+
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .post-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    .post-media {
+      width: 100%;
+      max-height: 480px;
+      object-fit: contain;
+      background: #f4f5f6;
+      border-radius: 9px;
+    }
+
+    .post-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid #edf0f3;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .post-actions button {
+      flex: 1;
+      min-width: 85px;
+    }
+
+    .comment-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .comment-box input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid #d5dce5;
+      border-radius: 8px;
+    }
+
+    .comment-list {
+      margin-top: 12px;
+    }
+
+    .comment {
+      background: #f0f2f5;
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-top: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      text-align: center;
+      color: #687586;
+      padding: 25px 10px;
+    }
+
+    #status {
+      color: #123c69;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      text-align: center;
+      color: #7a8491;
+      font-size: 12px;
+      padding: 20px;
+    }
+
+    @media (max-width: 700px) {
+      header { padding: 12px; }
+      .brand { font-size: 20px; }
+
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        margin-bottom: 15px;
+      }
+
+      .menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .menu a {
+        padding: 8px;
+        background: #f0f2f5;
+        font-size: 13px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div id="loading">
-  AYNA BOOK লোড হচ্ছে...
-</div>
+<header>
+  <div class="brand">AYNA BOOK</div>
+  <div class="header-actions">
+    <span id="headerUser" class="muted" style="color:white"></span>
+    <button id="logoutBtn" class="logout">Logout</button>
+  </div>
+</header>
 
-<div id="dashboard" class="hidden">
+<input
+  id="searchInput"
+  class="search"
+  type="search"
+  placeholder="পোস্ট বা ব্যবহারকারী খুঁজুন..."
+>
 
-  <header class="header">
-    <h2>📚 AYNA BOOK</h2>
-    <button class="logout" id="logoutBtn">
-      Logout
-    </button>
-  </header>
+<div class="layout">
 
-  <main class="container">
-
-    <section class="welcome">
-      <h2>স্বাগতম AYNA BOOK-এ!</h2>
-      <p id="userName">ব্যবহারকারী</p>
-      <p id="userEmail"></p>
-      <p style="margin-top:10px;color:#188038">
-        আপনার Login সফল হয়েছে।
-      </p>
+  <aside class="sidebar">
+    <section class="panel">
+      <div class="profile-name" id="profileName">AYNA BOOK User</div>
+      <p class="muted" id="profileEmail"></p>
+      <p>🌍 Global Social Community</p>
     </section>
 
-    <section class="menu">
+    <nav class="panel menu">
+      <a href="#home">🏠 Home Feed</a>
+      <a href="#createPost">➕ Create Post</a>
+      <a href="#profile">👤 My Profile</a>
+      <a href="#about">ℹ️ About AYNA BOOK</a>
+    </nav>
+  </aside>
 
-      <a href="#profile" class="card">
-        <span class="icon">👤</span>
-        <h3>My Profile</h3>
-      </a>
+  <main id="home">
 
-      <a href="#books" class="card">
-        <span class="icon">📚</span>
-        <h3>My Books</h3>
-      </a>
+    <section class="composer" id="createPost">
+      <h2>What's on your mind?</h2>
 
-      <a href="#addbook" class="card">
-        <span class="icon">➕</span>
-        <h3>Add New Book</h3>
-      </a>
+      <form id="postForm">
+        <textarea
+          id="postText"
+          maxlength="5000"
+          placeholder="আপনার মনের কথা লিখুন..."
+        ></textarea>
 
-      <a href="#library" class="card">
-        <span class="icon">🏛️</span>
-        <h3>My Library</h3>
-      </a>
+        <div class="composer-actions">
+          <label>
+            📷 ছবি / ভিডিও
+            <input
+              type="file"
+              id="mediaFile"
+              accept="image/*,video/*"
+              hidden
+            >
+          </label>
 
-      <a href="#settings" class="card">
-        <span class="icon">⚙️</span>
-        <h3>Settings</h3>
-      </a>
+          <button class="primary" id="publishBtn" type="submit">
+            Publish Post
+          </button>
+        </div>
 
-      <a href="#about" class="card">
-        <span class="icon">ℹ️</span>
-        <h3>About AYNA BOOK</h3>
-      </a>
-
+        <p id="fileName" class="muted"></p>
+        <p id="status" aria-live="polite"></p>
+      </form>
     </section>
 
-    <section class="section" id="profile">
-      <h3>👤 User Profile</h3>
-      <p>Name: <span id="profileName">-</span></p>
-      <p style="margin-top:8px">
-        Email: <span id="profileEmail">-</span>
-      </p>
+    <section>
+      <h2>🌍 Global Home Feed</h2>
+      <div id="feed">
+        <div class="empty">পোস্ট লোড হচ্ছে...</div>
+      </div>
     </section>
 
-    <section class="section" id="books">
-      <h3>📚 My Books</h3>
-      <p>আপনার বইয়ের তালিকা এখানে দেখানো হবে।</p>
+    <section class="panel" id="profile">
+      <h3>👤 My Profile</h3>
+      <p id="myName"></p>
+      <p id="myEmail" class="muted"></p>
     </section>
 
-    <section class="section" id="addbook">
-      <h3>➕ Add New Book</h3>
-      <p>নতুন বই যোগ করার ফিচার পরবর্তী ধাপে যুক্ত করা হবে।</p>
-    </section>
-
-    <section class="section" id="library">
-      <h3>🏛️ My Library</h3>
-      <p>আপনার ব্যক্তিগত লাইব্রেরি এখানে থাকবে।</p>
-    </section>
-
-    <section class="section" id="settings">
-      <h3>⚙️ Settings</h3>
-      <p>অ্যাকাউন্ট সেটিংস পরবর্তী ধাপে যুক্ত করা হবে।</p>
-    </section>
-
-    <section class="section" id="about">
+    <section class="panel" id="about">
       <h3>ℹ️ About AYNA BOOK</h3>
-      <p>AYNA BOOK একটি বই ও পাঠক ব্যবস্থাপনা প্ল্যাটফর্ম।</p>
-      <p style="margin-top:10px">
-        Email: aynabookofficeal@gmail.com
+      <p>
+        AYNA BOOK একটি Global Social Media Platform।
+        বিশ্বের বিভিন্ন দেশের মানুষকে একসঙ্গে যুক্ত করাই
+        আমাদের লক্ষ্য।
       </p>
+      <p>Email: aynabookofficeal@gmail.com</p>
     </section>
 
   </main>
-
-  <footer>
-    © 2026 AYNA BOOK. All Rights Reserved.
-  </footer>
-
 </div>
 
+<footer>
+  © 2026 AYNA BOOK. All Rights Reserved.
+</footer>
+
 <script type="module">
+  import { auth, database, storage } from "./firebase.js";
 
-import { auth } from "./firebase.js";
+  import {
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import {
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    ref,
+    push,
+    set,
+    onValue,
+    update,
+    remove
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// Check Login Session
-onAuthStateChanged(auth, (user) => {
+  import {
+    ref as storageRef,
+    uploadBytes,
+    getDownloadURL
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-  if (!user) {
-    window.location.replace("index.html");
-    return;
+  const feed = document.getElementById("feed");
+  const postForm = document.getElementById("postForm");
+  const postText = document.getElementById("postText");
+  const mediaFile = document.getElementById("mediaFile");
+  const fileName = document.getElementById("fileName");
+  const status = document.getElementById("status");
+  const publishBtn = document.getElementById("publishBtn");
+  const searchInput = document.getElementById("searchInput");
+
+  let currentUser = null;
+  let allPosts = [];
+  let unsubscribePosts = null;
+
+  function showStatus(text) {
+    status.textContent = text;
   }
 
-  const name = user.displayName || "AYNA BOOK User";
-
-  document.getElementById("userName").textContent =
-    "স্বাগতম, " + name;
-
-  document.getElementById("userEmail").textContent =
-    user.email || "";
-
-  document.getElementById("profileName").textContent =
-    name;
-
-  document.getElementById("profileEmail").textContent =
-    user.email || "";
-
-  document.getElementById("loading").classList.add("hidden");
-
-  document.getElementById("dashboard").classList.remove("hidden");
-
-});
-
-// Logout
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-
-  try {
-    await signOut(auth);
-    window.location.replace("index.html");
-  } catch (error) {
-    alert("Logout Error: " + error.message);
+  function userName(user) {
+    return user.displayName || user.email.split("@")[0];
   }
 
-});
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
 
+  function formatDate(timestamp) {
+    if (!timestamp) return "সময় অজানা";
+
+    return new Date(timestamp).toLocaleString("bn-BD", {
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+  }
+
+  function renderFeed() {
+    feed.replaceChildren();
+
+    const search = searchInput.value.trim().toLowerCase();
+
+    const filtered = allPosts.filter(post => {
+      const text = (post.text || "").toLowerCase();
+      const name = (post.authorName || "").toLowerCase();
+      const email = (post.authorEmail || "").toLowerCase();
+
+      return text.includes(search) ||
+        name.includes(search) ||
+        email.includes(search);
+    });
+
+    if (filtered.length === 0) {
+      feed.append(
+        makeElement(
+          "div",
+          "empty",
+          search ? "কোনো মিল পাওয়া যায়নি।" : "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!"
+        )
+      );
+      return;
+    }
+
+    filtered.forEach(post => {
+      feed.appendChild(createPostCard(post));
+    });
+  }
+
+  function createPostCard(post) {
+    const card = makeElement("article", "post");
+
+    const head = makeElement("div", "post-head");
+    const authorArea = makeElement("div");
+
+    authorArea.append(
+      makeElement("strong", "", post.authorName || "AYNA BOOK User"),
+      makeElement("div", "muted", post.authorEmail || ""),
+      makeElement("div", "muted", formatDate(post.createdAt))
+    );
+
+    head.append(authorArea);
+    card.append(head);
+
+    if (post.text) {
+      card.append(makeElement("div", "post-text", post.text));
+    }
+
+    if (post.mediaUrl) {
+      let media;
+
+      if (post.mediaType === "video") {
+        media = document.createElement("video");
+        media.controls = true;
+        media.preload = "metadata";
+      } else {
+        media = document.createElement("img");
+        media.alt = "Post image";
+      }
+
+      media.src = post.mediaUrl;
+      media.className = "post-media";
+      card.append(media);
+    }
+
+    const likes = post.likes || {};
+    const likeCount = Object.keys(likes).length;
+    const liked = Boolean(currentUser && likes[currentUser.uid]);
+
+    const likeButton = makeElement(
+      "button",
+      "secondary",
+      `${liked ? "❤️ Liked" : "🤍 Like"} (${likeCount})`
+    );
+
+    likeButton.addEventListener("click", async () => {
+      const likeRef = ref(
+        database,
+        `posts/${post.id}/likes/${currentUser.uid}`
+      );
+
+      try {
+        if (liked) {
+          await remove(likeRef);
+        } else {
+          await set(likeRef, true);
+        }
+      } catch (error) {
+        alert("Like করা যায়নি: " + error.message);
+      }
+    });
+
+    const comments = post.comments || {};
+    const commentCount = Object.keys(comments).length;
+
+    const commentButton = makeElement(
+      "button",
+      "secondary",
+      `💬 Comment (${commentCount})`
+    );
+
+    const shareButton = makeElement(
+      "button",
+      "secondary",
+      "↗ Share"
+    );
+
+    shareButton.addEventListener("click", async () => {
+      const shareData = {
+        title: "AYNA BOOK",
+        text: post.text || "AYNA BOOK-এ একটি পোস্ট দেখুন",
+        url: window.location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(
+            shareData.text + " " + shareData.url
+          );
+          alert("Share link কপি হয়েছে।");
+        } else {
+          alert("এই Browser-এ Share সুবিধা পাওয়া যাচ্ছে না।");
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          alert("Share করা যায়নি।");
+        }
+      }
+    });
+
+    const actions = makeElement("div", "post-actions");
+    actions.append(likeButton, commentButton, shareButton);
+    card.append(actions);
+
+    const commentArea = makeElement("div", "comment-area");
+
+    const commentList = makeElement("div", "comment-list");
+
+    Object.values(comments)
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+      .slice(-5)
+      .forEach(comment => {
+        const item = makeElement(
+          "div",
+          "comment",
+          `${comment.authorName || "User"}: ${comment.text || ""}`
+        );
+        commentList.append(item);
+      });
+
+    const commentForm = makeElement("form", "comment-box");
+    const commentInput = document.createElement("input");
+    commentInput.placeholder = "মন্তব্য লিখুন...";
+    commentInput.maxLength = 1000;
+    commentInput.required = true;
+
+    const sendButton = makeElement("button", "primary", "Send");
+    sendButton.type = "submit";
+
+    commentForm.append(commentInput, sendButton);
+
+    commentForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const text = commentInput.value.trim();
+      if (!text) return;
+
+      try {
+        const newCommentRef = push(
+          ref(database, `posts/${post.id}/comments`)
+        );
+
+        await set(newCommentRef, {
+          uid: currentUser.uid,
+          authorName: userName(currentUser),
+          text,
+          createdAt: Date.now()
+        });
+
+        commentInput.value = "";
+      } catch (error) {
+        alert("মন্তব্য পাঠানো যায়নি: " + error.message);
+      }
+    });
+
+    commentButton.addEventListener("click", () => {
+      commentArea.hidden = !commentArea.hidden;
+      if (!commentArea.hidden) commentInput.focus();
+    });
+
+    commentArea.append(commentList, commentForm);
+    commentArea.hidden = true;
+    card.append(commentArea);
+
+    return card;
+  }
+
+  async function publishPost(event) {
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    const text = postText.value.trim();
+    const file = mediaFile.files[0];
+
+    if (!text && !file) {
+      showStatus("লেখা অথবা ছবি/ভিডিও যোগ করুন।");
+      return;
+    }
+
+    if (file && file.size > 20 * 1024 * 1024) {
+      showStatus("ফাইল সর্বোচ্চ ২০ MB হতে পারবে।");
+      return;
+    }
+
+    publishBtn.disabled = true;
+    showStatus("পোস্ট প্রকাশ করা হচ্ছে...");
+
+    try {
+      let mediaUrl = "";
+      let mediaType = "";
+
+      if (file) {
+        const isImage = file.type.startsWith("image/");
+        const isVideo = file.type.startsWith("video/");
+
+        if (!isImage && !isVideo) {
+          throw new Error("শুধু ছবি অথবা ভিডিও ফাইল দিন।");
+        }
+
+        mediaType = isVideo ? "video" : "image";
+
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `posts/${currentUser.uid}/${Date.now()}_${safeName}`;
+
+        const fileRef = storageRef(storage, path);
+
+        await uploadBytes(fileRef, file);
+        mediaUrl = await getDownloadURL(fileRef);
+      }
+
+      const newPostRef = push(ref(database, "posts"));
+
+      await set(newPostRef, {
+        uid: currentUser.uid,
+        authorName: userName(currentUser),
+        authorEmail: currentUser.email,
+        text,
+        mediaUrl,
+        mediaType,
+        createdAt: Date.now()
+      });
+
+      postText.value = "";
+      mediaFile.value = "";
+      fileName.textContent = "";
+      showStatus("আপনার পোস্ট প্রকাশ হয়েছে!");
+
+    } catch (error) {
+      console.error(error);
+      showStatus("পোস্ট করা যায়নি: " + error.message);
+
+    } finally {
+      publishBtn.disabled = false;
+    }
+  }
+
+  mediaFile.addEventListener("change", () => {
+    const file = mediaFile.files[0];
+    fileName.textContent = file ? "নির্বাচিত: " + file.name : "";
+  });
+
+  postForm.addEventListener("submit", publishPost);
+  searchInput.addEventListener("input", renderFeed);
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      window.location.replace(
+        new URL("./index.html", window.location.href).href
+      );
+    } catch (error) {
+      alert("Logout করা যায়নি: " + error.message);
+    }
+  });
+
+  onAuthStateChanged(auth, user => {
+    if (!user) {
+      window.location.replace(
+        new URL("./index.html", window.location.href).href
+      );
+      return;
+    }
+
+    currentUser = user;
+
+    const name = userName(user);
+
+    document.getElementById("headerUser").textContent = name;
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profileEmail").textContent = user.email;
+    document.getElementById("myName").textContent = "Name: " + name;
+    document.getElementById("myEmail").textContent = "Email: " + user.email;
+
+    if (unsubscribePosts) unsubscribePosts();
+
+    const postsRef = ref(database, "posts");
+
+    unsubscribePosts = onValue(
+      postsRef,
+      snapshot => {
+        const data = snapshot.val() || {};
+
+        allPosts = Object.entries(data).map(([id, post]) => ({
+          ...post,
+          id
+        }));
+
+        allPosts.sort(
+          (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+        );
+
+        renderFeed();
+      },
+      error => {
+        console.error(error);
+        feed.replaceChildren(
+          makeElement(
+            "div",
+            "empty",
+            "পোস্ট লোড করা যায়নি। Firebase Database Rules পরীক্ষা করুন।"
+          )
+        );
+      }
+    );
+  });
 </script>
 
 </body>
