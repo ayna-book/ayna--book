@@ -2,208 +2,431 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>AYNA BOOK - Social Network</title>
 
-  <meta name="theme-color" content="#071326">
-  <meta name="description" content="AYNA BOOK — আপনার বিশ্ব, আপনার বন্ধু, আপনার গল্প।">
-
-  <title>AYNA BOOK — Quantum Super-Speed</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #071326;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
-
-    .header {
-      width: 100%;
-      padding: 18px 12px;
-      background: linear-gradient(135deg, #10264b, #050d1b);
-      border-bottom: 2px solid #d6b84c;
-      box-shadow: 0 4px 15px #0008;
-    }
-
-    .header-title {
-      text-align: center;
-      color: #ffe66d;
-      font-size: 23px;
-      font-weight: bold;
-      margin-bottom: 15px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .header-actions button,
-    .header-actions a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 43px;
-      padding: 10px 15px;
-      border: 1px solid #d6b84c;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #193967, #09172c);
-      color: #ffe66d;
-      font-size: 14px;
-      font-weight: bold;
-      text-decoration: none;
-      cursor: pointer;
-      transition: .25s;
-    }
-
-    .header-actions button:hover,
-    .header-actions a:hover {
-      background: #294f80;
-      transform: translateY(-2px);
-      box-shadow: 0 0 14px #d6b84c55;
-    }
-
-    .header-actions button:disabled {
-      opacity: .6;
-      cursor: wait;
-      transform: none;
-    }
-
-    .status {
-      margin: 15px auto 0;
-      text-align: center;
-      color: #b9d5ff;
-      font-size: 13px;
-      min-height: 20px;
-    }
-
-    main {
-      max-width: 900px;
-      margin: 25px auto;
-      padding: 15px;
-      text-align: center;
-    }
-
-    main h2 {
-      color: #ffe66d;
-      font-size: 25px;
-    }
-
-    main p {
-      color: #dce8ff;
-      font-size: 17px;
-      line-height: 1.7;
-    }
-
-    footer {
-      margin-top: 50px;
-      padding: 18px 10px;
-      text-align: center;
-      background: #050d1b;
-      border-top: 1px solid #d6b84c;
-      color: #b9d5ff;
-      font-size: 13px;
-    }
-
-    @media (max-width: 480px) {
-      .header-title {
-        font-size: 19px;
-      }
-
-      .header-actions {
-        gap: 7px;
-      }
-
-      .header-actions button,
-      .header-actions a {
-        padding: 9px 10px;
-        font-size: 12px;
-      }
-
-      main h2 {
-        font-size: 21px;
-      }
-    }
-  </style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#f0f2f5;
+ color:#172033;
+ padding-bottom:75px;
+}
+header{
+ background:#101827;color:white;
+ padding:15px;
+ display:flex;justify-content:space-between;
+ align-items:center;position:sticky;top:0;
+ z-index:10;
+}
+.logo{font-size:23px;font-weight:bold;color:#45d6c8}
+button{
+ border:0;border-radius:8px;padding:10px 15px;
+ cursor:pointer;background:#1769e0;color:white;
+}
+input,textarea{
+ width:100%;padding:12px;margin:7px 0;
+ border:1px solid #ddd;border-radius:8px;
+ font-size:15px;
+}
+.container{max-width:650px;margin:auto;padding:12px}
+.card{
+ background:white;border-radius:12px;
+ padding:15px;margin-bottom:13px;
+ box-shadow:0 2px 8px #0000000c;
+}
+.hidden{display:none!important}
+.profile{text-align:center}
+.avatar{
+ width:65px;height:65px;border-radius:50%;
+ object-fit:cover;background:#ddd;
+}
+.post-head{display:flex;align-items:center;gap:10px}
+.post-head img{width:42px;height:42px;border-radius:50%}
+.post-image{width:100%;margin-top:12px;border-radius:10px}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:white;display:flex;justify-content:space-around;
+ padding:12px 3px;box-shadow:0 -2px 10px #0001;
+ z-index:20;
+}
+nav button{background:transparent;color:#172033;font-size:13px}
+nav button.active{color:#1769e0}
+#authBox{max-width:400px;margin:50px auto}
+h2{margin-bottom:12px}
+.small{font-size:12px;color:#777}
+</style>
 </head>
 
 <body>
 
-  <!-- AYNA BOOK HEADER -->
-  <header class="header">
+<header>
+ <div class="logo">AYNA BOOK</div>
+ <div id="clock">--:--:--</div>
+ <button id="logoutBtn" class="hidden">Logout</button>
+</header>
 
-    <div class="header-title">
-      AYNA BOOK ★ ⚛ QUANTUM SUPER-SPEED
+<main class="container">
+
+<section id="authBox" class="card">
+ <h2>AYNA BOOK-এ স্বাগতম</h2>
+ <div id="loginForm">
+  <input id="email" type="email" placeholder="ইমেইল">
+  <input id="password" type="password" placeholder="পাসওয়ার্ড">
+  <button id="loginBtn">Login</button>
+  <button id="showRegister" style="background:#159b78">Registration</button>
+ </div>
+
+ <div id="registerForm" class="hidden">
+  <input id="regName" placeholder="আপনার নাম">
+  <input id="regEmail" type="email" placeholder="ইমেইল">
+  <input id="regPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+  <button id="registerBtn">Account তৈরি করুন</button>
+  <button id="showLogin" style="background:#777">Login-এ ফিরুন</button>
+ </div>
+ <p id="authMessage"></p>
+</section>
+
+<div id="app" class="hidden">
+
+<section id="homePage">
+
+ <div class="card">
+  <div class="post-head">
+   <img id="userAvatar" class="avatar" alt="Profile">
+   <div>
+    <strong id="userName">User</strong>
+    <p class="small">আপনার মনের কথা শেয়ার করুন</p>
+   </div>
+  </div>
+  <textarea id="postText" placeholder="আপনি কী ভাবছেন?"></textarea>
+  <input id="postImage" type="file" accept="image/*">
+  <button id="publishBtn">Post করুন</button>
+ </div>
+
+ <h3 style="margin:15px 0">News Feed</h3>
+ <div id="feed">
+  <p class="card">পোস্ট লোড হচ্ছে...</p>
+ </div>
+
+</section>
+
+<section id="profilePage" class="hidden">
+ <div class="card profile">
+  <img id="profileAvatar" class="avatar" alt="Profile">
+  <h2 id="profileName">User</h2>
+  <p id="profileEmail"></p>
+  <button id="editNameBtn">নাম পরিবর্তন</button>
+ </div>
+</section>
+
+<section id="notificationsPage" class="hidden">
+ <div class="card">
+  <h2>Notifications</h2>
+  <p>আপনার নোটিফিকেশন এখানে দেখা যাবে।</p>
+ </div>
+</section>
+
+</div>
+</main>
+
+<nav id="bottomNav" class="hidden">
+ <button class="active" data-page="homePage">🏠 Home</button>
+ <button data-page="notificationsPage">🔔 Alerts</button>
+ <button data-page="profilePage">👤 Profile</button>
+</nav>
+
+<script type="module">
+import { auth, db, storage } from "./firebase-init.js";
+
+import {
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged,
+ updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ ref,
+ set,
+ push,
+ onValue,
+ update,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+import {
+ ref as storageRef,
+ uploadBytes,
+ getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let posts = {};
+
+function message(text){
+ $("authMessage").textContent = text;
+}
+
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+$("showRegister").onclick=()=>{
+ $("loginForm").classList.add("hidden");
+ $("registerForm").classList.remove("hidden");
+ message("");
+};
+
+$("showLogin").onclick=()=>{
+ $("registerForm").classList.add("hidden");
+ $("loginForm").classList.remove("hidden");
+ message("");
+};
+
+$("registerBtn").onclick=async()=>{
+ try{
+  const name=$("regName").value.trim();
+  const email=$("regEmail").value.trim();
+  const password=$("regPassword").value;
+
+  if(!name || !email || password.length<6){
+   throw new Error("সঠিক নাম, ইমেইল ও ৬ অক্ষরের পাসওয়ার্ড দিন।");
+  }
+
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(result.user,{displayName:name});
+
+  await set(ref(db,"users/"+result.user.uid),{
+   name,email,createdAt:Date.now()
+  });
+
+  message("অ্যাকাউন্ট তৈরি হয়েছে।");
+
+ }catch(error){message(error.message)}
+};
+
+$("loginBtn").onclick=async()=>{
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   $("email").value.trim(),
+   $("password").value
+  );
+  message("Login সফল হয়েছে");
+ }catch(error){message(error.message)}
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+
+ $("authBox").classList.toggle("hidden",!!user);
+ $("app").classList.toggle("hidden",!user);
+ $("bottomNav").classList.toggle("hidden",!user);
+ $("logoutBtn").classList.toggle("hidden",!user);
+
+ if(user){
+  $("userName").textContent=user.displayName||"AYNA User";
+  $("profileName").textContent=user.displayName||"AYNA User";
+  $("profileEmail").textContent=user.email||"";
+  loadPosts();
+ }
+});
+
+async function loadPosts(){
+ onValue(ref(db,"posts"),snapshot=>{
+  posts=snapshot.val()||{};
+  renderPosts();
+ },error=>{
+  $("feed").textContent="Feed লোড করা যায়নি: "+error.message;
+ });
+}
+
+function renderPosts(){
+ const feed=$("feed");
+ const entries=Object.entries(posts).sort(
+  (a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0)
+ );
+
+ if(!entries.length){
+  feed.innerHTML='<div class="card">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি করুন!</div>';
+  return;
+ }
+
+ feed.innerHTML=entries.map(([id,p])=>{
+  const likes=p.likes||{};
+  const liked=currentUser&&likes[currentUser.uid];
+  const comments=p.comments||{};
+
+  return `
+  <article class="card">
+   <div class="post-head">
+    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(p.name||"User")}" alt="">
+    <div>
+     <strong>${escapeHTML(p.name||"AYNA User")}</strong>
+     <p class="small">${p.createdAt?new Date(p.createdAt).toLocaleString("bn-BD"):""}</p>
     </div>
+   </div>
 
-    <nav class="header-actions" aria-label="প্রধান মেনু">
+   <p style="margin-top:12px;white-space:pre-wrap">${escapeHTML(p.text||"")}</p>
 
-      <button type="button" id="quantumBoostBtn">
-        ⚡ Quantum Boost
-      </button>
+   ${p.image?`<img class="post-image" src="${escapeHTML(p.image)}" alt="Post image">`:""}
 
-      <button type="button" id="autoUpdateNowBtn">
-        🔄 Auto Sync
-      </button>
+   <p class="small" style="margin-top:10px">
+    ❤️ ${Object.keys(likes).length} Likes · 💬 ${Object.keys(comments).length} Comments
+   </p>
 
-      <a href="notifications.html">
-        🔔 Notifications
-      </a>
+   <div class="actions">
+    <button data-like="${id}" style="background:${liked?"#159b78":"#1769e0"}">
+     ${liked?"❤️ Liked":"🤍 Like"}
+    </button>
+    <button data-comment="${id}" style="background:#555">Comment</button>
+   </div>
 
-      <a href="messenger.html">
-        💬 Messenger
-      </a>
+   <div style="margin-top:10px">
+    ${Object.values(comments).map(c=>`
+     <p class="small" style="padding:5px">
+      <strong>${escapeHTML(c.name||"User")}:</strong>
+      ${escapeHTML(c.text||"")}
+     </p>`).join("")}
+   </div>
+  </article>`;
+ }).join("");
 
-    </nav>
+ feed.querySelectorAll("[data-like]").forEach(btn=>{
+  btn.onclick=()=>toggleLike(btn.dataset.like);
+ });
 
-    <div
-      class="status"
-      id="headerStatus"
-      aria-live="polite"
-      role="status"
-    >
-      AYNA BOOK প্রস্তুত
-    </div>
+ feed.querySelectorAll("[data-comment]").forEach(btn=>{
+  btn.onclick=()=>addComment(btn.dataset.comment);
+ });
+}
 
-  </header>
+async function toggleLike(postId){
+ if(!currentUser)return;
 
-  <!-- MAIN CONTENT -->
-  <main>
+ const path=`posts/${postId}/likes/${currentUser.uid}`;
+ const liked=!!posts[postId]?.likes?.[currentUser.uid];
 
-    <h2>WELCOME TO AYNA BOOK QUANTUM</h2>
+ try{
+  await update(ref(db,path),liked?null:true);
+ }catch(error){
+  alert("Like করা যায়নি: "+error.message);
+ }
+}
 
-    <p>
-      আপনার বিশ্ব, আপনার বন্ধু, আপনার গল্প।
-    </p>
+async function addComment(postId){
+ if(!currentUser)return;
 
-  </main>
+ const text=prompt("আপনার মন্তব্য লিখুন:");
+ if(!text?.trim())return;
 
-  <!-- FOOTER -->
-  <footer>
-    © <span id="currentYear"></span> AYNA BOOK.
-    All Rights Reserved.
-  </footer>
+ try{
+  const commentRef=push(ref(db,`posts/${postId}/comments`));
+  await set(commentRef,{
+   uid:currentUser.uid,
+   name:currentUser.displayName||"User",
+   text:text.trim(),
+   createdAt:Date.now()
+  });
+ }catch(error){
+  alert("Comment করা যায়নি: "+error.message);
+ }
+}
 
-  <!-- JAVASCRIPT -->
-  <script src="./index.js" defer></script>
+$("publishBtn").onclick=async()=>{
+ if(!currentUser)return;
 
-  <script>
-    document.getElementById("currentYear").textContent =
-      new Date().getFullYear();
-  </script>
+ const text=$("postText").value.trim();
+ const file=$("postImage").files[0];
 
+ if(!text&&!file){
+  alert("লেখা অথবা ছবি যোগ করুন।");
+  return;
+ }
+
+ const btn=$("publishBtn");
+ btn.disabled=true;
+
+ try{
+  let image="";
+
+  if(file){
+   if(!file.type.startsWith("image/"))throw new Error("শুধু ছবি আপলোড করা যাবে।");
+   if(file.size>5*1024*1024)throw new Error("ছবির আকার ৫ MB-এর কম হতে হবে।");
+
+   const path=`posts/${currentUser.uid}/${Date.now()}_${file.name}`;
+   const fileRef=storageRef(storage,path);
+
+   await uploadBytes(fileRef,file);
+   image=await getDownloadURL(fileRef);
+  }
+
+  const postRef=push(ref(db,"posts"));
+
+  await set(postRef,{
+   uid:currentUser.uid,
+   name:currentUser.displayName||"AYNA User",
+   text,
+   image,
+   createdAt:Date.now(),
+   likes:{}
+  });
+
+  $("postText").value="";
+  $("postImage").value="";
+  alert("পোস্ট সফল হয়েছে!");
+
+ }catch(error){
+  alert("পোস্ট করা যায়নি: "+error.message);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+$("editNameBtn").onclick=async()=>{
+ const name=prompt("নতুন নাম লিখুন:",currentUser?.displayName||"");
+ if(!name?.trim()||!currentUser)return;
+
+ try{
+  await updateProfile(currentUser,{displayName:name.trim()});
+  await update(ref(db,"users/"+currentUser.uid),{name:name.trim()});
+  $("userName").textContent=name.trim();
+  $("profileName").textContent=name.trim();
+  alert("নাম পরিবর্তন হয়েছে।");
+ }catch(error){alert(error.message)}
+};
+
+document.querySelectorAll("#bottomNav button").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+
+  ["homePage","profilePage","notificationsPage"].forEach(id=>{
+   $(id).classList.toggle("hidden",id!==btn.dataset.page);
+  });
+ };
+});
+
+function updateClock(){
+ $("clock").textContent=new Date().toLocaleTimeString("bn-BD");
+}
+updateClock();
+setInterval(updateClock,1000);
+
+</script>
 </body>
 </html>
