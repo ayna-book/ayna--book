@@ -1,13 +1,13 @@
-
 // =========================================================
 // AYNA BOOK — CENTRAL FIREBASE EXPORT
-// File: firebase.js
+// File: js/firebase.js
 // =========================================================
 
 export {
   app,
   auth,
   db,
-  database,
-  storage
-} from "./firebase-init.js";
+  storage,
+  firestore,
+  firebaseConfig
+} from "../firebase-init.js";
