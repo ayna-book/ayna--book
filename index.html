@@ -2,345 +2,336 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYNA BOOK - Login</title>
 
-  <title>AYNA BOOK</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#e8f5e9,#e3f2fd);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+.container {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 30px 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 25px #0002;
+  text-align: center;
+}
 
-    .container {
-      width: 100%;
-      max-width: 420px;
-      background: white;
-      padding: 30px 25px;
-      border-radius: 15px;
-      box-shadow: 0 5px 25px rgba(0,0,0,0.12);
-      text-align: center;
-    }
+h1 {
+  color: #1565c0;
+  margin-bottom: 12px;
+}
 
-    h1 {
-      color: #1565c0;
-      margin-bottom: 12px;
-      font-size: 28px;
-    }
+.welcome {
+  margin-bottom: 25px;
+  color: #555;
+}
 
-    .welcome {
-      color: #555;
-      margin-bottom: 25px;
-    }
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
 
-    .tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
+.tabs button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  background: #e3eaf2;
+  font-size: 16px;
+}
 
-    .tabs button {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      border-radius: 7px;
-      background: #e3eaf2;
-      color: #333;
-      font-size: 16px;
-      cursor: pointer;
-    }
+.tabs button.active {
+  background: #1565c0;
+  color: white;
+}
 
-    .tabs button.active {
-      background: #1565c0;
-      color: white;
-    }
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+}
 
-    input {
-      width: 100%;
-      padding: 13px;
-      margin: 9px 0;
-      border: 1px solid #ccc;
-      border-radius: 7px;
-      font-size: 15px;
-      outline: none;
-    }
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  background: #1565c0;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 17px;
+  cursor: pointer;
+}
 
-    input:focus {
-      border-color: #1565c0;
-    }
+.submit-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
 
-    .submit-btn {
-      width: 100%;
-      padding: 13px;
-      margin-top: 15px;
-      background: #1565c0;
-      color: white;
-      border: none;
-      border-radius: 7px;
-      font-size: 17px;
-      cursor: pointer;
-    }
+.message {
+  margin-top: 18px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
 
-    .submit-btn:hover {
-      background: #0d47a1;
-    }
+.error { color: #d32f2f; }
+.success { color: #188038; }
+.hidden { display: none; }
 
-    .message {
-      margin-top: 18px;
-      font-size: 14px;
-      overflow-wrap: anywhere;
-      line-height: 1.6;
-    }
-
-    .error {
-      color: #d32f2f;
-    }
-
-    .success {
-      color: #188038;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .footer {
-      margin-top: 25px;
-      color: #888;
-      font-size: 12px;
-    }
-  </style>
+footer {
+  margin-top: 25px;
+  color: #888;
+  font-size: 12px;
+}
+</style>
 </head>
 
 <body>
 
-  <div class="container">
+<div class="container">
 
-    <h1>AYNA BOOK</h1>
+<h1>AYNA BOOK</h1>
+<p class="welcome">AYNA BOOK-এ স্বাগতম</p>
 
-    <p class="welcome">AYNA BOOK-এ স্বাগতম</p>
+<div class="tabs">
+<button id="loginTab" class="active">Login</button>
+<button id="registerTab">Registration</button>
+</div>
 
-    <div class="tabs">
-      <button id="loginTab" class="active">
-        Login
-      </button>
+<form id="loginForm">
 
-      <button id="registerTab">
-        Registration
-      </button>
-    </div>
+<input
+type="email"
+id="loginEmail"
+placeholder="Email Address"
+required
+>
 
-    <!-- Login Form -->
+<input
+type="password"
+id="loginPassword"
+placeholder="Password"
+required
+>
 
-    <form id="loginForm">
+<button type="submit" class="submit-btn" id="loginBtn">
+Login
+</button>
 
-      <input
-        type="email"
-        id="loginEmail"
-        placeholder="Email Address"
-        autocomplete="email"
-        required
-      >
+</form>
 
-      <input
-        type="password"
-        id="loginPassword"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
+<form id="registerForm" class="hidden">
 
-      <button type="submit" class="submit-btn">
-        Login
-      </button>
+<input
+type="text"
+id="registerName"
+placeholder="আপনার নাম"
+required
+>
 
-    </form>
+<input
+type="email"
+id="registerEmail"
+placeholder="Email Address"
+required
+>
 
-    <!-- Registration Form -->
+<input
+type="password"
+id="registerPassword"
+placeholder="Password (কমপক্ষে ৬ অক্ষর)"
+minlength="6"
+required
+>
 
-    <form id="registerForm" class="hidden">
+<button type="submit" class="submit-btn" id="registerBtn">
+Registration
+</button>
 
-      <input
-        type="text"
-        id="registerName"
-        placeholder="আপনার নাম"
-        autocomplete="name"
-        required
-      >
+</form>
 
-      <input
-        type="email"
-        id="registerEmail"
-        placeholder="Email Address"
-        autocomplete="email"
-        required
-      >
+<div id="message" class="message"></div>
 
-      <input
-        type="password"
-        id="registerPassword"
-        placeholder="Password (কমপক্ষে ৬ অক্ষর)"
-        autocomplete="new-password"
-        minlength="6"
-        required
-      >
+<footer>
+© 2026 AYNA BOOK. All Rights Reserved.
+</footer>
 
-      <button type="submit" class="submit-btn">
-        Registration
-      </button>
+</div>
 
-    </form>
+<script type="module">
 
-    <div id="message" class="message"></div>
+import { auth } from "./firebase.js";
 
-    <div class="footer">
-      © 2026 AYNA BOOK. All Rights Reserved.
-    </div>
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-  </div>
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
 
-  <script type="module">
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
 
-    import {
-      auth
-    } from "./firebase.js";
+const message = document.getElementById("message");
 
-    import {
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      updateProfile
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const loginBtn = document.getElementById("loginBtn");
+const registerBtn = document.getElementById("registerBtn");
 
-    const loginTab = document.getElementById("loginTab");
-    const registerTab = document.getElementById("registerTab");
+function showMessage(text, type = "error") {
+  message.textContent = text;
+  message.className = "message " + type;
+}
 
-    const loginForm = document.getElementById("loginForm");
-    const registerForm = document.getElementById("registerForm");
+// Switch Login
+loginTab.addEventListener("click", () => {
+  loginForm.classList.remove("hidden");
+  registerForm.classList.add("hidden");
 
-    const message = document.getElementById("message");
+  loginTab.classList.add("active");
+  registerTab.classList.remove("active");
 
-    function showMessage(text, type = "error") {
-      message.textContent = text;
-      message.className = "message " + type;
-    }
+  showMessage("");
+});
 
-    // Tab switching
+// Switch Registration
+registerTab.addEventListener("click", () => {
+  registerForm.classList.remove("hidden");
+  loginForm.classList.add("hidden");
 
-    loginTab.addEventListener("click", () => {
+  registerTab.classList.add("active");
+  loginTab.classList.remove("active");
 
-      loginForm.classList.remove("hidden");
-      registerForm.classList.add("hidden");
+  showMessage("");
+});
 
-      loginTab.classList.add("active");
-      registerTab.classList.remove("active");
+// Login
+loginForm.addEventListener("submit", async (e) => {
 
-      showMessage("");
+  e.preventDefault();
 
+  loginBtn.disabled = true;
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+
+    showMessage("Login হচ্ছে...", "success");
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    showMessage("Login সফল! Dashboard খুলছে...", "success");
+
+    // Open Dashboard
+    window.location.replace(
+      new URL("./dashboard.html", window.location.href).href
+    );
+
+  } catch (error) {
+
+    console.error("Login Error:", error);
+
+    showMessage(
+      "Login Error: " + error.message,
+      "error"
+    );
+
+    loginBtn.disabled = false;
+
+  }
+
+});
+
+// Registration
+registerForm.addEventListener("submit", async (e) => {
+
+  e.preventDefault();
+
+  registerBtn.disabled = true;
+
+  const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+
+  try {
+
+    showMessage("Registration হচ্ছে...", "success");
+
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    await updateProfile(result.user, {
+      displayName: name
     });
 
-    registerTab.addEventListener("click", () => {
+    showMessage("Registration সফল! Dashboard খুলছে...", "success");
 
-      registerForm.classList.remove("hidden");
-      loginForm.classList.add("hidden");
+    window.location.replace(
+      new URL("./dashboard.html", window.location.href).href
+    );
 
-      registerTab.classList.add("active");
-      loginTab.classList.remove("active");
+  } catch (error) {
 
-      showMessage("");
+    console.error("Registration Error:", error);
 
-    });
+    showMessage(
+      "Registration Error: " + error.message,
+      "error"
+    );
 
-    // Login
+    registerBtn.disabled = false;
 
-    loginForm.addEventListener("submit", async (e) => {
+  }
 
-      e.preventDefault();
+});
 
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
+// Existing Login Session
+onAuthStateChanged(auth, (user) => {
 
-      try {
+  if (user) {
 
-        showMessage("Login হচ্ছে...", "success");
+    window.location.replace(
+      new URL("./dashboard.html", window.location.href).href
+    );
 
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
+  }
 
-        showMessage("Login সফল হয়েছে!", "success");
+});
 
-      } catch (error) {
-
-        console.error(error);
-
-        showMessage(
-          "Login Error: " + error.message,
-          "error"
-        );
-
-      }
-
-    });
-
-    // Registration
-
-    registerForm.addEventListener("submit", async (e) => {
-
-      e.preventDefault();
-
-      const name = document.getElementById("registerName").value.trim();
-      const email = document.getElementById("registerEmail").value.trim();
-      const password = document.getElementById("registerPassword").value;
-
-      try {
-
-        showMessage("Registration হচ্ছে...", "success");
-
-        const result = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        await updateProfile(result.user, {
-          displayName: name
-        });
-
-        showMessage(
-          "Registration সফল হয়েছে! স্বাগতম " + name,
-          "success"
-        );
-
-        registerForm.reset();
-
-      } catch (error) {
-
-        console.error(error);
-
-        showMessage(
-          "Registration Error: " + error.message,
-          "error"
-        );
-
-      }
-
-    });
-
-  </script>
+</script>
 
 </body>
 </html>
