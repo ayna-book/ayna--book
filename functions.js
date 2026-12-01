@@ -89,7 +89,6 @@ exports.redeemAccessCode = onCall(
       grantedAt: Date.now(),
       expiresAt: result.snapshot.val().expiresAt
     });
-
     return { success: true, tier };
   }
 );
