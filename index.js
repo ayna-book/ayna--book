@@ -1,164 +1,82 @@
 
-"use strict";
+import {
+  auth
+} from "./firebase.js";
 
-/* ==========================================
-   AYNA BOOK — QUANTUM HEADER CONTROLLER
-   File: index.js
-   Version: 1.0.0
-========================================== */
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-(() => {
-  // DOM elements
-  const boostBtn = document.getElementById("quantumBoostBtn");
-  const syncBtn = document.getElementById("autoUpdateNowBtn");
-  const statusBox = document.getElementById("headerStatus");
+// HTML Elements
+const message = document.getElementById("message");
 
-  // Check required HTML elements
-  if (!boostBtn || !syncBtn || !statusBox) {
-    console.error("AYNA BOOK: Required HTML elements not found.");
-    return;
-  }
+// Display Message
+function showMessage(text, type = "success") {
+  if (!message) return;
 
-  // Status notification
-  function showHeaderStatus(message) {
-    statusBox.textContent = message;
+  message.textContent = text;
+  message.className = "message " + type;
+}
 
-    if (typeof window.notify === "function") {
-      window.notify(message);
-    }
-  }
+// Check Firebase Login Session
+onAuthStateChanged(auth, (user) => {
 
-  // Safe delay
-  function delay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
+  if (user) {
 
-  /* ======================================
-     QUANTUM BOOST
-     Browser optimization only
-  ====================================== */
+    console.log("AYNA BOOK User Logged In");
 
-  async function quantumBoost() {
-    if ("requestIdleCallback" in window) {
-      await new Promise(resolve => {
-        window.requestIdleCallback(
-          () => resolve(),
-          { timeout: 1000 }
-        );
-      });
-    } else {
-      await delay(100);
-    }
+    console.log("User UID:", user.uid);
+    console.log("User Email:", user.email);
+    console.log("User Name:", user.displayName);
 
-    return true;
-  }
-
-  boostBtn.addEventListener("click", async () => {
-    if (boostBtn.disabled) return;
-
-    boostBtn.disabled = true;
-    boostBtn.textContent = "⚡ Boosting...";
-
-    try {
-      await quantumBoost();
-
-      boostBtn.textContent = "⚡ Boost Ready";
-
-      showHeaderStatus(
-        "Quantum Boost সম্পন্ন হয়েছে।"
-      );
-
-    } catch (error) {
-      console.error("Quantum Boost error:", error);
-
-      showHeaderStatus(
-        "Quantum Boost সম্পন্ন করা যায়নি।"
-      );
-
-    } finally {
-      setTimeout(() => {
-        boostBtn.disabled = false;
-        boostBtn.textContent = "⚡ Quantum Boost";
-      }, 2000);
-    }
-  });
-
-  /* ======================================
-     AUTO SYNC
-     Connects to existing updater
-  ====================================== */
-
-  syncBtn.addEventListener("click", async () => {
-    if (syncBtn.disabled) return;
-
-    syncBtn.disabled = true;
-    syncBtn.textContent = "🔄 Syncing...";
-
-    try {
-      const updater = window.QuantumAutoUpdater;
-
-      if (
-        !updater ||
-        typeof updater.syncOnce !== "function"
-      ) {
-        throw new Error(
-          "QuantumAutoUpdater.syncOnce() পাওয়া যায়নি।"
-        );
-      }
-
-      await updater.syncOnce();
-
-      syncBtn.textContent = "✓ Synced";
-
-      showHeaderStatus(
-        "Auto Sync সম্পন্ন হয়েছে।"
-      );
-
-    } catch (error) {
-      console.error("Auto Sync error:", error);
-
-      syncBtn.textContent = "⚠ Sync Error";
-
-      showHeaderStatus(
-        "Auto Sync চালু হয়নি। Updater পরীক্ষা করুন।"
-      );
-
-    } finally {
-      setTimeout(() => {
-        syncBtn.disabled = false;
-        syncBtn.textContent = "🔄 Auto Sync";
-      }, 2500);
-    }
-  });
-
-  /* ======================================
-     INTERNET CONNECTION STATUS
-  ====================================== */
-
-  window.addEventListener("online", () => {
-    showHeaderStatus(
-      "ইন্টারনেট সংযোগ পুনরায় চালু হয়েছে।"
+    showMessage(
+      "স্বাগতম " + (user.displayName || user.email),
+      "success"
     );
-  });
 
-  window.addEventListener("offline", () => {
-    showHeaderStatus(
-      "ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে।"
+  } else {
+
+    console.log("No User Logged In");
+
+  }
+
+});
+
+// Logout Function
+async function logoutUser() {
+
+  try {
+
+    await signOut(auth);
+
+    showMessage(
+      "আপনি সফলভাবে Logout করেছেন।",
+      "success"
     );
-  });
 
-  /* ======================================
-     INITIALIZATION
-  ====================================== */
+  } catch (error) {
 
-  showHeaderStatus(
-    navigator.onLine
-      ? "AYNA BOOK প্রস্তুত"
-      : "ইন্টারনেট সংযোগ বিচ্ছিন্ন"
-  );
+    console.error("Logout Error:", error);
 
-  console.log(
-    "AYNA BOOK Quantum Header initialized successfully."
-  );
+    showMessage(
+      "Logout Error: " + error.message,
+      "error"
+    );
 
-})();
+  }
+
+}
+
+// Make Logout Available
+window.logoutUser = logoutUser;
+
+// Firebase Error Handler
+window.addEventListener("unhandledrejection", (event) => {
+
+  console.error("Firebase Error:", event.reason);
+
+});
+
+// AYNA BOOK Initialized
+console.log("AYNA BOOK Initialized Successfully");
