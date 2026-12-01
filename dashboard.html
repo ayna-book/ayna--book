@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#123c69">
-  <title>AYNA BOOK | Home</title>
+  <title>AYNA BOOK | Global Social Media</title>
 
   <style>
     * { box-sizing: border-box; }
@@ -31,10 +31,7 @@
       box-shadow: 0 2px 8px #0002;
     }
 
-    .brand {
-      font-size: 24px;
-      font-weight: 800;
-    }
+    .brand { font-size: 24px; font-weight: 800; }
 
     .header-actions {
       display: flex;
@@ -43,7 +40,7 @@
     }
 
     button { cursor: pointer; font: inherit; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
 
     .logout {
       border: 0;
@@ -61,7 +58,7 @@
       padding: 13px 16px;
       border: 1px solid #d5dce5;
       border-radius: 24px;
-      font-size: 15px;
+      font-size: 16px;
     }
 
     .layout {
@@ -89,7 +86,7 @@
 
     .muted {
       color: #687586;
-      font-size: 13px;
+      font-size: 14px;
       overflow-wrap: anywhere;
     }
 
@@ -107,12 +104,14 @@
 
     textarea {
       width: 100%;
-      min-height: 95px;
+      min-height: 110px;
       resize: vertical;
-      padding: 13px;
+      padding: 14px;
       border: 1px solid #d5dce5;
       border-radius: 9px;
       font: inherit;
+      font-size: 18px;
+      line-height: 1.6;
     }
 
     .composer-actions {
@@ -141,6 +140,41 @@
       padding: 10px 13px;
     }
 
+    .ai-panel {
+      background: #f2f6ff;
+      border: 1px solid #d7e4ff;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .ai-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ai-buttons button {
+      border: 0;
+      border-radius: 8px;
+      background: #dce8ff;
+      color: #123c69;
+      padding: 10px 12px;
+      font-weight: bold;
+    }
+
+    .ai-buttons button:disabled {
+      opacity: .5;
+    }
+
+    #aiStatus, #status {
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    #aiStatus { color: #123c69; }
+
     .post-head {
       display: flex;
       justify-content: space-between;
@@ -148,11 +182,14 @@
       margin-bottom: 12px;
     }
 
+    /* পোস্টের লেখা বড় ও সহজে পড়ার উপযোগী */
     .post-text {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      line-height: 1.6;
-      margin: 12px 0;
+      line-height: 1.8;
+      font-size: 30px;
+      font-weight: 500;
+      margin: 16px 0;
     }
 
     .post-media {
@@ -189,6 +226,7 @@
       padding: 10px;
       border: 1px solid #d5dce5;
       border-radius: 8px;
+      font-size: 16px;
     }
 
     .comment-list { margin-top: 12px; }
@@ -196,9 +234,11 @@
     .comment {
       background: #f0f2f5;
       border-radius: 9px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       margin-top: 7px;
       overflow-wrap: anywhere;
+      font-size: 16px;
+      line-height: 1.5;
     }
 
     .empty {
@@ -210,13 +250,12 @@
     #status {
       color: #123c69;
       margin: 10px 0;
-      overflow-wrap: anywhere;
     }
 
     footer {
       text-align: center;
       color: #7a8491;
-      font-size: 12px;
+      font-size: 13px;
       padding: 20px;
     }
 
@@ -239,6 +278,10 @@
         background: #f0f2f5;
         font-size: 13px;
       }
+
+      .post-text { font-size: 27px; }
+
+      .panel, .composer, .post { padding: 14px; }
     }
   </style>
 </head>
@@ -247,8 +290,9 @@
 
 <header>
   <div class="brand">AYNA BOOK</div>
+
   <div class="header-actions">
-    <span id="headerUser" class="muted" style="color:white"></span>
+    <span id="headerUser" style="color:white;font-size:13px"></span>
     <button id="logoutBtn" class="logout">Logout</button>
   </div>
 </header>
@@ -263,6 +307,7 @@
 <div class="layout">
 
   <aside class="sidebar">
+
     <section class="panel">
       <div class="profile-name" id="profileName">AYNA BOOK User</div>
       <p class="muted" id="profileEmail"></p>
@@ -272,24 +317,69 @@
     <nav class="panel menu">
       <a href="#home">🏠 Home Feed</a>
       <a href="#createPost">➕ Create Post</a>
+      <a href="#aiWriting">✨ AI Writing</a>
       <a href="#profile">👤 My Profile</a>
       <a href="#about">ℹ️ About AYNA BOOK</a>
     </nav>
+
   </aside>
 
   <main id="home">
 
     <section class="composer" id="createPost">
+
       <h2>What's on your mind?</h2>
 
       <form id="postForm">
+
         <textarea
           id="postText"
           maxlength="5000"
           placeholder="আপনার মনের কথা লিখুন..."
         ></textarea>
 
+        <div class="ai-panel" id="aiWriting">
+
+          <h3>✨ AYNA BOOK AI Writing</h3>
+
+          <p class="muted">
+            আপনার লেখা সুন্দর করুন, অনুবাদ করুন অথবা নতুন Caption তৈরি করুন।
+          </p>
+
+          <div class="ai-buttons">
+
+            <button type="button" data-ai="improve">
+              ✨ লেখা সুন্দর করুন
+            </button>
+
+            <button type="button" data-ai="correct">
+              📝 বানান সংশোধন
+            </button>
+
+            <button type="button" data-ai="bn-en">
+              🇬🇧 English অনুবাদ
+            </button>
+
+            <button type="button" data-ai="en-bn">
+              🇧🇩 বাংলা অনুবাদ
+            </button>
+
+            <button type="button" data-ai="caption">
+              💡 Caption তৈরি
+            </button>
+
+            <button type="button" data-ai="expand">
+              📖 লেখা বড় করুন
+            </button>
+
+          </div>
+
+          <p id="aiStatus" class="muted" aria-live="polite"></p>
+
+        </div>
+
         <div class="composer-actions">
+
           <label>
             📷 ছবি / ভিডিও
             <input
@@ -303,15 +393,18 @@
           <button class="primary" id="publishBtn" type="submit">
             Publish Post
           </button>
+
         </div>
 
         <p id="fileName" class="muted"></p>
         <p id="status" aria-live="polite"></p>
+
       </form>
     </section>
 
     <section>
       <h2>🌍 Global Home Feed</h2>
+
       <div id="feed">
         <div class="empty">পোস্ট লোড হচ্ছে...</div>
       </div>
@@ -325,11 +418,13 @@
 
     <section class="panel" id="about">
       <h3>ℹ️ About AYNA BOOK</h3>
+
       <p>
         AYNA BOOK একটি Global Social Media Platform।
         বিশ্বের বিভিন্ন দেশের মানুষকে একসঙ্গে যুক্ত করাই
         আমাদের লক্ষ্য।
       </p>
+
       <p>Email: aynabookofficeal@gmail.com</p>
     </section>
 
@@ -341,6 +436,7 @@
 </footer>
 
 <script type="module">
+
   import { auth, database, storage } from "./firebase.js";
 
   import {
@@ -362,6 +458,7 @@
     getDownloadURL
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
+
   const feed = document.getElementById("feed");
   const postForm = document.getElementById("postForm");
   const postText = document.getElementById("postText");
@@ -370,19 +467,33 @@
   const status = document.getElementById("status");
   const publishBtn = document.getElementById("publishBtn");
   const searchInput = document.getElementById("searchInput");
+  const aiStatus = document.getElementById("aiStatus");
 
   let currentUser = null;
   let allPosts = [];
   let unsubscribePosts = null;
 
+  /*
+    AI সার্ভার URL
+
+    AI সার্ভার তৈরি ও Deploy করার পর
+    এখানে প্রকৃত API URL বসাতে হবে।
+
+    API Key এখানে রাখা যাবে না।
+  */
+  const AI_API_URL = "/api/ai-writing";
+
+
   function showStatus(message) {
     status.textContent = message;
   }
+
 
   function userName(user) {
     return user.displayName ||
       (user.email ? user.email.split("@")[0] : "AYNA BOOK User");
   }
+
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -393,6 +504,7 @@
     return element;
   }
 
+
   function formatDate(timestamp) {
     if (!timestamp) return "সময় অজানা";
 
@@ -402,17 +514,105 @@
     });
   }
 
+
   function countItems(data) {
     if (!data || typeof data !== "object") return 0;
     return Object.keys(data).length;
   }
 
+
+  // AI Writing Assistant
+
+  async function runAI(action) {
+
+    if (!currentUser) {
+      aiStatus.textContent = "AI ব্যবহার করতে Login করুন।";
+      return;
+    }
+
+    const text = postText.value.trim();
+
+    if (!text && action !== "caption") {
+      aiStatus.textContent = "আগে লেখার ঘরে কিছু লিখুন।";
+      postText.focus();
+      return;
+    }
+
+    const buttons = document.querySelectorAll("[data-ai]");
+
+    buttons.forEach(button => button.disabled = true);
+
+    aiStatus.textContent = "AI কাজ করছে...";
+
+    try {
+
+      const token = await currentUser.getIdToken();
+
+      const response = await fetch(AI_API_URL, {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+
+        body: JSON.stringify({
+          action,
+          text
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "AI সার্ভার থেকে উত্তর পাওয়া যায়নি।"
+        );
+      }
+
+      if (!result.text) {
+        throw new Error("AI কোনো লেখা ফেরত দেয়নি।");
+      }
+
+      postText.value = result.text;
+      postText.focus();
+
+      aiStatus.textContent = "✅ AI লেখা প্রস্তুত হয়েছে।";
+
+    } catch (error) {
+
+      console.error("AI Error:", error);
+
+      aiStatus.textContent =
+        "AI এখনো সংযুক্ত হয়নি। AI সার্ভার Deploy করার পর এটি কাজ করবে।";
+
+    } finally {
+
+      buttons.forEach(button => button.disabled = false);
+
+    }
+  }
+
+
+  document.querySelectorAll("[data-ai]").forEach(button => {
+
+    button.addEventListener("click", () => {
+      runAI(button.dataset.ai);
+    });
+
+  });
+
+
+  // Feed rendering
+
   function renderFeed() {
+
     feed.replaceChildren();
 
     const search = searchInput.value.trim().toLowerCase();
 
     const filtered = allPosts.filter(post => {
+
       const text = String(post.text || "").toLowerCase();
       const name = String(post.authorName || "").toLowerCase();
       const email = String(post.authorEmail || "").toLowerCase();
@@ -420,9 +620,11 @@
       return text.includes(search) ||
         name.includes(search) ||
         email.includes(search);
+
     });
 
     if (filtered.length === 0) {
+
       feed.append(
         makeElement(
           "div",
@@ -432,15 +634,21 @@
             : "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!"
         )
       );
+
       return;
     }
 
     filtered.forEach(post => {
       feed.appendChild(createPostCard(post));
     });
+
   }
 
+
+  // Individual post card
+
   function createPostCard(post) {
+
     const card = makeElement("article", "post");
 
     const head = makeElement("div", "post-head");
@@ -455,31 +663,48 @@
     head.append(authorArea);
     card.append(head);
 
+
     if (post.text) {
       card.append(makeElement("div", "post-text", post.text));
     }
 
+
+    // Image or video
+
     if (post.mediaUrl) {
+
       let media;
 
       if (post.mediaType === "video") {
+
         media = document.createElement("video");
         media.controls = true;
         media.preload = "metadata";
+
       } else {
+
         media = document.createElement("img");
         media.alt = "Post image";
         media.loading = "lazy";
+
       }
 
       media.src = post.mediaUrl;
       media.className = "post-media";
+
       card.append(media);
+
     }
+
+
+    // Like
 
     const likes = post.likes || {};
     const likeCount = countItems(likes);
-    const liked = Boolean(currentUser && likes[currentUser.uid]);
+
+    const liked = Boolean(
+      currentUser && likes[currentUser.uid]
+    );
 
     const likeButton = makeElement(
       "button",
@@ -488,6 +713,7 @@
     );
 
     likeButton.addEventListener("click", async () => {
+
       if (!currentUser) {
         alert("Like করতে Login করুন।");
         return;
@@ -496,10 +722,16 @@
       likeButton.disabled = true;
 
       try {
-        // সর্বশেষ পাওয়া পোস্ট ডেটা থেকে Like অবস্থা যাচাই
-        const latestPost = allPosts.find(item => item.id === post.id);
+
+        const latestPost = allPosts.find(
+          item => item.id === post.id
+        );
+
         const latestLikes = latestPost?.likes || {};
-        const currentlyLiked = Boolean(latestLikes[currentUser.uid]);
+
+        const currentlyLiked = Boolean(
+          latestLikes[currentUser.uid]
+        );
 
         const likeRef = ref(
           database,
@@ -513,12 +745,20 @@
         }
 
       } catch (error) {
+
         console.error(error);
         alert("Like করা যায়নি: " + error.message);
+
       } finally {
+
         likeButton.disabled = false;
+
       }
+
     });
+
+
+    // Comments
 
     const comments = post.comments || {};
     const commentCount = countItems(comments);
@@ -529,6 +769,9 @@
       `💬 Comment (${commentCount})`
     );
 
+
+    // Share
+
     const shareButton = makeElement(
       "button",
       "secondary",
@@ -536,6 +779,7 @@
     );
 
     shareButton.addEventListener("click", async () => {
+
       const shareData = {
         title: "AYNA BOOK",
         text: post.text || "AYNA BOOK-এ একটি পোস্ট দেখুন",
@@ -543,26 +787,48 @@
       };
 
       try {
+
         if (navigator.share) {
+
           await navigator.share(shareData);
+
         } else if (navigator.clipboard) {
+
           await navigator.clipboard.writeText(
             shareData.text + " " + shareData.url
           );
+
           alert("Share link কপি হয়েছে।");
+
         } else {
+
           alert("এই Browser-এ Share সুবিধা পাওয়া যাচ্ছে না।");
+
         }
+
       } catch (error) {
+
         if (error.name !== "AbortError") {
           alert("Share করা যায়নি: " + error.message);
         }
+
       }
+
     });
 
+
     const actions = makeElement("div", "post-actions");
-    actions.append(likeButton, commentButton, shareButton);
+
+    actions.append(
+      likeButton,
+      commentButton,
+      shareButton
+    );
+
     card.append(actions);
+
+
+    // Comment list
 
     const commentArea = makeElement("div", "comment-area");
     const commentList = makeElement("div", "comment-list");
@@ -572,6 +838,7 @@
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
       .slice(-5)
       .forEach(comment => {
+
         const item = makeElement(
           "div",
           "comment",
@@ -579,21 +846,33 @@
         );
 
         commentList.append(item);
+
       });
+
+
+    // Comment form
 
     const commentForm = makeElement("form", "comment-box");
 
     const commentInput = document.createElement("input");
+
     commentInput.placeholder = "মন্তব্য লিখুন...";
     commentInput.maxLength = 1000;
     commentInput.required = true;
 
-    const sendButton = makeElement("button", "primary", "Send");
+    const sendButton = makeElement(
+      "button",
+      "primary",
+      "Send"
+    );
+
     sendButton.type = "submit";
 
     commentForm.append(commentInput, sendButton);
 
+
     commentForm.addEventListener("submit", async event => {
+
       event.preventDefault();
 
       if (!currentUser) {
@@ -602,11 +881,13 @@
       }
 
       const text = commentInput.value.trim();
+
       if (!text) return;
 
       sendButton.disabled = true;
 
       try {
+
         const newCommentRef = push(
           ref(database, `posts/${post.id}/comments`)
         );
@@ -621,29 +902,45 @@
         commentInput.value = "";
 
       } catch (error) {
+
         console.error(error);
         alert("মন্তব্য পাঠানো যায়নি: " + error.message);
+
       } finally {
+
         sendButton.disabled = false;
+
       }
+
     });
 
+
     commentButton.addEventListener("click", () => {
+
       commentArea.hidden = !commentArea.hidden;
 
       if (!commentArea.hidden) {
         commentInput.focus();
       }
+
     });
 
+
     commentArea.append(commentList, commentForm);
+
     commentArea.hidden = true;
+
     card.append(commentArea);
 
     return card;
+
   }
 
+
+  // Publish post
+
   async function publishPost(event) {
+
     event.preventDefault();
 
     if (!currentUser) {
@@ -659,20 +956,22 @@
       return;
     }
 
-    // Firebase Storage Rules-এর সঙ্গে একই সীমা
     if (file && file.size >= 20 * 1024 * 1024) {
       showStatus("ফাইল ২০ MB-এর কম হতে হবে।");
       return;
     }
 
     publishBtn.disabled = true;
+
     showStatus("পোস্ট প্রকাশ করা হচ্ছে...");
 
     try {
+
       let mediaUrl = "";
       let mediaType = "";
 
       if (file) {
+
         const isImage = file.type.startsWith("image/");
         const isVideo = file.type.startsWith("video/");
 
@@ -693,12 +992,16 @@
         const fileRef = storageRef(storage, path);
 
         await uploadBytes(fileRef, file);
+
         mediaUrl = await getDownloadURL(fileRef);
+
       }
+
 
       const newPostRef = push(ref(database, "posts"));
 
       await set(newPostRef, {
+
         uid: currentUser.uid,
         authorName: userName(currentUser),
         authorEmail: currentUser.email || "",
@@ -706,7 +1009,9 @@
         mediaUrl,
         mediaType,
         createdAt: Date.now()
+
       });
+
 
       postText.value = "";
       mediaFile.value = "";
@@ -715,29 +1020,46 @@
       showStatus("আপনার পোস্ট প্রকাশ হয়েছে!");
 
     } catch (error) {
+
       console.error(error);
+
       showStatus("পোস্ট করা যায়নি: " + error.message);
 
     } finally {
+
       publishBtn.disabled = false;
+
     }
+
   }
 
+
+  // File selection
+
   mediaFile.addEventListener("change", () => {
+
     const file = mediaFile.files[0];
 
     fileName.textContent = file
       ? "নির্বাচিত: " + file.name
       : "";
+
   });
 
+
   postForm.addEventListener("submit", publishPost);
+
   searchInput.addEventListener("input", renderFeed);
+
+
+  // Logout
 
   document.getElementById("logoutBtn").addEventListener(
     "click",
     async () => {
+
       try {
+
         await signOut(auth);
 
         window.location.replace(
@@ -745,13 +1067,21 @@
         );
 
       } catch (error) {
+
         alert("Logout করা যায়নি: " + error.message);
+
       }
+
     }
   );
 
+
+  // Authentication and live feed
+
   onAuthStateChanged(auth, user => {
+
     if (!user) {
+
       if (unsubscribePosts) {
         unsubscribePosts();
         unsubscribePosts = null;
@@ -764,12 +1094,15 @@
       return;
     }
 
+
     currentUser = user;
 
     const name = userName(user);
 
     document.getElementById("headerUser").textContent = name;
+
     document.getElementById("profileName").textContent = name;
+
     document.getElementById("profileEmail").textContent =
       user.email || "";
 
@@ -779,43 +1112,61 @@
     document.getElementById("myEmail").textContent =
       "Email: " + (user.email || "");
 
+
     if (unsubscribePosts) {
       unsubscribePosts();
     }
 
+
     const postsRef = ref(database, "posts");
 
+
     unsubscribePosts = onValue(
+
       postsRef,
+
       snapshot => {
+
         const data = snapshot.val() || {};
 
         allPosts = Object.entries(data)
-          .filter(([, post]) => post && typeof post === "object")
+
+          .filter(([, post]) =>
+            post && typeof post === "object"
+          )
+
           .map(([id, post]) => ({
             ...post,
             id
           }));
+
 
         allPosts.sort(
           (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
         );
 
         renderFeed();
+
       },
+
       error => {
+
         console.error("Feed error:", error);
 
         feed.replaceChildren(
           makeElement(
             "div",
             "empty",
-            "পোস্ট লোড করা যায়নি। Firebase Database Rules এবং Database URL পরীক্ষা করুন।"
+            "পোস্ট লোড করা যায়নি। Firebase Database Rules পরীক্ষা করুন।"
           )
         );
+
       }
+
     );
+
   });
+
 </script>
 
 </body>
