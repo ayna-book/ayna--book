@@ -5,63 +5,57 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#123c69">
-  <title>AYNA BOOK - Login</title>
+  <title>AYNA BOOK | Global Social Media</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #123c69, #1e8449);
+      margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 20px;
+      display: grid;
+      place-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #102b50, #087e72);
     }
 
-    .container {
-      background: white;
+    .card {
       width: 100%;
-      max-width: 410px;
-      padding: 30px 25px;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.2);
+      max-width: 420px;
+      padding: 30px 24px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px #0003;
       text-align: center;
     }
 
     .logo {
-      font-size: 30px;
-      font-weight: bold;
       color: #123c69;
-      margin-bottom: 10px;
+      font-size: 32px;
+      font-weight: 800;
     }
 
-    h2 {
-      color: #333;
-      margin-bottom: 22px;
-      font-size: 21px;
+    .tagline {
+      color: #65758b;
+      margin: 8px 0 25px;
     }
 
     .tabs {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 20px;
     }
+
+    button, input { font: inherit; }
 
     .tabs button {
       flex: 1;
       padding: 12px;
-      border: none;
+      border: 0;
       border-radius: 8px;
-      background: #e8edf3;
-      color: #123c69;
-      font-weight: bold;
       cursor: pointer;
+      background: #e8eef5;
     }
 
     .tabs button.active {
@@ -70,103 +64,78 @@
     }
 
     input {
+      display: block;
       width: 100%;
       padding: 13px;
-      margin-bottom: 14px;
-      border: 1px solid #ccc;
+      margin: 12px 0;
+      border: 1px solid #ccd5df;
       border-radius: 8px;
-      font-size: 15px;
-      outline: none;
     }
 
-    input:focus {
-      border-color: #123c69;
-    }
-
-    .submit-btn {
+    .submit {
       width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 8px;
-      background: #123c69;
+      padding: 14px;
       color: white;
-      font-size: 16px;
-      font-weight: bold;
+      background: #123c69;
+      border: 0;
+      border-radius: 8px;
       cursor: pointer;
+      font-weight: bold;
     }
 
-    .submit-btn:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
+    .submit:disabled { opacity: .6; }
 
     #message {
-      margin-top: 16px;
-      font-size: 14px;
-      line-height: 1.6;
+      min-height: 24px;
       overflow-wrap: anywhere;
+      font-size: 14px;
     }
 
-    .success {
-      color: green;
-    }
-
-    .error {
-      color: #d00000;
-    }
+    .error { color: #c62828; }
+    .success { color: #16803d; }
 
     footer {
-      margin-top: 25px;
-      color: #777;
+      color: #78818b;
       font-size: 12px;
-    }
-
-    .hidden {
-      display: none;
+      margin-top: 25px;
     }
   </style>
 </head>
 
 <body>
-
-  <main class="container">
+  <main class="card">
     <div class="logo">AYNA BOOK</div>
-    <h2>AYNA BOOK-এ স্বাগতম</h2>
+    <p class="tagline">Global Social Media Super App</p>
 
     <div class="tabs">
-      <button type="button" id="loginTab" class="active">
-        Login
-      </button>
-
-      <button type="button" id="registerTab">
-        Registration
-      </button>
+      <button id="loginTab" class="active" type="button">Login</button>
+      <button id="registerTab" type="button">Registration</button>
     </div>
 
     <form id="authForm">
       <input
-        type="email"
         id="email"
-        placeholder="আপনার Email লিখুন"
+        type="email"
+        placeholder="Email Address"
         autocomplete="email"
         required
       >
 
       <input
-        type="password"
         id="password"
-        placeholder="Password লিখুন (কমপক্ষে ৬ অক্ষর)"
-        autocomplete="current-password"
+        type="password"
+        placeholder="Password (কমপক্ষে ৬ অক্ষর)"
         minlength="6"
+        autocomplete="current-password"
         required
       >
 
-      <button type="submit" id="submitBtn" class="submit-btn">
+      <button class="submit" id="submitBtn" type="submit">
         Login
       </button>
     </form>
 
-    <p id="message" role="status" aria-live="polite"></p>
+    <p id="message" aria-live="polite"></p>
 
     <footer>
       © 2026 AYNA BOOK. All Rights Reserved.
@@ -179,35 +148,40 @@
     import {
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
+      updateProfile,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    const authForm = document.getElementById("authForm");
+    const form = document.getElementById("authForm");
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
-
     const loginTab = document.getElementById("loginTab");
     const registerTab = document.getElementById("registerTab");
-
     const submitBtn = document.getElementById("submitBtn");
     const message = document.getElementById("message");
 
-    let currentMode = "login";
-    let isSubmitting = false;
+    let mode = "login";
+    let submitting = false;
 
     function showMessage(text, type = "") {
       message.textContent = text;
       message.className = type;
     }
 
-    function setMode(mode) {
-      currentMode = mode;
+    function goDashboard() {
+      window.location.replace(
+        new URL("./dashboard.html", window.location.href).href
+      );
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
 
       loginTab.classList.toggle("active", mode === "login");
       registerTab.classList.toggle("active", mode === "register");
 
       submitBtn.textContent =
-        mode === "login" ? "Login" : "Registration";
+        mode === "login" ? "Login" : "Create Account";
 
       passwordInput.autocomplete =
         mode === "login" ? "current-password" : "new-password";
@@ -215,123 +189,74 @@
       showMessage("");
     }
 
-    loginTab.addEventListener("click", () => {
-      setMode("login");
+    loginTab.addEventListener("click", () => setMode("login"));
+    registerTab.addEventListener("click", () => setMode("register"));
+
+    onAuthStateChanged(auth, user => {
+      if (user && !submitting) goDashboard();
     });
 
-    registerTab.addEventListener("click", () => {
-      setMode("register");
-    });
-
-    function openDashboard() {
-      // GitHub Pages-এর repository path ঠিক রেখে Dashboard খুলবে।
-      window.location.replace(
-        new URL("./dashboard.html", window.location.href).href
-      );
-    }
-
-    // আগে থেকেই Login করা থাকলে Dashboard খুলবে।
-    onAuthStateChanged(auth, (user) => {
-      if (user && !isSubmitting) {
-        openDashboard();
-      }
-    });
-
-    authForm.addEventListener("submit", async (event) => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
-      if (isSubmitting) return;
+      if (submitting) return;
 
       const email = emailInput.value.trim();
       const password = passwordInput.value;
-
-      if (!email || !password) {
-        showMessage("Email এবং Password লিখুন।", "error");
-        return;
-      }
 
       if (password.length < 6) {
         showMessage("Password কমপক্ষে ৬ অক্ষরের হতে হবে।", "error");
         return;
       }
 
-      isSubmitting = true;
+      submitting = true;
       submitBtn.disabled = true;
       submitBtn.textContent = "অপেক্ষা করুন...";
-      showMessage("প্রক্রিয়া চলছে...");
 
       try {
-        if (currentMode === "login") {
-          await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-          );
-
-          showMessage("Login সফল হয়েছে! Dashboard খুলছে...", "success");
-
+        if (mode === "login") {
+          await signInWithEmailAndPassword(auth, email, password);
         } else {
-          await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
+          const result = await createUserWithEmailAndPassword(
+            auth, email, password
           );
 
-          showMessage("Registration সফল হয়েছে! Dashboard খুলছে...", "success");
+          const displayName = email.split("@")[0];
+
+          await updateProfile(result.user, {
+            displayName
+          });
         }
 
-        openDashboard();
+        showMessage("সফল হয়েছে! AYNA BOOK খুলছে...", "success");
+        goDashboard();
 
       } catch (error) {
-        console.error("Firebase Authentication Error:", error);
+        console.error(error);
 
-        let errorText = "সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+        const errors = {
+          "auth/invalid-email": "Email Address সঠিক নয়।",
+          "auth/invalid-credential": "Email অথবা Password সঠিক নয়।",
+          "auth/user-not-found": "এই Email দিয়ে অ্যাকাউন্ট পাওয়া যায়নি।",
+          "auth/email-already-in-use": "এই Email দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
+          "auth/weak-password": "আরও শক্তিশালী Password দিন।",
+          "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+          "auth/operation-not-allowed": "Firebase-এ Email/Password Login চালু করুন।",
+          "auth/api-key-not-valid": "Firebase API Key পরীক্ষা করুন।"
+        };
 
-        switch (error.code) {
-          case "auth/invalid-email":
-            errorText = "সঠিক Email Address লিখুন।";
-            break;
-
-          case "auth/user-not-found":
-          case "auth/wrong-password":
-          case "auth/invalid-credential":
-            errorText = "Email অথবা Password সঠিক নয়।";
-            break;
-
-          case "auth/email-already-in-use":
-            errorText = "এই Email দিয়ে আগে Registration করা হয়েছে।";
-            break;
-
-          case "auth/weak-password":
-            errorText = "আরও শক্তিশালী Password ব্যবহার করুন।";
-            break;
-
-          case "auth/network-request-failed":
-            errorText = "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
-            break;
-
-          case "auth/api-key-not-valid":
-            errorText = "Firebase API Key সঠিক নয়। Firebase Console পরীক্ষা করুন।";
-            break;
-
-          case "auth/operation-not-allowed":
-            errorText = "Firebase Console-এ Email/Password Sign-in চালু করুন।";
-            break;
-
-          default:
-            errorText = error.message || errorText;
-        }
-
-        showMessage(errorText, "error");
+        showMessage(
+          errors[error.code] || error.message || "আবার চেষ্টা করুন।",
+          "error"
+        );
 
       } finally {
-        isSubmitting = false;
+        submitting = false;
         submitBtn.disabled = false;
         submitBtn.textContent =
-          currentMode === "login" ? "Login" : "Registration";
+          mode === "login" ? "Login" : "Create Account";
       }
     });
   </script>
-
 </body>
 </html>
