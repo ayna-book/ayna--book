@@ -1,5 +1,5 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -14,7 +14,10 @@ import {
   isSupported
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 
-// AYNA BOOK Firebase Configuration
+// =====================================
+// AYNA BOOK - Firebase Configuration
+// =====================================
+
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
@@ -26,34 +29,55 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// =====================================
+// Initialize Firebase App
+// =====================================
 
+const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
+
+// =====================================
 // Firebase Services
+// =====================================
+
 const auth = getAuth(app);
+
 const db = getDatabase(app);
+
 const storage = getStorage(app);
+
 const firestore = getFirestore(app);
 
+// =====================================
 // Firebase Analytics
+// =====================================
+
 let analytics = null;
 
-if (typeof window !== "undefined") {
-  isSupported()
-    .then((supported) => {
+const analyticsReady = (async () => {
+  try {
+    if (typeof window !== "undefined") {
+      const supported = await isSupported();
+
       if (supported) {
         analytics = getAnalytics(app);
       }
-    })
-    .catch((error) => {
-      console.warn(
-        "Firebase Analytics unavailable:",
-        error
-      );
-    });
-}
+    }
+  } catch (error) {
+    console.warn(
+      "AYNA BOOK Analytics unavailable:",
+      error
+    );
+  }
 
+  return analytics;
+})();
+
+// =====================================
 // Export Firebase Services
+// =====================================
+
 export {
   app,
   auth,
@@ -61,5 +85,6 @@ export {
   storage,
   firestore,
   analytics,
+  analyticsReady,
   firebaseConfig
 };
