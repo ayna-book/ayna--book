@@ -5,10 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#123c69">
+  <meta name="description" content="AYNA BOOK Global Social Media Platform">
   <title>AYNA BOOK | Global Social Media</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -22,23 +25,25 @@
 
     .card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       padding: 30px 24px;
-      background: white;
+      background: #fff;
       border-radius: 18px;
-      box-shadow: 0 12px 35px #0003;
+      box-shadow: 0 12px 35px #0004;
       text-align: center;
     }
 
     .logo {
       color: #123c69;
       font-size: 32px;
-      font-weight: 800;
+      font-weight: 900;
+      letter-spacing: 1px;
     }
 
     .tagline {
       color: #65758b;
       margin: 8px 0 25px;
+      font-size: 14px;
     }
 
     .tabs {
@@ -47,7 +52,9 @@
       margin-bottom: 20px;
     }
 
-    button, input { font: inherit; }
+    button, input {
+      font: inherit;
+    }
 
     .tabs button {
       flex: 1;
@@ -56,6 +63,8 @@
       border-radius: 8px;
       cursor: pointer;
       background: #e8eef5;
+      color: #123c69;
+      font-weight: bold;
     }
 
     .tabs button.active {
@@ -63,101 +72,231 @@
       color: white;
     }
 
-    input {
+    .field {
+      position: relative;
+      margin: 12px 0;
+    }
+
+    .field input {
       display: block;
       width: 100%;
-      padding: 13px;
-      margin: 12px 0;
+      padding: 14px 48px 14px 13px;
       border: 1px solid #ccd5df;
       border-radius: 8px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .field input:focus {
+      border-color: #1769d2;
+      box-shadow: 0 0 0 2px #1769d222;
+    }
+
+    .eye {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: #e8eef5;
+      cursor: pointer;
+      font-size: 17px;
     }
 
     .submit {
       width: 100%;
       padding: 14px;
+      margin-top: 8px;
       color: white;
       background: #123c69;
       border: 0;
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
+      font-size: 16px;
     }
 
-    .submit:disabled { opacity: .6; }
+    .submit:hover {
+      background: #087e72;
+    }
+
+    .submit:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .forgot {
+      display: block;
+      margin: 15px 0;
+      color: #1769d2;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: 0;
+    }
 
     #message {
       min-height: 24px;
       overflow-wrap: anywhere;
       font-size: 14px;
+      line-height: 1.5;
     }
 
-    .error { color: #c62828; }
-    .success { color: #16803d; }
+    .error {
+      color: #c62828;
+    }
+
+    .success {
+      color: #16803d;
+    }
+
+    .hidden {
+      display: none;
+    }
 
     footer {
       color: #78818b;
       font-size: 12px;
       margin-top: 25px;
     }
+
+    @media(max-width:380px) {
+      .card {
+        padding: 24px 16px;
+      }
+
+      .logo {
+        font-size: 27px;
+      }
+    }
   </style>
 </head>
 
 <body>
+
   <main class="card">
+
     <div class="logo">AYNA BOOK</div>
     <p class="tagline">Global Social Media Super App</p>
 
     <div class="tabs">
-      <button id="loginTab" class="active" type="button">Login</button>
-      <button id="registerTab" type="button">Registration</button>
+      <button id="loginTab" class="active" type="button">
+        Login
+      </button>
+
+      <button id="registerTab" type="button">
+        Registration
+      </button>
     </div>
 
     <form id="authForm">
-      <input
-        id="email"
-        type="email"
-        placeholder="Email Address"
-        autocomplete="email"
-        required
-      >
 
-      <input
-        id="password"
-        type="password"
-        placeholder="Password (কমপক্ষে ৬ অক্ষর)"
-        minlength="6"
-        autocomplete="current-password"
-        required
-      >
+      <div class="field">
+        <input
+          id="email"
+          type="email"
+          placeholder="Email Address"
+          autocomplete="email"
+          required
+        >
+      </div>
 
-      <button class="submit" id="submitBtn" type="submit">
+      <div class="field">
+        <input
+          id="password"
+          type="password"
+          placeholder="Password (কমপক্ষে ৬ অক্ষর)"
+          minlength="6"
+          autocomplete="current-password"
+          required
+        >
+
+        <button
+          class="eye"
+          type="button"
+          data-target="password"
+          aria-label="Show password"
+        >👁️</button>
+      </div>
+
+      <div class="field hidden" id="confirmField">
+        <input
+          id="confirmPassword"
+          type="password"
+          placeholder="Confirm Password"
+          minlength="6"
+          autocomplete="new-password"
+        >
+
+        <button
+          class="eye"
+          type="button"
+          data-target="confirmPassword"
+          aria-label="Show confirm password"
+        >👁️</button>
+      </div>
+
+      <p id="passwordWarning" class="error hidden">
+        Password দুটি মিলছে না।
+      </p>
+
+      <button
+        class="submit"
+        id="submitBtn"
+        type="submit"
+      >
         Login
       </button>
+
     </form>
+
+    <button
+      type="button"
+      id="forgotBtn"
+      class="forgot"
+    >
+      Forgot Password?
+    </button>
 
     <p id="message" aria-live="polite"></p>
 
     <footer>
       © 2026 AYNA BOOK. All Rights Reserved.
     </footer>
+
   </main>
 
   <script type="module">
+
     import { auth } from "./firebase.js";
 
     import {
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
+      sendPasswordResetEmail,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const form = document.getElementById("authForm");
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
+    const confirmPasswordInput =
+      document.getElementById("confirmPassword");
+
+    const confirmField = document.getElementById("confirmField");
+    const passwordWarning =
+      document.getElementById("passwordWarning");
+
     const loginTab = document.getElementById("loginTab");
     const registerTab = document.getElementById("registerTab");
+
     const submitBtn = document.getElementById("submitBtn");
+    const forgotBtn = document.getElementById("forgotBtn");
     const message = document.getElementById("message");
 
     let mode = "login";
@@ -169,12 +308,11 @@
     }
 
     function goDashboard() {
-      window.location.replace(
-        new URL("./dashboard.html", window.location.href).href
-      );
+      window.location.replace("./dashboard.html");
     }
 
     function setMode(newMode) {
+
       mode = newMode;
 
       loginTab.classList.toggle("active", mode === "login");
@@ -183,80 +321,279 @@
       submitBtn.textContent =
         mode === "login" ? "Login" : "Create Account";
 
+      confirmField.classList.toggle(
+        "hidden",
+        mode !== "register"
+      );
+
+      forgotBtn.classList.toggle(
+        "hidden",
+        mode !== "login"
+      );
+
       passwordInput.autocomplete =
         mode === "login" ? "current-password" : "new-password";
+
+      confirmPasswordInput.required =
+        mode === "register";
+
+      passwordWarning.classList.add("hidden");
 
       showMessage("");
     }
 
-    loginTab.addEventListener("click", () => setMode("login"));
-    registerTab.addEventListener("click", () => setMode("register"));
-
-    onAuthStateChanged(auth, user => {
-      if (user && !submitting) goDashboard();
+    loginTab.addEventListener("click", () => {
+      if (!submitting) setMode("login");
     });
 
+    registerTab.addEventListener("click", () => {
+      if (!submitting) setMode("register");
+    });
+
+    // Password Show / Hide
+    document.querySelectorAll(".eye").forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        const input = document.getElementById(
+          button.dataset.target
+        );
+
+        if (input.type === "password") {
+          input.type = "text";
+          button.textContent = "🙈";
+          button.setAttribute("aria-label", "Hide password");
+        } else {
+          input.type = "password";
+          button.textContent = "👁️";
+          button.setAttribute("aria-label", "Show password");
+        }
+
+      });
+
+    });
+
+    // Confirm Password Matching
+    confirmPasswordInput.addEventListener("input", () => {
+
+      if (
+        mode === "register" &&
+        confirmPasswordInput.value &&
+        passwordInput.value !== confirmPasswordInput.value
+      ) {
+        passwordWarning.classList.remove("hidden");
+      } else {
+        passwordWarning.classList.add("hidden");
+      }
+
+    });
+
+    passwordInput.addEventListener("input", () => {
+
+      if (
+        mode === "register" &&
+        confirmPasswordInput.value
+      ) {
+        passwordWarning.classList.toggle(
+          "hidden",
+          passwordInput.value === confirmPasswordInput.value
+        );
+      }
+
+    });
+
+    // Existing logged-in user
+    onAuthStateChanged(auth, user => {
+
+      if (user && !submitting) {
+        goDashboard();
+      }
+
+    });
+
+    // Login / Registration
     form.addEventListener("submit", async event => {
+
       event.preventDefault();
 
       if (submitting) return;
 
       const email = emailInput.value.trim();
       const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
 
       if (password.length < 6) {
-        showMessage("Password কমপক্ষে ৬ অক্ষরের হতে হবে।", "error");
+        showMessage(
+          "Password কমপক্ষে ৬ অক্ষরের হতে হবে।",
+          "error"
+        );
         return;
+      }
+
+      if (mode === "register") {
+
+        if (password !== confirmPassword) {
+          passwordWarning.classList.remove("hidden");
+
+          showMessage(
+            "দুটি Password একই হতে হবে।",
+            "error"
+          );
+
+          return;
+        }
+
       }
 
       submitting = true;
       submitBtn.disabled = true;
+      loginTab.disabled = true;
+      registerTab.disabled = true;
+
       submitBtn.textContent = "অপেক্ষা করুন...";
 
       try {
+
         if (mode === "login") {
-          await signInWithEmailAndPassword(auth, email, password);
-        } else {
-          const result = await createUserWithEmailAndPassword(
-            auth, email, password
+
+          await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
           );
+
+        } else {
+
+          const result =
+            await createUserWithEmailAndPassword(
+              auth,
+              email,
+              password
+            );
 
           const displayName = email.split("@")[0];
 
           await updateProfile(result.user, {
-            displayName
+            displayName: displayName
           });
+
         }
 
-        showMessage("সফল হয়েছে! AYNA BOOK খুলছে...", "success");
+        showMessage(
+          "সফল হয়েছে! AYNA BOOK খুলছে...",
+          "success"
+        );
+
         goDashboard();
 
       } catch (error) {
-        console.error(error);
+
+        console.error("Authentication Error:", error);
 
         const errors = {
-          "auth/invalid-email": "Email Address সঠিক নয়।",
-          "auth/invalid-credential": "Email অথবা Password সঠিক নয়।",
-          "auth/user-not-found": "এই Email দিয়ে অ্যাকাউন্ট পাওয়া যায়নি।",
-          "auth/email-already-in-use": "এই Email দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
-          "auth/weak-password": "আরও শক্তিশালী Password দিন।",
-          "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-          "auth/operation-not-allowed": "Firebase-এ Email/Password Login চালু করুন।",
-          "auth/api-key-not-valid": "Firebase API Key পরীক্ষা করুন।"
+
+          "auth/invalid-email":
+            "Email Address সঠিক নয়।",
+
+          "auth/invalid-credential":
+            "Email অথবা Password সঠিক নয়।",
+
+          "auth/user-not-found":
+            "এই Email দিয়ে অ্যাকাউন্ট পাওয়া যায়নি।",
+
+          "auth/wrong-password":
+            "Password সঠিক নয়।",
+
+          "auth/email-already-in-use":
+            "এই Email দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
+
+          "auth/weak-password":
+            "আরও শক্তিশালী Password দিন।",
+
+          "auth/network-request-failed":
+            "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+          "auth/operation-not-allowed":
+            "Firebase-এ Email/Password Login চালু করুন।",
+
+          "auth/api-key-not-valid":
+            "Firebase API Key পরীক্ষা করুন।",
+
+          "auth/too-many-requests":
+            "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।"
+
         };
 
         showMessage(
-          errors[error.code] || error.message || "আবার চেষ্টা করুন।",
+          errors[error.code] ||
+          "সমস্যা হয়েছে: " + (error.message || "আবার চেষ্টা করুন।"),
           "error"
         );
 
       } finally {
+
         submitting = false;
         submitBtn.disabled = false;
+        loginTab.disabled = false;
+        registerTab.disabled = false;
+
         submitBtn.textContent =
           mode === "login" ? "Login" : "Create Account";
+
       }
+
     });
+
+    // Forgot Password
+    forgotBtn.addEventListener("click", async () => {
+
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        showMessage(
+          "Password Reset করার আগে Email Address লিখুন।",
+          "error"
+        );
+        emailInput.focus();
+        return;
+      }
+
+      forgotBtn.disabled = true;
+      showMessage("Password Reset Email পাঠানো হচ্ছে...");
+
+      try {
+
+        await sendPasswordResetEmail(auth, email);
+
+        showMessage(
+          "Password Reset Email পাঠানো হয়েছে। আপনার Email পরীক্ষা করুন।",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error("Password Reset Error:", error);
+
+        const errors = {
+          "auth/invalid-email": "Email Address সঠিক নয়।",
+          "auth/user-not-found": "এই Email দিয়ে অ্যাকাউন্ট পাওয়া যায়নি।",
+          "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+        };
+
+        showMessage(
+          errors[error.code] || "Reset Email পাঠানো যায়নি।",
+          "error"
+        );
+
+      } finally {
+
+        forgotBtn.disabled = false;
+
+      }
+
+    });
+
   </script>
+
 </body>
 </html>
