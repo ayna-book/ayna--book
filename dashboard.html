@@ -58,7 +58,7 @@ footer{text-align:center;padding:25px;color:#78818b;font-size:15px}
 <label class="media-picker">📷 ছবি, 🎵 অডিও অথবা 🎬 ভিডিও নির্বাচন করুন
 <input type="file" id="mediaFile" accept="image/*,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/webm,audio/flac,video/*"></label>
 <p class="media-note">ছবি: সর্বোচ্চ ৫০ MB · অডিও: সর্বোচ্চ ১০০ MB · ভিডিও: সর্বোচ্চ ৫০০ MB। UHD/4K ভিডিওর মূল ফাইল আপলোড ও সমর্থিত ডিভাইসে প্লে করা যাবে।</p>
-<p id="fileName" class="muted"></p><button class="primary" id="publishBtn" type="submit">Publish Post</button><p id="status" aria-live="polite"></p>
+<p id="fileName" class="muted"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" id="publishBtn" type="submit">Publish Post</button><button class="secondary" id="cancelPostBtn" type="button" hidden>পোস্ট বাতিল</button></div><progress id="uploadProgress" value="0" max="100" style="display:none;width:100%;height:12px;margin-top:12px"></progress><p id="status" aria-live="polite"></p>
 </form></section>
 <section class="panel" id="translator"><h2>🌐 All Language Translator</h2><p class="muted">যে ভাষায় অনুবাদ করতে চান তার নাম লিখুন।</p><input class="ai-input" id="targetLanguage" placeholder="যেমন: Arabic, English, Hindi, French"><textarea id="translateText" placeholder="অনুবাদের জন্য লেখা দিন..."></textarea><button class="primary" id="translateBtn" type="button">🌐 Translate Now</button><div id="translationResult" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:23px;line-height:1.7;margin-top:15px"></div></section>
 <section class="panel" id="satellite"><h2>🛰️ Global Satellite Map</h2><p class="muted">Google Maps Satellite View ব্যবহার করে পৃথিবীর বিভিন্ন স্থান দেখুন।</p><button class="primary" id="satelliteBtn" type="button">🛰️ Open Satellite Map</button><button class="secondary" id="locationBtn" type="button">📍 Share My Location</button><p id="locationStatus" aria-live="polite"></p></section>
@@ -70,9 +70,9 @@ footer{text-align:center;padding:25px;color:#78818b;font-size:15px}
 import {auth, db as database, storage} from "./firebase.js";
 import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {ref,push,set,onValue,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import {ref as storageRef,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {ref as storageRef,uploadBytesResumable,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const $=id=>document.getElementById(id),feed=$("feed"),postText=$("postText"),mediaFile=$("mediaFile");
-let currentUser=null,allPosts=[],unsubscribePosts=null;
+let currentUser=null,allPosts=[],unsubscribePosts=null,activeUploadTask=null,postCancelled=false;
 const AI_API_URL="/api/ai-writing";
 function userName(user){return user.displayName||(user.email?user.email.split("@")[0]:"AYNA BOOK User")}
 function element(tag,className,text){const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e}
@@ -135,25 +135,80 @@ mediaFile.addEventListener("change",()=>{
 });
 
 // CREATE POST
+// Upload task-এর progress দেখায় এবং প্রয়োজনে ব্যবহারকারী আপলোড বাতিল করতে পারবেন।
+$("cancelPostBtn").addEventListener("click",()=>{
+ postCancelled=true;
+ if(activeUploadTask){activeUploadTask.cancel();showStatus("আপলোড বাতিল করা হচ্ছে...");}
+ else{showStatus("পোস্ট বাতিল করা হয়েছে।");resetPostControls();}
+});
+function resetPostControls(){
+ $("publishBtn").disabled=false;
+ $("cancelPostBtn").hidden=true;
+ $("uploadProgress").style.display="none";
+ $("uploadProgress").value=0;
+ activeUploadTask=null;
+}
+function uploadMedia(file,fileRef,mediaType){
+ return new Promise((resolve,reject)=>{
+  const task=uploadBytesResumable(fileRef,file,{contentType:file.type,customMetadata:{uploadedBy:currentUser.uid,mediaType}});
+  activeUploadTask=task;
+  task.on("state_changed",snapshot=>{
+   const percent=snapshot.totalBytes?Math.round(snapshot.bytesTransferred/snapshot.totalBytes*100):0;
+   $("uploadProgress").value=percent;
+   showStatus(`মিডিয়া আপলোড হচ্ছে... ${percent}%`);
+  },reject,async()=>{
+   try{resolve(await getDownloadURL(task.snapshot.ref));}catch(error){reject(error);}
+  });
+ });
+}
 $("postForm").addEventListener("submit",async event=>{
- event.preventDefault();if(!currentUser){showStatus("প্রথমে Login করুন।");return}
- const text=postText.value.trim(),file=mediaFile.files[0];if(!text&&!file){showStatus("লেখা অথবা ছবি/অডিও/ভিডিও দিন।");return}
- let info=null;try{if(file){info=getMediaInfo(file);if(file.size>info.maxSize)throw new Error(`${info.label} ফাইলের সাইজ সীমা অতিক্রম করেছে।`)}}
- catch(error){showStatus(error.message);return}
- $("publishBtn").disabled=true;showStatus("পোস্ট প্রকাশ হচ্ছে...");
+ event.preventDefault();
+ if(!currentUser){showStatus("প্রথমে Login করুন।");return}
+ if(activeUploadTask){showStatus("একটি আপলোড ইতিমধ্যে চলছে।");return}
+ const text=postText.value.trim(),file=mediaFile.files[0];
+ if(!text&&!file){showStatus("লেখা অথবা ছবি/অডিও/ভিডিও দিন।");return}
+ let info=null;
+ try{
+  if(file){
+   info=getMediaInfo(file);
+   if(file.size>info.maxSize)throw new Error(`${info.label} ফাইলের সাইজ সীমা অতিক্রম করেছে।`);
+   if(!file.type)throw new Error("ফাইলের ধরন শনাক্ত করা যায়নি। অন্য ফরম্যাটের ফাইল নির্বাচন করুন।");
+  }
+ }catch(error){showStatus(error.message);return}
+ postCancelled=false;
+ $("publishBtn").disabled=true;
+ $("cancelPostBtn").hidden=false;
+ if(file){$("uploadProgress").style.display="block";$("uploadProgress").value=0;}
+ showStatus(file?"মিডিয়া আপলোড প্রস্তুত হচ্ছে...":"লেখার পোস্ট প্রকাশ হচ্ছে...");
  try{
   let mediaUrl="",mediaType="";
   if(file&&info){
-   mediaType=info.mediaType;const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const path=`${info.folder}/${currentUser.uid}/${Date.now()}_${safeName}`,fileRef=storageRef(storage,path);
-   await uploadBytes(fileRef,file,{contentType:file.type,customMetadata:{uploadedBy:currentUser.uid,mediaType}});
-   mediaUrl=await getDownloadURL(fileRef);
+   mediaType=info.mediaType;
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path=`${info.folder}/${currentUser.uid}/${Date.now()}_${safeName}`;
+   const fileRef=storageRef(storage,path);
+   mediaUrl=await uploadMedia(file,fileRef,mediaType);
   }
+  if(postCancelled)throw new Error("ব্যবহারকারী পোস্ট বাতিল করেছেন।");
+  showStatus("মিডিয়া আপলোড সম্পন্ন। পোস্ট ডেটাবেজে সংরক্ষণ হচ্ছে...");
   const newPostRef=push(ref(database,"posts"));
-  await set(newPostRef,{uid:currentUser.uid,authorName:userName(currentUser),authorEmail:currentUser.email||"",text,mediaUrl,mediaType,mediaName:file?file.name:"",createdAt:Date.now()});
-  postText.value="";mediaFile.value="";$("fileName").textContent="";showStatus("✅ আপনার পোস্ট প্রকাশ হয়েছে!");
- }catch(error){console.error(error);showStatus("পোস্ট করা যায়নি: "+error.message)}
- finally{$("publishBtn").disabled=false}
+  await set(newPostRef,{
+   uid:currentUser.uid,authorName:userName(currentUser),
+   authorEmail:currentUser.email||"",text,mediaUrl,mediaType,
+   mediaName:file?file.name:"",createdAt:Date.now()
+  });
+  postText.value="";mediaFile.value="";$("fileName").textContent="";
+  showStatus("✅ আপনার পোস্ট প্রকাশ হয়েছে!");
+ }catch(error){
+  console.error("Post publish error:",error);
+  const code=error.code?` [${error.code}]`:"";
+  if(error.code==="storage/unauthorized")showStatus("ছবি/মিডিয়া আপলোড অনুমোদিত হয়নি। Firebase Storage Rules ও Login পরীক্ষা করুন।"+code);
+  else if(error.code==="storage/canceled")showStatus("আপলোড বাতিল করা হয়েছে।"+code);
+  else if(error.code==="storage/quota-exceeded")showStatus("Firebase Storage-এর quota শেষ হয়েছে।"+code);
+  else showStatus("পোস্ট করা যায়নি: "+(error.message||"অজানা সমস্যা")+code);
+ }finally{
+  resetPostControls();
+ }
 });
 
 // FEED
