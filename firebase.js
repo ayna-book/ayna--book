@@ -9,7 +9,10 @@ import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-
 
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import {
+  getAnalytics,
+  isSupported
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 
 // AYNA BOOK Firebase Configuration
 const firebaseConfig = {
@@ -23,16 +26,16 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase App
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Initialize Firebase Services
+// Firebase Services
 const auth = getAuth(app);
 const db = getDatabase(app);
 const storage = getStorage(app);
 const firestore = getFirestore(app);
 
-// Initialize Analytics safely
+// Firebase Analytics
 let analytics = null;
 
 if (typeof window !== "undefined") {
@@ -43,11 +46,14 @@ if (typeof window !== "undefined") {
       }
     })
     .catch((error) => {
-      console.warn("Firebase Analytics unavailable:", error);
+      console.warn(
+        "Firebase Analytics unavailable:",
+        error
+      );
     });
 }
 
-// Export all Firebase services
+// Export Firebase Services
 export {
   app,
   auth,
