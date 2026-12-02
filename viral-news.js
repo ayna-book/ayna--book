@@ -1,1042 +1,390 @@
-/*
-=========================================================
-AYNA BOOK ★ VIRAL NEWS
-viral-news.js
-=========================================================
 
-এই ফাইলের কাজ:
+/* ==========================================
+   AYNA BOOK - VIRAL NEWS
+   File: viral-news.js
+   ========================================== */
 
-1. News list দেখানো
-2. Search
-3. Category filter
-4. Previous / Next
-5. Video player
-6. News card
-7. Date/time
-8. Refresh
-9. URL দিয়ে video চালানো
-10. ভবিষ্যতে real API যুক্ত করার জন্য প্রস্তুত structure
+const API_URL = "/api/news";
 
-IMPORTANT:
-কোনো fake live news তৈরি করা হচ্ছে না।
-NEWS_DATA-তে verified video URL বসাতে হবে।
-=========================================================
-*/
+const $ = id => document.getElementById(id);
 
-"use strict";
+const newsGrid = $("newsGrid");
+const searchInput = $("searchInput");
+const searchButton = $("searchButton");
+const categories = $("categories");
+const currentYear = $("currentYear");
 
+let allNews = [];
+let selectedCategory = "সব";
 
-/* =====================================================
-   GLOBAL STATE
-===================================================== */
+// ==========================================
+// INITIALIZATION
+// ==========================================
 
-let NEWS_DATA = [];
-
-let filteredNews = [];
-
-let currentIndex = 0;
-
-
-/* =====================================================
-   ELEMENTS
-===================================================== */
-
-const newsGrid =
-  document.getElementById("newsGrid");
-
-const searchInput =
-  document.getElementById("searchInput");
-
-const categoryFilter =
-  document.getElementById("categoryFilter");
-
-const refreshBtn =
-  document.getElementById("refreshBtn");
-
-const refreshBtnTop =
-  document.getElementById("refreshBtnTop");
-
-const homeBtn =
-  document.getElementById("homeBtn");
-
-const previousBtn =
-  document.getElementById("previousBtn");
-
-const nextBtn =
-  document.getElementById("nextBtn");
-
-const openVideoBtn =
-  document.getElementById("openVideoBtn");
-
-const newsVideo =
-  document.getElementById("newsVideo");
-
-const videoPlaceholder =
-  document.getElementById("videoPlaceholder");
-
-const videoTitle =
-  document.getElementById("videoTitle");
-
-const videoDescription =
-  document.getElementById("videoDescription");
-
-const videoCategory =
-  document.getElementById("videoCategory");
-
-const videoSource =
-  document.getElementById("videoSource");
-
-const videoDate =
-  document.getElementById("videoDate");
-
-const lastUpdated =
-  document.getElementById("lastUpdated");
-
-
-/* =====================================================
-   NEWS DATA
-=====================================================
-
-   এখানে verified news item যোগ করা যাবে।
-
-   video:
-   - MP4 হলে সরাসরি browser player-এ চলবে।
-   - YouTube/Facebook/TikTok page URL এখানে
-     সরাসরি <video> tag-এ চলবে না।
-   - সেক্ষেত্রে embed/API integration লাগবে।
-
-===================================================== */
-
-NEWS_DATA = [
-
-  {
-    id:1,
-
-    title:
-      "AYNA BOOK Viral News — Verified News Feed",
-
-    description:
-      "এখানে verified viral news video যুক্ত করা যাবে।",
-
-    category:
-      "world",
-
-    source:
-      "Verified Source",
-
-    date:
-      getToday(),
-
-    video:
-      "",
-
-    thumbnail:
-      "",
-
-    verified:
-      false
-  },
-
-  {
-    id:2,
-
-    title:
-      "Technology News — Daily Update",
-
-    description:
-      "নতুন প্রযুক্তি, AI, smartphone, computer এবং robotics সংবাদ।",
-
-    category:
-      "technology",
-
-    source:
-      "Technology Source",
-
-    date:
-      getToday(),
-
-    video:
-      "",
-
-    thumbnail:
-      "",
-
-    verified:
-      false
-  },
-
-  {
-    id:3,
-
-    title:
-      "Science & Research News",
-
-    description:
-      "নতুন বৈজ্ঞানিক আবিষ্কার এবং গবেষণার সংবাদ।",
-
-    category:
-      "science",
-
-    source:
-      "Science Source",
-
-    date:
-      getToday(),
-
-    video:
-      "",
-
-    thumbnail:
-      "",
-
-    verified:
-      false
-  },
-
-  {
-    id:4,
-
-    title:
-      "Education News",
-
-    description:
-      "বিশ্বের শিক্ষা, scholarship, university এবং learning technology।",
-
-    category:
-      "education",
-
-    source:
-      "Education Source",
-
-    date:
-      getToday(),
-
-    video:
-      "",
-
-    thumbnail:
-      "",
-
-    verified:
-      false
-  },
-
-  {
-    id:5,
-
-    title:
-      "Health & Vaccine Research",
-
-    description:
-      "Medicine, vaccine এবং health research-এর গুরুত্বপূর্ণ আপডেট।",
-
-    category:
-      "health",
-
-    source:
-      "Health Source",
-
-    date:
-      getToday(),
-
-    video:
-      "",
-
-    thumbnail:
-      "",
-
-    verified:
-      false
-  },
-
-  {
-    id:6,
-
-    title:
-      "Global Business News",
-
-    description:
-      "বিশ্ব অর্থনীতি, ব্যবসা ও বাজারের গুরুত্বপূর্ণ সংবাদ।",
-
-    category:
-      "business",
-
-    source:
-      "Business Source",
-
-    date:
-      getToday(),
-
-    video:
-      "",
-
-    thumbnail:
-      "",
-
-    verified:
-      false
-  },
-
-  {
-    id:7,
-
-    title:
-      "World Sports News",
-
-    description:
-      "বিশ্বের গুরুত্বপূর্ণ খেলাধুলার সংবাদ।",
-
-    category:
-      "sports",
-
-    source:
-      "Sports Source",
-
-    date:
-      getToday(),
-
-    video:
-      "",
-
-    thumbnail:
-      "",
-
-    verified:
-      false
-  }
-
-];
-
-
-/* =====================================================
-   DATE
-===================================================== */
-
-function getToday(){
-
-  const now =
-    new Date();
-
-  return now.toLocaleDateString(
-    "en-GB",
-    {
-      day:"2-digit",
-      month:"short",
-      year:"numeric"
-    }
-  );
+if (currentYear) {
+  currentYear.textContent = new Date().getFullYear();
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+  loadNews();
+});
 
-/* =====================================================
-   UPDATE TIME
-===================================================== */
+// ==========================================
+// SAFE TEXT
+// ==========================================
 
-function updateTimestamp(){
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-  if(!lastUpdated){
+// ==========================================
+// SAFE URL
+// ==========================================
+
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+
+    if (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    ) {
+      return url.href;
+    }
+
+    return "";
+  } catch {
+    return "";
+  }
+}
+
+// ==========================================
+// DATE FORMAT
+// ==========================================
+
+function formatDate(value) {
+  if (!value) return "তারিখ উল্লেখ নেই";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "তারিখ উল্লেখ নেই";
+  }
+
+  return date.toLocaleString("bn-BD", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
+// ==========================================
+// LOADING MESSAGE
+// ==========================================
+
+function showMessage(message) {
+  if (!newsGrid) return;
+
+  newsGrid.innerHTML = `
+    <div class="empty">
+      ${escapeHTML(message)}
+    </div>
+  `;
+}
+
+// ==========================================
+// LOAD NEWS FROM SERVER
+// ==========================================
+
+async function loadNews() {
+  showMessage("সংবাদ লোড হচ্ছে...");
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json"
+      },
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("সংবাদ সার্ভার থেকে পাওয়া যায়নি।");
+    }
+
+    const data = await response.json();
+
+    const newsList = Array.isArray(data)
+      ? data
+      : data.articles;
+
+    if (!Array.isArray(newsList)) {
+      throw new Error("সংবাদের তথ্য সঠিক নয়।");
+    }
+
+    allNews = newsList
+      .filter(item =>
+        item &&
+        typeof item.title === "string" &&
+        item.title.trim()
+      )
+      .map(item => ({
+        title: item.title,
+        description: item.description || "",
+        category: item.category || "অন্যান্য",
+        image: safeURL(item.image),
+        source: item.source || "সূত্র উল্লেখ নেই",
+        url: safeURL(item.url),
+        publishedAt: item.publishedAt || "",
+        verified: item.verified === true
+      }));
+
+    if (allNews.length === 0) {
+      showMessage("এখনো কোনো সংবাদ পাওয়া যায়নি।");
+      return;
+    }
+
+    renderNews(allNews);
+
+  } catch (error) {
+    console.error("AYNA BOOK News Error:", error);
+
+    showMessage(
+      "সংবাদ লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।"
+    );
+  }
+}
+
+// ==========================================
+// RENDER NEWS
+// ==========================================
+
+function renderNews(newsList) {
+  if (!newsGrid) return;
+
+  if (!newsList.length) {
+    showMessage("আপনার অনুসন্ধানের সঙ্গে মিলে এমন সংবাদ পাওয়া যায়নি।");
     return;
   }
 
-  const now =
-    new Date();
+  newsGrid.innerHTML = newsList.map((news, index) => {
+    const title = escapeHTML(news.title);
+    const description = escapeHTML(news.description);
+    const category = escapeHTML(news.category);
+    const source = escapeHTML(news.source);
+    const date = escapeHTML(formatDate(news.publishedAt));
 
-  lastUpdated.textContent =
-    "Updated: " +
-    now.toLocaleString(
-      "en-GB",
-      {
-        day:"2-digit",
-        month:"short",
-        year:"numeric",
-        hour:"2-digit",
-        minute:"2-digit"
-      }
-    );
-}
-
-
-/* =====================================================
-   CATEGORY NAME
-===================================================== */
-
-function categoryName(category){
-
-  const names = {
-
-    world:
-      "🌍 World",
-
-    technology:
-      "🤖 Technology",
-
-    science:
-      "🔬 Science",
-
-    education:
-      "🎓 Education",
-
-    health:
-      "💊 Health",
-
-    business:
-      "💰 Business",
-
-    sports:
-      "⚽ Sports"
-
-  };
-
-  return names[category] ||
-         "News";
-}
-
-
-/* =====================================================
-   FILTER NEWS
-===================================================== */
-
-function filterNews(){
-
-  const search =
-    searchInput
-      ? searchInput.value
-          .trim()
-          .toLowerCase()
+    const imageHTML = news.image
+      ? `<img
+          class="news-image"
+          src="${escapeHTML(news.image)}"
+          alt="${title}"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          onerror="this.style.display='none'"
+        >`
       : "";
 
-  const category =
-    categoryFilter
-      ? categoryFilter.value
-      : "all";
+    const verifiedHTML = news.verified
+      ? `<span class="tag">✓ যাচাইকৃত</span>`
+      : `<span class="tag">যাচাই প্রয়োজন</span>`;
 
+    return `
+      <article class="news-card">
+        ${imageHTML}
 
-  filteredNews =
-    NEWS_DATA.filter(
-      function(item){
+        <div class="news-content">
+          <span class="tag">${category}</span>
 
-        const text =
-          (
-            item.title +
-            " " +
-            item.description +
-            " " +
-            item.source
-          ).toLowerCase();
+          <h3>${title}</h3>
 
+          <p>${description}</p>
 
-        const matchesSearch =
-          !search ||
-          text.includes(search);
+          <div class="news-meta">
+            <div>সূত্র: ${source}</div>
+            <div>প্রকাশ: ${date}</div>
+            <div>${verifiedHTML}</div>
+          </div>
 
-
-        const matchesCategory =
-          category === "all" ||
-          item.category === category;
-
-
-        return (
-          matchesSearch &&
-          matchesCategory
-        );
-
-      }
-    );
-
-
-  currentIndex = 0;
-
-  renderNews();
-
-}
-
-
-/* =====================================================
-   RENDER NEWS CARDS
-===================================================== */
-
-function renderNews(){
-
-  if(!newsGrid){
-    return;
-  }
-
-
-  newsGrid.innerHTML = "";
-
-
-  if(
-    !filteredNews ||
-    filteredNews.length === 0
-  ){
-
-    newsGrid.innerHTML = `
-      <div class="empty">
-        🔎 কোনো সংবাদ পাওয়া যায়নি।
-      </div>
-    `;
-
-    return;
-  }
-
-
-  filteredNews.forEach(
-    function(item,index){
-
-      const card =
-        document.createElement("article");
-
-      card.className =
-        "news-card";
-
-
-      const verifiedText =
-        item.verified
-          ? "✓ Verified"
-          : "Source Required";
-
-
-      card.innerHTML = `
-
-        <div>
-
-          <div class="card-video">
-
+          <div class="news-actions">
             ${
-              item.video
-                ? "▶"
-                : "📰"
+              news.url
+                ? `<button
+                    type="button"
+                    data-action="read"
+                    data-index="${index}"
+                  >বিস্তারিত</button>`
+                : ""
             }
 
+            <button
+              type="button"
+              data-action="share"
+              data-index="${index}"
+            >শেয়ার</button>
           </div>
-
-          <div class="card-title">
-
-            ${escapeHTML(item.title)}
-
-          </div>
-
-          <div class="card-meta">
-
-            ${escapeHTML(item.description)}
-
-          </div>
-
-          <div class="card-meta">
-
-            ${categoryName(item.category)}
-            •
-            ${escapeHTML(item.source)}
-            •
-            ${escapeHTML(item.date)}
-
-          </div>
-
         </div>
-
-
-        <button
-          class="card-button"
-          type="button"
-          data-index="${index}">
-
-          ${
-            item.video
-              ? "▶ WATCH VIDEO"
-              : "VIEW NEWS"
-
-          }
-
-        </button>
-
-      `;
-
-
-      const button =
-        card.querySelector(
-          ".card-button"
-        );
-
-
-      if(button){
-
-        button.addEventListener(
-          "click",
-          function(){
-
-            selectNews(index);
-
-          }
-        );
-
-      }
-
-
-      newsGrid.appendChild(card);
-
-    }
-  );
-
+      </article>
+    `;
+  }).join("");
 }
 
+// ==========================================
+// CATEGORY FILTER
+// ==========================================
 
-/* =====================================================
-   SELECT NEWS
-===================================================== */
+if (categories) {
+  categories.addEventListener("click", event => {
+    const button = event.target.closest("[data-category]");
 
-function selectNews(index){
+    if (!button) return;
 
-  if(
-    !filteredNews ||
-    !filteredNews[index]
-  ){
-    return;
-  }
+    selectedCategory = button.dataset.category;
 
+    categories.querySelectorAll(".category").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
 
-  currentIndex =
-    index;
+    filterNews();
+  });
+}
 
+// ==========================================
+// SEARCH NEWS
+// ==========================================
 
-  const item =
-    filteredNews[currentIndex];
+function filterNews() {
+  const query = (searchInput?.value || "")
+    .trim()
+    .toLocaleLowerCase("bn");
 
+  const filtered = allNews.filter(news => {
+    const matchesCategory =
+      selectedCategory === "সব" ||
+      news.category === selectedCategory;
 
-  videoTitle.textContent =
-    item.title;
+    const searchableText = [
+      news.title,
+      news.description,
+      news.category,
+      news.source
+    ].join(" ").toLocaleLowerCase("bn");
 
+    const matchesSearch = searchableText.includes(query);
 
-  videoDescription.textContent =
-    item.description;
-
-
-  videoCategory.textContent =
-    categoryName(
-      item.category
-    );
-
-
-  videoSource.textContent =
-    "Source: " +
-    item.source;
-
-
-  videoDate.textContent =
-    item.date;
-
-
-  stopVideo();
-
-
-  if(item.video){
-
-    newsVideo.src =
-      item.video;
-
-    newsVideo.style.display =
-      "block";
-
-    videoPlaceholder.style.display =
-      "none";
-
-    openVideoBtn.textContent =
-      "▶ PLAY VIDEO";
-
-  }else{
-
-    newsVideo.removeAttribute(
-      "src"
-    );
-
-    newsVideo.load();
-
-    newsVideo.style.display =
-      "none";
-
-    videoPlaceholder.style.display =
-      "flex";
-
-    openVideoBtn.textContent =
-      "▶ VIDEO NOT ADDED";
-
-  }
-
-
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
+    return matchesCategory && matchesSearch;
   });
 
+  renderNews(filtered);
 }
 
-
-/* =====================================================
-   PREVIOUS
-===================================================== */
-
-function previousNews(){
-
-  if(
-    !filteredNews ||
-    filteredNews.length === 0
-  ){
-    return;
-  }
-
-
-  currentIndex--;
-
-  if(currentIndex < 0){
-
-    currentIndex =
-      filteredNews.length - 1;
-
-  }
-
-
-  selectNews(currentIndex);
-
+if (searchButton) {
+  searchButton.addEventListener("click", filterNews);
 }
 
-
-/* =====================================================
-   NEXT
-===================================================== */
-
-function nextNews(){
-
-  if(
-    !filteredNews ||
-    filteredNews.length === 0
-  ){
-    return;
-  }
-
-
-  currentIndex++;
-
-  if(
-    currentIndex >=
-    filteredNews.length
-  ){
-
-    currentIndex = 0;
-
-  }
-
-
-  selectNews(currentIndex);
-
-}
-
-
-/* =====================================================
-   PLAY VIDEO
-===================================================== */
-
-function playCurrentVideo(){
-
-  if(
-    !filteredNews ||
-    !filteredNews[currentIndex]
-  ){
-    return;
-  }
-
-
-  const item =
-    filteredNews[currentIndex];
-
-
-  if(!item.video){
-
-    alert(
-      "এই News-এর জন্য এখনো verified video URL যোগ করা হয়নি।"
-    );
-
-    return;
-
-  }
-
-
-  newsVideo.style.display =
-    "block";
-
-  videoPlaceholder.style.display =
-    "none";
-
-
-  const promise =
-    newsVideo.play();
-
-
-  if(
-    promise &&
-    typeof promise.catch === "function"
-  ){
-
-    promise.catch(
-      function(){
-
-        /*
-          Browser autoplay policy-এর কারণে
-          play বন্ধ হতে পারে।
-          তখন user নিজে Play চাপতে পারবেন।
-        */
-
-      }
-    );
-
-  }
-
-}
-
-
-/* =====================================================
-   STOP VIDEO
-===================================================== */
-
-function stopVideo(){
-
-  if(!newsVideo){
-    return;
-  }
-
-
-  try{
-
-    newsVideo.pause();
-
-  }catch(error){
-
-    console.warn(
-      "Video pause error:",
-      error
-    );
-
-  }
-
-}
-
-
-/* =====================================================
-   REFRESH
-===================================================== */
-
-function refreshNews(){
-
-  updateTimestamp();
-
-  /*
-    ভবিষ্যতে এখানে API call বসানো যাবে।
-
-    উদাহরণ:
-
-    await fetch(
-      "YOUR_NEWS_API_URL"
-    );
-
-    তারপর NEWS_DATA update করে
-    filterNews() চালাতে হবে।
-  */
-
-  filterNews();
-
-}
-
-
-/* =====================================================
-   ESCAPE HTML
-===================================================== */
-
-function escapeHTML(value){
-
-  return String(value || "")
-    .replace(
-      /&/g,
-      "&amp;"
-    )
-    .replace(
-      /</g,
-      "&lt;"
-    )
-    .replace(
-      />/g,
-      "&gt;"
-    )
-    .replace(
-      /"/g,
-      "&quot;"
-    )
-    .replace(
-      /'/g,
-      "&#039;"
-    );
-
-}
-
-
-/* =====================================================
-   EVENTS
-===================================================== */
-
-if(searchInput){
-
-  searchInput.addEventListener(
-    "input",
-    filterNews
-  );
-
-}
-
-
-if(categoryFilter){
-
-  categoryFilter.addEventListener(
-    "change",
-    filterNews
-  );
-
-}
-
-
-if(refreshBtn){
-
-  refreshBtn.addEventListener(
-    "click",
-    refreshNews
-  );
-
-}
-
-
-if(refreshBtnTop){
-
-  refreshBtnTop.addEventListener(
-    "click",
-    refreshNews
-  );
-
-}
-
-
-if(homeBtn){
-
-  homeBtn.addEventListener(
-    "click",
-    function(){
-
-      window.location.href =
-        "./index.html";
-
+if (searchInput) {
+  searchInput.addEventListener("input", filterNews);
+
+  searchInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      filterNews();
     }
-  );
-
+  });
 }
 
+// ==========================================
+// READ AND SHARE NEWS
+// ==========================================
 
-if(previousBtn){
+if (newsGrid) {
+  newsGrid.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
 
-  previousBtn.addEventListener(
-    "click",
-    previousNews
-  );
+    if (!button) return;
 
+    const index = Number(button.dataset.index);
+
+    const news = allNews[index];
+
+    if (!news) return;
+
+    if (button.dataset.action === "read") {
+      const url = safeURL(news.url);
+
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      return;
+    }
+
+    if (button.dataset.action === "share") {
+      await shareNews(news);
+    }
+  });
 }
 
+// ==========================================
+// SHARE NEWS
+// ==========================================
 
-if(nextBtn){
+async function shareNews(news) {
+  const shareData = {
+    title: news.title,
+    text: news.description || news.title,
+    url: news.url || window.location.href
+  };
 
-  nextBtn.addEventListener(
-    "click",
-    nextNews
-  );
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      return;
+    }
 
-}
-
-
-if(openVideoBtn){
-
-  openVideoBtn.addEventListener(
-    "click",
-    playCurrentVideo
-  );
-
-}
-
-
-/* =====================================================
-   VIDEO EVENTS
-===================================================== */
-
-if(newsVideo){
-
-  newsVideo.addEventListener(
-    "error",
-    function(){
-
-      console.warn(
-        "Video could not be loaded."
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(
+        `${news.title}\n${shareData.url}`
       );
 
+      alert("সংবাদের লিংক কপি হয়েছে।");
+      return;
     }
-  );
 
+    alert("এই ডিভাইসে শেয়ার সুবিধা পাওয়া যাচ্ছে না।");
 
-  newsVideo.addEventListener(
-    "ended",
-    function(){
-
-      nextNews();
-
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Share Error:", error);
+      alert("সংবাদ শেয়ার করা যায়নি।");
     }
-  );
-
+  }
 }
 
+// ==========================================
+// MANUAL REFRESH
+// ==========================================
 
-/* =====================================================
-   START
-===================================================== */
+document.addEventListener("keydown", event => {
+  if (
+    event.ctrlKey &&
+    event.key.toLowerCase() === "r"
+  ) {
+    // Browser refresh remains available.
+  }
+});
 
-function initializeViralNews(){
+// ==========================================
+// GLOBAL REFRESH FUNCTION
+// ==========================================
 
-  updateTimestamp();
+window.refreshViralNews = loadNews;
 
-  filterNews();
-
-}
-
-
-/* =====================================================
-   RUN
-===================================================== */
-
-initializeViralNews();
-
-
-/* =====================================================
-   OPTIONAL GLOBAL API
-=====================================================
-
-   ভবিষ্যতে অন্য JS file থেকে ব্যবহার করা যাবে:
-
-   window.AYNA_VIRAL_NEWS.refresh()
-
-===================================================== */
-
-window.AYNA_VIRAL_NEWS = {
-
-  refresh:
-    refreshNews,
-
-  next:
-    nextNews,
-
-  previous:
-    previousNews,
-
-  select:
-    selectNews
-
-};
+console.log("AYNA BOOK Viral News initialized.");
