@@ -1,7 +1,7 @@
 
 // =====================================================
 // AYNA BOOK — DASHBOARD.JS
-// Firebase Authentication, Posts, Media, Profile & Feed
+// Authentication, Posts, Media, Profile, Feed & Features
 // =====================================================
 
 import { auth, db, storage } from "./firebase.js";
@@ -74,13 +74,23 @@ function showNewsStatus(message) {
   if (element) element.textContent = message;
 }
 
+function showElementMessage(id, message) {
+  const element = $(id);
+  if (element) element.textContent = message;
+}
+
 // -----------------------------------------------------
 // AUTHENTICATION
 // -----------------------------------------------------
 
 onAuthStateChanged(auth, (user) => {
   if (!user) {
-    if (unsubscribeFeed) unsubscribeFeed();
+    if (unsubscribeFeed) {
+      unsubscribeFeed();
+      unsubscribeFeed = null;
+    }
+
+    currentUser = null;
     window.location.replace("./index.html");
     return;
   }
@@ -129,10 +139,13 @@ function showUserProfile(user) {
   setAvatar("myAvatar", "myAvatarPlaceholder", user.photoURL);
   setAvatar("publicAvatar", "publicAvatarPlaceholder", user.photoURL);
 
-  if ($("publicName")) $("publicName").textContent = name;
+  if ($("publicName")) {
+    $("publicName").textContent = name;
+  }
 
+  // ব্যক্তিগত ইমেইলকে Public Bio হিসেবে দেখানো হচ্ছে না।
   if ($("publicBio")) {
-    $("publicBio").textContent = user.email || "";
+    $("publicBio").textContent = "";
   }
 
   const profileUrl = getProfileUrl(user.uid);
@@ -182,14 +195,19 @@ function generateProfileQR(user) {
 
   const profileUrl = getProfileUrl(user.uid);
 
-  new window.QRCode(qrContainer, {
-    text: profileUrl,
-    width: 160,
-    height: 160,
-    colorDark: "#000000",
-    colorLight: "#ffffff",
-    correctLevel: window.QRCode.CorrectLevel.H
-  });
+  try {
+    new window.QRCode(qrContainer, {
+      text: profileUrl,
+      width: 160,
+      height: 160,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: window.QRCode.CorrectLevel.H
+    });
+  } catch (error) {
+    console.error("QR Code error:", error);
+    qrContainer.textContent = "QR Code তৈরি করা যায়নি।";
+  }
 }
 
 // -----------------------------------------------------
@@ -204,15 +222,13 @@ if ($("copyProfileBtn")) {
 
     try {
       await navigator.clipboard.writeText(url);
-      if ($("shareStatus")) {
-        $("shareStatus").textContent = "প্রোফাইল লিংক কপি হয়েছে।";
-      }
+      showElementMessage("shareStatus", "প্রোফাইল লিংক কপি হয়েছে।");
     } catch (error) {
       console.error(error);
-      if ($("shareStatus")) {
-        $("shareStatus").textContent =
-          "লিংক কপি করা যায়নি। ব্রাউজারের অনুমতি পরীক্ষা করুন।";
-      }
+      showElementMessage(
+        "shareStatus",
+        "লিংক কপি করা যায়নি। ব্রাউজারের অনুমতি পরীক্ষা করুন।"
+      );
     }
   });
 }
@@ -269,24 +285,28 @@ if ($("profilePhotoInput")) {
 
     if (!file || !currentUser) return;
 
+    const status = $("profilePhotoStatus");
+
     if (!file.type.startsWith("image/")) {
-      $("profilePhotoStatus").textContent =
-        "শুধু ছবির ফাইল নির্বাচন করুন।";
+      if (status) status.textContent = "শুধু ছবির ফাইল নির্বাচন করুন।";
+      event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      $("profilePhotoStatus").textContent =
-        "ছবির সাইজ ৫ MB-এর কম হতে হবে।";
+      if (status) status.textContent = "ছবির সাইজ ৫ MB-এর কম হতে হবে।";
+      event.target.value = "";
       return;
     }
 
-    $("profilePhotoStatus").textContent = "ছবি আপলোড হচ্ছে...";
+    if (status) status.textContent = "ছবি আপলোড হচ্ছে...";
 
     try {
-      const path = `profilePhotos/${currentUser.uid}/${Date.now()}_${file.name}`;
-      const fileRef = storageRef(storage, path);
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path =
+        `profilePhotos/${currentUser.uid}/${Date.now()}_${safeName}`;
 
+      const fileRef = storageRef(storage, path);
       const snapshot = await uploadBytesResumable(fileRef, file);
       const photoURL = await getDownloadURL(snapshot.ref);
 
@@ -294,14 +314,17 @@ if ($("profilePhotoInput")) {
 
       showUserProfile(currentUser);
 
-      $("profilePhotoStatus").textContent =
-        "প্রোফাইল ছবি সফলভাবে পরিবর্তন হয়েছে।";
+      if (status) {
+        status.textContent = "প্রোফাইল ছবি সফলভাবে পরিবর্তন হয়েছে।";
+      }
 
     } catch (error) {
       console.error("Profile photo error:", error);
 
-      $("profilePhotoStatus").textContent =
-        "ছবি আপলোড হয়নি। Firebase Storage Rules পরীক্ষা করুন।";
+      if (status) {
+        status.textContent =
+          "ছবি আপলোড হয়নি। Firebase Storage Rules পরীক্ষা করুন।";
+      }
 
     } finally {
       event.target.value = "";
@@ -332,7 +355,9 @@ function clearMediaInputs() {
   if (videoFile) videoFile.value = "";
   if (audioFile) audioFile.value = "";
 
-  if ($("fileName")) $("fileName").textContent = "";
+  if ($("fileName")) {
+    $("fileName").textContent = "";
+  }
 }
 
 [mediaFile, videoFile, audioFile].forEach((input) => {
@@ -356,30 +381,52 @@ function clearMediaInputs() {
 });
 
 // -----------------------------------------------------
+// MEDIA VALIDATION
+// -----------------------------------------------------
+
+function validateMediaFile(file) {
+  if (!file) return true;
+
+  if (file.size > 100 * 1024 * 1024) {
+    throw new Error("ফাইলের সাইজ ১০০ MB-এর বেশি হতে পারবে না।");
+  }
+
+  const allowed =
+    file.type.startsWith("image/") ||
+    file.type.startsWith("video/") ||
+    file.type.startsWith("audio/");
+
+  if (!allowed) {
+    throw new Error("শুধু ছবি, ভিডিও অথবা অডিও ফাইল নির্বাচন করুন।");
+  }
+
+  return true;
+}
+
+// -----------------------------------------------------
 // UPLOAD MEDIA TO FIREBASE STORAGE
 // -----------------------------------------------------
 
 function uploadMedia(file, userId) {
   return new Promise((resolve, reject) => {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const path =
-      `posts/${userId}/${Date.now()}_${safeName}`;
+    const path = `posts/${userId}/${Date.now()}_${safeName}`;
 
     const fileRef = storageRef(storage, path);
-
     const task = uploadBytesResumable(fileRef, file);
 
     task.on(
       "state_changed",
 
       (snapshot) => {
-        const percent = Math.round(
-          (snapshot.bytesTransferred / snapshot.totalBytes) * 100
-        );
+        const percent = snapshot.totalBytes
+          ? Math.round(
+              (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+            )
+          : 0;
 
         if (uploadProgress) {
-          uploadProgress.textContent =
-            `মিডিয়া আপলোড হচ্ছে: ${percent}%`;
+          uploadProgress.textContent = `মিডিয়া আপলোড হচ্ছে: ${percent}%`;
         }
       },
 
@@ -403,6 +450,21 @@ function uploadMedia(file, userId) {
 }
 
 // -----------------------------------------------------
+// STORAGE CLEANUP
+// -----------------------------------------------------
+
+async function deleteStoredMedia(path) {
+  if (!path) return;
+
+  try {
+    await deleteObject(storageRef(storage, path));
+  } catch (error) {
+    // File may already be missing. Do not fail the post operation.
+    console.warn("Storage cleanup warning:", error);
+  }
+}
+
+// -----------------------------------------------------
 // CREATE OR UPDATE POST
 // -----------------------------------------------------
 
@@ -415,75 +477,100 @@ if (postForm) {
       return;
     }
 
-    const text = postText.value.trim();
+    const text = postText?.value.trim() || "";
 
     let file;
 
     try {
       file = getSelectedMedia();
+      validateMediaFile(file);
     } catch (error) {
       showStatus(error.message, "error");
       return;
     }
 
-    if (!text && !file) {
-      showStatus("পোস্টে কিছু লিখুন অথবা মিডিয়া নির্বাচন করুন।", "error");
+    if (!text && !file && !editingPostId) {
+      showStatus(
+        "পোস্টে কিছু লিখুন অথবা মিডিয়া নির্বাচন করুন।",
+        "error"
+      );
       return;
     }
 
-    if (file && file.size > 100 * 1024 * 1024) {
-      showStatus("ফাইলের সাইজ ১০০ MB-এর বেশি হতে পারবে না।", "error");
+    if (!text && !file && editingPostId) {
+      showStatus(
+        "পোস্ট খালি রাখা যাবে না। লেখা অথবা মিডিয়া রাখুন।",
+        "error"
+      );
       return;
     }
 
-    publishBtn.disabled = true;
-    publishBtn.textContent = "প্রকাশ হচ্ছে...";
+    if (publishBtn) {
+      publishBtn.disabled = true;
+      publishBtn.textContent = "প্রকাশ হচ্ছে...";
+    }
 
     showStatus("পোস্ট তৈরি করা হচ্ছে...");
 
-    try {
-      let mediaData = {};
+    let uploadedMedia = null;
 
+    try {
       if (file) {
-        mediaData = await uploadMedia(file, currentUser.uid);
+        uploadedMedia = await uploadMedia(file, currentUser.uid);
       }
 
       const postData = {
         userId: currentUser.uid,
         displayName: currentUser.displayName || "AYNA BOOK User",
-        userEmail: currentUser.email || "",
         text,
         updatedAt: Date.now()
       };
 
-      if (mediaData.mediaUrl) {
-        postData.mediaUrl = mediaData.mediaUrl;
-        postData.mediaPath = mediaData.mediaPath;
-        postData.mediaType = mediaData.mediaType;
-      }
+      // Public post-এ userEmail সংরক্ষণ করা হচ্ছে না।
+      // এতে ব্যবহারকারীর ইমেইল অপ্রয়োজনীয়ভাবে প্রকাশ পাবে না।
 
       if (editingPostId && editingPostData) {
+        const oldMediaPath = editingPostData.mediaPath || "";
+
         const updatedData = {
           ...editingPostData,
           ...postData
         };
 
-        // পুরোনো মিডিয়া রাখতে চাইলে নতুন ফাইল না দিলে আগের তথ্য থাকবে।
-        if (!file) {
-          updatedData.mediaUrl = editingPostData.mediaUrl || "";
-          updatedData.mediaPath = editingPostData.mediaPath || "";
-          updatedData.mediaType = editingPostData.mediaType || "";
+        // নতুন মিডিয়া থাকলে আগের মিডিয়ার তথ্য বদলানো হবে।
+        if (uploadedMedia) {
+          updatedData.mediaUrl = uploadedMedia.mediaUrl;
+          updatedData.mediaPath = uploadedMedia.mediaPath;
+          updatedData.mediaType = uploadedMedia.mediaType;
         }
+
+        // আগের পোস্টের createdAt অপরিবর্তিত থাকবে।
+        updatedData.createdAt = editingPostData.createdAt || Date.now();
 
         await update(
           ref(db, `posts/${editingPostId}`),
           updatedData
         );
 
+        // Database update সফল হওয়ার পর পুরোনো মিডিয়া মুছুন।
+        if (
+          uploadedMedia &&
+          oldMediaPath &&
+          oldMediaPath !== uploadedMedia.mediaPath
+        ) {
+          await deleteStoredMedia(oldMediaPath);
+        }
+
         showStatus("পোস্ট সম্পাদনা সফল হয়েছে।", "success");
 
       } else {
         postData.createdAt = Date.now();
+
+        if (uploadedMedia) {
+          postData.mediaUrl = uploadedMedia.mediaUrl;
+          postData.mediaPath = uploadedMedia.mediaPath;
+          postData.mediaType = uploadedMedia.mediaType;
+        }
 
         const newPostRef = push(ref(db, "posts"));
 
@@ -497,16 +584,25 @@ if (postForm) {
     } catch (error) {
       console.error("Post error:", error);
 
+      // Database-এ পোস্ট সেভ না হলে নতুন আপলোড করা মিডিয়া পরিষ্কার করুন।
+      if (uploadedMedia?.mediaPath) {
+        await deleteStoredMedia(uploadedMedia.mediaPath);
+      }
+
       showStatus(
-        "পোস্ট প্রকাশ হয়নি। ইন্টারনেট ও Firebase Rules পরীক্ষা করুন।",
+        "পোস্ট প্রকাশ হয়নি। ইন্টারনেট, Database Rules ও Storage Rules পরীক্ষা করুন।",
         "error"
       );
 
     } finally {
-      publishBtn.disabled = false;
-      publishBtn.textContent = "Publish Post";
+      if (publishBtn) {
+        publishBtn.disabled = false;
+        publishBtn.textContent = "Publish Post";
+      }
 
-      if (uploadProgress) uploadProgress.textContent = "";
+      if (uploadProgress) {
+        uploadProgress.textContent = "";
+      }
     }
   });
 }
@@ -523,8 +619,14 @@ function resetPostForm() {
   editingPostId = null;
   editingPostData = null;
 
-  if (publishBtn) publishBtn.textContent = "Publish Post";
-  if (cancelPostBtn) cancelPostBtn.classList.remove("hidden");
+  if (publishBtn) {
+    publishBtn.textContent = "Publish Post";
+  }
+
+  // Cancel বাটন সাধারণত শুধু Edit mode-এ দেখানো হবে।
+  if (cancelPostBtn) {
+    cancelPostBtn.classList.add("hidden");
+  }
 }
 
 if (cancelPostBtn) {
@@ -590,7 +692,10 @@ if ($("sentenceBtn")) {
 // -----------------------------------------------------
 
 function loadPosts() {
-  if (unsubscribeFeed) unsubscribeFeed();
+  if (unsubscribeFeed) {
+    unsubscribeFeed();
+    unsubscribeFeed = null;
+  }
 
   const postsRef = ref(db, "posts");
 
@@ -604,7 +709,8 @@ function loadPosts() {
 
       if (!snapshot.exists()) {
         const empty = document.createElement("p");
-        empty.textContent = "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!";
+        empty.textContent =
+          "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!";
         feed.appendChild(empty);
         return;
       }
@@ -651,9 +757,11 @@ function createPostElement(post) {
   article.appendChild(author);
 
   const date = document.createElement("small");
+
   date.textContent = post.createdAt
     ? new Date(post.createdAt).toLocaleString()
     : "";
+
   article.appendChild(date);
 
   const text = document.createElement("p");
@@ -672,10 +780,12 @@ function createPostElement(post) {
       mediaElement = document.createElement("video");
       mediaElement.controls = true;
       mediaElement.preload = "metadata";
+      mediaElement.playsInline = true;
 
     } else if (post.mediaType?.startsWith("audio/")) {
       mediaElement = document.createElement("audio");
       mediaElement.controls = true;
+      mediaElement.preload = "metadata";
 
     } else {
       mediaElement = document.createElement("a");
@@ -699,6 +809,7 @@ function createPostElement(post) {
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.textContent = "✏️ Edit";
+
     editButton.addEventListener("click", () => {
       editPost(post);
     });
@@ -706,6 +817,7 @@ function createPostElement(post) {
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.textContent = "🗑️ Delete";
+
     deleteButton.addEventListener("click", () => {
       deletePost(post);
     });
@@ -724,6 +836,11 @@ function createPostElement(post) {
 function editPost(post) {
   if (!currentUser || post.userId !== currentUser.uid) return;
 
+  if (!postForm) {
+    showStatus("পোস্ট লেখার ফর্ম পাওয়া যায়নি।", "error");
+    return;
+  }
+
   editingPostId = post.id;
   editingPostData = post;
 
@@ -738,7 +855,13 @@ function editPost(post) {
     publishBtn.textContent = "Update Post";
   }
 
-  showStatus("পোস্ট সম্পাদনা করুন। নতুন মিডিয়া দিলে সেটি আপলোড হবে।");
+  if (cancelPostBtn) {
+    cancelPostBtn.classList.remove("hidden");
+  }
+
+  showStatus(
+    "পোস্ট সম্পাদনা করুন। নতুন মিডিয়া দিলে সেটি আগের মিডিয়ার পরিবর্তে যুক্ত হবে।"
+  );
 
   window.scrollTo({
     top: postForm.getBoundingClientRect().top + window.scrollY - 100,
@@ -760,11 +883,7 @@ async function deletePost(post) {
     await remove(ref(db, `posts/${post.id}`));
 
     if (post.mediaPath) {
-      try {
-        await deleteObject(storageRef(storage, post.mediaPath));
-      } catch (storageError) {
-        console.warn("Media deletion warning:", storageError);
-      }
+      await deleteStoredMedia(post.mediaPath);
     }
 
     showStatus("পোস্ট মুছে ফেলা হয়েছে।", "success");
@@ -777,7 +896,7 @@ async function deletePost(post) {
 
 // -----------------------------------------------------
 // AI WRITING
-// Requires a working server endpoint: /api/ai-writing
+// Requires backend endpoint: /api/ai-writing
 // -----------------------------------------------------
 
 if ($("aiWriteBtn")) {
@@ -785,13 +904,15 @@ if ($("aiWriteBtn")) {
     const text = postText?.value.trim();
 
     if (!text) {
-      $("aiStatus").textContent =
-        "AI Writing-এর জন্য আগে কিছু লিখুন।";
+      showElementMessage(
+        "aiStatus",
+        "AI Writing-এর জন্য আগে কিছু লিখুন।"
+      );
       return;
     }
 
     $("aiWriteBtn").disabled = true;
-    $("aiStatus").textContent = "AI উত্তর তৈরি করছে...";
+    showElementMessage("aiStatus", "AI উত্তর তৈরি করছে...");
 
     try {
       const response = await fetch("/api/ai-writing", {
@@ -812,14 +933,17 @@ if ($("aiWriteBtn")) {
         throw new Error("AI থেকে কোনো লেখা পাওয়া যায়নি।");
       }
 
-      postText.value = data.text;
-      $("aiStatus").textContent = "AI লেখা তৈরি হয়েছে।";
+      if (postText) postText.value = data.text;
+
+      showElementMessage("aiStatus", "AI লেখা তৈরি হয়েছে।");
 
     } catch (error) {
       console.error("AI writing error:", error);
 
-      $("aiStatus").textContent =
-        "AI সার্ভার এখনো সংযুক্ত নেই অথবা কাজ করছে না।";
+      showElementMessage(
+        "aiStatus",
+        "AI সার্ভার এখনো সংযুক্ত নেই অথবা কাজ করছে না।"
+      );
 
     } finally {
       $("aiWriteBtn").disabled = false;
@@ -829,7 +953,7 @@ if ($("aiWriteBtn")) {
 
 // -----------------------------------------------------
 // NEWS
-// Requires a working server endpoint: /api/news
+// Requires backend endpoint: /api/news
 // -----------------------------------------------------
 
 async function loadNews() {
@@ -858,6 +982,7 @@ async function loadNews() {
     }
 
     const data = await response.json();
+
     const articles = Array.isArray(data.articles)
       ? data.articles
       : [];
@@ -883,8 +1008,12 @@ async function loadNews() {
         try {
           const url = new URL(item.url);
 
-          if (url.protocol === "https:" || url.protocol === "http:") {
+          if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+          ) {
             const link = document.createElement("a");
+
             link.href = url.href;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
@@ -924,7 +1053,7 @@ if ($("refreshNewsBtn")) {
 
 // -----------------------------------------------------
 // TRANSLATION
-// Requires a working server endpoint: /api/translate
+// Requires backend endpoint: /api/translate
 // -----------------------------------------------------
 
 if ($("translateBtn")) {
@@ -933,13 +1062,16 @@ if ($("translateBtn")) {
     const targetLanguage = $("targetLanguage")?.value;
 
     if (!text) {
-      $("translationResult").textContent =
-        "অনুবাদ করার জন্য লেখা লিখুন।";
+      showElementMessage(
+        "translationResult",
+        "অনুবাদ করার জন্য লেখা লিখুন।"
+      );
       return;
     }
 
     $("translateBtn").disabled = true;
-    $("translationResult").textContent = "অনুবাদ হচ্ছে...";
+
+    showElementMessage("translationResult", "অনুবাদ হচ্ছে...");
 
     try {
       const response = await fetch("/api/translate", {
@@ -959,14 +1091,18 @@ if ($("translateBtn")) {
 
       const data = await response.json();
 
-      $("translationResult").textContent =
-        data.translation || "অনুবাদ পাওয়া যায়নি।";
+      showElementMessage(
+        "translationResult",
+        data.translation || "অনুবাদ পাওয়া যায়নি।"
+      );
 
     } catch (error) {
       console.error("Translation error:", error);
 
-      $("translationResult").textContent =
-        "অনুবাদ সার্ভার এখনো সংযুক্ত করা হয়নি।";
+      showElementMessage(
+        "translationResult",
+        "অনুবাদ সার্ভার এখনো সংযুক্ত করা হয়নি।"
+      );
 
     } finally {
       $("translateBtn").disabled = false;
@@ -981,26 +1117,34 @@ if ($("translateBtn")) {
 if ($("locationBtn")) {
   $("locationBtn").addEventListener("click", () => {
     if (!navigator.geolocation) {
-      $("locationStatus").textContent =
-        "আপনার ব্রাউজারে Location সুবিধা নেই।";
+      showElementMessage(
+        "locationStatus",
+        "আপনার ব্রাউজারে Location সুবিধা নেই।"
+      );
       return;
     }
 
-    $("locationStatus").textContent =
-      "আপনার অনুমতির অপেক্ষায়...";
+    showElementMessage(
+      "locationStatus",
+      "আপনার অনুমতির অপেক্ষায়..."
+    );
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
-        $("locationStatus").textContent =
+        const status = $("locationStatus");
+        if (!status) return;
+
+        status.textContent =
           `Latitude: ${latitude.toFixed(5)}, Longitude: ${longitude.toFixed(5)}`;
 
         const mapUrl =
           `https://www.google.com/maps?q=${latitude},${longitude}`;
 
         const link = document.createElement("a");
+
         link.href = mapUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
@@ -1008,14 +1152,16 @@ if ($("locationBtn")) {
         link.style.display = "block";
         link.style.color = "#fff0a6";
 
-        $("locationStatus").appendChild(link);
+        status.appendChild(link);
       },
 
       (error) => {
         console.error("Location error:", error);
 
-        $("locationStatus").textContent =
-          "লোকেশন পাওয়া যায়নি। ব্রাউজারের Location Permission চালু করুন।";
+        showElementMessage(
+          "locationStatus",
+          "লোকেশন পাওয়া যায়নি। ব্রাউজারের Location Permission চালু করুন।"
+        );
       },
 
       {
@@ -1078,12 +1224,10 @@ if ($("searchInput")) {
   $("searchInput").addEventListener("input", () => {
     const query = $("searchInput").value.trim().toLowerCase();
 
-    document.querySelectorAll(".feed-post").forEach((post) => {
+    document.querySelectorAll("#feed .feed-post").forEach((post) => {
       const content = post.textContent.toLowerCase();
 
-      post.style.display = content.includes(query)
-        ? ""
-        : "none";
+      post.style.display = content.includes(query) ? "" : "none";
     });
   });
 }
@@ -1091,5 +1235,7 @@ if ($("searchInput")) {
 // -----------------------------------------------------
 // INITIAL MESSAGE
 // -----------------------------------------------------
+
+resetPostForm();
 
 console.log("AYNA BOOK Dashboard JavaScript loaded.");
