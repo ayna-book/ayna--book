@@ -1,4 +1,9 @@
-import { auth, firestore, storage } from "./firebase.js";
+import {
+  auth,
+  firestore,
+  storage,
+  app
+} from "./firebase.js";
 
 import {
   createUserWithEmailAndPassword,
@@ -24,6 +29,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 
+// ======================================
+// AYNA BOOK AUTHENTICATION
+// ======================================
+
 const $ = id => document.getElementById(id);
 
 let photoFile = null;
@@ -31,43 +40,82 @@ let previewURL = null;
 let registrationInProgress = false;
 
 
-// ===============================
-// STATUS MESSAGE
-// ===============================
+// ======================================
+// STATUS
+// ======================================
 
 function status(message, type = "info") {
+
   const element = $("authStatus");
 
   if (!element) return;
 
   element.textContent = message;
   element.dataset.type = type;
+
 }
 
 
-// ===============================
-// BUTTON LOADING
-// ===============================
+// ======================================
+// LOADING BUTTON
+// ======================================
 
 function setLoading(button, loading, loadingText = "অপেক্ষা করুন...") {
+
   if (!button) return;
 
   if (loading) {
-    button.dataset.originalText = button.textContent;
+
+    if (!button.dataset.originalText) {
+      button.dataset.originalText = button.textContent;
+    }
+
     button.textContent = loadingText;
     button.disabled = true;
+
   } else {
+
     button.textContent =
       button.dataset.originalText || button.textContent;
 
+    delete button.dataset.originalText;
     button.disabled = false;
+
   }
+
 }
 
 
-// ===============================
+// ======================================
+// GET FORM SUBMIT BUTTON
+// ======================================
+
+function getSubmitButton(form, event) {
+
+  return event.submitter ||
+    form.querySelector('button[type="submit"]');
+
+}
+
+
+// ======================================
+// BANGLA DIGITS TO ENGLISH DIGITS
+// ======================================
+
+function normalizeDigits(value) {
+
+  const banglaDigits = "০১২৩৪৫৬৭৮৯";
+
+  return String(value).replace(/[০-৯]/g, digit => {
+    return String(banglaDigits.indexOf(digit));
+  });
+
+}
+
+
+// ======================================
 // PASSWORD SHOW / HIDE
-// ===============================
+// ======================================
 
 document.querySelectorAll("[data-toggle-pass]").forEach(button => {
 
@@ -85,7 +133,7 @@ document.querySelectorAll("[data-toggle-pass]").forEach(button => {
 
     button.setAttribute(
       "aria-label",
-      showPassword ? "Hide password" : "Show password"
+      showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"
     );
 
     button.setAttribute(
@@ -98,9 +146,9 @@ document.querySelectorAll("[data-toggle-pass]").forEach(button => {
 });
 
 
-// ===============================
+// ======================================
 // FORM NAVIGATION
-// ===============================
+// ======================================
 
 function showForm(formId) {
 
@@ -120,18 +168,29 @@ function showForm(formId) {
 
   });
 
+
   const loginTab = $("tabLoginBtn");
   const signupTab = $("tabSignupBtn");
 
-  loginTab?.classList.toggle(
-    "active",
-    formId === "loginForm"
-  );
+  if (loginTab) {
 
-  signupTab?.classList.toggle(
-    "active",
-    formId === "signupForm"
-  );
+    const active = formId === "loginForm";
+
+    loginTab.classList.toggle("gold-btn", active);
+    loginTab.classList.toggle("secondary-btn", !active);
+    loginTab.classList.toggle("active", active);
+
+  }
+
+  if (signupTab) {
+
+    const active = formId === "signupForm";
+
+    signupTab.classList.toggle("gold-btn", active);
+    signupTab.classList.toggle("secondary-btn", !active);
+    signupTab.classList.toggle("active", active);
+
+  }
 
   status("");
 
@@ -150,10 +209,10 @@ $("tabSignupBtn")?.addEventListener("click", () => {
 
 $("openForgotBtn")?.addEventListener("click", () => {
 
-  const loginEmail = $("loginEmail")?.value.trim();
+  const email = $("loginEmail")?.value.trim();
 
-  if (loginEmail && $("forgotEmail")) {
-    $("forgotEmail").value = loginEmail;
+  if (email && $("forgotEmail")) {
+    $("forgotEmail").value = email;
   }
 
   showForm("forgotForm");
@@ -166,9 +225,9 @@ $("backToLoginBtn")?.addEventListener("click", () => {
 });
 
 
-// ===============================
+// ======================================
 // PROFILE PHOTO PREVIEW
-// ===============================
+// ======================================
 
 $("regPhoto")?.addEventListener("change", event => {
 
@@ -217,7 +276,7 @@ $("regPhoto")?.addEventListener("change", event => {
     event.target.value = "";
 
     status(
-      "ছবির সর্বোচ্চ সাইজ ৫ MB হতে হবে।",
+      "ছবির সর্বোচ্চ সাইজ ৫ MB।",
       "error"
     );
 
@@ -241,63 +300,95 @@ $("regPhoto")?.addEventListener("change", event => {
 });
 
 
-// ===============================
+// ======================================
 // REGISTRATION
-// ===============================
+// ======================================
 
 $("signupForm")?.addEventListener("submit", async event => {
 
   event.preventDefault();
 
-  const name = $("regName").value.trim();
+  if (registrationInProgress) return;
 
-  const email = $("regEmail").value.trim().toLowerCase();
 
-  const phone = $("regPhone").value.trim();
+  const form = event.currentTarget;
 
-  const password = $("regPass").value;
+  const name = $("regName")?.value.trim() || "";
 
-  const repeatPassword = $("regRePass").value;
+  const inputEmail =
+    $("regEmail")?.value.trim().toLowerCase() || "";
 
-  const button = event.submitter;
+  const rawPhone = $("regPhone")?.value.trim() || "";
 
-  if (!name || !email || !phone) {
+  const phone = normalizeDigits(rawPhone)
+    .replace(/[\s()-]/g, "");
 
-    status("সব প্রয়োজনীয় তথ্য পূরণ করুন।", "error");
+  const password = $("regPass")?.value || "";
 
-    return;
+  const repeatPassword = $("regRePass")?.value || "";
 
-  }
+  const button = getSubmitButton(form, event);
+
+
+  // BASIC VALIDATION
 
   if (name.length < 2) {
 
-    status("নাম কমপক্ষে ২ অক্ষরের হতে হবে।", "error");
+    status("পূর্ণ নাম কমপক্ষে ২ অক্ষরের হতে হবে।", "error");
+
+    $("regName")?.focus();
 
     return;
 
   }
+
+
+  if (!inputEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail)) {
+
+    status("সঠিক Gmail / Email ঠিকানা লিখুন।", "error");
+
+    $("regEmail")?.focus();
+
+    return;
+
+  }
+
+
+  if (!/^\+?[0-9]{7,15}$/.test(phone)) {
+
+    status(
+      "Phone Number ঘরে সঠিক ফোন নম্বর লিখুন। ইমেইল ঠিকানা নয়।",
+      "error"
+    );
+
+    $("regPhone")?.focus();
+
+    return;
+
+  }
+
 
   if (password.length < 6) {
 
-    status(
-      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
-      "error"
-    );
+    status("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", "error");
+
+    $("regPass")?.focus();
 
     return;
 
   }
+
 
   if (password !== repeatPassword) {
 
-    status(
-      "দুটি পাসওয়ার্ড মিলছে না। আবার পরীক্ষা করুন।",
-      "error"
-    );
+    status("দুটি পাসওয়ার্ড মিলছে না।", "error");
+
+    $("regRePass")?.focus();
 
     return;
 
   }
+
 
   if (photoFile && photoFile.size > 5 * 1024 * 1024) {
 
@@ -307,23 +398,32 @@ $("signupForm")?.addEventListener("submit", async event => {
 
   }
 
+
   registrationInProgress = true;
 
   setLoading(button, true, "অ্যাকাউন্ট তৈরি হচ্ছে...");
 
-  status("আপনার অ্যাকাউন্ট তৈরি করা হচ্ছে...");
+  status("ধাপ ১/৪: Firebase Authentication প্রস্তুত হচ্ছে...");
+
 
   let createdUser = null;
 
   let uploadedPhotoRef = null;
 
+  let currentStep = "Firebase Authentication";
+
+  let cleanupFailed = false;
+
+
   try {
 
-    // 1. CREATE FIREBASE AUTH ACCOUNT
+    // ----------------------------------
+    // STEP 1: FIREBASE AUTHENTICATION
+    // ----------------------------------
 
     const credential = await createUserWithEmailAndPassword(
       auth,
-      email,
+      inputEmail,
       password
     );
 
@@ -331,12 +431,29 @@ $("signupForm")?.addEventListener("submit", async event => {
 
     createdUser = user;
 
+    // Use Firebase Authentication's own email.
+    const email = user.email;
+
+    if (!email) {
+      throw new Error("Firebase Authentication থেকে ইমেইল পাওয়া যায়নি।");
+    }
+
+
+    // Refresh the authenticated user's token.
+    await user.getIdToken(true);
+
+
+    // ----------------------------------
+    // STEP 2: PROFILE PHOTO UPLOAD
+    // ----------------------------------
+
+    currentStep = "Profile Photo Upload";
+
     let photoURL = "";
 
-
-    // 2. UPLOAD PROFILE PHOTO
-
     if (photoFile) {
+
+      status("ধাপ ২/৪: প্রোফাইল ছবি আপলোড হচ্ছে...");
 
       const safeFileName = photoFile.name
         .replace(/[^a-zA-Z0-9._-]/g, "_")
@@ -360,7 +477,13 @@ $("signupForm")?.addEventListener("submit", async event => {
     }
 
 
-    // 3. UPDATE AUTH PROFILE
+    // ----------------------------------
+    // STEP 3: UPDATE AUTH PROFILE
+    // ----------------------------------
+
+    currentStep = "Authentication Profile";
+
+    status("ধাপ ৩/৪: প্রোফাইল তথ্য প্রস্তুত হচ্ছে...");
 
     await updateProfile(user, {
       displayName: name,
@@ -368,51 +491,97 @@ $("signupForm")?.addEventListener("submit", async event => {
     });
 
 
-    // 4. SAVE USER PROFILE TO FIRESTORE
+    // ----------------------------------
+    // STEP 4: FIRESTORE PROFILE
+    // ----------------------------------
+
+    currentStep = "Firestore Profile Save";
+
+    status("ধাপ ৪/৪: Firestore-এ প্রোফাইল সংরক্ষণ হচ্ছে...");
+
+
+    const profileData = {
+
+      uid: user.uid,
+
+      name: name,
+
+      email: email,
+
+      phone: phone,
+
+      photoURL: photoURL,
+
+      bio: "",
+
+      createdAt: serverTimestamp()
+
+    };
+
 
     await setDoc(
       doc(firestore, "users", user.uid),
-      {
-        uid: user.uid,
-        name,
-        email,
-        phone,
-        photoURL,
-        bio: "",
-        createdAt: serverTimestamp()
-      }
+      profileData
     );
 
+
+    // ----------------------------------
+    // REGISTRATION SUCCESS
+    // ----------------------------------
 
     status(
-      "অভিনন্দন! আপনার AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে।",
+      "✅ অভিনন্দন! AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে।",
       "success"
     );
-
-
-    // 5. REGISTRATION COMPLETED
 
     location.replace("./dashboard.html");
 
   } catch (error) {
 
-    console.error("Registration error:", error);
+    console.error("AYNA BOOK Registration Error:", {
+
+      step: currentStep,
+
+      code: error.code || "unknown",
+
+      message: error.message,
+
+      projectId: app.options.projectId,
+
+      userUid: createdUser?.uid || null,
+
+      userEmail: createdUser?.email || null
+
+    });
 
 
-    // CLEAN UP UPLOADED PHOTO IF REGISTRATION FAILS
+    // ----------------------------------
+    // CLEAN UP PROFILE PHOTO
+    // ----------------------------------
 
     if (uploadedPhotoRef) {
 
       try {
+
         await deleteObject(uploadedPhotoRef);
+
       } catch (cleanupError) {
-        console.error("Photo cleanup error:", cleanupError);
+
+        cleanupFailed = true;
+
+        console.error(
+          "Profile photo cleanup failed:",
+          cleanupError
+        );
+
       }
 
     }
 
 
-    // TRY TO REMOVE INCOMPLETE AUTH ACCOUNT
+    // ----------------------------------
+    // CLEAN UP INCOMPLETE AUTH ACCOUNT
+    // ----------------------------------
 
     if (createdUser) {
 
@@ -422,22 +591,41 @@ $("signupForm")?.addEventListener("submit", async event => {
 
       } catch (deleteError) {
 
-        console.error("Account cleanup error:", deleteError);
+        cleanupFailed = true;
+
+        console.error(
+          "Incomplete account cleanup failed:",
+          deleteError
+        );
 
         try {
+
           await signOut(auth);
+
         } catch (signOutError) {
-          console.error("Sign out error:", signOutError);
+
+          console.error(
+            "Sign out failed:",
+            signOutError
+          );
+
         }
 
       }
 
     }
 
-    status(
-      "অ্যাকাউন্ট তৈরি করা যায়নি: " + friendlyError(error),
-      "error"
-    );
+
+    let message = friendlyError(error, currentStep);
+
+    if (cleanupFailed) {
+
+      message +=
+        " অসম্পূর্ণ অ্যাকাউন্ট পরিষ্কার করা সম্ভব হয়নি। একই ইমেইল দিয়ে পুনরায় Registration-এর আগে Firebase Authentication পরীক্ষা করুন।";
+
+    }
+
+    status("❌ " + message, "error");
 
   } finally {
 
@@ -450,19 +638,23 @@ $("signupForm")?.addEventListener("submit", async event => {
 });
 
 
-// ===============================
+// ======================================
 // LOGIN
-// ===============================
+// ======================================
 
 $("loginForm")?.addEventListener("submit", async event => {
 
   event.preventDefault();
 
-  const email = $("loginEmail").value.trim().toLowerCase();
+  const form = event.currentTarget;
 
-  const password = $("loginPass").value;
+  const email =
+    $("loginEmail")?.value.trim().toLowerCase() || "";
 
-  const button = event.submitter;
+  const password = $("loginPass")?.value || "";
+
+  const button = getSubmitButton(form, event);
+
 
   if (!email || !password) {
 
@@ -472,9 +664,11 @@ $("loginForm")?.addEventListener("submit", async event => {
 
   }
 
+
   setLoading(button, true, "Login হচ্ছে...");
 
   status("আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...");
+
 
   try {
 
@@ -484,16 +678,16 @@ $("loginForm")?.addEventListener("submit", async event => {
       password
     );
 
-    status("Login সফল হয়েছে।", "success");
+    status("✅ Login সফল হয়েছে।", "success");
 
     location.replace("./dashboard.html");
 
   } catch (error) {
 
-    console.error("Login error:", error);
+    console.error("AYNA BOOK Login Error:", error);
 
     status(
-      "Login ব্যর্থ: " + friendlyError(error),
+      "❌ Login ব্যর্থ: " + friendlyError(error, "Login"),
       "error"
     );
 
@@ -506,17 +700,21 @@ $("loginForm")?.addEventListener("submit", async event => {
 });
 
 
-// ===============================
+// ======================================
 // FORGOT PASSWORD
-// ===============================
+// ======================================
 
 $("forgotForm")?.addEventListener("submit", async event => {
 
   event.preventDefault();
 
-  const email = $("forgotEmail").value.trim().toLowerCase();
+  const form = event.currentTarget;
 
-  const button = event.submitter;
+  const email =
+    $("forgotEmail")?.value.trim().toLowerCase() || "";
+
+  const button = getSubmitButton(form, event);
+
 
   if (!email) {
 
@@ -526,23 +724,28 @@ $("forgotForm")?.addEventListener("submit", async event => {
 
   }
 
+
   setLoading(button, true, "ইমেইল পাঠানো হচ্ছে...");
+
+  status("পাসওয়ার্ড রিসেটের অনুরোধ পাঠানো হচ্ছে...");
+
 
   try {
 
     await sendPasswordResetEmail(auth, email);
 
     status(
-      "পাসওয়ার্ড রিসেটের নির্দেশনা পাঠানোর অনুরোধ গ্রহণ করা হয়েছে। আপনার ইমেইল ইনবক্স পরীক্ষা করুন।",
+      "✅ পাসওয়ার্ড রিসেটের অনুরোধ পাঠানো হয়েছে। আপনার ইমেইল ইনবক্স পরীক্ষা করুন।",
       "success"
     );
 
   } catch (error) {
 
-    console.error("Password reset error:", error);
+    console.error("Password Reset Error:", error);
 
     status(
-      "রিসেট ইমেইল পাঠানো যায়নি: " + friendlyError(error),
+      "❌ রিসেট ইমেইল পাঠানো যায়নি: " +
+      friendlyError(error, "Password Reset"),
       "error"
     );
 
@@ -555,11 +758,31 @@ $("forgotForm")?.addEventListener("submit", async event => {
 });
 
 
-// ===============================
+// ======================================
 // FIREBASE ERROR TRANSLATION
-// ===============================
+// ======================================
 
-function friendlyError(error) {
+function friendlyError(error, step = "") {
+
+  const code = error.code || "";
+
+
+  if (code === "permission-denied") {
+
+    if (step === "Firestore Profile Save") {
+
+      return (
+        "Firestore users/{uid} ডকুমেন্ট তৈরি করতে অনুমতি দেয়নি। " +
+        "Firestore Rules সঠিক Firebase Project-এ Publish হয়েছে কি না পরীক্ষা করুন। " +
+        "বর্তমান Project ID: " + app.options.projectId
+      );
+
+    }
+
+    return "Firebase Security Rules এই কাজের অনুমতি দেয়নি।";
+
+  }
+
 
   const messages = {
 
@@ -591,46 +814,45 @@ function friendlyError(error) {
       "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
 
     "auth/operation-not-allowed":
-      "Firebase Console-এ Email/Password Login চালু করুন।",
+      "Firebase Console-এ Email/Password Authentication চালু করুন।",
 
     "storage/unauthorized":
-      "ছবি আপলোড করার অনুমতি নেই। Storage Rules পরীক্ষা করুন।",
+      "Storage Rules অনুযায়ী প্রোফাইল ছবি আপলোডের অনুমতি নেই।",
 
     "storage/canceled":
       "ছবি আপলোড বাতিল হয়েছে।",
 
     "storage/quota-exceeded":
-      "Firebase Storage-এর নির্ধারিত সীমা অতিক্রম হয়েছে।",
-
-    "permission-denied":
-      "Firestore Rules অনুযায়ী এই কাজের অনুমতি নেই।"
+      "Firebase Storage-এর নির্ধারিত সীমা অতিক্রম হয়েছে।"
 
   };
 
-  return messages[error.code] ||
+
+  return messages[code] ||
     error.message ||
     "অজানা সমস্যা হয়েছে। আবার চেষ্টা করুন।";
 
 }
 
 
-// ===============================
+// ======================================
 // AUTH SESSION CHECK
-// ===============================
+// ======================================
 
 onAuthStateChanged(auth, user => {
 
   if (!user) return;
 
-  const currentPage = location.pathname;
+  if (registrationInProgress) return;
+
+  const path = location.pathname;
 
   const isAuthPage =
-    currentPage.endsWith("index.html") ||
-    currentPage === "/" ||
-    currentPage.endsWith("/");
+    path.endsWith("index.html") ||
+    path === "/" ||
+    path.endsWith("/");
 
-  // Registration must finish before redirecting.
-  if (isAuthPage && !registrationInProgress) {
+  if (isAuthPage) {
 
     location.replace("./dashboard.html");
 
@@ -639,14 +861,16 @@ onAuthStateChanged(auth, user => {
 });
 
 
-// ===============================
+// ======================================
 // CLEAN UP PHOTO PREVIEW
-// ===============================
+// ======================================
 
 window.addEventListener("beforeunload", () => {
 
   if (previewURL) {
+
     URL.revokeObjectURL(previewURL);
+
   }
 
 });
