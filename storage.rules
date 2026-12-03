@@ -1,3 +1,4 @@
+
 rules_version = '2';
 
 service firebase.storage {
@@ -8,47 +9,41 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    function isOwner(uid) {
-      return signedIn()
+    // PROFILE PHOTOS
+    match /profilePhotos/{uid}/{fileName} {
+
+      allow read: if signedIn();
+
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      allow delete: if signedIn()
         && request.auth.uid == uid;
     }
 
+    // POSTS MEDIA
+    match /posts/{uid}/{fileName} {
 
-    // =======================================================
-    // PROFILE PHOTOS
-    // =======================================================
+      allow read: if signedIn();
 
-    match /profilePhotos/{uid}/{fileName} {
-
-      // Only owner can read.
-      allow read: if isOwner(uid);
-
-
-      // Only owner can upload/update approved profile image.
-      allow create, update: if isOwner(uid)
-
-        && fileName.matches(
-          '^profile\\.(jpg|png|webp)$'
-        )
-
-        && request.resource.size > 0
-
-        && request.resource.size <= 5 * 1024 * 1024
-
-        && request.resource.contentType.matches(
-          'image/(jpeg|png|webp)'
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.size < 100 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*')
+          ||
+          request.resource.contentType.matches('video/.*')
+          ||
+          request.resource.contentType.matches('audio/.*')
         );
 
-
-      // Only owner can delete own profile image.
-      allow delete: if isOwner(uid);
+      allow delete: if signedIn()
+        && request.auth.uid == uid;
     }
 
-
-    // =======================================================
-    // DEFAULT DENY
-    // =======================================================
-
+    // DENY EVERYTHING ELSE
     match /{allPaths=**} {
       allow read, write: if false;
     }
