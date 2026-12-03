@@ -1,32 +1,26 @@
+// firebase.js
+// AYNA BOOK — Central Firebase Configuration
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApp, getApps } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-import {
-  getAuth
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import {
-  getDatabase
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import {
-  getStorage
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import { getStorage } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-import {
-  getFirestore
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-import {
-  getAnalytics,
-  isSupported
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-
-// AYNA BOOK Firebase Configuration
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL:
+    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
@@ -34,36 +28,14 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+export const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
 
-// Firebase Services
-const auth = getAuth(app);
-const db = getDatabase(app);
-const database = db;
-const storage = getStorage(app);
-const firestore = getFirestore(app);
+export const auth = getAuth(app);
+export const db = getDatabase(app, firebaseConfig.databaseURL);
+export const database = db;
+export const storage = getStorage(app);
+export const firestore = getFirestore(app);
 
-// Initialize Analytics only when supported
-let analytics = null;
-
-isSupported()
-  .then((supported) => {
-    if (supported) {
-      analytics = getAnalytics(app);
-    }
-  })
-  .catch((error) => {
-    console.warn("Firebase Analytics unavailable:", error);
-  });
-
-// Export Firebase services
-export {
-  app,
-  auth,
-  db,
-  database,
-  storage,
-  firestore,
-  analytics
-};
+export default app;
