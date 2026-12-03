@@ -1,478 +1,63 @@
-// =========================================================
-// AYNA BOOK
-// SIGNUP CONTROLLER
-// File: signup.js
-// =========================================================
-
-import {
-  registerUser,
-  getAuthErrorMessage
-} from "./auth.js";
-
-
-// =========================================================
-// DOM
-// =========================================================
-
-const form = document.getElementById("signupForm");
-
-const fullNameInput =
-  document.getElementById("fullName");
-
-const emailInput =
-  document.getElementById("email");
-
-const phoneInput =
-  document.getElementById("phone");
-
-const passwordInput =
-  document.getElementById("password");
-
-const photoInput =
-  document.getElementById("photo");
-
-const photoPreview =
-  document.getElementById("photoPreview");
-
-const photoPreviewBox =
-  document.getElementById("photoPreviewBox");
-
-const photoStatus =
-  document.getElementById("photoStatus");
-
-const status =
-  document.getElementById("status");
-
-const signupButton =
-  document.getElementById("signupButton");
-
-
-// =========================================================
-// CONSTANTS
-// =========================================================
-
-const MAX_PHOTO_SIZE =
-  5 * 1024 * 1024;
-
-const ALLOWED_PHOTO_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp"
-]);
-
-
-// =========================================================
-// STATE
-// =========================================================
-
-let selectedPhoto = null;
-let previewUrl = null;
-
-
-// =========================================================
-// STATUS
-// =========================================================
-
-function setStatus(message, type = "") {
-
-  if (!status) return;
-
-  status.textContent = message;
-
-  status.className =
-    `status ${type}`.trim();
-
-}
-
-
-function setPhotoStatus(
-  message,
-  success = false
-) {
-
-  if (!photoStatus) return;
-
-  photoStatus.textContent = message;
-
-  photoStatus.className =
-    success
-      ? "status success"
-      : "status error";
-
-}
-
-
-// =========================================================
-// PHOTO PREVIEW CLEANUP
-// =========================================================
-
-function clearPhotoPreview() {
-
-  if (previewUrl) {
-
-    URL.revokeObjectURL(
-      previewUrl
-    );
-
-    previewUrl = null;
-  }
-
-  if (photoPreview) {
-
-    photoPreview.removeAttribute(
-      "src"
-    );
-  }
-
-  if (photoPreviewBox) {
-
-    photoPreviewBox.style.display =
-      "none";
-  }
-
-}
-
-
-// =========================================================
-// PHOTO VALIDATION
-// =========================================================
-
-function validatePhoto(file) {
-
-  if (!file) {
-
-    return "Profile Photo নির্বাচন করুন।";
-  }
-
-  if (
-    !ALLOWED_PHOTO_TYPES.has(
-      file.type
-    )
-  ) {
-
-    return (
-      "শুধু JPG, PNG অথবা WebP " +
-      "ছবি ব্যবহার করুন।"
-    );
-  }
-
-  if (
-    file.size > MAX_PHOTO_SIZE
-  ) {
-
-    return (
-      "ছবির আকার সর্বোচ্চ 5 MB " +
-      "হতে হবে।"
-    );
-  }
-
-  return "";
-}
-
-
-// =========================================================
-// PHOTO SELECT
-// =========================================================
-
-photoInput?.addEventListener(
-  "change",
-  () => {
-
-    selectedPhoto = null;
-
-    clearPhotoPreview();
-
-    const file =
-      photoInput.files?.[0];
-
-    const error =
-      validatePhoto(file);
-
-    if (error) {
-
-      photoInput.value = "";
-
-      setPhotoStatus(error);
-
-      return;
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK — Sign Up</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #060d21;
+      color: #ffffff;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
     }
-
-    selectedPhoto = file;
-
-    previewUrl =
-      URL.createObjectURL(file);
-
-    if (photoPreview) {
-
-      photoPreview.src =
-        previewUrl;
+    .form-box {
+      width: 100%;
+      max-width: 460px;
+      background: #0d1d3d;
+      border: 1px solid #f5c842;
+      border-radius: 14px;
+      padding: 20px;
+      box-sizing: border-box;
     }
-
-    if (photoPreviewBox) {
-
-      photoPreviewBox.style.display =
-        "block";
+    .pass-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
     }
-
-    setPhotoStatus(
-      "Profile photo প্রস্তুত।",
-      true
-    );
-
-  }
-);
-
-
-// =========================================================
-// SUBMIT
-// =========================================================
-
-form?.addEventListener(
-  "submit",
-  async (event) => {
-
-    event.preventDefault();
-
-    setStatus("");
-
-    // ---------------------------------------------
-    // Prevent duplicate submit
-    // ---------------------------------------------
-
-    if (
-      signupButton?.disabled
-    ) {
-
-      return;
+    .pass-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #6782b8;
+      background: #050b18;
+      color: #fff;
     }
-
-
-    // ---------------------------------------------
-    // Read values
-    // ---------------------------------------------
-
-    const fullName =
-      fullNameInput?.value.trim() || "";
-
-    const email =
-      emailInput?.value.trim() || "";
-
-    const phone =
-      phoneInput?.value.trim() || "";
-
-    const password =
-      passwordInput?.value || "";
-
-
-    // ---------------------------------------------
-    // Basic photo check
-    // ---------------------------------------------
-
-    if (!selectedPhoto) {
-
-      setPhotoStatus(
-        "Profile Photo বাধ্যতামূলক।"
-      );
-
-      photoInput?.focus();
-
-      return;
+    .pass-row button {
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #f5c842;
+      background: #1a356b;
+      color: #ffe875;
+      font-weight: bold;
+      cursor: pointer;
     }
-
-
-    const photoError =
-      validatePhoto(selectedPhoto);
-
-    if (photoError) {
-
-      setPhotoStatus(
-        photoError
-      );
-
-      return;
-    }
-
-
-    // ---------------------------------------------
-    // Basic text validation
-    // ---------------------------------------------
-
-    if (!fullName) {
-
-      setStatus(
-        "আপনার Full Name দিন।",
-        "error"
-      );
-
-      fullNameInput?.focus();
-
-      return;
-    }
-
-
-    if (!email) {
-
-      setStatus(
-        "আপনার Gmail দিন।",
-        "error"
-      );
-
-      emailInput?.focus();
-
-      return;
-    }
-
-
-    if (!phone) {
-
-      setStatus(
-        "আপনার Phone Number দিন।",
-        "error"
-      );
-
-      phoneInput?.focus();
-
-      return;
-    }
-
-
-    if (!password) {
-
-      setStatus(
-        "আপনার Password দিন।",
-        "error"
-      );
-
-      passwordInput?.focus();
-
-      return;
-    }
-
-
-    // ---------------------------------------------
-    // Loading state
-    // ---------------------------------------------
-
-    if (signupButton) {
-
-      signupButton.disabled = true;
-
-      signupButton.textContent =
-        "Creating Account...";
-    }
-
-
-    setStatus(
-      "Account তৈরি হচ্ছে...",
-      "success"
-    );
-
-
-    try {
-
-      // ===========================================
-      // FIREBASE AUTH + STORAGE + FIRESTORE
-      // ===========================================
-
-      const result =
-        await registerUser({
-          fullName,
-          email,
-          phone,
-          password,
-          photo: selectedPhoto
-        });
-
-
-      // ===========================================
-      // SUCCESS
-      // ===========================================
-
-      console.log(
-        "AYNA BOOK registration successful:",
-        result
-      );
-
-
-      setStatus(
-        "Account তৈরি হয়েছে। Gmail verification করুন।",
-        "success"
-      );
-
-
-      setPhotoStatus(
-        "Profile photo সফলভাবে সংরক্ষিত হয়েছে।",
-        true
-      );
-
-
-      /*
-       * Firebase verification email
-       * ইতিমধ্যে auth.js-এর registerUser()
-       * থেকে পাঠানো হয়েছে।
-       *
-       * কিছুক্ষণ অপেক্ষা করে Gmail Inbox/
-       * Spam folder দেখুন।
-       */
-
-
-      setTimeout(() => {
-
-        window.location.href =
-          "./verify-email.html";
-
-      }, 1800);
-
-
-    } catch (error) {
-
-      console.error(
-        "AYNA BOOK signup error:",
-        error
-      );
-
-
-      const message =
-        getAuthErrorMessage(error);
-
-
-      setStatus(
-        message ||
-        "Account তৈরি করা যায়নি। আবার চেষ্টা করুন।",
-        "error"
-      );
-
-
-      if (signupButton) {
-
-        signupButton.disabled = false;
-
-        signupButton.textContent =
-          "Create Account";
-      }
-
-    }
-
-  }
-);
-
-
-// =========================================================
-// CLEANUP
-// =========================================================
-
-window.addEventListener(
-  "beforeunload",
-  () => {
-
-    if (previewUrl) {
-
-      URL.revokeObjectURL(
-        previewUrl
-      );
-
-      previewUrl = null;
-    }
-
-  }
-);
+  </style>
+</head>
+<body>
+  <form class="form-box" id="signupForm">
+    <h2>Create New Account (AI Voice Guard)</h2>
+    <label for="regPass">৪. পাসওয়ার্ড (Password)</label>
+    <div class="pass-row">
+      <input id="regPass" type="password" placeholder="কমপক্ষে ৬ অক্ষর" />
+      <button type="button" id="togglePassBtn">👁️ দেখান</button>
+    </div>
+  </form>
+</body>
+</html>
