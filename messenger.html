@@ -2,108 +2,37 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-  >
-
-  <meta name="theme-color" content="#06152f">
-  <meta name="color-scheme" content="dark">
-
-  <meta
-    name="description"
-    content="AYNA BOOK Messenger — Connect • Share • Create"
-  >
-
-  <title>AYNA BOOK — Messenger</title>
-
-  <link rel="manifest" href="./manifest.webmanifest">
+  <title>AYNA BOOK | Messenger</title>
 
   <style>
-    /* =========================================================
-       AYNA BOOK — MESSENGER
-       COMPLETE MOBILE + DESKTOP UI
-       ========================================================= */
-
     :root {
-      --bg: #020711;
-      --bg2: #06152f;
-      --navy: #071b49;
-      --navy2: #0b2864;
-      --card: #091a35;
-      --card2: #0d2349;
-
-      --gold: #ffd84d;
-      --gold2: #ffec9a;
-
+      --navy: #071426;
+      --panel: #10243d;
+      --panel2: #142c49;
+      --gold: #d9ad50;
       --white: #ffffff;
-      --text: #f7f9ff;
-      --muted: #aebbd4;
-
-      --green: #35e889;
-      --red: #ff5265;
-      --cyan: #54d9ff;
-      --purple: #a98cff;
-
-      --border: rgba(255, 216, 77, 0.42);
-
-      --radius: 20px;
-
-      --shadow:
-        0 16px 55px rgba(0, 0, 0, 0.48);
+      --muted: #a9b8ca;
+      --black: #050b14;
+      --border: rgba(255,255,255,.1);
+      --green: #32d583;
+      --red: #ff5555;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      width: 100%;
-      min-height: 100%;
-      background: var(--bg);
-      scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
-      min-height: 100vh;
-      min-height: 100dvh;
-
-      color: var(--text);
-
-      background:
-        radial-gradient(
-          circle at top,
-          rgba(21, 64, 135, 0.42),
-          transparent 42%
-        ),
-        linear-gradient(
-          180deg,
-          #071b49 0%,
-          #040b19 48%,
-          #020711 100%
-        );
-
-      font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Roboto,
-        Arial,
-        sans-serif;
-
-      font-size: 20px;
-
-      overflow-x: hidden;
+      background: var(--navy);
+      color: var(--white);
+      font-family: Arial, sans-serif;
     }
 
-    button,
-    input,
-    textarea,
-    select {
+    button, input {
       font: inherit;
     }
 
@@ -111,2199 +40,415 @@
       cursor: pointer;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    /* =========================================================
-       AUTH LOADER
-       ========================================================= */
-
-    #authGuardLoader {
-      position: fixed;
-      inset: 0;
-
-      z-index: 99999;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-
-      gap: 18px;
-
-      background:
-        radial-gradient(
-          circle at center,
-          #0b2864 0%,
-          #050d1e 52%,
-          #020711 100%
-        );
-    }
-
-    .auth-logo {
-      width: 92px;
-      height: 92px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      border: 2px solid var(--gold);
-      border-radius: 50%;
-
-      color: var(--gold);
-
-      font-size: 30px;
-      font-weight: 1000;
-
-      box-shadow:
-        0 0 40px rgba(255, 216, 77, 0.25);
-    }
-
-    .loader-title {
-      color: var(--gold2);
-
-      font-size: 30px;
-      font-weight: 1000;
-
-      text-align: center;
-    }
-
-    .loader-subtitle {
-      color: var(--muted);
-
-      font-size: 17px;
-
-      text-align: center;
-    }
-
-    .loader-dots {
-      display: flex;
-      gap: 9px;
-    }
-
-    .loader-dots span {
-      width: 13px;
-      height: 13px;
-
-      border-radius: 50%;
-
-      background: var(--gold);
-
-      animation:
-        ay-loader-dots
-        1.2s
-        infinite
-        ease-in-out;
-    }
-
-    .loader-dots span:nth-child(2) {
-      animation-delay: 0.15s;
-    }
-
-    .loader-dots span:nth-child(3) {
-      animation-delay: 0.30s;
-    }
-
-    @keyframes ay-loader-dots {
-      0%,
-      80%,
-      100% {
-        opacity: 0.25;
-        transform: translateY(0);
-      }
-
-      40% {
-        opacity: 1;
-        transform: translateY(-9px);
-      }
-    }
-
-    /* =========================================================
-       HEADER
-       ========================================================= */
-
     .topbar {
-      position: sticky;
-      top: 0;
-
-      z-index: 1000;
-
-      min-height: 88px;
-
+      height: 64px;
+      padding: 0 16px;
+      background: #0b1c32;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-
-      gap: 12px;
-
-      padding:
-        max(12px, env(safe-area-inset-top))
-        15px
-        13px
-        15px;
-
-      background:
-        linear-gradient(
-          180deg,
-          rgba(9, 35, 82, 0.98),
-          rgba(4, 15, 34, 0.98)
-        );
-
-      border-bottom:
-        1px solid
-        var(--border);
-
-      box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.38);
-
-      backdrop-filter:
-        blur(18px);
     }
 
-    .brand-area {
-      min-width: 0;
-
-      display: flex;
-      align-items: center;
-
-      gap: 11px;
-    }
-
-    .brand-logo {
-      width: 54px;
-      height: 54px;
-
-      flex: 0 0 54px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      border:
-        2px solid
-        var(--gold);
-
-      border-radius: 15px;
-
-      background: #071a3d;
-
+    .brand {
       color: var(--gold);
-
-      font-size: 17px;
-      font-weight: 1000;
-
-      box-shadow:
-        0 0 24px rgba(255, 216, 77, 0.15);
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 1px;
     }
 
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-name {
-      font-size: 25px;
-      font-weight: 1000;
-      line-height: 1;
-      white-space: nowrap;
-    }
-
-    .brand-name span {
-      color: var(--gold);
-    }
-
-    .brand-status {
-      margin-top: 6px;
-
-      display: flex;
-      align-items: center;
-
-      gap: 7px;
-
-      color: var(--muted);
-
-      font-size: 13px;
+    .gold-btn {
+      background: linear-gradient(135deg, #f3d17e, #b98527);
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      color: #17100a;
       font-weight: 800;
     }
 
-    .online-dot {
-      width: 10px;
-      height: 10px;
-
-      border-radius: 50%;
-
-      background: var(--green);
-
-      box-shadow:
-        0 0 12px rgba(53, 232, 137, 0.75);
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: calc(100dvh - 64px);
+      max-width: 1400px;
+      margin: auto;
     }
 
-    .top-actions {
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
       display: flex;
-      align-items: center;
-
-      gap: 7px;
-    }
-
-    .icon-btn {
-      width: 48px;
-      height: 48px;
-
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-
-      border:
-        1px solid
-        rgba(255, 216, 77, 0.38);
-
-      border-radius: 14px;
-
-      background:
-        rgba(255, 255, 255, 0.055);
-
-      color: var(--white);
-
-      font-size: 23px;
-
-      transition:
-        transform 0.15s ease,
-        background 0.15s ease;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.94);
-    }
-
-    /* =========================================================
-       MAIN
-       ========================================================= */
-
-    .page {
-      width: min(100%, 1200px);
-
-      margin:
-        0
-        auto;
-
-      padding:
-        17px
-        14px
-        calc(35px + env(safe-area-inset-bottom));
-    }
-
-    /* =========================================================
-       USER CARD
-       ========================================================= */
-
-    .current-user-card {
-      display: flex;
-      align-items: center;
-
-      gap: 14px;
-
-      padding: 16px;
-
-      margin-bottom: 14px;
-
-      background:
-        linear-gradient(
-          135deg,
-          rgba(16, 50, 105, 0.94),
-          rgba(7, 22, 48, 0.97)
-        );
-
-      border:
-        1px solid
-        rgba(84, 217, 255, 0.25);
-
-      border-radius:
-        var(--radius);
-
-      box-shadow:
-        var(--shadow);
-    }
-
-    .avatar {
-      width: 63px;
-      height: 63px;
-
-      flex: 0 0 63px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      overflow: hidden;
-
-      border:
-        2px solid
-        var(--gold);
-
-      border-radius: 50%;
-
-      background: #0a214d;
-
-      color: var(--gold);
-
-      font-size: 23px;
-      font-weight: 1000;
-    }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-
-      object-fit: cover;
-    }
-
-    .user-info {
+      flex-direction: column;
       min-width: 0;
+    }
+
+    .side-heading {
+      padding: 18px;
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--gold);
+    }
+
+    .new-chat {
+      padding: 0 14px 14px;
+    }
+
+    .new-chat input,
+    .message-input {
+      width: 100%;
+      padding: 13px;
+      background: var(--black);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: white;
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #8796a9;
+    }
+
+    .new-chat button {
+      width: 100%;
+      margin-top: 9px;
+    }
+
+    .chat-list {
+      overflow-y: auto;
       flex: 1;
     }
 
-    .user-name {
-      font-size: 23px;
-      font-weight: 1000;
-
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .chat-item {
+      padding: 15px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      overflow-wrap: anywhere;
     }
 
-    .user-email {
-      margin-top: 4px;
+    .chat-item:hover,
+    .chat-item.active {
+      background: var(--panel2);
+    }
 
+    .chat-item strong {
+      color: white;
+    }
+
+    .chat-item small {
+      display: block;
       color: var(--muted);
-
-      font-size: 15px;
-
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      margin-top: 5px;
     }
 
-    .user-badge {
-      display: inline-flex;
-
-      margin-top: 7px;
-
-      padding:
-        5px
-        10px;
-
-      border:
-        1px solid
-        rgba(255, 216, 77, 0.35);
-
-      border-radius: 999px;
-
-      color: var(--gold2);
-
-      font-size: 12px;
-      font-weight: 1000;
-    }
-
-    /* =========================================================
-       QUICK ACTIONS
-       ========================================================= */
-
-    .quick-actions {
-      display: grid;
-
-      grid-template-columns:
-        repeat(4, 1fr);
-
-      gap: 10px;
-
-      margin-bottom: 15px;
-    }
-
-    .quick-btn {
-      min-height: 86px;
-
+    .chat-area {
+      min-width: 0;
       display: flex;
-      align-items: center;
-      justify-content: center;
       flex-direction: column;
-
-      gap: 5px;
-
-      padding: 8px;
-
-      border:
-        1px solid
-        rgba(255, 216, 77, 0.30);
-
-      border-radius: 17px;
-
       background:
-        linear-gradient(
-          180deg,
-          rgba(14, 41, 84, 0.96),
-          rgba(7, 21, 44, 0.96)
-        );
-
-      color: var(--white);
-
-      font-size: 14px;
-      font-weight: 1000;
-
-      transition:
-        transform 0.15s ease,
-        border-color 0.15s ease;
-    }
-
-    .quick-btn strong {
-      font-size: 27px;
-    }
-
-    .quick-btn:active {
-      transform: scale(0.96);
-
-      border-color:
-        var(--gold);
-    }
-
-    /* =========================================================
-       CHAT
-       ========================================================= */
-
-    .chat-card {
-      overflow: hidden;
-
-      border:
-        1px solid
-        rgba(255, 216, 77, 0.38);
-
-      border-radius: 24px;
-
-      background:
-        linear-gradient(
-          180deg,
-          rgba(8, 25, 55, 0.98),
-          rgba(3, 10, 23, 0.98)
-        );
-
-      box-shadow:
-        var(--shadow);
+        radial-gradient(circle at top right, #142b46 0, transparent 45%),
+        var(--navy);
     }
 
     .chat-header {
-      min-height: 82px;
-
+      min-height: 70px;
+      padding: 12px 18px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-
-      gap: 12px;
-
-      padding: 15px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #0d2d68,
-          #071a3c
-        );
-
-      border-bottom:
-        1px solid
-        rgba(255, 216, 77, 0.25);
-    }
-
-    .chat-title-area {
-      min-width: 0;
-    }
-
-    .chat-title {
-      font-size: 25px;
-      font-weight: 1000;
-    }
-
-    .chat-subtitle {
-      margin-top: 4px;
-
-      color: var(--muted);
-
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .chat-online {
-      color: var(--green);
-    }
-
-    .chat-header-actions {
-      display: flex;
-      gap: 7px;
-    }
-
-    .call-btn {
-      width: 47px;
-      height: 47px;
-
-      display: flex;
       align-items: center;
-      justify-content: center;
-
-      border:
-        1px solid
-        rgba(84, 217, 255, 0.35);
-
-      border-radius: 14px;
-
-      background:
-        rgba(84, 217, 255, 0.08);
-
-      color: var(--cyan);
-
-      font-size: 22px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
     }
 
-    .video-btn {
-      border-color:
-        rgba(168, 139, 255, 0.4);
-
-      background:
-        rgba(168, 139, 255, 0.08);
-
-      color: var(--purple);
+    .peer-name {
+      font-weight: bold;
+      overflow-wrap: anywhere;
     }
 
-    /* =========================================================
-       MESSAGE AREA
-       ========================================================= */
+    .peer-status {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+    }
 
-    #messages {
-      height: min(58vh, 650px);
+    .call-actions {
+      display: flex;
+      gap: 8px;
+    }
 
-      min-height: 420px;
+    .icon-btn {
+      border: 1px solid var(--border);
+      color: white;
+      background: var(--panel2);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
 
+    .icon-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .messages {
+      flex: 1;
+      padding: 18px;
       overflow-y: auto;
-
-      overscroll-behavior: contain;
-
-      padding: 18px 14px;
-
-      scroll-behavior: smooth;
-
-      background:
-        radial-gradient(
-          circle at center top,
-          rgba(11, 40, 100, 0.18),
-          transparent 58%
-        );
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    #messages::-webkit-scrollbar {
-      width: 7px;
-    }
-
-    #messages::-webkit-scrollbar-thumb {
-      background:
-        rgba(255, 216, 77, 0.35);
-
-      border-radius: 99px;
+    .empty {
+      margin: auto;
+      color: var(--muted);
+      text-align: center;
+      padding: 20px;
+      line-height: 1.8;
     }
 
     .message {
-      display: flex;
-
-      margin-bottom: 13px;
+      max-width: min(78%, 520px);
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--panel2);
+      overflow-wrap: anywhere;
+      align-self: flex-start;
+      border: 1px solid var(--border);
     }
 
-    .message.own {
-      justify-content: flex-end;
-    }
-
-    .message-bubble {
-      max-width:
-        min(85%, 760px);
-
-      padding:
-        13px
-        15px;
-
-      border:
-        1px solid
-        rgba(255, 255, 255, 0.08);
-
-      border-radius:
-        19px
-        19px
-        19px
-        5px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #102a55,
-          #091a36
-        );
-
-      box-shadow:
-        0 8px 25px
-        rgba(0, 0, 0, 0.18);
-    }
-
-    .message.own
-    .message-bubble {
-      border-radius:
-        19px
-        19px
-        5px
-        19px;
-
-      border-color:
-        rgba(255, 216, 77, 0.28);
-
-      background:
-        linear-gradient(
-          135deg,
-          #19477d,
-          #0b2a55
-        );
-    }
-
-    .message-sender {
-      margin-bottom: 5px;
-
-      color: var(--gold2);
-
-      font-size: 13px;
-      font-weight: 1000;
+    .message.mine {
+      align-self: flex-end;
+      background: #173c5d;
+      border-color: rgba(217,173,80,.3);
     }
 
     .message-text {
       white-space: pre-wrap;
-
-      word-break: break-word;
-
-      color: var(--text);
-
-      font-size: 19px;
-
-      line-height: 1.48;
+      line-height: 1.5;
     }
 
-    .message-time {
-      margin-top: 6px;
-
-      color:
-        rgba(220, 230, 250, 0.62);
-
+    .message-meta {
       font-size: 11px;
-
-      text-align: right;
-    }
-
-    .empty-message {
-      min-height: 100%;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-
-      text-align: center;
-
-      padding: 30px;
-
       color: var(--muted);
-    }
-
-    .empty-message strong {
-      color: var(--gold2);
-
-      font-size: 23px;
-    }
-
-    .empty-message span {
       margin-top: 8px;
-
-      font-size: 16px;
     }
 
-    /* =========================================================
-       COMPOSER
-       ========================================================= */
+    .message-tools {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .message-tools button {
+      border: 0;
+      background: transparent;
+      color: var(--gold);
+      font-size: 12px;
+      padding: 3px;
+    }
+
+    .message img,
+    .message video {
+      max-width: 100%;
+      border-radius: 9px;
+      display: block;
+      margin-top: 7px;
+    }
 
     .composer {
-      padding: 13px;
-
-      border-top:
-        1px solid
-        rgba(255, 216, 77, 0.2);
-
-      background:
-        linear-gradient(
-          180deg,
-          #06152e,
-          #040c1c
-        );
-    }
-
-    .composer-row {
+      padding: 12px;
       display: flex;
-      align-items: flex-end;
-
-      gap: 9px;
+      gap: 8px;
+      align-items: center;
+      background: #0b1c32;
+      border-top: 1px solid var(--border);
     }
 
-    .message-input {
+    .composer .message-input {
       flex: 1;
-
-      min-height: 60px;
-      max-height: 180px;
-
-      resize: vertical;
-
-      padding:
-        14px
-        16px;
-
-      border:
-        1px solid
-        rgba(255, 216, 77, 0.35);
-
-      border-radius: 18px;
-
-      outline: none;
-
-      background:
-        rgba(255, 255, 255, 0.045);
-
-      color: var(--white);
-
-      font-size: 19px;
-
-      line-height: 1.4;
+      min-width: 0;
     }
 
-    .message-input::placeholder {
-      color: #8392ae;
+    .send-btn {
+      background: var(--gold);
+      color: #17100a;
+      font-weight: 900;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 17px;
     }
 
-    .message-input:focus {
-      border-color:
-        var(--gold);
-
-      box-shadow:
-        0 0 0 3px
-        rgba(255, 216, 77, 0.08);
+    .file-label {
+      color: var(--gold);
+      font-size: 23px;
+      cursor: pointer;
+      padding: 5px;
     }
 
-    .send-button {
-      width: 62px;
-      height: 60px;
-
-      flex: 0 0 62px;
-
-      border:
-        1px solid
-        var(--gold);
-
-      border-radius: 18px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #ffd84d,
-          #d9a900
-        );
-
-      color: #071226;
-
-      font-size: 25px;
-      font-weight: 1000;
-
-      box-shadow:
-        0 7px 22px
-        rgba(255, 216, 77, 0.18);
+    .file-label input {
+      display: none;
     }
 
-    .send-button:active {
-      transform: scale(0.95);
-    }
-
-    .composer-help {
-      margin-top: 8px;
-
-      color: #8392ae;
-
-      font-size: 12px;
-
-      text-align: center;
-    }
-
-    #chatStatus {
-      min-height: 24px;
-
-      margin-top: 8px;
-
-      color: var(--muted);
-
-      font-size: 14px;
-      font-weight: 800;
-
-      text-align: center;
-    }
-
-    #chatStatus.success {
+    .typing {
+      padding: 0 18px 8px;
       color: var(--green);
+      font-size: 12px;
+      min-height: 20px;
     }
-
-    #chatStatus.error {
-      color: var(--red);
-    }
-
-    /* =========================================================
-       CALL PANEL
-       ========================================================= */
 
     .call-panel {
       display: none;
-
-      position: fixed;
-      inset: 0;
-
-      z-index: 5000;
-
-      background:
-        radial-gradient(
-          circle at center,
-          rgba(19, 59, 120, 0.95),
-          #02050d 75%
-        );
-    }
-
-    .call-panel.active {
-      display: flex;
-
-      flex-direction: column;
-    }
-
-    .call-top {
-      position: absolute;
-
-      top: 0;
-      left: 0;
-      right: 0;
-
-      z-index: 10;
-
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding:
-        max(15px, env(safe-area-inset-top))
-        16px
-        16px;
-    }
-
-    .call-title {
-      color: var(--gold2);
-
-      font-size: 23px;
-      font-weight: 1000;
-    }
-
-    .call-state {
-      margin-top: 4px;
-
-      color: var(--green);
-
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .remote-video {
-      width: 100%;
-      height: 100%;
-
-      object-fit: cover;
-
-      background: #000;
-    }
-
-    .local-video {
-      position: absolute;
-
-      z-index: 20;
-
-      right: 15px;
-      bottom: 145px;
-
-      width: 130px;
-      height: 185px;
-
-      object-fit: cover;
-
-      background: #000;
-
-      border:
-        2px solid
-        var(--gold);
-
-      border-radius: 16px;
-
-      box-shadow:
-        var(--shadow);
-    }
-
-    .call-avatar {
-      position: absolute;
-      inset: 0;
-
-      z-index: 5;
-
-      display: flex;
-
-      align-items: center;
-      justify-content: center;
-
-      flex-direction: column;
-
-      gap: 15px;
-
-      pointer-events: none;
-    }
-
-    .call-avatar-circle {
-      width: 120px;
-      height: 120px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      border:
-        3px solid
-        var(--gold);
-
-      border-radius: 50%;
-
-      background: #071b49;
-
-      color: var(--gold);
-
-      font-size: 45px;
-      font-weight: 1000;
-    }
-
-    .call-avatar-name {
-      color: var(--white);
-
-      font-size: 25px;
-      font-weight: 1000;
-    }
-
-    .call-controls {
-      position: absolute;
-
-      z-index: 30;
-
-      left: 0;
-      right: 0;
-      bottom: 0;
-
-      display: flex;
-
-      align-items: center;
-      justify-content: center;
-
-      gap: 13px;
-
-      padding:
-        20px
-        15px
-        max(25px, env(safe-area-inset-bottom));
-
-      background:
-        linear-gradient(
-          180deg,
-          transparent,
-          rgba(0, 0, 0, 0.9)
-        );
-    }
-
-    .call-control {
-      width: 58px;
-      height: 58px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      border:
-        1px solid
-        rgba(255, 255, 255, 0.2);
-
-      border-radius: 50%;
-
-      background:
-        rgba(255, 255, 255, 0.1);
-
-      color: white;
-
-      font-size: 23px;
-    }
-
-    .call-control:active {
-      transform: scale(0.94);
-    }
-
-    .call-control.end {
-      background:
-        var(--red);
-
-      border-color:
-        var(--red);
-    }
-
-    /* =========================================================
-       FOOTER
-       ========================================================= */
-
-    .footer {
-      padding:
-        25px
-        10px
-        5px;
-
-      color: #71819e;
-
-      font-size: 13px;
-
-      line-height: 1.6;
-
+      padding: 12px;
+      background: #10243d;
+      border-bottom: 1px solid var(--border);
       text-align: center;
     }
 
-    .footer strong {
-      color: var(--gold);
+    .call-panel video {
+      width: 48%;
+      max-height: 220px;
+      background: #000;
+      border-radius: 10px;
+      margin: 4px;
     }
 
-    /* =========================================================
-       DESKTOP
-       ========================================================= */
-
-    @media (min-width: 800px) {
-
-      body {
-        font-size: 21px;
-      }
-
-      .page {
-        padding-top: 25px;
-      }
-
-      #messages {
-        height: 620px;
-      }
-
-      .message-text {
-        font-size: 20px;
-      }
-
-      .quick-btn {
-        min-height: 95px;
-        font-size: 16px;
-      }
-
-      .quick-btn strong {
-        font-size: 30px;
-      }
+    .danger-btn {
+      background: var(--red);
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: bold;
     }
 
-    /* =========================================================
-       SMALL MOBILE
-       ========================================================= */
-
-    @media (max-width: 520px) {
-
-      .quick-actions {
-        grid-template-columns:
-          repeat(2, 1fr);
+    @media(max-width: 700px) {
+      .layout {
+        grid-template-columns: 1fr;
+        height: calc(100dvh - 64px);
       }
-    }
 
-    @media (max-width: 420px) {
+      .sidebar {
+        display: flex;
+        height: 100%;
+      }
+
+      .chat-area {
+        display: none;
+        height: 100%;
+      }
+
+      .layout.chat-open .sidebar {
+        display: none;
+      }
+
+      .layout.chat-open .chat-area {
+        display: flex;
+      }
+
+      .message {
+        max-width: 88%;
+      }
 
       .topbar {
-        padding-left: 10px;
-        padding-right: 10px;
+        height: 58px;
       }
 
-      .brand-logo {
-        width: 47px;
-        height: 47px;
-        flex-basis: 47px;
-      }
-
-      .brand-name {
-        font-size: 21px;
-      }
-
-      .brand-status {
-        font-size: 11px;
-      }
-
-      .icon-btn {
-        width: 43px;
-        height: 43px;
-      }
-
-      #messages {
-        min-height: 390px;
-      }
-
-      .message-text {
-        font-size: 18px;
-      }
-
-      .message-bubble {
-        max-width: 91%;
-      }
-
-      .chat-title {
-        font-size: 21px;
-      }
-
-      .chat-subtitle {
-        font-size: 11px;
-      }
-
-      .call-btn {
-        width: 43px;
-        height: 43px;
-      }
-
-      .local-video {
-        width: 110px;
-        height: 155px;
-      }
-    }
-
-    /* =========================================================
-       REDUCED MOTION
-       ========================================================= */
-
-    @media (prefers-reduced-motion: reduce) {
-
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-
-        animation-duration:
-          0.001ms !important;
-
-        animation-iteration-count:
-          1 !important;
-
-        transition-duration:
-          0.001ms !important;
+      .layout {
+        height: calc(100dvh - 58px);
       }
     }
   </style>
 </head>
 
-
 <body>
 
-  <!-- =======================================================
-       AUTHENTICATION LOADER
-       ======================================================= -->
-
-  <div id="authGuardLoader">
-
-    <div class="auth-logo">
-      AY
-    </div>
-
-    <div class="loader-title">
-      AYNA BOOK
-    </div>
-
-    <div class="loader-subtitle">
-      Messenger নিরাপদভাবে চালু হচ্ছে...
-    </div>
-
-    <div class="loader-dots">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-
-  </div>
-
-
-  <!-- =======================================================
-       HEADER
-       ======================================================= -->
-
   <header class="topbar">
-
-    <div class="brand-area">
-
-      <div class="brand-logo">
-        AY
-      </div>
-
-      <div class="brand-text">
-
-        <div class="brand-name">
-          AYNA <span>BOOK</span>
-        </div>
-
-        <div class="brand-status">
-          <span class="online-dot"></span>
-          Messenger • Connected
-        </div>
-
-      </div>
-
-    </div>
-
-
-    <div class="top-actions">
-
-      <button
-        type="button"
-        class="icon-btn"
-        id="homeBtn"
-        title="Home"
-        aria-label="Home"
-      >
-        ⌂
-      </button>
-
-      <button
-        type="button"
-        class="icon-btn"
-        id="profileBtn"
-        title="Profile"
-        aria-label="Profile"
-      >
-        👤
-      </button>
-
-    </div>
-
+    <div class="brand">AYNA BOOK</div>
+    <button class="gold-btn" id="backDashboard">Dashboard</button>
   </header>
 
+  <main class="layout" id="layout">
 
-  <!-- =======================================================
-       MAIN PAGE
-       ======================================================= -->
+    <aside class="sidebar">
+      <div class="side-heading">Messenger</div>
 
-  <main class="page">
-
-
-    <!-- =====================================================
-         CURRENT USER
-         ===================================================== -->
-
-    <section
-      class="current-user-card"
-      id="currentUserBox"
-      aria-label="Current user"
-    >
-
-      <div
-        class="avatar"
-        id="currentUserAvatar"
-      >
-        AY
+      <div class="new-chat">
+        <input
+          id="targetUid"
+          type="text"
+          placeholder="বন্ধুর Firebase UID লিখুন"
+          autocomplete="off"
+        >
+        <button class="gold-btn" id="startChat">
+          + নতুন চ্যাট
+        </button>
       </div>
 
-      <div class="user-info">
+      <div class="chat-list" id="chatList">
+        <div class="empty">আপনার চ্যাট এখানে দেখা যাবে।</div>
+      </div>
+    </aside>
 
-        <div
-          class="user-name"
-          id="currentUserName"
-        >
-          Loading user...
+    <section class="chat-area">
+
+      <div class="chat-header">
+        <div>
+          <div class="peer-name" id="peerName">চ্যাট নির্বাচন করুন</div>
+          <div class="peer-status" id="peerStatus">AYNA BOOK Messenger</div>
         </div>
 
-        <div
-          class="user-email"
-          id="currentUserEmail"
-        >
-          Please wait...
+        <div class="call-actions">
+          <button class="icon-btn" id="audioCall" title="Audio Call">☎</button>
+          <button class="icon-btn" id="videoCall" title="Video Call">▣</button>
+          <button class="icon-btn" id="backChats">←</button>
         </div>
-
-        <div
-          class="user-badge"
-          id="currentUserBadge"
-        >
-          AYNA BOOK USER
-        </div>
-
       </div>
 
-    </section>
+      <div class="call-panel" id="callPanel">
+        <div id="callStatus">কল সংযুক্ত হচ্ছে...</div>
+        <video id="localVideo" autoplay muted playsinline></video>
+        <video id="remoteVideo" autoplay playsinline></video>
+        <br>
+        <button class="danger-btn" id="endCall">কল শেষ করুন</button>
+      </div>
 
-
-    <!-- =====================================================
-         QUICK ACTIONS
-         ===================================================== -->
-
-    <section class="quick-actions">
-
-      <button
-        type="button"
-        class="quick-btn"
-        id="newChatBtn"
-      >
-        <strong>＋</strong>
-        New Chat
-      </button>
-
-
-      <button
-        type="button"
-        class="quick-btn"
-        id="audioCallBtn"
-      >
-        <strong>☎</strong>
-        Audio Call
-      </button>
-
-
-      <button
-        type="button"
-        class="quick-btn"
-        id="videoCallBtn"
-      >
-        <strong>▣</strong>
-        Video Call
-      </button>
-
-
-      <button
-        type="button"
-        class="quick-btn"
-        id="searchPeopleBtn"
-      >
-        <strong>⌕</strong>
-        Find People
-      </button>
-
-    </section>
-
-
-    <!-- =====================================================
-         CHAT
-         ===================================================== -->
-
-    <section class="chat-card">
-
-
-      <!-- CHAT HEADER -->
-
-      <header class="chat-header">
-
-        <div class="chat-title-area">
-
-          <div class="chat-title">
-            🌐 Global Community
-          </div>
-
-          <div class="chat-subtitle">
-
-            <span class="chat-online">
-              ● Online
-            </span>
-
-            &nbsp; • &nbsp;
-
-            Real-time AYNA Messenger
-
-          </div>
-
+      <div class="messages" id="messages">
+        <div class="empty">
+          AYNA BOOK Messenger-এ স্বাগতম।
+          <br>
+          একটি চ্যাট নির্বাচন করুন।
         </div>
+      </div>
 
+      <div class="typing" id="typing"></div>
 
-        <div class="chat-header-actions">
-
-          <button
-            type="button"
-            class="call-btn"
-            id="headerAudioCallBtn"
-            title="Audio Call"
-            aria-label="Audio Call"
+      <form class="composer" id="messageForm">
+        <label class="file-label" title="ছবি বা ভিডিও পাঠান">
+          +
+          <input
+            type="file"
+            id="mediaFile"
+            accept="image/*,video/*,audio/*"
           >
-            ☎
-          </button>
+        </label>
 
-
-          <button
-            type="button"
-            class="call-btn video-btn"
-            id="headerVideoCallBtn"
-            title="Video Call"
-            aria-label="Video Call"
-          >
-            ▣
-          </button>
-
-        </div>
-
-      </header>
-
-
-      <!-- ===================================================
-           MESSAGE LIST
-           =================================================== -->
-
-      <div
-        id="messages"
-        aria-live="polite"
-        aria-label="Messages"
-      >
-
-        <div
-          class="empty-message"
-          data-empty-message="true"
-        >
-
-          <strong>
-            AYNA BOOK Messenger
-          </strong>
-
-          <span>
-            Real-time conversation শুরু করুন।
-          </span>
-
-        </div>
-
-      </div>
-
-
-      <!-- ===================================================
-           MESSAGE COMPOSER
-           =================================================== -->
-
-      <div class="composer">
-
-        <form
-          id="chatForm"
+        <input
+          class="message-input"
+          id="messageInput"
+          type="text"
+          placeholder="মেসেজ লিখুন..."
           autocomplete="off"
         >
 
-          <div class="composer-row">
+        <button class="icon-btn" type="button" id="voiceBtn" title="ভয়েস মেসেজ">
+          🎙
+        </button>
 
-            <textarea
-              id="message"
-              class="message-input"
-              rows="1"
-              maxlength="2000"
-              placeholder="আপনার মেসেজ লিখুন..."
-              aria-label="Message"
-            ></textarea>
-
-
-            <button
-              type="submit"
-              id="sendButton"
-              class="send-button"
-              aria-label="Send message"
-              title="Send message"
-            >
-              ➤
-            </button>
-
-          </div>
-
-
-          <div class="composer-help">
-            Enter = Send
-            &nbsp; • &nbsp;
-            Shift + Enter = New line
-          </div>
-
-        </form>
-
-
-        <div id="chatStatus">
-          Messenger প্রস্তুত হচ্ছে...
-        </div>
-
-      </div>
+        <button class="send-btn" type="submit">পাঠান</button>
+      </form>
 
     </section>
 
-
-    <!-- =====================================================
-         FOOTER
-         ===================================================== -->
-
-    <footer class="footer">
-
-      <strong>AYNA BOOK</strong>
-
-      <br>
-
-      Connect • Share • Create
-
-      <br>
-
-      Secure real-time communication powered by Firebase.
-
-    </footer>
-
   </main>
 
-
-  <!-- =======================================================
-       WEBRTC CALL PANEL
-       ======================================================= -->
-
-  <section
-    id="callPanel"
-    class="call-panel"
-    aria-hidden="true"
-  >
-
-
-    <!-- CALL TOP -->
-
-    <div class="call-top">
-
-      <div>
-
-        <div
-          id="callTitle"
-          class="call-title"
-        >
-          AYNA Call
-        </div>
-
-        <div
-          id="callState"
-          class="call-state"
-        >
-          Connecting...
-        </div>
-
-      </div>
-
-
-      <button
-        type="button"
-        class="icon-btn"
-        id="closeCallBtn"
-        aria-label="Close call"
-        title="Close"
-      >
-        ×
-      </button>
-
-    </div>
-
-
-    <!-- REMOTE VIDEO -->
-
-    <video
-      id="remoteVideo"
-      class="remote-video"
-      autoplay
-      playsinline
-    ></video>
-
-
-    <!-- LOCAL VIDEO -->
-
-    <video
-      id="localVideo"
-      class="local-video"
-      autoplay
-      muted
-      playsinline
-    ></video>
-
-
-    <!-- AUDIO CALL AVATAR -->
-
-    <div
-      id="callAvatar"
-      class="call-avatar"
-    >
-
-      <div class="call-avatar-circle">
-        AY
-      </div>
-
-      <div
-        id="callAvatarName"
-        class="call-avatar-name"
-      >
-        AYNA BOOK
-      </div>
-
-    </div>
-
-
-    <!-- CALL CONTROLS -->
-
-    <div class="call-controls">
-
-
-      <button
-        type="button"
-        class="call-control"
-        id="muteCallBtn"
-        title="Mute / Unmute"
-        aria-label="Mute / Unmute"
-      >
-        🎙
-      </button>
-
-
-      <button
-        type="button"
-        class="call-control"
-        id="cameraCallBtn"
-        title="Camera On / Off"
-        aria-label="Camera On / Off"
-      >
-        📹
-      </button>
-
-
-      <button
-        type="button"
-        class="call-control"
-        id="switchCameraBtn"
-        title="Switch Camera"
-        aria-label="Switch Camera"
-      >
-        🔄
-      </button>
-
-
-      <button
-        type="button"
-        class="call-control end"
-        id="endCallBtn"
-        title="End Call"
-        aria-label="End Call"
-      >
-        ☎
-      </button>
-
-    </div>
-
-  </section>
-
-
-  <!-- =======================================================
-       AUTH GUARD
-       ======================================================= -->
-
-  <script
-    type="module"
-    src="./auth-guard.js"
-  ></script>
-
-
-  <!-- =======================================================
-       REAL-TIME MESSAGING
-       ======================================================= -->
-
-  <script
-    type="module"
-    src="./js/messages.js"
-  ></script>
-
-
-  <!-- =======================================================
-       WEBRTC CALL MANAGER
-       ======================================================= -->
-
-  <script
-    type="module"
-    src="./js/call-manager.js"
-  ></script>
-
-
-  <!-- =======================================================
-       MESSENGER PAGE UI
-       ======================================================= -->
-
-  <script type="module">
-
-    /* =======================================================
-       AYNA BOOK — MESSENGER PAGE UI
-       ======================================================= */
-
-    const $ = (id) =>
-      document.getElementById(id);
-
-
-    /* =======================================================
-       NAVIGATION
-       ======================================================= */
-
-    $("homeBtn")
-      ?.addEventListener(
-        "click",
-        () => {
-          window.location.href =
-            "./index.html";
-        }
-      );
-
-
-    $("profileBtn")
-      ?.addEventListener(
-        "click",
-        () => {
-          window.location.href =
-            "./profile.html";
-        }
-      );
-
-
-    /* =======================================================
-       AUDIO CALL
-       ======================================================= */
-
-    async function startAudioCall() {
-
-      if (
-        !window.AYNA_CALL
-      ) {
-
-        alert(
-          "Call Manager এখনো প্রস্তুত হয়নি।"
-        );
-
-        return;
-      }
-
-
-      /*
-       * বর্তমানে যাকে call করা হবে তার
-       * Firebase UID এখানে দিতে হবে।
-       *
-       * Example:
-       *
-       * window.AYNA_CALL.startCall(
-       *   "OTHER_USER_UID",
-       *   false,
-       *   "User Name"
-       * );
-       *
-       */
-
-      const peerId =
-        window.prompt(
-          "যাকে Audio Call করবেন তার Firebase UID দিন:"
-        );
-
-
-      if (!peerId) {
-        return;
-      }
-
-
-      try {
-
-        await window.AYNA_CALL.startCall(
-          peerId,
-          false,
-          "AYNA User"
-        );
-
-      } catch (error) {
-
-        console.error(
-          "Audio call error:",
-          error
-        );
-
-        alert(
-          error?.message ||
-          "Audio Call শুরু করা যায়নি।"
-        );
-      }
-    }
-
-
-    /* =======================================================
-       VIDEO CALL
-       ======================================================= */
-
-    async function startVideoCall() {
-
-      if (
-        !window.AYNA_CALL
-      ) {
-
-        alert(
-          "Call Manager এখনো প্রস্তুত হয়নি।"
-        );
-
-        return;
-      }
-
-
-      const peerId =
-        window.prompt(
-          "যাকে Video Call করবেন তার Firebase UID দিন:"
-        );
-
-
-      if (!peerId) {
-        return;
-      }
-
-
-      try {
-
-        await window.AYNA_CALL.startCall(
-          peerId,
-          true,
-          "AYNA User"
-        );
-
-      } catch (error) {
-
-        console.error(
-          "Video call error:",
-          error
-        );
-
-        alert(
-          error?.message ||
-          "Video Call শুরু করা যায়নি।"
-        );
-      }
-    }
-
-
-    /* =======================================================
-       AUDIO CALL BUTTONS
-       ======================================================= */
-
-    $("audioCallBtn")
-      ?.addEventListener(
-        "click",
-        startAudioCall
-      );
-
-
-    $("headerAudioCallBtn")
-      ?.addEventListener(
-        "click",
-        startAudioCall
-      );
-
-
-    /* =======================================================
-       VIDEO CALL BUTTONS
-       ======================================================= */
-
-    $("videoCallBtn")
-      ?.addEventListener(
-        "click",
-        startVideoCall
-      );
-
-
-    $("headerVideoCallBtn")
-      ?.addEventListener(
-        "click",
-        startVideoCall
-      );
-
-
-    /* =======================================================
-       NEW CHAT
-       ======================================================= */
-
-    $("newChatBtn")
-      ?.addEventListener(
-        "click",
-        () => {
-
-          const input =
-            $("message");
-
-          if (!input) {
-            return;
-          }
-
-          input.focus();
-
-          input.placeholder =
-            "নতুন মেসেজ লিখুন...";
-
-        }
-      );
-
-
-    /* =======================================================
-       FIND PEOPLE
-       ======================================================= */
-
-    $("searchPeopleBtn")
-      ?.addEventListener(
-        "click",
-        () => {
-
-          const input =
-            $("message");
-
-          if (!input) {
-            return;
-          }
-
-          input.value =
-            "@";
-
-          input.focus();
-
-        }
-      );
-
-
-    /* =======================================================
-       CLOSE CALL
-       ======================================================= */
-
-    $("closeCallBtn")
-      ?.addEventListener(
-        "click",
-        async () => {
-
-          if (
-            window.AYNA_CALL
-          ) {
-
-            await window.AYNA_CALL
-              .endCall();
-
-          }
-
-        }
-      );
-
-
-    $("endCallBtn")
-      ?.addEventListener(
-        "click",
-        async () => {
-
-          if (
-            window.AYNA_CALL
-          ) {
-
-            await window.AYNA_CALL
-              .endCall();
-
-          }
-
-        }
-      );
-
-
-    /* =======================================================
-       MUTE
-       ======================================================= */
-
-    $("muteCallBtn")
-      ?.addEventListener(
-        "click",
-        () => {
-
-          if (
-            window.AYNA_CALL
-          ) {
-
-            window.AYNA_CALL
-              .toggleMute();
-
-          }
-
-        }
-      );
-
-
-    /* =======================================================
-       CAMERA
-       ======================================================= */
-
-    $("cameraCallBtn")
-      ?.addEventListener(
-        "click",
-        () => {
-
-          if (
-            window.AYNA_CALL
-          ) {
-
-            window.AYNA_CALL
-              .toggleCamera();
-
-          }
-
-        }
-      );
-
-
-    /* =======================================================
-       SWITCH CAMERA
-       ======================================================= */
-
-    $("switchCameraBtn")
-      ?.addEventListener(
-        "click",
-        async () => {
-
-          if (
-            window.AYNA_CALL
-          ) {
-
-            await window.AYNA_CALL
-              .switchCamera();
-
-          }
-
-        }
-      );
-
-
-    /* =======================================================
-       ESCAPE = END CALL
-       ======================================================= */
-
-    document.addEventListener(
-      "keydown",
-      async (event) => {
-
-        if (
-          event.key === "Escape"
-        ) {
-
-          const panel =
-            $("callPanel");
-
-          if (
-            panel?.classList.contains(
-              "active"
-            )
-          ) {
-
-            if (
-              window.AYNA_CALL
-            ) {
-
-              await window.AYNA_CALL
-                .endCall();
-
-            }
-          }
-        }
-
-      }
-    );
-
-
-    /* =======================================================
-       BEFORE UNLOAD
-       ======================================================= */
-
-    window.addEventListener(
-      "beforeunload",
-      () => {
-
-        if (
-          window.AYNA_CALL
-        ) {
-
-          /*
-           * Browser unload-এর সময়
-           * Firebase/WebRTC cleanup
-           * সবসময় সম্পূর্ণভাবে শেষ নাও হতে পারে।
-           *
-           * onDisconnect() call-manager.js-এ
-           * server-side cleanup-এর জন্য রাখা আছে।
-           */
-
-        }
-
-      }
-    );
-
-
-    /* =======================================================
-       SERVICE WORKER
-       ======================================================= */
-
-    if (
-      "serviceWorker" in navigator
-    ) {
-
-      window.addEventListener(
-        "load",
-        () => {
-
-          navigator.serviceWorker
-            .register(
-              "./sw.js"
-            )
-            .then(
-              registration => {
-
-                console.log(
-                  "AYNA BOOK Service Worker ready:",
-                  registration.scope
-                );
-
-              }
-            )
-            .catch(
-              error => {
-
-                console.warn(
-                  "Service Worker registration failed:",
-                  error
-                );
-
-              }
-            );
-
-        }
-      );
-    }
-
-
-    /* =======================================================
-       GLOBAL READY
-       ======================================================= */
-
-    window.AYNA_MESSENGER_PAGE = {
-
-      startAudioCall,
-
-      startVideoCall
-
-    };
-
-
-    console.log(
-      "AYNA BOOK Messenger UI ready."
-    );
-
-  </script>
-
+  <script type="module" src="./messenger.js"></script>
 </body>
 </html>
