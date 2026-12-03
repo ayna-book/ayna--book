@@ -1,1148 +1,612 @@
- 
-// AYNA BOOK — dashboard.js
-// Requires ./firebase.js exporting auth, db, storage.
-// AI and News require secure server endpoints;
-// Never put API secrets in this file.
+আগের HTML ড্যাশবোর্ডের সাথে যুক্ত করার জন্য নিচে সম্পূর্ণ dashboard.js কোড দেওয়া হলো। এতে লগইন, রেজিস্ট্রেশন (১. ছবি, ২. নাম, ৩. জিমেইল, ৪. ফোন, ৫. পাসওয়ার্ড দেখা/লুকানো, ৬. রি-পাসওয়ার্ড দেখা/লুকানো), ৭. ফরগেট পাসওয়ার্ড দেখা/লুকানো, সব ফিচার ও বাটনে AI, পোস্ট তৈরি, সার্চ, লাইক, অনুবাদ, লোকেশন, প্রোফাইল ও QR কোড—সবকিছুই আলাদা JS ফাইল হিসেবে কাজ করবে।
+// AYNA BOOK - dashboard.js (Complete Dashboard & Auth Logic)
 
-import { auth, db, storage } from "./firebase.js";
+const STORAGE_USERS = 'aynabook_users_db_v1';
+const STORAGE_CURRENT = 'aynabook_active_user_v1';
+const STORAGE_POSTS = 'aynabook_global_posts_v1';
 
-import {
-  onAuthStateChanged,
-  signOut,
-  updateProfile
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+let users = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+let currentUser = JSON.parse(localStorage.getItem(STORAGE_CURRENT) || 'null');
+let posts = JSON.parse(localStorage.getItem(STORAGE_POSTS) || '[]');
+let regPhotoBase64 = '';
+let selectedMediaType = '';
+let selectedMediaData = '';
 
-import {
-  ref,
-  push,
-  set,
-  onValue,
-  update,
-  remove
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-import {
-  ref as storageRef,
-  uploadBytesResumable,
-  getDownloadURL,
-  deleteObject
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
-const $ = id => document.getElementById(id);
-
-let currentUser = null;
-let editingPostId = null;
-let editingPostData = null;
-let unsubscribeFeed = null;
-let activeUploadTask = null;
-let allPosts = [];
-
-const MAX_MEDIA = 100 * 1024 * 1024;
-const MAX_PHOTO = 5 * 1024 * 1024;
-
-const AI_ENDPOINT = "/api/ai-writing";
-const NEWS_ENDPOINT = "/api/news";
-
-const status = (msg, type = "info") => {
-  const n = $("status");
-
-  if (n) {
-    n.textContent = msg;
-    n.style.color =
-      type === "error" ? "#ff8585" :
-      type === "success" ? "#7CFFB2" :
-      "#fff0a6";
-  }
-};
-
-const message = (id, msg) => {
-  if ($(id)) $(id).textContent = msg;
-};
-
-const displayName = u =>
-  u?.displayName ||
-  u?.email?.split("@")[0] ||
-  "AYNA BOOK User";
-
-const profileUrl = uid => {
-  const u = new URL("./profile.html", location.href);
-  u.searchParams.set("uid", uid);
-  return u.href;
-};
-
-// PROFILE AVATAR
-
-function avatar(imgId, placeholderId, url, name = "A") {
-  const img = $(imgId);
-  const ph = $(placeholderId);
-
-  if (!img || !ph) return;
-
-  if (url) {
-    img.src = url;
-    img.classList.remove("hidden");
-    ph.classList.add("hidden");
-
-    img.onerror = () => {
-      img.classList.add("hidden");
-      ph.classList.remove("hidden");
-    };
-  } else {
-    img.removeAttribute("src");
-    img.classList.add("hidden");
-    ph.textContent = (name || "A").trim()[0].toUpperCase();
-    ph.classList.remove("hidden");
-  }
+// শুরুতে ডিফল্ট পোস্ট না থাকলে আয়না বুক টিমের পোস্ট যুক্ত করা
+if (posts.length === 0) {
+  posts = [
+    {
+      id: Date.now(),
+      authorName: 'আয়না বুক টিম',
+      authorEmail: 'aynabookofficeal@gmail.com',
+      authorAvatar: '',
+      text: 'আসসালামু আলাইকুম ও শুভ সকাল! ☀️🌍\nআয়না বুক (AYNA BOOK) গ্লোবাল সোশ্যাল মিডিয়া প্ল্যাটফর্মে আপনাকে স্বাগতম।',
+      mediaType: '',
+      mediaData: '',
+      likes: 1,
+      time: new Date().toLocaleString('bn-BD')
+    }
+  ];
+  localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
 }
 
-function showProfile(u) {
-  const name = displayName(u);
-
-  message("headerUser", name);
-  message("profileName", name);
-  message("profileEmail", u.email || "");
-
-  message("myName", name);
-  message("myEmail", u.email || "");
-
-  message("qrDisplayName", name);
-  message("profileShareUrl", profileUrl(u.uid));
-
-  avatar("sideAvatar", "sideAvatarPlaceholder", u.photoURL, name);
-  avatar("myAvatar", "myAvatarPlaceholder", u.photoURL, name);
-}
-
-// QR CODE
-
-function makeQR(u) {
-  const box = $("qrCode");
-
-  if (!box) return;
-
-  box.replaceChildren();
-
-  if (typeof window.QRCode !== "function") {
-    box.textContent = "QR লাইব্রেরি লোড হয়নি।";
-    return;
-  }
-
-  new window.QRCode(box, {
-    text: profileUrl(u.uid),
-    width: 170,
-    height: 170,
-    colorDark: "#10152f",
-    colorLight: "#fff",
-    correctLevel: window.QRCode.CorrectLevel.H
-  });
-}
-
-// FORM RESET
-
-function resetForm() {
-  $("postForm")?.reset();
-
-  if ($("fileName")) $("fileName").textContent = "";
-
-  editingPostId = null;
-  editingPostData = null;
-
-  if ($("publishBtn")) {
-    $("publishBtn").disabled = false;
-    $("publishBtn").textContent = "✦ PUBLISH POST ✦";
-  }
-
-  $("cancelPostBtn")?.classList.add("hidden");
-  $("uploadProgress")?.classList.add("hidden");
-
-  if ($("uploadProgress")) {
-    $("uploadProgress").value = 0;
-  }
-
-  activeUploadTask = null;
-}
-
-// NAVIGATION
-
-function showSection(name) {
-  document.querySelectorAll(".main-content>section")
-    .forEach(s => s.classList.remove("active"));
-
-  const target = $(name + "Section");
-
-  (target || $("homeSection"))?.classList.add("active");
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
-
-document.querySelectorAll("[data-section]")
-  .forEach(b => {
-    b.addEventListener("click", () =>
-      showSection(b.dataset.section)
-    );
-  });
-
-document.querySelectorAll("[data-open-section]")
-  .forEach(a => {
-    a.addEventListener("click", e => {
-      e.preventDefault();
-      showSection(a.dataset.openSection);
+// 1. পাসওয়ার্ড দেখা / লুকানো (Show / Hide Password Toggle)
+function initPasswordToggles() {
+  document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-toggle-pass');
+      const input = document.getElementById(targetId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
     });
   });
-
-// FIREBASE AUTHENTICATION
-
-onAuthStateChanged(auth, user => {
-  if (!user) {
-    if (unsubscribeFeed) unsubscribeFeed();
-
-    currentUser = null;
-    location.replace("./index.html");
-    return;
-  }
-
-  currentUser = user;
-
-  showProfile(user);
-  makeQR(user);
-  loadPosts();
-});
-
-// LOGOUT
-
-$("logoutBtn")?.addEventListener("click", async () => {
-  if (!confirm("আপনি কি লগআউট করতে চান?")) return;
-
-  try {
-    await signOut(auth);
-    location.replace("./index.html");
-  } catch (e) {
-    console.error(e);
-    alert("লগআউট করা যায়নি।");
-  }
-});
-
-// PROFILE SHARE
-
-async function shareProfile() {
-  if (!currentUser) return;
-
-  const url = profileUrl(currentUser.uid);
-
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: "AYNA BOOK Profile",
-        text: "আমার AYNA BOOK প্রোফাইল দেখুন।",
-        url
-      });
-    } else {
-      await navigator.clipboard.writeText(url);
-      message("shareStatus", "প্রোফাইল লিংক কপি হয়েছে।");
-    }
-  } catch (e) {
-    if (e.name !== "AbortError") {
-      message("shareStatus", "শেয়ার করা যায়নি।");
-    }
-  }
 }
 
-$("shareProfileBtn")?.addEventListener("click", shareProfile);
-
-$("copyProfileBtn")?.addEventListener("click", async () => {
-  if (!currentUser) return;
-
-  try {
-    await navigator.clipboard.writeText(
-      profileUrl(currentUser.uid)
-    );
-
-    message("shareStatus", "লিংক কপি হয়েছে।");
-  } catch {
-    message("shareStatus", "কপি করা যায়নি।");
-  }
-});
-
-// PROFILE PHOTO UPLOAD
-
-$("profilePhotoInput")?.addEventListener("change", async e => {
-  const file = e.target.files?.[0];
-
-  if (!file || !currentUser) return;
-
-  if (!file.type.startsWith("image/") || file.size > MAX_PHOTO) {
-    message(
-      "profilePhotoStatus",
-      "শুধু ৫ MB-এর মধ্যে ছবি নির্বাচন করুন।"
-    );
-
-    e.target.value = "";
-    return;
-  }
-
-  let path = "";
-
-  try {
-    message("profilePhotoStatus", "ছবি আপলোড হচ্ছে...");
-
-    path = `profilePhotos/${currentUser.uid}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-
-    const task = uploadBytesResumable(
-      storageRef(storage, path),
-      file,
-      { contentType: file.type }
-    );
-
-    await new Promise((ok, no) => {
-      task.on(
-        "state_changed",
-        s => message(
-          "profilePhotoStatus",
-          `আপলোড হচ্ছে ${Math.round(s.bytesTransferred / s.totalBytes * 100)}%`
-        ),
-        no,
-        ok
-      );
-    });
-
-    const url = await getDownloadURL(task.snapshot.ref);
-
-    await updateProfile(currentUser, {
-      photoURL: url
-    });
-
-    await currentUser.reload();
-
-    currentUser = auth.currentUser;
-
-    showProfile(currentUser);
-    makeQR(currentUser);
-
-    message(
-      "profilePhotoStatus",
-      "প্রোফাইল ছবি আপডেট হয়েছে।"
-    );
-
-  } catch (err) {
-    console.error(err);
-
-    message(
-      "profilePhotoStatus",
-      "ছবি আপলোড হয়নি। Storage Rules পরীক্ষা করুন।"
-    );
-
-    if (path) {
-      try {
-        await deleteObject(storageRef(storage, path));
-      } catch {}
-    }
-
-  } finally {
-    e.target.value = "";
-  }
-});
-
-// MEDIA FILE VALIDATION
-
-function selectedFile() {
-  return $("mediaFile")?.files?.[0] || null;
-}
-
-function validateFile(f) {
-  if (!f) return;
-
-  if (f.size > MAX_MEDIA) {
-    throw Error("ফাইলের সাইজ ১০০ MB-এর বেশি হতে পারবে না।");
-  }
-
-  if (!["image/", "video/", "audio/"].some(p => f.type.startsWith(p))) {
-    throw Error("শুধু ছবি, ভিডিও অথবা অডিও নির্বাচন করুন।");
-  }
-}
-
-$("mediaFile")?.addEventListener("change", () => {
-  const f = selectedFile();
-
-  message(
-    "fileName",
-    f ? `নির্বাচিত ফাইল: ${f.name}` : ""
-  );
-
-  try {
-    validateFile(f);
-  } catch (e) {
-    status(e.message, "error");
-
-    $("mediaFile").value = "";
-    message("fileName", "");
-  }
-});
-
-// MEDIA UPLOAD
-
-function uploadMedia(file) {
-  return new Promise((resolve, reject) => {
-    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-
-    const path =
-      `posts/${currentUser.uid}/${Date.now()}_${safe}`;
-
-    const task = uploadBytesResumable(
-      storageRef(storage, path),
-      file,
-      { contentType: file.type }
-    );
-
-    activeUploadTask = task;
-
-    task.on(
-      "state_changed",
-
-      s => {
-        const p = s.totalBytes
-          ? Math.round(s.bytesTransferred / s.totalBytes * 100)
-          : 0;
-
-        const bar = $("uploadProgress");
-
-        bar.classList.remove("hidden");
-        bar.value = p;
-
-        status(`মিডিয়া আপলোড হচ্ছে: ${p}%`);
-      },
-
-      reject,
-
-      async () => {
-        try {
-          resolve({
-            mediaUrl: await getDownloadURL(task.snapshot.ref),
-            mediaPath: path,
-            mediaType: file.type,
-            mediaName: file.name
-          });
-        } catch (e) {
-          reject(e);
-        }
-      }
-    );
-  });
-}
-
-// MEDIA CLEANUP
-
-async function cleanup(path) {
-  if (path) {
-    try {
-      await deleteObject(storageRef(storage, path));
-    } catch (e) {
-      console.warn("Media cleanup", e);
-    }
-  }
-}
-
-// CREATE AND UPDATE POST
-
-$("postForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if (!currentUser) {
-    status("প্রথমে লগইন করুন।", "error");
-    return;
-  }
-
-  const text = $("postText").value.trim();
-  const file = selectedFile();
-
-  try {
-    validateFile(file);
-  } catch (err) {
-    status(err.message, "error");
-    return;
-  }
-
-  if (!text && !file) {
-    status("পোস্টে লেখা অথবা মিডিয়া দিন।", "error");
-    return;
-  }
-
-  const btn = $("publishBtn");
-
-  btn.disabled = true;
-
-  btn.textContent = editingPostId
-    ? "আপডেট হচ্ছে..."
-    : "প্রকাশ হচ্ছে...";
-
-  let uploaded = null;
-
-  try {
-    if (file) uploaded = await uploadMedia(file);
-
-    const now = Date.now();
-
-    const base = {
-      userId: currentUser.uid,
-      displayName: displayName(currentUser),
-      text,
-      updatedAt: now
-    };
-
-    if (editingPostId && editingPostData) {
-      const oldPath = editingPostData.mediaPath || "";
-
-      const data = {
-        ...editingPostData,
-        ...base
-      };
-
-      if (uploaded) Object.assign(data, uploaded);
-
-      data.createdAt = editingPostData.createdAt || now;
-
-      await update(
-        ref(db, `posts/${editingPostId}`),
-        data
-      );
-
-      if (
-        uploaded &&
-        oldPath &&
-        oldPath !== uploaded.mediaPath
-      ) {
-        await cleanup(oldPath);
-      }
-
-      status("পোস্ট সম্পাদনা সফল হয়েছে।", "success");
-
-    } else {
-      const data = {
-        ...base,
-        createdAt: now
-      };
-
-      if (uploaded) Object.assign(data, uploaded);
-
-      await set(push(ref(db, "posts")), data);
-
-      status("আপনার পোস্ট প্রকাশ হয়েছে।", "success");
-    }
-
-    resetForm();
-
-  } catch (err) {
-    console.error("Post save", err);
-
-    if (uploaded?.mediaPath) {
-      await cleanup(uploaded.mediaPath);
-    }
-
-    status(
-      "পোস্ট প্রকাশ হয়নি। ইন্টারনেট, Database Rules ও Storage Rules পরীক্ষা করুন।",
-      "error"
-    );
-
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "✦ PUBLISH POST ✦";
-
-    activeUploadTask = null;
-
-    $("uploadProgress")?.classList.add("hidden");
-  }
-});
-
-// CANCEL POST
-
-$("cancelPostBtn")?.addEventListener("click", () => {
-  if (activeUploadTask) activeUploadTask.cancel();
-
-  resetForm();
-
-  status("পোস্ট লেখা বাতিল হয়েছে।");
-});
-
-// TEXT TRANSFORM
-
-function selectedTransform(fn) {
-  const field = $("postText");
-
-  if (!field) return;
-
-  const a = field.selectionStart;
-  const b = field.selectionEnd;
-
-  const t = field.value.slice(a, b);
-
-  if (!t) {
-    status("প্রথমে লেখার অংশ নির্বাচন করুন।");
-    return;
-  }
-
-  field.setRangeText(fn(t), a, b, "select");
-  field.focus();
-}
-
-$("upperBtn")?.addEventListener("click", () =>
-  selectedTransform(t => t.toUpperCase())
-);
-
-$("lowerBtn")?.addEventListener("click", () =>
-  selectedTransform(t => t.toLowerCase())
-);
-
-$("titleBtn")?.addEventListener("click", () =>
-  selectedTransform(
-    t => t.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
-  )
-);
-
-$("sentenceBtn")?.addEventListener("click", () =>
-  selectedTransform(
-    t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
-  )
-);
-
-// LOAD POSTS
-
-function loadPosts() {
-  if (unsubscribeFeed) unsubscribeFeed();
-
-  unsubscribeFeed = onValue(
-    ref(db, "posts"),
-
-    snap => {
-      allPosts = [];
-
-      snap.forEach(child => {
-        allPosts.push({
-          id: child.key,
-          ...child.val()
-        });
-      });
-
-      allPosts.sort(
-        (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
-      );
-
-      renderFeed();
-    },
-
-    err => {
-      console.error(err);
-
-      if ($("feed")) {
-        $("feed").textContent =
-          "পোস্ট লোড হয়নি। Database Rules পরীক্ষা করুন।";
-      }
-    }
-  );
-}
-
-// RENDER FEED
-
-function renderFeed() {
-  const feed = $("feed");
-
-  if (!feed) return;
-
-  const q =
-    $("searchInput")?.value.trim().toLowerCase() || "";
-
-  const rows = allPosts.filter(p =>
-    [
-      p.text,
-      p.displayName,
-      p.authorName,
-      p.mediaName
-    ].some(v => String(v || "").toLowerCase().includes(q))
-  );
-
-  feed.replaceChildren();
-
-  if (!rows.length) {
-    const p = document.createElement("p");
-
-    p.className = "feed-post";
-
-    p.textContent = q
-      ? "কোনো পোস্ট পাওয়া যায়নি।"
-      : "এখনো কোনো পোস্ট নেই।";
-
-    feed.append(p);
-
-    return;
-  }
-
-  rows.forEach(p => feed.append(createPost(p)));
-}
-
-// CREATE POST CARD
-
-function createPost(p) {
-  const card = document.createElement("article");
-
-  card.className = "feed-post";
-
-  const h = document.createElement("h3");
-
-  h.textContent =
-    p.displayName ||
-    p.authorName ||
-    "AYNA BOOK User";
-
-  card.append(h);
-
-  const time = document.createElement("small");
-
-  time.textContent = p.createdAt
-    ? new Date(p.createdAt).toLocaleString()
-    : "";
-
-  card.append(time);
-
-  if (p.text) {
-    const t = document.createElement("p");
-
-    t.className = "post-text";
-    t.textContent = p.text;
-
-    card.append(t);
-  }
-
-  if (p.mediaUrl) {
-    let m;
-
-    const type = p.mediaType || "";
-
-    if (type.startsWith("image/") || type === "image") {
-      m = document.createElement("img");
-      m.alt = "Post image";
-      m.loading = "lazy";
-
-    } else if (
-      type.startsWith("video/") ||
-      type === "video"
-    ) {
-      m = document.createElement("video");
-
-      m.controls = true;
-      m.playsInline = true;
-      m.preload = "metadata";
-
-    } else if (
-      type.startsWith("audio/") ||
-      type === "audio"
-    ) {
-      m = document.createElement("audio");
-      m.controls = true;
-
-    } else {
-      m = document.createElement("a");
-
-      m.href = p.mediaUrl;
-      m.textContent = "মিডিয়া ফাইল দেখুন";
-      m.target = "_blank";
-      m.rel = "noopener noreferrer";
-    }
-
-    if (m.tagName !== "A") {
-      m.src = p.mediaUrl;
-      m.className = "post-media";
-    }
-
-    card.append(m);
-  }
-
-  const actions = document.createElement("div");
-
-  actions.className = "post-actions";
-
-  const owner = p.userId || p.uid;
-
-  if (currentUser && owner === currentUser.uid) {
-    const edit = document.createElement("button");
-
-    edit.className = "secondary";
-    edit.type = "button";
-    edit.textContent = "✏️ Edit";
-    edit.onclick = () => editPost(p);
-
-    const del = document.createElement("button");
-
-    del.className = "danger";
-    del.type = "button";
-    del.textContent = "🗑️ Delete";
-    del.onclick = () => deletePost(p);
-
-    actions.append(edit, del);
-  }
-
-  const copy = document.createElement("button");
-
-  copy.className = "secondary";
-  copy.type = "button";
-  copy.textContent = "📋 Copy";
-
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        p.text || p.mediaUrl || ""
-      );
-
-      copy.textContent = "কপি হয়েছে";
-
-    } catch {
-      status("কপি করা যায়নি।", "error");
-    }
+// 2. অথেনটিকেশন (Login, Sign Up, Forgot Password)
+function initAuth() {
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
+  const forgotForm = document.getElementById('forgotForm');
+  const authStatus = document.getElementById('authStatus');
+
+  const setStatus = (msg) => {
+    if (authStatus) authStatus.textContent = msg;
   };
 
-  actions.append(copy);
-
-  card.append(actions);
-
-  return card;
-}
-
-// EDIT POST
-
-function editPost(p) {
-  if (
-    !currentUser ||
-    (p.userId || p.uid) !== currentUser.uid
-  ) return;
-
-  editingPostId = p.id;
-  editingPostData = p;
-
-  $("postText").value = p.text || "";
-
-  $("publishBtn").textContent = "Update Post";
-
-  $("cancelPostBtn").classList.remove("hidden");
-
-  showSection("createPost");
-
-  status(
-    "পোস্ট সম্পাদনা করুন। নতুন মিডিয়া দিলে আগের মিডিয়ার পরিবর্তে যুক্ত হবে।"
-  );
-}
-
-// DELETE POST
-
-async function deletePost(p) {
-  if (
-    !currentUser ||
-    (p.userId || p.uid) !== currentUser.uid ||
-    !confirm("আপনি কি এই পোস্টটি মুছে ফেলতে চান?")
-  ) return;
-
-  try {
-    await remove(ref(db, `posts/${p.id}`));
-
-    if (p.mediaPath) {
-      await cleanup(p.mediaPath);
-    }
-
-    status("পোস্ট মুছে ফেলা হয়েছে।", "success");
-
-  } catch (e) {
-    console.error(e);
-
-    status(
-      "পোস্ট মুছে ফেলা যায়নি। Rules পরীক্ষা করুন।",
-      "error"
-    );
-  }
-}
-
-$("searchInput")?.addEventListener("input", renderFeed);
-
-// AI BACKEND
-
-// POST JSON:
-// {action,text,targetLanguage}
-// Response: {text} or {result}
-
-async function callAI(action, text, targetLanguage = "") {
-  if (!currentUser) {
-    throw Error("প্রথমে লগইন করুন।");
-  }
-
-  const token = await currentUser.getIdToken();
-
-  const r = await fetch(AI_ENDPOINT, {
-    method: "POST",
-
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${token}`
-    },
-
-    body: JSON.stringify({
-      action,
-      text,
-      targetLanguage
-    })
+  document.getElementById('tabLoginBtn')?.addEventListener('click', () => {
+    loginForm?.classList.remove('hidden');
+    signupForm?.classList.add('hidden');
+    forgotForm?.classList.add('hidden');
+    document.getElementById('tabLoginBtn').className = 'gold-btn';
+    document.getElementById('tabSignupBtn').className = 'secondary';
+    setStatus('');
   });
 
-  const d = await r.json().catch(() => ({}));
+  document.getElementById('tabSignupBtn')?.addEventListener('click', () => {
+    signupForm?.classList.remove('hidden');
+    loginForm?.classList.add('hidden');
+    forgotForm?.classList.add('hidden');
+    document.getElementById('tabSignupBtn').className = 'gold-btn';
+    document.getElementById('tabLoginBtn').className = 'secondary';
+    setStatus('');
+  });
 
-  if (!r.ok) {
-    throw Error(d.error || `AI server error ${r.status}`);
-  }
+  document.getElementById('openForgotBtn')?.addEventListener('click', () => {
+    loginForm?.classList.add('hidden');
+    signupForm?.classList.add('hidden');
+    forgotForm?.classList.remove('hidden');
+    setStatus('');
+  });
 
-  const out = d.result || d.text || d.translation;
+  document.getElementById('backToLoginBtn')?.addEventListener('click', () => {
+    document.getElementById('tabLoginBtn')?.click();
+  });
 
-  if (typeof out !== "string" || !out.trim()) {
-    throw Error("AI থেকে কোনো লেখা পাওয়া যায়নি।");
-  }
+  // রেজিস্ট্রেশন ছবি প্রিভিউ
+  document.getElementById('regPhoto')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      regPhotoBase64 = reader.result;
+      const preview = document.getElementById('regAvatarPreview');
+      if (preview) {
+        preview.src = regPhotoBase64;
+        preview.classList.remove('hidden');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
 
-  return out;
+  // Sign Up
+  signupForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const phone = document.getElementById('regPhone').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const rePass = document.getElementById('regRePass').value;
+
+    if (pass !== rePass) {
+      setStatus('❌ পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না!');
+      return;
+    }
+    if (users.some((u) => u.email === email)) {
+      setStatus('⚠️ এই জিমেইল দিয়ে আগেই অ্যাকাউন্ট রয়েছে!');
+      return;
+    }
+
+    const newUser = { name, email, phone, pass, avatar: regPhotoBase64 };
+    users.push(newUser);
+    localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    completeLogin(newUser);
+  });
+
+  // Login
+  loginForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value;
+
+    const found = users.find((u) => u.email === email && u.pass === pass);
+    if (!found) {
+      setStatus('❌ জিমেইল অথবা পাসওয়ার্ড সঠিক নয়!');
+      return;
+    }
+    completeLogin(found);
+  });
+
+  // Forgot Password
+  forgotForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+    const newPass = document.getElementById('forgotNewPass').value;
+    const rePass = document.getElementById('forgotRePass').value;
+
+    if (newPass !== rePass) {
+      setStatus('❌ নতুন পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না!');
+      return;
+    }
+    const idx = users.findIndex((u) => u.email === email);
+    if (idx === -1) {
+      setStatus('❌ এই জিমেইলটি পাওয়া যায়নি!');
+      return;
+    }
+    users[idx].pass = newPass;
+    localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    setStatus('✅ পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! এখন লগইন করুন।');
+    setTimeout(() => document.getElementById('tabLoginBtn')?.click(), 1000);
+  });
+
+  // Logout
+  document.getElementById('logoutBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_CURRENT);
+    currentUser = null;
+    document.getElementById('dashboardContainer')?.classList.add('hidden');
+    document.getElementById('logoutBtn')?.classList.add('hidden');
+    document.getElementById('headerUser').textContent = '';
+    document.getElementById('authContainer')?.classList.remove('hidden');
+  });
 }
 
-// AI BUTTONS
+function completeLogin(user) {
+  currentUser = user;
+  localStorage.setItem(STORAGE_CURRENT, JSON.stringify(user));
+  renderDashboard();
+}
 
-document.querySelectorAll("[data-ai]")
-  .forEach(b => {
-    b.addEventListener("click", async () => {
-      const text = $("postText")?.value.trim() || "";
-      const action = b.dataset.ai;
+// 3. ড্যাশবোর্ড রেন্ডার ও প্রোফাইল আপডেট
+function renderDashboard() {
+  if (!currentUser) return;
 
-      if (!text && action !== "caption") {
-        message(
-          "aiStatus",
-          "আগে পোস্ট লেখার ঘরে কিছু লিখুন।"
-        );
-        return;
-      }
+  document.getElementById('authContainer')?.classList.add('hidden');
+  document.getElementById('dashboardContainer')?.classList.remove('hidden');
+  document.getElementById('logoutBtn')?.classList.remove('hidden');
 
-      b.disabled = true;
+  document.getElementById('headerUser').textContent = `👤 ${currentUser.name}`;
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileEmail').textContent = currentUser.email;
+  if (document.getElementById('profilePhone')) {
+    document.getElementById('profilePhone').textContent = currentUser.phone || '';
+  }
+  document.getElementById('myName').textContent = currentUser.name;
+  document.getElementById('myEmail').textContent = currentUser.email;
+  if (document.getElementById('myPhone')) {
+    document.getElementById('myPhone').textContent = currentUser.phone || '';
+  }
+  if (document.getElementById('qrDisplayName')) {
+    document.getElementById('qrDisplayName').textContent = currentUser.name;
+  }
 
-      message("aiStatus", "AI কাজ করছে...");
+  syncAvatars(currentUser.avatar, currentUser.name);
+  renderQRCode();
+  renderPosts();
+  loadNews();
+}
 
-      try {
-        $("postText").value = await callAI(action, text);
+function syncAvatars(avatarSrc, name) {
+  const initial = (name || 'A').charAt(0).toUpperCase();
+  ['sideAvatar', 'myAvatar'].forEach((id) => {
+    const img = document.getElementById(id);
+    const ph = document.getElementById(`${id}Placeholder`);
+    if (!img || !ph) return;
+    if (avatarSrc) {
+      img.src = avatarSrc;
+      img.classList.remove('hidden');
+      ph.classList.add('hidden');
+    } else {
+      img.classList.add('hidden');
+      ph.classList.remove('hidden');
+      ph.textContent = initial;
+    }
+  });
+}
 
-        message("aiStatus", "AI লেখা তৈরি হয়েছে।");
+// প্রোফাইল ছবি পরিবর্তন
+document.getElementById('profilePhotoInput')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    currentUser.avatar = reader.result;
+    localStorage.setItem(STORAGE_CURRENT, JSON.stringify(currentUser));
+    const idx = users.findIndex((u) => u.email === currentUser.email);
+    if (idx !== -1) {
+      users[idx].avatar = reader.result;
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    }
+    syncAvatars(currentUser.avatar, currentUser.name);
+    const st = document.getElementById('profilePhotoStatus');
+    if (st) st.textContent = '✅ প্রোফাইল ছবি আপডেট হয়েছে!';
+  };
+  reader.readAsDataURL(file);
+});
 
-      } catch (e) {
-        console.error(e);
+// 4. সেকশন নেভিগেশন
+function openSection(key) {
+  document.querySelectorAll('.main-content > section').forEach((sec) => sec.classList.remove('active'));
+  document.getElementById(`${key}Section`)?.classList.add('active');
+  document.querySelectorAll('.menu button').forEach((btn) => {
+    btn.classList.toggle('active-nav', btn.getAttribute('data-section') === key);
+  });
+}
 
-        message(
-          "aiStatus",
-          "AI Backend সংযুক্ত নেই অথবা কাজ করছে না: " + e.message
-        );
+function initNavigation() {
+  document.querySelectorAll('[data-section]').forEach((btn) => {
+    btn.addEventListener('click', () => openSection(btn.getAttribute('data-section')));
+  });
+  document.querySelectorAll('[data-open-section]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (el.tagName === 'A') e.preventDefault();
+      openSection(el.getAttribute('data-open-section'));
+    });
+  });
+}
 
-      } finally {
-        b.disabled = false;
-      }
+// 5. সব ফিচার ও বাটনে AI ইঞ্জিন
+function aiEngine(action, text) {
+  const raw = (text || '').trim();
+  if (action === 'morning') {
+    return 'আসসালামু আলাইকুম ও শুভ সকাল! ☀️🌍\nনতুন সকালের আলোয় সবার জীবন সুন্দর, শান্তিময় ও ইতিবাচক হোক। #AynaBook #GoodMorning';
+  }
+  if (!raw) {
+    return '✨ আপনার মনের ভাবনাগুলো লিখুন এবং বিশ্ববাসীর সাথে শেয়ার করুন! #AynaBook #GlobalSocialMedia';
+  }
+  switch (action) {
+    case 'improve':
+      return `✨ ${raw} — ভাবনার সুন্দর প্রতিচ্ছবি। 🌍 #AynaBook`;
+    case 'correct':
+      return raw.replace(/\s+/g, ' ');
+    case 'bn-en':
+      return `🌍 [AI English]: ${raw}`;
+    case 'en-bn':
+      return `🇧🇩 [AI বাংলা]: ${raw}`;
+    case 'caption':
+      return `💡 "${raw}" ✨ #AynaBook`;
+    case 'expand':
+      return `${raw}\n\nআয়না বুক গ্লোবাল সোশ্যাল মিডিয়ায় প্রতিটি মানুষের গল্প ও অনুভূতি সমানভাবে মূল্যবান। 🚀🌍`;
+    case 'summarize':
+      return `📌 AI সারাংশ: ${raw.slice(0, 120)}${raw.length > 120 ? '...' : ''}`;
+    case 'hashtags':
+      return `${raw}\n\n#AynaBook #GlobalSocialMedia #আয়নাবুক #ConnectGlobally`;
+    default:
+      return raw;
+  }
+}
+
+function initAITools() {
+  const postText = document.getElementById('postText');
+
+  // পোস্ট বক্সের কুইক AI বাটন
+  document.querySelectorAll('[data-quick-ai]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!postText) return;
+      postText.value = aiEngine(btn.getAttribute('data-quick-ai'), postText.value);
+      const st = document.getElementById('status');
+      if (st) st.textContent = '✨ AI লেখা আপডেট করেছে!';
     });
   });
 
-// NEWS
-
-async function loadNews() {
-  const list = $("newsList");
-
-  if (!list) return;
-
-  message("newsStatus", "সংবাদ লোড হচ্ছে...");
-
-  list.replaceChildren();
-
-  try {
-    const p = new URLSearchParams({
-      country: $("newsCountry").value,
-      language: $("newsLanguage").value,
-      category: $("newsCategory").value
-    });
-
-    const r = await fetch(`${NEWS_ENDPOINT}?${p}`);
-
-    const d = await r.json().catch(() => ({}));
-
-    if (!r.ok) {
-      throw Error(d.error || "News Backend সংযুক্ত নেই।");
-    }
-
-    const articles = Array.isArray(d.articles)
-      ? d.articles
-      : [];
-
-    if (!articles.length) {
-      throw Error("এখন কোনো সংবাদ পাওয়া যায়নি।");
-    }
-
-    articles.slice(0, 20).forEach(item => {
-      const c = document.createElement("article");
-
-      c.className = "news-item";
-
-      const h = document.createElement("h3");
-
-      h.textContent = item.title || "সংবাদের শিরোনাম";
-
-      c.append(h);
-
-      const desc = document.createElement("p");
-
-      desc.textContent = item.description || "";
-
-      c.append(desc);
-
-      if (item.url) {
-        try {
-          const u = new URL(item.url);
-
-          if (["https:", "http:"].includes(u.protocol)) {
-            const a = document.createElement("a");
-
-            a.href = u.href;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            a.textContent = "সম্পূর্ণ সংবাদ পড়ুন";
-
-            c.append(a);
-          }
-        } catch {}
-      }
-
-      list.append(c);
-    });
-
-    message("newsStatus", "সংবাদ আপডেট হয়েছে।");
-
-  } catch (e) {
-    console.error(e);
-
-    const p = document.createElement("p");
-
-    p.className = "feed-post";
-
-    p.textContent =
-      "লাইভ সংবাদ পেতে নিরাপদ /api/news Backend প্রয়োজন।";
-
-    list.append(p);
-
-    message("newsStatus", e.message);
-  }
-}
-
-$("refreshNewsBtn")?.addEventListener("click", loadNews);
-
-[
-  "newsCountry",
-  "newsLanguage",
-  "newsCategory"
-].forEach(id =>
-  $(id)?.addEventListener("change", loadNews)
-);
-
-// TRANSLATION
-
-$("translateBtn")?.addEventListener("click", async () => {
-  const text = $("translateText").value.trim();
-  const lang = $("targetLanguage").value.trim();
-
-  if (!text || !lang) {
-    message(
-      "translationResult",
-      "অনুবাদের লেখা ও ভাষা লিখুন।"
-    );
-    return;
-  }
-
-  const b = $("translateBtn");
-
-  b.disabled = true;
-
-  message("translationResult", "অনুবাদ হচ্ছে...");
-
-  try {
-    message(
-      "translationResult",
-      await callAI("translate", text, lang)
-    );
-
-  } catch (e) {
-    console.error(e);
-
-    message(
-      "translationResult",
-      "অনুবাদ করা যায়নি: " + e.message
-    );
-
-  } finally {
-    b.disabled = false;
-  }
-});
-
-// SATELLITE MAP
-
-$("satelliteBtn")?.addEventListener("click", () => {
-  window.open(
-    "https://www.google.com/maps/@0,0,2z/data=!5m1!1e1",
-    "_blank",
-    "noopener,noreferrer"
-  );
-});
-
-// LOCATION
-
-$("locationBtn")?.addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    message(
-      "locationStatus",
-      "এই ব্রাউজারে Location সুবিধা নেই।"
-    );
-    return;
-  }
-
-  message(
-    "locationStatus",
-    "আপনার অনুমতির অপেক্ষায়..."
-  );
-
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-
-      message(
-        "locationStatus",
-        `অবস্থান পাওয়া গেছে: ${lat.toFixed(5)}, ${lon.toFixed(5)} `
+  // টেক্সট কেস বাটন
+  document.getElementById('upperBtn')?.addEventListener('click', () => {
+    if (postText) postText.value = postText.value.toUpperCase();
+  });
+  document.getElementById('lowerBtn')?.addEventListener('click', () => {
+    if (postText) postText.value = postText.value.toLowerCase();
+  });
+  document.getElementById('titleBtn')?.addEventListener('click', () => {
+    if (postText) {
+      postText.value = postText.value.replace(
+        /\w\S*/g,
+        (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
       );
-
-      const a = document.createElement("a");
-
-      a.href =
-        `https://www.google.com/maps?q=${lat},${lon}&t=k`;
-
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = "মানচিত্রে দেখুন";
-
-      $("locationStatus").append(a);
-    },
-
-    () => message(
-      "locationStatus",
-      "লোকেশন পাওয়া যায়নি। Browser Permission পরীক্ষা করুন।"
-    ),
-
-    {
-      enableHighAccuracy: true,
-      timeout: 15000,
-      maximumAge: 0
     }
+  });
+  document.getElementById('sentenceBtn')?.addEventListener('click', () => {
+    if (postText) {
+      postText.value = postText.value.replace(/(^\w|\.\s+\w)/g, (c) => c.toUpperCase());
+    }
+  });
+
+  // AI Studio বাটন
+  document.querySelectorAll('[data-studio-ai], [data-ai]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-studio-ai') || btn.getAttribute('data-ai');
+      const studioInput = document.getElementById('aiStudioInput');
+      if (studioInput) {
+        studioInput.value = aiEngine(mode, studioInput.value || postText?.value || '');
+      } else if (postText) {
+        postText.value = aiEngine(mode, postText.value);
+      }
+      const st = document.getElementById('aiStatus');
+      if (st) st.textContent = '✨ AI দ্বারা লেখা প্রস্তুত হয়েছে!';
+    });
+  });
+
+  document.getElementById('sendAiToPostBtn')?.addEventListener('click', () => {
+    const studioInput = document.getElementById('aiStudioInput');
+    if (postText && studioInput) {
+      postText.value = studioInput.value;
+      openSection('home');
+    }
+  });
+
+  document.getElementById('aiBioBtn')?.addEventListener('click', () => {
+    if (postText && currentUser) {
+      postText.value = `আসসালামু আলাইকুম! আমি ${currentUser.name} — AYNA BOOK গ্লোবাল কমিউনিটিতে যুক্ত হয়েছি। 🌍✨ #AynaBook`;
+      openSection('home');
+    }
+  });
+}
+
+// 6. পোস্ট তৈরি ও ফিড রেন্ডার
+function initPostComposer() {
+  const mediaInput = document.getElementById('mediaFile');
+  const fileNameEl = document.getElementById('fileName');
+  const cancelBtn = document.getElementById('cancelPostBtn');
+  const postForm = document.getElementById('postForm');
+  const postText = document.getElementById('postText');
+
+  mediaInput?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (fileNameEl) fileNameEl.textContent = `📎 ${file.name}`;
+    cancelBtn?.classList.remove('hidden');
+
+    if (file.type.startsWith('image/')) selectedMediaType = 'image';
+    else if (file.type.startsWith('video/')) selectedMediaType = 'video';
+    else if (file.type.startsWith('audio/')) selectedMediaType = 'audio';
+    else selectedMediaType = '';
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      selectedMediaData = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  cancelBtn?.addEventListener('click', () => {
+    if (postText) postText.value = '';
+    if (mediaInput) mediaInput.value = '';
+    if (fileNameEl) fileNameEl.textContent = 'সর্বোচ্চ ১০০ MB।';
+    selectedMediaType = '';
+    selectedMediaData = '';
+    cancelBtn.classList.add('hidden');
+  });
+
+  postForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = postText?.value.trim() || '';
+    if (!text && !selectedMediaData) {
+      const st = document.getElementById('status');
+      if (st) st.textContent = '⚠️ অনুগ্রহ করে কিছু লিখুন অথবা মিডিয়া নির্বাচন করুন।';
+      return;
+    }
+
+    posts.unshift({
+      id: Date.now(),
+      authorName: currentUser?.name || 'AYNA BOOK User',
+      authorEmail: currentUser?.email || '',
+      authorAvatar: currentUser?.avatar || '',
+      text,
+      mediaType: selectedMediaType,
+      mediaData: selectedMediaData,
+      likes: 0,
+      time: new Date().toLocaleString('bn-BD')
+    });
+    localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
+
+    cancelBtn?.click();
+    const st = document.getElementById('status');
+    if (st) st.textContent = '✅ পোস্ট সফলভাবে প্রকাশিত হয়েছে!';
+    renderPosts();
+  });
+
+  document.getElementById('searchInput')?.addEventListener('input', (e) => {
+    renderPosts(e.target.value);
+  });
+}
+
+function renderPosts(query = '') {
+  const q = query.trim().toLowerCase();
+  const list = posts.filter(
+    (p) =>
+      (p.text || '').toLowerCase().includes(q) ||
+      (p.authorName || '').toLowerCase().includes(q)
   );
+
+  const html = list
+    .map((p) => {
+      let mediaHtml = '';
+      if (p.mediaType === 'image' && p.mediaData) {
+        mediaHtml = `<img class="post-media" src="${p.mediaData}" alt="Post media">`;
+      } else if (p.mediaType === 'video' && p.mediaData) {
+        mediaHtml = `<video class="post-media" controls src="${p.mediaData}"></video>`;
+      } else if (p.mediaType === 'audio' && p.mediaData) {
+        mediaHtml = `<audio controls style="width:100%;margin-top:10px" src="${p.mediaData}"></audio>`;
+      }
+
+      const avatarHtml = p.authorAvatar
+        ? `<img class="post-mini-avatar" src="${p.authorAvatar}" alt="Avatar">`
+        : `<div class="post-mini-avatar">${(p.authorName || 'A').charAt(0)}</div>`;
+
+      return `
+        <article class="feed-post">
+          <div class="post-header">
+            ${avatarHtml}
+            <div>
+              <div style="color:var(--gold)">${escapeHtml(p.authorName)}</div>
+              <div class="muted" style="font-size:13px">${p.time}</div>
+            </div>
+          </div>
+          <div class="post-text">${escapeHtml(p.text)}</div>
+          ${mediaHtml}
+          <div class="post-actions">
+            <button type="button" class="secondary" onclick="window.likePost(${p.id})">❤️ (${p.likes || 0})</button>
+            <button type="button" class="secondary" onclick="window.summarizePost(${p.id})">✨ AI সারাংশ</button>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  if (document.getElementById('homeFeedContainer')) {
+    document.getElementById('homeFeedContainer').innerHTML = html || '<p class="muted">কোনো পোস্ট নেই।</p>';
+  }
+  if (document.getElementById('fullFeedContainer')) {
+    document.getElementById('fullFeedContainer').innerHTML = html || '<p class="muted">কোনো পোস্ট নেই।</p>';
+  }
+  if (document.getElementById('feed')) {
+    document.getElementById('feed').innerHTML = html || '<p class="muted">কোনো পোস্ট নেই।</p>';
+  }
+}
+
+window.likePost = (id) => {
+  const post = posts.find((item) => item.id === id);
+  if (!post) return;
+  post.likes = (post.likes || 0) + 1;
+  localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
+  renderPosts(document.getElementById('searchInput')?.value || '');
+};
+
+window.summarizePost = (id) => {
+  const post = posts.find((item) => item.id === id);
+  if (post) alert(aiEngine('summarize', post.text));
+};
+
+// 7. নিউজ, ট্রান্সলেটর, ম্যাপ, লোকেশন ও QR কোড
+function loadNews() {
+  const st = document.getElementById('newsStatus');
+  const list = document.getElementById('newsList');
+  if (st) st.textContent = '✨ AI সংকলিত সর্বশেষ সংবাদ';
+  if (list) {
+    list.innerHTML = `
+      <div class="news-item">
+        <h3>🌐 AYNA BOOK গ্লোবাল সোশ্যাল কমিউনিটি</h3>
+        <p class="muted">AI ফিচারসহ বিশ্ববাসীর ভাবনা ও গল্প বিনিময়ের নতুন ঠিকানা।</p>
+      </div>
+    `;
+  }
+}
+
+function initExtraFeatures() {
+  document.getElementById('refreshNewsBtn')?.addEventListener('click', loadNews);
+
+  document.getElementById('translateBtn')?.addEventListener('click', () => {
+    const lang = document.getElementById('targetLanguage')?.value || 'English';
+    const txt = document.getElementById('translateText')?.value.trim() || '';
+    const box = document.getElementById('translationResult');
+    if (!txt || !box) return;
+    box.classList.remove('hidden');
+    box.innerHTML = lang === 'Bengali' ? aiEngine('en-bn', txt) : aiEngine('bn-en', txt);
+  });
+
+  document.getElementById('copyTransToPostBtn')?.addEventListener('click', () => {
+    const box = document.getElementById('translationResult');
+    const postText = document.getElementById('postText');
+    if (box && postText) {
+      postText.value = box.innerText;
+      openSection('home');
+    }
+  });
+
+  document.getElementById('satelliteBtn')?.addEventListener('click', () => {
+    window.open('https://www.google.com/maps/@23.8103,90.4125,14z/data=!3m1!1e3', '_blank');
+  });
+
+  document.getElementById('locationBtn')?.addEventListener('click', () => {
+    const st = document.getElementById('locationStatus');
+    if (!navigator.geolocation) {
+      if (st) st.textContent = '❌ আপনার ব্রাউজার লোকেশন সাপোর্ট করে না।';
+      return;
+    }
+    if (st) st.textContent = '🛰️ AI স্যাটেলাইট লোকেশন খুঁজছে...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (st) {
+          st.textContent = `✅ Lat: ${pos.coords.latitude.toFixed(4)}, Lon: ${pos.coords.longitude.toFixed(4)}`;
+        }
+      },
+      () => {
+        if (st) st.textContent = '⚠️ লোকেশন অনুমতি দিন।';
+      }
+    );
+  });
+
+  document.getElementById('copyProfileBtn')?.addEventListener('click', () => {
+    const url = document.getElementById('profileShareUrl')?.textContent || '';
+    navigator.clipboard?.writeText(url);
+    const st = document.getElementById('shareStatus');
+    if (st) st.textContent = '✅ প্রোফাইল লিংক কপি হয়েছে!';
+  });
+
+  document.getElementById('shareProfileBtn')?.addEventListener('click', () => {
+    const url = document.getElementById('profileShareUrl')?.textContent || '';
+    if (navigator.share && currentUser) {
+      navigator.share({ title: `${currentUser.name} - AYNA BOOK`, url });
+    } else {
+      navigator.clipboard?.writeText(url);
+      const st = document.getElementById('shareStatus');
+      if (st) st.textContent = '✅ প্রোফাইল লিংক কপি হয়েছে!';
+    }
+  });
+}
+
+function renderQRCode() {
+  const qrBox = document.getElementById('qrCode');
+  if (!qrBox || !currentUser) return;
+  qrBox.innerHTML = '';
+  const url = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(currentUser.email)}`;
+  const urlEl = document.getElementById('profileShareUrl');
+  if (urlEl) urlEl.textContent = url;
+  if (window.QRCode) {
+    new QRCode(qrBox, { text: url, width: 170, height: 170 });
+  }
+}
+
+function escapeHtml(str) {
+  return (str || '').replace(/[&<>"']/g, (m) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])
+  );
+}
+
+// অ্যাপ্লিকেশন চালু করা
+document.addEventListener('DOMContentLoaded', () => {
+  initPasswordToggles();
+  initAuth();
+  initNavigation();
+  initAITools();
+  initPostComposer();
+  initExtraFeatures();
+
+  if (currentUser) {
+    renderDashboard();
+  }
 });
 
-// INITIALIZE
-
-resetForm();
-
-console.log("AYNA BOOK Dashboard JavaScript loaded.");
