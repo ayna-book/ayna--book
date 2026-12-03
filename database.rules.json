@@ -1,180 +1,56 @@
- // ayna-posts-rtdb.js
-// AYNA BOOK — Realtime Database Posts Service (Matches Strict RTDB Rules)
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
 
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getDatabase, ref, push, set, update, remove, get, onValue
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    "posts": {
+      ".read": "auth != null",
 
-// Rules অনুযায়ী অনুমোদিত ঠিক এই ফিল্ডগুলোই কেবল পাঠানো/রাখা যাবে ($other: false)
-const ALLOWED_FIELDS = new Set([
-  "userId",
-  "displayName",
-  "userEmail",
-  "text",
-  "createdAt",
-  "updatedAt",
-  "mediaUrl",
-  "mediaPath",
-  "mediaType"
-]);
+      "$postId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && (!newData.exists() || newData.child('userId').val() === auth.uid)))",
 
-function sanitizePostPayload(raw = {}, { isUpdate = false, existingUserId = null } = {}) {
-  const auth = getAuth();
-  const user = auth.currentUser;
-  if (!user) {
-    throw new Error("AUTH_REQUIRED: পোস্ট করতে বা পরিবর্তন করতে Firebase Login প্রয়োজন (auth != null)।");
-  }
+        ".validate": "!newData.exists() || (newData.hasChildren(['userId', 'displayName', 'text']) && newData.child('userId').isString() && newData.child('displayName').isString() && newData.child('text').isString())",
 
-  const ownerUid = isUpdate ? (existingUserId || user.uid) : user.uid;
-  if (ownerUid !== user.uid) {
-    throw new Error("PERMISSION_DENIED: কেবল নিজের পোস্টই পরিবর্তন বা মুছা যাবে।");
-  }
+        "userId": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
 
-  const displayName = String(
-    raw.displayName ?? user.displayName ?? (user.email ? user.email.split("@")[0] : "AYNA User")
-  ).trim().slice(0, 100);
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
 
-  const text = String(raw.text ?? "").slice(0, 10000);
-  if (!displayName || !text.trim()) {
-    throw new Error("INVALID_DATA: displayName এবং text বাধ্যতামূলক এবং স্ট্রিং হতে হবে।");
-  }
+        "userEmail": {
+          ".validate": "newData.isString() && newData.val().length <= 254"
+        },
 
-  const now = Date.now();
-  const clean = {
-    userId: user.uid,
-    displayName,
-    text,
-    updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : now
-  };
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 10000"
+        },
 
-  if (!isUpdate) {
-    clean.createdAt = Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : now;
-  }
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
 
-  const email = raw.userEmail ?? user.email;
-  if (typeof email === "string" && email.trim().length > 0) {
-    clean.userEmail = email.trim().slice(0, 254);
-  }
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
 
-  if (typeof raw.mediaUrl === "string" && raw.mediaUrl.trim().length > 0) {
-    clean.mediaUrl = raw.mediaUrl.trim().slice(0, 2048);
-  }
+        "mediaUrl": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
 
-  if (typeof raw.mediaPath === "string" && raw.mediaPath.trim().length > 0) {
-    clean.mediaPath = raw.mediaPath.trim().slice(0, 512);
-  }
+        "mediaPath": {
+          ".validate": "newData.isString() && newData.val().length <= 512"
+        },
 
-  if (typeof raw.mediaType === "string" && raw.mediaType.trim().length > 0) {
-    clean.mediaType = raw.mediaType.trim().slice(0, 100);
-  }
+        "mediaType": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
 
-  // Rules-এর $other: false অনুযায়ী অন্য কোনো কী থাকলে বাদ দেওয়া হবে
-  for (const key of Object.keys(clean)) {
-    if (!ALLOWED_FIELDS.has(key)) {
-      delete clean[key];
-    }
-  }
-
-  return clean;
-}
-
-export const AynaPostsRTDB = {
-  // ১. নতুন পোস্ট তৈরি করা (/posts/$postId)
-  async createPost(input, appInstance = null) {
-    const db = getDatabase(appInstance || undefined);
-    const payload = sanitizePostPayload(input, { isUpdate: false });
-    const postsListRef = ref(db, "posts");
-    const newPostRef = push(postsListRef);
-    await set(newPostRef, payload);
-    return { ok: true, postId: newPostRef.key, post: payload };
-  },
-
-  // ২. নিজের পোস্ট আপডেট করা
-  async updatePost(postId, updates, appInstance = null) {
-    if (!postId) throw new Error("INVALID_POST_ID");
-    const auth = getAuth(appInstance || undefined);
-    const user = auth.currentUser;
-    if (!user) throw new Error("AUTH_REQUIRED");
-
-    const db = getDatabase(appInstance || undefined);
-    const postRef = ref(db, `posts/${postId}`);
-    const snap = await get(postRef);
-
-    if (!snap.exists()) {
-      throw new Error("NOT_FOUND: পোস্টটি পাওয়া যায়নি।");
-    }
-
-    const current = snap.val();
-    const merged = {
-      ...current,
-      ...updates,
-      userId: user.uid,
-      createdAt: typeof current.createdAt === "number" ? current.createdAt : Date.now(),
-      updatedAt: Date.now()
-    };
-
-    const payload = sanitizePostPayload(merged, {
-      isUpdate: true,
-      existingUserId: current.userId
-    });
-
-    await update(postRef, payload);
-    return { ok: true, postId, post: payload };
-  },
-
-  // ৩. নিজের পোস্ট মুছে ফেলা
-  async deletePost(postId, appInstance = null) {
-    if (!postId) throw new Error("INVALID_POST_ID");
-    const auth = getAuth(appInstance || undefined);
-    const user = auth.currentUser;
-    if (!user) throw new Error("AUTH_REQUIRED");
-
-    const db = getDatabase(appInstance || undefined);
-    const postRef = ref(db, `posts/${postId}`);
-    const snap = await get(postRef);
-
-    if (!snap.exists()) {
-      throw new Error("NOT_FOUND");
-    }
-    if (snap.val().userId !== user.uid) {
-      throw new Error("PERMISSION_DENIED: অন্যের পোস্ট মুছা যাবে না।");
-    }
-
-    await remove(postRef);
-    return { ok: true, postId, deleted: true };
-  },
-
-  // ৪. লগইন করা ইউজারের জন্য /posts লাইভ শোনা (auth != null)
-  subscribePosts(onData, onError, appInstance = null) {
-    const auth = getAuth(appInstance || undefined);
-    if (!auth.currentUser) {
-      if (typeof onError === "function") {
-        onError(new Error("AUTH_REQUIRED: /posts পড়তে লগইন আবশ্যক।"));
-      }
-      return () => {};
-    }
-
-    const db = getDatabase(appInstance || undefined);
-    const postsRef = ref(db, "posts");
-
-    return onValue(
-      postsRef,
-      (snapshot) => {
-        const list = [];
-        if (snapshot.exists()) {
-          snapshot.forEach((child) => {
-            list.push({ id: child.key, ...child.val() });
-          });
-          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        "$other": {
+          ".validate": false
         }
-        if (typeof onData === "function") onData(list);
-      },
-      (err) => {
-        if (typeof onError === "function") onError(err);
       }
-    );
+    }
   }
-};
-
-window.AYNA_POSTS_RTDB = AynaPostsRTDB;
+}
