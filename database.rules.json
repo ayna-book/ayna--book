@@ -1,111 +1,56 @@
+
 {
   "rules": {
     ".read": false,
     ".write": false,
 
-    "users": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    },
-
     "posts": {
       ".read": "auth != null",
+
       "$postId": {
-        ".read": "auth != null",
-        ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)"
-      }
-    },
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && (!newData.exists() || newData.child('userId').val() === auth.uid)))",
 
-    "postLikes": {
-      "$postId": {
-        "$uid": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid"
+        ".validate": "!newData.exists() || (newData.hasChildren(['userId', 'displayName', 'text']) && newData.child('userId').isString() && newData.child('displayName').isString() && newData.child('text').isString())",
+
+        "userId": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+
+        "userEmail": {
+          ".validate": "newData.isString() && newData.val().length <= 254"
+        },
+
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 10000"
+        },
+
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "mediaUrl": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "mediaPath": {
+          ".validate": "newData.isString() && newData.val().length <= 512"
+        },
+
+        "mediaType": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+
+        "$other": {
+          ".validate": false
         }
-      }
-    },
-
-    "postComments": {
-      "$postId": {
-        "$commentId": {
-          ".read": "auth != null",
-          ".write": "auth != null && (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)"
-        }
-      }
-    },
-
-    "postShares": {
-      "$postId": {
-        "$uid": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid"
-        }
-      }
-    },
-
-    "postReactions": {
-      "$postId": {
-        "$uid": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid"
-        }
-      }
-    },
-
-    "loginActivity": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    },
-
-    "presence": {
-      "$uid": {
-        ".read": "auth != null",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    },
-
-    "typing": {
-      "$chatId": {
-        "$uid": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid"
-        }
-      }
-    },
-
-    "chats": {
-      "$chatId": {
-        ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
-        ".write": "auth != null && (data.child('members').child(auth.uid).val() === true || newData.child('members').child(auth.uid).val() === true)"
-      }
-    },
-
-    "messages": {
-      "$chatId": {
-        "$messageId": {
-          ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
-          ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true"
-        }
-      }
-    },
-
-    "notifications": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        "$notificationId": {
-          ".write": "auth != null"
-        }
-      }
-    },
-
-    "calls": {
-      "$callId": {
-        ".read": "auth != null && (data.child('callerId').val() === auth.uid || data.child('receiverId').val() === auth.uid)",
-        ".write": "auth != null && (newData.child('callerId').val() === auth.uid || newData.child('receiverId').val() === auth.uid)"
       }
     }
   }
