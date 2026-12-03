@@ -1,256 +1,1242 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07152f">
-  <meta name="description" content="AYNA BOOK — বিশ্বজুড়ে মানুষের সঙ্গে যুক্ত হোন।">
-  <title>AYNA BOOK | Login & Registration</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#060d21">
+<title>AYNA BOOK | Connect with the World</title>
+
+<style>
+:root {
+  --bg:#050a18;
+  --navy:#081632;
+  --panel:#10264a;
+  --gold:#ffe64d;
+  --gold-light:#fff6b3;
+  --cyan:#38f2ff;
+  --white:#fff;
+  --muted:#d5deed;
+  --border:rgba(255,230,77,.65);
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:100px;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  overflow-x:hidden;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(56,242,255,.10),transparent 35%),
+    radial-gradient(circle at 85% 20%,rgba(255,230,77,.10),transparent 40%),
+    var(--bg);
+  color:var(--white);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  font-size:16px;
+  line-height:1.6;
+}
+
+button,input,textarea,select {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:linear-gradient(180deg,#122659,#060d21);
+  border-bottom:2px solid var(--gold);
+  padding:12px 16px;
+}
+
+.header-inner {
+  max-width:1200px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--gold-light);
+  font-size:clamp(25px,5vw,42px);
+  font-weight:1000;
+  letter-spacing:1px;
+  text-shadow:0 0 15px rgba(255,230,77,.7);
+}
+
+.brand-star {
+  color:white;
+  display:inline-block;
+  animation:starPulse 1s infinite alternate;
+}
+
+@keyframes starPulse {
+  from {
+    transform:scale(1);
+    text-shadow:0 0 8px white;
+  }
+  to {
+    transform:scale(1.25);
+    text-shadow:0 0 15px white,0 0 35px white;
+  }
+}
+
+.header-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.container {
+  width:min(1100px,94%);
+  margin:auto;
+  padding:20px 0 110px;
+}
+
+.panel {
+  background:linear-gradient(155deg,#183568,#08152f);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  margin:18px 0;
+  box-shadow:0 8px 25px #0008,0 0 15px #ffe64d18;
+}
+
+h1,h2,h3 {
+  color:var(--gold-light);
+  line-height:1.35;
+}
+
+h1 {
+  font-size:clamp(25px,5vw,38px);
+}
+
+h2 {
+  font-size:clamp(20px,4vw,27px);
+}
+
+p {
+  overflow-wrap:anywhere;
+}
+
+.muted {
+  color:var(--muted);
+}
+
+.gold-btn,
+.primary-btn {
+  background:linear-gradient(145deg,#fff2a8,#e4b832,#a87508);
+  color:#211900;
+  border:1px solid var(--gold-light);
+  border-radius:11px;
+  padding:12px 18px;
+  font-weight:900;
+  box-shadow:0 4px 12px #0006;
+}
+
+.secondary-btn,
+.feature-btn {
+  background:linear-gradient(145deg,#294575,#09162e);
+  color:white;
+  border:1px solid var(--gold);
+  border-radius:11px;
+  padding:12px 16px;
+  font-weight:800;
+}
+
+.full {
+  width:100%;
+  margin:8px 0;
+}
+
+.button-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:14px 0;
+}
+
+.button-row > button {
+  flex:1;
+  min-width:120px;
+}
+
+.text-btn {
+  background:transparent;
+  border:0;
+  color:var(--gold-light);
+  text-decoration:underline;
+  padding:10px;
+}
+
+label {
+  display:block;
+  margin:10px 0 4px;
+  color:var(--gold-light);
+  font-weight:700;
+}
+
+input,textarea,select {
+  display:block;
+  width:100%;
+  background:#050b1c;
+  color:white;
+  border:1px solid #9babc4;
+  border-radius:10px;
+  padding:13px;
+  margin:6px 0 12px;
+  outline:none;
+}
+
+input:focus,textarea:focus,select:focus {
+  border-color:var(--gold);
+  box-shadow:0 0 0 2px #ffe64d30;
+}
+
+input::placeholder,textarea::placeholder {
+  color:#aebbd0;
+}
+
+input[type="file"] {
+  padding:10px;
+}
+
+input[type="file"]::file-selector-button {
+  background:#294575;
+  color:white;
+  border:1px solid var(--gold);
+  border-radius:7px;
+  padding:8px 12px;
+  margin-right:10px;
+}
+
+.password-wrap {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.password-wrap input {
+  flex:1;
+  min-width:0;
+}
+
+.toggle-pass {
+  flex-shrink:0;
+  padding:11px 13px;
+  border:1px solid var(--gold);
+  background:#294575;
+  color:white;
+  border-radius:9px;
+}
+
+.auth-wrap {
+  max-width:560px;
+  margin:25px auto;
+}
+
+.auth-panel {
+  padding:clamp(16px,4vw,28px);
+}
+
+.auth-tabs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin:18px 0;
+}
+
+.auth-tabs button {
+  min-height:48px;
+}
+
+.hidden,
+[hidden] {
+  display:none !important;
+}
+
+.avatar {
+  display:block;
+  width:120px;
+  height:120px;
+  border:3px solid var(--gold);
+  border-radius:50%;
+  object-fit:cover;
+  margin:12px auto;
+  background:#172d50;
+}
+
+.preview-label {
+  text-align:center;
+  color:var(--muted);
+}
+
+.status {
+  min-height:28px;
+  color:var(--gold-light);
+  overflow-wrap:anywhere;
+  margin-top:12px;
+}
+
+.feature-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+
+.feature-card {
+  background:#0a1a35;
+  border:1px solid var(--gold);
+  border-radius:13px;
+  padding:16px;
+  text-align:center;
+}
+
+.feature-icon {
+  font-size:32px;
+}
+
+.feature-card h3 {
+  font-size:17px;
+  margin:8px 0;
+}
+
+.profile-layout {
+  display:flex;
+  gap:20px;
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+
+.profile-photo {
+  width:140px;
+  height:150px;
+  object-fit:cover;
+  border:3px solid var(--gold);
+  border-radius:13px;
+  background:#10264a;
+}
+
+.profile-details {
+  flex:1;
+  min-width:200px;
+}
+
+.profile-details h2 {
+  margin-top:0;
+}
+
+.qr-placeholder {
+  width:150px;
+  min-height:150px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:12px;
+  background:white;
+  color:#111;
+  border-radius:10px;
+  margin-top:12px;
+}
+
+.ai-output {
+  background:#050b1c;
+  border:1px solid var(--cyan);
+  color:var(--gold-light);
+  border-radius:10px;
+  padding:14px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.radar-canvas {
+  width:min(100%,520px);
+  height:auto;
+  display:block;
+  margin:16px auto;
+  border:3px solid var(--cyan);
+  border-radius:50%;
+  background:#030814;
+  box-shadow:0 0 20px #38f2ff55;
+}
+
+video {
+  display:block;
+  width:100%;
+  max-height:450px;
+  background:#000;
+  border:2px solid var(--gold);
+  border-radius:12px;
+}
+
+textarea {
+  min-height:120px;
+  resize:vertical;
+  line-height:1.6;
+}
+
+.notice {
+  display:none;
+  position:fixed;
+  top:85px;
+  left:50%;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:92%;
+  z-index:120;
+  background:#0a1636;
+  color:white;
+  border:2px solid var(--gold);
+  border-radius:12px;
+  padding:12px 18px;
+  text-align:center;
+  box-shadow:0 5px 20px #0009;
+}
+
+.bottom-dock {
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:80;
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  background:linear-gradient(180deg,#122659,#060d21);
+  border-top:2px solid var(--gold);
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+}
+
+.bottom-dock a {
+  color:white;
+  text-decoration:none;
+  text-align:center;
+  font-size:12px;
+  font-weight:800;
+  padding:4px 2px;
+}
+
+.bottom-dock span {
+  display:block;
+  font-size:22px;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:25px 15px 110px;
+}
+
+@media(max-width:700px) {
+  .feature-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .header-inner {
+    justify-content:center;
+  }
+
+  .header-actions {
+    width:100%;
+  }
+
+  .header-actions button {
+    flex:1;
+  }
+}
+
+@media(max-width:400px) {
+  .container {
+    width:94%;
+  }
+
+  .panel {
+    padding:14px;
+  }
+
+  .feature-grid {
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+
+  .bottom-dock a {
+    font-size:10px;
+  }
+
+  .bottom-dock span {
+    font-size:19px;
+  }
+}
+</style>
 </head>
 
-<body class="auth-page">
+<body>
 
-  <header class="auth-header">
-    <a href="./index.html" class="brand" aria-label="AYNA BOOK Home">
-      <span class="brand-symbol">✦</span> AYNA BOOK
-    </a>
-    <span class="header-tagline">Connect with the World</span>
-  </header>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      ✦ AYNA BOOK <span class="brand-star">★</span>
+    </div>
 
-  <main class="auth-wrap">
+    <div class="header-actions">
+      <button type="button" class="secondary-btn" id="uhdSoundTestBtn">
+        🔊 সাউন্ড
+      </button>
+      <button type="button" class="secondary-btn" id="speakTimeBtn">
+        🕒 সময় বলুন
+      </button>
+    </div>
+  </div>
+</header>
 
-    <section class="auth-panel">
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
 
-      <div class="auth-logo">✦</div>
+<main class="container">
 
-      <h1>Welcome to <span>AYNA BOOK</span></h1>
+  <!-- Welcome and Authentication -->
+  <section class="panel auth-wrap auth-panel" id="authSection">
 
-      <p class="auth-subtitle">
-        বিশ্বজুড়ে মানুষের সঙ্গে যুক্ত হোন।
-        আপনার গল্প, ভাবনা ও মুহূর্ত ভাগ করে নিন।
-      </p>
+    <h1>Welcome to AYNA BOOK</h1>
+    <p class="muted">বিশ্বজুড়ে মানুষের সঙ্গে যুক্ত হোন। আপনার গল্প, ভাবনা ও সৃজনশীলতা ভাগ করে নিন।</p>
 
-      <div class="auth-tabs">
-        <button id="tabLoginBtn" class="auth-tab active" type="button">
-          Login
-        </button>
+    <div class="auth-tabs">
+      <button type="button" id="tabLoginBtn" class="gold-btn">
+        Login
+      </button>
+      <button type="button" id="tabSignupBtn" class="secondary-btn">
+        Create Account
+      </button>
+    </div>
 
-        <button id="tabSignupBtn" class="auth-tab" type="button">
-          Create Account
-        </button>
-      </div>
+    <!-- LOGIN FORM: auth.js এর সঙ্গে সংযুক্ত -->
+    <form id="loginForm">
 
-      <!-- LOGIN FORM -->
-      <form id="loginForm" class="auth-form">
+      <h2>Welcome Back!</h2>
+      <p class="muted">আপনার অ্যাকাউন্টে প্রবেশ করুন।</p>
 
-        <h2>Welcome Back!</h2>
-        <p class="form-description">আপনার অ্যাকাউন্টে প্রবেশ করুন।</p>
+      <label for="loginEmail">Gmail / Email</label>
+      <input
+        id="loginEmail"
+        type="email"
+        autocomplete="username"
+        required
+        placeholder="name@gmail.com"
+      >
 
-        <label for="loginEmail">Gmail / Email</label>
+      <label for="loginPass">Password</label>
+      <div class="password-wrap">
         <input
-          id="loginEmail"
-          type="email"
-          autocomplete="username"
-          placeholder="name@gmail.com"
+          id="loginPass"
+          type="password"
+          autocomplete="current-password"
           required
+          placeholder="আপনার পাসওয়ার্ড"
         >
-
-        <label for="loginPass">Password</label>
-
-        <div class="password-wrap">
-          <input
-            id="loginPass"
-            type="password"
-            autocomplete="current-password"
-            placeholder="আপনার পাসওয়ার্ড"
-            required
-          >
-
-          <button
-            type="button"
-            class="toggle-pass"
-            data-toggle-pass="loginPass"
-            aria-label="Show password"
-            aria-pressed="false"
-          >👁️</button>
-        </div>
-
-        <button class="gold-btn full auth-submit" type="submit">
-          Login
-        </button>
-
-        <button id="openForgotBtn" class="text-btn" type="button">
-          Forgot Password?
-        </button>
-
-      </form>
-
-      <!-- REGISTRATION FORM -->
-      <form id="signupForm" class="auth-form hidden">
-
-        <h2>Create New Account</h2>
-        <p class="form-description">
-          AYNA BOOK-এ যোগ দিতে নিচের তথ্যগুলো পূরণ করুন।
-        </p>
-
-        <div class="photo-upload-box">
-
-          <div class="photo-preview-wrap">
-            <img
-              id="regAvatarPreview"
-              class="avatar hidden"
-              alt="Profile Photo Preview"
-            >
-
-            <div id="regAvatarPlaceholder" class="avatar-placeholder">
-              👤
-            </div>
-          </div>
-
-          <label for="regPhoto">Profile Photo</label>
-
-          <input
-            id="regPhoto"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-          >
-
-          <small>JPG, PNG অথবা WEBP · সর্বোচ্চ ৫ MB</small>
-
-        </div>
-
-        <label for="regName">Full Name</label>
-        <input
-          id="regName"
-          type="text"
-          maxlength="80"
-          autocomplete="name"
-          placeholder="আপনার পূর্ণ নাম"
-          required
-        >
-
-        <label for="regEmail">Gmail / Email</label>
-        <input
-          id="regEmail"
-          type="email"
-          autocomplete="email"
-          placeholder="name@gmail.com"
-          required
-        >
-
-        <label for="regPhone">Phone Number</label>
-        <input
-          id="regPhone"
-          type="tel"
-          autocomplete="tel"
-          maxlength="20"
-          placeholder="+8801XXXXXXXXX"
-          required
-        >
-
-        <label for="regPass">Password</label>
-
-        <div class="password-wrap">
-          <input
-            id="regPass"
-            type="password"
-            minlength="6"
-            autocomplete="new-password"
-            placeholder="কমপক্ষে ৬ অক্ষর"
-            required
-          >
-
-          <button
-            type="button"
-            class="toggle-pass"
-            data-toggle-pass="regPass"
-            aria-label="Show password"
-            aria-pressed="false"
-          >👁️</button>
-        </div>
-
-        <label for="regRePass">Re-enter Password</label>
-
-        <div class="password-wrap">
-          <input
-            id="regRePass"
-            type="password"
-            minlength="6"
-            autocomplete="new-password"
-            placeholder="পুনরায় পাসওয়ার্ড লিখুন"
-            required
-          >
-
-          <button
-            type="button"
-            class="toggle-pass"
-            data-toggle-pass="regRePass"
-            aria-label="Show password"
-            aria-pressed="false"
-          >👁️</button>
-        </div>
-
-        <button class="gold-btn full auth-submit" type="submit">
-          Create Account
-        </button>
-
-      </form>
-
-      <!-- FORGOT PASSWORD FORM -->
-      <form id="forgotForm" class="auth-form hidden">
-
-        <h2>Reset Password</h2>
-
-        <p class="form-description">
-          আপনার অ্যাকাউন্টের ইমেইল ঠিকানা দিন।
-          পাসওয়ার্ড পরিবর্তনের লিংক পাঠানো হবে।
-        </p>
-
-        <label for="forgotEmail">Gmail / Email</label>
-
-        <input
-          id="forgotEmail"
-          type="email"
-          autocomplete="email"
-          placeholder="name@gmail.com"
-          required
-        >
-
-        <button class="gold-btn full auth-submit" type="submit">
-          Send Reset Email
-        </button>
-
         <button
-          id="backToLoginBtn"
-          class="secondary full"
           type="button"
-        >
-          Back to Login
-        </button>
-
-      </form>
-
-      <p id="authStatus" class="status" role="status" aria-live="polite"></p>
-
-      <div class="auth-security">
-        <span>🔒</span>
-        <span>আপনার অ্যাকাউন্টের নিরাপত্তা আমাদের অগ্রাধিকার।</span>
+          class="toggle-pass"
+          data-toggle-pass="loginPass"
+          aria-label="পাসওয়ার্ড দেখান বা লুকান"
+        >👁️</button>
       </div>
 
-    </section>
+      <button class="gold-btn full" type="submit">
+        🔓 Login
+      </button>
 
-    <p class="auth-bottom-text">
-      Share Your World · Connect Your People · AYNA BOOK
+      <button id="openForgotBtn" class="text-btn" type="button">
+        Forgot Password?
+      </button>
+
+    </form>
+
+    <!-- REGISTRATION FORM: auth.js এর সঙ্গে সংযুক্ত -->
+    <form id="signupForm" class="hidden">
+
+      <h2>Create New Account</h2>
+      <p class="muted">AYNA BOOK-এ যোগ দিতে নিচের তথ্যগুলো পূরণ করুন।</p>
+
+      <label for="regPhoto">🎀 Profile Photo</label>
+      <input
+        id="regPhoto"
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+      >
+
+      <p class="preview-label">🖼️ Profile Preview</p>
+      <img
+        id="regAvatarPreview"
+        class="avatar hidden"
+        alt="Profile Photo Preview"
+      >
+
+      <label for="regName">👤 Full Name</label>
+      <input
+        id="regName"
+        type="text"
+        required
+        maxlength="80"
+        autocomplete="name"
+        placeholder="আপনার পূর্ণ নাম"
+      >
+
+      <label for="regEmail">✉️ Gmail / Email</label>
+      <input
+        id="regEmail"
+        type="email"
+        required
+        autocomplete="email"
+        placeholder="name@gmail.com"
+      >
+
+      <label for="regPhone">📞 Phone Number</label>
+      <input
+        id="regPhone"
+        type="tel"
+        required
+        autocomplete="tel"
+        placeholder="+8801XXXXXXXXX"
+      >
+
+      <label for="regPass">🔒 Password</label>
+      <div class="password-wrap">
+        <input
+          id="regPass"
+          type="password"
+          required
+          minlength="6"
+          autocomplete="new-password"
+          placeholder="কমপক্ষে ৬ অক্ষর"
+        >
+        <button
+          type="button"
+          class="toggle-pass"
+          data-toggle-pass="regPass"
+        >👁️</button>
+      </div>
+
+      <label for="regRePass">🔒 Re-enter Password</label>
+      <div class="password-wrap">
+        <input
+          id="regRePass"
+          type="password"
+          required
+          minlength="6"
+          autocomplete="new-password"
+          placeholder="পাসওয়ার্ড আবার লিখুন"
+        >
+        <button
+          type="button"
+          class="toggle-pass"
+          data-toggle-pass="regRePass"
+        >👁️</button>
+      </div>
+
+      <button class="gold-btn full" type="submit">
+        ✅ Create Account
+      </button>
+
+    </form>
+
+    <!-- PASSWORD RESET FORM -->
+    <form id="forgotForm" class="hidden">
+
+      <h2>Reset Password</h2>
+      <p class="muted">আপনার অ্যাকাউন্টের ইমেইল ঠিকানা দিন।</p>
+
+      <label for="forgotEmail">Gmail / Email</label>
+      <input
+        id="forgotEmail"
+        type="email"
+        required
+        placeholder="name@gmail.com"
+      >
+
+      <button class="gold-btn full" type="submit">
+        Send Reset Email
+      </button>
+
+      <button
+        id="backToLoginBtn"
+        class="secondary-btn full"
+        type="button"
+      >
+        Back to Login
+      </button>
+
+    </form>
+
+    <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+
+  </section>
+
+  <!-- Feature introduction -->
+  <section class="panel" id="homeSection">
+    <h2>🌍 Connect with the World</h2>
+    <p class="muted">
+      AYNA BOOK একটি সামাজিক যোগাযোগমাধ্যম। মানুষের সঙ্গে যুক্ত হোন,
+      পোস্ট শেয়ার করুন এবং নতুন অভিজ্ঞতা তৈরি করুন।
     </p>
 
-  </main>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">👤</div>
+        <h3>Profile</h3>
+        <p class="muted">নিজের প্রোফাইল তৈরি করুন।</p>
+      </div>
 
-  <footer class="auth-footer">
-    © 2026 AYNA BOOK. All Rights Reserved.
-  </footer>
+      <div class="feature-card">
+        <div class="feature-icon">✍️</div>
+        <h3>Posts</h3>
+        <p class="muted">লেখা ও ছবি শেয়ার করুন।</p>
+      </div>
 
-  <script type="module" src="./auth.js"></script>
+      <div class="feature-card">
+        <div class="feature-icon">🎬</div>
+        <h3>Video</h3>
+        <p class="muted">ভিডিও কনটেন্ট তৈরি করুন।</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <h3>Chat</h3>
+        <p class="muted">বন্ধুদের সঙ্গে যোগাযোগ করুন।</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Hub</h3>
+        <p class="muted">AI সহায়তার পরিকল্পনা।</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📡</div>
+        <h3>Radar & Compass</h3>
+        <p class="muted">কম্পাস ও রাডার ইন্টারফেস।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Profile preview -->
+  <section class="panel" id="profileSection">
+    <h2>👤 AYNA BOOK Profile</h2>
+
+    <div class="profile-layout">
+      <img
+        id="profileImg"
+        class="profile-photo"
+        alt="Profile Photo"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='150'%3E%3Crect width='100%25' height='100%25' fill='%2310264a'/%3E%3Ccircle cx='70' cy='50' r='27' fill='%23ffe64d'/%3E%3Cpath d='M20 145 Q25 85 70 85 Q115 85 120 145' fill='%2338f2ff'/%3E%3C/svg%3E"
+      >
+
+      <div class="profile-details">
+        <h2 id="profileNameDisplay">আপনার নাম</h2>
+        <p id="profileEmailDisplay" class="muted">আপনার ইমেইল</p>
+        <p class="muted">AYNA BOOK Member</p>
+
+        <div class="qr-placeholder" id="qrBox">
+          <div>
+            <div style="font-size:35px">📱</div>
+            <strong>AYNA QR</strong>
+            <div style="font-size:12px">প্রোফাইল QR সংযুক্ত হলে এখানে দেখা যাবে</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-output" id="profileAiBox">
+      প্রোফাইল সেকশন প্রস্তুত।
+    </div>
+  </section>
+
+  <!-- Radar and Compass -->
+  <section class="panel" id="radarSection">
+    <h2>📡🧭 Radar & AI Compass</h2>
+
+    <label for="radarModeSelect">রাডার মোড</label>
+    <select id="radarModeSelect">
+      <option value="civil">✈️ Civil Radar Interface</option>
+      <option value="weather">🌦️ Weather Radar Interface</option>
+      <option value="compass">🧭 Compass</option>
+    </select>
+
+    <label for="compassHeadingInput">কম্পাস ডিগ্রি (০°–৩৬০°)</label>
+    <input
+      type="number"
+      id="compassHeadingInput"
+      value="45"
+      min="0"
+      max="360"
+    >
+
+    <canvas
+      id="radarCompassCanvas"
+      class="radar-canvas"
+      width="520"
+      height="520"
+    ></canvas>
+
+    <div class="button-row">
+      <button type="button" class="feature-btn" id="liveSensorCompassBtn">
+        🧭 লাইভ কম্পাস
+      </button>
+      <button type="button" class="feature-btn" id="radarDetailAiBtn">
+        🤖 কম্পাস তথ্য
+      </button>
+    </div>
+
+    <div class="ai-output" id="radarDetailBox">
+      কম্পাস ইন্টারফেস প্রস্তুত। বাস্তব বিমান ও আবহাওয়ার তথ্যের জন্য
+      নির্ভরযোগ্য ডেটা-সেবা সংযোগ প্রয়োজন।
+    </div>
+  </section>
+
+  <!-- Video and Post interface -->
+  <section class="panel" id="videoPostSection">
+    <h2>🎬✍️ Video & Post Hub</h2>
+
+    <video
+      id="liveVideoView"
+      autoplay
+      muted
+      playsinline
+    ></video>
+
+    <div class="button-row">
+      <button type="button" class="feature-btn" id="startVideoBtn">
+        📹 ভিডিও চালু
+      </button>
+      <button type="button" class="feature-btn" id="stopVideoBtn">
+        ⏹ ভিডিও বন্ধ
+      </button>
+    </div>
+
+    <label for="postBoxText">আপনার পোস্ট লিখুন</label>
+    <textarea
+      id="postBoxText"
+      placeholder="আপনার গল্প, ভাবনা বা অভিজ্ঞতা লিখুন..."
+    ></textarea>
+
+    <button
+      type="button"
+      class="gold-btn full"
+      id="publishBoxPostBtn"
+    >
+      🚀 Dashboard-এ পোস্ট করুন
+    </button>
+
+    <div class="ai-output" id="allFeaturesAiBox">
+      পোস্ট ও ভিডিও ফিচার প্রস্তুত। প্রকৃত পোস্ট প্রকাশের জন্য
+      Firebase-সংযুক্ত Dashboard ব্যবহার করুন।
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 AYNA BOOK ★ Connect with the World
+  <br>
+  All Rights Reserved.
+</footer>
+
+<nav class="bottom-dock" aria-label="Bottom Navigation">
+  <a href="#homeSection"><span>🏠</span>Home</a>
+  <a href="#profileSection"><span>👤</span>Profile</a>
+  <a href="#authSection"><span>📦</span>Account</a>
+  <a href="#authSection"><span>💬</span>Login</a>
+  <a href="#videoPostSection"><span>➕</span>Post</a>
+  <a href="#videoPostSection"><span>🎬</span>Video</a>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* Notice */
+function notify(message) {
+  const box = $("notice");
+  if (!box) return;
+
+  box.textContent = message;
+  box.style.display = "block";
+
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => {
+    box.style.display = "none";
+  }, 3500);
+}
+
+/* Sound */
+let audioContext = null;
+
+function playSound(mode = "success") {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  if (!audioContext) audioContext = new AudioCtx();
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch(() => {});
+  }
+
+  const frequencies = mode === "error"
+    ? [280,190,140]
+    : [528,792,1056];
+
+  const now = audioContext.currentTime;
+
+  frequencies.forEach((frequency,index) => {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const start = now + index * 0.09;
+
+    oscillator.type = mode === "error" ? "sawtooth" : "sine";
+    oscillator.frequency.setValueAtTime(frequency,start);
+
+    gain.gain.setValueAtTime(0.001,start);
+    gain.gain.exponentialRampToValueAtTime(0.12,start + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001,start + 0.32);
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start(start);
+    oscillator.stop(start + 0.34);
+  });
+}
+
+/* Bangla voice */
+function speakBangla(message) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.lang = "bn-BD";
+  utterance.rate = 0.95;
+
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find(item => /^bn/i.test(item.lang));
+
+  if (voice) utterance.voice = voice;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+$("uhdSoundTestBtn").addEventListener("click", () => {
+  playSound();
+  notify("🔊 সাউন্ড চালু হয়েছে");
+  speakBangla("AYNA BOOK সাউন্ড চালু হয়েছে");
+});
+
+$("speakTimeBtn").addEventListener("click", () => {
+  playSound();
+
+  const time = new Date().toLocaleTimeString("bn-BD", {
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:true
+  });
+
+  notify("বর্তমান সময়: " + time);
+  speakBangla("এখন সময় " + time);
+});
+
+/* Radar and compass display */
+const canvas = $("radarCompassCanvas");
+const ctx = canvas.getContext("2d");
+
+let radarAngle = 0;
+let liveHeading = null;
+let radarAnimationStarted = false;
+
+function directionName(degree) {
+  const d = ((degree % 360) + 360) % 360;
+
+  if (d >= 337.5 || d < 22.5) return "উত্তর (N)";
+  if (d < 67.5) return "উত্তর-পূর্ব (NE)";
+  if (d < 112.5) return "পূর্ব (E)";
+  if (d < 157.5) return "দক্ষিণ-পূর্ব (SE)";
+  if (d < 202.5) return "দক্ষিণ (S)";
+  if (d < 247.5) return "দক্ষিণ-পশ্চিম (SW)";
+  if (d < 292.5) return "পশ্চিম (W)";
+  return "উত্তর-পশ্চিম (NW)";
+}
+
+function drawRadar() {
+  const size = canvas.width;
+  const center = size / 2;
+  const radius = size * 0.46;
+  const mode = $("radarModeSelect").value;
+
+  const manual = Number($("compassHeadingInput").value || 0);
+  const heading = liveHeading === null ? manual : liveHeading;
+
+  ctx.clearRect(0,0,size,size);
+  ctx.fillStyle = "#030917";
+  ctx.fillRect(0,0,size,size);
+
+  ctx.strokeStyle = mode === "weather"
+    ? "rgba(22,199,132,.45)"
+    : "rgba(56,242,255,.4)";
+
+  ctx.lineWidth = 2;
+
+  for (let i=1;i<=4;i++) {
+    ctx.beginPath();
+    ctx.arc(center,center,radius*i/4,0,Math.PI*2);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#294575";
+
+  for (let degree=0;degree<360;degree+=30) {
+    const angle = (degree-90)*Math.PI/180;
+
+    ctx.beginPath();
+    ctx.moveTo(
+      center + Math.cos(angle)*radius,
+      center + Math.sin(angle)*radius
+    );
+    ctx.lineTo(center,center);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "#ffe64d";
+  ctx.font = "bold 19px Arial";
+  ctx.textAlign = "center";
+
+  ctx.fillText("N",center,30);
+  ctx.fillText("S",center,size-14);
+  ctx.fillText("E",size-20,center+7);
+  ctx.fillText("W",20,center+7);
+
+  if (mode === "compass") {
+    const angle = (heading-90)*Math.PI/180;
+
+    ctx.save();
+    ctx.translate(center,center);
+    ctx.rotate(angle);
+
+    ctx.fillStyle = "#ff4d6d";
+    ctx.beginPath();
+    ctx.moveTo(radius*.72,0);
+    ctx.lineTo(-radius*.15,-13);
+    ctx.lineTo(-radius*.15,13);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#ffe64d";
+    ctx.beginPath();
+    ctx.moveTo(-radius*.72,0);
+    ctx.lineTo(radius*.15,-10);
+    ctx.lineTo(radius*.15,10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+
+    ctx.fillStyle = "#ffe64d";
+    ctx.font = "bold 17px Arial";
+    ctx.fillText(
+      Math.round(heading)+"° "+directionName(heading),
+      center,
+      center+radius*.55
+    );
+  } else {
+    radarAngle += 0.025;
+
+    const gradient = ctx.createConicGradient(
+      radarAngle,
+      center,
+      center
+    );
+
+    gradient.addColorStop(0,"rgba(56,242,255,0)");
+    gradient.addColorStop(0.8,
+      mode === "weather"
+      ? "rgba(22,199,132,.45)"
+      : "rgba(56,242,255,.45)"
+    );
+    gradient.addColorStop(1,"rgba(56,242,255,0)");
+
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(center,center,radius,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffe64d";
+    ctx.font = "bold 15px Arial";
+    ctx.fillText(
+      mode === "weather"
+        ? "Weather display demo"
+        : "Civil radar display demo",
+      center,
+      center+radius*.55
+    );
+  }
+
+  if (!radarAnimationStarted) {
+    radarAnimationStarted = true;
+    requestAnimationFrame(animateRadar);
+  }
+}
+
+function animateRadar() {
+  drawRadar();
+  requestAnimationFrame(animateRadar);
+}
+
+$("radarModeSelect").addEventListener("change",drawRadar);
+
+$("compassHeadingInput").addEventListener("input",() => {
+  liveHeading = null;
+});
+
+drawRadar();
+
+/* Live device compass */
+let orientationHandler = null;
+
+$("liveSensorCompassBtn").addEventListener("click",async () => {
+  try {
+    if (
+      typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function"
+    ) {
+      const permission =
+        await DeviceOrientationEvent.requestPermission();
+
+      if (permission !== "granted") {
+        notify("কম্পাস সেন্সরের অনুমতি পাওয়া যায়নি");
+        playSound("error");
+        return;
+      }
+    }
+
+    if (!orientationHandler) {
+      orientationHandler = event => {
+        const heading =
+          typeof event.webkitCompassHeading === "number"
+            ? event.webkitCompassHeading
+            : typeof event.alpha === "number"
+              ? (360-event.alpha+360)%360
+              : null;
+
+        if (heading !== null && Number.isFinite(heading)) {
+          liveHeading = heading;
+          $("compassHeadingInput").value =
+            String(Math.round(heading));
+        }
+      };
+    }
+
+    window.addEventListener(
+      "deviceorientation",
+      orientationHandler,
+      {passive:true}
+    );
+
+    notify("🧭 কম্পাস সেন্সর চালু করার অনুরোধ পাঠানো হয়েছে");
+    playSound();
+  } catch (error) {
+    notify("এই ডিভাইসে লাইভ কম্পাস চালু করা যায়নি");
+    playSound("error");
+  }
+});
+
+$("radarDetailAiBtn").addEventListener("click",() => {
+  const heading = Number($("compassHeadingInput").value || 0);
+  const mode = $("radarModeSelect").value;
+
+  const message = mode === "compass"
+    ? `কম্পাস দিক: ${Math.round(heading)}° (${directionName(heading)})।`
+    : "এটি রাডার ইন্টারফেসের ডেমো। বাস্তব বিমান বা আবহাওয়ার তথ্য দেখানোর জন্য আলাদা লাইভ ডেটা API প্রয়োজন।";
+
+  $("radarDetailBox").textContent = message;
+  speakBangla(message);
+});
+
+/* Camera */
+let cameraStream = null;
+
+$("startVideoBtn").addEventListener("click",async () => {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Camera unavailable");
+    }
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user"},
+      audio:false
+    });
+
+    $("liveVideoView").srcObject = cameraStream;
+    notify("📹 ক্যামেরা চালু হয়েছে");
+    playSound();
+  } catch (error) {
+    notify("ক্যামেরা চালু হয়নি। HTTPS ও ক্যামেরা অনুমতি পরীক্ষা করুন।");
+    playSound("error");
+  }
+});
+
+$("stopVideoBtn").addEventListener("click",() => {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  $("liveVideoView").srcObject = null;
+  notify("ভিডিও ক্যামেরা বন্ধ হয়েছে");
+  playSound();
+});
+
+/* Post: real publishing remains in Firebase dashboard */
+$("publishBoxPostBtn").addEventListener("click",() => {
+  const text = $("postBoxText").value.trim();
+
+  if (!text) {
+    notify("প্রথমে পোস্ট লিখুন");
+    playSound("error");
+    return;
+  }
+
+  sessionStorage.setItem("aynaDraftPost",text);
+  notify("পোস্টটি ড্রাফট হিসেবে রাখা হয়েছে। Dashboard-এ গিয়ে প্রকাশ করুন।");
+  location.href = "./dashboard.html";
+});
+
+/* Clean up camera when leaving page */
+window.addEventListener("pagehide",() => {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+  }
+});
+</script>
+
+<!-- Firebase Authentication -->
+<script type="module" src="./auth.js"></script>
 
 </body>
 </html>
