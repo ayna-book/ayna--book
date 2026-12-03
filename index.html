@@ -4,465 +4,378 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123c69">
-  <meta name="description" content="AYNA BOOK Global Social Media Platform">
-  <title>AYNA BOOK | Global Social Media</title>
+  <meta name="theme-color" content="#10152f">
+
+  <title>AYNA BOOK | Global Social Network</title>
 
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-      display: grid;
-      place-items: center;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #102b50, #087e72);
+    :root {
+      --navy: #10152f;
+      --navy2: #20264e;
+      --gold: #d4af37;
+      --gold2: #fff0a6;
+      --white: #ffffff;
+      --black: #080a10;
     }
 
-    .card {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at top, #303b70, transparent 50%),
+        linear-gradient(135deg, var(--navy), #080b1c);
+    }
+
+    .container {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       padding: 30px 24px;
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 12px 35px #0004;
-      text-align: center;
+      background: rgba(20, 27, 58, 0.96);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      border-radius: 22px;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.45);
     }
 
     .logo {
-      color: #123c69;
-      font-size: 32px;
-      font-weight: 900;
-      letter-spacing: 1px;
+      text-align: center;
+      margin-bottom: 25px;
     }
 
-    .tagline {
-      color: #65758b;
-      margin: 8px 0 25px;
+    .logo h1 {
+      font-size: 38px;
+      letter-spacing: 2px;
+      color: var(--gold2);
+      text-shadow: 0 2px 12px rgba(212,175,55,0.4);
+    }
+
+    .logo p {
+      margin-top: 8px;
+      color: var(--white);
       font-size: 14px;
     }
 
     .tabs {
       display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 25px;
     }
-
-    button, input { font: inherit; }
 
     .tabs button {
       flex: 1;
-      padding: 12px;
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      background: #e8eef5;
-      color: #123c69;
+      padding: 13px 8px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--white);
+      font-size: 16px;
       font-weight: bold;
+      cursor: pointer;
     }
 
     .tabs button.active {
-      background: #123c69;
-      color: white;
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      color: #17120a;
     }
 
-    .field {
-      position: relative;
-      margin: 12px 0;
+    .form-title {
+      font-size: 23px;
+      margin-bottom: 18px;
+      text-align: center;
     }
 
-    .field input {
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
       display: block;
-      width: 100%;
-      padding: 14px 48px 14px 13px;
-      border: 1px solid #ccd5df;
-      border-radius: 8px;
-      outline: none;
-      font-size: 15px;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: bold;
     }
 
-    .field input:focus {
-      border-color: #1769d2;
-      box-shadow: 0 0 0 2px #1769d222;
-    }
-
-    .eye {
-      position: absolute;
-      right: 9px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 34px;
-      height: 34px;
-      border: 0;
-      border-radius: 50%;
-      background: #e8eef5;
-      cursor: pointer;
-      font-size: 17px;
-    }
-
-    .submit {
+    input {
       width: 100%;
       padding: 14px;
-      margin-top: 8px;
-      color: white;
-      background: #123c69;
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
+      border: 1px solid #65709b;
+      border-radius: 10px;
+      outline: none;
+      background: var(--black);
+      color: var(--white);
       font-size: 16px;
     }
 
-    .submit:hover { background: #087e72; }
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212,175,55,0.15);
+    }
 
-    .submit:disabled {
-      opacity: .6;
+    input::placeholder {
+      color: #b8b8c5;
+    }
+
+    .main-btn {
+      width: 100%;
+      padding: 15px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(
+        135deg,
+        #fff0a6,
+        #d4af37,
+        #a77c18
+      );
+      color: #17120a;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(212,175,55,0.25);
+    }
+
+    .main-btn:disabled {
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
-    .forgot {
-      display: block;
-      margin: 15px auto;
-      color: #1769d2;
-      font-size: 14px;
-      cursor: pointer;
-      text-decoration: underline;
-      background: none;
-      border: 0;
-    }
-
-    #message {
-      min-height: 24px;
-      overflow-wrap: anywhere;
+    .message {
+      min-height: 22px;
+      margin-top: 15px;
+      text-align: center;
       font-size: 14px;
       line-height: 1.5;
     }
 
-    .error { color: #c62828; }
-    .success { color: #16803d; }
-    .hidden { display: none !important; }
-
-    footer {
-      color: #78818b;
-      font-size: 12px;
-      margin-top: 25px;
+    .forgot {
+      display: block;
+      margin-top: 16px;
+      text-align: center;
+      color: var(--gold2);
+      text-decoration: none;
+      font-size: 14px;
     }
 
-    @media(max-width:380px) {
-      .card { padding: 24px 16px; }
-      .logo { font-size: 27px; }
+    .footer {
+      margin-top: 25px;
+      padding-top: 18px;
+      border-top: 1px solid #454c70;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.8;
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 400px) {
+      .container {
+        padding: 24px 17px;
+      }
+
+      .logo h1 {
+        font-size: 32px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main class="card">
-    <div class="logo">AYNA BOOK</div>
-    <p class="tagline">Global Social Media Super App</p>
+
+  <main class="container">
+
+    <header class="logo">
+      <h1>AYNA BOOK</h1>
+      <p>Connect • Share • Discover • Together</p>
+    </header>
 
     <div class="tabs">
-      <button id="loginTab" class="active" type="button">Login</button>
-      <button id="registerTab" type="button">Registration</button>
+      <button
+        type="button"
+        id="loginTab"
+        class="active"
+      >
+        লগইন
+      </button>
+
+      <button
+        type="button"
+        id="registerTab"
+      >
+        নতুন অ্যাকাউন্ট
+      </button>
     </div>
 
-    <form id="authForm">
-      <div class="field">
-        <input
-          id="email"
-          type="email"
-          placeholder="Email Address"
-          autocomplete="email"
-          maxlength="254"
-          required
+    <!-- Login Form -->
+    <section id="loginSection">
+
+      <h2 class="form-title">আপনার অ্যাকাউন্টে প্রবেশ করুন</h2>
+
+      <form id="loginForm">
+
+        <div class="form-group">
+          <label for="loginEmail">ইমেইল ঠিকানা</label>
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="আপনার ইমেইল লিখুন"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">পাসওয়ার্ড</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="পাসওয়ার্ড লিখুন"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button
+          type="submit"
+          id="loginBtn"
+          class="main-btn"
         >
-      </div>
+          লগইন করুন
+        </button>
 
-      <div class="field">
-        <input
-          id="password"
-          type="password"
-          placeholder="Password (কমপক্ষে ৬ অক্ষর)"
-          minlength="6"
-          autocomplete="current-password"
-          required
+      </form>
+
+      <a href="#" id="forgotPassword" class="forgot">
+        পাসওয়ার্ড ভুলে গেছেন?
+      </a>
+
+    </section>
+
+    <!-- Registration Form -->
+    <section id="registerSection" class="hidden">
+
+      <h2 class="form-title">নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+
+      <form id="registerForm">
+
+        <div class="form-group">
+          <label for="registerName">আপনার নাম</label>
+          <input
+            type="text"
+            id="registerName"
+            placeholder="সম্পূর্ণ নাম লিখুন"
+            autocomplete="name"
+            minlength="2"
+            maxlength="60"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="registerEmail">ইমেইল ঠিকানা</label>
+          <input
+            type="email"
+            id="registerEmail"
+            placeholder="আপনার ইমেইল লিখুন"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="registerPassword">পাসওয়ার্ড</label>
+          <input
+            type="password"
+            id="registerPassword"
+            placeholder="কমপক্ষে ৬ অক্ষর"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">পাসওয়ার্ড নিশ্চিত করুন</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="আবার পাসওয়ার্ড লিখুন"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          >
+        </div>
+
+        <button
+          type="submit"
+          id="registerBtn"
+          class="main-btn"
         >
-        <button class="eye" type="button" data-target="password"
-          aria-label="Show password">👁️</button>
-      </div>
+          অ্যাকাউন্ট তৈরি করুন
+        </button>
 
-      <div class="field hidden" id="confirmField">
-        <input
-          id="confirmPassword"
-          type="password"
-          placeholder="Confirm Password"
-          minlength="6"
-          autocomplete="new-password"
-        >
-        <button class="eye" type="button" data-target="confirmPassword"
-          aria-label="Show confirm password">👁️</button>
-      </div>
+      </form>
 
-      <p id="passwordWarning" class="error hidden">
-        Password দুটি মিলছে না।
-      </p>
+    </section>
 
-      <button class="submit" id="submitBtn" type="submit">
-        Login
-      </button>
-    </form>
+    <p id="authMessage" class="message" aria-live="polite"></p>
 
-    <button type="button" id="forgotBtn" class="forgot">
-      Forgot Password?
-    </button>
+    <footer class="footer">
+      <p>AYNA BOOK — A Global Social Network</p>
+      <p>Official Email: aynabookofficeal@gmail.com</p>
+      <p>© 2026 AYNA BOOK. All Rights Reserved.</p>
+    </footer>
 
-    <p id="message" aria-live="polite"></p>
-
-    <footer>© 2026 AYNA BOOK. All Rights Reserved.</footer>
   </main>
 
-  <script type="module">
-    import { auth } from "./firebase.js";
+  <script>
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
 
-    import {
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      updateProfile,
-      sendPasswordResetEmail,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    const loginSection = document.getElementById("loginSection");
+    const registerSection = document.getElementById("registerSection");
 
-    const $ = id => document.getElementById(id);
+    const message = document.getElementById("authMessage");
 
-    const form = $("authForm");
-    const emailInput = $("email");
-    const passwordInput = $("password");
-    const confirmPasswordInput = $("confirmPassword");
-    const confirmField = $("confirmField");
-    const passwordWarning = $("passwordWarning");
-    const loginTab = $("loginTab");
-    const registerTab = $("registerTab");
-    const submitBtn = $("submitBtn");
-    const forgotBtn = $("forgotBtn");
-    const message = $("message");
+    function showLogin() {
+      loginSection.classList.remove("hidden");
+      registerSection.classList.add("hidden");
 
-    let mode = "login";
-    let submitting = false;
-    let authInitialized = false;
+      loginTab.classList.add("active");
+      registerTab.classList.remove("active");
 
-    function showMessage(text, type = "") {
-      message.textContent = text;
-      message.className = type;
+      message.textContent = "";
     }
 
-    function goDashboard() {
-      window.location.replace("./dashboard.html");
+    function showRegister() {
+      registerSection.classList.remove("hidden");
+      loginSection.classList.add("hidden");
+
+      registerTab.classList.add("active");
+      loginTab.classList.remove("active");
+
+      message.textContent = "";
     }
 
-    function setMode(newMode) {
-      mode = newMode;
+    loginTab.addEventListener("click", showLogin);
+    registerTab.addEventListener("click", showRegister);
 
-      loginTab.classList.toggle("active", mode === "login");
-      registerTab.classList.toggle("active", mode === "register");
-
-      submitBtn.textContent =
-        mode === "login" ? "Login" : "Create Account";
-
-      confirmField.classList.toggle("hidden", mode !== "register");
-      forgotBtn.classList.toggle("hidden", mode !== "login");
-
-      passwordInput.autocomplete =
-        mode === "login" ? "current-password" : "new-password";
-
-      confirmPasswordInput.required = mode === "register";
-      passwordWarning.classList.add("hidden");
-      showMessage("");
-    }
-
-    function setBusy(busy) {
-      submitting = busy;
-      submitBtn.disabled = busy;
-      loginTab.disabled = busy;
-      registerTab.disabled = busy;
-      forgotBtn.disabled = busy;
-
-      if (busy) {
-        submitBtn.textContent = "অপেক্ষা করুন...";
-      } else {
-        submitBtn.textContent =
-          mode === "login" ? "Login" : "Create Account";
-      }
-    }
-
-    loginTab.addEventListener("click", () => {
-      if (!submitting) setMode("login");
-    });
-
-    registerTab.addEventListener("click", () => {
-      if (!submitting) setMode("register");
-    });
-
-    // Password Show / Hide
-    document.querySelectorAll(".eye").forEach(button => {
-      button.addEventListener("click", () => {
-        const input = $(button.dataset.target);
-        const visible = input.type === "password";
-
-        input.type = visible ? "text" : "password";
-        button.textContent = visible ? "🙈" : "👁️";
-        button.setAttribute(
-          "aria-label",
-          visible ? "Hide password" : "Show password"
-        );
-      });
-    });
-
-    function checkPasswordMatch() {
-      const mismatch =
-        mode === "register" &&
-        confirmPasswordInput.value.length > 0 &&
-        passwordInput.value !== confirmPasswordInput.value;
-
-      passwordWarning.classList.toggle("hidden", !mismatch);
-      return !mismatch;
-    }
-
-    confirmPasswordInput.addEventListener("input", checkPasswordMatch);
-    passwordInput.addEventListener("input", checkPasswordMatch);
-
-    // Authentication state
-    onAuthStateChanged(auth, user => {
-      authInitialized = true;
-
-      if (user && !submitting) {
-        goDashboard();
-      }
-    }, error => {
-      console.error("Auth state error:", error);
-      showMessage("লগইন অবস্থা যাচাই করা যায়নি। পেজটি আবার খুলুন।", "error");
-    });
-
-    const errorMessages = {
-      "auth/invalid-email": "Email Address সঠিক নয়।",
-      "auth/invalid-credential": "Email অথবা Password সঠিক নয়।",
-      "auth/user-not-found": "এই Email দিয়ে অ্যাকাউন্ট পাওয়া যায়নি।",
-      "auth/wrong-password": "Password সঠিক নয়।",
-      "auth/email-already-in-use": "এই Email দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
-      "auth/weak-password": "আরও শক্তিশালী Password দিন।",
-      "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-      "auth/operation-not-allowed": "Firebase-এ Email/Password Login চালু করুন।",
-      "auth/api-key-not-valid": "Firebase API Key পরীক্ষা করুন।",
-      "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
-      "auth/invalid-api-key": "Firebase API Key সঠিক নয়।"
-    };
-
-    // Login / Registration
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
-
-      if (submitting) return;
-
-      if (!authInitialized) {
-        showMessage("Firebase সংযোগ যাচাই হচ্ছে। একটু অপেক্ষা করুন।", "error");
-        return;
-      }
-
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      const confirmPassword = confirmPasswordInput.value;
-
-      if (password.length < 6) {
-        showMessage("Password কমপক্ষে ৬ অক্ষরের হতে হবে।", "error");
-        return;
-      }
-
-      if (mode === "register" && password !== confirmPassword) {
-        passwordWarning.classList.remove("hidden");
-        showMessage("দুটি Password একই হতে হবে।", "error");
-        return;
-      }
-
-      setBusy(true);
-
-      try {
-        if (mode === "login") {
-          await signInWithEmailAndPassword(auth, email, password);
-        } else {
-          const result = await createUserWithEmailAndPassword(
-            auth, email, password
-          );
-
-          const displayName = email.split("@")[0].slice(0, 80);
-
-          // Profile update ব্যর্থ হলেও অ্যাকাউন্ট তৈরি হয়েছে।
-          try {
-            await updateProfile(result.user, { displayName });
-          } catch (profileError) {
-            console.warn("Profile name update failed:", profileError);
-          }
-        }
-
-        showMessage("সফল হয়েছে! AYNA BOOK খুলছে...", "success");
-        goDashboard();
-
-      } catch (error) {
-        console.error("Authentication Error:", error);
-
-        showMessage(
-          errorMessages[error.code] ||
-          "সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-          "error"
-        );
-
-      } finally {
-        setBusy(false);
-      }
-    });
-
-    // Forgot Password
-    forgotBtn.addEventListener("click", async () => {
-      if (submitting) return;
-
-      const email = emailInput.value.trim();
-
-      if (!email) {
-        showMessage("Password Reset করার আগে Email Address লিখুন।", "error");
-        emailInput.focus();
-        return;
-      }
-
-      if (!emailInput.checkValidity()) {
-        showMessage("সঠিক Email Address লিখুন।", "error");
-        emailInput.focus();
-        return;
-      }
-
-      forgotBtn.disabled = true;
-      showMessage("Password Reset Email পাঠানো হচ্ছে...");
-
-      try {
-        await sendPasswordResetEmail(auth, email);
-
-        showMessage(
-          "যদি এই Email দিয়ে অ্যাকাউন্ট থাকে, Reset নির্দেশনা পাঠানো হয়েছে। Inbox পরীক্ষা করুন।",
-          "success"
-        );
-
-      } catch (error) {
-        console.error("Password Reset Error:", error);
-
-        showMessage(
-          errorMessages[error.code] || "Reset Email পাঠানো যায়নি।",
-          "error"
-        );
-
-      } finally {
-        forgotBtn.disabled = false;
-      }
-    });
-
-    setMode("login");
+    // Firebase authentication is connected through auth.js
   </script>
+
+  <script type="module" src="./auth.js"></script>
+
 </body>
 </html>
