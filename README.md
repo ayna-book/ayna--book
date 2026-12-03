@@ -541,9 +541,7 @@ Do not mark a feature as active until it has passed testing.
 
 Project: AYNA BOOK
 Email: aynabookofficeal@gmail.com
-
 ---
-
 Our Mission
 
 One Platform. Global Connection. Endless Possibilities.
