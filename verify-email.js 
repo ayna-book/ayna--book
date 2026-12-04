@@ -1,12 +1,18 @@
 
-import { auth } from "./firebase-init.js";
+import { auth, database } from "./firebase-init.js";
 
 import {
   onAuthStateChanged,
   sendEmailVerification,
   reload,
+  getIdToken,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  ref,
+  update
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,8 +27,11 @@ const logoutBtn = $("logoutBtn");
 let currentUser = null;
 let checking = false;
 let redirecting = false;
+let resendBusy = false;
 
 function showMessage(text, type = "success") {
+  if (!message) return;
+
   message.className = type;
   message.textContent = text;
 }
@@ -31,9 +40,46 @@ function goToProfile() {
   if (redirecting) return;
 
   redirecting = true;
-  loading.textContent = "✓ যাচাই সম্পন্ন। প্রোফাইল খুলছে...";
+
+  if (loading) {
+    loading.textContent = "✓ যাচাই সম্পন্ন। প্রোফাইল খুলছে...";
+  }
 
   window.location.replace("./profile.html");
+}
+
+async function verifyAndSave(user) {
+  await reload(user);
+
+  const refreshedUser = auth.currentUser;
+
+  if (!refreshedUser) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  // Force refresh Firebase ID token to obtain latest verification claim.
+  await getIdToken(refreshedUser, true);
+
+  await reload(refreshedUser);
+
+  const verifiedUser = auth.currentUser;
+
+  if (!verifiedUser?.emailVerified) {
+    return false;
+  }
+
+  // Save verified status in the user's own database record.
+  await update(
+    ref(database, `users/${verifiedUser.uid}`),
+    {
+      emailVerified: true,
+      updatedAt: Date.now()
+    }
+  );
+
+  currentUser = verifiedUser;
+
+  return true;
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -43,22 +89,30 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   currentUser = user;
-  emailBox.textContent = user.email || "Email unavailable";
+
+  if (emailBox) {
+    emailBox.textContent = user.email || "Email unavailable";
+  }
+
+  if (loading) {
+    loading.textContent = "⏳ Verification পরীক্ষা করা হচ্ছে...";
+  }
 
   try {
-    await reload(user);
+    const verified = await verifyAndSave(user);
 
-    currentUser = auth.currentUser;
-
-    if (currentUser?.emailVerified) {
+    if (verified) {
       goToProfile();
-      return;
+    } else if (loading) {
+      loading.textContent = "⏳ Verification অপেক্ষমাণ...";
     }
-
-    loading.textContent = "⏳ Verification অপেক্ষমাণ...";
   } catch (error) {
-    console.error("Verification check:", error);
-    loading.textContent = "যাচাই করা যাচ্ছে না। আবার চেষ্টা করুন।";
+    console.error("Initial verification check:", error);
+
+    if (loading) {
+      loading.textContent =
+        "যাচাই করা যাচ্ছে না। আবার চেষ্টা করুন।";
+    }
   }
 });
 
@@ -68,14 +122,16 @@ checkBtn?.addEventListener("click", async () => {
   checking = true;
   checkBtn.disabled = true;
 
-  loading.textContent = "⏳ আবার যাচাই করা হচ্ছে...";
+  if (loading) {
+    loading.textContent = "⏳ আবার যাচাই করা হচ্ছে...";
+  }
+
   showMessage("");
 
   try {
-    await reload(currentUser);
-    currentUser = auth.currentUser;
+    const verified = await verifyAndSave(currentUser);
 
-    if (currentUser?.emailVerified) {
+    if (verified) {
       showMessage("✓ ইমেইল সফলভাবে যাচাই হয়েছে!");
       goToProfile();
     } else {
@@ -85,8 +141,15 @@ checkBtn?.addEventListener("click", async () => {
       );
     }
   } catch (error) {
-    console.error(error);
-    showMessage("যাচাই করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
+    console.error("Verification check error:", error);
+
+    showMessage(
+      error.code === "PERMISSION_DENIED" ||
+      error.code === "database/permission-denied"
+        ? "Database অনুমতি নেই। database.rules.json পরীক্ষা করুন।"
+        : "যাচাই করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+      "error"
+    );
   } finally {
     checking = false;
     checkBtn.disabled = false;
@@ -94,38 +157,69 @@ checkBtn?.addEventListener("click", async () => {
 });
 
 resendBtn?.addEventListener("click", async () => {
-  if (!currentUser || redirecting) return;
+  if (!currentUser || redirecting || resendBusy) return;
 
+  resendBusy = true;
   resendBtn.disabled = true;
 
   try {
+    await reload(currentUser);
+
+    currentUser = auth.currentUser;
+
+    if (currentUser?.emailVerified) {
+      const verified = await verifyAndSave(currentUser);
+
+      if (verified) {
+        goToProfile();
+        return;
+      }
+    }
+
     await sendEmailVerification(currentUser);
 
     showMessage(
       "নতুন Verification Email পাঠানো হয়েছে। Gmail ও Spam ফোল্ডার দেখুন।"
     );
   } catch (error) {
-    console.error(error);
+    console.error("Resend verification error:", error);
 
     showMessage(
       error.code === "auth/too-many-requests"
         ? "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
-        : "Verification Email পাঠানো যায়নি।",
+        : "Verification Email পাঠানো যায়নি। আবার চেষ্টা করুন।",
       "error"
     );
   } finally {
     setTimeout(() => {
-      resendBtn.disabled = false;
+      resendBusy = false;
+      resendButtonEnable();
     }, 30000);
   }
 });
 
+function resendButtonEnable() {
+  if (resendBtn) {
+    resendBtn.disabled = false;
+  }
+}
+
 logoutBtn?.addEventListener("click", async () => {
+  logoutBtn.disabled = true;
+
   try {
     await signOut(auth);
     window.location.replace("./login.html");
   } catch (error) {
-    console.error(error);
-    showMessage("Sign Out করতে সমস্যা হয়েছে।", "error");
+    console.error("Sign out error:", error);
+
+    showMessage(
+      "Sign Out করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+      "error"
+    );
+
+    logoutBtn.disabled = false;
   }
 });
+
+console.log("AYNA BOOK ★ Verification System Loaded");
