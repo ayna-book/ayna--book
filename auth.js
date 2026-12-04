@@ -16,7 +16,7 @@ import {
   set
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-// Firebase Configuration
+// FIREBASE CONFIG
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
@@ -28,35 +28,78 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase
+// INITIALIZE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// Show message
-function showMessage(message, success = false) {
-  const messageBox = document.getElementById("message");
+// ELEMENTS
+const registrationForm = document.getElementById("registrationForm");
+const loginForm = document.getElementById("loginForm");
+const registerSection = document.getElementById("registerSection");
+const loginSection = document.getElementById("loginSection");
+const messageBox = document.getElementById("message");
 
-  if (messageBox) {
-    messageBox.textContent = message;
-    messageBox.style.color = success ? "green" : "red";
-  } else {
+// MESSAGE
+function showMessage(message, success = false) {
+  if (!messageBox) {
     alert(message);
+    return;
   }
+
+  messageBox.textContent = message;
+  messageBox.style.color = success ? "green" : "red";
 }
 
-// Registration
-const registrationForm = document.getElementById("registrationForm");
+// ERROR
+function getErrorMessage(error) {
+  const errors = {
+    "auth/email-already-in-use": "এই Email দিয়ে আগে অ্যাকাউন্ট তৈরি হয়েছে।",
+    "auth/invalid-email": "সঠিক Email Address দিন।",
+    "auth/weak-password": "Password কমপক্ষে ৬ অক্ষরের দিন।",
+    "auth/invalid-credential": "Email অথবা Password ভুল হয়েছে।",
+    "auth/user-not-found": "এই Email দিয়ে অ্যাকাউন্ট পাওয়া যায়নি।",
+    "auth/wrong-password": "Password ভুল হয়েছে।",
+    "auth/network-request-failed": "Internet Connection পরীক্ষা করুন।",
+    "auth/operation-not-allowed": "Firebase-এ Email/Password চালু করুন।",
+    "auth/unauthorized-domain": "Firebase Authentication-এ এই Domain যোগ করুন।"
+  };
 
+  return errors[error.code] || error.message || "একটি সমস্যা হয়েছে।";
+}
+
+// SWITCH TO LOGIN
+document.getElementById("showLogin")?.addEventListener("click", (event) => {
+  event.preventDefault();
+
+  registerSection.classList.add("hidden");
+  loginSection.classList.remove("hidden");
+
+  showMessage("");
+});
+
+// SWITCH TO REGISTER
+document.getElementById("showRegister")?.addEventListener("click", (event) => {
+  event.preventDefault();
+
+  loginSection.classList.add("hidden");
+  registerSection.classList.remove("hidden");
+
+  showMessage("");
+});
+
+// REGISTRATION
 if (registrationForm) {
   registrationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const name = document.getElementById("name")?.value.trim();
-    const email = document.getElementById("email")?.value.trim();
-    const phone = document.getElementById("phone")?.value.trim();
-    const password = document.getElementById("password")?.value;
-    const confirmPassword = document.getElementById("confirmPassword")?.value;
+    const button = registrationForm.querySelector('button[type="submit"]');
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
     if (!name || !email || !phone || !password || !confirmPassword) {
       showMessage("সব তথ্য পূরণ করুন।");
@@ -74,47 +117,62 @@ if (registrationForm) {
     }
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(
+      button.disabled = true;
+      button.textContent = "Registration হচ্ছে...";
+
+      const result = await createUserWithEmailAndPassword(
         auth,
         email,
         password
       );
 
-      const user = userCredential.user;
+      const user = result.user;
 
       await updateProfile(user, {
         displayName: name
       });
 
-      await set(ref(db, "users/" + user.uid), {
-        name: name,
-        email: email,
-        phone: phone,
-        createdAt: new Date().toISOString()
-      });
+      // SAVE PROFILE TO DATABASE
+      try {
+        await set(ref(db, "users/" + user.uid), {
+          uid: user.uid,
+          name: name,
+          email: email,
+          phone: phone,
+          createdAt: new Date().toISOString()
+        });
+      } catch (databaseError) {
+        console.error("Database Error:", databaseError);
+        showMessage(
+          "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Database-এ Profile সংরক্ষণ হয়নি। Rules পরীক্ষা করুন।"
+        );
+        return;
+      }
 
-      showMessage("Registration সফল হয়েছে!", true);
+      showMessage("Registration সফল হয়েছে! Dashboard খুলছে...", true);
 
-      setTimeout(() => {
-        window.location.href = "dashboard.html";
-      }, 1000);
+      window.location.replace("dashboard.html");
 
     } catch (error) {
-      console.error(error);
-      showMessage(error.message);
+      console.error("Registration Error:", error);
+      showMessage(getErrorMessage(error));
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Register Now";
     }
   });
 }
 
-// Login
-const loginForm = document.getElementById("loginForm");
-
+// LOGIN
 if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById("loginEmail")?.value.trim();
-    const password = document.getElementById("loginPassword")?.value;
+    const button = loginForm.querySelector('button[type="submit"]');
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
 
     if (!email || !password) {
       showMessage("Email এবং Password লিখুন।");
@@ -122,33 +180,26 @@ if (loginForm) {
     }
 
     try {
+      button.disabled = true;
+      button.textContent = "Login হচ্ছে...";
+
       await signInWithEmailAndPassword(auth, email, password);
 
       showMessage("Login সফল হয়েছে! Dashboard খুলছে...", true);
 
-      setTimeout(() => {
-        window.location.href = "dashboard.html";
-      }, 1000);
+      window.location.replace("dashboard.html");
 
     } catch (error) {
-      console.error(error);
-      showMessage(error.message);
+      console.error("Login Error:", error);
+      showMessage(getErrorMessage(error));
+
+      button.disabled = false;
+      button.textContent = "Login";
     }
   });
 }
 
-// Switch Login and Registration
-document.getElementById("showLogin")?.addEventListener("click", () => {
-  document.getElementById("registerSection")?.style.setProperty("display", "none");
-  document.getElementById("loginSection")?.style.setProperty("display", "block");
-});
-
-document.getElementById("showRegister")?.addEventListener("click", () => {
-  document.getElementById("loginSection")?.style.setProperty("display", "none");
-  document.getElementById("registerSection")?.style.setProperty("display", "block");
-});
-
-// Check login status
+// AUTH STATUS
 onAuthStateChanged(auth, (user) => {
   if (user) {
     console.log("Logged in:", user.email);
@@ -157,13 +208,15 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
-// Logout
+// LOGOUT
 window.logoutUser = async function () {
   try {
     await signOut(auth);
-    window.location.href = "index.html";
+    window.location.replace("index.html");
   } catch (error) {
     console.error(error);
-    alert("Logout করতে সমস্যা হয়েছে: " + error.message);
+    alert(getErrorMessage(error));
   }
 };
+
+console.log("AYNA BOOK Authentication Loaded!");
