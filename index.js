@@ -1,788 +1,278 @@
 
-/* =========================================================
-   AYNA BOOK
-   Main Application Controller
-   File: index.js
-   ========================================================= */
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { initializeApp } = require("firebase-admin/app");
+const { getDatabase, ServerValue } = require("firebase-admin/database");
 
-/* =========================
-   1. FIREBASE IMPORTS
-========================= */
+initializeApp();
 
-import { auth } from "./firebase.js";
+const db = getDatabase();
+const REGION = "asia-southeast1";
 
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  onAuthStateChanged,
-  updateProfile,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// Login যাচাই
+function requireUser(req) {
+  if (!req.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "প্রথমে AYNA BOOK-এ Login করুন।"
+    );
+  }
 
-
-/* =========================
-   2. ELEMENT SELECTOR
-========================= */
-
-const $ = (id) => document.getElementById(id);
-
-
-/* =========================
-   3. APPLICATION ELEMENTS
-========================= */
-
-const elements = {
-  connectionStatus: $("connectionStatus"),
-
-  authSection: $("authSection"),
-  dashboardSection: $("dashboardSection"),
-
-  loginForm: $("loginForm"),
-  signupForm: $("signupForm"),
-  forgotForm: $("forgotForm"),
-
-  showLogin: $("showLogin"),
-  showSignup: $("showSignup"),
-
-  loginEmail: $("loginEmail"),
-  loginPassword: $("loginPassword"),
-
-  signupName: $("signupName"),
-  signupEmail: $("signupEmail"),
-  signupPassword: $("signupPassword"),
-
-  forgotEmail: $("forgotEmail"),
-
-  forgotPassword: $("forgotPassword"),
-  backToLogin: $("backToLogin"),
-
-  authMessage: $("authMessage"),
-
-  userName: $("userName"),
-  userEmail: $("userEmail"),
-
-  logoutButton: $("logoutButton"),
-
-  currentYear: $("currentYear")
-};
-
-
-/* =========================
-   4. APPLICATION STATE
-========================= */
-
-let isProcessing = false;
-let currentUser = null;
-
-
-/* =========================
-   5. INITIAL SETTINGS
-========================= */
-
-if (elements.currentYear) {
-  elements.currentYear.textContent = new Date().getFullYear();
+  return req.auth.uid;
 }
 
+// Admin পরিচয় যাচাই
+function requireAdmin(req) {
+  const uid = requireUser(req);
 
-/* =========================
-   6. STATUS MESSAGE
-========================= */
+  if (req.auth.token.admin !== true) {
+    throw new HttpsError(
+      "permission-denied",
+      "শুধু অনুমোদিত Admin এই কাজ করতে পারবেন।"
+    );
+  }
 
-function showMessage(message, type = "info") {
-
-  if (!elements.authMessage) return;
-
-  elements.authMessage.textContent = message;
-
-  elements.authMessage.className = `message ${type}`;
-
-  elements.authMessage.setAttribute("role", "status");
+  return uid;
 }
 
-
-function clearMessage() {
-
-  if (!elements.authMessage) return;
-
-  elements.authMessage.textContent = "";
-  elements.authMessage.className = "";
-
+function clean(value, max) {
+  return typeof value === "string"
+    ? value.trim().slice(0, max)
+    : "";
 }
 
+// নিরাপদ HTTPS URL যাচাই
+function httpsUrl(value) {
+  try {
+    const url = new URL(value);
 
-/* =========================
-   7. CONNECTION STATUS
-========================= */
-
-function setConnectionStatus(message, type = "info") {
-
-  if (!elements.connectionStatus) return;
-
-  elements.connectionStatus.textContent = message;
-
-  elements.connectionStatus.dataset.status = type;
-
+    return (
+      url.protocol === "https:" &&
+      !!url.hostname &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
 }
 
+// দুটি আলাদা ডোমেইনের উৎস যাচাই
+function distinctDomains(urls) {
+  const domains = new Set();
 
-/* =========================
-   8. FIREBASE ERROR HANDLER
-========================= */
+  for (const value of urls) {
+    if (!httpsUrl(value)) return false;
 
-function getErrorMessage(error) {
+    const domain = new URL(value)
+      .hostname.toLowerCase()
+      .replace(/^www\./, "");
 
-  const messages = {
+    domains.add(domain);
+  }
 
-    "auth/email-already-in-use":
-      "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট রয়েছে।",
-
-    "auth/invalid-email":
-      "সঠিক ইমেইল ঠিকানা লিখুন।",
-
-    "auth/weak-password":
-      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
-
-    "auth/user-not-found":
-      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-
-    "auth/wrong-password":
-      "পাসওয়ার্ড সঠিক নয়।",
-
-    "auth/invalid-credential":
-      "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
-
-    "auth/too-many-requests":
-      "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
-
-    "auth/network-request-failed":
-      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-    "auth/operation-not-allowed":
-      "Firebase Console থেকে Email/Password Login চালু করুন।",
-
-    "auth/invalid-api-key":
-      "Firebase API Key সঠিক নয়। firebase.js পরীক্ষা করুন।",
-
-    "auth/configuration-not-found":
-      "Firebase Authentication configuration পাওয়া যায়নি।",
-
-    "auth/user-disabled":
-      "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।"
-
-  };
-
-  return messages[error?.code] ||
-    error?.message ||
-    "দুঃখিত, কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।";
-
+  return domains.size === urls.length;
 }
 
+// ১. ব্যবহারকারীর খবর জমা
+// সরাসরি প্রকাশ হবে না।
+exports.submitNews = onCall(
+  { region: REGION },
+  async (req) => {
+    const uid = requireUser(req);
 
-/* =========================
-   9. BUTTON LOADING SYSTEM
-========================= */
+    const title = clean(req.data?.title, 180);
+    const summary = clean(req.data?.summary, 1200);
+    const sourceUrl = clean(req.data?.sourceUrl, 1500);
 
-function setButtonLoading(button, loading, loadingText = "অপেক্ষা করুন...") {
-
-  if (!button) return;
-
-  if (loading) {
-
-    button.dataset.originalText = button.textContent;
-
-    button.disabled = true;
-
-    button.textContent = loadingText;
-
-  } else {
-
-    button.disabled = false;
-
-    if (button.dataset.originalText) {
-      button.textContent = button.dataset.originalText;
+    if (
+      title.length < 12 ||
+      summary.length < 30 ||
+      !httpsUrl(sourceUrl)
+    ) {
+      throw new HttpsError(
+        "invalid-argument",
+        "সঠিক শিরোনাম, সারাংশ ও HTTPS সংবাদ-উৎস দিন।"
+      );
     }
 
-    delete button.dataset.originalText;
+    const item = {
+      title,
+      summary,
+      sourceUrl,
 
+      sourceDomain: new URL(sourceUrl).hostname,
+
+      country: clean(req.data?.country, 80) || "Unknown",
+      language: clean(req.data?.language, 40) || "unknown",
+      category: clean(req.data?.category, 60) || "general",
+
+      status: "pending_review",
+      verificationStatus: "unverified",
+
+      submittedBy: uid,
+      createdAt: ServerValue.TIMESTAMP
+    };
+
+    const record = db.ref("newsSubmissions").push();
+
+    await record.set(item);
+
+    return {
+      id: record.key,
+      status: "pending_review",
+      message: "খবরটি যাচাইয়ের জন্য জমা হয়েছে।"
+    };
   }
+);
 
-}
+// ২. Admin খবর যাচাই ও অনুমোদন
+exports.reviewNews = onCall(
+  { region: REGION },
+  async (req) => {
+    const adminUid = requireAdmin(req);
 
+    const id = clean(req.data?.id, 120);
+    const decision = clean(req.data?.decision, 20);
+    const editorNote = clean(req.data?.editorNote, 1000);
 
-/* =========================
-   10. AUTH PANEL CONTROL
-========================= */
+    const evidenceUrls = Array.isArray(req.data?.evidenceUrls)
+      ? req.data.evidenceUrls.slice(0, 4).map(
+          value => clean(value, 1500)
+        )
+      : [];
 
-function showAuthPanel(panel) {
-
-  if (elements.loginForm) {
-    elements.loginForm.hidden = panel !== "login";
-  }
-
-  if (elements.signupForm) {
-    elements.signupForm.hidden = panel !== "signup";
-  }
-
-  if (elements.forgotForm) {
-    elements.forgotForm.hidden = panel !== "forgot";
-  }
-
-  elements.showLogin?.classList.toggle(
-    "active",
-    panel === "login"
-  );
-
-  elements.showSignup?.classList.toggle(
-    "active",
-    panel === "signup"
-  );
-
-  clearMessage();
-
-}
-
-
-/* =========================
-   11. LOGIN TAB
-========================= */
-
-elements.showLogin?.addEventListener("click", () => {
-
-  showAuthPanel("login");
-
-});
-
-
-/* =========================
-   12. SIGNUP TAB
-========================= */
-
-elements.showSignup?.addEventListener("click", () => {
-
-  showAuthPanel("signup");
-
-});
-
-
-/* =========================
-   13. FORGOT PASSWORD PANEL
-========================= */
-
-elements.forgotPassword?.addEventListener("click", () => {
-
-  if (elements.loginEmail && elements.forgotEmail) {
-
-    elements.forgotEmail.value =
-      elements.loginEmail.value.trim();
-
-  }
-
-  showAuthPanel("forgot");
-
-});
-
-
-/* =========================
-   14. BACK TO LOGIN
-========================= */
-
-elements.backToLogin?.addEventListener("click", () => {
-
-  showAuthPanel("login");
-
-});
-
-
-/* =========================
-   15. CREATE ACCOUNT
-========================= */
-
-elements.signupForm?.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (isProcessing) return;
-
-  const name = elements.signupName?.value.trim() || "";
-
-  const email =
-    elements.signupEmail?.value.trim().toLowerCase() || "";
-
-  const password =
-    elements.signupPassword?.value || "";
-
-  if (name.length < 2) {
-
-    showMessage(
-      "আপনার সম্পূর্ণ নাম লিখুন।",
-      "error"
-    );
-
-    return;
-
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-
-    showMessage(
-      "সঠিক ইমেইল ঠিকানা লিখুন।",
-      "error"
-    );
-
-    return;
-
-  }
-
-  if (password.length < 6) {
-
-    showMessage(
-      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
-      "error"
-    );
-
-    return;
-
-  }
-
-  isProcessing = true;
-
-  const button =
-    elements.signupForm.querySelector('button[type="submit"]');
-
-  setButtonLoading(
-    button,
-    true,
-    "অ্যাকাউন্ট তৈরি হচ্ছে..."
-  );
-
-  showMessage(
-    "আপনার অ্যাকাউন্ট তৈরি করা হচ্ছে...",
-    "info"
-  );
-
-  try {
-
-    const credential =
-      await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
+    if (
+      !id ||
+      !/^[A-Za-z0-9_-]+$/.test(id) ||
+      !["approve", "reject"].includes(decision) ||
+      editorNote.length < 20
+    ) {
+      throw new HttpsError(
+        "invalid-argument",
+        "News ID, সিদ্ধান্ত এবং পর্যালোচনার নোট প্রয়োজন।"
       );
+    }
 
-    await updateProfile(credential.user, {
-      displayName: name
+    const submissionRef = db.ref(`newsSubmissions/${id}`);
+    const snapshot = await submissionRef.get();
+
+    if (!snapshot.exists()) {
+      throw new HttpsError(
+        "not-found",
+        "খবরটি পাওয়া যায়নি।"
+      );
+    }
+
+    const item = snapshot.val();
+
+    if (item.status !== "pending_review") {
+      throw new HttpsError(
+        "failed-precondition",
+        "খবরটি ইতিমধ্যে পর্যালোচিত হয়েছে।"
+      );
+    }
+
+    const reviewedAt = ServerValue.TIMESTAMP;
+
+    // Reject
+    if (decision === "reject") {
+      await submissionRef.update({
+        status: "rejected",
+        verificationStatus: "rejected",
+        editorNote,
+        reviewedBy: adminUid,
+        reviewedAt
+      });
+
+      return {
+        status: "rejected",
+        message: "খবরটি প্রকাশের জন্য প্রত্যাখ্যান করা হয়েছে।"
+      };
+    }
+
+    // Approve করার আগে দুইটি আলাদা উৎস প্রয়োজন
+    if (
+      evidenceUrls.length < 2 ||
+      !distinctDomains(evidenceUrls)
+    ) {
+      throw new HttpsError(
+        "invalid-argument",
+        "দুটি আলাদা ডোমেইনের HTTPS প্রমাণ-লিংক দিন।"
+      );
+    }
+
+    const publishedNews = {
+      ...item,
+
+      status: "published",
+      verificationStatus: "editor_reviewed",
+
+      evidenceUrls,
+      editorNote,
+
+      reviewedBy: adminUid,
+      reviewedAt
+    };
+
+    // অনুমোদিত খবর প্রকাশ
+    await db.ref(`newsPublished/${id}`).set(publishedNews);
+
+    await submissionRef.update({
+      status: "approved",
+      verificationStatus: "editor_reviewed",
+      evidenceUrls,
+      editorNote,
+      reviewedBy: adminUid,
+      reviewedAt
     });
 
-    await credential.user.reload();
-
-    currentUser = auth.currentUser;
-
-    elements.signupForm.reset();
-
-    showMessage(
-      "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।",
-      "success"
-    );
-
-    renderDashboard(currentUser);
-
-  } catch (error) {
-
-    console.error("AYNA BOOK Signup Error:", error);
-
-    showMessage(
-      getErrorMessage(error),
-      "error"
-    );
-
-  } finally {
-
-    isProcessing = false;
-
-    setButtonLoading(button, false);
-
+    return {
+      status: "published",
+      message: "পর্যালোচনার পর খবর প্রকাশিত হয়েছে।"
+    };
   }
-
-});
-
-
-/* =========================
-   16. USER LOGIN
-========================= */
-
-elements.loginForm?.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (isProcessing) return;
-
-  const email =
-    elements.loginEmail?.value.trim().toLowerCase() || "";
-
-  const password =
-    elements.loginPassword?.value || "";
-
-  if (!email || !password) {
-
-    showMessage(
-      "ইমেইল ও পাসওয়ার্ড লিখুন।",
-      "error"
-    );
-
-    return;
-
-  }
-
-  isProcessing = true;
-
-  const button =
-    elements.loginForm.querySelector('button[type="submit"]');
-
-  setButtonLoading(
-    button,
-    true,
-    "লগইন হচ্ছে..."
-  );
-
-  showMessage(
-    "আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...",
-    "info"
-  );
-
-  try {
-
-    const credential =
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-    currentUser = credential.user;
-
-    elements.loginForm.reset();
-
-    showMessage(
-      "লগইন সফল হয়েছে।",
-      "success"
-    );
-
-    renderDashboard(currentUser);
-
-  } catch (error) {
-
-    console.error("AYNA BOOK Login Error:", error);
-
-    showMessage(
-      getErrorMessage(error),
-      "error"
-    );
-
-  } finally {
-
-    isProcessing = false;
-
-    setButtonLoading(button, false);
-
-  }
-
-});
-
-
-/* =========================
-   17. FORGOT PASSWORD
-========================= */
-
-elements.forgotForm?.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (isProcessing) return;
-
-  const email =
-    elements.forgotEmail?.value.trim().toLowerCase() || "";
-
-  if (!email) {
-
-    showMessage(
-      "আপনার ইমেইল ঠিকানা লিখুন।",
-      "error"
-    );
-
-    return;
-
-  }
-
-  isProcessing = true;
-
-  const button =
-    elements.forgotForm.querySelector('button[type="submit"]');
-
-  setButtonLoading(
-    button,
-    true,
-    "লিংক পাঠানো হচ্ছে..."
-  );
-
-  try {
-
-    await sendPasswordResetEmail(auth, email);
-
-    showMessage(
-      "পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।",
-      "success"
-    );
-
-  } catch (error) {
-
-    console.error("Password Reset Error:", error);
-
-    showMessage(
-      getErrorMessage(error),
-      "error"
-    );
-
-  } finally {
-
-    isProcessing = false;
-
-    setButtonLoading(button, false);
-
-  }
-
-});
-
-
-/* =========================
-   18. SHOW DASHBOARD
-========================= */
-
-function renderDashboard(user) {
-
-  if (!user) return;
-
-  currentUser = user;
-
-  if (elements.authSection) {
-    elements.authSection.hidden = true;
-  }
-
-  if (elements.dashboardSection) {
-    elements.dashboardSection.hidden = false;
-  }
-
-  if (elements.userName) {
-
-    elements.userName.textContent =
-      user.displayName || "AYNA BOOK User";
-
-  }
-
-  if (elements.userEmail) {
-
-    elements.userEmail.textContent =
-      user.email || "";
-
-  }
-
-  setConnectionStatus(
-    "Firebase Connected",
-    "success"
-  );
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-
-}
-
-
-/* =========================
-   19. SHOW AUTHENTICATION
-========================= */
-
-function renderLogin() {
-
-  currentUser = null;
-
-  if (elements.authSection) {
-    elements.authSection.hidden = false;
-  }
-
-  if (elements.dashboardSection) {
-    elements.dashboardSection.hidden = true;
-  }
-
-  showAuthPanel("login");
-
-  setConnectionStatus(
-    "Connected",
-    "success"
-  );
-
-}
-
-
-/* =========================
-   20. USER LOGOUT
-========================= */
-
-elements.logoutButton?.addEventListener("click", async () => {
-
-  if (isProcessing) return;
-
-  isProcessing = true;
-
-  setButtonLoading(
-    elements.logoutButton,
-    true,
-    "Logout হচ্ছে..."
-  );
-
-  try {
-
-    await signOut(auth);
-
-    currentUser = null;
-
-    renderLogin();
-
-    showMessage(
-      "আপনি সফলভাবে Logout করেছেন।",
-      "success"
-    );
-
-  } catch (error) {
-
-    console.error("AYNA BOOK Logout Error:", error);
-
-    showMessage(
-      getErrorMessage(error),
-      "error"
-    );
-
-  } finally {
-
-    isProcessing = false;
-
-    setButtonLoading(
-      elements.logoutButton,
-      false
-    );
-
-  }
-
-});
-
-
-/* =========================
-   21. FIREBASE AUTH STATE
-========================= */
-
-setConnectionStatus(
-  "Connecting to Firebase...",
-  "info"
 );
 
-onAuthStateChanged(
-  auth,
+// ৩. পাঠকের Report
+exports.reportNews = onCall(
+  { region: REGION },
+  async (req) => {
+    const uid = requireUser(req);
 
-  (user) => {
+    const id = clean(req.data?.id, 120);
+    const reason = clean(req.data?.reason, 300);
 
-    if (user) {
-
-      currentUser = user;
-
-      renderDashboard(user);
-
-    } else {
-
-      currentUser = null;
-
-      renderLogin();
-
+    if (
+      !id ||
+      !/^[A-Za-z0-9_-]+$/.test(id) ||
+      reason.length < 5
+    ) {
+      throw new HttpsError(
+        "invalid-argument",
+        "News ID ও রিপোর্টের কারণ দিন।"
+      );
     }
 
-  },
+    const published = await db
+      .ref(`newsPublished/${id}`)
+      .get();
 
-  (error) => {
+    if (!published.exists()) {
+      throw new HttpsError(
+        "not-found",
+        "প্রকাশিত খবরটি পাওয়া যায়নি।"
+      );
+    }
 
-    console.error(
-      "Firebase Authentication Listener Error:",
-      error
-    );
+    await db
+      .ref(`newsReports/${id}/${uid}`)
+      .set({
+        reason,
+        createdAt: ServerValue.TIMESTAMP
+      });
 
-    setConnectionStatus(
-      "Authentication Error",
-      "error"
-    );
-
-    showMessage(
-      getErrorMessage(error),
-      "error"
-    );
-
+    return {
+      message: "আপনার রিপোর্ট Admin-এর কাছে পাঠানো হয়েছে।"
+    };
   }
-
-);
-
-
-/* =========================
-   22. INTERNET CONNECTION
-========================= */
-
-window.addEventListener("online", () => {
-
-  setConnectionStatus(
-    "Internet Connected",
-    "success"
-  );
-
-});
-
-
-window.addEventListener("offline", () => {
-
-  setConnectionStatus(
-    "Internet Disconnected",
-    "error"
-  );
-
-});
-
-
-/* =========================
-   23. INITIAL APPLICATION
-========================= */
-
-document.addEventListener("DOMContentLoaded", () => {
-
-  if (elements.currentYear) {
-
-    elements.currentYear.textContent =
-      new Date().getFullYear();
-
-  }
-
-  if (elements.authSection && elements.dashboardSection) {
-
-    // Firebase Auth listener controls the visible section.
-
-    elements.authSection.hidden = false;
-
-    elements.dashboardSection.hidden = true;
-
-  }
-
-});
-
-
-/* =========================
-   24. AYNA BOOK READY
-========================= */
-
-console.info(
-  "AYNA BOOK Application Controller Loaded Successfully."
 );
