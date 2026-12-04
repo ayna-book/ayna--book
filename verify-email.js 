@@ -1,5 +1,5 @@
 
-import { auth, database } from "./firebase-init.js";
+import { auth, firestore, database } from "./firebase.js";
 
 import {
   onAuthStateChanged,
@@ -10,281 +10,156 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  ref,
+  doc,
+  updateDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+  ref as databaseRef,
   update
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-
-const emailBox = document.getElementById("emailBox");
-const loading = document.getElementById("loading");
-const checkBtn = document.getElementById("checkBtn");
-const resendBtn = document.getElementById("resendBtn");
-const logoutBtn = document.getElementById("logoutBtn");
-const message = document.getElementById("message");
+const $ = (id) => document.getElementById(id);
+const emailBox = $("emailBox");
+const loading = $("loading");
+const checkBtn = $("checkBtn");
+const resendBtn = $("resendBtn");
+const logoutBtn = $("logoutBtn");
+const messageBox = $("message");
 
 let currentUser = null;
-let resendCooldown = false;
-let authChecked = false;
+let cooldown = false;
+let checking = false;
 
-
-function showMessage(text, type = "info") {
-  if (!message) return;
-
-  message.textContent = text;
-  message.style.display = "block";
-
-  message.style.color =
+function showMessage(message, type = "info") {
+  messageBox.textContent = message;
+  messageBox.style.display = "block";
+  messageBox.style.color =
     type === "success" ? "#22c55e" :
-    type === "error" ? "#ef4444" :
-    "#facc15";
+    type === "error" ? "#ef4444" : "#facc15";
 }
 
-
-function setLoading(isLoading) {
-  if (loading) {
-    loading.style.display = isLoading ? "block" : "none";
-  }
-
-  if (checkBtn) checkBtn.disabled = isLoading;
-  if (resendBtn) resendBtn.disabled = isLoading || resendCooldown;
-  if (logoutBtn) logoutBtn.disabled = isLoading;
+function setBusy(busy) {
+  loading.style.display = busy ? "block" : "none";
+  checkBtn.disabled = busy;
+  resendBtn.disabled = busy || cooldown;
+  logoutBtn.disabled = busy;
 }
 
-
-function showUserEmail(user) {
-  if (emailBox) {
-    emailBox.textContent = user.email || "আপনার ইমেইল";
-  }
-}
-
-
-async function updateVerifiedStatus(user) {
+async function syncVerifiedProfile(user) {
   await reload(user);
+  const freshUser = auth.currentUser;
+  if (!freshUser?.emailVerified) return false;
 
-  const refreshedUser = auth.currentUser;
+  await getIdToken(freshUser, true);
 
-  if (!refreshedUser || !refreshedUser.emailVerified) {
-    return false;
-  }
-
-  // Refresh ID token so the email_verified claim is up to date.
-  await getIdToken(refreshedUser, true);
-
-  // Update Realtime Database after verification.
-  await update(ref(database, "users/" + refreshedUser.uid), {
-    emailVerified: true,
-    updatedAt: Date.now()
-  });
+  await Promise.all([
+    updateDoc(doc(firestore, "users", freshUser.uid), {
+      emailVerified: true,
+      updatedAt: serverTimestamp()
+    }),
+    update(databaseRef(database, `users/${freshUser.uid}/profile`), {
+      emailVerified: true,
+      updatedAt: Date.now()
+    })
+  ]);
 
   return true;
 }
 
-
 async function checkVerification() {
-  if (!currentUser) {
-    showMessage("প্রথমে আপনার অ্যাকাউন্টে লগইন করুন।", "error");
-    return;
-  }
+  if (!currentUser || checking) return;
+  checking = true;
+  setBusy(true);
+  showMessage("ইমেইল ভেরিফিকেশন পরীক্ষা করা হচ্ছে...");
 
   try {
-    setLoading(true);
-    showMessage("ইমেইল ভেরিফিকেশন পরীক্ষা করা হচ্ছে...");
-
-    const verified = await updateVerifiedStatus(currentUser);
-
-    if (verified) {
-      showMessage("আপনার ইমেইল সফলভাবে ভেরিফাই হয়েছে।", "success");
-
-      setTimeout(() => {
-        window.location.replace("./profile.html");
-      }, 1200);
-
-    } else {
-      showMessage(
-        "এখনো ইমেইল ভেরিফাই হয়নি। আপনার ইনবক্সের লিংকে ক্লিক করুন।",
-        "error"
-      );
+    const verified = await syncVerifiedProfile(currentUser);
+    if (!verified) {
+      showMessage("এখনো ভেরিফাই হয়নি। ইমেইলের লিংকে ক্লিক করে আবার পরীক্ষা করুন।", "error");
+      return;
     }
-
+    showMessage("ইমেইল সফলভাবে ভেরিফাই হয়েছে। ড্যাশবোর্ডে নেওয়া হচ্ছে।", "success");
+    window.setTimeout(() => window.location.replace("./dashboard.html"), 900);
   } catch (error) {
-    console.error("Verification check error:", error);
-
-    showMessage(
-      "ভেরিফিকেশন পরীক্ষা করা যায়নি। আবার চেষ্টা করুন।",
-      "error"
-    );
-
+    console.error("Verification sync error:", error);
+    showMessage("ইমেইল ভেরিফাই হলেও প্রোফাইল আপডেট হয়নি। Firestore ও Realtime Database Rules পরীক্ষা করুন। " + error.message, "error");
   } finally {
-    setLoading(false);
+    checking = false;
+    setBusy(false);
   }
 }
 
-
-async function resendVerificationEmail() {
-  if (!currentUser) {
-    showMessage("আপনার অ্যাকাউন্টে লগইন করুন।", "error");
-    return;
-  }
-
-  if (resendCooldown) return;
-
+async function resendVerification() {
+  if (!currentUser || cooldown) return;
+  setBusy(true);
   try {
-    setLoading(true);
-
     await reload(currentUser);
-
     if (auth.currentUser?.emailVerified) {
-      const verified = await updateVerifiedStatus(auth.currentUser);
-
-      if (verified) {
-        showMessage("আপনার ইমেইল ইতিমধ্যে ভেরিফাই হয়েছে।", "success");
-        window.location.replace("./profile.html");
-        return;
-      }
+      await checkVerification();
+      return;
     }
-
     await sendEmailVerification(currentUser);
+    showMessage("ভেরিফিকেশন ইমেইল আবার পাঠানো হয়েছে। Inbox ও Spam ফোল্ডার দেখুন।", "success");
 
-    showMessage(
-      "ভেরিফিকেশন ইমেইল আবার পাঠানো হয়েছে। ইনবক্স ও Spam ফোল্ডার দেখুন।",
-      "success"
-    );
-
-    resendCooldown = true;
-
-    if (resendBtn) resendBtn.disabled = true;
-
+    cooldown = true;
     let seconds = 30;
+    resendBtn.disabled = true;
+    const originalText = "আবার ভেরিফিকেশন ইমেইল পাঠান";
+    resendBtn.textContent = `আবার পাঠান (${seconds}s)`;
 
-    const originalText = resendBtn?.textContent || "আবার ইমেইল পাঠান";
-
-    if (resendBtn) {
-      resendBtn.textContent = `আবার পাঠান (${seconds}s)`;
-    }
-
-    const timer = setInterval(() => {
-      seconds--;
-
-      if (resendBtn) {
-        resendBtn.textContent =
-          seconds > 0
-            ? `আবার পাঠান (${seconds}s)`
-            : originalText;
-      }
-
+    const timer = window.setInterval(() => {
+      seconds -= 1;
+      resendBtn.textContent = seconds > 0 ? `আবার পাঠান (${seconds}s)` : originalText;
       if (seconds <= 0) {
-        clearInterval(timer);
-        resendCooldown = false;
-
-        if (resendBtn) {
-          resendBtn.disabled = false;
-        }
+        window.clearInterval(timer);
+        cooldown = false;
+        resendBtn.disabled = false;
       }
     }, 1000);
-
   } catch (error) {
     console.error("Resend verification error:", error);
-
-    let errorText = "ইমেইল পাঠানো যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
-
-    if (error.code === "auth/too-many-requests") {
-      errorText = "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
-    } else if (error.code === "auth/network-request-failed") {
-      errorText = "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
-    } else if (error.code === "auth/invalid-credential") {
-      errorText = "অ্যাকাউন্টের তথ্য সঠিক নয়। আবার লগইন করুন।";
-    }
-
-    showMessage(errorText, "error");
-
+    showMessage("ইমেইল পাঠানো যায়নি: " + error.message, "error");
   } finally {
-    setLoading(false);
+    setBusy(false);
+    if (cooldown) resendBtn.disabled = true;
   }
 }
 
+checkBtn.addEventListener("click", checkVerification);
+resendBtn.addEventListener("click", resendVerification);
 
-async function logoutUser() {
+logoutBtn.addEventListener("click", async () => {
+  setBusy(true);
   try {
-    setLoading(true);
-
     await signOut(auth);
-
-    window.location.replace("./login.html");
-
+    window.location.replace("./index.html");
   } catch (error) {
-    console.error("Logout error:", error);
-
-    showMessage("লগআউট করা যায়নি। আবার চেষ্টা করুন।", "error");
-
-    setLoading(false);
+    showMessage("লগআউট করা যায়নি: " + error.message, "error");
+    setBusy(false);
   }
-}
+});
 
-
-// Button events
-if (checkBtn) {
-  checkBtn.addEventListener("click", checkVerification);
-}
-
-if (resendBtn) {
-  resendBtn.addEventListener("click", resendVerificationEmail);
-}
-
-if (logoutBtn) {
-  logoutBtn.addEventListener("click", logoutUser);
-}
-
-
-// Authentication state
 onAuthStateChanged(auth, async (user) => {
-  if (authChecked && !user) {
-    window.location.replace("./login.html");
-    return;
-  }
-
-  authChecked = true;
-
   if (!user) {
-    window.location.replace("./login.html");
+    window.location.replace("./index.html");
     return;
   }
-
   currentUser = user;
-
+  emailBox.textContent = user.email || "আপনার ইমেইল";
+  setBusy(true);
   try {
-    setLoading(true);
-    showUserEmail(user);
-
     await reload(user);
-
     if (auth.currentUser?.emailVerified) {
-      const verified = await updateVerifiedStatus(auth.currentUser);
-
-      if (verified) {
-        showMessage("আপনার ইমেইল ভেরিফাই হয়েছে। প্রোফাইলে নেওয়া হচ্ছে।", "success");
-
-        setTimeout(() => {
-          window.location.replace("./profile.html");
-        }, 1000);
-
-        return;
-      }
+      await checkVerification();
+    } else {
+      showMessage("আপনার ইমেইলে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করুন।");
     }
-
-    showMessage(
-      "আপনার ইমেইলে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করুন।",
-      "info"
-    );
-
   } catch (error) {
     console.error("Auth state error:", error);
-
-    showMessage(
-      "অ্যাকাউন্ট যাচাই করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-      "error"
-    );
-
+    showMessage("অ্যাকাউন্ট যাচাই করা যায়নি: " + error.message, "error");
   } finally {
-    setLoading(false);
+    setBusy(false);
   }
 });
