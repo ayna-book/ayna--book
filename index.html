@@ -1,102 +1,544 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10152f">
-  <title>AYNA BOOK | Sign in</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08152d">
+<meta name="description" content="AYNA BOOK - AI Powered Global Social Media Super App">
+<title>AYNA BOOK — Global Super Social Media</title>
+<link rel="stylesheet" href="./style.css">
+
+<style>
+:root {
+  --bg:#071326;
+  --panel:#102440;
+  --gold:#e9c477;
+  --text:#f5f7fc;
+  --muted:#aab8cc;
+  --line:rgba(255,255,255,.1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;padding:13px 5%;
+  background:rgba(5,17,36,.96);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px);
+}
+.logo{font-size:23px;font-weight:900;color:var(--gold)}
+.logo span{color:white}
+.navlinks{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.navlinks a{font-size:13px;color:#d8e1ef}
+.navlinks a:hover{color:var(--gold)}
+.nav-join{
+  border:0;border-radius:30px;padding:10px 18px;
+  background:var(--gold);color:#15243c;font-weight:bold;
+}
+.hero{
+  min-height:470px;padding:75px 7%;
+  display:flex;align-items:center;
+  background:
+  linear-gradient(90deg,rgba(3,13,31,.96),rgba(3,13,31,.52)),
+  url("https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=85")
+  center/cover;
+}
+.hero-content{max-width:720px}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:bold;letter-spacing:3px}
+.hero h1{font-size:clamp(34px,6vw,65px);line-height:1.13;margin:17px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{max-width:620px;color:#d4deed;line-height:1.9}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.btn-gold,.btn-outline{
+  display:inline-block;padding:13px 22px;border-radius:30px;
+  font-weight:bold;border:1px solid var(--gold);
+}
+.btn-gold{background:var(--gold);color:#17243a}
+.btn-outline{color:white;background:transparent}
+.section{padding:55px 5%}
+.section-head{margin-bottom:25px}
+.section-head h2{font-size:28px;margin:0 0 8px}
+.section-head p{color:var(--muted);margin:0}
+.gold{color:var(--gold)}
+.search-box{
+  width:100%;max-width:650px;margin:25px auto;
+  display:flex;gap:8px;padding:7px;
+  border:1px solid var(--line);border-radius:30px;
+  background:#102440;
+}
+.search-box input{
+  flex:1;min-width:0;border:0;outline:0;
+  background:transparent;color:white;padding:10px 14px;
+}
+.search-box button{
+  border:0;border-radius:25px;background:var(--gold);
+  padding:10px 20px;font-weight:bold;
+}
+.photo-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:13px;
+}
+.photo-card{
+  position:relative;height:190px;overflow:hidden;
+  border-radius:16px;background:#142a47;
+}
+.photo-card img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .4s;
+}
+.photo-card:hover img{transform:scale(1.08)}
+.photo-card span{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:25px 12px 12px;
+  background:linear-gradient(transparent,rgba(0,0,0,.8));
+  font-weight:bold;
+}
+.feature-tools{
+  display:flex;gap:9px;flex-wrap:wrap;margin:20px 0;
+}
+.filter-btn{
+  padding:9px 14px;border:1px solid var(--line);
+  border-radius:30px;color:white;background:#102440;
+}
+.filter-btn.active{background:var(--gold);color:#17243a}
+.feature-groups{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:18px;
+}
+.feature-group{
+  padding:20px;border:1px solid var(--line);
+  border-radius:17px;background:linear-gradient(145deg,#122b4b,#0b1c35);
+}
+.feature-group h3{margin:0 0 15px;color:var(--gold);font-size:17px}
+.feature-list{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
+}
+.feature-item{
+  padding:9px 10px;border-radius:9px;
+  background:rgba(255,255,255,.045);
+  color:#dce5f1;font-size:12px;
+  border:1px solid rgba(255,255,255,.04);
+}
+.feature-item:hover{border-color:var(--gold);color:var(--gold)}
+.ai-panel{
+  padding:35px;border-radius:22px;
+  background:linear-gradient(120deg,#172f54,#263c66);
+  border:1px solid rgba(233,196,119,.3);
+}
+.ai-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:20px;
+}
+.ai-card{
+  padding:18px;border-radius:14px;
+  background:rgba(0,0,0,.2);border:1px solid var(--line);
+}
+.ai-card strong{display:block;margin:8px 0}
+.ai-card p{color:var(--muted);font-size:12px;line-height:1.6}
+.module-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+}
+.module-card{
+  padding:20px;border-radius:16px;
+  background:#102440;border:1px solid var(--line);
+}
+.module-card .icon{font-size:30px}
+.module-card h3{font-size:15px;margin:10px 0 5px}
+.module-card p{font-size:12px;color:var(--muted);line-height:1.6}
+.auth-area{
+  padding:55px 15px;background:#0a1b33;
+}
+.auth-card{
+  max-width:490px;margin:auto;padding:25px;
+  border:1px solid rgba(233,196,119,.25);
+  border-radius:22px;background:#102440;
+}
+.auth-card .brand{display:flex;gap:12px;align-items:center}
+.auth-card .brand-mark{
+  width:45px;height:45px;display:grid;place-items:center;
+  border-radius:13px;background:var(--gold);color:#15243c;
+  font-size:25px;font-weight:bold;
+}
+.auth-card .brand h1{font-size:21px;margin:0}
+.auth-card .brand p{font-size:10px;color:var(--muted)}
+.welcome{margin:22px 0}
+.welcome h2{font-size:22px}
+.welcome p,.section-note{color:var(--muted);font-size:13px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tab{
+  padding:11px;border:1px solid var(--line);
+  border-radius:9px;background:#091a31;color:white;
+}
+.tab.active{background:var(--gold);color:#15243c}
+.form-panel{padding-top:18px}
+.form-panel h3{font-size:18px}
+.field-label{display:block;margin:12px 0 6px;font-size:13px}
+.auth-card input:not([type=file]){
+  width:100%;padding:12px;border:1px solid var(--line);
+  border-radius:9px;background:#091a31;color:white;
+}
+.auth-card input[type=file]{max-width:100%;color:white}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:65px!important}
+.eye-btn{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  border:0;background:#253c5b;color:var(--gold);
+  padding:5px 8px;border-radius:7px;
+}
+.photo-field{display:flex;gap:12px;align-items:center}
+.avatar-wrap img,.avatar-placeholder{
+  width:52px;height:52px;border-radius:50%;object-fit:cover;
+}
+.avatar-placeholder{display:grid;place-items:center;background:#263c5b}
+.photo-copy small{display:block;color:var(--muted);margin:5px 0}
+.primary-btn{
+  width:100%;margin-top:15px;padding:13px;border:0;
+  border-radius:10px;background:var(--gold);
+  color:#14243b;font-weight:bold;
+}
+.text-btn{border:0;background:transparent;color:var(--gold);padding:10px 0}
+.switch-line{font-size:12px;color:var(--muted)}
+.status{min-height:22px;color:var(--gold);font-size:13px}
+.card-footer{text-align:center;color:var(--muted);font-size:11px}
+.copyright{text-align:center;color:#91a1b8;font-size:11px;padding:20px}
+footer.site-footer{
+  padding:35px 5%;background:#040e20;
+  color:var(--muted);text-align:center;font-size:12px;
+}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .photo-grid{grid-template-columns:repeat(2,1fr)}
+ .module-grid{grid-template-columns:repeat(2,1fr)}
+ .feature-groups{grid-template-columns:1fr}
+ .ai-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .topbar{align-items:flex-start}
+ .navlinks{gap:10px}
+ .navlinks a{font-size:11px}
+ .hero{padding:55px 6%;min-height:420px}
+ .section{padding:40px 5%}
+ .section-head h2{font-size:23px}
+ .photo-card{height:135px}
+ .feature-list{grid-template-columns:1fr 1fr}
+ .ai-grid{grid-template-columns:1fr}
+ .module-grid{grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
 
-<body class="auth-body">
-  <main class="auth-card">
+<body>
 
-    <div class="brand">✦ AYNA BOOK</div>
+<header class="topbar">
+  <a class="logo" href="#">AYNA <span>BOOK</span></a>
+  <nav class="navlinks">
+    <a href="#photos">ছবি</a>
+    <a href="#features">ফিচার</a>
+    <a href="#ai">AI</a>
+    <a href="#services">সেবা</a>
+    <button class="nav-join" onclick="location.href='#account'">Join Now</button>
+  </nav>
+</header>
 
-    <h1>বিশ্বের মানুষের সঙ্গে যুক্ত হোন</h1>
-
-    <p class="muted">
-      আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।
+<section class="hero">
+  <div class="hero-content">
+    <div class="eyebrow">THE GLOBAL DIGITAL UNIVERSE</div>
+    <h1>এক প্ল্যাটফর্মে <span>পুরো পৃথিবী</span></h1>
+    <p>
+      Connect, Share, Discover, Create and Grow.
+      AYNA BOOK একটি AI-সমন্বিত Global Social Media
+      Super App-এর পরীক্ষামূলক রূপ।
     </p>
+    <div class="hero-actions">
+      <a href="#account" class="btn-gold">অ্যাকাউন্ট তৈরি করুন</a>
+      <a href="#features" class="btn-outline">৫০০ ফিচার দেখুন</a>
+    </div>
+  </div>
+</section>
 
-    <form id="loginForm">
-      <label>
-        ইমেইল
-        <input
-          id="email"
-          type="email"
-          autocomplete="email"
-          required
-          placeholder="name@example.com"
-        >
-      </label>
+<section class="section" id="photos">
+  <div class="section-head">
+    <div class="eyebrow">FREE SAMPLE PHOTO GALLERY</div>
+    <h2>বিশ্বের <span class="gold">রঙিন ছবি ও মিডিয়া</span></h2>
+    <p>প্রকৃতি, প্রযুক্তি, মানুষ, ভ্রমণ, ব্যবসা ও সৃজনশীলতার নমুনা ছবি।</p>
+  </div>
 
-      <label>
-        পাসওয়ার্ড
-        <input
-          id="password"
-          type="password"
-          autocomplete="current-password"
-          minlength="6"
-          required
-          placeholder="কমপক্ষে ৬ অক্ষর"
-        >
-      </label>
+  <div class="photo-grid">
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80" alt="Nature">
+      <span>Nature & Landscape</span>
+    </div>
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt="Technology">
+      <span>Technology</span>
+    </div>
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80" alt="People">
+      <span>People & Community</span>
+    </div>
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80" alt="Travel">
+      <span>Travel & Adventure</span>
+    </div>
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80" alt="Business">
+      <span>Business</span>
+    </div>
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" alt="Digital">
+      <span>Digital Workspace</span>
+    </div>
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80" alt="Product">
+      <span>Products & Shopping</span>
+    </div>
+    <div class="photo-card">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=700&q=80" alt="Event">
+      <span>Events & Entertainment</span>
+    </div>
+  </div>
+  <p class="copyright">নমুনা ছবিগুলো Unsplash-এর ছবি CDN থেকে লোড হয়। ইন্টারনেট প্রয়োজন।</p>
+</section>
 
-      <button class="gold-btn full" type="submit">
-        Login
-      </button>
-    </form>
+<section class="section" id="services">
+  <div class="section-head">
+    <div class="eyebrow">SUPER APP SERVICES</div>
+    <h2>এক জায়গায় <span class="gold">সব ডিজিটাল সেবা</span></h2>
+  </div>
+  <div class="module-grid">
+    <div class="module-card"><div class="icon">🌐</div><h3>Social Network</h3><p>Friends, Followers, Feed ও Community.</p></div>
+    <div class="module-card"><div class="icon">🎬</div><h3>Video & Reels</h3><p>Short video, long video ও live media.</p></div>
+    <div class="module-card"><div class="icon">💬</div><h3>Messenger</h3><p>Chat, voice message ও calling.</p></div>
+    <div class="module-card"><div class="icon">🛍️</div><h3>Marketplace</h3><p>Products, services ও digital store.</p></div>
+    <div class="module-card"><div class="icon">📰</div><h3>Global News</h3><p>World news, media ও journalism.</p></div>
+    <div class="module-card"><div class="icon">🎓</div><h3>Learning</h3><p>Courses, classes ও digital library.</p></div>
+    <div class="module-card"><div class="icon">💼</div><h3>Business</h3><p>Business profiles ও professional tools.</p></div>
+    <div class="module-card"><div class="icon">🎮</div><h3>Entertainment</h3><p>Gaming, music ও digital events.</p></div>
+  </div>
+</section>
 
-    <div class="separator">অথবা নতুন অ্যাকাউন্ট</div>
+<section class="section" id="ai">
+  <div class="ai-panel">
+    <div class="eyebrow">ARTIFICIAL INTELLIGENCE</div>
+    <h2>AYNA <span class="gold">AI SUPER CENTER</span></h2>
+    <p>একটি কেন্দ্র থেকে ভবিষ্যতের AI সুবিধাগুলো পরিচালনার পরিকল্পনা।</p>
+    <div class="ai-grid">
+      <div class="ai-card"><div>🤖</div><strong>AI Assistant</strong><p>প্রশ্নের উত্তর, কাজের সহায়তা ও ব্যক্তিগত AI সহকারী।</p></div>
+      <div class="ai-card"><div>✍️</div><strong>AI Writing</strong><p>লেখা, অনুবাদ, সারাংশ ও কনটেন্ট তৈরি।</p></div>
+      <div class="ai-card"><div>🖼️</div><strong>AI Image Studio</strong><p>AI ছবি তৈরি ও ছবি সম্পাদনার পরিকল্পিত সুবিধা।</p></div>
+      <div class="ai-card"><div>🎥</div><strong>AI Video Studio</strong><p>ভিডিও তৈরি, ক্যাপশন ও স্মার্ট এডিটিং।</p></div>
+      <div class="ai-card"><div>🌍</div><strong>AI Translator</strong><p>বহুভাষিক যোগাযোগ ও অনুবাদ।</p></div>
+      <div class="ai-card"><div>🔎</div><strong>AI Smart Search</strong><p>মানুষ, পোস্ট, পণ্য ও তথ্য খোঁজার ব্যবস্থা।</p></div>
+    </div>
+  </div>
+</section>
 
-    <form id="signupForm">
-      <label>
-        আপনার নাম
-        <input
-          id="displayName"
-          maxlength="60"
-          required
-          placeholder="পূর্ণ নাম"
-        >
-      </label>
+<section class="section" id="features">
+  <div class="section-head">
+    <div class="eyebrow">500 FEATURE ROADMAP</div>
+    <h2>AYNA BOOK-এর <span class="gold">৫০০ সুপার ফিচার</span></h2>
+    <p>নিচে ২৫টি বিভাগে সাজানো প্রস্তাবিত ফিচার ক্যাটালগ।</p>
+  </div>
 
-      <label>
-        ইমেইল
-        <input
-          id="newEmail"
-          type="email"
-          autocomplete="email"
-          required
-          placeholder="name@example.com"
-        >
-      </label>
+  <div class="search-box">
+    <input id="featureSearch" type="search" placeholder="ফিচার খুঁজুন... যেমন AI, Messenger, Video">
+    <button type="button" onclick="filterFeatures()">Search</button>
+  </div>
+  <div id="featureCount" class="copyright">৫০০টি প্রস্তাবিত ফিচার</div>
+  <div id="featureGroups" class="feature-groups"></div>
+</section>
 
-      <label>
-        পাসওয়ার্ড
-        <input
-          id="newPassword"
-          type="password"
-          autocomplete="new-password"
-          minlength="6"
-          required
-          placeholder="কমপক্ষে ৬ অক্ষর"
-        >
-      </label>
+<section class="auth-area" id="account">
+  <div class="auth-card">
+    <header class="brand">
+      <div class="brand-mark">A</div>
+      <div><h1>AYNA BOOK</h1><p>CONNECT • SHARE • DISCOVER</p></div>
+    </header>
 
-      <button class="secondary full" type="submit">
-        Create Account
-      </button>
-    </form>
+    <div class="welcome">
+      <span class="eyebrow">GLOBAL SOCIAL COMMUNITY</span>
+      <h2>আপনার পৃথিবী, আপনার সংযোগ</h2>
+      <p>AYNA BOOK-এ যোগ দিন এবং সবার সঙ্গে যুক্ত থাকুন।</p>
+    </div>
 
-    <p id="authStatus" class="status" aria-live="polite"></p>
+    <nav class="tabs" aria-label="অ্যাকাউন্ট">
+      <button id="tabSignupBtn" class="tab active" type="button">নতুন অ্যাকাউন্ট</button>
+      <button id="tabLoginBtn" class="tab" type="button">লগইন</button>
+    </nav>
 
-    <p class="muted tiny">
-      আপনার অ্যাকাউন্টের নিরাপত্তার জন্য শক্তিশালী ও অনন্য পাসওয়ার্ড ব্যবহার করুন।
-    </p>
+    <section id="signupPanel" class="form-panel">
+      <h3>নতুন অ্যাকাউন্ট তৈরি করুন</h3>
+      <p class="section-note">আপনার তথ্য দিয়ে AYNA BOOK-এ যোগ দিন।</p>
+      <form id="signupForm" autocomplete="on">
+        <label class="field-label" for="regPhoto">প্রোফাইল ছবি (ঐচ্ছিক)</label>
+        <div class="photo-field">
+          <div class="avatar-wrap">
+            <img id="regAvatarPreview" alt="প্রোফাইল ছবির প্রিভিউ" hidden>
+            <div id="regAvatarPlaceholder" class="avatar-placeholder">＋</div>
+          </div>
+          <div class="photo-copy">
+            <strong>আপনার ছবি নির্বাচন করুন</strong>
+            <small>JPG, PNG অথবা WEBP</small>
+            <input id="regPhoto" name="regPhoto" type="file" accept="image/*">
+          </div>
+        </div>
 
-  </main>
+        <label class="field-label" for="regName">আপনার নাম</label>
+        <input id="regName" name="name" type="text" maxlength="60" placeholder="আপনার পূর্ণ নাম লিখুন" autocomplete="name" required>
 
-  <script type="module" src="auth.js"></script>
+        <label class="field-label" for="regEmail">ইমেইল ঠিকানা</label>
+        <input id="regEmail" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+
+        <label class="field-label" for="regPhone">মোবাইল নম্বর</label>
+        <input id="regPhone" name="phone" type="tel" placeholder="+8801XXXXXXXXX" autocomplete="tel">
+
+        <label class="field-label" for="regPass">পাসওয়ার্ড</label>
+        <div class="password-wrap">
+          <input id="regPass" name="password" type="password" minlength="6" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="new-password" required>
+          <button class="eye-btn" type="button" data-toggle-pass="regPass">দেখুন</button>
+        </div>
+
+        <label class="field-label" for="regRePass">পাসওয়ার্ড আবার লিখুন</label>
+        <div class="password-wrap">
+          <input id="regRePass" name="confirmPassword" type="password" minlength="6" placeholder="একই পাসওয়ার্ড আবার লিখুন" autocomplete="new-password" required>
+          <button class="eye-btn" type="button" data-toggle-pass="regRePass">দেখুন</button>
+        </div>
+
+        <button class="primary-btn" type="submit">✓ অ্যাকাউন্ট তৈরি করুন</button>
+      </form>
+      <p class="switch-line">আগে থেকেই অ্যাকাউন্ট আছে?
+        <button id="openForgotBtn" class="text-btn" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+      </p>
+    </section>
+
+    <section id="loginPanel" class="form-panel" hidden>
+      <h3>আপনার অ্যাকাউন্টে প্রবেশ করুন</h3>
+      <p class="section-note">আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+      <form id="loginForm" autocomplete="on">
+        <label class="field-label" for="loginEmail">ইমেইল ঠিকানা</label>
+        <input id="loginEmail" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+        <label class="field-label" for="loginPass">পাসওয়ার্ড</label>
+        <div class="password-wrap">
+          <input id="loginPass" name="password" type="password" placeholder="আপনার পাসওয়ার্ড" autocomplete="current-password" required>
+          <button class="eye-btn" type="button" data-toggle-pass="loginPass">দেখুন</button>
+        </div>
+        <button class="primary-btn" type="submit">লগইন করুন</button>
+      </form>
+      <button id="openForgotBtnLogin" class="text-btn" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+    </section>
+
+    <section id="forgotPanel" class="form-panel" hidden>
+      <h3>পাসওয়ার্ড রিসেট</h3>
+      <p class="section-note">আপনার অ্যাকাউন্টের ইমেইল ঠিকানা দিন।</p>
+      <form id="forgotForm" autocomplete="on">
+        <label class="field-label" for="forgotEmail">ইমেইল ঠিকানা</label>
+        <input id="forgotEmail" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+        <button class="primary-btn" type="submit">রিসেট লিংক পাঠান</button>
+      </form>
+      <button id="backToLoginBtn" class="text-btn" type="button">লগইনে ফিরে যান</button>
+    </section>
+
+    <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+    <footer class="card-footer">🔒 নিরাপদ অ্যাকাউন্ট • AYNA BOOK</footer>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <h2 class="gold">AYNA BOOK</h2>
+  <p>AI-Powered Global Social Media Super App</p>
+  <p>Connect • Share • Discover • Create • Grow</p>
+  <p>© 2026 AYNA BOOK. All rights reserved.</p>
+  <p>এটি একটি পরীক্ষামূলক Homepage Preview।</p>
+</footer>
+
+<script>
+const featureGroups = [
+["Global Social Networking","Global User Profile|Smart Friend Connect|Follow & Unfollow|Mutual Friends|People Discovery|Global Community|Interest Matching|Professional Networking|Verified Profile|Digital Identity|Custom Profile Design|Profile Visitors|Profile Timeline|Social Relationship Map|Nearby Community|Global People Search|Social Circle|Family Network|Creator Network|Universal Social Graph"],
+["AI Super Intelligence","AYNA AI Assistant|AI Personal Agent|AI Chatbot|AI Voice Assistant|AI Writing Studio|AI Translation Engine|AI Grammar Correction|AI Content Generator|AI Image Generator|AI Video Generator|AI Music Composer|AI Presentation Maker|AI Document Creator|AI Research Assistant|AI Smart Search|AI Recommendation Engine|AI Knowledge Hub|AI Meeting Assistant|AI Personal Tutor|AI Automation Center"],
+["Social Feed & Publishing","Global News Feed|Personalized Feed|Text Post|Photo Post|Video Post|Audio Post|Link Sharing|Document Sharing|Poll Creation|Question Post|Scheduled Publishing|Draft Manager|Post Editing|Post Collaboration|Hashtag Discovery|Trending Topics|Post Bookmark|Post Collections|Cross-Platform Sharing|Smart Feed Ranking"],
+["Reels & Short Video","AYNA Reels|Short Video Creator|AI Video Editor|Video Filters|Video Effects|Green Screen Studio|Video Templates|Auto Captions|AI Subtitles|Video Remix|Duet Video|Video Stitch|Slow Motion|Time Lapse|Video Background Removal|Video Thumbnail Maker|Video Playlist|Video Analytics|Creator Monetization|Global Video Trending"],
+["Live Streaming & Broadcasting","Global Live|Live Video Streaming|Live Audio Room|Multi-Guest Live|Live Interview|Live Gaming|Live Shopping|Live Classroom|Live Event|Live Chat|Live Reactions|Live Donations|Live Moderation|AI Live Translation|AI Live Captions|Live Recording|Live Replay|Live Stream Scheduling|Live Audience Analytics|Global Broadcast Studio"],
+["Messenger & Communication","AYNA Messenger|Private Chat|Group Chat|Secret Chat|Voice Message|Video Message|Disappearing Message|Message Reactions|Message Reply|Message Forward|Message Edit|Message Delete|Message Search|Chat Translation|AI Reply Suggestions|File Sharing|Contact Sharing|Chat Themes|Message Backup|Smart Chat Assistant"],
+["Voice & Video Calling","One-to-One Voice Call|One-to-One Video Call|Group Voice Call|Group Video Call|HD Video Calling|Screen Sharing|Call Recording|Call Scheduling|Call History|Call Waiting|Noise Cancellation|Background Blur|AI Voice Translation|AI Speech Enhancement|Virtual Background|Conference Rooms|Webinar Calling|Global Dialing|Call Privacy Control|Smart Call Assistant"],
+["Stories & Status","AYNA Stories|Photo Stories|Video Stories|Text Stories|Music Stories|Voice Stories|Story Reactions|Story Replies|Story Highlights|Close Friends Stories|Public Stories|Private Stories|Story Stickers|Story Polls|Story Questions|Story Templates|AI Story Creator|Story Analytics|Story Archive|Smart Story Discovery"],
+["Creator Economy","Creator Studio|Creator Dashboard|Creator Verification|Creator Subscriptions|Fan Membership|Digital Gifts|Virtual Coins|Creator Donations|Paid Content|Premium Videos|Creator Marketplace|Brand Collaboration|Affiliate Program|Creator Analytics|Audience Insights|Revenue Dashboard|Creator Contracts|Creator Portfolio|Creator Academy|Global Creator Network"],
+["Marketplace & E-Commerce","AYNA Marketplace|Product Store|Digital Store|Service Marketplace|Seller Dashboard|Buyer Dashboard|Product Catalog|Smart Product Search|AI Shopping Assistant|Product Comparison|Shopping Cart|Wishlist|Order Tracking|Seller Verification|Customer Reviews|Product Recommendations|Live Commerce|Flash Deals|Global Shipping|Marketplace Analytics"],
+["Digital Payments & Finance","AYNA Wallet|Digital Balance|Peer-to-Peer Transfer|Payment Gateway Integration|Payment History|Payment Notifications|Merchant Payments|Subscription Payments|Creator Payouts|Refund Management|Invoice Generator|Digital Receipts|Multi-Currency Display|Currency Conversion|Transaction Security|Payment Verification|Financial Dashboard|Expense Tracker|Donation Payments|Global Payment Integration"],
+["News & Global Media","AYNA Global News|World News Feed|Local News Feed|Breaking News|Citizen Journalism|Video News|Live News|News Verification|AI News Summary|AI News Translation|News Fact-Checking|News Publisher Portal|Digital Magazine|Online Newspaper|News Categories|Trending News|News Bookmark|News Alerts|Newsroom Dashboard|Global Media Network"],
+["Gaming & Entertainment","AYNA Gaming Hub|Online Multiplayer Games|Casual Games|Puzzle Games|Trivia Games|Esports Community|Gaming Live Stream|Game Leaderboard|Gaming Tournaments|Player Profiles|Gaming Friends|Game Chat|Game Invitations|Virtual Game Rooms|Game Achievements|Gaming Rewards|Game Reviews|Gaming News|AI Game Companion|Global Gaming Arena"],
+["Education & Learning","AYNA Learning|Online Courses|Virtual Classroom|AI Personal Tutor|Live Classes|Recorded Lessons|Digital Library|E-Books|Study Groups|Student Profiles|Teacher Profiles|Online Examinations|Quiz Creator|AI Homework Helper|Language Learning|Skill Development|Course Certificates|Learning Progress|Educational Marketplace|Global Learning Community"],
+["Business & Professional Tools","AYNA Business|Business Profiles|Business Pages|Company Directory|Digital Business Card|Business Messaging|Business Analytics|Customer Management|CRM Integration|Appointment Booking|Team Collaboration|Employee Directory|Project Management|Business Automation|AI Business Assistant|Digital Portfolio|Job Marketplace|Recruitment Portal|Professional Groups|Global Business Network"],
+["AI Image, Video & Design","AI Photo Studio|AI Portrait Generator|AI Avatar Creator|AI Logo Designer|AI Poster Maker|AI Banner Creator|AI Thumbnail Designer|AI Background Generator|AI Image Upscaler|AI Image Restoration|AI Object Removal|AI Image Editor|AI Video Effects|AI Animation Studio|AI Character Creator|AI 3D Asset Generator|AI Presentation Design|AI Brand Kit|AI Creative Templates|AI Design Assistant"],
+["Music & Audio","AYNA Music|Music Streaming|Music Library|Audio Podcasts|Podcast Studio|AI Podcast Summary|Audio Rooms|Music Playlists|Artist Profiles|Music Discovery|Audio Book Library|Voice Recording Studio|AI Voice Cleanup|Audio Transcription|Music Collaboration|Music Events|Artist Monetization|Music Charts|Global Radio|Audio Creator Network"],
+["Community & Groups","Public Groups|Private Groups|Interest Communities|Professional Communities|Local Communities|Group Video Rooms|Group Events|Group Polls|Group Moderation|Group Analytics|Community Guidelines|Community Marketplace|Group Announcements|Community Challenges|Volunteer Networks|Social Clubs|Fan Communities|Community Rewards|AI Group Assistant|Global Community Directory"],
+["Events & Travel","AYNA Events|Event Discovery|Event Creation|Online Events|Offline Events|Event Tickets|Event Registration|Event Calendar|Event Live Stream|Event Networking|Travel Communities|Travel Stories|Travel Guides|Destination Discovery|Travel Marketplace|Hotel Booking Integration|Flight Booking Integration|Local Experience Discovery|Travel Reviews|Global Event Network"],
+["Safety & Cybersecurity","Two-Factor Authentication|Passkey Login|Login Alerts|Device Management|Session Management|Privacy Dashboard|Account Recovery|Identity Verification|AI Spam Detection|AI Scam Detection|Fake Account Detection|Content Moderation|Cyberbullying Detection|Abuse Reporting|Block & Restrict|Parental Safety Controls|Data Export|Account Deletion|Security Audit Logs|Trust & Safety Center"],
+["Search & Discovery","Universal Search|AI Semantic Search|People Search|Post Search|Video Search|Image Search|Group Search|Business Search|Product Search|News Search|Music Search|Event Search|Location Search|Hashtag Search|Trending Search|Voice Search|Visual Search|Search History|Smart Search Filters|Global Discovery Engine"],
+["Notifications & Personalization","Smart Notifications|Push Notifications|Email Notifications|In-App Alerts|Security Alerts|Message Notifications|Live Notifications|Creator Alerts|News Alerts|Event Reminders|Personalized Recommendations|Smart Content Feed|Interest Preferences|Language Preferences|Theme Personalization|Notification Scheduling|Notification Center|Notification Categories|AI Notification Priority|Personalization Engine"],
+["Globalization & Accessibility","200+ Language Architecture|Automatic Language Detection|Real-Time Translation|Multilingual Interface|Right-to-Left Language Support|Voice-to-Text|Text-to-Speech|Accessibility Reader|Screen Reader Support|Caption Accessibility|Regional Content Discovery|Global Time Zone Support|Regional Date Formats|International Number Formats|Multi-Currency Support|Global Community Localization|Low-Bandwidth Mode|Data Saver|Offline Draft Mode|Universal Accessibility Center"],
+["Admin & Platform Management","AYNA Super Admin|Admin Dashboard|Moderator Dashboard|User Management|Role Management|Permission Management|Content Management|Reports Management|Verification Management|Marketplace Administration|Payment Administration|Creator Administration|AI Usage Monitoring|API Management|Feature Management|System Health Monitor|Error Monitoring|Audit Trail|Backup Management|Global Platform Analytics"],
+["Future Super Technologies","AI Personal Digital Twin|AI Autonomous Workflow|AI Multi-Agent Network|AI Knowledge Graph|AI Context Memory|AI Real-Time Co-Pilot|AR Social Experiences|VR Social Spaces|3D Virtual Communities|Digital Event Worlds|Spatial Communication|Smart Wearable Integration|IoT Social Integration|Decentralized Identity|Verifiable Digital Credentials|Content Provenance Verification|AI-Powered Global Moderation|Intelligent Cross-App Integration|Universal Digital Assistant|AYNA Global Super Ecosystem"]
+];
+
+const groupContainer = document.getElementById("featureGroups");
+const searchInput = document.getElementById("featureSearch");
+
+function renderFeatures(query="") {
+  groupContainer.innerHTML="";
+  let total=0;
+  const q=query.trim().toLowerCase();
+
+  featureGroups.forEach((group,index)=>{
+    const title=group[0];
+    const items=group[1].split("|");
+    const matched=items.filter(item=>item.toLowerCase().includes(q));
+    if(!matched.length)return;
+
+    total+=matched.length;
+    const section=document.createElement("section");
+    section.className="feature-group";
+
+    const heading=document.createElement("h3");
+    heading.textContent=(index+1)+". "+title;
+    section.appendChild(heading);
+
+    const list=document.createElement("div");
+    list.className="feature-list";
+
+    matched.forEach(item=>{
+      const card=document.createElement("div");
+      card.className="feature-item";
+      card.textContent="✦ "+item;
+      list.appendChild(card);
+    });
+
+    section.appendChild(list);
+    groupContainer.appendChild(section);
+  });
+
+  document.getElementById("featureCount").textContent=
+    total+"টি ফিচার পাওয়া গেছে";
+
+  if(total===0){
+    groupContainer.innerHTML=
+      '<p style="color:#e9c477">কোনো ফিচার পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।</p>';
+  }
+}
+
+function filterFeatures(){
+  renderFeatures(searchInput.value);
+}
+searchInput.addEventListener("input",filterFeatures);
+renderFeatures();
+
+</script>
+
+<script type="module" src="./auth.js"></script>
+
 </body>
 </html>
