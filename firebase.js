@@ -35,6 +35,7 @@ import {
   getDownloadURL
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
+// AYNA BOOK Firebase Configuration
 const firebaseConfig = {
   apiKey: "YOUR_REAL_FIREBASE_API_KEY",
   authDomain: "ayna-book.firebaseapp.com",
@@ -45,19 +46,24 @@ const firebaseConfig = {
   appId: "YOUR_REAL_FIREBASE_APP_ID"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
+// Initialize Firebase Services
 const auth = getAuth(app);
 const db = getFirestore(app);
 const database = getDatabase(app);
 const storage = getStorage(app);
 
+// Export Firebase Services and Functions
 export {
   app,
   auth,
   db,
   database,
   storage,
+
+  // Authentication
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendEmailVerification,
@@ -65,14 +71,20 @@ export {
   signOut,
   onAuthStateChanged,
   reload,
+
+  // Firestore
   doc,
   setDoc,
   getDoc,
   updateDoc,
+
+  // Realtime Database
   ref,
   set,
   update,
   get,
+
+  // Storage
   storageRef,
   uploadBytes,
   getDownloadURL
