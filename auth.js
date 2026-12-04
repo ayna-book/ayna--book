@@ -1,278 +1,397 @@
 
+import { auth, db, storage } from "./firebase.js";
+
 import {
-  auth,
-  db,
-  database,
-  storage,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  sendEmailVerification,
   sendPasswordResetEmail,
-  signOut,
-  doc,
-  setDoc,
-  getDoc,
-  ref,
-  set,
-  storageRef,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  ref as dbRef,
+  get,
+  update,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+import {
+  ref as storageRef,
   uploadBytes,
   getDownloadURL
-} from "./firebase.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-// HTML elements
-const registerForm = document.getElementById("registerForm");
-const loginForm = document.getElementById("loginForm");
+const $ = (id) => document.getElementById(id);
 
-const messageBox = document.getElementById("message");
+const status = $("authStatus");
 
-function showMessage(message, type = "error") {
-  if (messageBox) {
-    messageBox.textContent = message;
-    messageBox.style.color =
-      type === "success" ? "#16a34a" : "#dc2626";
+function say(message) {
+  if (status) status.textContent = message;
+}
+
+function busy(form, value, label = "অপেক্ষা করুন…") {
+  const button = form?.querySelector('button[type="submit"]');
+  if (!button) return;
+
+  if (value) {
+    button.dataset.oldText = button.textContent;
+    button.disabled = true;
+    button.textContent = label;
   } else {
-    alert(message);
+    button.disabled = false;
+    if (button.dataset.oldText) {
+      button.textContent = button.dataset.oldText;
+    }
+    delete button.dataset.oldText;
   }
 }
 
-function getValue(id) {
-  return document.getElementById(id)?.value?.trim() || "";
+function errorText(error) {
+  const messages = {
+    "auth/email-already-in-use":
+      "এই ইমেইলে অ্যাকাউন্ট আগে থেকেই আছে। নতুন অ্যাকাউন্ট না খুলে লগইন করুন।",
+
+    "auth/invalid-email":
+      "সঠিক ইমেইল ঠিকানা লিখুন।",
+
+    "auth/weak-password":
+      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+
+    "auth/user-not-found":
+      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+
+    "auth/wrong-password":
+      "পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/invalid-credential":
+      "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+    "database/permission-denied":
+      "Firebase Database Rules অনুমতি দিচ্ছে না।",
+
+    "storage/unauthorized":
+      "ছবি আপলোডের অনুমতি নেই।"
+  };
+
+  return messages[error?.code] ||
+    error?.message ||
+    "কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।";
 }
 
-// Register user
-if (registerForm) {
-  registerForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+// প্যানেল পরিবর্তন
+function showPanel(which) {
+  if ($("signupPanel")) $("signupPanel").hidden = which !== "signup";
+  if ($("loginPanel")) $("loginPanel").hidden = which !== "login";
+  if ($("forgotPanel")) $("forgotPanel").hidden = which !== "forgot";
 
-    const name = getValue("name");
-    const email = getValue("email").toLowerCase();
-    const phone = getValue("phone");
-    const password = getValue("password");
-    const confirmPassword = getValue("confirmPassword");
+  $("tabSignupBtn")?.classList.toggle("active", which === "signup");
+  $("tabLoginBtn")?.classList.toggle("active", which === "login");
 
-    const photoInput = document.getElementById("profilePhoto");
-    const photoFile = photoInput?.files?.[0] || null;
+  say("");
+}
 
-    if (!name || !email || !password) {
-      showMessage("সব প্রয়োজনীয় তথ্য পূরণ করুন।");
-      return;
-    }
+$("tabSignupBtn")?.addEventListener("click", () => showPanel("signup"));
+$("tabLoginBtn")?.addEventListener("click", () => showPanel("login"));
+$("openForgotBtn")?.addEventListener("click", () => showPanel("forgot"));
+$("openForgotBtnLogin")?.addEventListener("click", () => showPanel("forgot"));
+$("backToLoginBtn")?.addEventListener("click", () => showPanel("login"));
 
-    if (password.length < 6) {
-      showMessage("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
-      return;
-    }
+// পাসওয়ার্ড দেখানো ও লুকানো
+document.querySelectorAll("[data-toggle-pass]").forEach(button => {
+  button.addEventListener("click", () => {
+    const field = $(button.dataset.togglePass);
+    if (!field) return;
 
-    if (confirmPassword && password !== confirmPassword) {
-      showMessage("দুটি পাসওয়ার্ড মিলছে না।");
-      return;
-    }
+    field.type =
+      field.type === "password" ? "text" : "password";
 
-    const submitButton = registerForm.querySelector(
-      'button[type="submit"]'
-    );
-
-    if (submitButton) submitButton.disabled = true;
-
-    try {
-      const userCredential =
-        await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-      const user = userCredential.user;
-      let photoURL = "";
-
-      // Upload profile photo if selected
-      if (photoFile) {
-        if (!photoFile.type.startsWith("image/")) {
-          throw new Error("শুধু ছবি আপলোড করা যাবে।");
-        }
-
-        if (photoFile.size > 5 * 1024 * 1024) {
-          throw new Error("ছবির সাইজ ৫ MB-এর কম হতে হবে।");
-        }
-
-        const imageRef = storageRef(
-          storage,
-          `profilePhotos/${user.uid}/${Date.now()}_${photoFile.name}`
-        );
-
-        await uploadBytes(imageRef, photoFile);
-        photoURL = await getDownloadURL(imageRef);
-      }
-
-      const profile = {
-        uid: user.uid,
-        name,
-        email,
-        phone,
-        photoURL,
-        emailVerified: false,
-        accountType: "personal",
-        plan: "free",
-        status: "active",
-        profileLocked: false,
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-
-      // Save profile to Firestore
-      await setDoc(doc(db, "users", user.uid), profile);
-
-      // Save profile to Realtime Database
-      await set(
-        ref(database, `users/${user.uid}/profile`),
-        profile
-      );
-
-      // Send verification email
-      await sendEmailVerification(user);
-
-      showMessage(
-        "রেজিস্ট্রেশন সফল হয়েছে। ইমেইল যাচাই করুন।",
-        "success"
-      );
-
-      window.location.href = "verify-email.html";
-
-    } catch (error) {
-      console.error("Registration error:", error);
-
-      const messages = {
-        "auth/email-already-in-use":
-          "এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
-        "auth/invalid-email":
-          "সঠিক ইমেইল ঠিকানা লিখুন।",
-        "auth/weak-password":
-          "পাসওয়ার্ড আরও শক্তিশালী করুন।",
-        "auth/network-request-failed":
-          "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-        "auth/operation-not-allowed":
-          "Firebase Console-এ Email/Password Authentication চালু করুন।"
-      };
-
-      showMessage(
-        messages[error.code] ||
-        error.message ||
-        "রেজিস্ট্রেশন করা যায়নি।"
-      );
-
-    } finally {
-      if (submitButton) submitButton.disabled = false;
-    }
+    button.textContent =
+      field.type === "password" ? "দেখুন" : "লুকান";
   });
-}
+});
 
-// Login user
-if (loginForm) {
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+// প্রোফাইল ছবির Preview
+const photoInput = $("regPhoto");
 
-    const email = getValue("email").toLowerCase();
-    const password = getValue("password");
+photoInput?.addEventListener("change", () => {
+  const file = photoInput.files?.[0];
+  const preview = $("regAvatarPreview");
+  const placeholder = $("regAvatarPlaceholder");
 
-    if (!email || !password) {
-      showMessage("ইমেইল ও পাসওয়ার্ড লিখুন।");
-      return;
+  if (!file) {
+    if (preview) {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+    }
+    if (placeholder) placeholder.hidden = false;
+    return;
+  }
+
+  if (!file.type.startsWith("image/") ||
+      file.size > 5 * 1024 * 1024) {
+    photoInput.value = "";
+    say("শুধু ছবি নির্বাচন করুন। ছবির আকার ৫ MB-এর কম রাখুন।");
+    return;
+  }
+
+  if (preview) {
+    if (preview.dataset.objectUrl) {
+      URL.revokeObjectURL(preview.dataset.objectUrl);
     }
 
-    const submitButton = loginForm.querySelector(
-      'button[type="submit"]'
+    preview.dataset.objectUrl = URL.createObjectURL(file);
+    preview.src = preview.dataset.objectUrl;
+    preview.hidden = false;
+  }
+
+  if (placeholder) placeholder.hidden = true;
+  say("");
+});
+
+// ছবি আপলোড ব্যর্থ হলেও নাম সংরক্ষণ চলবে
+async function uploadProfilePhoto(user, file) {
+  if (!file) return "";
+
+  try {
+    const extension = file.type === "image/png"
+      ? "png"
+      : file.type === "image/webp"
+        ? "webp"
+        : "jpg";
+
+    const photoPath =
+      `profilePhotos/${user.uid}/profile.${extension}`;
+
+    const target = storageRef(storage, photoPath);
+
+    const uploaded = await uploadBytes(target, file, {
+      contentType: file.type
+    });
+
+    return await getDownloadURL(uploaded.ref);
+
+  } catch (error) {
+    console.error("AYNA BOOK photo upload error:", error);
+    say("নাম সংরক্ষিত হচ্ছে। ছবি আপলোড হয়নি; পরে যোগ করতে পারবেন।");
+    return "";
+  }
+}
+
+// Authentication এবং Database-এ নাম নিশ্চিত করা
+async function saveUserProfile(user, name, phone = "", photoURL = "") {
+  const cleanName = String(name || "").trim();
+
+  if (!cleanName) {
+    throw new Error("প্রোফাইলের নাম পাওয়া যায়নি।");
+  }
+
+  // প্রথমে Firebase Authentication-এ নাম সংরক্ষণ
+  await updateProfile(user, {
+    displayName: cleanName,
+    ...(photoURL ? { photoURL } : {})
+  });
+
+  // আগের তথ্য না মুছে শুধু প্রয়োজনীয় তথ্য আপডেট
+  const profileRef = dbRef(db, `users/${user.uid}`);
+
+  const snapshot = await get(profileRef);
+  const oldProfile = snapshot.exists() ? snapshot.val() : {};
+
+  const profileData = {
+    uid: user.uid,
+    name: cleanName,
+    email: user.email || "",
+    profileUpdatedAt: serverTimestamp()
+  };
+
+  if (phone) profileData.phone = phone;
+  if (photoURL) profileData.photoURL = photoURL;
+
+  if (!oldProfile.createdAt) {
+    profileData.createdAt = serverTimestamp();
+  }
+
+  await update(profileRef, profileData);
+
+  return cleanName;
+}
+
+// নতুন অ্যাকাউন্ট তৈরি
+$("signupForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+
+  const name = $("regName")?.value.trim() || "";
+  const email = $("regEmail")?.value.trim() || "";
+  const phone = $("regPhone")?.value.trim() || "";
+  const password = $("regPass")?.value || "";
+  const confirm = $("regRePass")?.value || "";
+  const file = photoInput?.files?.[0] || null;
+
+  if (!name || !email || !password || !confirm) {
+    return say("প্রয়োজনীয় সব তথ্য পূরণ করুন।");
+  }
+
+  if (password.length < 6) {
+    return say("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+  }
+
+  if (password !== confirm) {
+    return say("দুটি পাসওয়ার্ড মিলছে না।");
+  }
+
+  busy(form, true, "অ্যাকাউন্ট তৈরি হচ্ছে…");
+  say("অ্যাকাউন্ট তৈরি হচ্ছে…");
+
+  let createdUser = null;
+
+  try {
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
     );
 
-    if (submitButton) submitButton.disabled = true;
+    createdUser = result.user;
 
-    try {
-      const userCredential =
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
+    // ছবির আগে নাম Authentication-এ সংরক্ষণ
+    await updateProfile(createdUser, {
+      displayName: name
+    });
 
-      const user = userCredential.user;
+    say("নাম সংরক্ষিত হয়েছে। প্রোফাইল তৈরি হচ্ছে…");
 
-      // Reload user to get latest verification status
-      await user.reload();
+    // ছবি ঐচ্ছিক
+    let photoURL = "";
 
-      if (!user.emailVerified) {
-        window.location.href = "verify-email.html";
+    if (file) {
+      photoURL = await uploadProfilePhoto(createdUser, file);
+    }
+
+    // Database-এ প্রোফাইল সংরক্ষণ
+    await saveUserProfile(
+      createdUser,
+      name,
+      phone,
+      photoURL
+    );
+
+    say("অ্যাকাউন্ট ও নাম সফলভাবে সংরক্ষিত হয়েছে।");
+
+    window.location.href = "./dashboard.html";
+
+  } catch (error) {
+    console.error("AYNA BOOK signup error:", error);
+
+    if (createdUser) {
+      say(
+        "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু প্রোফাইল সম্পূর্ণ সংরক্ষণ হয়নি। " +
+        "একই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করে নাম পুনরুদ্ধার করুন। " +
+        errorText(error)
+      );
+    } else {
+      say(errorText(error));
+    }
+
+  } finally {
+    busy(form, false);
+  }
+});
+
+// পুরোনো নামবিহীন অ্যাকাউন্ট পুনরুদ্ধারসহ Login
+$("loginForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+
+  const email = $("loginEmail")?.value.trim() || "";
+  const password = $("loginPass")?.value || "";
+
+  busy(form, true, "লগইন হচ্ছে…");
+  say("লগইন হচ্ছে…");
+
+  try {
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    const user = result.user;
+
+    // Authentication-এ আগে থেকেই নাম আছে কি না
+    let name = user.displayName || "";
+
+    // নাম না থাকলে ব্যবহারকারীর কাছ থেকে নাম নেওয়া
+    if (!name) {
+      name = window.prompt(
+        "আপনার AYNA BOOK প্রোফাইলের নাম লিখুন:"
+      ) || "";
+
+      name = name.trim();
+
+      if (!name) {
+        say("নাম না দিলে প্রোফাইল সম্পূর্ণ করা যাবে না।");
         return;
       }
-
-      window.location.href = "dashboard.html";
-
-    } catch (error) {
-      console.error("Login error:", error);
-
-      const messages = {
-        "auth/invalid-credential":
-          "ইমেইল অথবা পাসওয়ার্ড ভুল।",
-        "auth/user-not-found":
-          "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-        "auth/wrong-password":
-          "পাসওয়ার্ড সঠিক নয়।",
-        "auth/invalid-email":
-          "সঠিক ইমেইল লিখুন।",
-        "auth/too-many-requests":
-          "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
-        "auth/network-request-failed":
-          "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
-      };
-
-      showMessage(
-        messages[error.code] ||
-        error.message ||
-        "লগইন করা যায়নি।"
-      );
-
-    } finally {
-      if (submitButton) submitButton.disabled = false;
-    }
-  });
-}
-
-// Password reset
-const resetButton = document.getElementById("forgotPassword");
-
-if (resetButton) {
-  resetButton.addEventListener("click", async () => {
-    const email = getValue("email").toLowerCase();
-
-    if (!email) {
-      showMessage("আগে আপনার ইমেইল লিখুন।");
-      return;
     }
 
-    try {
-      await sendPasswordResetEmail(auth, email);
+    // পুরোনো Database প্রোফাইল থাকলে ফোন নম্বর ধরে রাখা
+    const oldSnapshot = await get(
+      dbRef(db, `users/${user.uid}`)
+    );
 
-      showMessage(
-        "পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।",
-        "success"
-      );
+    const oldProfile = oldSnapshot.exists()
+      ? oldSnapshot.val()
+      : {};
 
-    } catch (error) {
-      console.error("Password reset error:", error);
-      showMessage(error.message);
-    }
-  });
-}
+    await saveUserProfile(
+      user,
+      name,
+      oldProfile.phone || "",
+      user.photoURL || oldProfile.photoURL || ""
+    );
 
-// Logout
-const logoutButton = document.getElementById("logoutBtn");
+    say("লগইন সফল। আপনার নাম ও প্রোফাইল যাচাই হয়েছে।");
 
-if (logoutButton) {
-  logoutButton.addEventListener("click", async () => {
-    try {
-      await signOut(auth);
-      window.location.href = "index.html";
-    } catch (error) {
-      console.error("Logout error:", error);
-      showMessage("লগআউট করা যায়নি।");
-    }
-  });
-}
+    window.location.href = "./dashboard.html";
+
+  } catch (error) {
+    console.error("AYNA BOOK login/profile error:", error);
+    say(errorText(error));
+
+  } finally {
+    busy(form, false);
+  }
+});
+
+// পাসওয়ার্ড রিসেট
+$("forgotForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const email = $("forgotEmail")?.value.trim() || "";
+
+  busy(form, true, "পাঠানো হচ্ছে…");
+  say("রিসেট লিংক পাঠানো হচ্ছে…");
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+
+    say("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।");
+
+  } catch (error) {
+    console.error("AYNA BOOK password reset error:", error);
+    say(errorText(error));
+
+  } finally {
+    busy(form, false);
+  }
+});
