@@ -1,2 +1,97 @@
-
-*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:system-ui,"Noto Sans Bengali",sans-serif}header{height:68px;background:white;padding:0 6%;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;text-decoration:none;color:#172033;font-size:1.3rem}.brand span, h1 span{color:#4768e8}button{border:0;border-radius:8px;padding:10px 18px;background:#4768e8;color:white;font:inherit}main{width:min(850px,92%);margin:40px auto;display:grid;gap:20px}.welcome,.info{background:white;border-radius:15px;padding:24px;box-shadow:0 12px 35px #1b2a4b10}.welcome{display:flex;align-items:center;gap:20px}.welcome img{width:90px;height:90px;object-fit:cover;border-radius:50%}.welcome small{color:#4768e8;font-weight:bold}.info p{padding:10px;border-bottom:1px solid #edf0f5;overflow-wrap:anywhere}#dashboardStatus{color:#a52b2b}@media(max-width:500px){.welcome{align-items:flex-start;flex-direction:column}}
+/* AYNA BOOK — Dashboard stylesheet
+   Design: Black background, white text, premium gold accents.
+   Add <link rel="stylesheet" href="./dashboard.css"> in dashboard.html <head>
+   after the existing inline <style> block to enable this file. */
+:root {
+  --ayna-black: #080a10;
+  --ayna-panel: #11162f;
+  --ayna-panel-light: #20264e;
+  --ayna-gold: #d4af37;
+  --ayna-gold-light: #fff0a6;
+  --ayna-white: #fff;
+  --ayna-muted: #d8d4e2;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ayna-white);
+  background: radial-gradient(circle at 10% 0, #24213a 0, #101321 42%, var(--ayna-black) 100%);
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+}
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+header {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px clamp(12px, 3vw, 28px);
+  background: linear-gradient(105deg, #050609, #171b2c 65%, #30250e);
+  border-bottom: 2px solid var(--ayna-gold);
+  box-shadow: 0 6px 22px #000b;
+}
+.brand { color: var(--ayna-white); font-size: clamp(27px, 4vw, 42px); font-weight: 1000; letter-spacing: 1px; }
+.header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.gold-btn, .secondary, .danger-btn {
+  border: 1px solid var(--ayna-gold-light); border-radius: 12px;
+  padding: 12px 18px; font-weight: 900;
+}
+.gold-btn { color: #3d2b00; background: linear-gradient(135deg, #fff6bd, #d4af37 48%, #fff0a6); }
+.secondary { color: var(--ayna-white); background: linear-gradient(145deg, #252b38, #090b12); border-color: var(--ayna-gold); }
+.danger-btn { color: white; background: #8f1836; }
+.search, .ai-input, .comment-box input {
+  width: 100%; padding: 14px 16px; color: white; background: #090b12;
+  border: 1px solid var(--ayna-gold); border-radius: 11px;
+}
+.search { display: block; width: min(96%, 1100px); margin: 18px auto; }
+.layout { width: min(1550px, 100%); margin: auto; padding: 16px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; }
+.panel, .composer, .post, .news-panel {
+  margin-bottom: 20px; padding: clamp(16px, 2vw, 25px);
+  color: white; background: linear-gradient(145deg, var(--ayna-panel-light), var(--ayna-panel));
+  border: 1px solid var(--ayna-gold); border-radius: 16px;
+  box-shadow: 0 10px 25px #0009, inset 0 1px 0 #ffffff20;
+}
+.profile-top { display: flex; align-items: center; gap: 14px; }
+.avatar { width: 94px; height: 94px; flex: 0 0 94px; object-fit: cover; border: 2px solid var(--ayna-gold); border-radius: 15px; background: var(--ayna-black); }
+.avatar-placeholder { display: flex; align-items: center; justify-content: center; color: var(--ayna-gold-light); font-size: 40px; }
+.profile-name { font-size: clamp(22px, 2.4vw, 29px); font-weight: 1000; overflow-wrap: anywhere; }
+.muted, footer { color: var(--ayna-muted); }
+.menu a { display: block; margin: 5px 0; padding: 12px; color: white; text-decoration: none; border: 1px solid transparent; border-radius: 10px; }
+.menu a:hover, .feature:hover { border-color: var(--ayna-gold); color: var(--ayna-gold-light); }
+h2, h3 { color: var(--ayna-gold-light); }
+.feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.feature { display: flex; min-width: 0; aspect-ratio: 1; flex-direction: column; justify-content: center; align-items: center; gap: 9px; padding: 10px; color: white; text-align: center; text-decoration: none; background: linear-gradient(145deg, #272d3c, #10131c); border: 1px solid var(--ayna-gold); border-radius: 15px; }
+.feature span { font-size: clamp(30px, 4vw, 44px); }
+textarea { width: 100%; min-height: 145px; padding: 15px; color: white; background: #080a10; border: 1px solid var(--ayna-gold); border-radius: 12px; resize: vertical; }
+.action-row, .post-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.ai-panel, .comment, .empty, .status-note { padding: 16px; color: white; background: #080a10; border: 1px solid var(--ayna-gold); border-radius: 12px; }
+.ai-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.post-text { margin: 16px 0; padding: 16px; color: white; background: #080a10; border: 1px solid var(--ayna-gold); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.post-media { display: block; width: 100%; max-height: 780px; object-fit: contain; background: #080a10; border: 1px solid var(--ayna-gold); border-radius: 12px; }
+.post-audio { display: block; width: 100%; margin: 14px 0; }
+.post-actions { margin-top: 14px; padding-top: 14px; border-top: 1px solid #c9a64b88; }
+.post-actions button { flex: 1; min-width: 110px; }
+.comment-box { display: flex; gap: 8px; margin-top: 12px; }
+.comment-box input { min-width: 0; flex: 1; }
+.news-list { display: grid; gap: 12px; }
+.news-item { display: grid; grid-template-columns: 125px minmax(0, 1fr); gap: 14px; padding: 13px; background: #090b12; border: 1px solid #c9a64b88; border-radius: 12px; }
+.news-item img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; }
+.news-item a { color: var(--ayna-gold-light); text-decoration: none; }
+.news-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.news-filters select { max-width: 100%; padding: 10px; color: white; background: #090b12; border: 1px solid var(--ayna-gold); border-radius: 10px; }
+#status, #aiStatus, #newsStatus, #locationStatus { color: var(--ayna-gold-light); overflow-wrap: anywhere; }
+#translationResult { margin-top: 14px; padding: 13px; color: white; background: #090b12; border: 1px solid var(--ayna-gold); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qr-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+#qrCode { display: flex; width: 190px; min-height: 190px; align-items: center; justify-content: center; padding: 10px; background: white; border: 1px solid var(--ayna-gold); border-radius: 10px; }
+footer { padding: 25px; text-align: center; }
+[hidden] { display: none !important; }
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .layout { padding: 9px; gap: 10px; }
+  .panel, .composer, .post, .news-panel { padding: 14px; }
+  .feature-grid { gap: 9px; }
+  .ai-buttons { grid-template-columns: 1fr; }
+  .news-item { grid-template-columns: 90px minmax(0, 1fr); }
+  .news-item img { height: 90px; }
+  .post-actions button { min-width: 90px; }
+}
