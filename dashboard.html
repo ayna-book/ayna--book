@@ -1,179 +1,217 @@
+
 <!DOCTYPE html>
 <html lang="bn">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#2563eb">
-    <title>AYNA BOOK Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>AYNA BOOK - Dashboard</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
 
-        body {
-            min-height: 100vh;
-            background: #f1f5f9;
-        }
+    body {
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
 
-        header {
-            background: #2563eb;
-            color: white;
-            padding: 22px;
-            text-align: center;
-        }
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
-        .dashboard {
-            max-width: 700px;
-            margin: 35px auto;
-            padding: 20px;
-        }
+    header h2 {
+      font-size: 23px;
+    }
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px #0001;
-            margin-bottom: 20px;
-        }
+    .logout-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
 
-        h2 {
-            color: #2563eb;
-            margin-bottom: 20px;
-        }
+    main {
+      max-width: 850px;
+      margin: 35px auto;
+      padding: 20px;
+    }
 
-        p {
-            margin: 15px 0;
-            color: #333;
-            overflow-wrap: anywhere;
-        }
+    .welcome {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
 
-        button {
-            background: #dc2626;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 13px 25px;
-            cursor: pointer;
-            font-size: 15px;
-        }
+    .welcome h1 {
+      color: #2563eb;
+      margin-bottom: 12px;
+    }
 
-        #status {
-            text-align: center;
-            padding: 30px;
-        }
-    </style>
+    .welcome p {
+      line-height: 1.8;
+      color: #64748b;
+    }
+
+    .profile {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    }
+
+    .profile h2 {
+      margin-bottom: 20px;
+    }
+
+    .info {
+      padding: 13px 0;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-wrap: anywhere;
+    }
+
+    .info strong {
+      display: inline-block;
+      min-width: 100px;
+    }
+
+    #status {
+      text-align: center;
+      margin: 25px;
+      color: #64748b;
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
-    <h1>AYNA BOOK ★</h1>
-    <p>Welcome to Your Dashboard</p>
-</header>
+  <header>
+    <h2>AYNA BOOK ★</h2>
+    <button class="logout-btn" id="logoutButton">
+      Logout
+    </button>
+  </header>
 
-<div class="dashboard">
+  <main>
 
-    <div class="card" id="profileCard" hidden>
+    <section class="welcome">
+      <h1 id="welcomeName">স্বাগতম!</h1>
+      <p>
+        AYNA BOOK Dashboard-এ আপনাকে স্বাগতম।
+        আপনার অ্যাকাউন্ট সফলভাবে Login হয়েছে।
+      </p>
+    </section>
 
-        <h2>My Dashboard</h2>
+    <section class="profile">
+      <h2>আপনার Profile</h2>
 
-        <p><strong>Name:</strong>
-            <span id="userName"></span>
-        </p>
+      <div class="info">
+        <strong>নাম:</strong>
+        <span id="userName">লোড হচ্ছে...</span>
+      </div>
 
-        <p><strong>Email:</strong>
-            <span id="userEmail"></span>
-        </p>
+      <div class="info">
+        <strong>Email:</strong>
+        <span id="userEmail">লোড হচ্ছে...</span>
+      </div>
 
-        <p><strong>User ID:</strong>
-            <span id="userId"></span>
-        </p>
+      <div class="info">
+        <strong>User ID:</strong>
+        <span id="userId">লোড হচ্ছে...</span>
+      </div>
+    </section>
 
-        <button id="logoutButton">
-            Logout
-        </button>
+    <p id="status">অ্যাকাউন্ট যাচাই হচ্ছে...</p>
 
-    </div>
+  </main>
 
-    <p id="status">অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
+  <script type="module">
 
-</div>
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-<script type="module">
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-import {
-    initializeApp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    const firebaseConfig = {
+      apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+      authDomain: "ayna-book.firebaseapp.com",
+      databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ayna-book",
+      storageBucket: "ayna-book.firebasestorage.app",
+      messagingSenderId: "805601138500",
+      appId: "1:805601138500:web:47acdc90cb0cb521626911",
+      measurementId: "G-RKHHSKNB4B"
+    };
 
-import {
-    getAuth,
-    onAuthStateChanged,
-    signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
 
-const firebaseConfig = {
-    apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-    authDomain: "ayna-book.firebaseapp.com",
-    databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "ayna-book",
-    storageBucket: "ayna-book.firebasestorage.app",
-    messagingSenderId: "805601138500",
-    appId: "1:805601138500:web:47acdc90cb0cb521626911",
-    measurementId: "G-RKHHSKNB4B"
-};
+    const welcomeName = document.getElementById("welcomeName");
+    const userName = document.getElementById("userName");
+    const userEmail = document.getElementById("userEmail");
+    const userId = document.getElementById("userId");
+    const status = document.getElementById("status");
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+    onAuthStateChanged(auth, (user) => {
 
-const status = document.getElementById("status");
-const profileCard = document.getElementById("profileCard");
+      if (user) {
 
-onAuthStateChanged(auth, (user) => {
+        const name = user.displayName || "AYNA BOOK User";
 
-    if (user) {
+        welcomeName.textContent = "স্বাগতম, " + name + "!";
+        userName.textContent = name;
+        userEmail.textContent = user.email || "নেই";
+        userId.textContent = user.uid;
 
-        document.getElementById("userName").textContent =
-            user.displayName || "User";
+        status.textContent = "আপনি সফলভাবে Login আছেন।";
 
-        document.getElementById("userEmail").textContent =
-            user.email || "";
-
-        document.getElementById("userId").textContent =
-            user.uid;
-
-        profileCard.hidden = false;
-        status.hidden = true;
-
-    } else {
-
-        window.location.replace("index.html");
-
-    }
-
-});
-
-document.getElementById("logoutButton")
-.addEventListener("click", async () => {
-
-    try {
-
-        await signOut(auth);
+      } else {
 
         window.location.replace("index.html");
 
-    } catch (error) {
+      }
 
-        alert("Logout Error: " + error.message);
+    });
 
-    }
+    document.getElementById("logoutButton")
+      .addEventListener("click", async () => {
 
-});
+        try {
+          await signOut(auth);
+          window.location.replace("index.html");
 
-</script>
+        } catch (error) {
+          console.error(error);
+          alert("Logout করা যায়নি: " + error.message);
+        }
+
+      });
+
+  </script>
 
 </body>
 </html>
