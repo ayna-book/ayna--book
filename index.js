@@ -1,383 +1,788 @@
 
+/* =========================================================
+   AYNA BOOK
+   Main Application Controller
+   File: index.js
+   ========================================================= */
+
+/* =========================
+   1. FIREBASE IMPORTS
+========================= */
+
 import { auth } from "./firebase.js";
 
 import {
-  signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  updateProfile,
+  signInWithEmailAndPassword,
   sendPasswordResetEmail,
-  onAuthStateChanged
+  onAuthStateChanged,
+  updateProfile,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// =====================================
-// AYNA BOOK AUTHENTICATION SYSTEM
-// =====================================
 
-const $ = id => document.getElementById(id);
+/* =========================
+   2. ELEMENT SELECTOR
+========================= */
 
-const form = $("authForm");
-const emailInput = $("email");
-const passwordInput = $("password");
-const confirmPasswordInput = $("confirmPassword");
+const $ = (id) => document.getElementById(id);
 
-const confirmField = $("confirmField");
-const passwordWarning = $("passwordWarning");
 
-const loginTab = $("loginTab");
-const registerTab = $("registerTab");
+/* =========================
+   3. APPLICATION ELEMENTS
+========================= */
 
-const submitBtn = $("submitBtn");
-const forgotBtn = $("forgotBtn");
-const message = $("message");
+const elements = {
+  connectionStatus: $("connectionStatus"),
 
-let mode = "login";
-let submitting = false;
-let authInitialized = false;
+  authSection: $("authSection"),
+  dashboardSection: $("dashboardSection"),
 
-// =====================================
-// MESSAGE
-// =====================================
+  loginForm: $("loginForm"),
+  signupForm: $("signupForm"),
+  forgotForm: $("forgotForm"),
 
-function showMessage(text, type = "") {
-  message.textContent = text;
-  message.className = type;
-}
+  showLogin: $("showLogin"),
+  showSignup: $("showSignup"),
 
-// =====================================
-// DASHBOARD REDIRECT
-// =====================================
+  loginEmail: $("loginEmail"),
+  loginPassword: $("loginPassword"),
 
-function goDashboard() {
-  window.location.replace("./dashboard.html");
-}
+  signupName: $("signupName"),
+  signupEmail: $("signupEmail"),
+  signupPassword: $("signupPassword"),
 
-// =====================================
-// BUTTON LOADING
-// =====================================
+  forgotEmail: $("forgotEmail"),
 
-function setBusy(value) {
-  submitting = value;
+  forgotPassword: $("forgotPassword"),
+  backToLogin: $("backToLogin"),
 
-  submitBtn.disabled = value;
-  loginTab.disabled = value;
-  registerTab.disabled = value;
+  authMessage: $("authMessage"),
 
-  if (value) {
-    submitBtn.textContent = "অপেক্ষা করুন...";
-  } else {
-    submitBtn.textContent =
-      mode === "login" ? "Login" : "Create Account";
-  }
-}
+  userName: $("userName"),
+  userEmail: $("userEmail"),
 
-// =====================================
-// LOGIN / REGISTRATION MODE
-// =====================================
+  logoutButton: $("logoutButton"),
 
-function setMode(newMode) {
-  mode = newMode;
-
-  loginTab.classList.toggle("active", mode === "login");
-  registerTab.classList.toggle("active", mode === "register");
-
-  submitBtn.textContent =
-    mode === "login" ? "Login" : "Create Account";
-
-  confirmField.classList.toggle(
-    "hidden",
-    mode !== "register"
-  );
-
-  forgotBtn.classList.toggle(
-    "hidden",
-    mode !== "login"
-  );
-
-  passwordInput.autocomplete =
-    mode === "login"
-      ? "current-password"
-      : "new-password";
-
-  confirmPasswordInput.required =
-    mode === "register";
-
-  passwordWarning.classList.add("hidden");
-
-  showMessage("");
-}
-
-// =====================================
-// TAB EVENTS
-// =====================================
-
-loginTab.addEventListener("click", () => {
-  if (!submitting) setMode("login");
-});
-
-registerTab.addEventListener("click", () => {
-  if (!submitting) setMode("register");
-});
-
-// =====================================
-// PASSWORD SHOW / HIDE
-// =====================================
-
-document.querySelectorAll(".eye").forEach(button => {
-  button.addEventListener("click", () => {
-    const input = $(button.dataset.target);
-
-    const visible = input.type === "password";
-
-    input.type = visible ? "text" : "password";
-
-    button.textContent = visible ? "🙈" : "👁️";
-
-    button.setAttribute(
-      "aria-label",
-      visible ? "Hide password" : "Show password"
-    );
-  });
-});
-
-// =====================================
-// PASSWORD MATCHING
-// =====================================
-
-function checkPasswordMatch() {
-  const mismatch =
-    mode === "register" &&
-    confirmPasswordInput.value.length > 0 &&
-    passwordInput.value !== confirmPasswordInput.value;
-
-  passwordWarning.classList.toggle(
-    "hidden",
-    !mismatch
-  );
-
-  return !mismatch;
-}
-
-confirmPasswordInput.addEventListener(
-  "input",
-  checkPasswordMatch
-);
-
-passwordInput.addEventListener(
-  "input",
-  checkPasswordMatch
-);
-
-// =====================================
-// FIREBASE AUTH STATE
-// =====================================
-
-onAuthStateChanged(
-  auth,
-  user => {
-    authInitialized = true;
-
-    if (user && !submitting) {
-      goDashboard();
-    }
-  },
-  error => {
-    console.error("Authentication State Error:", error);
-
-    showMessage(
-      "লগইন অবস্থা যাচাই করা যায়নি। আবার চেষ্টা করুন।",
-      "error"
-    );
-  }
-);
-
-// =====================================
-// FIREBASE ERROR MESSAGES
-// =====================================
-
-const errors = {
-  "auth/invalid-email":
-    "Email Address সঠিক নয়।",
-
-  "auth/invalid-credential":
-    "Email অথবা Password সঠিক নয়।",
-
-  "auth/user-not-found":
-    "এই Email দিয়ে অ্যাকাউন্ট পাওয়া যায়নি।",
-
-  "auth/wrong-password":
-    "Password সঠিক নয়।",
-
-  "auth/email-already-in-use":
-    "এই Email দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
-
-  "auth/weak-password":
-    "আরও শক্তিশালী Password দিন।",
-
-  "auth/network-request-failed":
-    "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-  "auth/operation-not-allowed":
-    "Firebase-এ Email/Password Login চালু করুন।",
-
-  "auth/api-key-not-valid":
-    "Firebase API Key পরীক্ষা করুন।",
-
-  "auth/too-many-requests":
-    "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।"
+  currentYear: $("currentYear")
 };
 
-// =====================================
-// LOGIN / REGISTRATION
-// =====================================
 
-form.addEventListener("submit", async event => {
+/* =========================
+   4. APPLICATION STATE
+========================= */
+
+let isProcessing = false;
+let currentUser = null;
+
+
+/* =========================
+   5. INITIAL SETTINGS
+========================= */
+
+if (elements.currentYear) {
+  elements.currentYear.textContent = new Date().getFullYear();
+}
+
+
+/* =========================
+   6. STATUS MESSAGE
+========================= */
+
+function showMessage(message, type = "info") {
+
+  if (!elements.authMessage) return;
+
+  elements.authMessage.textContent = message;
+
+  elements.authMessage.className = `message ${type}`;
+
+  elements.authMessage.setAttribute("role", "status");
+}
+
+
+function clearMessage() {
+
+  if (!elements.authMessage) return;
+
+  elements.authMessage.textContent = "";
+  elements.authMessage.className = "";
+
+}
+
+
+/* =========================
+   7. CONNECTION STATUS
+========================= */
+
+function setConnectionStatus(message, type = "info") {
+
+  if (!elements.connectionStatus) return;
+
+  elements.connectionStatus.textContent = message;
+
+  elements.connectionStatus.dataset.status = type;
+
+}
+
+
+/* =========================
+   8. FIREBASE ERROR HANDLER
+========================= */
+
+function getErrorMessage(error) {
+
+  const messages = {
+
+    "auth/email-already-in-use":
+      "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট রয়েছে।",
+
+    "auth/invalid-email":
+      "সঠিক ইমেইল ঠিকানা লিখুন।",
+
+    "auth/weak-password":
+      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+
+    "auth/user-not-found":
+      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+
+    "auth/wrong-password":
+      "পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/invalid-credential":
+      "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+    "auth/operation-not-allowed":
+      "Firebase Console থেকে Email/Password Login চালু করুন।",
+
+    "auth/invalid-api-key":
+      "Firebase API Key সঠিক নয়। firebase.js পরীক্ষা করুন।",
+
+    "auth/configuration-not-found":
+      "Firebase Authentication configuration পাওয়া যায়নি।",
+
+    "auth/user-disabled":
+      "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।"
+
+  };
+
+  return messages[error?.code] ||
+    error?.message ||
+    "দুঃখিত, কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।";
+
+}
+
+
+/* =========================
+   9. BUTTON LOADING SYSTEM
+========================= */
+
+function setButtonLoading(button, loading, loadingText = "অপেক্ষা করুন...") {
+
+  if (!button) return;
+
+  if (loading) {
+
+    button.dataset.originalText = button.textContent;
+
+    button.disabled = true;
+
+    button.textContent = loadingText;
+
+  } else {
+
+    button.disabled = false;
+
+    if (button.dataset.originalText) {
+      button.textContent = button.dataset.originalText;
+    }
+
+    delete button.dataset.originalText;
+
+  }
+
+}
+
+
+/* =========================
+   10. AUTH PANEL CONTROL
+========================= */
+
+function showAuthPanel(panel) {
+
+  if (elements.loginForm) {
+    elements.loginForm.hidden = panel !== "login";
+  }
+
+  if (elements.signupForm) {
+    elements.signupForm.hidden = panel !== "signup";
+  }
+
+  if (elements.forgotForm) {
+    elements.forgotForm.hidden = panel !== "forgot";
+  }
+
+  elements.showLogin?.classList.toggle(
+    "active",
+    panel === "login"
+  );
+
+  elements.showSignup?.classList.toggle(
+    "active",
+    panel === "signup"
+  );
+
+  clearMessage();
+
+}
+
+
+/* =========================
+   11. LOGIN TAB
+========================= */
+
+elements.showLogin?.addEventListener("click", () => {
+
+  showAuthPanel("login");
+
+});
+
+
+/* =========================
+   12. SIGNUP TAB
+========================= */
+
+elements.showSignup?.addEventListener("click", () => {
+
+  showAuthPanel("signup");
+
+});
+
+
+/* =========================
+   13. FORGOT PASSWORD PANEL
+========================= */
+
+elements.forgotPassword?.addEventListener("click", () => {
+
+  if (elements.loginEmail && elements.forgotEmail) {
+
+    elements.forgotEmail.value =
+      elements.loginEmail.value.trim();
+
+  }
+
+  showAuthPanel("forgot");
+
+});
+
+
+/* =========================
+   14. BACK TO LOGIN
+========================= */
+
+elements.backToLogin?.addEventListener("click", () => {
+
+  showAuthPanel("login");
+
+});
+
+
+/* =========================
+   15. CREATE ACCOUNT
+========================= */
+
+elements.signupForm?.addEventListener("submit", async (event) => {
+
   event.preventDefault();
 
-  if (submitting) return;
+  if (isProcessing) return;
 
-  if (!authInitialized) {
+  const name = elements.signupName?.value.trim() || "";
+
+  const email =
+    elements.signupEmail?.value.trim().toLowerCase() || "";
+
+  const password =
+    elements.signupPassword?.value || "";
+
+  if (name.length < 2) {
+
     showMessage(
-      "Firebase সংযোগ যাচাই হচ্ছে। একটু অপেক্ষা করুন।",
-      "info"
-    );
-    return;
-  }
-
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-  const confirmPassword = confirmPasswordInput.value;
-
-  if (password.length < 6) {
-    showMessage(
-      "Password কমপক্ষে ৬ অক্ষরের হতে হবে।",
+      "আপনার সম্পূর্ণ নাম লিখুন।",
       "error"
     );
+
     return;
+
   }
 
-  if (mode === "register") {
-    if (password !== confirmPassword) {
-      passwordWarning.classList.remove("hidden");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 
-      showMessage(
-        "দুটি Password একই হতে হবে।",
-        "error"
-      );
-      return;
-    }
+    showMessage(
+      "সঠিক ইমেইল ঠিকানা লিখুন।",
+      "error"
+    );
+
+    return;
+
   }
 
-  setBusy(true);
+  if (password.length < 6) {
+
+    showMessage(
+      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+      "error"
+    );
+
+    return;
+
+  }
+
+  isProcessing = true;
+
+  const button =
+    elements.signupForm.querySelector('button[type="submit"]');
+
+  setButtonLoading(
+    button,
+    true,
+    "অ্যাকাউন্ট তৈরি হচ্ছে..."
+  );
+
+  showMessage(
+    "আপনার অ্যাকাউন্ট তৈরি করা হচ্ছে...",
+    "info"
+  );
 
   try {
-    if (mode === "login") {
+
+    const credential =
+      await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+    await updateProfile(credential.user, {
+      displayName: name
+    });
+
+    await credential.user.reload();
+
+    currentUser = auth.currentUser;
+
+    elements.signupForm.reset();
+
+    showMessage(
+      "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।",
+      "success"
+    );
+
+    renderDashboard(currentUser);
+
+  } catch (error) {
+
+    console.error("AYNA BOOK Signup Error:", error);
+
+    showMessage(
+      getErrorMessage(error),
+      "error"
+    );
+
+  } finally {
+
+    isProcessing = false;
+
+    setButtonLoading(button, false);
+
+  }
+
+});
+
+
+/* =========================
+   16. USER LOGIN
+========================= */
+
+elements.loginForm?.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  if (isProcessing) return;
+
+  const email =
+    elements.loginEmail?.value.trim().toLowerCase() || "";
+
+  const password =
+    elements.loginPassword?.value || "";
+
+  if (!email || !password) {
+
+    showMessage(
+      "ইমেইল ও পাসওয়ার্ড লিখুন।",
+      "error"
+    );
+
+    return;
+
+  }
+
+  isProcessing = true;
+
+  const button =
+    elements.loginForm.querySelector('button[type="submit"]');
+
+  setButtonLoading(
+    button,
+    true,
+    "লগইন হচ্ছে..."
+  );
+
+  showMessage(
+    "আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...",
+    "info"
+  );
+
+  try {
+
+    const credential =
       await signInWithEmailAndPassword(
         auth,
         email,
         password
       );
-    } else {
-      const result = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
 
-      const displayName = email
-        .split("@")[0]
-        .slice(0, 80);
+    currentUser = credential.user;
 
-      try {
-        await updateProfile(result.user, {
-          displayName
-        });
-      } catch (profileError) {
-        console.warn(
-          "Profile Update Warning:",
-          profileError
-        );
-      }
-    }
+    elements.loginForm.reset();
 
     showMessage(
-      "সফল হয়েছে! AYNA BOOK খুলছে...",
+      "লগইন সফল হয়েছে।",
       "success"
     );
 
-    goDashboard();
+    renderDashboard(currentUser);
 
   } catch (error) {
-    console.error("Authentication Error:", error);
+
+    console.error("AYNA BOOK Login Error:", error);
 
     showMessage(
-      errors[error.code] ||
-      "সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+      getErrorMessage(error),
       "error"
     );
 
   } finally {
-    setBusy(false);
+
+    isProcessing = false;
+
+    setButtonLoading(button, false);
+
   }
+
 });
 
-// =====================================
-// FORGOT PASSWORD
-// =====================================
 
-forgotBtn.addEventListener("click", async () => {
-  if (submitting) return;
+/* =========================
+   17. FORGOT PASSWORD
+========================= */
 
-  const email = emailInput.value.trim();
+elements.forgotForm?.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  if (isProcessing) return;
+
+  const email =
+    elements.forgotEmail?.value.trim().toLowerCase() || "";
 
   if (!email) {
+
     showMessage(
-      "Password Reset করার আগে Email Address লিখুন।",
+      "আপনার ইমেইল ঠিকানা লিখুন।",
       "error"
     );
 
-    emailInput.focus();
     return;
+
   }
 
-  if (!emailInput.checkValidity()) {
-    showMessage(
-      "সঠিক Email Address লিখুন।",
-      "error"
-    );
-    return;
-  }
+  isProcessing = true;
 
-  forgotBtn.disabled = true;
+  const button =
+    elements.forgotForm.querySelector('button[type="submit"]');
 
-  showMessage(
-    "Password Reset Email পাঠানো হচ্ছে...",
-    "info"
+  setButtonLoading(
+    button,
+    true,
+    "লিংক পাঠানো হচ্ছে..."
   );
 
   try {
+
     await sendPasswordResetEmail(auth, email);
 
     showMessage(
-      "যদি এই Email দিয়ে অ্যাকাউন্ট থাকে, Reset নির্দেশনা পাঠানো হয়েছে।",
+      "পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।",
       "success"
     );
 
   } catch (error) {
+
     console.error("Password Reset Error:", error);
 
     showMessage(
-      errors[error.code] ||
-      "Reset Email পাঠানো যায়নি।",
+      getErrorMessage(error),
       "error"
     );
 
   } finally {
-    forgotBtn.disabled = false;
+
+    isProcessing = false;
+
+    setButtonLoading(button, false);
+
   }
+
 });
 
-// =====================================
-// INITIALIZE
-// =====================================
 
-setMode("login");
+/* =========================
+   18. SHOW DASHBOARD
+========================= */
+
+function renderDashboard(user) {
+
+  if (!user) return;
+
+  currentUser = user;
+
+  if (elements.authSection) {
+    elements.authSection.hidden = true;
+  }
+
+  if (elements.dashboardSection) {
+    elements.dashboardSection.hidden = false;
+  }
+
+  if (elements.userName) {
+
+    elements.userName.textContent =
+      user.displayName || "AYNA BOOK User";
+
+  }
+
+  if (elements.userEmail) {
+
+    elements.userEmail.textContent =
+      user.email || "";
+
+  }
+
+  setConnectionStatus(
+    "Firebase Connected",
+    "success"
+  );
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+
+/* =========================
+   19. SHOW AUTHENTICATION
+========================= */
+
+function renderLogin() {
+
+  currentUser = null;
+
+  if (elements.authSection) {
+    elements.authSection.hidden = false;
+  }
+
+  if (elements.dashboardSection) {
+    elements.dashboardSection.hidden = true;
+  }
+
+  showAuthPanel("login");
+
+  setConnectionStatus(
+    "Connected",
+    "success"
+  );
+
+}
+
+
+/* =========================
+   20. USER LOGOUT
+========================= */
+
+elements.logoutButton?.addEventListener("click", async () => {
+
+  if (isProcessing) return;
+
+  isProcessing = true;
+
+  setButtonLoading(
+    elements.logoutButton,
+    true,
+    "Logout হচ্ছে..."
+  );
+
+  try {
+
+    await signOut(auth);
+
+    currentUser = null;
+
+    renderLogin();
+
+    showMessage(
+      "আপনি সফলভাবে Logout করেছেন।",
+      "success"
+    );
+
+  } catch (error) {
+
+    console.error("AYNA BOOK Logout Error:", error);
+
+    showMessage(
+      getErrorMessage(error),
+      "error"
+    );
+
+  } finally {
+
+    isProcessing = false;
+
+    setButtonLoading(
+      elements.logoutButton,
+      false
+    );
+
+  }
+
+});
+
+
+/* =========================
+   21. FIREBASE AUTH STATE
+========================= */
+
+setConnectionStatus(
+  "Connecting to Firebase...",
+  "info"
+);
+
+onAuthStateChanged(
+  auth,
+
+  (user) => {
+
+    if (user) {
+
+      currentUser = user;
+
+      renderDashboard(user);
+
+    } else {
+
+      currentUser = null;
+
+      renderLogin();
+
+    }
+
+  },
+
+  (error) => {
+
+    console.error(
+      "Firebase Authentication Listener Error:",
+      error
+    );
+
+    setConnectionStatus(
+      "Authentication Error",
+      "error"
+    );
+
+    showMessage(
+      getErrorMessage(error),
+      "error"
+    );
+
+  }
+
+);
+
+
+/* =========================
+   22. INTERNET CONNECTION
+========================= */
+
+window.addEventListener("online", () => {
+
+  setConnectionStatus(
+    "Internet Connected",
+    "success"
+  );
+
+});
+
+
+window.addEventListener("offline", () => {
+
+  setConnectionStatus(
+    "Internet Disconnected",
+    "error"
+  );
+
+});
+
+
+/* =========================
+   23. INITIAL APPLICATION
+========================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  if (elements.currentYear) {
+
+    elements.currentYear.textContent =
+      new Date().getFullYear();
+
+  }
+
+  if (elements.authSection && elements.dashboardSection) {
+
+    // Firebase Auth listener controls the visible section.
+
+    elements.authSection.hidden = false;
+
+    elements.dashboardSection.hidden = true;
+
+  }
+
+});
+
+
+/* =========================
+   24. AYNA BOOK READY
+========================= */
+
+console.info(
+  "AYNA BOOK Application Controller Loaded Successfully."
+);
