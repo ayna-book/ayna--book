@@ -4,438 +4,376 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10152f">
-
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="AYNA BOOK - Global Social Media Platform">
   <title>AYNA BOOK | Global Dashboard</title>
+
+  <!-- Global Black & 24K Gold Design -->
+  <link rel="stylesheet" href="./style.css">
 
   <style>
     :root {
-      --navy: #10152f;
-      --navy2: #20264e;
-      --gold: #d4af37;
-      --gold-light: #fff0a6;
-      --white: #ffffff;
-      --muted: #d8d4e2;
-      --black: #080a10;
+      color-scheme: dark;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top left, #51234e, #171936 40%, #090d20);
-      color: var(--white);
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
-      font-size: 18px;
-      line-height: 1.6;
+    html {
+      scroll-behavior: smooth;
     }
 
-    header {
+    body {
+      margin: 0;
+      background: #050505;
+      color: #fff;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+    }
+
+    .dashboard-header {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 100;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
       padding: 14px 20px;
-      background: linear-gradient(105deg, #090d25, #242b58, #7b245f);
-      border-bottom: 2px solid var(--gold);
+      background: linear-gradient(145deg, #050505, #17130a, #050505);
+      border-bottom: 1px solid #d4af37;
+      box-shadow: 0 5px 25px #000;
     }
 
     .brand {
-      color: var(--gold-light);
+      color: #ffe7a0;
       font-size: clamp(25px, 4vw, 40px);
       font-weight: 1000;
+      letter-spacing: 1px;
+      text-shadow: 0 0 14px #d4af37;
     }
 
     .header-actions,
-    .action-row,
-    .profile-top,
-    .qr-wrap {
+    .action-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    button,
-    input,
-    textarea,
-    select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    .gold-btn,
-    .secondary,
-    .danger-btn {
-      border: 1px solid #ffe99a;
-      border-radius: 11px;
-      padding: 12px 17px;
-      font-weight: 900;
-      box-shadow: 0 7px 16px #0009;
-    }
-
-    .gold-btn {
-      color: #4a3100;
-      background: linear-gradient(135deg, #fff6bd, #e9c85c, #b8860b, #ffe98a);
-    }
-
-    .secondary {
-      color: white;
-      background: linear-gradient(145deg, #252b55, #090d20);
-    }
-
-    .danger-btn {
-      color: white;
-      background: #7c1733;
-    }
-
-    .search {
-      display: block;
-      width: min(95%, 1100px);
-      margin: 18px auto;
-      padding: 14px;
-      color: white;
-      background: var(--black);
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-    }
-
-    .layout {
-      max-width: 1550px;
-      margin: auto;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 290px minmax(0, 1fr);
-      gap: 18px;
-    }
-
-    .panel,
-    .composer,
-    .post {
-      padding: 20px;
-      margin-bottom: 18px;
-      background: linear-gradient(145deg, #20264e, #11162f);
-      border: 1px solid var(--gold);
-      border-radius: 15px;
-      box-shadow: 0 9px 22px #0009;
-    }
-
-    .profile-top {
-      align-items: center;
-    }
-
-    .avatar {
-      width: 82px;
-      height: 82px;
-      object-fit: cover;
-      border: 2px solid var(--gold);
-      border-radius: 13px;
-      background: var(--black);
-    }
-
-    .avatar-placeholder {
-      display: grid;
-      place-items: center;
-      color: var(--gold-light);
-      font-size: 32px;
-    }
-
-    .profile-name {
-      font-size: 23px;
-      font-weight: 900;
+    .header-user {
+      color: #fff;
+      font-size: 15px;
       overflow-wrap: anywhere;
     }
 
-    .muted {
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    h2 {
-      color: var(--gold-light);
-      font-size: clamp(24px, 3vw, 33px);
-      margin: 0 0 14px;
-    }
-
-    h3 {
-      color: var(--gold-light);
-      margin: 0 0 10px;
-    }
-
-    .menu {
-      display: grid;
-      gap: 8px;
-    }
-
-    .menu a {
+    .search-box {
       display: block;
-      padding: 12px;
-      color: white;
-      text-decoration: none;
-      background: linear-gradient(145deg, #252b55, #090d20);
-      border: 1px solid #c9a64b88;
-      border-radius: 10px;
-      font-weight: 800;
+      width: min(94%, 1100px);
+      margin: 20px auto;
+      padding: 15px 18px;
+      color: #fff;
+      background: #101010;
+      border: 1px solid #d4af37;
+      border-radius: 12px;
+      box-shadow: 0 0 14px #d4af3722;
     }
 
-    .menu a:hover {
-      color: var(--gold-light);
-      border-color: var(--gold);
+    .dashboard-layout {
+      width: min(1500px, 100%);
+      margin: auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 285px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .dashboard-panel {
+      background: linear-gradient(145deg, #171717, #080808);
+      border: 1px solid #b99735;
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow:
+        0 10px 24px #000,
+        inset 0 1px 1px #ffffff16,
+        0 0 10px #d4af3712;
+    }
+
+    .dashboard-menu {
+      display: grid;
+      gap: 10px;
+    }
+
+    .dashboard-menu button {
+      width: 100%;
+      text-align: left;
+      color: #fff;
+      background: linear-gradient(145deg, #1b1b1b, #080808);
+      border: 1px solid #9d7a22;
+      border-radius: 10px;
+      padding: 13px;
+      box-shadow: 0 5px 0 #382907, 0 8px 14px #000;
+      transition: .2s ease;
+    }
+
+    .dashboard-menu button:hover {
+      color: #ffe9a4;
+      border-color: #ffe28a;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 #382907, 0 12px 20px #000;
+    }
+
+    .dashboard-menu button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #382907;
+    }
+
+    .main-content > section {
+      display: none;
+    }
+
+    .main-content > section.active {
+      display: block;
+      animation: sectionAppear .25s ease;
+    }
+
+    @keyframes sectionAppear {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .feature-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
 
-    .feature {
-      min-height: 115px;
+    .feature-box {
+      min-height: 135px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      gap: 10px;
       text-align: center;
-      padding: 12px;
-      color: white;
       text-decoration: none;
-      background: linear-gradient(145deg, #272d5c, #10152f);
-      border: 1px solid var(--gold);
-      border-radius: 13px;
+      color: #fff;
+      background: linear-gradient(145deg, #202020, #080808);
+      border: 1px solid #d4af37;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow:
+        0 8px 0 #49370b,
+        0 13px 20px #000,
+        inset 0 1px 1px #ffffff24;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+    .feature-box:hover {
+      transform: translateY(-5px);
+      border-color: #fff0a6;
+      box-shadow:
+        0 12px 0 #49370b,
+        0 18px 25px #000,
+        0 0 16px #d4af3744;
+    }
+
+    .feature-box:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #49370b, 0 6px 12px #000;
+    }
+
+    .feature-icon {
+      font-size: 38px;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .avatar {
+      width: 78px;
+      height: 78px;
+      flex: 0 0 78px;
+      object-fit: cover;
+      border: 2px solid #d4af37;
+      border-radius: 50%;
+      background: #101010;
+    }
+
+    .avatar-placeholder {
+      display: grid;
+      place-items: center;
+      color: #ffe28a;
+      font-size: 32px;
+    }
+
+    .profile-name {
+      color: #ffe7a0;
       font-weight: 900;
+      overflow-wrap: anywhere;
     }
 
-    .feature span {
-      font-size: 35px;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 140px;
-      padding: 15px;
-      color: white;
-      background: var(--black);
-      border: 2px solid var(--gold);
-      border-radius: 11px;
-      font-size: 21px;
-      line-height: 1.6;
-    }
-
-    input,
-    select {
-      max-width: 100%;
-      padding: 11px;
-      color: white;
-      background: #090b12;
-      border: 1px solid var(--gold);
-      border-radius: 9px;
+    .muted {
+      color: #c5c5c5;
+      font-size: 14px;
+      overflow-wrap: anywhere;
     }
 
     .media-picker {
       display: block;
-      padding: 13px;
-      margin: 13px 0;
-      background: #090b12;
-      border: 1px solid var(--gold);
+      margin: 14px 0;
+      padding: 14px;
+      color: #fff;
+      background: #101010;
+      border: 1px solid #d4af37;
       border-radius: 10px;
     }
 
     .media-picker input {
       display: block;
-      margin-top: 9px;
-    }
-
-    .ai-panel {
-      padding: 15px;
-      margin: 14px 0;
-      background: var(--black);
-      border: 1px solid var(--gold);
-      border-radius: 11px;
+      max-width: 100%;
+      margin-top: 10px;
     }
 
     .ai-buttons {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 10px;
+    }
+
+    .post-card,
+    .feed-post,
+    .news-item {
+      margin: 14px 0;
+      padding: 15px;
+      color: #fff;
+      background: #101010;
+      border: 1px solid #b99735;
+      border-radius: 12px;
+      box-shadow: 0 7px 18px #000;
+      overflow-wrap: anywhere;
     }
 
     .post-text {
-      padding: 15px;
-      margin: 13px 0;
-      color: white;
-      background: var(--black);
-      border: 1px solid var(--gold);
-      border-radius: 10px;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      font-size: 23px;
+      line-height: 1.7;
+      color: #fff;
     }
 
     .post-media {
       display: block;
       width: 100%;
-      max-height: 700px;
+      max-height: 650px;
       object-fit: contain;
-      margin: 12px 0;
-      background: var(--black);
+      margin-top: 12px;
+      background: #050505;
+      border: 1px solid #b99735;
       border-radius: 10px;
     }
 
     .post-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 13px;
-    }
-
-    .post-actions button {
-      flex: 1;
-      min-width: 100px;
-    }
-
-    .comment-box {
-      display: flex;
       gap: 8px;
-      margin-top: 12px;
-    }
-
-    .comment-box input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .comment {
-      padding: 12px;
-      margin-top: 8px;
-      background: var(--black);
-      border: 1px solid #c9a64b88;
-      border-radius: 9px;
+      margin-top: 14px;
     }
 
     .qr-wrap {
+      display: flex;
       align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
     }
 
     #qrCode {
       width: 190px;
       min-height: 190px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      display: grid;
+      place-items: center;
       padding: 10px;
-      background: white;
+      background: #fff;
+      border: 2px solid #d4af37;
       border-radius: 10px;
     }
 
-    #qrCode img,
-    #qrCode canvas {
-      max-width: 100%;
-      height: auto !important;
-    }
-
-    .news-item {
-      padding: 13px;
-      margin: 10px 0;
-      background: var(--black);
-      border: 1px solid #c9a64b88;
+    #translationResult {
+      margin-top: 14px;
+      padding: 14px;
+      color: #fff;
+      background: #101010;
+      border: 1px solid #d4af37;
       border-radius: 10px;
-    }
-
-    .news-item a {
-      color: var(--gold-light);
-      font-weight: 900;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     #status,
     #aiStatus,
     #newsStatus,
     #locationStatus,
-    #shareStatus,
-    #profilePhotoStatus {
-      color: var(--gold-light);
+    #profilePhotoStatus,
+    #shareStatus {
+      color: #ffe28a;
       overflow-wrap: anywhere;
     }
 
-    #translationResult {
-      padding: 13px;
-      margin-top: 12px;
-      color: white;
-      background: var(--black);
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .empty,
-    .status-note {
-      padding: 18px;
-      text-align: center;
-      color: var(--muted);
-      background: var(--black);
-      border: 1px dashed var(--gold);
-      border-radius: 10px;
-    }
-
-    [hidden] {
+    .hidden {
       display: none !important;
     }
 
     footer {
-      padding: 25px;
+      padding: 25px 12px;
+      color: #c5c5c5;
       text-align: center;
-      color: var(--muted);
+      border-top: 1px solid #8a6b20;
     }
 
-    @media(max-width: 950px) {
-      .layout {
+    @media (max-width: 900px) {
+      .dashboard-layout {
         grid-template-columns: 1fr;
       }
     }
 
-    @media(max-width: 600px) {
-      body {
-        font-size: 17px;
-      }
-
-      .layout {
+    @media (max-width: 600px) {
+      .dashboard-layout {
         padding: 9px;
       }
 
-      .panel,
-      .composer,
-      .post {
-        padding: 14px;
+      .dashboard-panel {
+        padding: 13px;
       }
 
       .feature-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .feature-box {
+        min-height: 115px;
+        padding: 9px;
+      }
+
+      .feature-icon {
+        font-size: 32px;
       }
 
       .ai-buttons {
         grid-template-columns: 1fr;
       }
+    }
 
-      .post-text {
-        font-size: 21px;
-      }
-
-      header {
-        padding: 10px;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
@@ -448,546 +386,490 @@
 
 <body>
 
-<header>
-  <div class="brand">✦ AYNA BOOK</div>
+  <!-- HEADER -->
+  <header class="dashboard-header">
+    <div class="brand">✦ AYNA BOOK</div>
 
-  <div class="header-actions">
-    <span id="headerUser"></span>
-    <button id="logoutBtn" class="gold-btn" type="button">
-      Logout
-    </button>
-  </div>
-</header>
+    <div class="header-actions">
+      <span id="headerUser" class="header-user"></span>
+      <button id="logoutBtn" class="gold-btn" type="button">
+        Logout
+      </button>
+    </div>
+  </header>
 
-<input
-  id="searchInput"
-  class="search"
-  type="search"
-  placeholder="🔍 Global পোস্ট খুঁজুন..."
->
+  <input
+    id="searchInput"
+    class="search-box"
+    type="search"
+    placeholder="🔍 Global পোস্ট খুঁজুন..."
+    aria-label="পোস্ট খুঁজুন">
 
-<div class="layout">
+  <div class="dashboard-layout">
 
-  <aside>
+    <!-- LEFT SIDEBAR -->
+    <aside>
 
-    <section class="panel">
-      <div class="profile-top">
+      <section class="dashboard-panel">
+        <div class="profile-top">
+          <img id="sideAvatar" class="avatar hidden" alt="Profile">
 
-        <img
-          id="sideAvatar"
-          class="avatar"
-          alt="Profile"
-          hidden
-        >
-
-        <div
-          id="sideAvatarPlaceholder"
-          class="avatar avatar-placeholder">
-          A
-        </div>
-
-        <div>
-          <div id="profileName" class="profile-name">
-            AYNA BOOK User
+          <div id="sideAvatarPlaceholder" class="avatar avatar-placeholder">
+            A
           </div>
 
-          <p id="profileEmail" class="muted"></p>
+          <div>
+            <div id="profileName" class="profile-name">
+              AYNA BOOK User
+            </div>
+            <p id="profileEmail" class="muted"></p>
+          </div>
         </div>
 
-      </div>
+        <p>🌍 Global Social Community</p>
+      </section>
 
-      <p>🌍 Global Social Community</p>
-    </section>
+      <nav class="dashboard-panel dashboard-menu" aria-label="Dashboard Navigation">
+        <button type="button" data-section="home">🏠 Home Dashboard</button>
+        <button type="button" data-section="feed">🌍 Global Feed</button>
+        <button type="button" data-section="createPost">➕ Create Post</button>
+        <button type="button" data-section="news">🔥 Trending News</button>
+        <button type="button" data-section="ai">✨ AI Assistant</button>
+        <button type="button" data-section="translator">🌐 Translator</button>
+        <button type="button" data-section="location">🛰️ Map & Location</button>
+        <button type="button" data-section="profile">👤 My Profile</button>
+        <button type="button" data-section="accountShare">▫️ QR & Share</button>
+        <button type="button" data-section="about">ℹ️ About</button>
+      </nav>
 
-    <section class="panel menu">
+    </aside>
 
-      <a href="#home">🏠 Home Dashboard</a>
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
 
-      <a href="#feed">🌍 Global Feed</a>
+      <!-- HOME -->
+      <section id="homeSection" class="active">
 
-      <a href="#createPost">➕ Create Post</a>
+        <div class="dashboard-panel">
+          <h2>🌍 Welcome to AYNA BOOK</h2>
+          <p>
+            বিশ্বের মানুষের সঙ্গে যুক্ত হোন, পোস্ট শেয়ার করুন
+            এবং নতুন বিষয় আবিষ্কার করুন।
+          </p>
+        </div>
 
-      <a href="#aiWriting">✨ AI Assistant</a>
+        <h2>⭐ AYNA BOOK Features</h2>
 
-      <a href="#translator">🌐 Translator</a>
+        <div class="feature-grid">
 
-      <a href="./language-settings.html">
-        🌐 Language & Voice Settings
-      </a>
+          <a href="#feedSection" class="feature-box" data-open-section="feed">
+            <span class="feature-icon">📰</span>
+            Global Feed
+          </a>
 
-      <a href="#news">🔥 Trending News</a>
+          <a href="#createPostSection" class="feature-box" data-open-section="createPost">
+            <span class="feature-icon">✍️</span>
+            Create Post
+          </a>
 
-      <a href="#satellite">🛰️ Satellite Map</a>
+          <a href="#aiSection" class="feature-box" data-open-section="ai">
+            <span class="feature-icon">✨</span>
+            AI Assistant
+          </a>
 
-      <a href="#profile">👤 My Profile</a>
+          <a href="#newsSection" class="feature-box" data-open-section="news">
+            <span class="feature-icon">🔥</span>
+            Trending News
+          </a>
 
-      <a href="#accountShare">▫️ Account QR & Share</a>
+          <a href="#translatorSection" class="feature-box" data-open-section="translator">
+            <span class="feature-icon">🌐</span>
+            Translator
+          </a>
 
-      <a href="#about">ℹ️ About AYNA BOOK</a>
+          <a href="#locationSection" class="feature-box" data-open-section="location">
+            <span class="feature-icon">🛰️</span>
+            Satellite Map
+          </a>
 
-    </section>
+          <a href="#profileSection" class="feature-box" data-open-section="profile">
+            <span class="feature-icon">👤</span>
+            My Profile
+          </a>
 
-  </aside>
+          <a href="#accountShareSection" class="feature-box" data-open-section="accountShare">
+            <span class="feature-icon">▫️</span>
+            Account QR
+          </a>
 
-  <main id="home">
+          <a href="#aboutSection" class="feature-box" data-open-section="about">
+            <span class="feature-icon">🌍</span>
+            About AYNA BOOK
+          </a>
 
-    <!-- HOME FEATURES -->
-    <section class="panel" id="features">
+        </div>
+      </section>
 
-      <h2>🌍 Welcome to AYNA BOOK</h2>
+      <!-- GLOBAL FEED -->
+      <section id="feedSection">
+        <div class="dashboard-panel">
+          <h2>🌍 Global Home Feed</h2>
+          <div id="feed">
+            <p class="feed-post">পোস্ট লোড হচ্ছে...</p>
+          </div>
+        </div>
+      </section>
 
-      <p>
-        বিশ্বের মানুষের সঙ্গে যুক্ত হোন।
-        নিজের ভাষায় পড়ুন, লিখুন ও যোগাযোগ করুন।
-      </p>
+      <!-- CREATE POST -->
+      <section id="createPostSection">
+        <div class="dashboard-panel">
 
-      <div class="feature-grid">
+          <h2>✍️ What's on your mind?</h2>
 
-        <a class="feature" href="#feed">
-          <span>📰</span>
-          Global Feed
-        </a>
+          <form id="postForm">
 
-        <a class="feature" href="#createPost">
-          <span>✍️</span>
-          Create Post
-        </a>
+            <textarea
+              id="postText"
+              maxlength="5000"
+              placeholder="আপনার মনের কথা লিখুন..."
+              aria-label="পোস্টের লেখা"></textarea>
 
-        <a class="feature" href="#aiWriting">
-          <span>✨</span>
-          AI Assistant
-        </a>
+            <div class="dashboard-panel">
+              <h3>🔠 Text Tools</h3>
 
-        <a class="feature" href="#translator">
-          <span>🌐</span>
-          Translator
-        </a>
+              <div class="ai-buttons">
+                <button type="button" class="secondary" id="upperBtn">
+                  UPPERCASE
+                </button>
 
-        <a class="feature" href="./language-settings.html">
-          <span>🔊</span>
-          Language & Voice
-        </a>
+                <button type="button" class="secondary" id="lowerBtn">
+                  lowercase
+                </button>
 
-        <a class="feature" href="#news">
-          <span>🔥</span>
-          Trending News
-        </a>
+                <button type="button" class="secondary" id="titleBtn">
+                  Title Case
+                </button>
 
-        <a class="feature" href="#satellite">
-          <span>🛰️</span>
-          Satellite Map
-        </a>
+                <button type="button" class="secondary" id="sentenceBtn">
+                  Sentence Case
+                </button>
+              </div>
+            </div>
 
-        <a class="feature" href="#profile">
-          <span>👤</span>
-          My Profile
-        </a>
+            <label class="media-picker">
+              📷 ছবি, 🎵 অডিও অথবা 🎬 ভিডিও নির্বাচন করুন
 
-        <a class="feature" href="#accountShare">
-          <span>▫️</span>
-          Account QR
-        </a>
+              <input
+                type="file"
+                id="mediaFile"
+                accept="image/*,audio/*,video/*">
+            </label>
 
-      </div>
+            <p class="muted">
+              সর্বোচ্চ ১০০ MB। Firebase Storage Rules-এর সীমাও প্রযোজ্য।
+            </p>
 
-    </section>
+            <p id="fileName" class="muted"></p>
 
-    <!-- CREATE POST -->
-    <section class="composer" id="createPost">
+            <div class="action-row">
+              <button id="publishBtn" class="gold-btn" type="submit">
+                ✦ PUBLISH POST ✦
+              </button>
 
-      <h2>✍️ What's on your mind?</h2>
+              <button
+                id="cancelPostBtn"
+                class="secondary hidden"
+                type="button">
+                পোস্ট বাতিল
+              </button>
+            </div>
 
-      <form id="postForm">
+            <progress
+              id="uploadProgress"
+              value="0"
+              max="100"
+              class="hidden"
+              style="width:100%;height:14px;margin-top:12px">
+            </progress>
+
+            <p id="status" aria-live="polite"></p>
+
+          </form>
+        </div>
+      </section>
+
+      <!-- TRENDING NEWS -->
+      <section id="newsSection" class="dashboard-panel">
+
+        <div class="action-row">
+          <h2>🔥 Trending News</h2>
+
+          <button
+            id="refreshNewsBtn"
+            class="gold-btn"
+            type="button">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <div class="action-row">
+
+          <select id="newsCountry" aria-label="দেশ নির্বাচন">
+            <option value="BD">Bangladesh</option>
+            <option value="US">United States</option>
+            <option value="GB">United Kingdom</option>
+            <option value="IN">India</option>
+          </select>
+
+          <select id="newsLanguage" aria-label="সংবাদের ভাষা">
+            <option value="bn">বাংলা</option>
+            <option value="en">English</option>
+            <option value="ar">Arabic</option>
+          </select>
+
+          <select id="newsCategory" aria-label="সংবাদের বিভাগ">
+            <option value="general">Top News</option>
+            <option value="world">World</option>
+            <option value="business">Business</option>
+            <option value="technology">Technology</option>
+            <option value="sports">Sports</option>
+          </select>
+
+        </div>
+
+        <p id="newsStatus" aria-live="polite">
+          News Backend-এর অপেক্ষায়।
+        </p>
+
+        <div id="newsList">
+          <p class="muted">
+            লাইভ সংবাদ পেতে নিরাপদ /api/news Backend প্রয়োজন।
+          </p>
+        </div>
+
+      </section>
+
+      <!-- AI ASSISTANT -->
+      <section id="aiSection" class="dashboard-panel">
+
+        <h2>✨ AYNA BOOK AI Assistant</h2>
+
+        <p class="muted">
+          AI সুবিধা চালাতে নিরাপদ /api/ai-writing Backend প্রয়োজন।
+        </p>
+
+        <div class="ai-buttons">
+
+          <button data-ai="improve" class="gold-btn" type="button">
+            ✨ লেখা সুন্দর করুন
+          </button>
+
+          <button data-ai="correct" class="gold-btn" type="button">
+            📝 বানান সংশোধন
+          </button>
+
+          <button data-ai="bn-en" class="gold-btn" type="button">
+            🇬🇧 English Translation
+          </button>
+
+          <button data-ai="en-bn" class="gold-btn" type="button">
+            🇧🇩 বাংলা Translation
+          </button>
+
+          <button data-ai="caption" class="gold-btn" type="button">
+            💡 Caption তৈরি
+          </button>
+
+          <button data-ai="expand" class="gold-btn" type="button">
+            📖 লেখা বড় করুন
+          </button>
+
+          <button data-ai="summarize" class="secondary" type="button">
+            📌 সারাংশ
+          </button>
+
+          <button data-ai="hashtags" class="secondary" type="button">
+            #️⃣ Hashtag
+          </button>
+
+        </div>
+
+        <p id="aiStatus" aria-live="polite"></p>
+
+        <button
+          data-section="createPost"
+          class="secondary"
+          type="button">
+          পোস্ট লেখার পাতায় যান
+        </button>
+
+      </section>
+
+      <!-- TRANSLATOR -->
+      <section id="translatorSection" class="dashboard-panel">
+
+        <h2>🌐 All Language Translator</h2>
+
+        <input
+          id="targetLanguage"
+          type="text"
+          placeholder="যেমন: Arabic, English, Hindi">
 
         <textarea
-          id="postText"
-          maxlength="5000"
-          placeholder="আপনার মনের কথা লিখুন..."
-        ></textarea>
+          id="translateText"
+          placeholder="অনুবাদের জন্য লেখা দিন..."></textarea>
 
-        <div class="ai-panel" id="aiWriting">
+        <button
+          id="translateBtn"
+          class="gold-btn"
+          type="button">
+          🌐 Translate Now
+        </button>
 
-          <h3>✨ AYNA BOOK AI Assistant</h3>
+        <div id="translationResult" aria-live="polite"></div>
 
-          <p class="muted">
-            AI সুবিধার জন্য নিরাপদ Backend প্রয়োজন।
-          </p>
+      </section>
 
-          <div class="ai-buttons">
+      <!-- MAP AND LOCATION -->
+      <section id="locationSection" class="dashboard-panel">
 
-            <button type="button" class="gold-btn" data-ai="improve">
-              ✨ লেখা সুন্দর করুন
-            </button>
+        <h2>🛰️ Global Map & Location</h2>
 
-            <button type="button" class="gold-btn" data-ai="correct">
-              📝 বানান সংশোধন
-            </button>
+        <p class="muted">
+          Satellite Map দেখতে Google Maps ব্যবহার করুন।
+        </p>
 
-            <button type="button" class="gold-btn" data-ai="bn-en">
-              🇬🇧 English Translation
-            </button>
+        <div class="action-row">
 
-            <button type="button" class="gold-btn" data-ai="en-bn">
-              🇧🇩 বাংলা Translation
-            </button>
+          <button
+            id="satelliteBtn"
+            class="gold-btn"
+            type="button">
+            🛰️ Open Satellite Map
+          </button>
 
-            <button type="button" class="gold-btn" data-ai="caption">
-              💡 Caption তৈরি
-            </button>
-
-            <button type="button" class="gold-btn" data-ai="expand">
-              📖 লেখা বড় করুন
-            </button>
-
-            <button type="button" class="secondary" data-ai="summarize">
-              📌 সারাংশ তৈরি
-            </button>
-
-            <button type="button" class="secondary" data-ai="hashtags">
-              #️⃣ Hashtag Suggestion
-            </button>
-
-          </div>
-
-          <p id="aiStatus" aria-live="polite"></p>
+          <button
+            id="locationBtn"
+            class="secondary"
+            type="button">
+            📍 Share My Location
+          </button>
 
         </div>
 
-        <div class="ai-panel">
+        <p id="locationStatus" aria-live="polite"></p>
 
-          <h3>🔠 Text Tools</h3>
+      </section>
 
-          <div class="ai-buttons">
+      <!-- PROFILE -->
+      <section id="profileSection" class="dashboard-panel">
 
-            <button type="button" class="secondary" id="upperBtn">
-              UPPERCASE
-            </button>
+        <h2>👤 My Profile</h2>
 
-            <button type="button" class="secondary" id="lowerBtn">
-              lowercase
-            </button>
+        <div class="profile-top">
 
-            <button type="button" class="secondary" id="titleBtn">
-              Title Case
-            </button>
+          <img
+            id="myAvatar"
+            class="avatar hidden"
+            alt="My profile picture">
 
-            <button type="button" class="secondary" id="sentenceBtn">
-              Sentence Case
-            </button>
+          <div id="myAvatarPlaceholder" class="avatar avatar-placeholder">
+            A
+          </div>
 
+          <div>
+            <p id="myName" class="profile-name"></p>
+            <p id="myEmail" class="muted"></p>
           </div>
 
         </div>
 
         <label class="media-picker">
-          📷 ছবি, 🎵 অডিও অথবা 🎬 ভিডিও নির্বাচন করুন
+          📷 প্রোফাইল ছবি পরিবর্তন
 
           <input
             type="file"
-            id="mediaFile"
-            accept="image/*,audio/*,video/*"
-          >
+            id="profilePhotoInput"
+            accept="image/*">
         </label>
 
-        <p id="fileName" class="muted"></p>
+        <p class="muted">সর্বোচ্চ ৫ MB।</p>
+        <p id="profilePhotoStatus" aria-live="polite"></p>
 
-        <div class="action-row">
+      </section>
 
-          <button
-            id="publishBtn"
-            class="gold-btn"
-            type="submit">
-            ✦ PUBLISH POST ✦
-          </button>
+      <!-- QR AND SHARE -->
+      <section id="accountShareSection" class="dashboard-panel">
 
-          <button
-            id="cancelPostBtn"
-            class="secondary"
-            type="button"
-            hidden>
-            পোস্ট বাতিল
-          </button>
+        <h2>▫️ Account QR & Share</h2>
 
-        </div>
+        <p class="muted">
+          আপনার অ্যাকাউন্টের QR কোড ও শেয়ার লিংক।
+        </p>
 
-        <progress
-          id="uploadProgress"
-          value="0"
-          max="100"
-          hidden
-          style="width:100%;height:14px;margin-top:12px">
-        </progress>
+        <div class="qr-wrap">
 
-        <p id="status" aria-live="polite"></p>
+          <div id="qrCode">
+            QR তৈরি হচ্ছে...
+          </div>
 
-      </form>
+          <div style="flex:1;min-width:180px">
 
-    </section>
+            <p id="qrDisplayName" class="profile-name"></p>
 
-    <!-- GLOBAL FEED -->
-    <section class="panel" id="feed">
+            <p id="profileShareUrl" class="muted"></p>
 
-      <h2>🌍 Global Home Feed</h2>
+            <div class="action-row">
 
-      <div id="feed">
-        <div class="empty">
-          পোস্ট লোড হচ্ছে...
-        </div>
-      </div>
+              <button
+                id="shareProfileBtn"
+                class="gold-btn"
+                type="button">
+                ↗ Share Profile
+              </button>
 
-    </section>
+              <button
+                id="copyProfileBtn"
+                class="secondary"
+                type="button">
+                লিংক কপি
+              </button>
 
-    <!-- NEWS -->
-    <section class="panel" id="news">
+            </div>
 
-      <h2>🔥 Trending & Viral News</h2>
-
-      <button
-        id="refreshNewsBtn"
-        class="gold-btn"
-        type="button">
-        ↻ Refresh News
-      </button>
-
-      <div class="action-row" style="margin-top:12px">
-
-        <select id="newsCountry">
-          <option value="BD">Bangladesh</option>
-          <option value="US">United States</option>
-          <option value="GB">United Kingdom</option>
-          <option value="IN">India</option>
-          <option value="SA">Saudi Arabia</option>
-          <option value="JP">Japan</option>
-        </select>
-
-        <select id="newsLanguage">
-          <option value="bn">বাংলা</option>
-          <option value="en">English</option>
-          <option value="ar">العربية</option>
-          <option value="hi">हिन्दी</option>
-          <option value="ja">日本語</option>
-        </select>
-
-        <select id="newsCategory">
-          <option value="general">Top News</option>
-          <option value="world">World</option>
-          <option value="business">Business</option>
-          <option value="technology">Technology</option>
-          <option value="sports">Sports</option>
-        </select>
-
-      </div>
-
-      <p id="newsStatus" aria-live="polite">
-        News Backend-এর অপেক্ষায়।
-      </p>
-
-      <div id="newsList">
-        <div class="status-note">
-          লাইভ সংবাদ দেখাতে News Backend প্রয়োজন।
-        </div>
-      </div>
-
-    </section>
-
-    <!-- TRANSLATOR -->
-    <section class="panel" id="translator">
-
-      <h2>🌐 All Language Translator</h2>
-
-      <input
-        id="targetLanguage"
-        type="text"
-        placeholder="যেমন: Arabic, English, Hindi"
-      >
-
-      <textarea
-        id="translateText"
-        placeholder="অনুবাদের জন্য লেখা দিন..."
-      ></textarea>
-
-      <button
-        id="translateBtn"
-        class="gold-btn"
-        type="button">
-        🌐 Translate Now
-      </button>
-
-      <div id="translationResult"></div>
-
-    </section>
-
-    <!-- SATELLITE MAP -->
-    <section class="panel" id="satellite">
-
-      <h2>🛰️ Global Satellite Map</h2>
-
-      <p class="muted">
-        পৃথিবীর বিভিন্ন স্থান Satellite View-তে দেখুন।
-      </p>
-
-      <button
-        id="satelliteBtn"
-        class="gold-btn"
-        type="button">
-        🛰️ Open Satellite Map
-      </button>
-
-      <button
-        id="locationBtn"
-        class="secondary"
-        type="button">
-        📍 Share My Location
-      </button>
-
-      <p id="locationStatus" aria-live="polite"></p>
-
-    </section>
-
-    <!-- MY PROFILE -->
-    <section class="panel" id="profile">
-
-      <h2>👤 My Profile</h2>
-
-      <div class="profile-top">
-
-        <img
-          id="myAvatar"
-          class="avatar"
-          alt="My profile picture"
-          hidden
-        >
-
-        <div
-          id="myAvatarPlaceholder"
-          class="avatar avatar-placeholder">
-          A
-        </div>
-
-        <div>
-          <p id="myName" class="profile-name"></p>
-          <p id="myEmail" class="muted"></p>
-        </div>
-
-      </div>
-
-      <label class="media-picker">
-        📷 প্রোফাইল ছবি পরিবর্তন
-
-        <input
-          type="file"
-          id="profilePhotoInput"
-          accept="image/*"
-        >
-      </label>
-
-      <p id="profilePhotoStatus" aria-live="polite"></p>
-
-    </section>
-
-    <!-- QR AND SHARE -->
-    <section class="panel" id="accountShare">
-
-      <h2>▫️ Account QR & Share</h2>
-
-      <p class="muted">
-        আপনার AYNA BOOK প্রোফাইল শেয়ার করুন।
-      </p>
-
-      <div class="qr-wrap">
-
-        <div id="qrCode">
-          QR তৈরি হচ্ছে...
-        </div>
-
-        <div style="flex:1;min-width:190px">
-
-          <p id="qrDisplayName">
-            আপনার প্রোফাইল
-          </p>
-
-          <p id="profileShareUrl" class="muted"></p>
-
-          <div class="action-row">
-
-            <button
-              id="shareProfileBtn"
-              class="gold-btn"
-              type="button">
-              ↗ Share Profile
-            </button>
-
-            <button
-              id="copyProfileBtn"
-              class="secondary"
-              type="button">
-              লিংক কপি
-            </button>
+            <p id="shareStatus" aria-live="polite"></p>
 
           </div>
 
-          <p id="shareStatus" aria-live="polite"></p>
-
         </div>
 
-      </div>
+      </section>
 
-    </section>
+      <!-- ABOUT -->
+      <section id="aboutSection" class="dashboard-panel">
 
-    <!-- PUBLIC PROFILE -->
-    <section class="panel" id="viewPublicProfile" hidden>
+        <h2>ℹ️ About AYNA BOOK</h2>
 
-      <h2>👤 AYNA BOOK Public Profile</h2>
+        <p>
+          AYNA BOOK একটি Global Social Media Platform।
+          বিশ্বের বিভিন্ন দেশের মানুষকে একসঙ্গে যুক্ত করাই আমাদের লক্ষ্য।
+        </p>
 
-      <img
-        id="publicAvatar"
-        class="avatar"
-        alt="Public profile"
-        hidden
-      >
+        <p class="muted">
+          AYNA BOOK — Connecting People Across the World.
+        </p>
 
-      <div
-        id="publicAvatarPlaceholder"
-        class="avatar avatar-placeholder">
-        A
-      </div>
+      </section>
 
-      <div id="publicName" class="profile-name"></div>
+    </main>
+  </div>
 
-      <p id="publicBio" class="muted"></p>
+  <footer>
+    © 2026 AYNA BOOK. All Rights Reserved.
+  </footer>
 
-      <button
-        id="publicShareBtn"
-        class="secondary"
-        type="button">
-        ↗ Share Profile
-      </button>
-
-    </section>
-
-    <!-- ABOUT -->
-    <section class="panel" id="about">
-
-      <h2>ℹ️ About AYNA BOOK</h2>
-
-      <p>
-        AYNA BOOK একটি Global Social Media Platform।
-        বিশ্বের বিভিন্ন দেশের মানুষকে একসঙ্গে যুক্ত করাই আমাদের লক্ষ্য।
-      </p>
-
-      <p>Email: aynabookofficeal@gmail.com</p>
-
-    </section>
-
-  </main>
-
-</div>
-
-<footer>
-  © 2026 AYNA BOOK. All Rights Reserved.
-</footer>
-
-<script type="module" src="./dashboard.js"></script>
+  <!-- Existing dashboard functionality -->
+  <script type="module" src="./dashboard.js"></script>
 
 </body>
 </html>
