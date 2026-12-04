@@ -1,91 +1,25 @@
+// AYNA BOOK - Firebase configuration
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signOut,
-  onAuthStateChanged,
-  reload
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import {
-  getDatabase,
-  ref,
-  set,
-  update,
-  get
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-import {
-  getStorage,
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
-
-// AYNA BOOK Firebase Configuration
 const firebaseConfig = {
-  apiKey: "YOUR_REAL_FIREBASE_API_KEY",
+  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
   databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
-  messagingSenderId: "YOUR_REAL_MESSAGING_SENDER_ID",
-  appId: "YOUR_REAL_FIREBASE_APP_ID"
+  messagingSenderId: "805601138500",
+  appId: "1:805601138500:web:47acdc90cb0cb521626911",
+  measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-
-// Initialize Firebase Services
-const auth = getAuth(app);
-const db = getFirestore(app);
-const database = getDatabase(app);
-const storage = getStorage(app);
-
-// Export Firebase Services and Functions
-export {
-  app,
-  auth,
-  db,
-  database,
-  storage,
-
-  // Authentication
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signOut,
-  onAuthStateChanged,
-  reload,
-
-  // Firestore
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc,
-
-  // Realtime Database
-  ref,
-  set,
-  update,
-  get,
-
-  // Storage
-  storageRef,
-  uploadBytes,
-  getDownloadURL
-};
+export const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getDatabase(app);
+export const storage = getStorage(app);
