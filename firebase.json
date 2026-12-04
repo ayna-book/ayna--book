@@ -1,10 +1,31 @@
 
 {
- "database": {"rules": "database.rules.json"},
- "firestore": {"rules": "firestore.rules"},
- "storage": {"rules": "storage.rules"},
- "hosting": {
-  "public": ".",
-  "ignore": ["firebase.json","firestore.rules","database.rules.json","storage.rules","**/.*","**/node_modules/**"]
- }
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "database.rules.json",
+      "storage.rules",
+      ".firebaserc",
+      ".git",
+      ".github",
+      "node_modules",
+      "firebase-debug.log",
+      "firebase-debug.*.log"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
 }
