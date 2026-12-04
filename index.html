@@ -1,771 +1,102 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10172a">
-
-  <title>AYNA BOOK | Global Social Media Super App</title>
-
-  <meta name="description"
-        content="AYNA BOOK - বিশ্বব্যাপী সামাজিক যোগাযোগ, AI, মেসেজিং, ভিডিও, মার্কেটপ্লেস ও ডিজিটাল সেবার সমন্বিত প্ল্যাটফর্ম।">
-
-  <meta name="keywords"
-        content="AYNA BOOK, Social Media, Messenger, AI, Global Super App">
-
-  <meta name="author" content="AYNA BOOK">
-
-  <meta property="og:title" content="AYNA BOOK | Global Super App">
-  <meta property="og:description"
-        content="একটি প্ল্যাটফর্মে বিশ্বব্যাপী যোগাযোগ ও ডিজিটাল সেবা।">
-  <meta property="og:type" content="website">
-
-  <link rel="icon" href="./favicon.ico">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css">
-
-  <meta name="color-scheme" content="light">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10152f">
+  <title>AYNA BOOK | Sign in</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="auth-body">
+  <main class="auth-card">
 
-<div id="app">
+    <div class="brand">✦ AYNA BOOK</div>
 
-  <!-- =====================================
-       HEADER
-  ====================================== -->
+    <h1>বিশ্বের মানুষের সঙ্গে যুক্ত হোন</h1>
 
-  <header class="app-header">
+    <p class="muted">
+      আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।
+    </p>
 
-    <div class="brand">
+    <form id="loginForm">
+      <label>
+        ইমেইল
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder="name@example.com"
+        >
+      </label>
 
-      <span class="brand-logo" aria-label="AYNA BOOK Logo">A</span>
+      <label>
+        পাসওয়ার্ড
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          minlength="6"
+          required
+          placeholder="কমপক্ষে ৬ অক্ষর"
+        >
+      </label>
 
-      <div class="brand-info">
-        <h1>AYNA BOOK</h1>
-        <small>Global Social Media Super App</small>
-      </div>
-
-    </div>
-
-    <div class="header-actions">
-
-      <span id="connectionStatus"
-            class="status"
-            role="status">
-        Connecting...
-      </span>
-
-      <button
-        id="headerLoginButton"
-        type="button"
-        class="secondary"
-        onclick="document.getElementById('authSection').scrollIntoView({behavior:'smooth'})">
+      <button class="gold-btn full" type="submit">
         Login
       </button>
+    </form>
 
-    </div>
+    <div class="separator">অথবা নতুন অ্যাকাউন্ট</div>
 
-  </header>
-
-
-  <!-- =====================================
-       MAIN CONTENT
-  ====================================== -->
-
-  <main class="app-main">
-
-    <!-- WELCOME SECTION -->
-
-    <section class="welcome">
-
-      <div class="welcome-content">
-
-        <span class="welcome-label">
-          WORLDWIDE DIGITAL PLATFORM
-        </span>
-
-        <h2>
-          Welcome to AYNA BOOK
-        </h2>
-
-        <p>
-          একটি প্ল্যাটফর্মে বিশ্বব্যাপী যোগাযোগ,
-          সামাজিক নেটওয়ার্ক, কৃত্রিম বুদ্ধিমত্তা
-          এবং ডিজিটাল সেবা।
-        </p>
-
-        <div class="welcome-actions">
-
-          <button
-            type="button"
-            onclick="document.getElementById('authSection').scrollIntoView({behavior:'smooth'})">
-            Get Started
-          </button>
-
-          <a href="#services" class="secondary">
-            Explore Services
-          </a>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PLATFORM INTRODUCTION
-    ====================================== -->
-
-    <section class="intro-section">
-
-      <h2>একটি অ্যাপ, অসংখ্য সম্ভাবনা</h2>
-
-      <p>
-        AYNA BOOK একটি সমন্বিত ডিজিটাল প্ল্যাটফর্ম।
-        এখানে মানুষ যোগাযোগ করতে, ছবি ও ভিডিও শেয়ার করতে,
-        গ্রুপ তৈরি করতে, AI ব্যবহার করতে এবং বিভিন্ন
-        ডিজিটাল সেবা গ্রহণ করতে পারবে।
-      </p>
-
-    </section>
-
-
-    <!-- =====================================
-         AUTHENTICATION SECTION
-    ====================================== -->
-
-    <section id="authSection" class="panel">
-
-      <div class="auth-heading">
-
-        <h2>AYNA BOOK Account</h2>
-
-        <p>
-          আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা
-          নতুন অ্যাকাউন্ট তৈরি করুন।
-        </p>
-
-      </div>
-
-
-      <!-- LOGIN / SIGNUP TABS -->
-
-      <div class="tabs">
-
-        <button
-          id="showLogin"
-          class="active"
-          type="button">
-          Login
-        </button>
-
-        <button
-          id="showSignup"
-          type="button">
-          Create Account
-        </button>
-
-      </div>
-
-
-      <!-- LOGIN FORM -->
-
-      <form id="loginForm">
-
-        <h3>Login to AYNA BOOK</h3>
-
-        <label for="loginEmail">
-          Email Address
-        </label>
-
+    <form id="signupForm">
+      <label>
+        আপনার নাম
         <input
-          id="loginEmail"
-          name="email"
+          id="displayName"
+          maxlength="60"
+          required
+          placeholder="পূর্ণ নাম"
+        >
+      </label>
+
+      <label>
+        ইমেইল
+        <input
+          id="newEmail"
           type="email"
-          placeholder="Enter your email address"
           autocomplete="email"
-          required>
+          required
+          placeholder="name@example.com"
+        >
+      </label>
 
-        <label for="loginPassword">
-          Password
-        </label>
-
+      <label>
+        পাসওয়ার্ড
         <input
-          id="loginPassword"
-          name="password"
+          id="newPassword"
           type="password"
-          placeholder="Enter your password"
-          autocomplete="current-password"
-          required>
-
-        <button type="submit">
-          Login
-        </button>
-
-        <button
-          id="forgotPassword"
-          class="secondary"
-          type="button">
-          Forgot Password?
-        </button>
-
-        <p class="form-note">
-          আপনার অ্যাকাউন্টের তথ্য নিরাপদে ব্যবহার করুন।
-        </p>
-
-      </form>
-
-
-      <!-- SIGNUP FORM -->
-
-      <form id="signupForm" hidden>
-
-        <h3>Create Your Account</h3>
-
-        <label for="signupName">
-          Full Name
-        </label>
-
-        <input
-          id="signupName"
-          name="name"
-          type="text"
-          placeholder="Enter your full name"
-          autocomplete="name"
-          required>
-
-        <label for="signupEmail">
-          Email Address
-        </label>
-
-        <input
-          id="signupEmail"
-          name="email"
-          type="email"
-          placeholder="Enter your email address"
-          autocomplete="email"
-          required>
-
-        <label for="signupPassword">
-          Create Password
-        </label>
-
-        <input
-          id="signupPassword"
-          name="password"
-          type="password"
-          placeholder="Minimum 6 characters"
-          minlength="6"
           autocomplete="new-password"
-          required>
-
-        <p class="form-note">
-          নিরাপদ পাসওয়ার্ড ব্যবহার করুন।
-        </p>
-
-        <button type="submit">
-          Create Account
-        </button>
-
-      </form>
-
-
-      <!-- PASSWORD RECOVERY -->
-
-      <form id="forgotForm" hidden>
-
-        <h3>Reset Your Password</h3>
-
-        <p>
-          আপনার অ্যাকাউন্টের ইমেইল ঠিকানা লিখুন।
-        </p>
-
-        <input
-          id="forgotEmail"
-          type="email"
-          placeholder="Enter registered email"
-          autocomplete="email"
-          required>
-
-        <button type="submit">
-          Send Reset Link
-        </button>
-
-        <button
-          id="backToLogin"
-          class="secondary"
-          type="button">
-          Back to Login
-        </button>
-
-      </form>
-
-
-      <!-- AUTH MESSAGE -->
-
-      <p
-        id="authMessage"
-        role="status"
-        aria-live="polite">
-      </p>
-
-    </section>
-
-
-    <!-- =====================================
-         LOGGED-IN DASHBOARD
-    ====================================== -->
-
-    <section id="dashboardSection" hidden>
-
-      <div class="user-panel">
-
-        <div class="user-information">
-
-          <span class="user-badge">
-            ACCOUNT
-          </span>
-
-          <h2 id="userName">
-            AYNA BOOK User
-          </h2>
-
-          <p id="userEmail"></p>
-
-          <p>
-            Welcome to your AYNA BOOK dashboard.
-          </p>
-
-        </div>
-
-        <button
-          id="logoutButton"
-          class="danger"
-          type="button">
-          Logout
-        </button>
-
-      </div>
-
-
-      <!-- DASHBOARD NAVIGATION -->
-
-      <section class="dashboard-welcome">
-
-        <h2>Your Digital World</h2>
-
-        <p>
-          আপনার প্রয়োজনীয় ডিজিটাল সেবাগুলো
-          এখান থেকে ব্যবহার করুন।
-        </p>
-
-      </section>
-
-
-      <!-- =====================================
-           SOCIAL MODULES
-      ====================================== -->
-
-      <section id="socialServices" class="service-section">
-
-        <h2>Social Network</h2>
-
-        <p>বিশ্বব্যাপী মানুষের সঙ্গে সংযুক্ত থাকুন।</p>
-
-        <div class="module-grid">
-
-          <a href="./dashboard.html" class="module">
-            <span>🌐</span>
-            <strong>Social Dashboard</strong>
-            <small>Posts, Feed & Updates</small>
-          </a>
-
-          <a href="./profile.html" class="module">
-            <span>👤</span>
-            <strong>My Profile</strong>
-            <small>Personal Profile</small>
-          </a>
-
-          <a href="./friends.html" class="module">
-            <span>👥</span>
-            <strong>Friends</strong>
-            <small>Connect with People</small>
-          </a>
-
-          <a href="./groups.html" class="module">
-            <span>🌍</span>
-            <strong>Groups</strong>
-            <small>Community Groups</small>
-          </a>
-
-          <a href="./stories.html" class="module">
-            <span>⭕</span>
-            <strong>Stories</strong>
-            <small>Share Your Moments</small>
-          </a>
-
-          <a href="./memories.html" class="module">
-            <span>📸</span>
-            <strong>Memories</strong>
-            <small>Your Special Moments</small>
-          </a>
-
-        </div>
-
-      </section>
-
-
-      <!-- =====================================
-           COMMUNICATION MODULES
-      ====================================== -->
-
-      <section id="communicationServices" class="service-section">
-
-        <h2>Communication</h2>
-
-        <p>সহজে বার্তা পাঠান এবং যোগাযোগ করুন।</p>
-
-        <div class="module-grid">
-
-          <a href="./chat.html" class="module">
-            <span>💬</span>
-            <strong>Messenger</strong>
-            <small>Instant Messaging</small>
-          </a>
-
-          <a href="./calls.html" class="module">
-            <span>📞</span>
-            <strong>Voice Calls</strong>
-            <small>Audio Communication</small>
-          </a>
-
-          <a href="./video-call.html" class="module">
-            <span>📹</span>
-            <strong>Video Calls</strong>
-            <small>Video Communication</small>
-          </a>
-
-          <a href="./notifications.html" class="module">
-            <span>🔔</span>
-            <strong>Notifications</strong>
-            <small>Important Updates</small>
-          </a>
-
-        </div>
-
-      </section>
-
-
-      <!-- =====================================
-           AI MODULES
-      ====================================== -->
-
-      <section id="aiServices" class="service-section">
-
-        <h2>AYNA Artificial Intelligence</h2>
-
-        <p>
-          AI-ভিত্তিক স্মার্ট সেবা ও ডিজিটাল সহায়তা।
-        </p>
-
-        <div class="module-grid">
-
-          <a href="./ai.html" class="module">
-            <span>🤖</span>
-            <strong>AYNA AI</strong>
-            <small>AI Assistant</small>
-          </a>
-
-          <a href="./ai-search.html" class="module">
-            <span>🔎</span>
-            <strong>Smart Search</strong>
-            <small>Intelligent Search</small>
-          </a>
-
-          <a href="./ai-tools.html" class="module">
-            <span>🧠</span>
-            <strong>AI Tools</strong>
-            <small>Smart Digital Tools</small>
-          </a>
-
-          <a href="./world-stats.html" class="module">
-            <span>📊</span>
-            <strong>World Statistics</strong>
-            <small>Global Information</small>
-          </a>
-
-        </div>
-
-      </section>
-
-
-      <!-- =====================================
-           MEDIA MODULES
-      ====================================== -->
-
-      <section id="mediaServices" class="service-section">
-
-        <h2>Media & Entertainment</h2>
-
-        <p>ভিডিও, ছবি ও বিনোদনের জগৎ।</p>
-
-        <div class="module-grid">
-
-          <a href="./videos.html" class="module">
-            <span>🎬</span>
-            <strong>Videos</strong>
-            <small>Watch & Share Videos</small>
-          </a>
-
-          <a href="./photos.html" class="module">
-            <span>🖼️</span>
-            <strong>Photos</strong>
-            <small>Photo Sharing</small>
-          </a>
-
-          <a href="./radio.html" class="module">
-            <span>📻</span>
-            <strong>Radio</strong>
-            <small>Online Radio</small>
-          </a>
-
-          <a href="./tv.html" class="module">
-            <span>📺</span>
-            <strong>AYNA TV</strong>
-            <small>Digital Television</small>
-          </a>
-
-        </div>
-
-      </section>
-
-
-      <!-- =====================================
-           GLOBAL DIGITAL SERVICES
-      ====================================== -->
-
-      <section id="globalServices" class="service-section">
-
-        <h2>Global Digital Services</h2>
-
-        <p>এক জায়গায় প্রয়োজনীয় ডিজিটাল সেবা।</p>
-
-        <div class="module-grid">
-
-          <a href="./marketplace.html" class="module">
-            <span>🛍️</span>
-            <strong>Marketplace</strong>
-            <small>Buy & Sell</small>
-          </a>
-
-          <a href="./jobs.html" class="module">
-            <span>💼</span>
-            <strong>Jobs</strong>
-            <small>Career Opportunities</small>
-          </a>
-
-          <a href="./news.html" class="module">
-            <span>📰</span>
-            <strong>World News</strong>
-            <small>Global News Updates</small>
-          </a>
-
-          <a href="./weather.html" class="module">
-            <span>🌦️</span>
-            <strong>Weather</strong>
-            <small>Weather Information</small>
-          </a>
-
-          <a href="./maps.html" class="module">
-            <span>🗺️</span>
-            <strong>Global Maps</strong>
-            <small>Location Services</small>
-          </a>
-
-          <a href="./currency.html" class="module">
-            <span>💱</span>
-            <strong>Currency</strong>
-            <small>Currency Information</small>
-          </a>
-
-          <a href="./calendar.html" class="module">
-            <span>📅</span>
-            <strong>Calendar</strong>
-            <small>Events & Dates</small>
-          </a>
-
-          <a href="./directory.html" class="module">
-            <span>📚</span>
-            <strong>Directory</strong>
-            <small>Digital Directory</small>
-          </a>
-
-        </div>
-
-      </section>
-
-
-      <!-- =====================================
-           ACCOUNT & SECURITY
-      ====================================== -->
-
-      <section id="accountServices" class="service-section">
-
-        <h2>Account & Security</h2>
-
-        <div class="module-grid">
-
-          <a href="./settings.html" class="module">
-            <span>⚙️</span>
-            <strong>Settings</strong>
-            <small>Account Settings</small>
-          </a>
-
-          <a href="./privacy.html" class="module">
-            <span>🔐</span>
-            <strong>Privacy</strong>
-            <small>Privacy Controls</small>
-          </a>
-
-          <a href="./security.html" class="module">
-            <span>🛡️</span>
-            <strong>Security</strong>
-            <small>Account Protection</small>
-          </a>
-
-          <a href="./help.html" class="module">
-            <span>❓</span>
-            <strong>Help Center</strong>
-            <small>Help & Support</small>
-          </a>
-
-        </div>
-
-      </section>
-
-    </section>
-
-
-    <!-- =====================================
-         PUBLIC SERVICE INTRODUCTION
-    ====================================== -->
-
-    <section id="services" class="services-overview">
-
-      <h2>Explore AYNA BOOK</h2>
-
-      <p>
-        সামাজিক যোগাযোগ, মেসেজিং, AI, ভিডিও,
-        মার্কেটপ্লেস ও বিশ্বব্যাপী ডিজিটাল সেবার
-        সমন্বিত অভিজ্ঞতা।
-      </p>
-
-      <div class="overview-grid">
-
-        <article class="overview-card">
-          <span>🌐</span>
-          <h3>Global Connection</h3>
-          <p>বিশ্বের মানুষের সঙ্গে যোগাযোগের সুযোগ।</p>
-        </article>
-
-        <article class="overview-card">
-          <span>🤖</span>
-          <h3>Artificial Intelligence</h3>
-          <p>স্মার্ট AI-ভিত্তিক ডিজিটাল সহায়তা।</p>
-        </article>
-
-        <article class="overview-card">
-          <span>💬</span>
-          <h3>Communication</h3>
-          <p>বার্তা, অডিও ও ভিডিও যোগাযোগ।</p>
-        </article>
-
-        <article class="overview-card">
-          <span>🛍️</span>
-          <h3>Digital Marketplace</h3>
-          <p>পণ্য ও সেবার ডিজিটাল বাজার।</p>
-        </article>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         SECURITY INFORMATION
-    ====================================== -->
-
-    <section class="security-notice">
-
-      <h2>Security & Privacy</h2>
-
-      <p>
-        AYNA BOOK ব্যবহার করার সময় আপনার অ্যাকাউন্টের
-        নিরাপত্তা বজায় রাখুন। শক্তিশালী পাসওয়ার্ড ব্যবহার
-        করুন এবং অপরিচিত কারও সঙ্গে পাসওয়ার্ড শেয়ার করবেন না।
-      </p>
-
-      <a href="./privacy.html">Privacy Policy</a>
-      |
-      <a href="./terms.html">Terms of Service</a>
-
-    </section>
+          minlength="6"
+          required
+          placeholder="কমপক্ষে ৬ অক্ষর"
+        >
+      </label>
+
+      <button class="secondary full" type="submit">
+        Create Account
+      </button>
+    </form>
+
+    <p id="authStatus" class="status" aria-live="polite"></p>
+
+    <p class="muted tiny">
+      আপনার অ্যাকাউন্টের নিরাপত্তার জন্য শক্তিশালী ও অনন্য পাসওয়ার্ড ব্যবহার করুন।
+    </p>
 
   </main>
 
-
-  <!-- =====================================
-       FOOTER
-  ====================================== -->
-
-  <footer class="app-footer">
-
-    <div class="footer-brand">
-
-      <span class="brand-logo">A</span>
-
-      <h2>AYNA BOOK</h2>
-
-      <p>Global Social Media Super App</p>
-
-    </div>
-
-    <div class="footer-links">
-
-      <a href="./about.html">About</a>
-
-      <a href="./help.html">Help Center</a>
-
-      <a href="./privacy.html">Privacy</a>
-
-      <a href="./terms.html">Terms</a>
-
-      <a href="./contact.html">Contact</a>
-
-    </div>
-
-    <p class="copyright">
-      © <span id="currentYear"></span>
-      AYNA BOOK. All rights reserved.
-    </p>
-
-    <p class="footer-message">
-      Connecting People. Empowering the World.
-    </p>
-
-  </footer>
-
-</div>
-
-
-<!-- =====================================
-     APPLICATION JAVASCRIPT
-====================================== -->
-
-<script type="module" src="./index.js"></script>
-
+  <script type="module" src="auth.js"></script>
 </body>
 </html>
