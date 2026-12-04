@@ -1,396 +1,311 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="AYNA BOOK Registration and Login System">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+  <title>AYNA BOOK ★</title>
 
-    <meta name="theme-color" content="#2563eb">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
 
-    <meta name="description"
-          content="AYNA BOOK Registration and Login System">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
 
-    <title>AYNA BOOK ★</title>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
-    <link rel="stylesheet" href="style.css">
+    .container {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+    }
 
-    <link rel="manifest" href="manifest.json">
+    .logo {
+      text-align: center;
+      font-size: 32px;
+      font-weight: bold;
+      color: #2563eb;
+      margin-bottom: 10px;
+    }
 
-    <style>
+    .subtitle {
+      text-align: center;
+      color: #777;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+    h2 {
+      text-align: center;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
 
-        body {
-            min-height: 100vh;
-            background: linear-gradient(
-                135deg,
-                #0f172a,
-                #1d4ed8,
-                #7c3aed
-            );
+    .form-group {
+      margin-bottom: 17px;
+    }
 
-            display: flex;
-            align-items: center;
-            justify-content: center;
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 8px;
+    }
 
-            padding: 20px;
-        }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+      transition: 0.3s;
+    }
 
-        .container {
-            width: 100%;
-            max-width: 430px;
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+    }
 
-            background: #ffffff;
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
 
-            padding: 30px;
+    button:hover {
+      background: #1d4ed8;
+    }
 
-            border-radius: 20px;
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
 
-            box-shadow:
-                0 15px 50px rgba(0,0,0,0.25);
-        }
+    .switch {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 14px;
+      color: #555;
+    }
 
-        .logo {
-            text-align: center;
-            font-size: 32px;
-            font-weight: bold;
-            color: #2563eb;
-            margin-bottom: 10px;
-        }
+    .switch a {
+      color: #2563eb;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
 
-        .subtitle {
-            text-align: center;
-            color: #777;
-            margin-bottom: 25px;
-            font-size: 14px;
-        }
+    .switch a:hover {
+      text-decoration: underline;
+    }
 
-        h2 {
-            text-align: center;
-            color: #1e293b;
-            margin-bottom: 10px;
-        }
+    .hidden {
+      display: none !important;
+    }
 
-        .form-group {
-            margin-bottom: 17px;
-        }
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
 
-        label {
-            display: block;
-            font-size: 14px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 8px;
-        }
+    .footer {
+      text-align: center;
+      color: #999;
+      margin-top: 25px;
+      font-size: 12px;
+    }
 
-        input {
-            width: 100%;
-            padding: 14px;
+    @media (max-width: 480px) {
+      .container {
+        padding: 23px 18px;
+      }
 
-            border: 1px solid #ddd;
-            border-radius: 10px;
-
-            outline: none;
-
-            font-size: 15px;
-
-            transition: 0.3s;
-        }
-
-        input:focus {
-            border-color: #2563eb;
-
-            box-shadow:
-                0 0 0 3px rgba(37,99,235,0.10);
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-
-            border: none;
-            border-radius: 10px;
-
-            background: #2563eb;
-            color: white;
-
-            font-size: 16px;
-            font-weight: bold;
-
-            cursor: pointer;
-
-            transition: 0.3s;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .switch {
-            text-align: center;
-            margin-top: 22px;
-            font-size: 14px;
-            color: #555;
-        }
-
-        .switch a {
-            color: #2563eb;
-            font-weight: bold;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .switch a:hover {
-            text-decoration: underline;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        #message {
-            margin-top: 18px;
-            text-align: center;
-            font-size: 14px;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-        }
-
-        .footer {
-            text-align: center;
-            color: #999;
-            margin-top: 25px;
-            font-size: 12px;
-        }
-
-        @media (max-width: 480px) {
-
-            .container {
-                padding: 23px 18px;
-            }
-
-            .logo {
-                font-size: 28px;
-            }
-
-        }
-
-    </style>
-
+      .logo {
+        font-size: 28px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-    <div class="container">
+  <main class="container">
 
-        <!-- LOGO -->
-
-        <div class="logo">
-            AYNA BOOK ★
-        </div>
-
-        <!-- REGISTRATION -->
-
-        <div id="registerSection">
-
-            <h2>Create Account</h2>
-
-            <p class="subtitle">
-                নতুন অ্যাকাউন্ট তৈরি করুন
-            </p>
-
-            <form id="registrationForm">
-
-                <div class="form-group">
-
-                    <label for="name">
-                        Full Name
-                    </label>
-
-                    <input
-                        type="text"
-                        id="name"
-                        placeholder="আপনার সম্পূর্ণ নাম"
-                        autocomplete="name"
-                        required
-                    >
-
-                </div>
-
-                <div class="form-group">
-
-                    <label for="email">
-                        Email Address
-                    </label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="আপনার ইমেইল"
-                        autocomplete="email"
-                        required
-                    >
-
-                </div>
-
-                <div class="form-group">
-
-                    <label for="phone">
-                        Phone Number
-                    </label>
-
-                    <input
-                        type="tel"
-                        id="phone"
-                        placeholder="আপনার মোবাইল নম্বর"
-                        autocomplete="tel"
-                        required
-                    >
-
-                </div>
-
-                <div class="form-group">
-
-                    <label for="password">
-                        Password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="কমপক্ষে ৬ অক্ষর"
-                        minlength="6"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                </div>
-
-                <div class="form-group">
-
-                    <label for="confirmPassword">
-                        Confirm Password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        placeholder="আবার পাসওয়ার্ড লিখুন"
-                        minlength="6"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                </div>
-
-                <button type="submit">
-                    Register Now
-                </button>
-
-            </form>
-
-            <div class="switch">
-
-                আগে থেকেই অ্যাকাউন্ট আছে?
-
-                <a id="showLogin">
-                    Login করুন
-                </a>
-
-            </div>
-
-        </div>
-
-        <!-- LOGIN -->
-
-        <div id="loginSection" class="hidden">
-
-            <h2>Welcome Back</h2>
-
-            <p class="subtitle">
-                আপনার অ্যাকাউন্টে লগইন করুন
-            </p>
-
-            <form id="loginForm">
-
-                <div class="form-group">
-
-                    <label for="loginEmail">
-                        Email Address
-                    </label>
-
-                    <input
-                        type="email"
-                        id="loginEmail"
-                        placeholder="আপনার ইমেইল"
-                        autocomplete="email"
-                        required
-                    >
-
-                </div>
-
-                <div class="form-group">
-
-                    <label for="loginPassword">
-                        Password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="loginPassword"
-                        placeholder="আপনার পাসওয়ার্ড"
-                        autocomplete="current-password"
-                        required
-                    >
-
-                </div>
-
-                <button type="submit">
-                    Login
-                </button>
-
-            </form>
-
-            <div class="switch">
-
-                অ্যাকাউন্ট নেই?
-
-                <a id="showRegister">
-                    Register করুন
-                </a>
-
-            </div>
-
-        </div>
-
-        <!-- MESSAGE -->
-
-        <p id="message" role="status" aria-live="polite"></p>
-
-        <!-- FOOTER -->
-
-        <div class="footer">
-            © 2026 AYNA BOOK. All Rights Reserved.
-        </div>
-
+    <!-- LOGO -->
+    <div class="logo">
+      AYNA BOOK ★
     </div>
 
-    <!-- FIREBASE APP -->
+    <!-- REGISTRATION SECTION -->
+    <section id="registerSection">
 
-    <script type="module" src="app.js"></script>
+      <h2>Create Account</h2>
+
+      <p class="subtitle">
+        নতুন অ্যাকাউন্ট তৈরি করুন
+      </p>
+
+      <form id="registrationForm">
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input
+            type="text"
+            id="name"
+            placeholder="আপনার সম্পূর্ণ নাম"
+            autocomplete="name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="আপনার ইমেইল"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input
+            type="tel"
+            id="phone"
+            placeholder="আপনার মোবাইল নম্বর"
+            autocomplete="tel"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="কমপক্ষে ৬ অক্ষর"
+            minlength="6"
+            autocomplete="new-password"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="আবার পাসওয়ার্ড লিখুন"
+            minlength="6"
+            autocomplete="new-password"
+            required
+          >
+        </div>
+
+        <button type="submit">
+          Register Now
+        </button>
+
+      </form>
+
+      <div class="switch">
+        আগে থেকেই অ্যাকাউন্ট আছে?
+        <a href="#" id="showLogin">Login করুন</a>
+      </div>
+
+    </section>
+
+    <!-- LOGIN SECTION -->
+    <section id="loginSection" class="hidden">
+
+      <h2>Welcome Back</h2>
+
+      <p class="subtitle">
+        আপনার অ্যাকাউন্টে লগইন করুন
+      </p>
+
+      <form id="loginForm">
+
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="আপনার ইমেইল"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="আপনার পাসওয়ার্ড"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button type="submit">
+          Login
+        </button>
+
+      </form>
+
+      <div class="switch">
+        অ্যাকাউন্ট নেই?
+        <a href="#" id="showRegister">Register করুন</a>
+      </div>
+
+    </section>
+
+    <!-- MESSAGE -->
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      © 2026 AYNA BOOK. All Rights Reserved.
+    </div>
+
+  </main>
+
+  <!-- FIREBASE AUTHENTICATION -->
+  <script type="module" src="auth.js"></script>
 
 </body>
-
 </html>
