@@ -1,82 +1,179 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1769d2">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <title>AYNA BOOK Dashboard</title>
 
-  <title>AYNA BOOK | Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
 
-  <link rel="stylesheet" href="./dashboard.css">
+        body {
+            min-height: 100vh;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .dashboard {
+            max-width: 700px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #0001;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #2563eb;
+            margin-bottom: 20px;
+        }
+
+        p {
+            margin: 15px 0;
+            color: #333;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 25px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        #status {
+            text-align: center;
+            padding: 30px;
+        }
+    </style>
 </head>
 
 <body>
 
-  <!-- Header -->
-  <header>
-    <a class="brand" href="./dashboard.html">
-      AYNA <span>BOOK</span>
-    </a>
+<header>
+    <h1>AYNA BOOK ★</h1>
+    <p>Welcome to Your Dashboard</p>
+</header>
 
-    <button id="logoutBtn" type="button">
-      লগআউট
-    </button>
-  </header>
+<div class="dashboard">
 
-  <!-- Main Dashboard -->
-  <main>
+    <div class="card" id="profileCard" hidden>
 
-    <!-- Welcome Section -->
-    <section class="welcome">
+        <h2>My Dashboard</h2>
 
-      <img
-        id="profilePhoto"
-        src="https://placehold.co/100x100?text=AB"
-        alt="Profile Photo"
-      >
+        <p><strong>Name:</strong>
+            <span id="userName"></span>
+        </p>
 
-      <div>
-        <small>YOUR ACCOUNT</small>
+        <p><strong>Email:</strong>
+            <span id="userEmail"></span>
+        </p>
 
-        <h1>
-          স্বাগতম,
-          <span id="profileName">ব্যবহারকারী</span>
-        </h1>
+        <p><strong>User ID:</strong>
+            <span id="userId"></span>
+        </p>
 
-        <p id="profileEmail"></p>
-      </div>
+        <button id="logoutButton">
+            Logout
+        </button>
 
-    </section>
+    </div>
 
-    <!-- Profile Information -->
-    <section class="info">
+    <p id="status">অ্যাকাউন্ট যাচাই করা হচ্ছে...</p>
 
-      <h2>আপনার প্রোফাইল</h2>
+</div>
 
-      <p>
-        নাম:
-        <b id="nameValue">—</b>
-      </p>
+<script type="module">
 
-      <p>
-        ইমেইল:
-        <b id="emailValue">—</b>
-      </p>
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-      <p>
-        মোবাইল:
-        <b id="phoneValue">—</b>
-      </p>
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-      <p id="dashboardStatus"></p>
+const firebaseConfig = {
+    apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+    authDomain: "ayna-book.firebaseapp.com",
+    databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "ayna-book",
+    storageBucket: "ayna-book.firebasestorage.app",
+    messagingSenderId: "805601138500",
+    appId: "1:805601138500:web:47acdc90cb0cb521626911",
+    measurementId: "G-RKHHSKNB4B"
+};
 
-    </section>
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 
-  </main>
+const status = document.getElementById("status");
+const profileCard = document.getElementById("profileCard");
 
-  <!-- Dashboard JavaScript -->
-  <script type="module" src="./dashboard.js"></script>
+onAuthStateChanged(auth, (user) => {
+
+    if (user) {
+
+        document.getElementById("userName").textContent =
+            user.displayName || "User";
+
+        document.getElementById("userEmail").textContent =
+            user.email || "";
+
+        document.getElementById("userId").textContent =
+            user.uid;
+
+        profileCard.hidden = false;
+        status.hidden = true;
+
+    } else {
+
+        window.location.replace("index.html");
+
+    }
+
+});
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+
+    try {
+
+        await signOut(auth);
+
+        window.location.replace("index.html");
+
+    } catch (error) {
+
+        alert("Logout Error: " + error.message);
+
+    }
+
+});
+
+</script>
 
 </body>
 </html>
