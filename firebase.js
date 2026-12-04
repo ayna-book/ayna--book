@@ -1,11 +1,39 @@
 
-// AYNA BOOK Firebase configuration
-// Firebase Console > Project settings > Your apps থেকে নিজের Web App config বসান.
-import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-import { getStorage } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged,
+  reload
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+  getDatabase,
+  ref,
+  set,
+  update,
+  get
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "YOUR_REAL_FIREBASE_API_KEY",
@@ -17,9 +45,35 @@ const firebaseConfig = {
   appId: "YOUR_REAL_FIREBASE_APP_ID"
 };
 
-export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const firestore = getFirestore(app);
-export const database = getDatabase(app);
-export const storage = getStorage(app);
-export default app;
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+const database = getDatabase(app);
+const storage = getStorage(app);
+
+export {
+  app,
+  auth,
+  db,
+  database,
+  storage,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged,
+  reload,
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc,
+  ref,
+  set,
+  update,
+  get,
+  storageRef,
+  uploadBytes,
+  getDownloadURL
+};
