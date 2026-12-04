@@ -2,62 +2,46 @@
 rules_version = '2';
 
 service cloud.firestore {
-
   match /databases/{database}/documents {
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
 
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    // USER PROFILES
-    match /users/{uid} {
-
-      allow read: if signedIn();
-
-      allow create: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.uid == uid
-        && request.resource.data.email
-          == request.auth.token.email;
-
-      allow update: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.uid
-          == resource.data.uid
-        && request.resource.data.email
-          == resource.data.email;
-
-      allow delete: if signedIn()
-        && request.auth.uid == uid;
-    }
-
-    // GLOBAL POSTS
-    match /posts/{postId} {
-
-      allow read: if signedIn();
-
-      allow create: if signedIn()
+      allow create: if isOwner()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.authorEmail
-          == request.auth.token.email
-        && request.resource.data.text is string
-        && request.resource.data.text.size() <= 5000
-        && request.resource.data.likes == 0;
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == false
+        && request.resource.data.accountType == "personal"
+        && request.resource.data.plan == "free"
+        && request.resource.data.status == "active"
+        && request.resource.data.profileLocked == true
+        && request.resource.data.keys().hasOnly([
+          "uid", "name", "email", "phone", "photoURL", "emailVerified",
+          "accountType", "plan", "status", "profileLocked", "createdAt", "updatedAt"
+        ]);
 
-      allow update: if signedIn()
+      allow read: if isOwner();
+
+      allow update: if isOwner()
         && request.resource.data.uid == resource.data.uid
-        && request.resource.data.diff(resource.data)
-          .affectedKeys().hasOnly(['likes'])
-        && request.resource.data.likes is int
-        && request.resource.data.likes >= resource.data.likes;
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.accountType == resource.data.accountType
+        && request.resource.data.plan == resource.data.plan
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.profileLocked == resource.data.profileLocked
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.emailVerified is bool
+        && (
+          request.resource.data.emailVerified == resource.data.emailVerified
+          || (request.resource.data.emailVerified == true
+              && request.auth.token.email_verified == true)
+        )
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "name", "phone", "photoURL", "emailVerified", "updatedAt"
+        ]);
 
-      allow delete: if signedIn()
-        && resource.data.uid == request.auth.uid;
-    }
-
-    // DEFAULT DENY
-    match /{document=**} {
-      allow read, write: if false;
+      allow delete: if false;
     }
   }
 }
