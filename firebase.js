@@ -1,25 +1,79 @@
-// AYNA BOOK - Firebase configuration
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+// ==========================================
+// AYNA BOOK - FIREBASE CONFIGURATION
+// ==========================================
 
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// Firebase SDK
+import {
+  initializeApp,
+  getApp,
+  getApps
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {
+  getAuth
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {
+  getFirestore
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  getDatabase
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+import {
+  getStorage
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+// ==========================================
+// YOUR FIREBASE PROJECT CONFIGURATION
+// ==========================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-  authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ayna-book",
-  storageBucket: "ayna-book.firebasestorage.app",
-  messagingSenderId: "805601138500",
-  appId: "1:805601138500:web:47acdc90cb0cb521626911",
-  measurementId: "G-RKHHSKNB4B"
+
+  apiKey: "YOUR_API_KEY",
+
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+
+  databaseURL:
+    "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+
+  projectId: "YOUR_PROJECT_ID",
+
+  storageBucket:
+    "YOUR_PROJECT_ID.appspot.com",
+
+  messagingSenderId:
+    "YOUR_MESSAGING_SENDER_ID",
+
+  appId: "YOUR_APP_ID"
+
 };
 
-export const app = initializeApp(firebaseConfig);
+// ==========================================
+// INITIALIZE FIREBASE
+// ==========================================
+
+export const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
+
+// ==========================================
+// FIREBASE SERVICES
+// ==========================================
+
+// User Authentication
 export const auth = getAuth(app);
-export const db = getDatabase(app);
+
+// Cloud Firestore
+export const firestore = getFirestore(app);
+
+// Realtime Database
+export const database = getDatabase(app);
+
+// File and Image Storage
 export const storage = getStorage(app);
+
+// Default export
+export default app;
