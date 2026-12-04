@@ -1,264 +1,82 @@
-<form id="aiSmartSignupForm">
-  <h2>Create New Account (AI Voice Guard)</h2>
 
-  <!-- ১. ছবি -->
-  <label for="regPhoto">১. ছবি (Profile Photo)</label>
-  <input id="regPhoto" type="file" accept="image/png,image/jpeg,image/webp">
-  <img id="regAvatarPreview" alt="Preview" style="display:none;width:90px;height:90px;border-radius:50%;object-fit:cover;margin-top:6px;">
-  <div id="photoAiMsg" style="font-size:13px;color:#38f2ff;margin-top:4px;"></div>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1769d2">
 
-  <!-- ২. জিমেইল -->
-  <label for="regEmail">২. জিমেইল (Gmail / Email)</label>
-  <input id="regEmail" type="email" required placeholder="name@gmail.com">
-  <div id="emailAiMsg" style="font-size:13px;color:#38f2ff;margin-top:4px;"></div>
+  <title>AYNA BOOK | Dashboard</title>
 
-  <!-- ৩. ফোন -->
-  <label for="regPhone">৩. ফোন (Phone Number)</label>
-  <input id="regPhone" type="tel" required placeholder="+8801XXXXXXXXX">
-  <div id="phoneAiMsg" style="font-size:13px;color:#38f2ff;margin-top:4px;"></div>
+  <link rel="stylesheet" href="./dashboard.css">
+</head>
 
-  <!-- ৪. পাসওয়ার্ড -->
-  <label for="regPass">৪. পাসওয়ার্ড (Password)</label>
-  <div style="display:flex;gap:8px;align-items:center;">
-    <input id="regPass" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর" style="flex:1;">
-    <button type="button" class="toggle-pass-ai" data-target="regPass">👁️ দেখান</button>
-  </div>
-  <div id="passAiMsg" style="font-size:13px;color:#38f2ff;margin-top:4px;"></div>
+<body>
 
-  <!-- ৫. রি পাসওয়ার্ড -->
-  <label for="regRePass">৫. রি-পাসওয়ার্ড (Re-enter Password)</label>
-  <div style="display:flex;gap:8px;align-items:center;">
-    <input id="regRePass" type="password" required minlength="6" placeholder="পাসওয়ার্ড আবার লিখুন" style="flex:1;">
-    <button type="button" class="toggle-pass-ai" data-target="regRePass">👁️ দেখান</button>
-  </div>
-  <div id="rePassAiMsg" style="font-size:13px;color:#38f2ff;margin-top:4px;"></div>
+  <!-- Header -->
+  <header>
+    <a class="brand" href="./dashboard.html">
+      AYNA <span>BOOK</span>
+    </a>
 
-  <button type="submit" style="margin-top:12px;padding:10px 16px;font-weight:bold;cursor:pointer;">
-    ✅ AI যাচাইসহ অ্যাকাউন্ট তৈরি করুন
-  </button>
+    <button id="logoutBtn" type="button">
+      লগআউট
+    </button>
+  </header>
 
-  <p id="aiVoiceStatus" style="margin-top:10px;color:#ffe64d;font-weight:bold;"></p>
-</form>
+  <!-- Main Dashboard -->
+  <main>
 
-<script>
-(() => {
-  const $ = (id) => document.getElementById(id);
-  let lastSpoken = "";
-  let speakCooldown = 0;
+    <!-- Welcome Section -->
+    <section class="welcome">
 
-  // বাংলায় কথা বলে ভুল বা স্ট্যাটাস জানিয়ে দেওয়ার ফাংশন
-  function aiSpeak(spokenText, force = false) {
-    const statusEl = $("aiVoiceStatus");
-    if (statusEl) statusEl.textContent = "🤖 AI: " + spokenText;
+      <img
+        id="profilePhoto"
+        src="https://placehold.co/100x100?text=AB"
+        alt="Profile Photo"
+      >
 
-    if (!("speechSynthesis" in window)) return;
-    const now = Date.now();
-    if (!force && spokenText === lastSpoken && now - speakCooldown < 4500) return;
+      <div>
+        <small>YOUR ACCOUNT</small>
 
-    lastSpoken = spokenText;
-    speakCooldown = now;
+        <h1>
+          স্বাগতম,
+          <span id="profileName">ব্যবহারকারী</span>
+        </h1>
 
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(spokenText);
-      utter.lang = "bn-BD";
-      utter.rate = 0.96;
-      const voices = window.speechSynthesis.getVoices();
-      const bnVoice = voices.find((v) => /^bn/i.test(v.lang));
-      if (bnVoice) utter.voice = bnVoice;
-      window.speechSynthesis.speak(utter);
-    } catch (_) {}
-  }
+        <p id="profileEmail"></p>
+      </div>
 
-  // ৫. পাসওয়ার্ড ও রি-পাসওয়ার্ড দেখা / লুকানো টগল
-  document.querySelectorAll(".toggle-pass-ai").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const input = $(btn.dataset.target);
-      if (!input) return;
-      const showing = input.type === "text";
-      input.type = showing ? "password" : "text";
-      btn.textContent = showing ? "👁️ দেখান" : "🙈 লুকান";
+    </section>
 
-      const fieldLabel = input.id === "regRePass" ? "রি-পাসওয়ার্ড" : "পাসওয়ার্ড";
-      aiSpeak(showing ? `${fieldLabel} লুকানো হয়েছে` : `${fieldLabel} দেখানো হচ্ছে`, true);
-    });
-  });
+    <!-- Profile Information -->
+    <section class="info">
 
-  // ১. ছবি যাচাই (AI Image Guard)
-  function validatePhoto(speakOnError = false) {
-    const input = $("regPhoto");
-    const preview = $("regAvatarPreview");
-    const msgEl = $("photoAiMsg");
-    const file = input?.files?.[0];
+      <h2>আপনার প্রোফাইল</h2>
 
-    if (!file) {
-      msgEl.textContent = "ছবি নির্বাচন করলে প্রিভিউ ও AI যাচাই দেখাবে।";
-      return { valid: true, empty: true };
-    }
+      <p>
+        নাম:
+        <b id="nameValue">—</b>
+      </p>
 
-    const validTypes = ["image/png", "image/jpeg", "image/webp"];
-    if (!validTypes.includes(file.type)) {
-      const err = "ছবির ফরম্যাট ভুল হয়েছে। শুধু PNG, JPG বা WEBP ছবি দিন।";
-      msgEl.textContent = "❌ " + err;
-      if (speakOnError) aiSpeak(err);
-      return { valid: false, error: err };
-    }
+      <p>
+        ইমেইল:
+        <b id="emailValue">—</b>
+      </p>
 
-    if (file.size > 5 * 1024 * 1024) {
-      const err = "ছবির সাইজ ৫ মেগাবাইটের বেশি হয়ে গেছে। ছোট ছবি নির্বাচন করুন।";
-      msgEl.textContent = "❌ " + err;
-      if (speakOnError) aiSpeak(err);
-      return { valid: false, error: err };
-    }
+      <p>
+        মোবাইল:
+        <b id="phoneValue">—</b>
+      </p>
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      preview.src = reader.result;
-      preview.style.display = "block";
-    };
-    reader.readAsDataURL(file);
+      <p id="dashboardStatus"></p>
 
-    msgEl.textContent = "✅ ছবি ঠিক আছে।";
-    return { valid: true };
-  }
+    </section>
 
-  // ২. জিমেইল যাচাই (AI Gmail Guard)
-  function validateEmail(speakOnError = false) {
-    const val = ($("regEmail")?.value || "").trim();
-    const msgEl = $("emailAiMsg");
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  </main>
 
-    if (!val) {
-      msgEl.textContent = "";
-      return { valid: false, error: "আপনি জিমেইল বা ইমেইল লেখেননি।" };
-    }
+  <!-- Dashboard JavaScript -->
+  <script type="module" src="./dashboard.js"></script>
 
-    if (!emailRegex.test(val)) {
-      const err = "জিমেইল ঠিকানা সঠিক নয়। উদাহরণ: name@gmail.com লিখুন।";
-      msgEl.textContent = "❌ " + err;
-      if (speakOnError) aiSpeak(err);
-      return { valid: false, error: err };
-    }
-
-    const domain = val.split("@")[1].toLowerCase();
-    if (domain === "gmil.com" || domain === "gmial.com" || domain === "gmai.com") {
-      const err = "জিমেইলের বানানে ভুল মনে হচ্ছে। gmail.com ব্যবহার করুন।";
-      msgEl.textContent = "⚠️ " + err;
-      if (speakOnError) aiSpeak(err);
-      return { valid: false, error: err };
-    }
-
-    msgEl.textContent = "✅ জিমেইল ঠিকানা সঠিক আছে।";
-    return { valid: true };
-  }
-
-  // ৩. ফোন নম্বর যাচাই (AI Phone Guard)
-  function validatePhone(speakOnError = false) {
-    const raw = ($("regPhone")?.value || "").trim();
-    const digits = raw.replace(/\D/g, "");
-    const msgEl = $("phoneAiMsg");
-
-    if (!raw) {
-      msgEl.textContent = "";
-      return { valid: false, error: "আপনি ফোন নম্বর লেখেননি।" };
-    }
-
-    if (digits.length < 10 || digits.length > 15) {
-      const err = "ফোন নম্বর সঠিক নয়। সঠিক সংখ্যার মোবাইল নম্বর লিখুন।";
-      msgEl.textContent = "❌ " + err;
-      if (speakOnError) aiSpeak(err);
-      return { valid: false, error: err };
-    }
-
-    if (raw.startsWith("+880") || digits.startsWith("880") || digits.startsWith("01")) {
-      const bdNum = digits.startsWith("880") ? "0" + digits.slice(3) : digits;
-      if (bdNum.length !== 11 || !/^01[3-9]\d{8}$/.test(bdNum)) {
-        const err = "বাংলাদেশের মোবাইল নম্বর সঠিক নয়। ১১ সংখ্যার সঠিক নম্বর লিখুন।";
-        msgEl.textContent = "❌ " + err;
-        if (speakOnError) aiSpeak(err);
-        return { valid: false, error: err };
-      }
-    }
-
-    msgEl.textContent = "✅ ফোন নম্বর ঠিক আছে।";
-    return { valid: true };
-  }
-
-  // ৪. পাসওয়ার্ড যাচাই (AI Password Guard)
-  function validatePassword(speakOnError = false) {
-    const pass = $("regPass")?.value || "";
-    const msgEl = $("passAiMsg");
-
-    if (!pass) {
-      msgEl.textContent = "";
-      return { valid: false, error: "আপনি পাসওয়ার্ড লেখেননি।" };
-    }
-
-    if (pass.length < 6) {
-      const err = `পাসওয়ার্ড খুব ছোট হয়েছে। এখন ${pass.length} অক্ষর আছে, কমপক্ষে ৬ অক্ষর দিন।`;
-      msgEl.textContent = "❌ " + err;
-      if (speakOnError) aiSpeak(err);
-      return { valid: false, error: err };
-    }
-
-    msgEl.textContent = "✅ পাসওয়ার্ড ঠিক আছে।";
-    return { valid: true };
-  }
-
-  // ৫. রি-পাসওয়ার্ড মিলিয়ে দেখা (AI Re-Password Guard)
-  function validateRePassword(speakOnError = false) {
-    const pass = $("regPass")?.value || "";
-    const rePass = $("regRePass")?.value || "";
-    const msgEl = $("rePassAiMsg");
-
-    if (!rePass) {
-      msgEl.textContent = "";
-      return { valid: false, error: "আপনি রি-পাসওয়ার্ড লেখেননি।" };
-    }
-
-    if (pass !== rePass) {
-      const err = "পাসওয়ার্ড এবং রি-পাসওয়ার্ড মিলছে না। আবার সঠিক পাসওয়ার্ড লিখুন।";
-      msgEl.textContent = "❌ " + err;
-      if (speakOnError) aiSpeak(err);
-      return { valid: false, error: err };
-    }
-
-    msgEl.textContent = "✅ রি-পাসওয়ার্ড মিলে গেছে।";
-    return { valid: true };
-  }
-
-  // ফিল্ড থেকে বের হলে বা পরিবর্তন হলে AI যাচাই করবে
-  $("regPhoto")?.addEventListener("change", () => validatePhoto(true));
-  $("regEmail")?.addEventListener("blur", () => validateEmail(true));
-  $("regEmail")?.addEventListener("input", () => validateEmail(false));
-  $("regPhone")?.addEventListener("blur", () => validatePhone(true));
-  $("regPhone")?.addEventListener("input", () => validatePhone(false));
-  $("regPass")?.addEventListener("blur", () => validatePassword(true));
-  $("regPass")?.addEventListener("input", () => {
-    validatePassword(false);
-    if ($("regRePass").value) validateRePassword(false);
-  });
-  $("regRePass")?.addEventListener("blur", () => validateRePassword(true));
-  $("regRePass")?.addEventListener("input", () => validateRePassword(false));
-
-  // সাবমিট করার সময় সব ৫টি ফিল্ড চেক করে প্রথম ভুলটি কথা বলে জানাবে
-  $("aiSmartSignupForm")?.addEventListener("submit", (e) => {
-    const checks = [
-      validatePhoto(false),
-      validateEmail(false),
-      validatePhone(false),
-      validatePassword(false),
-      validateRePassword(false)
-    ];
-
-    const firstError = checks.find((c) => !c.valid);
-    if (firstError) {
-      e.preventDefault();
-      aiSpeak(firstError.error, true);
-      return;
-    }
-
-    aiSpeak("সব তথ্য সঠিক আছে। আপনার অ্যাকাউন্ট তৈরি হচ্ছে।", true);
-  });
-})();
-</script>
+</body>
+</html>
