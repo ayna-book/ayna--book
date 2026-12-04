@@ -3,82 +3,27 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "users": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-
-        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('accountType').val() === 'personal' && newData.child('plan').val() === 'free' && newData.child('emailVerified').val() === false && newData.child('profileLocked').val() === true && newData.child('status').val() === 'active' && newData.child('aynaId').isString() && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber()",
-
-        "uid": {
-          ".validate": "newData.isString() && newData.val() === auth.uid"
-        },
-
-        "aynaId": {
-          ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 20"
-        },
-
-        "fullName": {
+        "profile": {
+          ".read": "auth != null && auth.uid === $uid",
           ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
-        },
-
-        "email": {
-          ".validate": "newData.isString() && newData.val() === auth.token.email"
-        },
-
-        "phone": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isString() && newData.val().matches(/^\\+?[0-9]{10,15}$/)"
-        },
-
-        "country": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
-        },
-
-        "photoURL": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isString() && newData.val().length <= 500000"
-        },
-
-        "photoMimeType": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.val() === '' || newData.val() === 'image/jpeg'"
-        },
-
-        "accountType": {
-          ".validate": "newData.val() === 'personal'"
-        },
-
-        "plan": {
-          ".validate": "newData.val() === 'free'"
-        },
-
-        "emailVerified": {
-          ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
-          ".validate": "newData.isBoolean() && ((!data.exists() && newData.val() === false) || (newData.val() === true && auth.token.email_verified === true))"
-        },
-
-        "createdAt": {
-          ".validate": "newData.isNumber()"
-        },
-
-        "updatedAt": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isNumber()"
-        },
-
-        "profileLocked": {
-          ".validate": "newData.val() === true"
-        },
-
-        "status": {
-          ".validate": "newData.val() === 'active'"
-        },
-
-        "$other": {
-          ".validate": false
+          ".validate": "newData.hasChildren(['uid', 'name', 'email', 'phone', 'photoURL', 'emailVerified', 'accountType', 'plan', 'status', 'profileLocked', 'createdAt', 'updatedAt'])",
+          "uid": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+          "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100" },
+          "email": { ".validate": "newData.isString() && newData.val() === auth.token.email" },
+          "phone": { ".validate": "newData.isString() && newData.val().matches(/^(?:\\+?88)?01[3-9][0-9]{8}$/)" },
+          "photoURL": { ".validate": "newData.isString() && newData.val().length <= 2048" },
+          "emailVerified": {
+            ".validate": "newData.isBoolean() && ((!data.exists() && newData.val() === false) || (newData.val() === true && auth.token.email_verified === true))"
+          },
+          "accountType": { ".validate": "newData.val() === 'personal'" },
+          "plan": { ".validate": "newData.val() === 'free'" },
+          "status": { ".validate": "newData.val() === 'active'" },
+          "profileLocked": { ".validate": "newData.val() === true" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "updatedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
         }
       }
     }
