@@ -2,109 +2,238 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AYNA BOOK | Social Network</title>
-  <link rel="stylesheet" href="./style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+
+    <title>Registration App</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+        }
+
+        .switch a {
+            color: #2563eb;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
 </head>
+
 <body>
-  <header class="top">
-    <a class="brand" href="./index.html">AYNA <span>BOOK</span></a>
-    <nav>
-      <a href="#features">বৈশিষ্ট্য</a>
-      <a href="#account">অ্যাকাউন্ট</a>
-    </nav>
-  </header>
 
-  <main class="hero">
-    <section class="intro">
-      <p class="eyebrow">WELCOME TO AYNA BOOK</p>
-      <h1>আপনার মানুষের সঙ্গে<br><span>সংযুক্ত থাকুন</span></h1>
-      <p>AYNA BOOK-এ যোগ দিন, আপনার অ্যাকাউন্ট তৈরি করুন এবং বন্ধুদের সঙ্গে যুক্ত থাকুন।</p>
-      <div id="features" class="features">
-        <p>✓ Firebase Authentication</p>
-        <p>✓ Cloud Firestore Profile</p>
-        <p>✓ Realtime Database</p>
-      </div>
-    </section>
+<div class="container">
 
-    <section class="auth-card" id="account">
-      <div class="tabs">
-        <button class="tab active" data-panel="signupPanel">রেজিস্ট্রেশন</button>
-        <button class="tab" data-panel="loginPanel">লগইন</button>
-        <button class="tab" data-panel="forgotPanel">পাসওয়ার্ড</button>
-      </div>
+    <!-- Registration Form -->
+    <div id="registerSection">
 
-      <div id="authStatus" class="status" role="status" aria-live="polite"></div>
+        <h2>Create Account</h2>
+        <p class="subtitle">নতুন অ্যাকাউন্ট তৈরি করুন</p>
 
-      <section id="signupPanel" class="panel active">
-        <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
-        <form id="signupForm" novalidate>
-          <label for="regPhoto">প্রোফাইল ছবি (ঐচ্ছিক)</label>
-          <input id="regPhoto" type="file" accept="image/*">
-          <img id="regAvatarPreview" class="avatar" alt="ছবির প্রিভিউ" hidden>
+        <form id="registrationForm">
 
-          <label for="regName">আপনার নাম</label>
-          <input id="regName" required autocomplete="name" placeholder="পূর্ণ নাম">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="আপনার নাম লিখুন"
+                    required
+                >
+            </div>
 
-          <label for="regEmail">ইমেইল</label>
-          <input id="regEmail" type="email" required autocomplete="email" placeholder="name@example.com">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="আপনার ইমেইল লিখুন"
+                    required
+                >
+            </div>
 
-          <label for="regPhone">মোবাইল নম্বর</label>
-          <input id="regPhone" type="tel" required autocomplete="tel" placeholder="01XXXXXXXXX">
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="মোবাইল নম্বর লিখুন"
+                    required
+                >
+            </div>
 
-          <label for="regPass">পাসওয়ার্ড</label>
-          <input id="regPass" type="password" required autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর">
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="পাসওয়ার্ড লিখুন"
+                    minlength="6"
+                    required
+                >
+            </div>
 
-          <label for="regRePass">পাসওয়ার্ড নিশ্চিত করুন</label>
-          <input id="regRePass" type="password" required autocomplete="new-password">
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="আবার পাসওয়ার্ড লিখুন"
+                    minlength="6"
+                    required
+                >
+            </div>
 
-          <button id="registerBtn" class="primary" type="submit">অ্যাকাউন্ট তৈরি করুন</button>
+            <button type="submit">Register Now</button>
+
         </form>
-      </section>
 
-      <section id="loginPanel" class="panel">
-        <h2>লগইন</h2>
+        <div class="switch">
+            আগে থেকেই অ্যাকাউন্ট আছে?
+            <a id="showLogin">Login করুন</a>
+        </div>
+
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginSection" class="hidden">
+
+        <h2>Welcome Back</h2>
+        <p class="subtitle">আপনার অ্যাকাউন্টে লগইন করুন</p>
+
         <form id="loginForm">
-          <label for="loginEmail">ইমেইল</label>
-          <input id="loginEmail" type="email" required>
-          <label for="loginPass">পাসওয়ার্ড</label>
-          <input id="loginPass" type="password" required>
-          <button id="loginBtn" class="primary">লগইন</button>
+
+            <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="ইমেইল লিখুন"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="পাসওয়ার্ড লিখুন"
+                    required
+                >
+            </div>
+
+            <button type="submit">Login</button>
+
         </form>
-      </section>
 
-      <section id="forgotPanel" class="panel">
-        <h2>পাসওয়ার্ড রিসেট</h2>
-        <form id="forgotForm">
-          <label for="forgotEmail">ইমেইল</label>
-          <input id="forgotEmail" type="email" required>
-          <button id="forgotBtn" class="primary">রিসেট লিংক পাঠান</button>
-        </form>
-      </section>
-    </section>
-  </main>
+        <div class="switch">
+            অ্যাকাউন্ট নেই?
+            <a id="showRegister">Register করুন</a>
+        </div>
 
-  <footer>© <span id="year"></span> AYNA BOOK</footer>
+    </div>
 
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+    <p id="message"></p>
 
-    document.querySelectorAll('.tab').forEach(button => {
-      button.addEventListener('click', () => {
-        document.querySelectorAll('.tab, .panel').forEach(item => {
-          item.classList.remove('active');
-        });
+</div>
 
-        button.classList.add('active');
-        document.getElementById(button.dataset.panel).classList.add('active');
+<!-- Firebase এবং JavaScript -->
+<script type="module" src="app.js"></script>
 
-        document.getElementById('authStatus').className = 'status';
-        document.getElementById('authStatus').textContent = '';
-      });
-    });
-  </script>
-
-  <script type="module" src="./auth.js"></script>
 </body>
 </html>
