@@ -1,7 +1,5 @@
-// ==========================================
-// AYNA BOOK — CENTRAL FIREBASE CONFIGURATION
-// Firebase SDK Version: 10.12.2
-// ==========================================
+
+// firebase.js — AYNA BOOK Central Firebase Configuration
 
 import {
   initializeApp,
@@ -14,6 +12,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
+  getFirestore
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
   getDatabase
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -21,81 +23,26 @@ import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-import {
-  getFirestore
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-
-// ==========================================
-// FIREBASE PROJECT CONFIGURATION
-// ==========================================
-
-export const firebaseConfig = {
-
-  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-
-  authDomain: "ayna-book.firebaseapp.com",
-
-  databaseURL:
-    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-
-  projectId: "ayna-book",
-
-  storageBucket: "ayna-book.firebasestorage.app",
-
-  messagingSenderId: "805601138500",
-
-  appId: "1:805601138500:web:47acdc90cb0cb521626911",
-
-  measurementId: "G-RKHHSKNB4B"
-
+// Firebase Console থেকে আপনার আসল Configuration বসান।
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "YOUR_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 
-
-// ==========================================
-// INITIALIZE FIREBASE APP
-// ==========================================
-
-export const app = getApps().length > 0
+// Initialize Firebase
+export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-
-// ==========================================
-// FIREBASE AUTHENTICATION
-// ==========================================
-
+// Firebase Services
 export const auth = getAuth(app);
-
-
-// ==========================================
-// FIREBASE REALTIME DATABASE
-// ==========================================
-
-export const db = getDatabase(
-  app,
-  firebaseConfig.databaseURL
-);
-
-export const database = db;
-
-
-// ==========================================
-// FIREBASE STORAGE
-// ==========================================
-
-export const storage = getStorage(app);
-
-
-// ==========================================
-// FIREBASE FIRESTORE
-// ==========================================
-
 export const firestore = getFirestore(app);
-
-
-// ==========================================
-// DEFAULT EXPORT
-// ==========================================
+export const database = getDatabase(app);
+export const storage = getStorage(app);
 
 export default app;
