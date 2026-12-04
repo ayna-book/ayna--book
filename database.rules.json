@@ -6,63 +6,33 @@
 
     "users": {
       "$uid": {
-        "profile": {
-          ".read": "auth != null && auth.uid === $uid",
+        ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['uid', 'name', 'email']) && newData.child('uid').val() === $uid && newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('email').isString()"
+      }
+    },
 
-          ".write": "auth != null && auth.uid === $uid",
+    "posts": {
+      ".read": "auth != null",
+      ".indexOn": ["createdAt"],
 
-          ".validate": "newData.hasChildren(['uid','name','email','phone','photoURL','emailVerified','accountType','plan','status','profileLocked','createdAt','updatedAt'])",
+      "$postId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid))",
 
-          "uid": {
-            ".validate": "newData.isString() && newData.val() === auth.uid"
-          },
+        ".validate": "newData.hasChildren(['uid', 'authorName', 'createdAt']) && newData.child('uid').isString() && newData.child('authorName').isString() && newData.child('text').isString() && newData.child('text').val().length <= 5000",
 
-          "name": {
-            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
-          },
-
-          "email": {
-            ".validate": "newData.isString() && newData.val() === auth.token.email"
-          },
-
-          "phone": {
-            ".validate": "newData.isString()"
-          },
-
-          "photoURL": {
-            ".validate": "newData.isString()"
-          },
-
-          "emailVerified": {
-            ".validate": "newData.isBoolean() && ((!data.exists() && newData.val() === false) || (newData.val() === true && auth.token.email_verified === true))"
-          },
-
-          "accountType": {
-            ".validate": "newData.val() === 'personal'"
-          },
-
-          "plan": {
-            ".validate": "newData.val() === 'free'"
-          },
-
-          "status": {
-            ".validate": "newData.val() === 'active'"
-          },
-
-          "profileLocked": {
+        "likes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.val() === true)",
             ".validate": "newData.val() === true"
-          },
+          }
+        },
 
-          "createdAt": {
-            ".validate": "newData.isNumber()"
-          },
+        "comments": {
+          "$commentId": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid))",
 
-          "updatedAt": {
-            ".validate": "newData.isNumber()"
-          },
-
-          "$other": {
-            ".validate": false
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'createdAt']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000"
           }
         }
       }
