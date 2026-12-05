@@ -1,6 +1,6 @@
 /* =====================================================
    AYNA BOOK
-   EMAIL VERIFICATION SYSTEM + AI ASSISTANT BRIDGE
+   DIRECT ACCOUNT OPEN + EMAIL VERIFICATION + AI BRIDGE
    File: verify-email.js
    Firebase SDK: 10.12.2
    ===================================================== */
@@ -10,6 +10,7 @@ import {
   database,
   authReady
 } from "./firebase-init.js";
+
 import {
   reload,
   sendEmailVerification,
@@ -25,7 +26,11 @@ import {
 // HTML ELEMENTS
 // -----------------------------------------------------
 
-const emailBox = document.getElementById("emailBox");
+const emailBox =
+  document.getElementById("emailBox") ||
+  document.getElementById("verifyEmailText") ||
+  document.getElementById("userEmail");
+
 const loading = document.getElementById("loading");
 const checkBtn = document.getElementById("checkBtn");
 const resendBtn = document.getElementById("resendBtn");
@@ -34,7 +39,7 @@ const message = document.getElementById("message");
 const aiHelpBox = document.getElementById("verifyAiOutput");
 
 // -----------------------------------------------------
-// STATE
+// STATE & TARGETS
 // -----------------------------------------------------
 
 let currentUser = null;
@@ -44,11 +49,11 @@ let resendSeconds = 0;
 let resendTimer = null;
 
 const RESEND_COOLDOWN = 30;
-const REDIRECT_TARGET = "./profile.html";
+const DIRECT_ACCOUNT_TARGET = "./dashboard.html";
 const LOGIN_TARGET = "./auth.html";
 
 // -----------------------------------------------------
-// MESSAGE & AI HELPER
+// MESSAGE & AI ENGINE
 // -----------------------------------------------------
 
 function showMessage(text, type = "info") {
@@ -58,9 +63,9 @@ function showMessage(text, type = "info") {
   message.style.display = "block";
 
   message.style.color =
-    type === "success" ? "#16a34a" :
-    type === "error" ? "#dc2626" :
-    "#e8bd55";
+    type === "success" ? "#22c55e" :
+    type === "error" ? "#ef4444" :
+    "#ffd700";
 }
 
 function setAiOutput(text) {
@@ -69,36 +74,37 @@ function setAiOutput(text) {
   }
 }
 
-export async function askVerificationAi(topic = "email-verification") {
-  const fallbackMap = {
-    "email-verification":
-      "১) আপনার ইমেইলের Inbox, Spam ও Junk ফোল্ডার চেক করুন।\n২) AYNA BOOK-এর ভেরিফিকেশন লিংকে ক্লিক করুন।\n৩) অ্যাপে ফিরে এসে 'ভেরিফিকেশন পরীক্ষা করুন' বাটনে চাপুন।",
+export async function askVerificationAi(topic = "direct-account") {
+  const aiResponses = {
+    "direct-account":
+      "✨ AYNA AI অ্যাকাউন্ট গাইড:\n১) জিমেইলের Inbox, Spam বা Junk ফোল্ডারে AYNA BOOK ভেরিফিকেশন লিংকে ক্লিক করুন।\n২) অ্যাপে ফিরলে সিস্টেম অটো-চেক করবে অথবা 'ভেরিফিকেশন পরীক্ষা করুন' চাপুন।\n৩) যাচাই সম্পন্ন হলেই সরাসরি আপনার অ্যাকাউন্ট ড্যাশবোর্ড খুলে যাবে।",
     "not-received":
-      "ইমেইল না পেলে ৩০ সেকেন্ড পর 'আবার ভেরিফিকেশন ইমেইল পাঠান' চাপুন। ইমেইল ঠিকানা ভুল হয়ে থাকলে 'লগআউট' করে সঠিক ইমেইলে আবার রেজিস্ট্রেশন করুন।",
+      "📩 ইমেইল না পেলে:\n• ৩০ সেকেন্ড পর 'আবার ভেরিফিকেশন ইমেইল পাঠান' বাটনে চাপুন।\n• ইমেইল ঠিকানা ভুল হয়ে থাকলে 'লগআউট' করে সঠিক জিমেইল দিয়ে নতুন অ্যাকাউন্ট খুলুন।",
     "stuck-loading":
-      "নেটওয়ার্ক ধীর হলে 'ভেরিফিকেশন পরীক্ষা করুন' চাপুন বা পেজ একবার রিফ্রেশ করুন। লগইন সেশন পুরোনো হলে লগআউট করে পুনরায় লগইন করুন।"
+      "⚡ লোডিং বা সেশন সমস্যার সমাধান:\n• ইন্টারনেট সংযোগ পরীক্ষা করে 'ভেরিফিকেশন পরীক্ষা করুন' চাপুন।\n• সেশন পুরোনো মনে হলে 'লগআউট' করে আবার লগইন করুন।"
   };
 
-  const fallback = fallbackMap[topic] || fallbackMap["email-verification"];
-  setAiOutput("AYNA AI ভেরিফিকেশন গাইড তৈরি করছে...");
+  const fallback = aiResponses[topic] || aiResponses["direct-account"];
+  setAiOutput("🤖 AYNA AI সাহায্য তৈরি করছে...");
 
   try {
     if (window.AYNA_AI && typeof window.AYNA_AI.ask === "function") {
       const reply = await window.AYNA_AI.ask(
-        `Help user with AYNA BOOK email verification issue: ${topic}`
+        `AYNA BOOK email verification & direct account access help for: ${topic}`
       );
       setAiOutput(reply || fallback);
-      return;
+      return reply || fallback;
     }
   } catch (err) {
     console.warn("AYNA AI verification fallback:", err);
   }
 
   setAiOutput(fallback);
+  return fallback;
 }
 
 // -----------------------------------------------------
-// LOADING
+// LOADING & UI HELPERS
 // -----------------------------------------------------
 
 function setLoading(show) {
@@ -116,18 +122,10 @@ function setLoading(show) {
   }
 }
 
-// -----------------------------------------------------
-// EMAIL DISPLAY
-// -----------------------------------------------------
-
 function displayEmail(user) {
   if (!emailBox) return;
-  emailBox.textContent = user?.email || "ইমেইল পাওয়া যায়নি";
+  emailBox.textContent = user?.email || "লগইন ইমেইল পাওয়া যায়নি";
 }
-
-// -----------------------------------------------------
-// RESEND BUTTON TIMER
-// -----------------------------------------------------
 
 function startCooldown(seconds = RESEND_COOLDOWN) {
   clearInterval(resendTimer);
@@ -153,7 +151,7 @@ function startCooldown(seconds = RESEND_COOLDOWN) {
 }
 
 // -----------------------------------------------------
-// SAFE USER RELOAD
+// SAFE USER RELOAD & DATABASE SYNC
 // -----------------------------------------------------
 
 async function safeReloadUser(user) {
@@ -169,12 +167,22 @@ async function safeReloadUser(user) {
   }
 }
 
-// -----------------------------------------------------
-// SAVE VERIFIED STATUS
-// -----------------------------------------------------
-
 async function saveVerifiedStatus(user) {
-  if (!user?.uid || !database) return;
+  if (!user?.uid) return;
+
+  try {
+    localStorage.setItem(
+      "ayna_verified_session",
+      JSON.stringify({
+        uid: user.uid,
+        email: user.email || "",
+        emailVerified: true,
+        verifiedAt: Date.now()
+      })
+    );
+  } catch (e) {}
+
+  if (!database) return;
 
   try {
     await update(
@@ -182,45 +190,48 @@ async function saveVerifiedStatus(user) {
       {
         emailVerified: true,
         emailVerifiedAt: Date.now(),
+        lastActiveAt: Date.now(),
         updatedAt: Date.now()
       }
     );
   } catch (error) {
-    // Firebase Auth verification remains the source of truth.
-    console.warn("AYNA BOOK: Database status update failed:", error);
+    console.warn("AYNA BOOK: Database status update warning:", error);
   }
 }
 
 // -----------------------------------------------------
-// REDIRECT AFTER VERIFICATION
+// DIRECT ACCOUNT OPEN AFTER VERIFICATION
 // -----------------------------------------------------
 
-async function completeVerification(user) {
+async function openAccountDirectly(user) {
   if (redirecting) return;
   redirecting = true;
   setLoading(true);
+  clearInterval(resendTimer);
 
   await saveVerifiedStatus(user);
 
   showMessage(
-    "অভিনন্দন! আপনার ইমেইল সফলভাবে যাচাই হয়েছে। প্রোফাইলে নিয়ে যাওয়া হচ্ছে...",
+    "অভিনন্দন! আপনার ইমেইল যাচাই হয়েছে। সরাসরি আপনার অ্যাকাউন্ট খোলা হচ্ছে...",
     "success"
   );
 
+  await askVerificationAi("direct-account");
+
   setTimeout(() => {
-    window.location.replace(REDIRECT_TARGET);
-  }, 600);
+    window.location.replace(DIRECT_ACCOUNT_TARGET);
+  }, 450);
 }
 
 // -----------------------------------------------------
 // CHECK EMAIL VERIFICATION
 // -----------------------------------------------------
 
-export async function checkVerification() {
+export async function checkVerification(silent = false) {
   if (busy || redirecting) return;
 
   busy = true;
-  setLoading(true);
+  if (!silent) setLoading(true);
 
   try {
     const refreshedUser = await safeReloadUser(currentUser || auth.currentUser);
@@ -235,27 +246,31 @@ export async function checkVerification() {
     displayEmail(currentUser);
 
     if (currentUser.emailVerified) {
-      await completeVerification(currentUser);
+      await openAccountDirectly(currentUser);
       return;
     }
 
-    showMessage(
-      "এখনো ইমেইল যাচাই হয়নি। ইমেইলের ভেরিফিকেশন লিংকে ক্লিক করে আবার চেষ্টা করুন।",
-      "error"
-    );
-    await askVerificationAi("email-verification");
+    if (!silent) {
+      showMessage(
+        "এখনো ইমেইল যাচাই হয়নি। জিমেইলের ভেরিফিকেশন লিংকে ক্লিক করে আবার চেষ্টা করুন।",
+        "error"
+      );
+      await askVerificationAi("direct-account");
+    }
 
   } catch (error) {
     console.error("AYNA BOOK Verification Error:", error);
-    showMessage(
-      "যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
-      "error"
-    );
-    await askVerificationAi("stuck-loading");
+    if (!silent) {
+      showMessage(
+        "যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+        "error"
+      );
+      await askVerificationAi("stuck-loading");
+    }
 
   } finally {
     busy = false;
-    setLoading(false);
+    if (!silent) setLoading(false);
   }
 }
 
@@ -290,7 +305,7 @@ export async function resendVerificationEmail() {
     displayEmail(currentUser);
 
     if (currentUser.emailVerified) {
-      await completeVerification(currentUser);
+      await openAccountDirectly(currentUser);
       return;
     }
 
@@ -302,6 +317,7 @@ export async function resendVerificationEmail() {
     );
 
     startCooldown(RESEND_COOLDOWN);
+    await askVerificationAi("not-received");
 
   } catch (error) {
     console.error("AYNA BOOK Resend Error:", error);
@@ -340,6 +356,7 @@ export async function logoutUser() {
 
   try {
     clearInterval(resendTimer);
+    localStorage.removeItem("ayna_verified_session");
     await signOut(auth);
     redirecting = true;
     window.location.replace(LOGIN_TARGET);
@@ -371,8 +388,6 @@ async function initializeVerification() {
     }
 
     currentUser = auth.currentUser || user;
-
-    // Show email immediately so UI is never stuck on "Loading..."
     displayEmail(currentUser);
 
     const refreshedUser = await safeReloadUser(currentUser);
@@ -382,14 +397,15 @@ async function initializeVerification() {
     }
 
     if (currentUser.emailVerified) {
-      await completeVerification(currentUser);
+      await openAccountDirectly(currentUser);
       return;
     }
 
     showMessage(
-      "আপনার ইমেইলে পাঠানো ভেরিফিকেশন লিংক খুলুন এবং নিচে যাচাই করুন।",
+      "আপনার ইমেইলে পাঠানো ভেরিফিকেশন লিংক খুলুন। লিংকে ক্লিক করলে সরাসরি অ্যাকাউন্ট চালু হবে।",
       "info"
     );
+    await askVerificationAi("direct-account");
 
   } catch (error) {
     console.error("AYNA BOOK Initialization Error:", error);
@@ -400,6 +416,7 @@ async function initializeVerification() {
       "পেজ চালু করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
       "error"
     );
+    await askVerificationAi("stuck-loading");
 
   } finally {
     setLoading(false);
@@ -407,11 +424,23 @@ async function initializeVerification() {
 }
 
 // -----------------------------------------------------
-// BUTTON EVENTS & AI BRIDGE REGISTRATION
+// AUTO-CHECK WHEN RETURNING TO TAB & EVENTS
 // -----------------------------------------------------
 
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && currentUser && !busy && !redirecting) {
+    checkVerification(true);
+  }
+});
+
+window.addEventListener("focus", () => {
+  if (currentUser && !busy && !redirecting) {
+    checkVerification(true);
+  }
+});
+
 if (checkBtn) {
-  checkBtn.addEventListener("click", checkVerification);
+  checkBtn.addEventListener("click", () => checkVerification(false));
 }
 
 if (resendBtn) {
