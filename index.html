@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050505">
-  <meta name="description" content="AYNA BOOK — Complete Global Social Media Super App Hub with All Project Files & AI Assistant.">
+  <meta name="description" content="AYNA BOOK — Global Social Media Super App। সোশ্যাল মিডিয়া, কমিউনিকেশন, সিকিউরিটি, AI, গ্লোবাল সার্ভিস ও Android কার্যকারিতা এক প্ল্যাটফর্মে।">
   <meta name="application-name" content="AYNA BOOK">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 
-  <title>AYNA BOOK — All Files & AI Super Hub</title>
+  <title>AYNA BOOK — Global Social Media Super App</title>
 
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./feature.css">
@@ -17,14 +17,19 @@
 
   <style>
     :root {
-      --bg: #07070a;
-      --card: #121218;
-      --surface: #191922;
+      --bg: #07070b;
+      --card: #12121a;
+      --surface: #1a1a25;
       --gold: #e8cf79;
       --gold-dim: #a98b3f;
-      --text: #f5f5f8;
-      --muted: #b5b5c2;
-      --line: rgba(232, 207, 121, 0.22);
+      --text: #f5f5f9;
+      --muted: #b6b6c4;
+      --line: rgba(232, 207, 121, 0.24);
+      --accent-green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
@@ -32,27 +37,35 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 80px;
+      padding-bottom: 84px;
+      line-height: 1.55;
     }
 
-    .wrap {
-      max-width: 1240px;
+    .container {
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 18px;
+      padding: 20px;
     }
 
-    .status-bar {
+    .status-strip {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 16px;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
       font-size: 13px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
     .pill {
@@ -60,149 +73,198 @@
       border: 1px solid var(--line);
       color: var(--gold);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       font-size: 12px;
     }
 
-    .top-grid {
+    .hero-grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 18px;
-      margin-bottom: 22px;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
     }
 
-    .box {
+    .panel-box {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 22px;
       min-width: 0;
     }
 
-    .box h1 {
-      margin: 6px 0 10px;
-      font-size: clamp(24px, 3.5vw, 34px);
+    .hero-box h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.2;
     }
 
-    .box h1 span,
-    .box h2,
-    .section-title {
+    .hero-box h1 span {
       color: var(--gold);
+    }
+
+    .hero-box p {
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .btn-gold {
       background: var(--gold);
-      color: #09090b;
+      color: #09090d;
       border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
+      border-radius: 9px;
+      padding: 9px 14px;
       font-weight: 600;
+      font-size: 13px;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 13px;
+    }
+
+    .btn-dark {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .btn-ai {
-      background: rgba(232, 207, 121, 0.14);
+      background: rgba(232, 207, 121, 0.15);
       color: var(--gold);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12.5px;
       cursor: pointer;
-      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
+    .btn-dark:hover,
     .btn-ai:hover {
       border-color: var(--gold);
     }
 
-    .btn-open {
+    .ai-box h2 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 19px;
+    }
+
+    .ai-form {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .ai-form input {
+      flex: 1;
+      min-width: 0;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 7px 10px;
-      text-decoration: none;
-      font-size: 12px;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
     }
 
-    .ai-console {
-      margin-top: 10px;
-      background: #0b0b0f;
+    .ai-output {
+      background: #0b0b10;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 13px;
-      line-height: 1.6;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
       white-space: pre-wrap;
-      min-height: 96px;
+      min-height: 120px;
       overflow-wrap: anywhere;
     }
 
-    .filter-bar {
+    .section {
+      margin-bottom: 34px;
+    }
+
+    .section-head {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
-      margin-bottom: 18px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .filter-bar input,
-    .filter-bar select {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      min-width: 180px;
+    .section-head h2 {
+      margin: 0;
+      color: var(--gold);
+      font-size: 21px;
     }
 
-    .filter-bar input {
-      flex: 1;
-    }
-
-    .files-grid {
+    .feature-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
     }
 
-    .file-card {
+    .f-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 13px;
+      border-radius: 15px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
       min-width: 0;
     }
 
-    .file-name {
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--gold);
-      word-break: break-word;
+    .f-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
     }
 
-    .file-cat {
-      font-size: 11px;
+    .f-card p {
+      margin: 0;
+      font-size: 13.5px;
       color: var(--muted);
     }
 
-    .file-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .mini-widget {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .mini-widget input,
+    .mini-widget select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
     }
 
     .bottom-nav {
@@ -210,7 +272,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(10, 10, 14, 0.96);
+      background: rgba(10, 10, 15, 0.96);
       border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-around;
@@ -225,11 +287,20 @@
       color: var(--muted);
       text-decoration: none;
       font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       cursor: pointer;
     }
 
-    @media (max-width: 820px) {
-      .top-grid {
+    .bottom-nav a:hover,
+    .bottom-nav button:hover {
+      color: var(--gold);
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -237,577 +308,564 @@
 </head>
 <body>
 
+  <!-- HEADER -->
   <header class="top">
     <a class="brand" href="./index.html">AYNA <span>BOOK</span></a>
     <nav aria-label="প্রধান নেভিগেশন">
-      <a href="./home.html">ফিড</a>
-      <a href="./messenger.html">মেসেঞ্জার</a>
-      <a href="./ai.html">AI হাব</a>
+      <a href="#social-features">সোশ্যাল</a>
+      <a href="#comm-features">মেসেঞ্জার</a>
+      <a href="#security-features">সিকিউরিটি</a>
+      <a href="#ai-features">AI</a>
+      <a href="#global-features">গ্লোবাল</a>
       <a href="./auth.html">অ্যাকাউন্ট</a>
     </nav>
   </header>
 
-  <main class="wrap">
-    <div class="status-bar">
+  <main class="container">
+
+    <!-- SYSTEM & BRIDGE STATUS BAR -->
+    <div class="status-strip">
       <div>
-        <strong>AYNA BOOK Complete File & Feature Hub</strong> — মোট তালিকাভুক্ত ফাইল/ফিচার: <strong id="totalCount">0</strong>
+        <strong>AYNA BOOK Super App</strong> — <span id="sessionInfo">অ্যাকাউন্ট স্ট্যাটাস চেক হচ্ছে...</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <span class="pill" id="netPill">Checking Network...</span>
-        <span class="pill" id="bridgePill">AYNA_FIREBASE_BRIDGE: Ready</span>
-        <button type="button" class="btn-ai" id="fontCycleBtn">🔤 ফন্ট সাইজ</button>
+      <div class="badges">
+        <span class="pill" id="netBadge">নেটওয়ার্ক...</span>
+        <span class="pill" id="bridgeBadge">AYNA_FIREBASE_BRIDGE: Ready</span>
+        <button type="button" class="btn-ai" id="btnAppFontAi">🔤 অ্যাপ ফন্ট সাইজ + AI</button>
+        <button type="button" class="btn-ai" id="btnPostFontAi">📝 পোস্ট ফন্ট সাইজ + AI</button>
       </div>
     </div>
 
-    <section class="top-grid">
-      <div class="box">
-        <div class="pill">ALL PROJECT FILES + EVERY FEATURE WITH AI</div>
-        <h1>AYNA BOOK <span>Super Hub</span></h1>
-        <p style="color:var(--muted); line-height:1.6;">
-          প্রজেক্টের কোর অ্যাপ, অথেনটিকেশন, সিকিউরিটি, AI ইঞ্জিন, কোয়ান্টাম/সুপারকম্পিউটার,
-          রাডার/GPS/ট্রাফিক, সোশ্যাল ফিড/মেসেঞ্জার, মার্কেটপ্লেস/গোল্ড/কারেন্সি, গ্লোবাল সার্ভিস,
-          ফায়ারবেস/স্টোরেজ/কোল্ড JSON এবং Android Kotlin ফাইল—সবকিছু নিচে সার্চ ও AI বাটনসহ যুক্ত আছে।
+    <!-- HERO + CENTRAL AYNA AI -->
+    <section class="hero-grid">
+      <div class="panel-box hero-box">
+        <div class="pill">GLOBAL SOCIAL MEDIA SUPER APP • ALL FEATURES + AI</div>
+        <h1>
+          এক প্ল্যাটফর্মে<br>
+          <span>সোশ্যাল, মেসেঞ্জার, AI ও গ্লোবাল সেবা</span>
+        </h1>
+        <p>
+          AYNA BOOK-এর প্রতিটি ফিচারের কার্যকারিতা এখান থেকে সরাসরি ব্যবহার ও যাচাই করা যায়—এবং
+          প্রতিটি ফিচার ও বাটনের সাথে যুক্ত রয়েছে <strong>AYNA AI</strong>।
         </p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-          <a href="./auth.html" class="btn-gold">🔐 লগইন / রেজিস্ট্রেশন</a>
-          <a href="./home.html" class="btn-open">📰 নিউজ ফিড</a>
-          <button type="button" class="btn-ai" id="aiAuditBtn">✨ AI প্রজেক্ট অডিট</button>
+        <div class="btn-row">
+          <a href="./auth.html" class="btn-gold">🔐 রেজিস্ট্রেশন ও লগইন</a>
+          <a href="./home.html" class="btn-dark">📰 নিউজ ফিড খুলুন</a>
+          <button type="button" class="btn-ai" id="heroAiTourBtn">✨ AI ফুল ফিচার ট্যুর</button>
+          <button type="button" class="btn-ai" id="heroAiStartBtn">🚀 AI শুরু করার গাইড</button>
         </div>
       </div>
 
-      <div class="box">
-        <h2>🤖 AYNA AI লাইভ অ্যাসিস্ট্যান্ট</h2>
-        <form id="aiSearchAskForm" style="display:flex; gap:8px; margin-top:8px;">
-          <input id="aiAskInput" type="text" placeholder="যেকোনো ফাইল বা ফিচার নিয়ে AI-কে জিজ্ঞেস করুন..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--text);">
-          <button type="submit" class="btn-gold">জিজ্ঞাসা</button>
+      <aside class="panel-box ai-box" aria-label="AYNA AI কমান্ড সেন্টার">
+        <h2>🤖 AYNA AI লাইভ ইঞ্জিন</h2>
+        <p style="margin:0; font-size:13px; color:var(--muted);">
+          যেকোনো ফিচার বা বাটনে চাপলে AI ওই ফিচারের কার্যকারিতা দেখাবে; অথবা সরাসরি প্রশ্ন করুন।
+        </p>
+        <form id="aiMainForm" class="ai-form">
+          <input id="aiMainInput" type="text" placeholder="যেকোনো ফিচার বা কার্যকারিতা সম্পর্কে AYNA AI-কে জিজ্ঞেস করুন...">
+          <button type="submit" class="btn-gold">✨ AI</button>
         </form>
-        <div id="aiConsole" class="ai-console" role="status" aria-live="polite">
-          যেকোনো ফাইল বা ফিচারের পাশে থাকা "✨ AI" বাটনে ক্লিক করুন—AYNA AI ওই ফাইল ও ফিচারের বিস্তারিত তথ্য দেখাবে।
+        <div id="aiMainOutput" class="ai-output" role="status" aria-live="polite">
+          AYNA AI প্রস্তুত। নিচের যেকোনো ফিচার বাটনে ক্লিক করুন এবং দেখুন ফিচারটি কীভাবে কাজ করে।
         </div>
+      </aside>
+    </section>
+
+    <!-- 1. SOCIAL MEDIA FEATURES -->
+    <section class="section" id="social-features">
+      <div class="section-head">
+        <h2>১. সোশ্যাল মিডিয়া ফিচারসমূহ</h2>
+        <button type="button" class="btn-ai" data-ai-key="social-overview">✨ সোশ্যাল মিডিয়া AI</button>
+      </div>
+
+      <div class="feature-cards">
+        <!-- Quick Post & Reactions -->
+        <article class="f-card">
+          <div>
+            <h3>✍️ টেক্সট পোস্ট, মিডিয়া, লাইক, কমেন্ট ও শেয়ার</h3>
+            <p>নতুন পোস্ট লেখা, ছবি/ভিডিও যুক্ত করা, লাইক/কমেন্ট/শেয়ার, বুকমার্ক ও ড্রাফট সংরক্ষণের কার্যকারিতা।</p>
+            <div class="mini-widget" style="margin-top:10px;">
+              <input id="quickPostDraft" type="text" placeholder="দ্রুত পোস্ট বা ড্রাফট লিখুন...">
+              <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+                <span id="likeCounterLabel">👍 লাইক: 0</span>
+                <button type="button" class="btn-dark" id="quickLikeBtn">👍 লাইক দিন</button>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a href="./home.html" class="btn-dark">ফিড খুলুন</a>
+            <button type="button" class="btn-dark" id="saveDraftBtn">💾 ড্রাফট সেভ</button>
+            <button type="button" class="btn-ai" id="aiPostHelperBtn">✨ AI পোস্ট ও রিঅ্যাকশন</button>
+          </div>
+        </article>
+
+        <!-- Stories, Reels, Videos, Photos & Memories -->
+        <article class="f-card">
+          <div>
+            <h3>🎬 স্টোরিজ, রিলস, ভিডিও, ফটো ও মেমোরিজ</h3>
+            <p>২৪ ঘণ্টার স্টোরি, শর্ট রিলস, ফুল ভিডিও, ফটো অ্যালবাম এবং পুরোনো স্মৃতি (Memories) দেখার কার্যকারিতা।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./stories.html" class="btn-dark">স্টোরিজ</a>
+            <a href="./reels.html" class="btn-dark">রিলস</a>
+            <a href="./videos.html" class="btn-dark">ভিডিও</a>
+            <a href="./photos.html" class="btn-dark">ফটো</a>
+            <a href="./memories.html" class="btn-dark">মেমোরিজ</a>
+            <button type="button" class="btn-ai" data-ai-key="stories-reels">✨ AI মিডিয়া</button>
+          </div>
+        </article>
+
+        <!-- Profile, Friends, Groups & Global Search -->
+        <article class="f-card">
+          <div>
+            <h3>👥 প্রোফাইল, ফ্রেন্ডস, গ্রুপস ও গ্লোবাল সার্চ</h3>
+            <p>ব্যক্তিগত/পাবলিক প্রোফাইল, ফলো ও ফ্রেন্ড লিস্ট, গ্রুপ মেসেজিং/পিন-কারেন্সি এবং গ্লোবাল ইউজার সার্চ।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./profile.html" class="btn-dark">প্রোফাইল</a>
+            <a href="./friends.html" class="btn-dark">ফ্রেন্ডস</a>
+            <a href="./groups.html" class="btn-dark">গ্রুপস</a>
+            <a href="./user-search.html" class="btn-dark">🔍 সার্চ</a>
+            <button type="button" class="btn-ai" data-ai-key="profile-groups">✨ AI কমিউনিটি</button>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section>
-      <h2 class="section-title">📁 সম্পূর্ণ প্রজেক্ট ফাইল ও ফিচার ডিরেক্টরি (কোনো ফাইল বাদ নেই)</h2>
-      <div class="filter-bar">
-        <input id="fileFilterInput" type="search" placeholder="ফাইলের নাম, ফিচার বা ক্যাটাগরি দিয়ে খুঁজুন (যেমন: radar, auth, gold, AynaAiClient.kt, cold.json)...">
-        <select id="categoryFilterSelect" aria-label="ক্যাটাগরি ফিল্টার">
-          <option value="ALL">সব ক্যাটাগরি</option>
-        </select>
-        <button type="button" class="btn-ai" id="aiFilterSummaryBtn">✨ ফিল্টার AI সারসংক্ষেপ</button>
+    <!-- 2. COMMUNICATION FEATURES -->
+    <section class="section" id="comm-features">
+      <div class="section-head">
+        <h2>২. কমিউনিকেশন ও মেসেজিং ফিচার</h2>
+        <button type="button" class="btn-ai" data-ai-key="comm-overview">✨ কমিউনিকেশন AI</button>
       </div>
 
-      <div id="allFilesGrid" class="files-grid"></div>
+      <div class="feature-cards">
+        <article class="f-card">
+          <div>
+            <h3>💬 মেসেঞ্জার, রিয়েল-টাইম চ্যাট ও কল ম্যানেজার</h3>
+            <p>ইনস্ট্যান্ট চ্যাট, অডিও ও ভিডিও মেসেজিং/কল, অনলাইন স্ট্যাটাস এবং পুশ নোটিফিকেশন কন্ট্রোল।</p>
+            <div class="mini-widget" style="margin-top:10px;">
+              অনলাইন স্ট্যাটাস: <strong id="onlineStatusText" style="color:var(--accent-green);">🟢 Online</strong>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a href="./messenger.html" class="btn-dark">মেসেঞ্জার</a>
+            <a href="./audio-video-messaging.html" class="btn-dark">🎥 অডিও/ভিডিও</a>
+            <a href="./notifications.html" class="btn-dark">🔔 নোটিফিকেশন</a>
+            <button type="button" class="btn-dark" id="toggleOnlineBtn">স্ট্যাটাস বদলান</button>
+            <button type="button" class="btn-ai" data-ai-key="messenger-call">✨ AI চ্যাট ও কল</button>
+          </div>
+        </article>
+      </div>
     </section>
+
+    <!-- 3. ACCOUNT & SECURITY FEATURES -->
+    <section class="section" id="security-features">
+      <div class="section-head">
+        <h2>৩. অ্যাকাউন্ট ও সিকিউরিটি ফিচার</h2>
+        <button type="button" class="btn-ai" data-ai-key="security-overview">✨ সিকিউরিটি AI</button>
+      </div>
+
+      <div class="feature-cards">
+        <article class="f-card">
+          <div>
+            <h3>🔐 পাসওয়ার্ড Show/Hide, রিসেট, ভেরিফিকেশন ও সেশন</h3>
+            <p>পাসওয়ার্ড দেখা/লুকানো, ফরগট পাসওয়ার্ড, ইমেইল ভেরিফিকেশন, লগইন অ্যাক্টিভিটি, প্রাইভেসি ও অ্যাডমিন ক্লেইম।</p>
+            <div class="mini-widget" style="margin-top:10px;">
+              <div style="display:flex; gap:6px;">
+                <input id="demoPassInput" type="password" value="AynaBook@2026!" style="margin:0; flex:1;">
+                <button type="button" class="btn-dark" id="demoPassToggle">শো</button>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a href="./verify-email.html" class="btn-dark">ইমেইল ভেরিফাই</a>
+            <a href="./forgot-password.html" class="btn-dark">পাসওয়ার্ড রিসেট</a>
+            <a href="./security.html" class="btn-dark">সিকিউরিটি ড্যাশবোর্ড</a>
+            <a href="./login-activity.html" class="btn-dark">লগইন অ্যাক্টিভিটি</a>
+            <a href="./privacy-settings.html" class="btn-dark">প্রাইভেসি</a>
+            <button type="button" class="btn-ai" id="aiPassCheckBtn">✨ AI পাসওয়ার্ড অডিট</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. AI FEATURES, QUANTUM & SUPERCOMPUTER -->
+    <section class="section" id="ai-features">
+      <div class="section-head">
+        <h2>৪. AI ইঞ্জিন, কোয়ান্টাম ও সুপারকম্পিউটার</h2>
+        <button type="button" class="btn-ai" data-ai-key="ai-engines">✨ AI ইঞ্জিন গাইড</button>
+      </div>
+
+      <div class="feature-cards">
+        <article class="f-card">
+          <div>
+            <h3>🤖 AI রাইটিং, কমান্ড অরকেস্ট্রেটর ও স্পিকিং ক্লক</h3>
+            <p>AI Writing Assistant, AI Client/Server/Signal, Speaking Clock ও Unified Clock-Temp ইঞ্জিন।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./ai.html" class="btn-dark">AI রাইটিং হাব</a>
+            <a href="./voice-clock.html" class="btn-dark">🕒 স্পিকিং ক্লক</a>
+            <button type="button" class="btn-ai" data-ai-key="ai-writing-clock">✨ AI ক্লক ও রাইটিং</button>
+          </div>
+        </article>
+
+        <article class="f-card">
+          <div>
+            <h3>🧠 স্পেশালাইজড AI ইঞ্জিনসমূহ</h3>
+            <p>Radar Compass AI, Auto EV AI, Nobel Laureates AI, Trade AI, World Stats AI, Smart Search ও Safety Moderation।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./ayna-book-complete-hub.html" class="btn-dark">কমপ্লিট AI হাব</a>
+            <button type="button" class="btn-ai" data-ai-key="specialized-ai">✨ AI স্পেশালাইজড</button>
+          </div>
+        </article>
+
+        <article class="f-card">
+          <div>
+            <h3>⚡ কোয়ান্টাম, সুপারকম্পিউটার ও স্পিড বুস্টার</h3>
+            <p>Quantum Engine, Quantum Security, Quantum Sound, Supercomputer এবং Speed Booster Engine।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./quantum.html" class="btn-dark">কোয়ান্টাম</a>
+            <a href="./supercomputer.html" class="btn-dark">সুপারকম্পিউটার</a>
+            <button type="button" class="btn-ai" data-ai-key="quantum-super">✨ AI কোয়ান্টাম ও স্পিড</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. GLOBAL SERVICES, MARKET, RADAR, MEDIA & DIRECTORIES -->
+    <section class="section" id="global-features">
+      <div class="section-head">
+        <h2>৫. গ্লোবাল সার্ভিস, মার্কেট, রাডার ও মিডিয়া</h2>
+        <button type="button" class="btn-ai" data-ai-key="global-overview">✨ গ্লোবাল সার্ভিস AI</button>
+      </div>
+
+      <div class="feature-cards">
+        <article class="f-card">
+          <div>
+            <h3>🛒 মার্কেটপ্লেস, কারেন্সি, গোল্ড ও কমার্স</h3>
+            <p>Marketplace, প্রোডাক্ট, অর্ডার, পেমেন্ট, কারেন্সি এক্সচেঞ্জ, গোল্ড/বিফ/কনস্ট্রাকশন/ফিশ ও ওয়ার্ল্ড বাজার।</p>
+            <div class="mini-widget" style="margin-top:10px;">
+              <label for="bdtConverter">BDT → USD (আনুমানিক ১২২): </label>
+              <input id="bdtConverter" type="number" value="1220" min="0">
+              <div id="usdResult" style="margin-top:6px; color:var(--gold);">$10.00 USD</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a href="./marketplace.html" class="btn-dark">মার্কেটপ্লেস</a>
+            <a href="./currency-exchange.html" class="btn-dark">কারেন্সি</a>
+            <a href="./gold-market.html" class="btn-dark">গোল্ড মার্কেট</a>
+            <a href="./orders.html" class="btn-dark">অর্ডার</a>
+            <button type="button" class="btn-ai" data-ai-key="market-gold">✨ AI মার্কেট ও গোল্ড</button>
+          </div>
+        </article>
+
+        <article class="f-card">
+          <div>
+            <h3>📡 রাডার, GPS, কম্পাস, ওয়েদার ও ট্রাফিক</h3>
+            <p>Radar/Compass, Military/Aviation/Weather Radar, GPS AI, Location/Global/US Alerts ও Smart Traffic।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./radar.html" class="btn-dark">রাডার</a>
+            <a href="./compass.html" class="btn-dark">কম্পাস</a>
+            <a href="./gps.html" class="btn-dark">GPS</a>
+            <a href="./smart-traffic.html" class="btn-dark">ট্রাফিক</a>
+            <a href="./global-alert.html" class="btn-dark">অ্যালার্ট</a>
+            <button type="button" class="btn-ai" data-ai-key="radar-gps">✨ AI রাডার ও GPS</button>
+          </div>
+        </article>
+
+        <article class="f-card">
+          <div>
+            <h3>🌍 লিডার্স, ডক্টরস, জবস, ফার্মার্স ও NGO</h3>
+            <p>World Leaders/Officials, World Doctors/Medical/Medicine, Jobs, Farmers/Poultry ও NGO Rights।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./world-leaders.html" class="btn-dark">লিডার্স</a>
+            <a href="./world-doctors.html" class="btn-dark">ডক্টরস</a>
+            <a href="./world-jobs.html" class="btn-dark">জবস</a>
+            <a href="./world-farmers.html" class="btn-dark">ফার্মার্স</a>
+            <a href="./world-ngo-rights.html" class="btn-dark">NGO</a>
+            <button type="button" class="btn-ai" data-ai-key="leaders-health">✨ AI গ্লোবাল ডিরেক্টরি</button>
+          </div>
+        </article>
+
+        <article class="f-card">
+          <div>
+            <h3>📻 রেডিও, TV, নিউজ, ক্যালেন্ডার, প্রেয়ার ও ক্লক</h3>
+            <p>Radio, Bangla Radio/TV, TV Live, UHD Sound, Breaking/Real/Fake News, Calendar, Arabic Calendar, Prayer ও Holidays।</p>
+          </div>
+          <div class="btn-row">
+            <a href="./radio.html" class="btn-dark">রেডিও</a>
+            <a href="./tv-live.html" class="btn-dark">TV লাইভ</a>
+            <a href="./breaking-news.html" class="btn-dark">নিউজ</a>
+            <a href="./calendar.html" class="btn-dark">ক্যালেন্ডার</a>
+            <a href="./prayer.html" class="btn-dark">প্রেয়ার</a>
+            <button type="button" class="btn-ai" data-ai-key="media-prayer">✨ AI মিডিয়া ও প্রেয়ার</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. ANDROID APP & FIREBASE / COLD SYNC -->
+    <section class="section" id="android-sync-features">
+      <div class="section-head">
+        <h2>৬. Android অ্যাপ, Firebase ও Cold Sync</h2>
+        <button type="button" class="btn-ai" data-ai-key="android-sync">✨ Android ও Sync AI</button>
+      </div>
+
+      <div class="feature-cards">
+        <article class="f-card">
+          <div>
+            <h3>📱 Android Kotlin অ্যাপ (Auth, Home, Chat, Post, Moderation, AI)</h3>
+            <p>AuthScreen, HomeScreen, MessagingScreen, PostScreen, ModerationScreen, FCM Service ও Cold AI Sync ইঞ্জিনসমূহ।</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-dark" id="androidInfoBtn">📱 Android মডিউল তথ্য</button>
+            <button type="button" class="btn-ai" data-ai-key="android-kotlin">✨ AI Android গাইড</button>
+          </div>
+        </article>
+
+        <article class="f-card">
+          <div>
+            <h3>🔥 Firebase, Storage, Offline Cache ও Cold JSON Sync</h3>
+            <p>Auth, Firestore, Realtime DB, Storage, FCM, IndexedDB Cache, Backup/Restore ও Cold JSON ফলব্যাক সিস্টেম।</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-dark" id="syncCheckBtn">🔄 সিঙ্ক অবস্থা চেক</button>
+            <button type="button" class="btn-ai" data-ai-key="firebase-cold">✨ AI Firebase ও Cold Sync</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
   </main>
 
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav class="bottom-nav" aria-label="বটম নেভিগেশন">
-    <a href="./index.html">🏠 হাব</a>
-    <a href="./home.html">📰 ফিড</a>
-    <a href="./messenger.html">💬 চ্যাট</a>
-    <button type="button" id="bottomAiFocusBtn">🤖 AI</button>
-    <a href="./auth.html">👤 অ্যাকাউন্ট</a>
+    <a href="./index.html">🏠<span>হাব</span></a>
+    <a href="./home.html">📰<span>ফিড</span></a>
+    <a href="./messenger.html">💬<span>চ্যাট</span></a>
+    <button type="button" id="bottomAiBtn">🤖<span>AYNA AI</span></button>
+    <a href="./auth.html">👤<span>অ্যাকাউন্ট</span></a>
   </nav>
 
+  <!-- FOOTER -->
   <footer>
-    © <span id="yr"></span> AYNA BOOK — aynabookofficeal@gmail.com
+    © <span id="year"></span> AYNA BOOK — aynabookofficeal@gmail.com
     <p>আমার পৃথিবী, আমার গল্প, আমার আয়না বুক</p>
   </footer>
 
+  <!-- INTERACTIVE FEATURE ENGINE + AI BRIDGE -->
   <script>
     "use strict";
 
-    document.getElementById("yr").textContent = new Date().getFullYear();
+    document.getElementById("year").textContent = new Date().getFullYear();
 
     window.AYNA_FIREBASE_BRIDGE = window.AYNA_FIREBASE_BRIDGE || {
-      version: "2026.2",
+      version: "2026.3",
+      ready: false,
       modules: {},
       registerModule(name, mod) {
         this.modules[name] = mod;
-        document.getElementById("bridgePill").textContent =
-          `Bridge: ${Object.keys(this.modules).length} Active`;
+        document.getElementById("bridgeBadge").textContent =
+          `AYNA_FIREBASE_BRIDGE: ${Object.keys(this.modules).length} Active`;
       }
     };
 
-    const ALL_PROJECT_FILES = [
-      // Core & Dashboard
-      ["index.html", "Core & Hub", "./index.html"],
-      ["index.js", "Core & Hub", "./index.js"],
-      ["app.js", "Core & Hub", "./app.js"],
-      ["aynabook.html", "Core & Hub", "./aynabook.html"],
-      ["aynabook.js", "Core & Hub", "./aynabook.js"],
-      ["home.html", "Core & Hub", "./home.html"],
-      ["home.js", "Core & Hub", "./home.js"],
-      ["dashboard.html", "Core & Hub", "./dashboard.html"],
-      ["dashboard.js", "Core & Hub", "./dashboard.js"],
-      ["dashboard.php", "Core & Hub", "./dashboard.php"],
-      ["ayna-book-complete-hub.html", "Core & Hub", "./ayna-book-complete-hub.html"],
-      ["about.html", "Core & Hub", "./about.html"],
-      ["allfile.html", "Core & Hub", "./allfile.html"],
-      ["allfile.js", "Core & Hub", "./allfile.js"],
-      ["button.html", "Core & Hub", "./button.html"],
+    const aiOut = document.getElementById("aiMainOutput");
 
-      // Auth & Security
-      ["auth.html", "Auth & Security", "./auth.html"],
-      ["auth.js", "Auth & Security", "./auth.js"],
-      ["auth-guard.js", "Auth & Security", "./auth-guard.js"],
-      ["auth-fullscreen.css", "Auth & Security", "./auth-fullscreen.css"],
-      ["login.html", "Auth & Security", "./login.html"],
-      ["login.js", "Auth & Security", "./login.js"],
-      ["login-activity.html", "Auth & Security", "./login-activity.html"],
-      ["login-activity.js", "Auth & Security", "./login-activity.js"],
-      ["signup.html", "Auth & Security", "./signup.html"],
-      ["signup.js", "Auth & Security", "./signup.js"],
-      ["register.html", "Auth & Security", "./register.html"],
-      ["register.js", "Auth & Security", "./register.js"],
-      ["page-register", "Auth & Security", "./page-register"],
-      ["forgot-password.html", "Auth & Security", "./forgot-password.html"],
-      ["forgot-password.js", "Auth & Security", "./forgot-password.js"],
-      ["verify-email.html", "Auth & Security", "./verify-email.html"],
-      ["verify-email.js", "Auth & Security", "./verify-email.js"],
-      ["security.html", "Auth & Security", "./security.html"],
-      ["security.js", "Auth & Security", "./security.js"],
-      ["security-dashboard.js", "Auth & Security", "./security-dashboard.js"],
-      ["session-logout.js", "Auth & Security", "./session-logout.js"],
-      ["session-security.js", "Auth & Security", "./session-security.js"],
-      ["privacy.html", "Auth & Security", "./privacy.html"],
-      ["privacy.js", "Auth & Security", "./privacy.js"],
-      ["privacy-settings.html", "Auth & Security", "./privacy-settings.html"],
-      ["privacy-settings.js", "Auth & Security", "./privacy-settings.js"],
-      ["passwed.html", "Auth & Security", "./passwed.html"],
-      ["ownership.html", "Auth & Security", "./ownership.html"],
-      ["set-admin-claim.js", "Auth & Security", "./set-admin-claim.js"],
-      ["account-security.html", "Auth & Security", "./account-security.html"],
-      ["account-types.js", "Auth & Security", "./account-types.js"],
-      ["4account.html", "Auth & Security", "./4account.html"],
+    const FEATURE_AI_RESPONSES = {
+      "social-overview":
+        "১) সোশ্যাল মিডিয়া AI: নিউজ ফিড, টেক্সট/মিডিয়া পোস্ট, লাইক/কমেন্ট/শেয়ার, স্টোরিজ, রিলস, গ্রুপস ও গ্লোবাল সার্চ একসাথে কাজ করে।",
+      "stories-reels":
+        "🎬 স্টোরিজ, রিলস ও মেমোরিজ AI: স্বল্পদৈর্ঘ্যের ভিডিও রিলস, ২৪ ঘণ্টার স্টোরি, ফটো অ্যালবাম ও স্মৃতি রিকল ফিচার কনটেন্ট এনগেজমেন্ট বাড়ায়।",
+      "profile-groups":
+        "👥 প্রোফাইল ও গ্রুপস AI: ব্যক্তিগত ও পাবলিক প্রোফাইল, ফলো/ফ্রেন্ড নেটওয়ার্ক এবং গ্রুপ মেসেজিং/পিন-কারেন্সি কমিউনিটি পরিচালনা সহজ করে।",
+      "comm-overview":
+        "💬 কমিউনিকেশন AI: রিয়েল-টাইম চ্যাট, অডিও/ভিডিও মেসেজিং ও কল ম্যানেজার, অনলাইন স্ট্যাটাস এবং নোটিফিকেশন একীভূতভাবে যুক্ত।",
+      "messenger-call":
+        "📞 মেসেঞ্জার ও কল AI: তাৎক্ষণিক বার্তা আদান-প্রদান, ভয়েস/ভিডিও কল এবং নোটিফিকেশন অ্যালার্ট দ্রুত যোগাযোগ নিশ্চিত করে।",
+      "security-overview":
+        "🔐 সিকিউরিটি AI: পাসওয়ার্ড Show/Hide, ফরগট পাসওয়ার্ড, ইমেইল ভেরিফিকেশন, লগইন অ্যাক্টিভিটি, প্রাইভেসি সেটিংস ও সেশন নিয়ন্ত্রণ অ্যাকাউন্ট সুরক্ষিত রাখে।",
+      "ai-engines":
+        "🤖 AI ইঞ্জিন গাইড: AI Writing Assistant, Speaking Clock, Unified Clock-Temp, Specialized AI এবং Quantum/Supercomputer মডিউলগুলো সমন্বিতভাবে কাজ করে।",
+      "ai-writing-clock":
+        "🕒 AI রাইটিং ও ক্লক: কনটেন্ট লেখা, কমান্ড অরকেস্ট্রেশন এবং ভয়েস/স্পিকিং ক্লক ও তাপমাত্রা তথ্য তাৎক্ষণিক সহায়তা দেয়।",
+      "specialized-ai":
+        "🧠 স্পেশালাইজড AI: Radar Compass, Auto EV, Nobel Laureates, Trade, World Stats, Smart Search ও Safety Moderation বিশেষায়িত তথ্য ও সুরক্ষা দেয়।",
+      "quantum-super":
+        "⚡ কোয়ান্টাম ও সুপারকম্পিউটার: পারফরম্যান্স অপ্টিমাইজেশন, স্পিড বুস্টিং এবং সিকিউরিটি সিমুলেশনের জন্য বিশেষ মডিউল।",
+      "global-overview":
+        "🌍 গ্লোবাল সার্ভিস AI: মার্কেটপ্লেস, কারেন্সি/গোল্ড, রাডার/GPS/ট্রাফিক, লিডার্স/ডক্টরস/জবস/ফার্মার্স/NGO এবং রেডিও/TV/ক্যালেন্ডার/প্রেয়ার এক ছাদের নিচে।",
+      "market-gold":
+        "🛒 মার্কেট ও গোল্ড AI: প্রোডাক্ট লিস্টিং, অর্ডার/পেমেন্ট, কারেন্সি কনভার্সন এবং গোল্ড/বিফ/কনস্ট্রাকশন/ফিশ ও ওয়ার্ল্ড মার্কেট আপডেট।",
+      "radar-gps":
+        "📡 রাডার ও GPS AI: রাডার/কম্পাস, এভিয়েশন/মিলিটারি/ওয়েদার রাডার, GPS লোকেশন, স্মার্ট ট্রাফিক ও গ্লোবাল অ্যালার্ট সেবা।",
+      "leaders-health":
+        "🌍 গ্লোবাল ডিরেক্টরি AI: বিশ্বনেতা/কর্মকর্তা, ডাক্তার/মেডিকেল/মেডিসিন, জবস, কৃষি/পোল্ট্রি ও NGO/মানবাধিকার তথ্য।",
+      "media-prayer":
+        "📻 মিডিয়া ও প্রেয়ার AI: রেডিও, TV লাইভ, UHD সাউন্ড, নিউজ যাচাই, ক্যালেন্ডার, আরবি ক্যালেন্ডার, নামাজের সময় ও ছুটির তালিকা।",
+      "android-sync":
+        "📱 Android ও Sync AI: Kotlin স্ক্রিন, FCM পুশ নোটিফিকেশন, অফলাইন ক্যাশ ও Cold JSON সিঙ্ক মোবাইল ও ওয়েবকে যুক্ত রাখে।",
+      "android-kotlin":
+        "📱 Android Kotlin AI: AuthScreen, HomeScreen, MessagingScreen, PostScreen, ModerationScreen এবং Cold AI ইঞ্জিনগুলো একসাথে কাজ করে।",
+      "firebase-cold":
+        "🔥 Firebase ও Cold Sync: Auth, Firestore, Realtime DB, Storage, IndexedDB Cache এবং Cold JSON ফাইল অফলাইন/অনলাইন সিঙ্ক ধরে রাখে।"
+    };
 
-      // AI Engines
-      ["ai.html", "AI Engines", "./ai.html"],
-      ["ai.js", "AI Engines", "./ai.js"],
-      ["ai-command-orchestrator.js", "AI Engines", "./ai-command-orchestrator.js"],
-      ["ayna-ai-client.js", "AI Engines", "./ayna-ai-client.js"],
-      ["ayna-ai-server.js", "AI Engines", "./ayna-ai-server.js"],
-      ["ayna-ai-signal.js", "AI Engines", "./ayna-ai-signal.js"],
-      ["ayna-ai-speaking-clock.js", "AI Engines", "./ayna-ai-speaking-clock.js"],
-      ["ayna-unified-ai-clock-temp.js", "AI Engines", "./ayna-unified-ai-clock-temp.js"],
-      ["ayna-cold-clock-temp.js", "AI Engines", "./ayna-cold-clock-temp.js"],
-      ["ayna-temperature-ai.js", "AI Engines", "./ayna-temperature-ai.js"],
-      ["ayna-radar-compass-ai.js", "AI Engines", "./ayna-radar-compass-ai.js"],
-      ["ayna-auto-ev-ai.js", "AI Engines", "./ayna-auto-ev-ai.js"],
-      ["ayna-nobel-laureates-ai.js", "AI Engines", "./ayna-nobel-laureates-ai.js"],
-      ["ayna-trade-ai.js", "AI Engines", "./ayna-trade-ai.js"],
-      ["ayna-world-stats-ai.js", "AI Engines", "./ayna-world-stats-ai.js"],
-      ["ayna-smart-search.js", "AI Engines", "./ayna-smart-search.js"],
-      ["ayna-safety-moderation.js", "AI Engines", "./ayna-safety-moderation.js"],
-      ["ayna-voice-signal.js", "AI Engines", "./ayna-voice-signal.js"],
-      ["ayna-voice-recorder.js", "AI Engines", "./ayna-voice-recorder.js"],
-      ["SpeakingClockCard", "AI Engines", "./SpeakingClockCard"],
-      ["TemperatureAiCard", "AI Engines", "./TemperatureAiCard"],
-
-      // Quantum & Supercomputer
-      ["quantum.html", "Quantum & Supercomputer", "./quantum.html"],
-      ["quantum.js", "Quantum & Supercomputer", "./quantum.js"],
-      ["quantum-security.js", "Quantum & Supercomputer", "./quantum-security.js"],
-      ["ayna-quantum-engine.html", "Quantum & Supercomputer", "./ayna-quantum-engine.html"],
-      ["ayna-quantum-engine.js", "Quantum & Supercomputer", "./ayna-quantum-engine.js"],
-      ["ayna-quantum-sound.js", "Quantum & Supercomputer", "./ayna-quantum-sound.js"],
-      ["supercomputer.html", "Quantum & Supercomputer", "./supercomputer.html"],
-      ["supercomputer.js", "Quantum & Supercomputer", "./supercomputer.js"],
-      ["speed-booster-engine.js", "Quantum & Supercomputer", "./speed-booster-engine.js"],
-
-      // Radar, GPS, Compass & Traffic
-      ["radar.html", "Radar & Location", "./radar.html"],
-      ["radar.js", "Radar & Location", "./radar.js"],
-      ["radar-compass.html", "Radar & Location", "./radar-compass.html"],
-      ["radar-overlay-renderer.js", "Radar & Location", "./radar-overlay-renderer.js"],
-      ["radar-sound-sync-bridge.js", "Radar & Location", "./radar-sound-sync-bridge.js"],
-      ["radar-weather-civil.html", "Radar & Location", "./radar-weather-civil.html"],
-      ["civil-weather-radar.js", "Radar & Location", "./civil-weather-radar.js"],
-      ["military-radar.html", "Radar & Location", "./military-radar.html"],
-      ["military-radar.js", "Radar & Location", "./military-radar.js"],
-      ["aviation-radar.html", "Radar & Location", "./aviation-radar.html"],
-      ["aviation-radar.js", "Radar & Location", "./aviation-radar.js"],
-      ["weather-radar.html", "Radar & Location", "./weather-radar.html"],
-      ["weather-radar.js", "Radar & Location", "./weather-radar.js"],
-      ["device-orientation-compass.js", "Radar & Location", "./device-orientation-compass.js"],
-      ["compass.html", "Radar & Location", "./compass.html"],
-      ["compass.js", "Radar & Location", "./compass.js"],
-      ["direction.html", "Radar & Location", "./direction.html"],
-      ["gps.html", "Radar & Location", "./gps.html"],
-      ["gps-ai-module.js", "Radar & Location", "./gps-ai-module.js"],
-      ["location-alert.html", "Radar & Location", "./location-alert.html"],
-      ["global-alert.html", "Radar & Location", "./global-alert.html"],
-      ["us-alerts.html", "Radar & Location", "./us-alerts.html"],
-      ["us-alerts.js", "Radar & Location", "./us-alerts.js"],
-      ["world-locations.html", "Radar & Location", "./world-locations.html"],
-      ["smart-traffic.html", "Radar & Location", "./smart-traffic.html"],
-      ["smart-traffic.js", "Radar & Location", "./smart-traffic.js"],
-
-      // Social, Posts & Communication
-      ["post.html", "Social & Chat", "./post.html"],
-      ["post.js", "Social & Chat", "./post.js"],
-      ["posts.html", "Social & Chat", "./posts.html"],
-      ["posts.js", "Social & Chat", "./posts.js"],
-      ["ayna-post-drafts.js", "Social & Chat", "./ayna-post-drafts.js"],
-      ["ayna-bookmarks-reactions.js", "Social & Chat", "./ayna-bookmarks-reactions.js"],
-      ["comments.js", "Social & Chat", "./comments.js"],
-      ["likes.js", "Social & Chat", "./likes.js"],
-      ["follow.js", "Social & Chat", "./follow.js"],
-      ["stories.html", "Social & Chat", "./stories.html"],
-      ["reels.html", "Social & Chat", "./reels.html"],
-      ["reels.js", "Social & Chat", "./reels.js"],
-      ["videos.html", "Social & Chat", "./videos.html"],
-      ["photos.html", "Social & Chat", "./photos.html"],
-      ["memories.html", "Social & Chat", "./memories.html"],
-      ["friends.html", "Social & Chat", "./friends.html"],
-      ["groups.html", "Social & Chat", "./groups.html"],
-      ["groups.js", "Social & Chat", "./groups.js"],
-      ["ayna-group-msg-actions.js", "Social & Chat", "./ayna-group-msg-actions.js"],
-      ["ayna-group-pin-currency.js", "Social & Chat", "./ayna-group-pin-currency.js"],
-      ["ayna-social-extras.html", "Social & Chat", "./ayna-social-extras.html"],
-      ["profile.html", "Social & Chat", "./profile.html"],
-      ["profile.js", "Social & Chat", "./profile.js"],
-      ["public-profile.html", "Social & Chat", "./public-profile.html"],
-      ["chat.html", "Social & Chat", "./chat.html"],
-      ["chat.js", "Social & Chat", "./chat.js"],
-      ["messenger.html", "Social & Chat", "./messenger.html"],
-      ["messenger.js", "Social & Chat", "./messenger.js"],
-      ["call-manager.js", "Social & Chat", "./call-manager.js"],
-      ["audio-video-messaging.html", "Social & Chat", "./audio-video-messaging.html"],
-      ["notifications.html", "Social & Chat", "./notifications.html"],
-      ["notifications.js", "Social & Chat", "./notifications.js"],
-      ["notifications-page.js", "Social & Chat", "./notifications-page.js"],
-      ["user-search.html", "Social & Chat", "./user-search.html"],
-
-      // Media, News, Clock, Calendar & Prayer
-      ["clock.html", "Clock, Calendar & Prayer", "./clock.html"],
-      ["clock.js", "Clock, Calendar & Prayer", "./clock.js"],
-      ["hourly-clock.html", "Clock, Calendar & Prayer", "./hourly-clock.html"],
-      ["voice-clock.html", "Clock, Calendar & Prayer", "./voice-clock.html"],
-      ["voice-clock.js", "Clock, Calendar & Prayer", "./voice-clock.js"],
-      ["calendar.html", "Clock, Calendar & Prayer", "./calendar.html"],
-      ["calendar.js", "Clock, Calendar & Prayer", "./calendar.js"],
-      ["arabic-calendar.html", "Clock, Calendar & Prayer", "./arabic-calendar.html"],
-      ["arabic-calendar.js", "Clock, Calendar & Prayer", "./arabic-calendar.js"],
-      ["prayer.html", "Clock, Calendar & Prayer", "./prayer.html"],
-      ["prayer.js", "Clock, Calendar & Prayer", "./prayer.js"],
-      ["ayna-geo-prayer.js", "Clock, Calendar & Prayer", "./ayna-geo-prayer.js"],
-      ["radio.html", "Media & News", "./radio.html"],
-      ["radio.js", "Media & News", "./radio.js"],
-      ["bangla-radio-tv.html", "Media & News", "./bangla-radio-tv.html"],
-      ["tv-live.html", "Media & News", "./tv-live.html"],
-      ["tv-live.js", "Media & News", "./tv-live.js"],
-      ["uhd-sound-engine.html", "Media & News", "./uhd-sound-engine.html"],
-      ["uhd-sound-engine.js", "Media & News", "./uhd-sound-engine.js"],
-      ["uhd-sounds-engine.js", "Media & News", "./uhd-sounds-engine.js"],
-      ["studio.html", "Media & News", "./studio.html"],
-      ["breaking-news.html", "Media & News", "./breaking-news.html"],
-      ["real-news.html", "Media & News", "./real-news.html"],
-      ["real-news.js", "Media & News", "./real-news.js"],
-      ["viral-news.html", "Media & News", "./viral-news.html"],
-      ["viral-news.js", "Media & News", "./viral-news.js"],
-      ["fake-news.html", "Media & News", "./fake-news.html"],
-      ["fake-news.js", "Media & News", "./fake-news.js"],
-      ["ayna-reports-queue.html", "Moderation & Reports", "./ayna-reports-queue.html"],
-      ["ayna-report-review-client.js", "Moderation & Reports", "./ayna-report-review-client.js"],
-      ["ayna-report-review-endpoint.js", "Moderation & Reports", "./ayna-report-review-endpoint.js"],
-      ["ayna-moderation-panel.html", "Moderation & Reports", "./ayna-moderation-panel.html"],
-
-      // Marketplace & Global Markets
-      ["marketplace.html", "Marketplace & Markets", "./marketplace.html"],
-      ["add-product.html", "Marketplace & Markets", "./add-product.html"],
-      ["add-product.js", "Marketplace & Markets", "./add-product.js"],
-      ["orders.html", "Marketplace & Markets", "./orders.html"],
-      ["orders.js", "Marketplace & Markets", "./orders.js"],
-      ["payment.html", "Marketplace & Markets", "./payment.html"],
-      ["payment.js", "Marketplace & Markets", "./payment.js"],
-      ["payment-pending.html", "Marketplace & Markets", "./payment-pending.html"],
-      ["payment-status.js", "Marketplace & Markets", "./payment-status.js"],
-      ["admin-payment.html", "Marketplace & Markets", "./admin-payment.html"],
-      ["admin-payment.js", "Marketplace & Markets", "./admin-payment.js"],
-      ["currency-exchange.html", "Marketplace & Markets", "./currency-exchange.html"],
-      ["currency-market.html", "Marketplace & Markets", "./currency-market.html"],
-      ["gold-market.html", "Marketplace & Markets", "./gold-market.html"],
-      ["gold-market.js", "Marketplace & Markets", "./gold-market.js"],
-      ["ayna-market-filter.js", "Marketplace & Markets", "./ayna-market-filter.js"],
-      ["ayna-media-optimizer.js", "Marketplace & Markets", "./ayna-media-optimizer.js"],
-      ["beef-market.html", "Marketplace & Markets", "./beef-market.html"],
-      ["beef-market.js", "Marketplace & Markets", "./beef-market.js"],
-      ["construction-market.html", "Marketplace & Markets", "./construction-market.html"],
-      ["construction-market.js", "Marketplace & Markets", "./construction-market.js"],
-      ["fish-market.html", "Marketplace & Markets", "./fish-market.js".replace(".js", ".html")],
-      ["fish-market.js", "Marketplace & Markets", "./fish-market.js"],
-      ["world-market.html", "Marketplace & Markets", "./world-market.html"],
-      ["world-market.js", "Marketplace & Markets", "./world-market.js"],
-      ["world-grocery.html", "Marketplace & Markets", "./world-grocery.html"],
-      ["world-grocery.js", "Marketplace & Markets", "./world-grocery.js"],
-      ["world-grocery-auto.html", "Marketplace & Markets", "./world-grocery-auto.html"],
-      ["world-bazaar-auto.html", "Marketplace & Markets", "./world-bazaar-auto.html"],
-      ["world-vegetable.html", "Marketplace & Markets", "./world-vegetable.html"],
-      ["world-vegetable.js", "Marketplace & Markets", "./world-vegetable.js"],
-      ["world-garments.html", "Marketplace & Markets", "./world-garments.html"],
-      ["world-garments.js", "Marketplace & Markets", "./world-garments.js"],
-
-      // Global Directories & Services
-      ["world-jobs.html", "Global Services", "./world-jobs.html"],
-      ["world-jobs.js", "Global Services", "./world-jobs.js"],
-      ["world-doctors.html", "Global Services", "./world-doctors.html"],
-      ["diagnostics-health-hub.js", "Global Services", "./diagnostics-health-hub.js"],
-      ["medical-research.html", "Global Services", "./medical-research.html"],
-      ["medicine-store.html", "Global Services", "./medicine-store.html"],
-      ["world-farmers.html", "Global Services", "./world-farmers.html"],
-      ["world-farmers.js", "Global Services", "./world-farmers.js"],
-      ["poultry-farmers.js", "Global Services", "./poultry-farmers.js"],
-      ["world-leaders.html", "Global Services", "./world-leaders.html"],
-      ["world-leaders.js", "Global Services", "./world-leaders.js"],
-      ["world-leaders-auto.html", "Global Services", "./world-leaders-auto.html"],
-      ["leaders.json", "Global Services", "./leaders.json"],
-      ["world-officials.html", "Global Services", "./world-officials.html"],
-      ["world-officials.js", "Global Services", "./world-officials.js"],
-      ["Global_195_Government_Officials_Directory", "Global Services", "./Global_195_Government_Officials_Directory"],
-      ["world-ngo-rights.html", "Global Services", "./world-ngo-rights.html"],
-      ["world-ngo-rights.js", "Global Services", "./world-ngo-rights.js"],
-      ["world-air-rail.html", "Global Services", "./world-air-rail.html"],
-      ["world-air-rail.js", "Global Services", "./world-air-rail.js"],
-      ["world-holidays.html", "Global Services", "./world-holidays.html"],
-      ["world-holidays.js", "Global Services", "./world-holidays.js"],
-      ["ulema-research.html", "Global Services", "./ulema-research.html"],
-      ["ulema-research.js", "Global Services", "./ulema-research.js"],
-      ["bd-directory.html", "Global Services", "./bd-directory.html"],
-      ["business-directory.html", "Global Services", "./business-directory.html"],
-      ["countries.html", "Global Services", "./countries.html"],
-      ["google-official-sites.html", "Global Services", "./google-official-sites.html"],
-      ["google-connect-hub.js", "Global Services", "./google-connect-hub.js"],
-      ["apple.html", "Global Services", "./apple.html"],
-
-      // Firebase, Storage, Sync, Cold JSON & Config
-      ["firebase-config.js", "Firebase & Sync", "./firebase-config.js"],
-      ["firebase-init.js", "Firebase & Sync", "./firebase-init.js"],
-      ["firebase.js", "Firebase & Sync", "./firebase.js"],
-      ["firebase.json", "Firebase & Sync", "./firebase.json"],
-      ["firestore.rules", "Firebase & Sync", "./firestore.rules"],
-      ["database.js", "Firebase & Sync", "./database.js"],
-      ["database.rules.json", "Firebase & Sync", "./database.rules.json"],
-      ["github-firebase-config.html", "Firebase & Sync", "./github-firebase-config.html"],
-      ["ayna-fcm-push.js", "Firebase & Sync", "./ayna-fcm-push.js"],
-      ["ayna-admin-reports-fcm.js", "Firebase & Sync", "./ayna-admin-reports-fcm.js"],
-      ["ayna-advanced-telemetry.js", "Firebase & Sync", "./ayna-advanced-telemetry.js"],
-      ["storage.js", "Firebase & Sync", "./storage.js"],
-      ["storage.rules", "Firebase & Sync", "./storage.rules"],
-      ["storage-test.js", "Firebase & Sync", "./storage-test.js"],
-      ["storage-vault.js", "Firebase & Sync", "./storage-vault.js"],
-      ["ayna-indexeddb-cache.js", "Firebase & Sync", "./ayna-indexeddb-cache.js"],
-      ["backup-engine.js", "Firebase & Sync", "./backup-engine.js"],
-      ["backup-restore-hub.js", "Firebase & Sync", "./backup-restore-hub.js"],
-      ["realtime-sync-bus.js", "Firebase & Sync", "./realtime-sync-bus.js"],
-      ["offline.js", "Firebase & Sync", "./offline.js"],
-      ["net-status-monitor.js", "Firebase & Sync", "./net-status-monitor.js"],
-      ["connectivity.js", "Firebase & Sync", "./connectivity.js"],
-      ["auto-network.html", "Firebase & Sync", "./auto-network.html"],
-      ["update.js", "Firebase & Sync", "./update.js"],
-      ["translator.js", "Firebase & Sync", "./translator.js"],
-      ["qr.html", "Firebase & Sync", "./qr.html"],
-      ["qr.js", "Firebase & Sync", "./qr.js"],
-      ["ayna-qr-hub.js", "Firebase & Sync", "./ayna-qr-hub.js"],
-      ["qr-scanner-engine.js", "Firebase & Sync", "./qr-scanner-engine.js"],
-      ["pwa-icon-maker.js", "Firebase & Sync", "./pwa-icon-maker.js"],
-      ["app-icon-generator.js", "Firebase & Sync", "./app-icon-generator.js"],
-      ["icon-192.png", "Firebase & Sync", "./icon-192.png"],
-      ["icon-512.png", "Firebase & Sync", "./icon-512.png"],
-      ["sw.js", "Firebase & Sync", "./sw.js"],
-      ["manifest.json", "Firebase & Sync", "./manifest.json"],
-      ["manifest.webmanifest", "Firebase & Sync", "./manifest.webmanifest"],
-      ["ayna-150-alerts-cold.json", "Cold JSON Data", "./ayna-150-alerts-cold.json"],
-      ["ayna-cold-backup.json", "Cold JSON Data", "./ayna-cold-backup.json"],
-      ["ayna-cold-bundle.json", "Cold JSON Data", "./ayna-cold-bundle.json"],
-      ["ayna-desktop-ai-cold.json", "Cold JSON Data", "./ayna-desktop-ai-cold.json"],
-      ["ayna_mobile_ai_cold.json", "Cold JSON Data", "./ayna_mobile_ai_cold.json"],
-      ["ayna_unified_cold.json", "Cold JSON Data", "./ayna_unified_cold.json"],
-      ["package.json", "Build & Deploy", "./package.json"],
-      ["version.json", "Build & Deploy", "./version.json"],
-      ["vercel.json", "Build & Deploy", "./vercel.json"],
-      ["vite.config.js", "Build & Deploy", "./vite.config.js"],
-      ["_config.yml", "Build & Deploy", "./_config.yml"],
-      ["build-apk.yml", "Build & Deploy", "./build-apk.yml"],
-      ["deploy-check.js", "Build & Deploy", "./deploy-check.js"],
-      ["deploy-pages.yml", "Build & Deploy", "./deploy-pages.yml"],
-      ["jekyll-gh-pages.yml", "Build & Deploy", "./jekyll-gh-pages.yml"],
-      ["sha1.yml", "Build & Deploy", "./sha1.yml"],
-      ["ayna-book-check.yml", "Build & Deploy", "./ayna-book-check.yml"],
-      ["styles.css", "Build & Deploy", "./styles.css"],
-      ["feature.css", "Build & Deploy", "./feature.css"],
-      ["ayna-ui-patch.css", "Build & Deploy", "./ayna-ui-patch.css"],
-      ["README.md", "Build & Deploy", "./README.md"],
-
-      // Android Kotlin App Files
-      ["android-app/app/AndroidManifest.xml", "Android App (Kotlin)", "./android-app/app/AndroidManifest.xml"],
-      ["android-app/app/AuthScreen.kt", "Android App (Kotlin)", "./android-app/app/AuthScreen.kt"],
-      ["android-app/app/HomeScreen.kt", "Android App (Kotlin)", "./android-app/app/HomeScreen.kt"],
-      ["android-app/app/Homescreen.kt", "Android App (Kotlin)", "./android-app/app/Homescreen.kt"],
-      ["android-app/app/MainActivity.kt", "Android App (Kotlin)", "./android-app/app/MainActivity.kt"],
-      ["android-app/app/Mainactivity.kt", "Android App (Kotlin)", "./android-app/app/Mainactivity.kt"],
-      ["android-app/app/MessagingScreen.kt", "Android App (Kotlin)", "./android-app/app/MessagingScreen.kt"],
-      ["android-app/app/Messagingscreen.kt", "Android App (Kotlin)", "./android-app/app/Messagingscreen.kt"],
-      ["android-app/app/ModerationScreen.kt", "Android App (Kotlin)", "./android-app/app/ModerationScreen.kt"],
-      ["android-app/app/PostScreen.kt", "Android App (Kotlin)", "./android-app/app/PostScreen.kt"],
-      ["android-app/app/Postscreen.kt", "Android App (Kotlin)", "./android-app/app/Postscreen.kt"],
-      ["android-app/app/Ayna150AlertCard.kt", "Android App (Kotlin)", "./android-app/app/Ayna150AlertCard.kt"],
-      ["android-app/app/Ayna150AlertEngine.kt", "Android App (Kotlin)", "./android-app/app/Ayna150AlertEngine.kt"],
-      ["android-app/app/AynaAiClient.kt", "Android App (Kotlin)", "./android-app/app/AynaAiClient.kt"],
-      ["android-app/app/AynaAiSpeakingClock.kt", "Android App (Kotlin)", "./android-app/app/AynaAiSpeakingClock.kt"],
-      ["android-app/app/AynaAutoEvAiUpdater.kt", "Android App (Kotlin)", "./android-app/app/AynaAutoEvAiUpdater.kt"],
-      ["android-app/app/AynaAutoEvCard.kt", "Android App (Kotlin)", "./android-app/app/AynaAutoEvCard.kt"],
-      ["android-app/app/AynaClockTempCard.kt", "Android App (Kotlin)", "./android-app/app/AynaClockTempCard.kt"],
-      ["android-app/app/AynaColdAiSync.kt", "Android App (Kotlin)", "./android-app/app/AynaColdAiSync.kt"],
-      ["android-app/app/AynaColdBackupStore.kt", "Android App (Kotlin)", "./android-app/app/AynaColdBackupStore.kt"],
-      ["android-app/app/AynaColdClockTemp.kt", "Android App (Kotlin)", "./android-app/app/AynaColdClockTemp.kt"],
-      ["android-app/app/AynaMobileComputerAiCard.kt", "Android App (Kotlin)", "./android-app/app/AynaMobileComputerAiCard.kt"],
-      ["android-app/app/AynaNobelLaureatesAiEngine.kt", "Android App (Kotlin)", "./android-app/app/AynaNobelLaureatesAiEngine.kt"],
-      ["android-app/app/AynaNobelLaureatesCard.kt", "Android App (Kotlin)", "./android-app/app/AynaNobelLaureatesCard.kt"],
-      ["android-app/app/AynaRadarCompassAiEngine.kt", "Android App (Kotlin)", "./android-app/app/AynaRadarCompassAiEngine.kt"],
-      ["android-app/app/AynaTemperatureAi.kt", "Android App (Kotlin)", "./android-app/app/AynaTemperatureAi.kt"],
-      ["android-app/app/AynaTradeAiCard.kt", "Android App (Kotlin)", "./android-app/app/AynaTradeAiCard.kt"],
-      ["android-app/app/AynaTradeAiEngine.kt", "Android App (Kotlin)", "./android-app/app/AynaTradeAiEngine.kt"],
-      ["android-app/app/AynaUnifiedAiClockTemp.kt", "Android App (Kotlin)", "./android-app/app/AynaUnifiedAiClockTemp.kt"],
-      ["android-app/app/AynaWorldStatsAiCard.kt", "Android App (Kotlin)", "./android-app/app/AynaWorldStatsAiCard.kt"],
-      ["android-app/app/AynaWorldStatsAiEngine.kt", "Android App (Kotlin)", "./android-app/app/AynaWorldStatsAiEngine.kt"],
-      ["android-app/app/AynaAdminCheck.kt", "Android App (Kotlin)", "./android-app/app/AynaAdminCheck.kt"],
-      ["android-app/app/AynaFirebaseMessagingService.kt", "Android App (Kotlin)", "./android-app/app/AynaFirebaseMessagingService.kt"],
-      ["android-app/app/AynaModerationReviewApi.kt", "Android App (Kotlin)", "./android-app/app/AynaModerationReviewApi.kt"],
-      ["android-app/app/strings.xml", "Android App (Kotlin)", "./android-app/app/strings.xml"],
-      ["android-app/app/themes.xml", "Android App (Kotlin)", "./android-app/app/themes.xml"],
-      ["android-app/app/colors.xml", "Android App (Kotlin)", "./android-app/app/colors.xml"],
-      ["android-app/build.gradle.kts", "Android App (Kotlin)", "./android-app/build.gradle.kts"],
-      ["android-app/gradle.properties", "Android App (Kotlin)", "./android-app/gradle.properties"],
-      ["android-app/settings.gradle.kts", "Android App (Kotlin)", "./android-app/settings.gradle.kts"]
-    ];
-
-    document.getElementById("totalCount").textContent = ALL_PROJECT_FILES.length;
-
-    const aiConsole = document.getElementById("aiConsole");
-    const gridEl = document.getElementById("allFilesGrid");
-    const searchEl = document.getElementById("fileFilterInput");
-    const catSelectEl = document.getElementById("categoryFilterSelect");
-
-    // Populate categories
-    const categories = [...new Set(ALL_PROJECT_FILES.map((f) => f[1]))];
-    categories.forEach((cat) => {
-      const opt = document.createElement("option");
-      opt.value = cat;
-      opt.textContent = cat;
-      catSelectEl.appendChild(opt);
-    });
-
-    async function askAiAboutFile(fileName, category) {
-      aiConsole.textContent = `[${fileName} | ${category}]\nAYNA AI বিশ্লেষণ করছে...`;
-      const prompt = `Explain the role of "${fileName}" (${category}) in the AYNA BOOK Super App and how it connects with Firebase and AI.`;
-      const fallback = `ফাইল: ${fileName}\nক্যাটাগরি: ${category}\nAI গাইড: এই ফাইলটি AYNA BOOK-এর "${category}" মডিউলের অংশ। এটি AYNA_FIREBASE_BRIDGE / Firebase বা Cold JSON Sync-এর সাথে যুক্ত হয়ে ফিচারটি সচল রাখে।`;
-
+    async function runFeatureAi(keyOrPrompt, customFallback = "") {
+      const text = FEATURE_AI_RESPONSES[keyOrPrompt] || customFallback || keyOrPrompt;
+      aiOut.textContent = "AYNA AI উত্তর তৈরি করছে...";
       try {
         if (window.AYNA_AI && typeof window.AYNA_AI.ask === "function") {
-          const out = await window.AYNA_AI.ask(prompt);
-          aiConsole.textContent = `[${fileName} | ${category}]\n${out || fallback}`;
-          return;
+          const reply = await window.AYNA_AI.ask(keyOrPrompt);
+          if (reply) {
+            aiOut.textContent = reply;
+            return;
+          }
         }
-      } catch (e) {
-        console.warn(e);
+      } catch (err) {
+        console.warn("AYNA AI fallback:", err);
       }
-      aiConsole.textContent = fallback;
+      aiOut.textContent = text;
     }
 
-    function renderFiles() {
-      const q = searchEl.value.trim().toLowerCase();
-      const cat = catSelectEl.value;
-      gridEl.textContent = "";
-
-      const filtered = ALL_PROJECT_FILES.filter(([name, category]) => {
-        const matchCat = cat === "ALL" || category === cat;
-        const matchText = !q || name.toLowerCase().includes(q) || category.toLowerCase().includes(q);
-        return matchCat && matchText;
+    // Bind all [data-ai-key] buttons
+    document.querySelectorAll("[data-ai-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        runFeatureAi(btn.dataset.aiKey);
       });
+    });
 
-      filtered.forEach(([name, category, href]) => {
-        const card = document.createElement("article");
-        card.className = "file-card";
-
-        const topDiv = document.createElement("div");
-        const titleDiv = document.createElement("div");
-        titleDiv.className = "file-name";
-        titleDiv.textContent = name;
-
-        const catDiv = document.createElement("div");
-        catDiv.className = "file-cat";
-        catDiv.textContent = category;
-
-        topDiv.appendChild(titleDiv);
-        topDiv.appendChild(catDiv);
-
-        const actionsDiv = document.createElement("div");
-        actionsDiv.className = "file-actions";
-
-        if (name.endsWith(".html") || name === "page-register") {
-          const openA = document.createElement("a");
-          openA.className = "btn-open";
-          openA.href = href;
-          openA.textContent = "খুলুন";
-          actionsDiv.appendChild(openA);
-        }
-
-        const aiBtn = document.createElement("button");
-        aiBtn.type = "button";
-        aiBtn.className = "btn-ai";
-        aiBtn.textContent = "✨ AI";
-        aiBtn.addEventListener("click", () => askAiAboutFile(name, category));
-        actionsDiv.appendChild(aiBtn);
-
-        card.appendChild(topDiv);
-        card.appendChild(actionsDiv);
-        gridEl.appendChild(card);
-      });
-    }
-
-    searchEl.addEventListener("input", renderFiles);
-    catSelectEl.addEventListener("change", renderFiles);
-    renderFiles();
-
-    document.getElementById("aiSearchAskForm").addEventListener("submit", async (e) => {
+    // Main AI Form
+    document.getElementById("aiMainForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const q = document.getElementById("aiAskInput").value.trim();
-      if (!q) return;
-      aiConsole.textContent = `AYNA AI উত্তর খুঁজছে: "${q}"...`;
-      try {
-        if (window.AYNA_AI && typeof window.AYNA_AI.ask === "function") {
-          aiConsole.textContent = await window.AYNA_AI.ask(q);
-          return;
-        }
-      } catch (err) {}
-      aiConsole.textContent = `প্রশ্ন: "${q}"\nAYNA AI: আপনার প্রজেক্টের ${ALL_PROJECT_FILES.length}টি ফাইল ইনভেন্টরি ইনডেক্সড আছে। নির্দিষ্ট ফাইলের নাম সার্চ করে তার "✨ AI" বাটনে চাপলে বিস্তারিত গাইড পাবেন।`;
+      const q = document.getElementById("aiMainInput").value.trim();
+      if (!q) {
+        runFeatureAi("ai-engines");
+        return;
+      }
+      runFeatureAi(
+        q,
+        `🤖 AYNA AI উত্তর ("${q}"):\nAYNA BOOK-এর সংশ্লিষ্ট ফিচার মডিউল সক্রিয় রয়েছে। উপরের যেকোনো ফিচার বাটনে ক্লিক করে সরাসরি ওই অংশের কার্যকারিতা ব্যবহার ও যাচাই করতে পারেন।`
+      );
     });
 
-    document.getElementById("aiAuditBtn").addEventListener("click", () => {
-      aiConsole.textContent =
-        `[AYNA AI প্রজেক্ট অডিট]\nমোট ইনডেক্সড ফাইল: ${ALL_PROJECT_FILES.length}\nক্যাটাগরি: ${categories.length}\n• Web/JS/CSS: যুক্ত\n• Firebase & Cold JSON: যুক্ত\n• Android Kotlin (.kt): যুক্ত\nপরবর্তী ধাপ: যে ফাইলগুলো এখনো লাইভে টেস্ট করা হয়নি, সেগুলো একে একে ভেরিফাই করুন।`;
+    // Hero AI buttons
+    document.getElementById("heroAiTourBtn").addEventListener("click", () => {
+      aiOut.textContent =
+        "✨ AYNA AI ফুল ফিচার ট্যুর:\n১) সোশ্যাল: পোস্ট, লাইক/কমেন্ট, স্টোরিজ/রিলস, গ্রুপস ও সার্চ\n২) কমিউনিকেশন: মেসেঞ্জার, অডিও/ভিডিও কল ও নোটিফিকেশন\n৩) সিকিউরিটি: ভেরিফিকেশন, লগইন অ্যাক্টিভিটি ও সেশন\n৪) AI/কোয়ান্টাম: রাইটিং, স্পিকিং ক্লক, স্পেশালাইজড AI ও সুপারকম্পিউটার\n৫) গ্লোবাল: মার্কেট/গোল্ড, রাডার/GPS/ট্রাফিক, ডিরেক্টরি ও রেডিও/TV/প্রেয়ার";
     });
 
-    document.getElementById("aiFilterSummaryBtn").addEventListener("click", () => {
-      const visibleCards = gridEl.querySelectorAll(".file-card").length;
-      aiConsole.textContent = `[ফিল্টার সারসংক্ষেপ]\nক্যাটাগরি: ${catSelectEl.value}\nসার্চ: "${searchEl.value || "সব"}"\nদেখানো হচ্ছে: ${visibleCards}টি ফাইল/ফিচার।`;
+    document.getElementById("heroAiStartBtn").addEventListener("click", () => {
+      aiOut.textContent =
+        "🚀 শুরু করার গাইড:\n১) 'রেজিস্ট্রেশন ও লগইন' থেকে অ্যাকাউন্ট তৈরি ও ইমেইল ভেরিফাই করুন।\n২) দ্রুত কার্যকারিতা দেখতে নিচের কার্ডের বাটন বা '✨ AI' বাটন ব্যবহার করুন।\n৩) পূর্ণ ফিড ও চ্যাটের জন্য 'নিউজ ফিড খুলুন' বা 'মেসেঞ্জার'-এ যান।";
     });
 
-    let fIdx = 0;
-    const fScales = ["100%", "108%", "116%"];
-    document.getElementById("fontCycleBtn").addEventListener("click", () => {
-      fIdx = (fIdx + 1) % fScales.length;
-      document.documentElement.style.fontSize = fScales[fIdx];
-      aiConsole.textContent = `[ফন্ট সাইজ]\nঅ্যাপ ফন্ট সাইজ ${fScales[fIdx]}-এ সেট করা হয়েছে।`;
+    // Social interactive demo + AI
+    let likes = 0;
+    document.getElementById("quickLikeBtn").addEventListener("click", () => {
+      likes += 1;
+      document.getElementById("likeCounterLabel").textContent = `👍 লাইক: ${likes}`;
     });
 
-    document.getElementById("bottomAiFocusBtn").addEventListener("click", () => {
-      document.getElementById("aiAskInput").focus();
+    document.getElementById("saveDraftBtn").addEventListener("click", () => {
+      const val = document.getElementById("quickPostDraft").value.trim();
+      if (val) {
+        localStorage.setItem("ayna_quick_draft", val);
+        aiOut.textContent = `💾 ড্রাফট সংরক্ষিত হয়েছে: "${val}"`;
+      } else {
+        aiOut.textContent = "💾 আগে ড্রাফট বক্সে কিছু লিখুন।";
+      }
     });
 
+    document.getElementById("aiPostHelperBtn").addEventListener("click", () => {
+      const val = document.getElementById("quickPostDraft").value.trim();
+      aiOut.textContent = val
+        ? `✨ AI পোস্ট সাজেশন: "${val}" — পোস্টে প্রাসঙ্গিক হ্যাশট্যাগ, স্পষ্ট শিরোনাম এবং ছবি/ভিডিও যুক্ত করলে রিচ বাড়বে।`
+        : "✨ AI পোস্ট ও রিঅ্যাকশন: টেক্সট পোস্ট, ছবি/ভিডিও, লাইক, কমেন্ট, শেয়ার ও ড্রাফট সংরক্ষণ একসাথে কাজ করে।";
+    });
+
+    // Online status toggle
+    let isOnline = true;
+    document.getElementById("toggleOnlineBtn").addEventListener("click", () => {
+      isOnline = !isOnline;
+      const el = document.getElementById("onlineStatusText");
+      el.textContent = isOnline ? "🟢 Online" : "⚫ Offline / Away";
+      el.style.color = isOnline ? "#22c55e" : "#b6b6c4";
+      aiOut.textContent = `💬 অনলাইন স্ট্যাটাস আপডেট হয়েছে: ${isOnline ? "Online" : "Offline / Away"}`;
+    });
+
+    // Password Show/Hide + AI audit
+    const demoPass = document.getElementById("demoPassInput");
+    document.getElementById("demoPassToggle").addEventListener("click", function () {
+      const hidden = demoPass.type === "password";
+      demoPass.type = hidden ? "text" : "password";
+      this.textContent = hidden ? "হাইড" : "শো";
+    });
+
+    document.getElementById("aiPassCheckBtn").addEventListener("click", () => {
+      const p = demoPass.value;
+      const strong = p.length >= 8 && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+      aiOut.textContent = strong
+        ? "🔐 AI পাসওয়ার্ড অডিট: পাসওয়ার্ডটি শক্তিশালী (বড় হাতের অক্ষর, সংখ্যা, বিশেষ চিহ্ন ও ৮+ অক্ষর রয়েছে)।"
+        : "🔐 AI পাসওয়ার্ড অডিট: আরও শক্তিশালী করতে অন্তত ৮ অক্ষর, বড়/ছোট হাতের অক্ষর, সংখ্যা ও বিশেষ চিহ্ন ব্যবহার করুন।";
+    });
+
+    // Currency converter demo
+    const bdtInput = document.getElementById("bdtConverter");
+    const usdOut = document.getElementById("usdResult");
+    function updateUsd() {
+      const bdt = Number(bdtInput.value) || 0;
+      usdOut.textContent = `$${(bdt / 122).toFixed(2)} USD`;
+    }
+    bdtInput.addEventListener("input", updateUsd);
+    updateUsd();
+
+    // Font size controls + AI
+    let appFontStep = 0;
+    const appFontScales = ["100%", "108%", "116%"];
+    document.getElementById("btnAppFontAi").addEventListener("click", () => {
+      appFontStep = (appFontStep + 1) % appFontScales.length;
+      document.documentElement.style.fontSize = appFontScales[appFontStep];
+      aiOut.textContent = `🔤 অ্যাপ ফন্ট সাইজ ${appFontScales[appFontStep]}-এ সেট করা হয়েছে (AI অ্যাক্সেসিবিলিটি কন্ট্রোল)।`;
+    });
+
+    let postFontStep = 0;
+    const postFontPx = ["13.5px", "15px", "16.5px"];
+    document.getElementById("btnPostFontAi").addEventListener("click", () => {
+      postFontStep = (postFontStep + 1) % postFontPx.length;
+      document.querySelectorAll(".f-card p").forEach((p) => {
+        p.style.fontSize = postFontPx[postFontStep];
+      });
+      aiOut.textContent = `📝 পোস্ট/ফিচার টেক্সট সাইজ ${postFontPx[postFontStep]}-এ সমন্বয় করা হয়েছে।`;
+    });
+
+    // Android & Sync buttons
+    document.getElementById("androidInfoBtn").addEventListener("click", () => {
+      aiOut.textContent =
+        "📱 Android Kotlin মডিউল: AuthScreen, HomeScreen, MessagingScreen, PostScreen, ModerationScreen, FCM Messaging এবং Cold AI/Backup ইঞ্জিন প্রস্তুত।";
+    });
+
+    document.getElementById("syncCheckBtn").addEventListener("click", () => {
+      aiOut.textContent =
+        `🔄 সিঙ্ক স্ট্যাটাস: নেটওয়ার্ক ${navigator.onLine ? "Online" : "Offline"} | AYNA_FIREBASE_BRIDGE প্রস্তুত | Cold JSON ও IndexedDB ফলব্যাক সমর্থিত।`;
+    });
+
+    document.getElementById("bottomAiBtn").addEventListener("click", () => {
+      document.getElementById("aiMainInput").focus();
+      aiOut.textContent = "🤖 AYNA AI বটম বাটন সক্রিয়! আপনার প্রশ্ন লিখুন বা যেকোনো ফিচার বাটনে চাপুন।";
+    });
+
+    // Network & Session indicators
     function syncNet() {
-      document.getElementById("netPill").textContent = navigator.onLine ? "🟢 Online" : "🟡 Offline / Cold";
+      document.getElementById("netBadge").textContent =
+        navigator.onLine ? "🟢 Online" : "🟡 Offline / Cold Mode";
+      document.getElementById("sessionInfo").textContent =
+        navigator.onLine ? "সিস্টেম অনলাইনে সক্রিয়" : "অফলাইন/কোল্ড ব্যাকআপ মোড";
     }
     syncNet();
     window.addEventListener("online", syncNet);
@@ -820,6 +878,7 @@
     }
   </script>
 
+  <!-- FIREBASE & AI MODULES -->
   <script type="module" src="./firebase-init.js"></script>
   <script type="module" src="./ayna-ai-client.js"></script>
   <script type="module" src="./ai-command-orchestrator.js"></script>
