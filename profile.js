@@ -1,9 +1,9 @@
 
 /* =====================================================
-   AYNA BOOK ★
-   PROFILE JAVASCRIPT
+   🌐 AYNA BOOK
+   USER PROFILE SYSTEM
    File: profile.js
-   Firebase SDK: 13.4.0
+   Firebase SDK: 10.12.2
    ===================================================== */
 
 import {
@@ -15,97 +15,65 @@ import {
 import {
   onAuthStateChanged,
   reload,
-  signOut,
-  sendEmailVerification
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
   ref,
-  get,
-  update
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-
+  get
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // =====================================================
-// ELEMENTS
+// HTML ELEMENTS
 // =====================================================
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
-const loading = $("loading");
-const profileContent = $("profileContent");
-
+const status = $("status");
 const profilePhoto = $("profilePhoto");
 const profileName = $("profileName");
-const aynaId = $("aynaId");
+const profileBio = $("profileBio");
 
-const fullName = $("fullName");
-const email = $("email");
-const phone = $("phone");
-const country = $("country");
+const profileId = $("profileId");
+const profileEmail = $("profileEmail");
+const profilePhone = $("profilePhone");
+const profileCountry = $("profileCountry");
+const profileAccountStatus = $("profileAccountStatus");
+const profileVerification = $("profileVerification");
+const profilePlan = $("profilePlan");
 
-const accountType = $("accountType");
-const plan = $("plan");
-const accountStatus = $("accountStatus");
-
-const verificationStatus = $("verificationStatus");
-
-const saveBtn = $("saveBtn");
-const refreshBtn = $("refreshBtn");
-const homeBtn = $("homeBtn");
-const verifyBtn = $("verifyBtn");
-const logoutBtn = $("logoutBtn");
-
-const messageBox = $("message");
-
+const logoutButton = $("logoutButton");
 
 // =====================================================
-// VARIABLES
+// SETTINGS
 // =====================================================
+
+const DEFAULT_PHOTO =
+  "https://placehold.co/125x125/222222/D4AF37?text=AYNA";
 
 let currentUser = null;
 let profileLoading = false;
 
-const DEFAULT_PHOTO =
-"https://ui-avatars.com/api/?name=AYNA+BOOK&background=0b1833&color=ffd700&size=300";
-
-
 // =====================================================
-// MESSAGE
+// STATUS MESSAGE
 // =====================================================
 
-function showMessage(text, type = "info") {
+function showStatus(message, type = "info") {
+  if (!status) return;
 
-  if (!messageBox) return;
+  status.textContent = message;
 
-  messageBox.textContent = text;
-  messageBox.className = type;
-
+  status.style.color =
+    type === "success" ? "#50df91" :
+    type === "error" ? "#ff6464" :
+    "#FFE28A";
 }
-
-function showLoading(text = "⏳ Loading AYNA Profile...") {
-
-  loading.textContent = text;
-  loading.style.display = "block";
-
-  profileContent.style.display = "none";
-
-}
-
-function hideLoading() {
-
-  loading.style.display = "none";
-  profileContent.style.display = "block";
-
-}
-
 
 // =====================================================
-// SAFE VALUE
+// SAFE TEXT
 // =====================================================
 
 function safeText(value, fallback = "—") {
-
   if (
     value === null ||
     value === undefined ||
@@ -115,97 +83,152 @@ function safeText(value, fallback = "—") {
   }
 
   return String(value);
-
 }
-
-
-// =====================================================
-// EMAIL VERIFICATION
-// =====================================================
-
-function updateVerification(user) {
-
-  if (!user) return;
-
-  if (user.emailVerified) {
-
-    verificationStatus.textContent =
-      "✓ Email Verified";
-
-    verificationStatus.className =
-      "status";
-
-    verifyBtn.textContent =
-      "✓ Email Verified";
-
-    verifyBtn.disabled = true;
-
-  } else {
-
-    verificationStatus.textContent =
-      "⚠ Email Not Verified";
-
-    verificationStatus.className =
-      "status unverified";
-
-    verifyBtn.textContent =
-      "📩 Verify Email";
-
-    verifyBtn.disabled = false;
-
-  }
-
-}
-
 
 // =====================================================
 // PROFILE PHOTO
 // =====================================================
 
-function setPhoto(url) {
+function setProfilePhoto(url) {
+  if (!profilePhoto) return;
 
   profilePhoto.onerror = () => {
-
     profilePhoto.onerror = null;
     profilePhoto.src = DEFAULT_PHOTO;
-
   };
 
-  profilePhoto.src =
-    safeText(url, DEFAULT_PHOTO);
-
+  profilePhoto.src = safeText(url, DEFAULT_PHOTO);
 }
 
+// =====================================================
+// DISPLAY PROFILE INFORMATION
+// =====================================================
+
+function displayProfile(data, user) {
+  const name = safeText(
+    data.fullName ||
+    data.name ||
+    data.displayName ||
+    user.displayName,
+    "AYNA BOOK User"
+  );
+
+  const email = safeText(
+    user.email || data.email
+  );
+
+  const phone = safeText(
+    data.phone || user.phoneNumber
+  );
+
+  const country = safeText(
+    data.country
+  );
+
+  const aynaId = safeText(
+    data.aynaId
+  );
+
+  const accountStatus = safeText(
+    data.accountStatus || data.status,
+    "active"
+  );
+
+  const plan = safeText(
+    data.plan,
+    "free"
+  );
+
+  const bioText = safeText(
+    data.bio,
+    "এই ব্যবহারকারী এখনো কোনো পরিচিতি যোগ করেননি।"
+  );
+
+  // Name
+  if (profileName) {
+    profileName.textContent = name;
+  }
+
+  // Bio
+  if (profileBio) {
+    profileBio.textContent = bioText;
+  }
+
+  // Photo
+  setProfilePhoto(
+    data.photoURL ||
+    user.photoURL ||
+    DEFAULT_PHOTO
+  );
+
+  // AYNA ID
+  if (profileId) {
+    profileId.textContent = aynaId;
+  }
+
+  // Email
+  if (profileEmail) {
+    profileEmail.textContent = email;
+  }
+
+  // Phone
+  if (profilePhone) {
+    profilePhone.textContent = phone;
+  }
+
+  // Country
+  if (profileCountry) {
+    profileCountry.textContent = country;
+  }
+
+  // Account Status
+  if (profileAccountStatus) {
+    profileAccountStatus.textContent = accountStatus;
+  }
+
+  // Email Verification
+  if (profileVerification) {
+    if (user.emailVerified) {
+      profileVerification.textContent = "✓ Verified";
+      profileVerification.className = "detail-value verified";
+    } else {
+      profileVerification.textContent = "⚠ Not Verified";
+      profileVerification.className = "detail-value unverified";
+    }
+  }
+
+  // Membership Plan
+  if (profilePlan) {
+    profilePlan.textContent = plan.toUpperCase();
+  }
+}
 
 // =====================================================
-// LOAD PROFILE
+// LOAD USER PROFILE
 // =====================================================
 
 async function loadProfile(user) {
-
   if (!user || profileLoading) return;
 
   profileLoading = true;
 
-  showLoading();
+  showStatus("AYNA BOOK প্রোফাইল লোড হচ্ছে...");
 
   try {
-
-    // Refresh Firebase Auth
-
     await reload(user);
 
     currentUser = auth.currentUser;
 
     if (!currentUser) {
-
-      location.replace("./login.html");
+      window.location.replace("./login.html");
       return;
-
     }
 
-
-    // Read RTDB profile
+    // Email verification check
+    if (!currentUser.emailVerified) {
+      window.location.replace("./verify-email.html");
+      return;
+    }
 
     const userRef = ref(
       database,
@@ -215,378 +238,129 @@ async function loadProfile(user) {
     const snapshot = await get(userRef);
 
     if (!snapshot.exists()) {
-
-      showLoading(
-        "❌ RTDB profile data পাওয়া যায়নি।"
+      showStatus(
+        "আপনার প্রোফাইলের তথ্য পাওয়া যায়নি।",
+        "error"
       );
-
       return;
-
     }
 
     const data = snapshot.val() || {};
 
+    displayProfile(data, currentUser);
 
-    // User information
-
-    const name = safeText(
-      data.fullName || currentUser.displayName,
-      "AYNA BOOK User"
-    );
-
-    const userEmail = safeText(
-      currentUser.email || data.email
-    );
-
-    const userPhone = safeText(
-      data.phone || currentUser.phoneNumber
-    );
-
-    const userCountry = safeText(
-      data.country,
-      ""
-    );
-
-    const userAynaId = safeText(
-      data.aynaId
-    );
-
-
-    // Display profile
-
-    profileName.textContent = name;
-
-    fullName.value = name;
-
-    email.value = userEmail;
-
-    phone.value = userPhone;
-
-    country.value = userCountry;
-
-    aynaId.textContent = userAynaId;
-
-    accountType.value = safeText(
-      data.accountType,
-      "personal"
-    );
-
-    plan.value = safeText(
-      data.plan,
-      "free"
-    );
-
-    accountStatus.value = safeText(
-      data.status,
-      "active"
-    );
-
-
-    // Profile image
-
-    setPhoto(
-      data.photoURL ||
-      currentUser.photoURL ||
-      DEFAULT_PHOTO
-    );
-
-
-    // Verification
-
-    updateVerification(currentUser);
-
-
-    // Show page
-
-    hideLoading();
-
-    showMessage(
-      "✓ AYNA BOOK Profile successfully loaded.",
+    showStatus(
+      "✓ আপনার AYNA BOOK প্রোফাইল সফলভাবে লোড হয়েছে।",
       "success"
     );
 
   } catch (error) {
-
-    console.error(
-      "AYNA Profile Loading Error:",
-      error
-    );
-
-    showLoading(
-      "❌ Profile loading failed. " +
-      (error.message || "")
-    );
-
-  } finally {
-
-    profileLoading = false;
-
-  }
-
-}
-
-
-// =====================================================
-// AUTH INITIALIZATION
-// =====================================================
-
-async function startProfile() {
-
-  try {
-
-    await authReady;
-
-  } catch (error) {
-
-    console.error(
-      "Firebase Auth initialization error:",
-      error
-    );
-
-    showLoading(
-      "Firebase connection failed."
-    );
-
-    return;
-
-  }
-
-
-  onAuthStateChanged(auth, async user => {
-
-    if (!user) {
-
-      location.replace("./login.html");
-      return;
-
-    }
-
-    currentUser = user;
-
-    await loadProfile(user);
-
-  });
-
-}
-
-
-// =====================================================
-// SAVE PROFILE
-// =====================================================
-
-saveBtn.addEventListener("click", async () => {
-
-  if (!currentUser) {
-
-    showMessage(
-      "Please login again.",
-      "error"
-    );
-
-    return;
-
-  }
-
-
-  const newCountry = country.value.trim();
-
-  if (
-    newCountry.length < 2 ||
-    newCountry.length > 60
-  ) {
-
-    showMessage(
-      "সঠিক Country নাম লিখুন।",
-      "error"
-    );
-
-    country.focus();
-
-    return;
-
-  }
-
-
-  saveBtn.disabled = true;
-
-  saveBtn.textContent = "⏳ Saving...";
-
-
-  try {
-
-    const userRef = ref(
-      database,
-      "users/" + currentUser.uid
-    );
-
-    await update(userRef, {
-
-      country: newCountry,
-
-      updatedAt: Date.now()
-
-    });
-
-
-    showMessage(
-      "✓ Profile successfully updated!",
-      "success"
-    );
-
-
-  } catch (error) {
-
-    console.error(
-      "Profile Save Error:",
-      error
-    );
-
-    showMessage(
-      "Profile save failed. Firebase RTDB Rules পরীক্ষা করুন।",
-      "error"
-    );
-
-
-  } finally {
-
-    saveBtn.disabled = false;
-
-    saveBtn.textContent =
-      "💾 Save Profile";
-
-  }
-
-});
-
-
-// =====================================================
-// REFRESH PROFILE
-// =====================================================
-
-refreshBtn.addEventListener("click", async () => {
-
-  if (!currentUser) return;
-
-  await loadProfile(currentUser);
-
-});
-
-
-// =====================================================
-// VERIFY EMAIL
-// =====================================================
-
-verifyBtn.addEventListener("click", async () => {
-
-  try {
-
-    const user = auth.currentUser;
-
-    if (!user) {
-
-      location.replace("./login.html");
-      return;
-
-    }
-
-    await reload(user);
-
-    if (auth.currentUser.emailVerified) {
-
-      updateVerification(auth.currentUser);
-
-      showMessage(
-        "✓ Your Gmail is already verified.",
-        "success"
+    console.error("Profile Loading Error:", error);
+
+    if (error.code === "PERMISSION_DENIED") {
+      showStatus(
+        "Firebase Database Rules অনুমতি দিচ্ছে না।",
+        "error"
       );
-
-      return;
-
+    } else {
+      showStatus(
+        "প্রোফাইল লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+        "error"
+      );
     }
 
-    await sendEmailVerification(
-      auth.currentUser
-    );
-
-    showMessage(
-      "📩 Verification email sent. Check Gmail Inbox and Spam.",
-      "success"
-    );
-
-
-  } catch (error) {
-
-    console.error(
-      "Email Verification Error:",
-      error
-    );
-
-    showMessage(
-      "Verification failed: " + error.message,
-      "error"
-    );
-
+  } finally {
+    profileLoading = false;
   }
-
-});
-
-
-// =====================================================
-// HOME
-// =====================================================
-
-homeBtn.addEventListener("click", () => {
-
-  location.href = "./index.html";
-
-});
-
+}
 
 // =====================================================
 // LOGOUT
 // =====================================================
 
-logoutBtn.addEventListener("click", async () => {
+async function logoutUser() {
+  if (!currentUser) {
+    window.location.replace("./login.html");
+    return;
+  }
 
-  const confirmed = confirm(
+  const confirmed = window.confirm(
     "আপনি কি AYNA BOOK থেকে Logout করতে চান?"
   );
 
   if (!confirmed) return;
 
-  logoutBtn.disabled = true;
-
-  logoutBtn.textContent = "Signing out...";
+  if (logoutButton) {
+    logoutButton.disabled = true;
+    logoutButton.textContent = "Signing out...";
+  }
 
   try {
-
     await signOut(auth);
 
-    location.replace("./login.html");
+    window.location.replace("./login.html");
 
   } catch (error) {
+    console.error("Logout Error:", error);
 
-    console.error(
-      "Logout Error:",
-      error
-    );
-
-    logoutBtn.disabled = false;
-
-    logoutBtn.textContent = "Logout";
-
-    showMessage(
-      "Logout failed: " + error.message,
+    showStatus(
+      "লগআউট করা যায়নি। আবার চেষ্টা করুন।",
       "error"
     );
 
+    if (logoutButton) {
+      logoutButton.disabled = false;
+      logoutButton.textContent = "Logout";
+    }
   }
-
-});
-
+}
 
 // =====================================================
-// START PROFILE
+// AUTHENTICATION INITIALIZATION
+// =====================================================
+
+async function startProfile() {
+  try {
+    await authReady;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("./login.html");
+        return;
+      }
+
+      currentUser = user;
+
+      await loadProfile(user);
+    });
+
+  } catch (error) {
+    console.error("Firebase Auth Error:", error);
+
+    showStatus(
+      "Firebase Authentication সংযোগ ব্যর্থ হয়েছে।",
+      "error"
+    );
+  }
+}
+
+// =====================================================
+// EVENT LISTENERS
+// =====================================================
+
+if (logoutButton) {
+  logoutButton.addEventListener(
+    "click",
+    logoutUser
+  );
+}
+
+// =====================================================
+// START AYNA BOOK PROFILE
 // =====================================================
 
 startProfile();
+
+console.log(
+  "🌐 AYNA BOOK Profile System Successfully Loaded"
+);
