@@ -546,4 +546,4 @@ Our Mission
 
 One Platform. Global Connection. Endless Possibilities.
 
-AYNA BOOK — Connecting People, Knowledge and the World.
+AYNA BOOK — Connecting People, Knowledge and the World
