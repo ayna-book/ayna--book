@@ -1,45 +1,264 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071426">
-  <title>Email Verification | AYNA BOOK</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050507" />
+  <title>AYNA BOOK — ইমেইল ভেরিফিকেশন ও সরাসরি অ্যাকাউন্ট</title>
+
+  <link rel="stylesheet" href="./styles.css" />
+
   <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#142b48,#071426 60%,#030914);color:#fff;font-family:system-ui,"Noto Sans Bengali",sans-serif}
-    .card{width:min(440px,100%);padding:32px 25px;text-align:center;background:#0a1b30;border:1px solid #dcb64f66;border-radius:20px;box-shadow:0 15px 50px #0007}
-    .brand{font-size:30px;font-weight:900;color:#e8bd55;letter-spacing:2px}.brand span{color:#fff}
-    .icon{width:74px;height:74px;margin:22px auto;display:grid;place-items:center;border:2px solid #dcb64f;border-radius:50%;font-size:34px;color:#e8bd55}
-    h1{font-size:24px;color:#f1ca69;margin:10px 0}
-    p{color:#c5d0df;line-height:1.8;font-size:14px}
-    #emailBox{margin:18px 0;padding:13px;border:1px solid #dcb64f66;border-radius:10px;color:#f1ca69;overflow-wrap:anywhere}
-    button{width:100%;margin-top:11px;padding:13px;border:0;border-radius:9px;font:inherit;font-weight:700;cursor:pointer}
-    button:disabled{opacity:.55;cursor:not-allowed}
-    #checkBtn{background:linear-gradient(135deg,#f3d477,#c99a32);color:#071426}
-    #resendBtn,#logoutBtn{background:transparent;border:1px solid #dcb64f;color:#f1ca69}
-    #logoutBtn{border-color:#53657a;color:#c5d0df}
-    #loading{display:none;color:#f1ca69;font-size:13px;margin:12px}
-    #message{display:none;margin-top:16px;padding:12px;border-radius:8px;background:#ffffff0d;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
-    footer{margin-top:24px;color:#73859b;font-size:11px}
+    :root {
+      --bg-dark: #050507;
+      --card-bg: #0c1220;
+      --surface: #11192d;
+      --white: #ffffff;
+      --gold-grad: linear-gradient(135deg, #fff0a8 0%, #ffd700 40%, #e6b800 75%, #b8860b 100%);
+      --gold-border: 2px solid #ffd700;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0f1b33 0%, var(--bg-dark) 72%);
+      color: var(--white);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .verify-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border: var(--gold-border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.25);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+
+    .mail-icon-ring {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 2px solid #ffd700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: var(--surface);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--white);
+      opacity: 0.92;
+    }
+
+    #emailBox {
+      background: var(--surface);
+      border: 1.5px solid #ffd700;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--white);
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    #loading {
+      display: none;
+      margin: 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffd700;
+    }
+
+    #message {
+      display: none;
+      margin: 10px 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-primary-gold {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 2px solid #fff3b0;
+      background: var(--gold-grad);
+      color: #050507;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 215, 0, 0.35);
+    }
+
+    .btn-secondary-dark {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #ffd700;
+      background: var(--surface);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary-gold:disabled,
+    .btn-secondary-dark:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .ai-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 215, 0, 0.35);
+      text-align: left;
+    }
+
+    .ai-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .ai-chip {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid #ffd700;
+      background: rgba(255, 215, 0, 0.15);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #verifyAiOutput {
+      background: #070910;
+      border: 1.5px solid #ffd700;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--white);
+      white-space: pre-wrap;
+      min-height: 54px;
+    }
+
+    .footer-copy {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--white);
+      opacity: 0.75;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="brand">AYNA <span>BOOK</span></div>
-    <div class="icon" aria-hidden="true">✉</div>
+  <main class="verify-card" aria-label="ইমেইল ভেরিফিকেশন">
+    <div class="brand-title">AYNA BOOK</div>
+
+    <div class="mail-icon-ring" aria-hidden="true">✉️</div>
+
     <h1>ইমেইল ভেরিফিকেশন</h1>
-    <p>আপনার AYNA BOOK অ্যাকাউন্ট চালু করতে ইমেইলে পাঠানো ভেরিফিকেশন লিংক খুলুন।</p>
+    <p class="subtitle">
+      আপনার AYNA BOOK অ্যাকাউন্ট সরাসরি চালু করতে ইমেইলে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করুন।
+    </p>
+
     <div id="emailBox">ইমেইল লোড হচ্ছে...</div>
-    <p>ইনবক্সে না পেলে Spam বা Junk ফোল্ডার দেখুন। লিংকে ক্লিক করার পর নিচের বাটনে চাপ দিন।</p>
-    <div id="loading" role="status" aria-live="polite">অনুগ্রহ করে অপেক্ষা করুন...</div>
-    <button type="button" id="checkBtn">ভেরিফিকেশন পরীক্ষা করুন</button>
-    <button type="button" id="resendBtn">আবার ভেরিফিকেশন ইমেইল পাঠান</button>
-    <button type="button" id="logoutBtn">লগআউট</button>
+    <div id="loading" role="status" aria-live="polite">⏳ যাচাই ও সিঙ্ক হচ্ছে...</div>
     <div id="message" role="status" aria-live="polite"></div>
-    <footer>© 2026 AYNA BOOK. All Rights Reserved.</footer>
+
+    <p class="subtitle" style="font-size:12.5px; margin-bottom:10px;">
+      ইনবক্সে না পেলে Spam বা Junk ফোল্ডার দেখুন। লিংকে ক্লিক করার পর নিচের বাটনে চাপ দিন।
+    </p>
+
+    <div class="btn-stack">
+      <button id="checkBtn" class="btn-primary-gold" type="button">
+        ভেরিফিকেশন পরীক্ষা করুন ও অ্যাকাউন্ট খুলুন
+      </button>
+
+      <button id="resendBtn" class="btn-secondary-dark" type="button">
+        আবার ভেরিফিকেশন ইমেইল পাঠান
+      </button>
+
+      <button id="logoutBtn" class="btn-secondary-dark" type="button">
+        লগআউট
+      </button>
+    </div>
+
+    <!-- AYNA AI Assistant for Verification & Account Access -->
+    <section class="ai-section" aria-label="AYNA AI ভেরিফিকেশন সহায়তা">
+      <div class="ai-btn-row">
+        <button type="button" class="ai-chip" data-verify-ai="direct-account">
+          ✨ AI অ্যাকাউন্ট গাইড
+        </button>
+        <button type="button" class="ai-chip" data-verify-ai="not-received">
+          📩 ইমেইল না পেলে AI
+        </button>
+        <button type="button" class="ai-chip" data-verify-ai="stuck-loading">
+          ⚡ লোডিং সমাধানে AI
+        </button>
+      </div>
+      <div id="verifyAiOutput" role="status" aria-live="polite">
+        AYNA AI প্রস্তুত — ভেরিফিকেশন বা অ্যাকাউন্ট অ্যাক্সেসে যেকোনো সহায়তায় চাপুন।
+      </div>
+    </section>
+
+    <div class="footer-copy">
+      © <span id="verifyYear"></span> AYNA BOOK. All Rights Reserved.
+    </div>
   </main>
+
+  <script>
+    document.getElementById("verifyYear").textContent = new Date().getFullYear();
+  </script>
+
+  <script type="module" src="./firebase-init.js"></script>
+  <script type="module" src="./ayna-ai-client.js"></script>
   <script type="module" src="./verify-email.js"></script>
 </body>
 </html>
