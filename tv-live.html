@@ -3,15 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK — Live TV (1–500)</title>
-  <link rel="stylesheet" href="./style.css" />
+  <meta name="theme-color" content="#050507" />
+  <title>AYNA BOOK — Live TV (1–300) One-Touch API</title>
+  <link rel="stylesheet" href="./styles.css" />
   <style>
+    :root {
+      --bg-dark: #050507;
+      --bg-card: #0c0c10;
+      --bg-surface: #14141c;
+      --white: #ffffff;
+      --gold-grad: linear-gradient(135deg, #fff0a8 0%, #ffd700 40%, #e6b800 75%, #b8860b 100%);
+      --gold-border: 2px solid #ffd700;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-dark);
+      color: var(--white);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     .tv-wrap {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 16px;
-      color: #f8fafc;
+      color: var(--white);
     }
+
     .tv-top {
       display: flex;
       flex-wrap: wrap;
@@ -19,108 +41,141 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 14px;
+      background: var(--bg-card);
+      border: var(--gold-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.25);
     }
+
     .tv-heading {
-      font-size: 32px;
+      font-size: clamp(22px, 3.2vw, 32px);
       font-weight: 900;
       margin: 0;
-      letter-spacing: 0.3px;
-      color: #facc15;
+      color: var(--white);
     }
-    .tv-back {
-      padding: 12px 18px;
-      border-radius: 10px;
-      background: #1e293b;
-      color: #facc15;
+
+    .gold-badge {
+      background: var(--gold-grad);
+      color: #050507;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      margin-left: 8px;
+    }
+
+    .btn-gold {
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--gold-grad);
+      color: #050507;
       text-decoration: none;
-      font-size: 18px;
-      font-weight: 800;
-      border: 2px solid #eab308;
+      font-size: 15px;
+      font-weight: 900;
+      border: 2px solid #fff3b0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(255, 215, 0, 0.35);
     }
+
+    .btn-gold:active,
+    .ch-square:active {
+      transform: scale(0.97);
+    }
+
     .tv-stage {
-      background: #090d16;
-      border: 2px solid #eab308;
-      border-radius: 14px;
-      padding: 14px;
+      background: var(--bg-card);
+      border: var(--gold-border);
+      border-radius: 16px;
+      padding: 16px;
       margin-bottom: 14px;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
     }
+
     #tvPlayer {
       width: 100%;
-      max-height: 460px;
+      max-height: 480px;
       background: #000000;
-      border-radius: 10px;
+      border-radius: 12px;
+      border: 2px solid #ffd700;
       display: block;
     }
+
     #nowPlaying {
       margin-top: 12px;
-      font-size: 24px;
-      font-weight: 800;
-      color: #facc15;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--white);
     }
+
     #tvStatus {
       margin-top: 6px;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 600;
-      color: #e2e8f0;
+      color: var(--white);
     }
+
+    .api-sync-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
     .url-bar {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
-    #streamUrlInput {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 17px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-    }
-    #saveStreamBtn {
-      padding: 12px 20px;
-      font-size: 18px;
-      font-weight: 800;
-      border-radius: 10px;
-      border: none;
-      background: #eab308;
-      color: #090d16;
-      cursor: pointer;
-    }
-    #saveStreamBtn:active,
-    .ch-square:active {
-      transform: scale(0.98);
-    }
-    .tv-filter-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+
+    .gold-input,
     #channelSearch,
     #regionFilter {
       width: 100%;
-      padding: 14px;
-      font-size: 18px;
+      padding: 12px 14px;
+      font-size: 16px;
       font-weight: 700;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
+      border-radius: 12px;
+      border: 2px solid #ffd700;
+      background: var(--bg-surface);
+      color: var(--white);
     }
+
+    .ai-tv-box {
+      margin-top: 12px;
+      background: #08080c;
+      border: 2px solid #ffd700;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--white);
+      white-space: pre-wrap;
+    }
+
+    .tv-filter-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     .square-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
       gap: 12px;
     }
+
     .ch-square {
       aspect-ratio: 1 / 1;
       padding: 12px;
-      border-radius: 12px;
-      border: 2px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
+      border-radius: 14px;
+      border: 2px solid #ffd700;
+      background: var(--bg-card);
+      color: var(--white);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -128,48 +183,99 @@
       text-align: left;
       cursor: pointer;
       touch-action: manipulation;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.18);
+      transition: transform 0.14s ease, background 0.14s ease;
     }
+
+    .ch-square:hover {
+      transform: translateY(-2px);
+      background: #171722;
+    }
+
     .ch-square.active {
-      border-color: #facc15;
-      background: #1e293b;
+      background: #232010;
+      box-shadow: 0 0 22px rgba(255, 215, 0, 0.55);
     }
+
     .ch-num {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
-      color: #facc15;
+      color: var(--white);
+      background: #1d1d29;
+      border: 1.5px solid #ffd700;
+      padding: 2px 8px;
+      border-radius: 8px;
     }
+
     .ch-name {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       line-height: 1.25;
+      color: var(--white);
       word-break: break-word;
     }
+
     .ch-tag {
       font-size: 13px;
-      font-weight: 700;
-      color: #94a3b8;
+      font-weight: 800;
+      color: var(--white);
+      opacity: 0.9;
+    }
+
+    @media (max-width: 720px) {
+      .api-sync-bar,
+      .url-bar,
+      .tv-filter-row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <main class="tv-wrap">
     <div class="tv-top">
-      <h1 class="tv-heading">AYNA LIVE TV · ১–৫০০</h1>
-      <a class="tv-back" href="./index.html">হোম</a>
+      <h1 class="tv-heading">
+        AYNA LIVE TV · ১–৩০০
+        <span class="gold-badge">ONE-TOUCH API</span>
+      </h1>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="oneTouchApiBtn" class="btn-gold" type="button">⚡ এক টাচে API কানেক্ট (১–৩০০)</button>
+        <button id="aiTvGuideBtn" class="btn-gold" type="button">🤖 AI চ্যানেল গাইড</button>
+        <a class="btn-gold" href="./index.html">🏠 হোম</a>
+      </div>
     </div>
 
     <section class="tv-stage">
       <video id="tvPlayer" controls playsinline preload="auto"></video>
-      <div id="nowPlaying">কোনো চ্যানেল নির্বাচন করা হয়নি</div>
-      <div id="tvStatus">সবার ওপরে বা (BD), ভা (IN), পা (PK) ও এশিয়া (ASIA) সাজানো আছে।</div>
+      <div id="nowPlaying">কোনো চ্যানেল নির্বাচন করা হয়নি — যেকোনো চ্যানেলে ১ টাচ করুন</div>
+      <div id="tvStatus">সবার ওপরে বা (BD), ভা (IN), পা (PK) ও এশিয়া (ASIA) সিরিয়ালি ১–৩০০ সাজানো আছে।</div>
+
+      <!-- One-Touch Live Playlist/JSON API Endpoint -->
+      <div class="api-sync-bar">
+        <input
+          id="apiEndpointInput"
+          class="gold-input"
+          type="url"
+          value="https://iptv-org.github.io/api/streams.json"
+          placeholder="লাইভ API / JSON / M3U লিংক দিন..."
+        />
+        <button id="syncApiNowBtn" class="btn-gold" type="button">🔄 API সিঙ্ক করুন</button>
+        <button id="resetChannelsBtn" class="btn-gold" type="button">♻️ রিসেট ১–৩০০</button>
+      </div>
+
+      <!-- Selected Channel Custom Stream URL -->
       <div class="url-bar">
-        <input id="streamUrlInput" type="url" placeholder="নির্বাচিত চ্যানেলের .m3u8 বা .mp4 স্ট্রিম লিংক দিন..." />
-        <button id="saveStreamBtn" type="button">লিংক সেভ ও প্লে</button>
+        <input id="streamUrlInput" class="gold-input" type="url" placeholder="নির্বাচিত চ্যানেলের .m3u8 বা .mp4 স্ট্রিম লিংক দিন..." />
+        <button id="saveStreamBtn" class="btn-gold" type="button">💾 লিংক সেভ ও প্লে</button>
+      </div>
+
+      <div id="aiTvOutput" class="ai-tv-box" role="status" aria-live="polite">
+        ✨ AYNA AI TV Engine: যেকোনো চ্যানেল কার্ডে টাচ করলে সাথে সাথে স্ট্রিম চালু হবে এবং AI চ্যানেল তথ্য দেখাবে।
       </div>
     </section>
 
     <section class="tv-filter-row">
-      <input id="channelSearch" type="search" placeholder="সিরিয়াল বা চ্যানেল খুঁজুন..." />
+      <input id="channelSearch" type="search" placeholder="সিরিয়াল নম্বর (১–৩০০) বা চ্যানেলের নাম খুঁজুন..." />
       <select id="regionFilter">
         <option value="ALL">সব (বা · ভা · পা · এশিয়া)</option>
         <option value="BD">বা · বাংলাদেশ (BD)</option>
@@ -177,6 +283,7 @@
         <option value="PK">পা · পাকিস্তান (PK)</option>
         <option value="ASIA">এশিয়া (ASIA)</option>
       </select>
+      <button id="aiSearchFilterBtn" class="btn-gold" type="button">✨ AI ফিল্টার সাহায্য</button>
     </section>
 
     <section id="channelGrid" class="square-grid"></section>
