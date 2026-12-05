@@ -1,0 +1,361 @@
+
+/* =====================================================
+   AYNA BOOK — BLOCK & UNBLOCK SYSTEM
+   File: block.js
+   Firebase SDK: 10.14.1
+===================================================== */
+
+import {
+  ref,
+  get,
+  set,
+  remove,
+  update,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+import { auth, db } from "./firebase.js";
+
+/* =========================
+   AUTH CHECK
+========================= */
+
+function getCurrentUser() {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("এই কাজটি করতে প্রথমে লগইন করুন।");
+  }
+
+  return user;
+}
+
+/* =========================
+   VALIDATE UID
+========================= */
+
+function validateUID(uid) {
+  if (
+    typeof uid !== "string" ||
+    !uid.trim() ||
+    uid.length > 128
+  ) {
+    throw new Error("সঠিক ব্যবহারকারী UID পাওয়া যায়নি।");
+  }
+
+  return uid.trim();
+}
+
+/* =========================
+   BLOCK USER
+========================= */
+
+export async function blockUser(targetUID) {
+  const user = getCurrentUser();
+  const uid = validateUID(targetUID);
+
+  if (uid === user.uid) {
+    throw new Error("নিজেকে ব্লক করা যাবে না।");
+  }
+
+  const targetSnapshot = await get(
+    ref(db, `users/${uid}`)
+  );
+
+  if (!targetSnapshot.exists()) {
+    throw new Error("এই ব্যবহারকারী পাওয়া যায়নি।");
+  }
+
+  const blockRef = ref(
+    db,
+    `blockedUsers/${user.uid}/${uid}`
+  );
+
+  const existing = await get(blockRef);
+
+  if (existing.exists()) {
+    throw new Error("ব্যবহারকারী ইতিমধ্যে ব্লক করা আছে।");
+  }
+
+  await set(blockRef, {
+    uid,
+    blockedAt: serverTimestamp()
+  });
+
+  return true;
+}
+
+/* =========================
+   UNBLOCK USER
+========================= */
+
+export async function unblockUser(targetUID) {
+  const user = getCurrentUser();
+  const uid = validateUID(targetUID);
+
+  const blockRef = ref(
+    db,
+    `blockedUsers/${user.uid}/${uid}`
+  );
+
+  const snapshot = await get(blockRef);
+
+  if (!snapshot.exists()) {
+    throw new Error("এই ব্যবহারকারী ব্লক করা নেই।");
+  }
+
+  await remove(blockRef);
+
+  return true;
+}
+
+/* =========================
+   CHECK IF I BLOCKED USER
+========================= */
+
+export async function haveIBlocked(targetUID) {
+  const user = getCurrentUser();
+  const uid = validateUID(targetUID);
+
+  const snapshot = await get(
+    ref(db, `blockedUsers/${user.uid}/${uid}`)
+  );
+
+  return snapshot.exists();
+}
+
+/* =========================
+   CHECK IF USER BLOCKED ME
+========================= */
+
+export async function hasBlockedMe(targetUID) {
+  const user = getCurrentUser();
+  const uid = validateUID(targetUID);
+
+  const snapshot = await get(
+    ref(db, `blockedUsers/${uid}/${user.uid}`)
+  );
+
+  return snapshot.exists();
+}
+
+/* =========================
+   CHECK BLOCK IN EITHER DIRECTION
+========================= */
+
+export async function isBlockedEitherWay(targetUID) {
+  const user = getCurrentUser();
+  const uid = validateUID(targetUID);
+
+  if (uid === user.uid) return false;
+
+  const [iBlocked, theyBlocked] = await Promise.all([
+    get(ref(db, `blockedUsers/${user.uid}/${uid}`)),
+    get(ref(db, `blockedUsers/${uid}/${user.uid}`))
+  ]);
+
+  return iBlocked.exists() || theyBlocked.exists();
+}
+
+/* =========================
+   GET MY BLOCK LIST
+========================= */
+
+export async function getMyBlockList() {
+  const user = getCurrentUser();
+
+  const snapshot = await get(
+    ref(db, `blockedUsers/${user.uid}`)
+  );
+
+  if (!snapshot.exists()) return [];
+
+  const list = [];
+
+  snapshot.forEach(child => {
+    list.push({
+      uid: child.key,
+      blockedAt: child.val()?.blockedAt || null
+    });
+  });
+
+  return list;
+}
+
+/* =========================
+   CHECK BEFORE SENDING MESSAGE
+========================= */
+
+export async function canMessageUser(targetUID) {
+  const user = getCurrentUser();
+  const uid = validateUID(targetUID);
+
+  if (uid === user.uid) return false;
+
+  return !(await isBlockedEitherWay(uid));
+}
+
+/* =========================
+   CHECK BEFORE SENDING FRIEND REQUEST
+========================= */
+
+export async function canSendFriendRequest(targetUID) {
+  return canMessageUser(targetUID);
+}
+
+/* =========================
+   CHECK BEFORE FOLLOWING
+========================= */
+
+export async function canFollowUser(targetUID) {
+  return canMessageUser(targetUID);
+}
+
+/* =========================
+   FILTER BLOCKED USERS
+========================= */
+
+export async function filterBlockedUsers(users) {
+  const user = getCurrentUser();
+
+  if (!Array.isArray(users)) return [];
+
+  const myBlockSnapshot = await get(
+    ref(db, `blockedUsers/${user.uid}`)
+  );
+
+  const myBlocked = new Set(
+    myBlockSnapshot.exists()
+      ? Object.keys(myBlockSnapshot.val())
+      : []
+  );
+
+  const filtered = [];
+
+  for (const item of users) {
+    if (!item?.uid || item.uid === user.uid) continue;
+
+    if (myBlocked.has(item.uid)) continue;
+
+    const blockedMe = await get(
+      ref(db, `blockedUsers/${item.uid}/${user.uid}`)
+    );
+
+    if (blockedMe.exists()) continue;
+
+    filtered.push(item);
+  }
+
+  return filtered;
+}
+
+/* =========================
+   DISPLAY BLOCK LIST
+========================= */
+
+export function displayBlockList(container, users, onUnblock) {
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (!users.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "আপনার ব্লক তালিকা খালি।";
+    container.appendChild(empty);
+    return;
+  }
+
+  users.forEach(user => {
+    const card = document.createElement("div");
+    card.className = "ayna-block-card";
+
+    const name = document.createElement("span");
+    name.textContent =
+      user.displayName ||
+      user.username ||
+      user.uid;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "আনব্লক";
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+
+      try {
+        await onUnblock(user.uid);
+        card.remove();
+      } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+      }
+    });
+
+    card.append(name, button);
+    container.appendChild(card);
+  });
+}
+
+/* =========================
+   LOAD BLOCK LIST WITH PROFILES
+========================= */
+
+export async function getMyBlockListWithProfiles() {
+  const list = await getMyBlockList();
+
+  const profiles = await Promise.all(
+    list.map(async item => {
+      const snapshot = await get(
+        ref(db, `users/${item.uid}`)
+      );
+
+      const profile = snapshot.val() || {};
+
+      return {
+        ...item,
+        displayName:
+          profile.displayName ||
+          profile.name ||
+          "AYNA BOOK User",
+        username: profile.username || "",
+        photoURL: profile.photoURL || ""
+      };
+    })
+  );
+
+  return profiles;
+}
+
+/* =========================
+   BLOCK BUTTON HANDLER
+========================= */
+
+export function connectBlockButton(button, targetUID) {
+  if (!button) return () => {};
+
+  const handler = async () => {
+    const confirmed = window.confirm(
+      "আপনি কি এই ব্যবহারকারীকে ব্লক করতে চান?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+
+    try {
+      await blockUser(targetUID);
+
+      button.textContent = "ব্লক করা হয়েছে";
+
+    } catch (error) {
+      alert(error.message);
+      button.disabled = false;
+    }
+  };
+
+  button.addEventListener("click", handler);
+
+  return () => {
+    button.removeEventListener("click", handler);
+  };
+}
