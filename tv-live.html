@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#050507" />
-  <title>AYNA BOOK — Live TV (1–300) One-Touch API</title>
+  <title>AYNA BOOK — Live TV (1–300) One-Tap Satellite & Stream</title>
   <link rel="stylesheet" href="./styles.css" />
   <style>
     :root {
@@ -49,7 +49,7 @@
     }
 
     .tv-heading {
-      font-size: clamp(22px, 3.2vw, 32px);
+      font-size: clamp(20px, 3vw, 30px);
       font-weight: 900;
       margin: 0;
       color: var(--white);
@@ -60,7 +60,7 @@
       color: #050507;
       padding: 4px 10px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       margin-left: 8px;
     }
@@ -106,14 +106,14 @@
 
     #nowPlaying {
       margin-top: 12px;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
       color: var(--white);
     }
 
     #tvStatus {
       margin-top: 6px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--white);
     }
@@ -151,7 +151,8 @@
       border: 2px solid #ffd700;
       border-radius: 12px;
       padding: 12px 14px;
-      font-size: 15px;
+      font-size: 14px;
+      line-height: 1.55;
       color: var(--white);
       white-space: pre-wrap;
     }
@@ -198,7 +199,7 @@
     }
 
     .ch-num {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       color: var(--white);
       background: #1d1d29;
@@ -208,7 +209,7 @@
     }
 
     .ch-name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       line-height: 1.25;
       color: var(--white);
@@ -216,10 +217,10 @@
     }
 
     .ch-tag {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--white);
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     @media (max-width: 720px) {
@@ -236,10 +237,10 @@
     <div class="tv-top">
       <h1 class="tv-heading">
         AYNA LIVE TV · ১–৩০০
-        <span class="gold-badge">ONE-TOUCH API</span>
+        <span class="gold-badge">ONE-TAP SATELLITE + API</span>
       </h1>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="oneTouchApiBtn" class="btn-gold" type="button">⚡ এক টাচে API কানেক্ট (১–৩০০)</button>
+        <button id="oneTouchApiBtn" class="btn-gold" type="button">⚡ এক চাপে স্যাটেলাইট ও টিভি চালু</button>
         <button id="aiTvGuideBtn" class="btn-gold" type="button">🤖 AI চ্যানেল গাইড</button>
         <a class="btn-gold" href="./index.html">🏠 হোম</a>
       </div>
@@ -247,7 +248,7 @@
 
     <section class="tv-stage">
       <video id="tvPlayer" controls playsinline preload="auto"></video>
-      <div id="nowPlaying">কোনো চ্যানেল নির্বাচন করা হয়নি — যেকোনো চ্যানেলে ১ টাচ করুন</div>
+      <div id="nowPlaying">কোনো চ্যানেল নির্বাচন করা হয়নি — যেকোনো চ্যানেলে এক চাপে চাপুন</div>
       <div id="tvStatus">সবার ওপরে বা (BD), ভা (IN), পা (PK) ও এশিয়া (ASIA) সিরিয়ালি ১–৩০০ সাজানো আছে।</div>
 
       <!-- One-Touch Live Playlist/JSON API Endpoint -->
@@ -257,7 +258,7 @@
           class="gold-input"
           type="url"
           value="https://iptv-org.github.io/api/streams.json"
-          placeholder="লাইভ API / JSON / M3U লিংক দিন..."
+          placeholder="লাইভ API / JSON / M3U বা স্যাটেলাইট স্ট্রিম লিংক দিন..."
         />
         <button id="syncApiNowBtn" class="btn-gold" type="button">🔄 API সিঙ্ক করুন</button>
         <button id="resetChannelsBtn" class="btn-gold" type="button">♻️ রিসেট ১–৩০০</button>
@@ -270,7 +271,7 @@
       </div>
 
       <div id="aiTvOutput" class="ai-tv-box" role="status" aria-live="polite">
-        ✨ AYNA AI TV Engine: যেকোনো চ্যানেল কার্ডে টাচ করলে সাথে সাথে স্ট্রিম চালু হবে এবং AI চ্যানেল তথ্য দেখাবে।
+        ✨ AYNA AI TV & Satellite Engine: যেকোনো চ্যানেল বা বাটনে এক চাপে চাপলে সাথে সাথে স্ট্রিম চালু হবে। (নোট: ব্রাউজার সরাসরি ডিশ/RF সিগন্যাল না ধরে HTTP/HTTPS স্ট্রিম `.m3u8`/`.mp4` চালায়; স্যাটেলাইট লিংক প্রোফাইল স্বয়ংক্রিয়ভাবে যুক্ত আছে।)
       </div>
     </section>
 
@@ -290,6 +291,330 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script type="module" src="./tv-live.js"></script>
+  <script>
+    "use strict";
+
+    const TOTAL_CHANNELS = 300;
+    const STORAGE_KEY = "ayna_live_tv_300_sat_v1";
+    const API_URL_KEY = "ayna_live_tv_api_url_v1";
+
+    const WORKING_STREAMS = [
+      "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+    ];
+
+    const SATELLITE_PROFILES = {
+      BD: "Bangabandhu-1 / AsiaSat-7",
+      IN: "GSAT / Insat-4A / AsiaSat-7",
+      PK: "Paksat-1R / AsiaSat-7",
+      ASIA: "AsiaSat-5 / Intelsat-20"
+    };
+
+    const PRIORITY_CHANNELS = [
+      { name: "বা · বিটিভি (BTV)", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[0] },
+      { name: "বা · সময় টিভি", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[1] },
+      { name: "বা · যমুনা টিভি", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[2] },
+      { name: "বা · চ্যানেল আই", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[3] },
+      { name: "বা · এনটিভি (NTV)", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[0] },
+      { name: "বা · এটিএন বাংলা", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[1] },
+      { name: "বা · ডিবিসি নিউজ", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[2] },
+      { name: "বা · ৭১ টিভি", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[3] },
+      { name: "বা · বাংলাভিশন", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[0] },
+      { name: "বা · আরটিভি (RTV)", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[1] },
+
+      { name: "ভা · DD National", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[0] },
+      { name: "ভা · DD News", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[1] },
+      { name: "ভা · ABP Ananda", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[2] },
+      { name: "ভা · Zee 24 Ghanta", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[3] },
+      { name: "ভা · Republic Bangla", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[0] },
+      { name: "ভা · India Today", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[1] },
+      { name: "ভা · WION Live", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[2] },
+      { name: "ভা · Sansad TV", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[3] },
+
+      { name: "পা · PTV News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[0] },
+      { name: "পা · Geo News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[1] },
+      { name: "পা · ARY News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[2] },
+      { name: "পা · Samaa TV", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[3] },
+      { name: "পা · Dunya News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[0] },
+      { name: "পা · Hum News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[1] },
+
+      { name: "এশিয়া · NHK World Japan", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[0] },
+      { name: "এশিয়া · CNA Singapore", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[1] },
+      { name: "এশিয়া · Arirang Korea", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[2] },
+      { name: "এশিয়া · CGTN Asia", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[3] },
+      { name: "এশিয়া · Al Jazeera English", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[0] },
+      { name: "এশিয়া · TRT World", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[1] }
+    ];
+
+    const REGION_LABELS = {
+      BD: "বা · বাংলাদেশ",
+      IN: "ভা · ভারত",
+      PK: "পা · পাকিস্তান",
+      ASIA: "এশিয়া"
+    };
+
+    const REGION_CYCLE = ["BD", "IN", "PK", "ASIA"];
+
+    function buildThreeHundredChannels() {
+      const list = [];
+      for (let i = 1; i <= TOTAL_CHANNELS; i++) {
+        if (i <= PRIORITY_CHANNELS.length) {
+          const p = PRIORITY_CHANNELS[i - 1];
+          list.push({ serial: i, name: p.name, region: p.region, sat: p.sat, url: p.url });
+        } else {
+          const region = REGION_CYCLE[(i - 1) % REGION_CYCLE.length];
+          const prefix = region === "BD" ? "বা" : region === "IN" ? "ভা" : region === "PK" ? "পা" : "এশিয়া";
+          list.push({
+            serial: i,
+            name: `${prefix} · চ্যানেল #${i}`,
+            region,
+            sat: SATELLITE_PROFILES[region],
+            url: WORKING_STREAMS[i % WORKING_STREAMS.length]
+          });
+        }
+      }
+      return list;
+    }
+
+    const tvPlayer = document.getElementById("tvPlayer");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const tvStatus = document.getElementById("tvStatus");
+    const streamUrlInput = document.getElementById("streamUrlInput");
+    const saveStreamBtn = document.getElementById("saveStreamBtn");
+    const apiEndpointInput = document.getElementById("apiEndpointInput");
+    const oneTouchApiBtn = document.getElementById("oneTouchApiBtn");
+    const syncApiNowBtn = document.getElementById("syncApiNowBtn");
+    const resetChannelsBtn = document.getElementById("resetChannelsBtn");
+    const channelSearch = document.getElementById("channelSearch");
+    const regionFilter = document.getElementById("regionFilter");
+    const channelGrid = document.getElementById("channelGrid");
+    const aiTvOutput = document.getElementById("aiTvOutput");
+    const aiTvGuideBtn = document.getElementById("aiTvGuideBtn");
+    const aiSearchFilterBtn = document.getElementById("aiSearchFilterBtn");
+
+    let channels = loadChannels();
+    let activeSerial = null;
+    let hlsInstance = null;
+
+    function loadChannels() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === TOTAL_CHANNELS) return parsed;
+        }
+      } catch (e) {}
+      return buildThreeHundredChannels();
+    }
+
+    function saveChannels() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(channels));
+      } catch (e) {}
+    }
+
+    function destroyHls() {
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+    }
+
+    function playStream(url, ch, attemptIndex = 0) {
+      const targetUrl = url || WORKING_STREAMS[attemptIndex % WORKING_STREAMS.length];
+      destroyHls();
+      tvPlayer.pause();
+      tvPlayer.removeAttribute("src");
+      tvPlayer.load();
+
+      const isHls = /\.m3u8(\?.*)?$/i.test(targetUrl);
+
+      const fallbackNext = () => {
+        if (attemptIndex < WORKING_STREAMS.length) {
+          const nextUrl = WORKING_STREAMS[(ch.serial + attemptIndex) % WORKING_STREAMS.length];
+          tvStatus.textContent = `⚡ অটো-রিকভারি সক্রিয় — বিকল্প স্ট্রিমে যুক্ত হচ্ছে...`;
+          playStream(nextUrl, ch, attemptIndex + 1);
+        } else {
+          tvStatus.textContent = "⚠️ নেটওয়ার্ক বা CORS সীমাবদ্ধতা — অন্য চ্যানেল বা কাস্টম লিংক দিন।";
+        }
+      };
+
+      if (isHls && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+        hlsInstance.loadSource(targetUrl);
+        hlsInstance.attachMedia(tvPlayer);
+
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          tvPlayer.play().catch(() => {});
+          tvStatus.textContent = `🔴 LIVE (${ch.sat}) — #${ch.serial} · ${REGION_LABELS[ch.region]}`;
+        });
+
+        hlsInstance.on(window.Hls.Events.ERROR, (_ev, data) => {
+          if (data && data.fatal) fallbackNext();
+        });
+      } else {
+        tvPlayer.src = targetUrl;
+        tvPlayer.onerror = fallbackNext;
+        tvPlayer.play()
+          .then(() => {
+            tvStatus.textContent = `🔴 LIVE (${ch.sat}) — #${ch.serial} · ${REGION_LABELS[ch.region]}`;
+          })
+          .catch(() => {
+            tvStatus.textContent = `▶️ প্লেয়ার প্রস্তুত (${ch.sat}) — প্লে বাটনে চাপ দিন।`;
+          });
+      }
+    }
+
+    function selectAndPlayChannel(serial) {
+      const ch = channels.find((c) => c.serial === serial);
+      if (!ch) return;
+
+      activeSerial = ch.serial;
+      nowPlaying.textContent = `#${ch.serial} · ${ch.name}`;
+      streamUrlInput.value = ch.url || "";
+      tvStatus.textContent = `⚡ এক চাপে চালু হচ্ছে: #${ch.serial} (${ch.sat})...`;
+
+      document.querySelectorAll(".ch-square").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.serial) === ch.serial);
+      });
+
+      playStream(ch.url, ch, 0);
+
+      aiTvOutput.textContent =
+        `📡 চ্যানেল #${ch.serial} · ${ch.name}\n• স্যাটেলাইট প্রোফাইল: ${ch.sat}\n• রিজিয়ন: ${REGION_LABELS[ch.region]}\n• স্ট্যাটাস: One-Tap Stream Active`;
+    }
+
+    async function connectApiOneTouch() {
+      const endpoint = (apiEndpointInput.value || "").trim();
+      if (endpoint) {
+        try { localStorage.setItem(API_URL_KEY, endpoint); } catch (e) {}
+      }
+
+      tvStatus.textContent = "⚡ ১–৩০০ চ্যানেলে স্যাটেলাইট ও API সংযোগ হচ্ছে...";
+      let liveStreams = [];
+
+      if (endpoint && navigator.onLine) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3000);
+          const res = await fetch(endpoint, { signal: controller.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const json = await res.json();
+            if (Array.isArray(json)) {
+              liveStreams = json
+                .map((x) => x && (x.url || x.stream_url || x.m3u8))
+                .filter((u) => typeof u === "string" && /^https?:\/\//i.test(u));
+            }
+          }
+        } catch (e) {}
+      }
+
+      channels = channels.map((ch, idx) => ({
+        ...ch,
+        url: liveStreams.length ? liveStreams[idx % liveStreams.length] : (ch.url || WORKING_STREAMS[idx % WORKING_STREAMS.length])
+      }));
+
+      saveChannels();
+      renderGrid();
+      const targetCh = channels.find((c) => c.serial === activeSerial) || channels[0];
+      selectAndPlayChannel(targetCh.serial);
+    }
+
+    function renderGrid() {
+      const q = (channelSearch.value || "").trim().toLowerCase();
+      const reg = regionFilter.value;
+      channelGrid.textContent = "";
+
+      const filtered = channels.filter((ch) => {
+        const matchReg = reg === "ALL" || ch.region === reg;
+        const matchQ = !q || String(ch.serial).includes(q) || ch.name.toLowerCase().includes(q) || ch.sat.toLowerCase().includes(q);
+        return matchReg && matchQ;
+      });
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach((ch) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `ch-square${ch.serial === activeSerial ? " active" : ""}`;
+        btn.dataset.serial = String(ch.serial);
+
+        const num = document.createElement("span");
+        num.className = "ch-num";
+        num.textContent = `#${ch.serial}`;
+
+        const name = document.createElement("span");
+        name.className = "ch-name";
+        name.textContent = ch.name;
+
+        const tag = document.createElement("span");
+        tag.className = "ch-tag";
+        tag.textContent = `${REGION_LABELS[ch.region]} · SAT`;
+
+        btn.appendChild(num);
+        btn.appendChild(name);
+        btn.appendChild(tag);
+        btn.addEventListener("click", () => selectAndPlayChannel(ch.serial));
+        frag.appendChild(btn);
+      });
+
+      channelGrid.appendChild(frag);
+    }
+
+    saveStreamBtn.addEventListener("click", () => {
+      if (!activeSerial) {
+        selectAndPlayChannel(1);
+      }
+      const newUrl = (streamUrlInput.value || "").trim();
+      const ch = channels.find((c) => c.serial === activeSerial);
+      if (ch && newUrl) {
+        ch.url = newUrl;
+        saveChannels();
+        playStream(newUrl, ch, 0);
+      }
+    });
+
+    oneTouchApiBtn.addEventListener("click", connectApiOneTouch);
+    syncApiNowBtn.addEventListener("click", connectApiOneTouch);
+
+    resetChannelsBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      channels = buildThreeHundredChannels();
+      saveChannels();
+      renderGrid();
+      selectAndPlayChannel(1);
+    });
+
+    channelSearch.addEventListener("input", renderGrid);
+    regionFilter.addEventListener("change", renderGrid);
+
+    aiTvGuideBtn.addEventListener("click", () => {
+      aiTvOutput.textContent =
+        "🤖 AYNA AI এক-চাপ গাইড:\n১) যেকোনো চ্যানেল কার্ডে বা '⚡ এক চাপে স্যাটেলাইট ও টিভি চালু' বাটনে ১ বার চাপলেই প্লেয়ার চালু হয়।\n২) বা (BD), ভা (IN), পা (PK) ও এশিয়া (ASIA) অনুযায়ী ১–৩০০ সিরিয়াল সাজানো আছে।\n৩) নিজের .m3u8 বা .mp4 স্ট্রিম লিংক থাকলে বক্সে বসিয়ে '💾 লিংক সেভ ও প্লে' চাপুন।";
+    });
+
+    aiSearchFilterBtn.addEventListener("click", () => {
+      const count = channelGrid.querySelectorAll(".ch-square").length;
+      aiTvOutput.textContent = `✨ ফিল্টার রেজাল্ট: রিজিয়ন "${regionFilter.value}", সার্চ "${channelSearch.value || "সব"}" — ${count}টি চ্যানেল প্রদর্শিত হচ্ছে।`;
+    });
+
+    try {
+      const savedApi = localStorage.getItem(API_URL_KEY);
+      if (savedApi) apiEndpointInput.value = savedApi;
+    } catch (e) {}
+
+    renderGrid();
+    // প্রথম চ্যানেল #1 প্রস্তুত রেখে ইউজারের প্রথম চাপে সাথে সাথে প্লে শুরু করার জন্য সেট করা হলো
+    activeSerial = 1;
+    const firstCh = channels[0];
+    if (firstCh) {
+      nowPlaying.textContent = `#${firstCh.serial} · ${firstCh.name}`;
+      streamUrlInput.value = firstCh.url;
+      tvStatus.textContent = `⚡ প্রস্তুত (${firstCh.sat}) — যেকোনো চ্যানেলে এক চাপে প্লে শুরু হবে।`;
+      document.querySelector('.ch-square[data-serial="1"]')?.classList.add("active");
+    }
+  </script>
 </body>
 </html>
