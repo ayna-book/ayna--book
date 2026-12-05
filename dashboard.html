@@ -1,27 +1,139 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10152f">
-<title>AYNA BOOK | Global Social Media</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>AYNA BOOK - Global Social Community</title>
 <link rel="stylesheet" href="./dashboard.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
-<header><div class="brand">✦ AYNA BOOK</div><div class="header-actions"><span id="headerUser"></span><button id="logoutBtn" class="gold-btn">Logout</button></div></header>
-<input id="searchInput" class="search" type="search" placeholder="🔍 Global পোস্ট খুঁজুন...">
-<div class="layout"><aside>
-<section class="panel"><div class="profile-top"><img id="sideAvatar" class="avatar" alt="Profile" hidden><div id="sideAvatarPlaceholder" class="avatar avatar-placeholder">A</div><div><div class="profile-name" id="profileName">AYNA BOOK User</div><p id="profileEmail" class="muted"></p></div></div><p>🌍 Global Social Community</p></section>
-<section class="panel menu"><a href="#home">🏠 Home Feed</a><a href="#viralNews">🔥 Viral News</a><a href="#features">⭐ Features</a><a href="#createPost">➕ Create Post</a><a href="#aiWriting">✨ AI Assistant</a><a href="#translator">🌐 Translator</a><a href="#satellite">🛰️ Satellite Map</a><a href="#profile">👤 My Profile</a><a href="#accountShare">▫️ Account QR & Share</a><a href="#about">ℹ️ About</a></section>
-</aside><main id="home">
-<section class="news-panel" id="viralNews"><div class="news-head"><h2>🔥 Trending & Viral News</h2><button class="gold-btn" id="refreshNewsBtn" type="button">↻ Refresh News</button></div><p class="muted">দেশ অনুযায়ী স্থানীয় ভাষার খবর এবং আন্তর্জাতিক আলোচিত সংবাদ। সংবাদমাধ্যমের মূল লিংকসহ দেখানো হবে।</p><div class="news-filters"><select id="newsCountry"><option value="BD">🇧🇩 Bangladesh</option><option value="US">🇺🇸 United States</option><option value="GB">🇬🇧 United Kingdom</option><option value="SA">🇸🇦 Saudi Arabia</option><option value="IN">🇮🇳 India</option><option value="JP">🇯🇵 Japan</option><option value="FR">🇫🇷 France</option><option value="DE">🇩🇪 Germany</option><option value="BR">🇧🇷 Brazil</option><option value="AE">🇦🇪 UAE</option></select><select id="newsLanguage"><option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="ja">日本語</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option></select><select id="newsCategory"><option value="general">Top News</option><option value="world">World</option><option value="business">Business</option><option value="technology">Technology</option><option value="sports">Sports</option><option value="health">Health</option><option value="entertainment">Entertainment</option></select></div><div id="newsStatus" aria-live="polite">সংবাদ API সংযোগের অপেক্ষায়।</div><div id="newsList" class="news-list"><div class="status-note">লাইভ সংবাদ দেখাতে নিরাপদ News Backend/API সংযুক্ত করতে হবে। API ছাড়া এখানে ভুয়া খবর দেখানো হবে না।</div></div></section>
-<section id="features"><h2>🌍 AYNA BOOK Features</h2><div class="feature-grid"><a class="feature" href="#createPost"><span>📰</span>Global Feed</a><a class="feature" href="#aiWriting"><span>✨</span>AI Assistant</a><a class="feature" href="#translator"><span>🌐</span>Translator</a><a class="feature" href="#capitalization"><span>🔠</span>Text Tools</a><a class="feature" href="#satellite"><span>🛰️</span>Satellite Map</a><a class="feature" href="#createPost"><span>📷</span>Photo, Audio & Video</a><a class="feature" href="#home"><span>❤️</span>Like & Comment</a><a class="feature" href="#accountShare"><span>▫️</span>Account QR</a></div></section>
-<section class="composer" id="createPost"><h2>✍️ What's on your mind?</h2><form id="postForm"><textarea id="postText" maxlength="5000" placeholder="আপনার মনের কথা লিখুন..."></textarea><div class="ai-panel" id="aiWriting"><h3>✨ AYNA BOOK AI Assistant</h3><p class="muted">AI সুবিধার জন্য নিরাপদ /api/ai-writing Backend চালু থাকতে হবে।</p><div class="ai-buttons"><button type="button" class="gold-btn" data-ai="improve">✨ লেখা সুন্দর করুন</button><button type="button" class="gold-btn" data-ai="correct">📝 বানান সংশোধন</button><button type="button" class="gold-btn" data-ai="bn-en">🇬🇧 English Translation</button><button type="button" class="gold-btn" data-ai="en-bn">🇧🇩 বাংলা Translation</button><button type="button" class="gold-btn" data-ai="caption">💡 Caption তৈরি</button><button type="button" class="gold-btn" data-ai="expand">📖 লেখা বড় করুন</button><button type="button" class="secondary" data-ai="summarize">📌 সারাংশ তৈরি</button><button type="button" class="secondary" data-ai="hashtags">#️⃣ Hashtag Suggestion</button></div><div id="capitalization" style="margin-top:18px"><h3>🔠 Text Capitalization</h3><div class="ai-buttons"><button type="button" class="secondary" id="upperBtn">UPPERCASE</button><button type="button" class="secondary" id="lowerBtn">lowercase</button><button type="button" class="secondary" id="titleBtn">Title Case</button><button type="button" class="secondary" id="sentenceBtn">Sentence case</button></div></div><p id="aiStatus" aria-live="polite"></p></div><label class="media-picker">📷 ছবি, 🎵 অডিও অথবা 🎬 ভিডিও নির্বাচন করুন<input type="file" id="mediaFile" accept="image/*,audio/*,video/*"></label><p class="muted">ছবি: সর্বোচ্চ ৫০ MB · অডিও: সর্বোচ্চ ১০০ MB · ভিডিও: সর্বোচ্চ ৫০০ MB।</p><p id="fileName" class="muted"></p><div class="action-row"><button class="gold-btn" id="publishBtn" type="submit">✦ PUBLISH POST ✦</button><button class="secondary" id="cancelPostBtn" type="button" hidden>পোস্ট বাতিল</button></div><progress id="uploadProgress" value="0" max="100" style="display:none;width:100%;height:14px;margin-top:12px;accent-color:#d4af37"></progress><p id="status" aria-live="polite"></p></form></section>
-<section class="panel" id="translator"><h2>🌐 All Language Translator</h2><p class="muted">অনুবাদের ভাষার নাম লিখুন।</p><input class="ai-input" id="targetLanguage" placeholder="যেমন: Arabic, English, Hindi, French"><textarea id="translateText" placeholder="অনুবাদের জন্য লেখা দিন..."></textarea><button class="gold-btn" id="translateBtn" type="button">🌐 Translate Now</button><div id="translationResult"></div></section>
-<section class="panel" id="satellite"><h2>🛰️ Global Satellite Map</h2><p class="muted">Google Maps Satellite View ব্যবহার করে পৃথিবীর বিভিন্ন স্থান দেখুন।</p><button class="gold-btn" id="satelliteBtn" type="button">🛰️ Open Satellite Map</button> <button class="secondary" id="locationBtn" type="button">📍 Share My Location</button><p id="locationStatus" aria-live="polite"></p></section>
-<section class="panel" id="accountShare"><h2>▫️ আপনার AYNA BOOK অ্যাকাউন্ট শেয়ার করুন</h2><p class="muted">QR কোড স্ক্যান করে Public Profile দেখা যাবে।</p><div class="qr-wrap"><div id="qrCode"><span class="muted">QR তৈরি হচ্ছে...</span></div><div style="flex:1;min-width:190px"><p><strong id="qrDisplayName">আপনার প্রোফাইল</strong></p><p class="muted" id="profileShareUrl"></p><div class="action-row"><button class="gold-btn" id="shareProfileBtn" type="button">↗ অ্যাকাউন্ট শেয়ার</button><button class="secondary" id="copyProfileBtn" type="button">লিংক কপি</button></div><p id="shareStatus" class="muted" aria-live="polite"></p></div></div></section>
-<section><h2>🌍 Global Home Feed</h2><div id="feed"><div class="empty">পোস্ট লোড হচ্ছে...</div></div></section>
-<section class="panel" id="profile"><h2>👤 My Profile</h2><div class="profile-top"><img id="myAvatar" class="avatar" alt="My profile picture" hidden><div id="myAvatarPlaceholder" class="avatar avatar-placeholder">A</div><div><p id="myName" class="profile-name"></p><p id="myEmail" class="muted"></p></div></div><div class="action-row"><label class="secondary">📷 প্রোফাইল ছবি পরিবর্তন <input type="file" id="profilePhotoInput" accept="image/*"></label><span class="muted">সর্বোচ্চ ১০ MB</span></div><p id="profilePhotoStatus" class="muted" aria-live="polite"></p></section>
-<section class="panel" id="viewPublicProfile" hidden><h2>👤 AYNA BOOK Profile</h2><img id="publicAvatar" class="avatar" alt="Public profile picture" hidden><div id="publicAvatarPlaceholder" class="avatar avatar-placeholder">A</div><div id="publicName" class="profile-name"></div><p id="publicBio" class="muted"></p><button class="secondary" id="publicShareBtn" type="button">↗ এই প্রোফাইল শেয়ার</button></section>
-<section class="panel" id="about"><h3>ℹ️ About AYNA BOOK</h3><p>AYNA BOOK একটি Global Social Media Platform। বিশ্বের বিভিন্ন দেশের মানুষকে একসঙ্গে যুক্ত করাই আমাদের লক্ষ্য।</p><p>Email: aynabookofficeal@gmail.com</p></section>
-</main></div><footer>© 2026 AYNA BOOK. All Rights Reserved.</footer>
-<script type="module" src="./dashboard.js"></script></body></html>
+
+<header class="topbar">
+  <div class="brand">✦ AYNA BOOK</div>
+  <div class="top-actions">
+    <button aria-label="Search">⌕</button>
+    <button aria-label="Notifications">♟<span class="count">3</span></button>
+    <img id="sideAvatar" src="https://placehold.co/80x80/111/efcf62?text=AB" alt="Profile">
+  </div>
+</header>
+
+<main class="container">
+
+<section class="viral">
+  <div class="section-heading">
+    <h2>🔥 Viral News</h2>
+    <button id="refreshNewsBtn">See All →</button>
+  </div>
+  <div id="newsList" class="news-list">
+    <p>বিশ্বের সর্বশেষ সংবাদ এখানে দেখানো হবে।</p>
+  </div>
+  <p id="newsStatus"></p>
+</section>
+
+<section class="stories">
+  <div class="story"><div class="story-circle">＋</div><b>Add Story</b></div>
+  <div class="story"><div class="story-circle">🌴</div><b>Stories</b></div>
+  <div class="story"><div class="story-circle">🤝</div><b>Friends</b></div>
+  <div class="story"><div class="story-circle">🌍</div><b>Global</b></div>
+  <div class="story"><div class="story-circle">🏆</div><b>Top Fans</b></div>
+</section>
+
+<section class="composer">
+  <div class="user-heading">
+    <img id="myAvatar" src="https://placehold.co/70x70/111/efcf62?text=AB" alt="My profile">
+    <div>
+      <strong id="myName">AYNA BOOK User</strong>
+      <p>🌍 Public · আপনার গল্প শেয়ার করুন</p>
+    </div>
+  </div>
+
+  <form id="postForm">
+    <textarea id="postText" placeholder="আপনার মনের কথা লিখুন..." maxlength="3000"></textarea>
+    <label class="file-label">
+      📷 ছবি / 🎥 ভিডিও / 🎵 অডিও
+      <input type="file" id="mediaFile" accept="image/*,video/*,audio/*">
+    </label>
+    <p id="fileName"></p>
+    <progress id="uploadProgress" value="0" max="100" style="display:none"></progress>
+    <div class="post-buttons">
+      <button type="submit" id="publishBtn">✦ পোস্ট প্রকাশ করুন</button>
+      <button type="button" id="cancelPostBtn" hidden>বাতিল</button>
+    </div>
+  </form>
+  <p id="status" aria-live="polite"></p>
+</section>
+
+<section class="feed-section">
+  <div class="feed-title">
+    <h2>🌍 Global Feed</h2>
+    <input type="search" id="searchInput" placeholder="পোস্ট খুঁজুন...">
+  </div>
+  <div id="feed"></div>
+</section>
+
+<section class="profile-panel">
+  <h2>👤 My Profile</h2>
+  <p id="profileName"></p>
+  <p id="profileEmail"></p>
+  <label>প্রোফাইল ছবি পরিবর্তন
+    <input type="file" id="profilePhotoInput" accept="image/*">
+  </label>
+  <p id="profilePhotoStatus"></p>
+  <button id="shareProfileBtn">প্রোফাইল শেয়ার</button>
+  <button id="copyProfileBtn">লিংক কপি</button>
+  <p id="shareStatus"></p>
+</section>
+
+<section class="qr-panel">
+  <h2>AYNA BOOK QR</h2>
+  <p id="qrDisplayName"></p>
+  <p id="profileShareUrl"></p>
+  <div id="qrCode"></div>
+  <p id="viewPublicProfile" hidden>
+    <img id="publicAvatar" alt="Public profile">
+    <span id="publicAvatarPlaceholder"></span>
+    <strong id="publicName"></strong>
+    <span id="publicBio"></span>
+    <button id="publicShareBtn">Share Profile</button>
+  </p>
+</section>
+
+<section class="ai-panel">
+  <h2>✨ AI Assistant</h2>
+  <button data-ai="improve">লেখা সুন্দর করুন</button>
+  <button data-ai="correct">বানান সংশোধন</button>
+  <button data-ai="caption">ক্যাপশন তৈরি</button>
+  <p id="aiStatus"></p>
+  <textarea id="translateText" placeholder="অনুবাদের লেখা"></textarea>
+  <input id="targetLanguage" value="English" placeholder="ভাষা">
+  <button id="translateBtn">অনুবাদ করুন</button>
+  <p id="translationResult"></p>
+</section>
+
+<section class="location-panel">
+  <h2>🛰️ Map & Location</h2>
+  <button id="satelliteBtn">Satellite Map</button>
+  <button id="locationBtn">আমার অবস্থান</button>
+  <p id="locationStatus"></p>
+</section>
+
+<button id="logoutBtn" class="logout">Logout</button>
+
+</main>
+
+<nav class="bottom-nav">
+  <a href="#home">⌂<span>Home</span></a>
+  <a href="#feed">♟<span>Friends</span></a>
+  <a href="#feed">▶<span>Shorts</span></a>
+  <a href="#feed">♧<span>Groups</span></a>
+  <a href="#feed">♢<span>Notifications</span></a>
+  <a href="#home">▦<span>More</span></a>
+</nav>
+
+<footer>© 2026 AYNA BOOK · আমার পৃথিবী, আমার গল্প, আমার আয়না বুক</footer>
+
+<script type="module" src="./dashboard.js"></script>
+</body>
+</html>
