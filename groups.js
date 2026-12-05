@@ -1,232 +1,501 @@
-// =====================================================================
-// AYNA BOOK & AYNA MESSENGER — GROUPS MODULE (groups.js)
-// =====================================================================
-import { AynaGroups } from "./ayna-quantum-engine.js";
 
-const MSG_LOCAL_KEY = "ayna_group_messages_v1";
-let currentPlatformFilter = "all";
-let currentUser = null;
-let database = null;
-let dbApi = null;
-let liveGroupsList = [];
-let liveMessagesMap = {};
+/* =========================================================
+   AYNA BOOK — groups.js
+   File: 19
+   Feature: Group Chat Management
+   Firebase SDK: 10.14.1
+========================================================= */
 
-function showStatus(text) {
-  const el = document.getElementById("statusBanner");
-  if (!el) return;
-  el.textContent = text;
-  el.style.display = "block";
-  clearTimeout(showStatus.timer);
-  showStatus.timer = setTimeout(() => {
-    el.style.display = "none";
-  }, 3200);
-}
+import {
+  ref,
+  push,
+  set,
+  get,
+  update,
+  remove,
+  onValue,
+  query,
+  orderByChild,
+  limitToLast,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-function getLocalMessages() {
-  try {
-    return JSON.parse(localStorage.getItem(MSG_LOCAL_KEY) || "{}");
-  } catch {
-    return {};
+import { auth, db } from "./firebase.js";
+
+/* =========================
+   AUTH CHECK
+========================= */
+
+function currentUser() {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("প্রথমে লগইন করুন।");
   }
+
+  return user;
 }
 
-function saveLocalMessages(map) {
-  localStorage.setItem(MSG_LOCAL_KEY, JSON.stringify(map));
-}
+/* =========================
+   CREATE GROUP
+========================= */
 
-function populateGroupSelect(groups) {
-  const select = document.getElementById("targetGroupSelect");
-  if (!select) return;
-  const prev = select.value;
-  select.innerHTML = groups
-    .map(g => `<option value="${g.id}">[${g.platform}] ${g.name}</option>`)
-    .join("");
-  if (prev && groups.some(g => g.id === prev)) {
-    select.value = prev;
+export async function createGroup(groupName, memberUIDs = []) {
+  const user = currentUser();
+
+  const name = String(groupName || "").trim();
+
+  if (name.length < 2 || name.length > 60) {
+    throw new Error("গ্রুপের নাম ২ থেকে ৬০ অক্ষরের মধ্যে দিন।");
   }
+
+  const members = [...new Set([
+    user.uid,
+    ...memberUIDs.filter(id => typeof id === "string" && id.trim())
+  ])];
+
+  const groupRef = push(ref(db, "groups"));
+  const groupId = groupRef.key;
+
+  const memberData = {};
+
+  members.forEach(uid => {
+    memberData[uid] = {
+      role: uid === user.uid ? "admin" : "member",
+      joinedAt: Date.now()
+    };
+  });
+
+  await set(groupRef, {
+    id: groupId,
+    name,
+    createdBy: user.uid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    members: memberData
+  });
+
+  return groupId;
 }
 
-function renderGroupsUI() {
-  const groups = liveGroupsList.length ? liveGroupsList : AynaGroups.getGroups();
-  populateGroupSelect(groups);
+/* =========================
+   GET GROUP DETAILS
+========================= */
 
-  const visible = currentPlatformFilter === "all"
-    ? groups
-    : groups.filter(g => g.platform === currentPlatformFilter);
+export async function getGroup(groupId) {
+  currentUser();
 
-  const container = document.getElementById("groupsContainer");
+  const snapshot = await get(ref(db, `groups/${groupId}`));
+
+  if (!snapshot.exists()) {
+    throw new Error("গ্রুপ পাওয়া যায়নি।");
+  }
+
+  return snapshot.val();
+}
+
+/* =========================
+   CHECK MEMBERSHIP
+========================= */
+
+export async function isGroupMember(groupId, uid = auth.currentUser?.uid) {
+  if (!uid) return false;
+
+  const snapshot = await get(
+    ref(db, `groups/${groupId}/members/${uid}`)
+  );
+
+  return snapshot.exists();
+}
+
+/* =========================
+   CHECK ADMIN
+========================= */
+
+export async function isGroupAdmin(groupId, uid = auth.currentUser?.uid) {
+  if (!uid) return false;
+
+  const snapshot = await get(
+    ref(db, `groups/${groupId}/members/${uid}/role`)
+  );
+
+  return snapshot.val() === "admin";
+}
+
+/* =========================
+   ADD GROUP MEMBER
+========================= */
+
+export async function addGroupMember(groupId, memberUID) {
+  const user = currentUser();
+
+  if (!memberUID || typeof memberUID !== "string") {
+    throw new Error("সঠিক সদস্য UID দিন।");
+  }
+
+  if (!(await isGroupAdmin(groupId, user.uid))) {
+    throw new Error("শুধু গ্রুপ অ্যাডমিন সদস্য যোগ করতে পারবেন।");
+  }
+
+  await set(
+    ref(db, `groups/${groupId}/members/${memberUID}`),
+    {
+      role: "member",
+      joinedAt: Date.now()
+    }
+  );
+
+  return true;
+}
+
+/* =========================
+   REMOVE GROUP MEMBER
+========================= */
+
+export async function removeGroupMember(groupId, memberUID) {
+  const user = currentUser();
+
+  if (!(await isGroupAdmin(groupId, user.uid))) {
+    throw new Error("শুধু অ্যাডমিন সদস্য বাদ দিতে পারবেন।");
+  }
+
+  if (memberUID === user.uid) {
+    throw new Error("নিজেকে বাদ দিতে পারবেন না।");
+  }
+
+  await remove(
+    ref(db, `groups/${groupId}/members/${memberUID}`)
+  );
+
+  return true;
+}
+
+/* =========================
+   LEAVE GROUP
+========================= */
+
+export async function leaveGroup(groupId) {
+  const user = currentUser();
+
+  if (await isGroupAdmin(groupId, user.uid)) {
+    throw new Error("অন্য কাউকে অ্যাডমিন করে তারপর গ্রুপ ছাড়ুন।");
+  }
+
+  await remove(
+    ref(db, `groups/${groupId}/members/${user.uid}`)
+  );
+
+  return true;
+}
+
+/* =========================
+   CHANGE GROUP NAME
+========================= */
+
+export async function renameGroup(groupId, newName) {
+  const user = currentUser();
+
+  const name = String(newName || "").trim();
+
+  if (name.length < 2 || name.length > 60) {
+    throw new Error("গ্রুপের নাম ২ থেকে ৬০ অক্ষরের মধ্যে দিন।");
+  }
+
+  if (!(await isGroupAdmin(groupId, user.uid))) {
+    throw new Error("শুধু অ্যাডমিন গ্রুপের নাম পরিবর্তন করতে পারবেন।");
+  }
+
+  await update(ref(db, `groups/${groupId}`), {
+    name,
+    updatedAt: serverTimestamp()
+  });
+
+  return true;
+}
+
+/* =========================
+   CHANGE ADMIN
+========================= */
+
+export async function makeGroupAdmin(groupId, memberUID) {
+  const user = currentUser();
+
+  if (!(await isGroupAdmin(groupId, user.uid))) {
+    throw new Error("শুধু বর্তমান অ্যাডমিন নতুন অ্যাডমিন করতে পারবেন।");
+  }
+
+  if (!(await isGroupMember(groupId, memberUID))) {
+    throw new Error("এই ব্যক্তি গ্রুপের সদস্য নন।");
+  }
+
+  await update(
+    ref(db, `groups/${groupId}/members/${memberUID}`),
+    { role: "admin" }
+  );
+
+  return true;
+}
+
+/* =========================
+   SEND GROUP MESSAGE
+========================= */
+
+export async function sendGroupMessage(groupId, message) {
+  const user = currentUser();
+
+  const text = String(message || "").trim();
+
+  if (!text) {
+    throw new Error("মেসেজ লিখুন।");
+  }
+
+  if (text.length > 5000) {
+    throw new Error("মেসেজ সর্বোচ্চ ৫০০০ অক্ষরের হতে পারবে।");
+  }
+
+  if (!(await isGroupMember(groupId, user.uid))) {
+    throw new Error("আপনি এই গ্রুপের সদস্য নন।");
+  }
+
+  const messageRef = push(
+    ref(db, `groupMessages/${groupId}`)
+  );
+
+  await set(messageRef, {
+    id: messageRef.key,
+    senderId: user.uid,
+    senderName: user.displayName || "AYNA BOOK User",
+    text,
+    createdAt: serverTimestamp(),
+    type: "text"
+  });
+
+  await update(ref(db, `groups/${groupId}`), {
+    updatedAt: serverTimestamp(),
+    lastMessage: text.slice(0, 100)
+  });
+
+  return messageRef.key;
+}
+
+/* =========================
+   LISTEN GROUP MESSAGES
+========================= */
+
+export function listenGroupMessages(
+  groupId,
+  callback,
+  maxMessages = 100
+) {
+  const user = currentUser();
+
+  let active = true;
+
+  const messagesQuery = query(
+    ref(db, `groupMessages/${groupId}`),
+    orderByChild("createdAt"),
+    limitToLast(maxMessages)
+  );
+
+  const unsubscribe = onValue(messagesQuery, async snapshot => {
+    if (!active) return;
+
+    const membership = await get(
+      ref(db, `groups/${groupId}/members/${user.uid}`)
+    );
+
+    if (!active) return;
+
+    if (!membership.exists()) {
+      callback([]);
+      return;
+    }
+
+    const messages = [];
+
+    snapshot.forEach(child => {
+      messages.push(child.val());
+    });
+
+    callback(messages);
+  });
+
+  return () => {
+    active = false;
+    unsubscribe();
+  };
+}
+
+/* =========================
+   DELETE GROUP MESSAGE
+========================= */
+
+export async function deleteGroupMessage(groupId, messageId) {
+  const user = currentUser();
+
+  const messageRef = ref(
+    db,
+    `groupMessages/${groupId}/${messageId}`
+  );
+
+  const snapshot = await get(messageRef);
+
+  if (!snapshot.exists()) {
+    throw new Error("মেসেজ পাওয়া যায়নি।");
+  }
+
+  const message = snapshot.val();
+
+  const admin = await isGroupAdmin(groupId, user.uid);
+
+  if (message.senderId !== user.uid && !admin) {
+    throw new Error("এই মেসেজ মুছে ফেলার অনুমতি নেই।");
+  }
+
+  await remove(messageRef);
+
+  return true;
+}
+
+/* =========================
+   GET GROUP MEMBERS
+========================= */
+
+export async function getGroupMembers(groupId) {
+  const user = currentUser();
+
+  if (!(await isGroupMember(groupId, user.uid))) {
+    throw new Error("আপনি এই গ্রুপের সদস্য নন।");
+  }
+
+  const snapshot = await get(
+    ref(db, `groups/${groupId}/members`)
+  );
+
+  if (!snapshot.exists()) return [];
+
+  return Object.entries(snapshot.val()).map(([uid, data]) => ({
+    uid,
+    ...data
+  }));
+}
+
+/* =========================
+   LIST MY GROUPS
+========================= */
+
+export async function getMyGroups() {
+  const user = currentUser();
+
+  const snapshot = await get(ref(db, "groups"));
+
+  if (!snapshot.exists()) return [];
+
+  const groups = [];
+
+  snapshot.forEach(child => {
+    const group = child.val();
+
+    if (group.members?.[user.uid]) {
+      groups.push(group);
+    }
+  });
+
+  return groups.sort(
+    (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
+  );
+}
+
+/* =========================
+   LISTEN MY GROUPS
+========================= */
+
+export function listenMyGroups(callback) {
+  const user = currentUser();
+
+  const groupsRef = ref(db, "groups");
+
+  return onValue(groupsRef, snapshot => {
+    const groups = [];
+
+    snapshot.forEach(child => {
+      const group = child.val();
+
+      if (group.members?.[user.uid]) {
+        groups.push(group);
+      }
+    });
+
+    callback(groups);
+  });
+}
+
+/* =========================
+   DISPLAY GROUP MESSAGES
+========================= */
+
+export function displayGroupMessages(
+  container,
+  messages,
+  currentUID = auth.currentUser?.uid
+) {
   if (!container) return;
 
-  if (!visible.length) {
-    container.innerHTML = '<div style="font-size:30px;color:#e6eeff;">এই ক্যাটাগরিতে কোনো গ্রুপ নেই।</div>';
-    return;
-  }
+  container.replaceChildren();
 
-  const msgSource = Object.keys(liveMessagesMap).length ? liveMessagesMap : getLocalMessages();
+  messages.forEach(message => {
+    const item = document.createElement("div");
 
-  container.innerHTML = visible.map(g => {
-    const rawMsgs = msgSource[g.id];
-    const msgs = Array.isArray(rawMsgs)
-      ? rawMsgs
-      : rawMsgs && typeof rawMsgs === "object"
-        ? Object.values(rawMsgs).sort((a, b) => (b.time || 0) - (a.time || 0))
-        : [];
+    item.className =
+      message.senderId === currentUID
+        ? "ayna-group-message own"
+        : "ayna-group-message";
 
-    const msgsHtml = msgs.length
-      ? msgs.map(m => `
-          <div class="msg-item">
-            <div>${escapeHtml(m.text || "")}</div>
-            <div class="msg-meta">${escapeHtml(m.sender || "AYNA Member")} • ${new Date(m.time || Date.now()).toLocaleString("bn-BD")}</div>
-          </div>
-        `).join("")
-      : '<div class="msg-meta" style="margin-top:10px;">এখনও কোনো গ্রুপ বার্তা নেই।</div>';
+    const sender = document.createElement("strong");
+    sender.textContent = message.senderName || "User";
 
-    return `
-      <div class="group-card">
-        <span class="group-badge">${escapeHtml(g.platform)}</span>
-        <div class="group-title">${escapeHtml(g.name)}</div>
-        <div class="msg-list">${msgsHtml}</div>
-      </div>
-    `;
-  }).join("");
-}
+    const content = document.createElement("p");
+    content.textContent = message.text || "";
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+    const time = document.createElement("small");
 
-async function initFirebaseGroups() {
-  try {
-    const [initMod, jsFbMod] = await Promise.all([
-      import("./firebase-init.js").catch(() => null),
-      import("./js/firebase.js").catch(() => null)
-    ]);
+    const timestamp =
+      typeof message.createdAt === "number"
+        ? message.createdAt
+        : Date.now();
 
-    const auth = initMod?.auth || jsFbMod?.auth || null;
-    database = initMod?.database || jsFbMod?.database || null;
-    if (!auth || !database) return;
+    time.textContent = new Date(timestamp).toLocaleString();
 
-    const [
-      { onAuthStateChanged },
-      { ref, push, set, onValue }
-    ] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js")
-    ]);
-
-    dbApi = { ref, push, set, onValue };
-
-    onAuthStateChanged(auth, user => {
-      currentUser = user || null;
-      if (!currentUser) return;
-
-      onValue(ref(database, "aynaGroups"), snap => {
-        const val = snap.val();
-        if (val) {
-          liveGroupsList = Object.entries(val)
-            .map(([id, item]) => ({ id, ...item }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          renderGroupsUI();
-        }
-      });
-
-      onValue(ref(database, "aynaGroupMessages"), snap => {
-        liveMessagesMap = snap.val() || {};
-        renderGroupsUI();
-      });
-    });
-  } catch (err) {
-    console.warn("Groups running in local mode:", err);
-  }
-}
-
-document.getElementById("createGroupBtn")?.addEventListener("click", async () => {
-  const platform = document.getElementById("groupPlatformSelect")?.value || "AYNA BOOK";
-  const nameInput = document.getElementById("newGroupNameInput");
-  const name = (nameInput?.value || "").trim();
-
-  if (!name) {
-    showStatus("গ্রুপের নাম লিখুন");
-    return;
-  }
-
-  if (currentUser && database && dbApi) {
-    try {
-      const newRef = dbApi.push(dbApi.ref(database, "aynaGroups"));
-      await dbApi.set(newRef, {
-        platform,
-        name,
-        createdBy: currentUser.uid,
-        createdAt: Date.now()
-      });
-      nameInput.value = "";
-      showStatus(`"${name}" (${platform}) লাইভ গ্রুপ তৈরি হয়েছে`);
-      return;
-    } catch (err) {
-      console.error("Firebase group create error:", err);
-    }
-  }
-
-  const created = AynaGroups.createGroup(platform, name);
-  if (created) {
-    nameInput.value = "";
-    renderGroupsUI();
-    showStatus(`"${created.name}" (${created.platform}) তৈরি হয়েছে`);
-  }
-});
-
-document.getElementById("sendGroupMsgBtn")?.addEventListener("click", async () => {
-  const groupId = document.getElementById("targetGroupSelect")?.value;
-  const msgInput = document.getElementById("groupMessageInput");
-  const text = (msgInput?.value || "").trim();
-
-  if (!groupId || !text) {
-    showStatus("গ্রুপ নির্বাচন করে বার্তা লিখুন");
-    return;
-  }
-
-  const senderName = currentUser?.displayName || currentUser?.email || "AYNA Member";
-
-  if (currentUser && database && dbApi) {
-    try {
-      const msgRef = dbApi.push(dbApi.ref(database, `aynaGroupMessages/${groupId}`));
-      await dbApi.set(msgRef, {
-        text,
-        sender: senderName,
-        uid: currentUser.uid,
-        time: Date.now()
-      });
-      msgInput.value = "";
-      showStatus("গ্রুপে লাইভ বার্তা পাঠানো হয়েছে");
-      return;
-    } catch (err) {
-      console.error("Firebase group msg error:", err);
-    }
-  }
-
-  const map = getLocalMessages();
-  if (!Array.isArray(map[groupId])) map[groupId] = [];
-  map[groupId].unshift({
-    text,
-    sender: senderName,
-    time: Date.now()
+    item.append(sender, content, time);
+    container.appendChild(item);
   });
-  saveLocalMessages(map);
-  msgInput.value = "";
-  renderGroupsUI();
-  showStatus("গ্রুপে বার্তা পাঠানো হয়েছে");
-});
 
-document.querySelectorAll(".group-filter-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    currentPlatformFilter = btn.getAttribute("data-platform") || "all";
-    renderGroupsUI();
+  container.scrollTop = container.scrollHeight;
+}
+
+/* =========================
+   DISPLAY GROUP LIST
+========================= */
+
+export function displayGroupList(container, groups) {
+  if (!container) return;
+
+  container.replaceChildren();
+
+  groups.forEach(group => {
+    const item = document.createElement("button");
+
+    item.type = "button";
+    item.className = "ayna-group-item";
+    item.dataset.groupId = group.id;
+
+    const name = document.createElement("strong");
+    name.textContent = group.name || "Unnamed Group";
+
+    const lastMessage = document.createElement("small");
+    lastMessage.textContent = group.lastMessage || "নতুন গ্রুপ";
+
+    item.append(name, lastMessage);
+    container.appendChild(item);
   });
-});
-
-renderGroupsUI();
-initFirebaseGroups();
+}
