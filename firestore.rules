@@ -4,113 +4,40 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(uid) {
-      return signedIn() && request.auth.uid == uid;
-    }
-
-    function validText(value, maxLength) {
-      return value is string && value.size() <= maxLength;
-    }
-
-    // MEMBER PROFILES
-    match /users/{uid} {
-      allow read: if signedIn();
-
-      allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly([
-          'name',
-          'email',
-          'phone',
-          'photoURL',
-          'createdAt',
-          'updatedAt'
-        ]);
-
-      allow update: if isOwner(uid)
-        && request.resource.data.diff(resource.data)
-          .affectedKeys().hasOnly([
-            'name',
-            'phone',
-            'photoURL',
-            'updatedAt'
-          ]);
+    // ব্যবহারকারীর নিজস্ব প্রোফাইল
+    match /users/{userId} {
+      allow create, read, update:
+        if request.auth != null
+        && request.auth.uid == userId;
 
       allow delete: if false;
     }
 
-    // POSTS
+    // পোস্টের নিরাপত্তা
     match /posts/{postId} {
 
-      allow read: if signedIn()
-        && (
-          resource.data.isPublic == true
-          || resource.data.uid == request.auth.uid
+      // প্রকাশ্য পোস্ট সবাই পড়তে পারবে।
+      // ব্যক্তিগত পোস্ট শুধু মালিক পড়তে পারবেন।
+      allow read:
+        if resource.data.isPublic == true
+        || (
+          request.auth != null
+          && resource.data.uid == request.auth.uid
         );
 
-      allow create: if signedIn()
+      // লগইন করা ব্যবহারকারী নিজের নামে পোস্ট তৈরি করতে পারবেন।
+      allow create:
+        if request.auth != null
         && request.resource.data.uid == request.auth.uid
-        && validText(request.resource.data.text, 3000)
-        && request.resource.data.likes == 0
-        && request.resource.data.commentCount == 0
-        && request.resource.data.likedBy.size() == 0;
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 3000
+        && request.resource.data.isPublic is bool;
 
-      allow update: if signedIn()
-        && (
-          // OWNER CAN EDIT OWN POST
-          (
-            resource.data.uid == request.auth.uid
-            && request.resource.data.uid == resource.data.uid
-          )
-
-          ||
-
-          // LIKE COUNT UPDATE
-          (
-            request.resource.data.diff(resource.data)
-              .affectedKeys().hasOnly(['likes', 'likedBy'])
-            && request.resource.data.likedBy is list
-            && request.resource.data.likes is int
-            && request.resource.data.likes >= 0
-          )
-
-          ||
-
-          // COMMENT COUNT UPDATE
-          (
-            request.resource.data.diff(resource.data)
-              .affectedKeys().hasOnly(['commentCount'])
-            && request.resource.data.commentCount is int
-            && request.resource.data.commentCount >= 0
-          )
-        );
-
-      allow delete: if signedIn()
+      // শুধু পোস্টের মালিক পরিবর্তন বা মুছতে পারবেন।
+      allow update, delete:
+        if request.auth != null
         && resource.data.uid == request.auth.uid;
-
-      // COMMENTS
-      match /comments/{commentId} {
-
-        allow read: if signedIn();
-
-        allow create: if signedIn()
-          && request.resource.data.uid == request.auth.uid
-          && validText(request.resource.data.text, 1000)
-          && request.resource.data.keys().hasOnly([
-            'uid',
-            'author',
-            'text',
-            'createdAt'
-          ]);
-
-        allow update: if false;
-
-        allow delete: if signedIn()
-          && resource.data.uid == request.auth.uid;
-      }
     }
   }
 }
