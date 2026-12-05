@@ -1,139 +1,477 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050505">
-<title>AYNA BOOK - Global Social Community</title>
-<link rel="stylesheet" href="./dashboard.css">
+<title>AYNA BOOK — আমার পৃথিবী</title>
+
+<link rel="stylesheet" href="./dashboard.css?v=2">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
+
 <body>
 
 <header class="topbar">
-  <div class="brand">✦ AYNA BOOK</div>
+  <a class="brand" href="#home">✦ <span>AYNA BOOK</span></a>
+
   <div class="top-actions">
-    <button aria-label="Search">⌕</button>
-    <button aria-label="Notifications">♟<span class="count">3</span></button>
-    <img id="sideAvatar" src="https://placehold.co/80x80/111/efcf62?text=AB" alt="Profile">
+    <span id="headerUser">লোড হচ্ছে…</span>
+    <button id="logoutBtn" class="outline-btn">লগআউট</button>
   </div>
 </header>
 
-<main class="container">
+<div class="search-wrap">
+  <input
+    id="globalSearch"
+    type="search"
+    placeholder="🔎 Global পোস্ট খুঁজুন…"
+  >
+  <button id="searchBtn">খুঁজুন</button>
+</div>
 
-<section class="viral">
-  <div class="section-heading">
-    <h2>🔥 Viral News</h2>
-    <button id="refreshNewsBtn">See All →</button>
-  </div>
-  <div id="newsList" class="news-list">
-    <p>বিশ্বের সর্বশেষ সংবাদ এখানে দেখানো হবে।</p>
-  </div>
-  <p id="newsStatus"></p>
-</section>
+<div class="layout">
 
-<section class="stories">
-  <div class="story"><div class="story-circle">＋</div><b>Add Story</b></div>
-  <div class="story"><div class="story-circle">🌴</div><b>Stories</b></div>
-  <div class="story"><div class="story-circle">🤝</div><b>Friends</b></div>
-  <div class="story"><div class="story-circle">🌍</div><b>Global</b></div>
-  <div class="story"><div class="story-circle">🏆</div><b>Top Fans</b></div>
-</section>
+  <aside class="sidebar">
 
-<section class="composer">
-  <div class="user-heading">
-    <img id="myAvatar" src="https://placehold.co/70x70/111/efcf62?text=AB" alt="My profile">
-    <div>
-      <strong id="myName">AYNA BOOK User</strong>
-      <p>🌍 Public · আপনার গল্প শেয়ার করুন</p>
-    </div>
-  </div>
+    <section class="profile-mini">
 
-  <form id="postForm">
-    <textarea id="postText" placeholder="আপনার মনের কথা লিখুন..." maxlength="3000"></textarea>
-    <label class="file-label">
-      📷 ছবি / 🎥 ভিডিও / 🎵 অডিও
-      <input type="file" id="mediaFile" accept="image/*,video/*,audio/*">
-    </label>
-    <p id="fileName"></p>
-    <progress id="uploadProgress" value="0" max="100" style="display:none"></progress>
-    <div class="post-buttons">
-      <button type="submit" id="publishBtn">✦ পোস্ট প্রকাশ করুন</button>
-      <button type="button" id="cancelPostBtn" hidden>বাতিল</button>
-    </div>
-  </form>
-  <p id="status" aria-live="polite"></p>
-</section>
+      <img
+        id="profilePhoto"
+        src="https://placehold.co/96x96?text=AB"
+        alt="প্রোফাইল"
+      >
 
-<section class="feed-section">
-  <div class="feed-title">
-    <h2>🌍 Global Feed</h2>
-    <input type="search" id="searchInput" placeholder="পোস্ট খুঁজুন...">
-  </div>
-  <div id="feed"></div>
-</section>
+      <div>
+        <b id="profileName">ব্যবহারকারী</b>
+        <small id="profileEmail"></small>
+      </div>
 
-<section class="profile-panel">
-  <h2>👤 My Profile</h2>
-  <p id="profileName"></p>
-  <p id="profileEmail"></p>
-  <label>প্রোফাইল ছবি পরিবর্তন
-    <input type="file" id="profilePhotoInput" accept="image/*">
-  </label>
-  <p id="profilePhotoStatus"></p>
-  <button id="shareProfileBtn">প্রোফাইল শেয়ার</button>
-  <button id="copyProfileBtn">লিংক কপি</button>
-  <p id="shareStatus"></p>
-</section>
+      <p>🌐 Global Social Community</p>
 
-<section class="qr-panel">
-  <h2>AYNA BOOK QR</h2>
-  <p id="qrDisplayName"></p>
-  <p id="profileShareUrl"></p>
-  <div id="qrCode"></div>
-  <p id="viewPublicProfile" hidden>
-    <img id="publicAvatar" alt="Public profile">
-    <span id="publicAvatarPlaceholder"></span>
-    <strong id="publicName"></strong>
-    <span id="publicBio"></span>
-    <button id="publicShareBtn">Share Profile</button>
-  </p>
-</section>
+    </section>
 
-<section class="ai-panel">
-  <h2>✨ AI Assistant</h2>
-  <button data-ai="improve">লেখা সুন্দর করুন</button>
-  <button data-ai="correct">বানান সংশোধন</button>
-  <button data-ai="caption">ক্যাপশন তৈরি</button>
-  <p id="aiStatus"></p>
-  <textarea id="translateText" placeholder="অনুবাদের লেখা"></textarea>
-  <input id="targetLanguage" value="English" placeholder="ভাষা">
-  <button id="translateBtn">অনুবাদ করুন</button>
-  <p id="translationResult"></p>
-</section>
+    <nav class="side-nav" aria-label="প্রধান মেনু">
 
-<section class="location-panel">
-  <h2>🛰️ Map & Location</h2>
-  <button id="satelliteBtn">Satellite Map</button>
-  <button id="locationBtn">আমার অবস্থান</button>
-  <p id="locationStatus"></p>
-</section>
+      <button class="nav-btn active" data-view="home">
+        🏠 Home Dashboard
+      </button>
 
-<button id="logoutBtn" class="logout">Logout</button>
+      <button class="nav-btn" data-view="feed">
+        🌍 Global Feed
+      </button>
 
-</main>
+      <button class="nav-btn" data-view="create">
+        ➕ Create Post
+      </button>
 
-<nav class="bottom-nav">
-  <a href="#home">⌂<span>Home</span></a>
-  <a href="#feed">♟<span>Friends</span></a>
-  <a href="#feed">▶<span>Shorts</span></a>
-  <a href="#feed">♧<span>Groups</span></a>
-  <a href="#feed">♢<span>Notifications</span></a>
-  <a href="#home">▦<span>More</span></a>
-</nav>
+      <button class="nav-btn" data-view="news">
+        🔥 Trending News
+      </button>
 
-<footer>© 2026 AYNA BOOK · আমার পৃথিবী, আমার গল্প, আমার আয়না বুক</footer>
+      <button class="nav-btn" data-view="ai">
+        ✨ AI Assistant
+      </button>
 
-<script type="module" src="./dashboard.js"></script>
+      <button class="nav-btn" data-view="translator">
+        🌐 Translator
+      </button>
+
+      <button class="nav-btn" data-view="map">
+        🛰️ Map & Location
+      </button>
+
+      <button class="nav-btn" data-view="profile">
+        👤 My Profile
+      </button>
+
+      <button class="nav-btn" data-view="qr">
+        ▣ QR & Share
+      </button>
+
+      <button class="nav-btn" data-view="about">
+        🌎 About AYNA BOOK
+      </button>
+
+    </nav>
+
+  </aside>
+
+  <main class="content">
+
+    <div
+      id="dashboardStatus"
+      class="notice"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- HOME DASHBOARD -->
+
+    <section class="view active" id="view-home">
+
+      <div class="welcome">
+
+        <p class="eyebrow">WELCOME TO AYNA BOOK</p>
+
+        <h1>বিশ্বের মানুষের সঙ্গে যুক্ত হোন</h1>
+
+        <p>আমার পৃথিবী, আমার গল্প, আমার আয়না বুক।</p>
+
+      </div>
+
+      <h2>⭐ AYNA BOOK Features</h2>
+
+      <div class="feature-grid">
+
+        <button class="feature-card" data-view="feed">
+          <span>📰</span>Global Feed
+        </button>
+
+        <button class="feature-card" data-view="create">
+          <span>✍️</span>Create Post
+        </button>
+
+        <button class="feature-card" data-view="ai">
+          <span>✨</span>AI Assistant
+        </button>
+
+        <button class="feature-card" data-view="news">
+          <span>🔥</span>Trending News
+        </button>
+
+        <button class="feature-card" data-view="translator">
+          <span>🌐</span>Translator
+        </button>
+
+        <button class="feature-card" data-view="map">
+          <span>🛰️</span>Satellite Map
+        </button>
+
+        <button class="feature-card" data-view="profile">
+          <span>👤</span>My Profile
+        </button>
+
+        <button class="feature-card" data-view="qr">
+          <span>▣</span>Account QR
+        </button>
+
+        <button class="feature-card" data-view="about">
+          <span>🌍</span>About AYNA BOOK
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- GLOBAL FEED -->
+
+    <section class="view" id="view-feed">
+
+      <h1>🌍 Global Feed</h1>
+
+      <p class="muted">
+        সবার প্রকাশ্য পোস্ট এখানে দেখা যাবে।
+      </p>
+
+      <div id="feedList" class="feed-list">
+        <p>পোস্ট লোড হচ্ছে…</p>
+      </div>
+
+    </section>
+
+    <!-- CREATE POST -->
+
+    <section class="view" id="view-create">
+
+      <h1>✍️ Create Post</h1>
+
+      <form id="postForm" class="panel-form">
+
+        <label for="postText">আপনার গল্প লিখুন</label>
+
+        <textarea
+          id="postText"
+          rows="5"
+          maxlength="3000"
+          required
+          placeholder="আপনার মনের কথা লিখুন…"
+        ></textarea>
+
+        <label class="checkline">
+          <input
+            id="postPublic"
+            type="checkbox"
+            checked
+          >
+          সবার জন্য প্রকাশ করুন
+        </label>
+
+        <button
+          class="primary"
+          id="publishBtn"
+          type="submit"
+        >
+          পোস্ট প্রকাশ করুন
+        </button>
+
+      </form>
+
+    </section>
+
+    <!-- TRENDING NEWS -->
+
+    <section class="view" id="view-news">
+
+      <h1>🔥 Trending News</h1>
+
+      <p class="muted">
+        বাহ্যিক সংবাদ ফিড থেকে সাম্প্রতিক শিরোনাম।
+      </p>
+
+      <button class="primary" id="loadNewsBtn">
+        সংবাদ লোড / রিফ্রেশ
+      </button>
+
+      <div id="newsList" class="feed-list"></div>
+
+    </section>
+
+    <!-- AI ASSISTANT -->
+
+    <section class="view" id="view-ai">
+
+      <h1>✨ AI Assistant</h1>
+
+      <p class="muted">
+        AI চালাতে নিরাপদ সার্ভার API সংযোগ প্রয়োজন।
+        ব্রাউজারে গোপন API key রাখা নিরাপদ নয়।
+      </p>
+
+      <div class="panel-form">
+
+        <label for="aiQuestion">আপনার প্রশ্ন</label>
+
+        <textarea
+          id="aiQuestion"
+          rows="3"
+          placeholder="আপনার প্রশ্ন লিখুন…"
+        ></textarea>
+
+        <button class="primary" id="askAiBtn">
+          AI-কে জিজ্ঞাসা করুন
+        </button>
+
+        <p id="aiAnswer" class="result">
+          AI সার্ভার সংযুক্ত না থাকলে এখানে উত্তর তৈরি হবে না।
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- TRANSLATOR -->
+
+    <section class="view" id="view-translator">
+
+      <h1>🌐 Translator</h1>
+
+      <div class="panel-form">
+
+        <label for="translateInput">
+          যে লেখা অনুবাদ করবেন
+        </label>
+
+        <textarea
+          id="translateInput"
+          rows="4"
+          placeholder="লেখা লিখুন…"
+        ></textarea>
+
+        <div class="two-col">
+
+          <label>
+            যে ভাষা থেকে
+
+            <select id="sourceLang">
+
+              <option value="auto">স্বয়ংক্রিয়</option>
+              <option value="bn">বাংলা</option>
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+              <option value="hi">हिन्दी</option>
+
+            </select>
+          </label>
+
+          <label>
+            যে ভাষায়
+
+            <select id="targetLang">
+
+              <option value="en">English</option>
+              <option value="bn">বাংলা</option>
+              <option value="ar">العربية</option>
+              <option value="hi">हिन्दी</option>
+              <option value="fr">Français</option>
+              <option value="es">Español</option>
+
+            </select>
+          </label>
+
+        </div>
+
+        <button class="primary" id="translateBtn">
+          অনুবাদ করুন
+        </button>
+
+        <p
+          id="translationResult"
+          class="result"
+          aria-live="polite"
+        ></p>
+
+      </div>
+
+    </section>
+
+    <!-- MAP & LOCATION -->
+
+    <section class="view" id="view-map">
+
+      <h1>🛰️ Map & Location</h1>
+
+      <p class="muted">
+        আপনার অনুমতি দিলে অবস্থান মানচিত্রে দেখানো হবে।
+      </p>
+
+      <button class="primary" id="locateBtn">
+        আমার অবস্থান দেখান
+      </button>
+
+      <p id="locationText" class="result"></p>
+
+      <iframe
+        id="mapFrame"
+        title="OpenStreetMap"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=88.0%2C20.5%2C93.0%2C26.7&amp;layer=mapnik"
+      ></iframe>
+
+    </section>
+
+    <!-- MY PROFILE -->
+
+    <section class="view" id="view-profile">
+
+      <h1>👤 My Profile</h1>
+
+      <div class="panel-form">
+
+        <img
+          id="largeAvatar"
+          class="large-avatar"
+          src="https://placehold.co/100x100?text=AB"
+          alt="প্রোফাইল ছবি"
+        >
+
+        <p>
+          নাম:
+          <b id="nameValue">—</b>
+        </p>
+
+        <p>
+          ইমেইল:
+          <b id="emailValue">—</b>
+        </p>
+
+        <p>
+          মোবাইল:
+          <b id="phoneValue">—</b>
+        </p>
+
+        <label for="editName">
+          নাম পরিবর্তন
+        </label>
+
+        <input
+          id="editName"
+          maxlength="60"
+        >
+
+        <label for="editPhone">
+          মোবাইল নম্বর
+        </label>
+
+        <input
+          id="editPhone"
+          type="tel"
+          maxlength="16"
+        >
+
+        <button class="primary" id="saveProfileBtn">
+          প্রোফাইল সংরক্ষণ
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- QR & SHARE -->
+
+    <section class="view" id="view-qr">
+
+      <h1>▣ QR & Share</h1>
+
+      <p class="muted">
+        আপনার অ্যাকাউন্টের ইমেইল দিয়ে QR তৈরি করা হয়েছে।
+      </p>
+
+      <div id="accountQr" class="qr-box"></div>
+
+      <p id="qrLabel" class="result"></p>
+
+    </section>
+
+    <!-- ABOUT -->
+
+    <section class="view" id="view-about">
+
+      <h1>🌎 About AYNA BOOK</h1>
+
+      <div class="panel-form">
+
+        <h2>
+          আমার পৃথিবী, আমার গল্প, আমার আয়না বুক
+        </h2>
+
+        <p>
+          AYNA BOOK একটি সামাজিক যোগাযোগ প্ল্যাটফর্মের প্রকল্প।
+          এখানে ব্যবহারকারীরা অ্যাকাউন্ট তৈরি, পোস্ট প্রকাশ,
+          অনুবাদ এবং অন্যান্য ডিজিটাল সুবিধা ব্যবহার করতে পারবেন।
+        </p>
+
+        <p class="muted">
+          যে সুবিধার জন্য বাহ্যিক API বা Firebase কনফিগারেশন
+          প্রয়োজন, সেটি সংযোগ না করা পর্যন্ত সচল বলে দাবি করা হবে না।
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<footer>
+  © <span id="year"></span> AYNA BOOK. All Rights Reserved.
+</footer>
+
+<script type="module" src="./dashboard.js?v=2"></script>
+
 </body>
 </html>
