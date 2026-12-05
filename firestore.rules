@@ -4,40 +4,88 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ব্যবহারকারীর নিজস্ব প্রোফাইল
-    match /users/{userId} {
-      allow create, read, update:
-        if request.auth != null
-        && request.auth.uid == userId;
+    /* =========================================
+       USER PROFILE SECURITY
+       ========================================= */
 
+    match /users/{userId} {
+
+      // ব্যবহারকারী শুধু নিজের প্রোফাইল পড়তে পারবেন
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+
+      // নিজের প্রোফাইল তৈরি
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.uid == userId;
+
+      // নিজের প্রোফাইল আপডেট
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.uid == userId;
+
+      // প্রোফাইল ডিলিট আপাতত বন্ধ
       allow delete: if false;
     }
 
-    // পোস্টের নিরাপত্তা
+
+    /* =========================================
+       SOCIAL POSTS SECURITY
+       ========================================= */
+
     match /posts/{postId} {
 
-      // প্রকাশ্য পোস্ট সবাই পড়তে পারবে।
-      // ব্যক্তিগত পোস্ট শুধু মালিক পড়তে পারবেন।
-      allow read:
-        if resource.data.isPublic == true
-        || (
+      // Public পোস্ট সবাই পড়তে পারবেন।
+      // Private পোস্ট শুধু পোস্টের মালিক পড়তে পারবেন।
+      allow read: if
+        resource.data.isPublic == true
+        ||
+        (
           request.auth != null
           && resource.data.uid == request.auth.uid
         );
 
-      // লগইন করা ব্যবহারকারী নিজের নামে পোস্ট তৈরি করতে পারবেন।
-      allow create:
-        if request.auth != null
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 3000
-        && request.resource.data.isPublic is bool;
 
-      // শুধু পোস্টের মালিক পরিবর্তন বা মুছতে পারবেন।
-      allow update, delete:
-        if request.auth != null
+      // লগইন করা ব্যবহারকারী নিজের পোস্ট তৈরি করতে পারবেন
+      allow create: if
+        request.auth != null
+
+        && request.resource.data.uid == request.auth.uid
+
+        && request.resource.data.text is string
+
+        && request.resource.data.text.size() > 0
+
+        && request.resource.data.text.size() <= 3000
+
+        && request.resource.data.authorName is string
+
+        && request.resource.data.isPublic is bool
+
+        && request.resource.data.createdAt is timestamp;
+
+
+      // পোস্টের মালিক নিজের পোস্ট আপডেট করতে পারবেন
+      allow update: if
+        request.auth != null
+
+        && resource.data.uid == request.auth.uid
+
+        && request.resource.data.uid == resource.data.uid;
+
+
+      // পোস্টের মালিক নিজের পোস্ট মুছতে পারবেন
+      allow delete: if
+        request.auth != null
         && resource.data.uid == request.auth.uid;
     }
+
+
+    /* =========================================
+       DEFAULT SECURITY
+       ========================================= */
+
+    // অন্য কোনো Collection-এর অনুমতি স্বয়ংক্রিয়ভাবে দেওয়া হবে না।
+
   }
 }
