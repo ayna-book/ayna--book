@@ -3,45 +3,114 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      function isOwner() {
-        return request.auth != null && request.auth.uid == userId;
-      }
 
-      allow create: if isOwner()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.emailVerified == false
-        && request.resource.data.accountType == "personal"
-        && request.resource.data.plan == "free"
-        && request.resource.data.status == "active"
-        && request.resource.data.profileLocked == true
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    // MEMBER PROFILES
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
-          "uid", "name", "email", "phone", "photoURL", "emailVerified",
-          "accountType", "plan", "status", "profileLocked", "createdAt", "updatedAt"
+          'name',
+          'email',
+          'phone',
+          'photoURL',
+          'createdAt',
+          'updatedAt'
         ]);
 
-      allow read: if isOwner();
-
-      allow update: if isOwner()
-        && request.resource.data.uid == resource.data.uid
-        && request.resource.data.email == resource.data.email
-        && request.resource.data.accountType == resource.data.accountType
-        && request.resource.data.plan == resource.data.plan
-        && request.resource.data.status == resource.data.status
-        && request.resource.data.profileLocked == resource.data.profileLocked
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.emailVerified is bool
-        && (
-          request.resource.data.emailVerified == resource.data.emailVerified
-          || (request.resource.data.emailVerified == true
-              && request.auth.token.email_verified == true)
-        )
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          "name", "phone", "photoURL", "emailVerified", "updatedAt"
-        ]);
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'name',
+            'phone',
+            'photoURL',
+            'updatedAt'
+          ]);
 
       allow delete: if false;
+    }
+
+    // POSTS
+    match /posts/{postId} {
+
+      allow read: if signedIn()
+        && (
+          resource.data.isPublic == true
+          || resource.data.uid == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && validText(request.resource.data.text, 3000)
+        && request.resource.data.likes == 0
+        && request.resource.data.commentCount == 0
+        && request.resource.data.likedBy.size() == 0;
+
+      allow update: if signedIn()
+        && (
+          // OWNER CAN EDIT OWN POST
+          (
+            resource.data.uid == request.auth.uid
+            && request.resource.data.uid == resource.data.uid
+          )
+
+          ||
+
+          // LIKE COUNT UPDATE
+          (
+            request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['likes', 'likedBy'])
+            && request.resource.data.likedBy is list
+            && request.resource.data.likes is int
+            && request.resource.data.likes >= 0
+          )
+
+          ||
+
+          // COMMENT COUNT UPDATE
+          (
+            request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['commentCount'])
+            && request.resource.data.commentCount is int
+            && request.resource.data.commentCount >= 0
+          )
+        );
+
+      allow delete: if signedIn()
+        && resource.data.uid == request.auth.uid;
+
+      // COMMENTS
+      match /comments/{commentId} {
+
+        allow read: if signedIn();
+
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && validText(request.resource.data.text, 1000)
+          && request.resource.data.keys().hasOnly([
+            'uid',
+            'author',
+            'text',
+            'createdAt'
+          ]);
+
+        allow update: if false;
+
+        allow delete: if signedIn()
+          && resource.data.uid == request.auth.uid;
+      }
     }
   }
 }
