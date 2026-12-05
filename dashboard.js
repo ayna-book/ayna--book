@@ -1,17 +1,29 @@
 
-/* =========================================================
-   AYNA BOOK — DASHBOARD JAVASCRIPT
+/* =====================================================
+   🌐 AYNA BOOK
+   DASHBOARD JAVASCRIPT
    File: dashboard.js
    Firebase SDK: 10.12.2
-   ========================================================= */
+   ===================================================== */
 
-import { auth, firestore } from "./firebase.js";
+import {
+  auth,
+  database,
+  firestore
+} from "./firebase.js";
 
 import {
   onAuthStateChanged,
   signOut,
+  reload,
   updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  ref,
+  get,
+  update
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 import {
   collection,
@@ -19,7 +31,6 @@ import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
   query,
   where,
   orderBy,
@@ -28,22 +39,25 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-
-/* =========================================================
-   1. GLOBAL VARIABLES
-   ========================================================= */
-
-let currentUser = null;
-let unsubscribeFeed = null;
-let allPosts = [];
-let currentFeedTab = "global";
+// =====================================================
+// GLOBAL VARIABLES
+// =====================================================
 
 const $ = (id) => document.getElementById(id);
 
+let currentUser = null;
+let profileData = {};
+let unsubscribeFeed = null;
+let allPosts = [];
+let currentFeedTab = "global";
+let dashboardStarted = false;
 
-/* =========================================================
-   2. COMMON HELPERS
-   ========================================================= */
+const DEFAULT_AVATAR =
+  "https://placehold.co/100x100?text=AYNA";
+
+// =====================================================
+// MESSAGE
+// =====================================================
 
 function showStatus(message, type = "info") {
   const box = $("dashboardStatus");
@@ -52,32 +66,55 @@ function showStatus(message, type = "info") {
 
   box.textContent = message;
   box.dataset.type = type;
-
   box.style.display = "block";
 
-  if (type === "error") {
-    box.style.color = "#ff7777";
-  } else if (type === "success") {
-    box.style.color = "#48c78e";
-  } else {
-    box.style.color = "#f3d477";
-  }
+  box.style.color =
+    type === "error" ? "#ff7777" :
+    type === "success" ? "#48c78e" :
+    "#f3d477";
 }
 
 function clearStatus() {
   const box = $("dashboardStatus");
 
-  if (box) {
-    box.textContent = "";
-    box.style.display = "none";
-  }
+  if (!box) return;
+
+  box.textContent = "";
+  box.style.display = "none";
 }
 
-function setButtonLoading(button, loading, normalText) {
-  if (!button) return;
+// =====================================================
+// HELPERS
+// =====================================================
 
-  button.disabled = loading;
-  button.textContent = loading ? "অপেক্ষা করুন..." : normalText;
+function safeText(value, fallback = "") {
+  if (
+    value === null ||
+    value === undefined ||
+    String(value).trim() === ""
+  ) {
+    return fallback;
+  }
+
+  return String(value);
+}
+
+function getUserName() {
+  return (
+    profileData.fullName ||
+    profileData.name ||
+    currentUser?.displayName ||
+    currentUser?.email?.split("@")[0] ||
+    "AYNA BOOK User"
+  );
+}
+
+function getUserPhoto() {
+  return (
+    profileData.photoURL ||
+    currentUser?.photoURL ||
+    DEFAULT_AVATAR
+  );
 }
 
 function safeDate(timestamp) {
@@ -97,9 +134,7 @@ function safeDate(timestamp) {
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
 
-  if (className) {
-    element.className = className;
-  }
+  if (className) element.className = className;
 
   if (text !== undefined && text !== null) {
     element.textContent = String(text);
@@ -108,22 +143,18 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-function getDefaultAvatar() {
-  return "https://placehold.co/100x100?text=AB";
+function setButtonLoading(button, loading, normalText) {
+  if (!button) return;
+
+  button.disabled = loading;
+  button.textContent = loading
+    ? "অপেক্ষা করুন..."
+    : normalText;
 }
 
-function getUserName() {
-  return (
-    currentUser?.displayName ||
-    currentUser?.email?.split("@")[0] ||
-    "AYNA BOOK User"
-  );
-}
-
-
-/* =========================================================
-   3. NAVIGATION
-   ========================================================= */
+// =====================================================
+// NAVIGATION
+// =====================================================
 
 function openView(viewName) {
   const target = $("view-" + viewName);
@@ -162,99 +193,87 @@ function setupNavigation() {
   });
 }
 
-
-/* =========================================================
-   4. AUTHENTICATION CHECK
-   ========================================================= */
-
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    window.location.replace("./index.html");
-    return;
-  }
-
-  currentUser = user;
-
-  await loadUserProfile();
-  setupDashboard();
-});
-
-
-/* =========================================================
-   5. LOAD USER PROFILE
-   ========================================================= */
+// =====================================================
+// LOAD USER PROFILE
+// =====================================================
 
 async function loadUserProfile() {
   if (!currentUser) return;
 
   try {
-    const userRef = doc(firestore, "users", currentUser.uid);
-    const userSnapshot = await getDoc(userRef);
+    const userRef = ref(
+      database,
+      "users/" + currentUser.uid
+    );
 
-    let profileData = {};
+    const snapshot = await get(userRef);
 
-    if (userSnapshot.exists()) {
-      profileData = userSnapshot.data();
+    profileData = snapshot.exists()
+      ? snapshot.val() || {}
+      : {};
+
+    // Firestore fallback for older records
+    if (!profileData.fullName && !profileData.name) {
+      try {
+        const firestoreUser = await getDoc(
+          doc(firestore, "users", currentUser.uid)
+        );
+
+        if (firestoreUser.exists()) {
+          profileData = {
+            ...firestoreUser.data(),
+            ...profileData
+          };
+        }
+      } catch (error) {
+        console.warn("Firestore profile fallback:", error);
+      }
     }
 
-    const name =
-      profileData.name ||
-      currentUser.displayName ||
-      "AYNA BOOK User";
+    const name = getUserName();
 
-    const email =
-      profileData.email ||
-      currentUser.email ||
-      "";
+    const email = safeText(
+      currentUser.email || profileData.email
+    );
 
-    const phone =
-      profileData.phone ||
-      "";
+    const phone = safeText(
+      profileData.phone || currentUser.phoneNumber
+    );
 
-    const photo =
-      profileData.photoURL ||
-      currentUser.photoURL ||
-      getDefaultAvatar();
+    const photo = getUserPhoto();
 
-    if ($("headerUser")) {
-      $("headerUser").textContent = name;
-    }
+    const imageIds = [
+      "profilePhoto",
+      "largeAvatar",
+      "composerAvatar",
+      "profilePageAvatar"
+    ];
 
-    if ($("profileName")) {
-      $("profileName").textContent = name;
-    }
+    imageIds.forEach((id) => {
+      const image = $(id);
 
-    if ($("profileEmail")) {
-      $("profileEmail").textContent = email;
-    }
+      if (!image) return;
 
-    if ($("profilePhoto")) {
-      $("profilePhoto").src = photo;
-    }
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = DEFAULT_AVATAR;
+      };
 
-    if ($("largeAvatar")) {
-      $("largeAvatar").src = photo;
-    }
+      image.src = photo;
+    });
 
-    if ($("composerAvatar")) {
-      $("composerAvatar").src = photo;
-    }
+    const textValues = {
+      headerUser: name,
+      profileName: name,
+      profileEmail: email,
+      nameValue: name,
+      emailValue: email,
+      phoneValue: phone
+    };
 
-    if ($("profilePageAvatar")) {
-      $("profilePageAvatar").src = photo;
-    }
-
-    if ($("nameValue")) {
-      $("nameValue").textContent = name;
-    }
-
-    if ($("emailValue")) {
-      $("emailValue").textContent = email;
-    }
-
-    if ($("phoneValue")) {
-      $("phoneValue").textContent = phone;
-    }
+    Object.entries(textValues).forEach(([id, value]) => {
+      if ($(id)) $(id).textContent = value;
+    });
 
     if ($("editName")) {
       $("editName").value = name;
@@ -266,17 +285,59 @@ async function loadUserProfile() {
 
   } catch (error) {
     console.error("Profile loading error:", error);
+
     showStatus(
-      "প্রোফাইল লোড করা যায়নি: " + error.message,
+      "প্রোফাইল লোড করা যায়নি। Database Rules পরীক্ষা করুন।",
       "error"
     );
   }
 }
 
+// =====================================================
+// AUTHENTICATION
+// =====================================================
 
-/* =========================================================
-   6. DASHBOARD INITIALIZATION
-   ========================================================= */
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.replace("./index.html");
+    return;
+  }
+
+  try {
+    await reload(user);
+
+    currentUser = auth.currentUser;
+
+    if (!currentUser) {
+      window.location.replace("./index.html");
+      return;
+    }
+
+    if (!currentUser.emailVerified) {
+      window.location.replace("./verify-email.html");
+      return;
+    }
+
+    await loadUserProfile();
+
+    if (!dashboardStarted) {
+      dashboardStarted = true;
+      setupDashboard();
+    }
+
+  } catch (error) {
+    console.error("Authentication error:", error);
+
+    showStatus(
+      "অ্যাকাউন্ট যাচাই করা যায়নি। আবার Login করুন।",
+      "error"
+    );
+  }
+});
+
+// =====================================================
+// DASHBOARD INITIALIZATION
+// =====================================================
 
 function setupDashboard() {
   setupNavigation();
@@ -288,20 +349,15 @@ function setupDashboard() {
   setupNews();
   setupTranslator();
   setupLocation();
-  setupAIMessage();
+  setupAI();
   setupQR();
 
   startGlobalFeed();
 
   const year = new Date().getFullYear();
 
-  if ($("year")) {
-    $("year").textContent = year;
-  }
-
-  if ($("footerYear")) {
-    $("footerYear").textContent = year;
-  }
+  if ($("year")) $("year").textContent = year;
+  if ($("footerYear")) $("footerYear").textContent = year;
 
   showStatus(
     "AYNA BOOK-এ আপনাকে স্বাগতম!",
@@ -309,10 +365,9 @@ function setupDashboard() {
   );
 }
 
-
-/* =========================================================
-   7. CREATE POST
-   ========================================================= */
+// =====================================================
+// CREATE POSTS
+// =====================================================
 
 function setupPostForms() {
   const mainForm = $("postForm");
@@ -325,9 +380,13 @@ function setupPostForms() {
       const text = $("postText")?.value.trim();
       const isPublic = $("postPublic")?.checked ?? true;
 
-      await publishPost(text, isPublic, "publishBtn");
+      const success = await publishPost(
+        text,
+        isPublic,
+        $("publishBtn")
+      );
 
-      if ($("postText")) {
+      if (success && $("postText")) {
         $("postText").value = "";
       }
     });
@@ -342,34 +401,35 @@ function setupPostForms() {
       const isPublic =
         $("createPostPublic")?.checked ?? true;
 
-      await publishPost(text, isPublic, null);
+      const success = await publishPost(
+        text,
+        isPublic,
+        createForm.querySelector('button[type="submit"]')
+      );
 
-      if ($("createPostText")) {
+      if (success) {
         $("createPostText").value = "";
+        openView("home");
       }
-
-      openView("home");
     });
   }
 }
 
-async function publishPost(text, isPublic, buttonId) {
+async function publishPost(text, isPublic, button) {
   if (!currentUser) {
-    showStatus("প্রথমে লগইন করুন।", "error");
-    return;
+    showStatus("প্রথমে Login করুন।", "error");
+    return false;
   }
 
   if (!text) {
     showStatus("পোস্ট লেখার ঘর খালি রাখা যাবে না।", "error");
-    return;
+    return false;
   }
 
   if (text.length > 3000) {
     showStatus("পোস্ট সর্বোচ্চ ৩০০০ অক্ষরের হতে পারবে।", "error");
-    return;
+    return false;
   }
-
-  const button = buttonId ? $(buttonId) : null;
 
   const oldText = button?.textContent || "পোস্ট করুন";
 
@@ -379,22 +439,24 @@ async function publishPost(text, isPublic, buttonId) {
     await addDoc(collection(firestore, "posts"), {
       uid: currentUser.uid,
       authorName: getUserName(),
-      authorPhoto: currentUser.photoURL || "",
+      authorPhoto: getUserPhoto(),
       text: text,
       isPublic: Boolean(isPublic),
       createdAt: serverTimestamp()
     });
 
     showStatus("আপনার পোস্ট প্রকাশিত হয়েছে।", "success");
+    return true;
 
   } catch (error) {
     console.error("Post publishing error:", error);
 
     showStatus(
-      "পোস্ট প্রকাশ করা যায়নি। Firebase Firestore Rules পরীক্ষা করুন। " +
-      error.message,
+      "পোস্ট প্রকাশ করা যায়নি। Firestore Rules পরীক্ষা করুন।",
       "error"
     );
+
+    return false;
 
   } finally {
     if (button) {
@@ -404,10 +466,9 @@ async function publishPost(text, isPublic, buttonId) {
   }
 }
 
-
-/* =========================================================
-   8. GLOBAL FEED
-   ========================================================= */
+// =====================================================
+// GLOBAL FEED
+// =====================================================
 
 function startGlobalFeed() {
   if (unsubscribeFeed) {
@@ -435,10 +496,10 @@ function startGlobalFeed() {
     },
 
     (error) => {
-      console.error("Feed loading error:", error);
+      console.error("Feed error:", error);
 
       const message =
-        "পোস্ট লোড করা যায়নি। Firestore Rules এবং Index পরীক্ষা করুন।";
+        "পোস্ট লোড করা যায়নি। Firestore Rules অথবা Index পরীক্ষা করুন।";
 
       if ($("feedList")) {
         $("feedList").textContent = message;
@@ -448,31 +509,30 @@ function startGlobalFeed() {
         $("globalFeedList").textContent = message;
       }
 
-      showStatus(message + " " + error.message, "error");
+      showStatus(message, "error");
     }
   );
 }
 
-
-/* =========================================================
-   9. RENDER FEED
-   ========================================================= */
+// =====================================================
+// RENDER FEED
+// =====================================================
 
 function renderFeed() {
   const feed = $("feedList");
   const globalFeed = $("globalFeedList");
 
-  const visiblePosts = allPosts.filter((post) => {
-    if (currentFeedTab === "friends") {
-      return post.uid === currentUser?.uid;
-    }
+  let visiblePosts = allPosts;
 
-    if (currentFeedTab === "topfans") {
-      return false;
-    }
+  if (currentFeedTab === "friends") {
+    visiblePosts = allPosts.filter(
+      (post) => post.uid === currentUser?.uid
+    );
+  }
 
-    return true;
-  });
+  if (currentFeedTab === "topfans") {
+    visiblePosts = [];
+  }
 
   if (feed) {
     feed.replaceChildren();
@@ -484,7 +544,7 @@ function renderFeed() {
           "empty-feed",
           currentFeedTab === "topfans"
             ? "Top Fans তালিকা এখনো তৈরি হয়নি।"
-            : "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!"
+            : "এখনো কোনো পোস্ট নেই।"
         )
       );
     } else {
@@ -513,10 +573,9 @@ function renderFeed() {
   }
 }
 
-
-/* =========================================================
-   10. CREATE POST CARD
-   ========================================================= */
+// =====================================================
+// POST CARD
+// =====================================================
 
 function createPostCard(post) {
   const card = makeElement("article", "post-card");
@@ -525,11 +584,11 @@ function createPostCard(post) {
 
   const avatar = document.createElement("img");
 
-  avatar.src = post.authorPhoto || getDefaultAvatar();
-  avatar.alt = "Profile picture";
+  avatar.src = post.authorPhoto || DEFAULT_AVATAR;
+  avatar.alt = "Profile";
 
   avatar.onerror = () => {
-    avatar.src = getDefaultAvatar();
+    avatar.src = DEFAULT_AVATAR;
   };
 
   const author = makeElement("div", "post-author");
@@ -561,43 +620,28 @@ function createPostCard(post) {
 
   const actions = makeElement("div", "post-actions");
 
-  const likeButton = makeElement(
-    "button",
-    "",
-    "👍 Like"
-  );
+  const likeButton = makeElement("button", "", "👍 Like");
+  const commentButton = makeElement("button", "", "💬 Comment");
+  const shareButton = makeElement("button", "", "↗ Share");
 
-  const commentButton = makeElement(
-    "button",
-    "",
-    "💬 Comment"
-  );
-
-  const shareButton = makeElement(
-    "button",
-    "",
-    "↗ Share"
-  );
-
-  likeButton.type = "button";
-  commentButton.type = "button";
-  shareButton.type = "button";
+  [likeButton, commentButton, shareButton].forEach((button) => {
+    button.type = "button";
+  });
 
   likeButton.addEventListener("click", () => {
     showStatus(
-      "Like সুবিধা চালু করতে Firestore-এর likes Rules ও সিস্টেম পরবর্তী ধাপে যুক্ত করতে হবে।"
+      "Like সিস্টেম পরবর্তী ধাপে সংযুক্ত হবে।"
     );
   });
 
   commentButton.addEventListener("click", () => {
     showStatus(
-      "Comment সুবিধা চালু করতে Firestore-এর comments সিস্টেম পরবর্তী ধাপে যুক্ত করতে হবে।"
+      "Comment সিস্টেম পরবর্তী ধাপে সংযুক্ত হবে।"
     );
   });
 
   shareButton.addEventListener("click", async () => {
-    const shareText =
-      "AYNA BOOK পোস্ট:\n" + (post.text || "");
+    const shareText = "AYNA BOOK পোস্ট:\n" + (post.text || "");
 
     try {
       if (navigator.share) {
@@ -610,7 +654,7 @@ function createPostCard(post) {
         await navigator.clipboard.writeText(shareText);
         showStatus("পোস্টের লেখা কপি হয়েছে।", "success");
       } else {
-        showStatus("এই ব্রাউজারে Share সুবিধা পাওয়া যাচ্ছে না।");
+        showStatus("Share সুবিধা পাওয়া যাচ্ছে না।", "error");
       }
     } catch (error) {
       if (error.name !== "AbortError") {
@@ -630,10 +674,9 @@ function createPostCard(post) {
   return card;
 }
 
-
-/* =========================================================
-   11. FEED TABS
-   ========================================================= */
+// =====================================================
+// FEED TABS
+// =====================================================
 
 function setupFeedTabs() {
   document.querySelectorAll("[data-feed-tab]").forEach((button) => {
@@ -641,10 +684,7 @@ function setupFeedTabs() {
       currentFeedTab = button.dataset.feedTab;
 
       document.querySelectorAll("[data-feed-tab]").forEach((tab) => {
-        tab.classList.toggle(
-          "active",
-          tab === button
-        );
+        tab.classList.toggle("active", tab === button);
       });
 
       renderFeed();
@@ -652,19 +692,18 @@ function setupFeedTabs() {
   });
 }
 
-
-/* =========================================================
-   12. SEARCH
-   ========================================================= */
+// =====================================================
+// SEARCH
+// =====================================================
 
 function setupSearch() {
-  const searchInput = $("globalSearch");
-  const searchButton = $("searchBtn");
+  const input = $("globalSearch");
+  const button = $("searchBtn");
 
-  if (!searchInput) return;
+  if (!input) return;
 
-  const performSearch = () => {
-    const term = searchInput.value.trim().toLowerCase();
+  function performSearch() {
+    const term = input.value.trim().toLowerCase();
 
     if (!term) {
       renderFeed();
@@ -689,25 +728,23 @@ function setupSearch() {
         makeElement(
           "div",
           "empty-feed",
-          "আপনার অনুসন্ধানের সঙ্গে মেলে এমন পোস্ট পাওয়া যায়নি।"
+          "কোনো মিল পাওয়া যায়নি।"
         )
       );
-
-      return;
+    } else {
+      results.forEach((post) => {
+        feed.appendChild(createPostCard(post));
+      });
     }
 
-    results.forEach((post) => {
-      feed.appendChild(createPostCard(post));
-    });
-
     openView("home");
-  };
-
-  if (searchButton) {
-    searchButton.addEventListener("click", performSearch);
   }
 
-  searchInput.addEventListener("keydown", (event) => {
+  if (button) {
+    button.addEventListener("click", performSearch);
+  }
+
+  input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
       performSearch();
@@ -715,48 +752,48 @@ function setupSearch() {
   });
 }
 
-
-/* =========================================================
-   13. LOGOUT
-   ========================================================= */
+// =====================================================
+// LOGOUT
+// =====================================================
 
 function setupLogout() {
-  const logoutButton = $("logoutBtn");
+  const button = $("logoutBtn");
 
-  if (!logoutButton) return;
+  if (!button) return;
 
-  logoutButton.addEventListener("click", async () => {
-    const confirmed = window.confirm(
-      "আপনি কি AYNA BOOK থেকে লগআউট করতে চান?"
+  button.addEventListener("click", async () => {
+    const confirmed = confirm(
+      "আপনি কি AYNA BOOK থেকে Logout করতে চান?"
     );
 
     if (!confirmed) return;
 
+    button.disabled = true;
+
     try {
       await signOut(auth);
       window.location.replace("./index.html");
+
     } catch (error) {
       console.error("Logout error:", error);
 
-      showStatus(
-        "লগআউট করা যায়নি: " + error.message,
-        "error"
-      );
+      showStatus("Logout করা যায়নি। আবার চেষ্টা করুন।", "error");
+
+      button.disabled = false;
     }
   });
 }
 
-
-/* =========================================================
-   14. PROFILE UPDATE
-   ========================================================= */
+// =====================================================
+// PROFILE UPDATE
+// =====================================================
 
 function setupProfileUpdate() {
-  const saveButton = $("saveProfileBtn");
+  const button = $("saveProfileBtn");
 
-  if (!saveButton) return;
+  if (!button) return;
 
-  saveButton.addEventListener("click", async () => {
+  button.addEventListener("click", async () => {
     if (!currentUser) return;
 
     const name = $("editName")?.value.trim() || "";
@@ -770,15 +807,31 @@ function setupProfileUpdate() {
       return;
     }
 
-    const originalText = saveButton.textContent;
+    if (phone && !/^[+0-9()\-\s]{7,20}$/.test(phone)) {
+      showStatus("সঠিক ফোন নম্বর লিখুন।", "error");
+      return;
+    }
 
-    setButtonLoading(saveButton, true, originalText);
+    const oldText = button.textContent;
+
+    setButtonLoading(button, true, oldText);
 
     try {
       await updateProfile(currentUser, {
         displayName: name
       });
 
+      // Save to Realtime Database
+      await update(
+        ref(database, "users/" + currentUser.uid),
+        {
+          fullName: name,
+          phone: phone,
+          updatedAt: Date.now()
+        }
+      );
+
+      // Save to Firestore for dashboard data
       await setDoc(
         doc(firestore, "users", currentUser.uid),
         {
@@ -802,30 +855,26 @@ function setupProfileUpdate() {
       console.error("Profile update error:", error);
 
       showStatus(
-        "প্রোফাইল আপডেট করা যায়নি: " + error.message,
+        "প্রোফাইল আপডেট করা যায়নি। Firebase Rules পরীক্ষা করুন।",
         "error"
       );
 
     } finally {
-      saveButton.disabled = false;
-      saveButton.textContent = originalText;
+      button.disabled = false;
+      button.textContent = oldText;
     }
   });
 }
 
-
-/* =========================================================
-   15. NEWS
-   ========================================================= */
+// =====================================================
+// NEWS
+// =====================================================
 
 function setupNews() {
-  const loadButton = $("loadNewsBtn");
-  const pageButton = $("loadNewsPageBtn");
+  const message =
+    "লাইভ সংবাদ চালু করতে নির্ভরযোগ্য News API এবং Backend সংযোগ প্রয়োজন।";
 
-  const loadNews = () => {
-    const message =
-      "লাইভ সংবাদ দেখানোর জন্য একটি নির্ভরযোগ্য News API এবং সার্ভার সংযোগ প্রয়োজন। এই সংস্করণে News API সংযুক্ত নেই।";
-
+  function loadNews() {
     if ($("newsList")) {
       $("newsList").textContent = message;
     }
@@ -835,21 +884,20 @@ function setupNews() {
     }
 
     showStatus(message);
-  };
-
-  if (loadButton) {
-    loadButton.addEventListener("click", loadNews);
   }
 
-  if (pageButton) {
-    pageButton.addEventListener("click", loadNews);
+  if ($("loadNewsBtn")) {
+    $("loadNewsBtn").addEventListener("click", loadNews);
+  }
+
+  if ($("loadNewsPageBtn")) {
+    $("loadNewsPageBtn").addEventListener("click", loadNews);
   }
 }
 
-
-/* =========================================================
-   16. TRANSLATOR
-   ========================================================= */
+// =====================================================
+// TRANSLATOR
+// =====================================================
 
 function setupTranslator() {
   const button = $("translateBtn");
@@ -858,7 +906,6 @@ function setupTranslator() {
 
   button.addEventListener("click", async () => {
     const text = $("translateInput")?.value.trim();
-
     const source = $("sourceLang")?.value || "auto";
     const target = $("targetLang")?.value || "en";
 
@@ -868,16 +915,13 @@ function setupTranslator() {
     }
 
     if (source === target) {
-      showStatus(
-        "উৎস ও লক্ষ্য ভাষা একই। অন্য ভাষা নির্বাচন করুন।",
-        "error"
-      );
+      showStatus("দুটি আলাদা ভাষা নির্বাচন করুন।", "error");
       return;
     }
 
-    const originalText = button.textContent;
+    const oldText = button.textContent;
 
-    setButtonLoading(button, true, originalText);
+    setButtonLoading(button, true, oldText);
 
     try {
       const url =
@@ -894,8 +938,7 @@ function setupTranslator() {
 
       const data = await response.json();
 
-      const translated =
-        data?.responseData?.translatedText;
+      const translated = data?.responseData?.translatedText;
 
       if (!translated) {
         throw new Error("অনুবাদ পাওয়া যায়নি।");
@@ -915,15 +958,14 @@ function setupTranslator() {
 
     } finally {
       button.disabled = false;
-      button.textContent = originalText;
+      button.textContent = oldText;
     }
   });
 }
 
-
-/* =========================================================
-   17. LOCATION
-   ========================================================= */
+// =====================================================
+// LOCATION
+// =====================================================
 
 function setupLocation() {
   const button = $("locateBtn");
@@ -932,24 +974,25 @@ function setupLocation() {
 
   button.addEventListener("click", () => {
     if (!navigator.geolocation) {
-      showStatus(
-        "আপনার ব্রাউজারে Location সুবিধা নেই।",
-        "error"
-      );
+      showStatus("আপনার ব্রাউজারে Location নেই।", "error");
       return;
     }
 
-    $("locationText").textContent =
-      "আপনার অবস্থান নেওয়া হচ্ছে...";
+    if ($("locationText")) {
+      $("locationText").textContent =
+        "আপনার অবস্থান নেওয়া হচ্ছে...";
+    }
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
-        $("locationText").textContent =
-          "Latitude: " + latitude.toFixed(6) +
-          " | Longitude: " + longitude.toFixed(6);
+        if ($("locationText")) {
+          $("locationText").textContent =
+            "Latitude: " + latitude.toFixed(6) +
+            " | Longitude: " + longitude.toFixed(6);
+        }
 
         const bbox = [
           longitude - 0.02,
@@ -966,17 +1009,16 @@ function setupLocation() {
             encodeURIComponent(latitude + "," + longitude);
         }
 
-        showStatus(
-          "আপনার অবস্থান পাওয়া গেছে।",
-          "success"
-        );
+        showStatus("আপনার অবস্থান পাওয়া গেছে।", "success");
       },
 
       (error) => {
         console.error("Location error:", error);
 
-        $("locationText").textContent =
-          "অবস্থান পাওয়া যায়নি: " + error.message;
+        if ($("locationText")) {
+          $("locationText").textContent =
+            "অবস্থান পাওয়া যায়নি: " + error.message;
+        }
 
         showStatus(
           "Location Permission অনুমতি দিন এবং HTTPS ব্যবহার করুন।",
@@ -993,12 +1035,11 @@ function setupLocation() {
   });
 }
 
+// =====================================================
+// AI ASSISTANT
+// =====================================================
 
-/* =========================================================
-   18. AI ASSISTANT
-   ========================================================= */
-
-function setupAIMessage() {
+function setupAI() {
   const button = $("askAiBtn");
 
   if (!button) return;
@@ -1013,7 +1054,7 @@ function setupAIMessage() {
 
     if ($("aiAnswer")) {
       $("aiAnswer").textContent =
-        "AI সার্ভার এখনো সংযুক্ত হয়নি। নিরাপদ Backend API সংযোগ করার পর AI উত্তর চালু হবে।";
+        "AI সার্ভার এখনো সংযুক্ত হয়নি। নিরাপদ Backend API সংযোগ প্রয়োজন।";
     }
 
     showStatus(
@@ -1022,20 +1063,18 @@ function setupAIMessage() {
   });
 }
 
-
-/* =========================================================
-   19. QR CODE
-   ========================================================= */
+// =====================================================
+// QR CODE
+// =====================================================
 
 function setupQR() {
-  const qrBox = $("accountQr");
+  const box = $("accountQr");
 
-  if (!qrBox) return;
+  if (!box) return;
 
-  qrBox.replaceChildren();
+  box.replaceChildren();
 
-  const accountURL = window.location.origin +
-    "/index.html";
+  const accountURL = window.location.origin + "/index.html";
 
   if ($("qrLabel")) {
     $("qrLabel").textContent =
@@ -1043,7 +1082,7 @@ function setupQR() {
   }
 
   if (window.QRCode) {
-    new window.QRCode(qrBox, {
+    new window.QRCode(box, {
       text: accountURL,
       width: 180,
       height: 180,
@@ -1052,23 +1091,19 @@ function setupQR() {
       correctLevel: window.QRCode.CorrectLevel.H
     });
   } else {
-    qrBox.textContent =
-      "QR Code লাইব্রেরি লোড হয়নি।";
+    box.textContent = "QR Code লাইব্রেরি লোড হয়নি।";
   }
 }
 
-
-/* =========================================================
-   20. PAGE CLEANUP
-   ========================================================= */
+// =====================================================
+// CLEANUP
+// =====================================================
 
 window.addEventListener("beforeunload", () => {
   if (unsubscribeFeed) {
     unsubscribeFeed();
+    unsubscribeFeed = null;
   }
 });
 
-
-/* =========================================================
-   END OF AYNA BOOK DASHBOARD JAVASCRIPT
-   ========================================================= */
+console.log("🌐 AYNA BOOK Dashboard Loaded");
