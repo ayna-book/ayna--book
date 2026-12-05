@@ -1,11 +1,9 @@
-
 /* ============================================================
-   AYNA BOOK — COMPLETE AUTHENTICATION SYSTEM
+   AYNA BOOK — COMPLETE AUTHENTICATION SYSTEM + DIRECT ACCOUNT + AI
    Firebase SDK: 10.12.2
    Compatible with:
-   firebase.js
-   firebase-init.js
-   index.html
+   firebase.js / firebase-init.js
+   index.html / dashboard.html / verify-email.html
    ============================================================ */
 
 import {
@@ -37,8 +35,12 @@ import {
   storage
 } from "./firebase.js";
 
+const DIRECT_ACCOUNT_URL = "./dashboard.html";
+const VERIFY_EMAIL_URL = "./verify-email.html";
+const HOME_HUB_URL = "./index.html";
+
 /* ============================================================
-   COMMON HELPERS
+   COMMON HELPERS & AI BRIDGE
    ============================================================ */
 
 const $ = (id) => document.getElementById(id);
@@ -66,6 +68,49 @@ function hideMessage() {
   if (status) status.style.display = "none";
 }
 
+async function notifyAuthAi(contextKey, fallbackText) {
+  const aiOut = $("aiAssistantOutput") || $("aiMainOutput");
+  if (!aiOut) return fallbackText;
+
+  try {
+    if (window.AYNA_AI && typeof window.AYNA_AI.ask === "function") {
+      const reply = await window.AYNA_AI.ask(contextKey);
+      if (reply) {
+        aiOut.textContent = reply;
+        return reply;
+      }
+    }
+  } catch (err) {
+    console.warn("AYNA AI auth assist fallback:", err);
+  }
+
+  aiOut.textContent = fallbackText;
+  return fallbackText;
+}
+
+function persistLocalSession(user, extra = {}) {
+  try {
+    localStorage.setItem(
+      "ayna_active_session",
+      JSON.stringify({
+        uid: user?.uid || "",
+        email: user?.email || "",
+        name: user?.displayName || extra.name || "",
+        photoURL: user?.photoURL || extra.photoURL || "",
+        emailVerified: Boolean(user?.emailVerified),
+        updatedAt: Date.now()
+      })
+    );
+  } catch (e) {}
+}
+
+function clearLocalSession() {
+  try {
+    localStorage.removeItem("ayna_active_session");
+    localStorage.removeItem("ayna_verified_session");
+  } catch (e) {}
+}
+
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -81,13 +126,13 @@ function getValue(id) {
 function getAuthError(error) {
   const errors = {
     "auth/email-already-in-use":
-      "এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি হয়েছে।",
+      "এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি হয়েছে। লগইন ট্যাবে গিয়ে সাইন ইন করুন।",
 
     "auth/invalid-email":
       "সঠিক ইমেইল ঠিকানা লিখুন।",
 
     "auth/weak-password":
-      "পাসওয়ার্ড আরও শক্তিশালী করুন।",
+      "পাসওয়ার্ড আরও শক্তিশালী করুন (কমপক্ষে ৮ অক্ষর)।",
 
     "auth/user-not-found":
       "এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
@@ -122,6 +167,12 @@ function getAuthError(error) {
 
   return errors[error.code] ||
     "দুঃখিত, কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।";
+}
+
+function redirectTo(url, delayMs = 250) {
+  setTimeout(() => {
+    window.location.replace(url);
+  }, delayMs);
 }
 
 /* ============================================================
@@ -172,25 +223,21 @@ async function registerUser() {
 
   const photoFile = $("regPhoto")?.files?.[0] || null;
 
-  // Name validation
   if (name.length < 2) {
     showMessage("আপনার সঠিক পূর্ণ নাম লিখুন।");
     return;
   }
 
-  // Email validation
   if (!validEmail(email)) {
     showMessage("সঠিক ইমেইল ঠিকানা লিখুন।");
     return;
   }
 
-  // Phone validation
   if (!validPhone(phone)) {
     showMessage("সঠিক মোবাইল নম্বর লিখুন।");
     return;
   }
 
-  // Password validation
   if (password.length < 8) {
     showMessage("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
     return;
@@ -222,7 +269,6 @@ async function registerUser() {
   try {
     hideMessage();
 
-    // Create Firebase Authentication account
     const credential = await createUserWithEmailAndPassword(
       auth,
       email,
@@ -234,7 +280,6 @@ async function registerUser() {
     let photoURL = "";
     let photoWarning = "";
 
-    // Upload optional profile photo
     if (photoFile) {
       try {
         photoURL = await uploadPhoto(photoFile, user.uid);
@@ -244,33 +289,36 @@ async function registerUser() {
       }
     }
 
-    // Update Firebase Auth profile
     await updateProfile(user, {
       displayName: name,
       photoURL: photoURL || null
     });
 
-    // Save user profile in Realtime Database
     const userData = {
       uid: user.uid,
       name: name,
       email: email,
       phone: phone,
       photoURL: photoURL,
-      emailVerified: false,
+      emailVerified: Boolean(user.emailVerified),
       accountStatus: "active",
+      lastLoginAt: Date.now(),
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
 
-    await set(
-      ref(database, `users/${user.uid}`),
-      userData
-    );
+    try {
+      await set(
+        ref(database, `users/${user.uid}`),
+        userData
+      );
+    } catch (dbErr) {
+      console.warn("Realtime DB profile save warning:", dbErr);
+    }
 
-    // Send email verification
+    persistLocalSession(user, { name, photoURL });
+
     let verificationWarning = "";
-
     try {
       await sendEmailVerification(user);
     } catch (verificationError) {
@@ -278,28 +326,33 @@ async function registerUser() {
         "Email verification sending error:",
         verificationError
       );
-
       verificationWarning =
         " যাচাইকরণ ইমেইল পাঠানো যায়নি। যাচাই পেজ থেকে আবার পাঠাতে পারবেন।";
     }
 
     showMessage(
-      "অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইল যাচাই করুন।" +
+      "অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইল যাচাই করে সরাসরি অ্যাকাউন্ট চালু করুন।" +
       photoWarning +
       verificationWarning
     );
 
-    // Open email verification page
-    window.location.href = "./verify-email.html";
+    await notifyAuthAi(
+      "Registration complete, guiding user to verify email and open account",
+      "✨ AYNA AI: অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলের ভেরিফিকেশন লিংকে ক্লিক করলে সরাসরি আপনার অ্যাকাউন্ট খুলে যাবে।"
+    );
+
+    redirectTo(VERIFY_EMAIL_URL, 300);
 
   } catch (error) {
     console.error("AYNA BOOK Registration Error:", error);
-    showMessage(getAuthError(error));
+    const errMsg = getAuthError(error);
+    showMessage(errMsg);
+    await notifyAuthAi(`Registration error: ${error.code || error.message}`, `🤖 AYNA AI: ${errMsg}`);
   }
 }
 
 /* ============================================================
-   LOGIN USER
+   LOGIN USER (DIRECT ACCOUNT OPEN WHEN VERIFIED)
    ============================================================ */
 
 async function loginUser() {
@@ -325,28 +378,46 @@ async function loginUser() {
       password
     );
 
-    // Refresh latest verification status
-    await credential.user.reload();
+    try {
+      await credential.user.reload();
+    } catch (reloadErr) {
+      console.warn("User reload warning:", reloadErr);
+    }
 
-    const user = auth.currentUser;
+    const user = auth.currentUser || credential.user;
+    persistLocalSession(user);
 
-    // Check email verification
+    try {
+      await update(ref(database, `users/${user.uid}`), {
+        emailVerified: Boolean(user.emailVerified),
+        lastLoginAt: Date.now(),
+        updatedAt: Date.now()
+      });
+    } catch (dbErr) {
+      console.warn("Login DB update warning:", dbErr);
+    }
+
     if (!user.emailVerified) {
       showMessage(
-        "আপনার ইমেইল এখনো যাচাই হয়নি। ইমেইল যাচাই করুন।"
+        "আপনার ইমেইল এখনো যাচাই হয়নি। ভেরিফিকেশন পেজে নিয়ে যাওয়া হচ্ছে..."
       );
-
-      window.location.href = "./verify-email.html";
+      redirectTo(VERIFY_EMAIL_URL, 250);
       return;
     }
 
-    showMessage("লগইন সফল হয়েছে।");
+    showMessage("লগইন সফল হয়েছে। সরাসরি অ্যাকাউন্ট খোলা হচ্ছে...");
+    await notifyAuthAi(
+      "User logged in, opening account dashboard",
+      "✨ AYNA AI: স্বাগতম! আপনার অ্যাকাউন্ট ড্যাশবোর্ড চালু হচ্ছে।"
+    );
 
-    window.location.href = "./profile.html";
+    redirectTo(DIRECT_ACCOUNT_URL, 250);
 
   } catch (error) {
     console.error("AYNA BOOK Login Error:", error);
-    showMessage(getAuthError(error));
+    const errMsg = getAuthError(error);
+    showMessage(errMsg);
+    await notifyAuthAi(`Login error: ${error.code || error.message}`, `🤖 AYNA AI: ${errMsg}`);
   }
 }
 
@@ -368,7 +439,11 @@ async function resetPassword() {
     await sendPasswordResetEmail(auth, email);
 
     showMessage(
-      "পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে।"
+      "পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে। Inbox ও Spam ফোল্ডার দেখুন।"
+    );
+    await notifyAuthAi(
+      "Password reset email sent",
+      "✨ AYNA AI: পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। লিংক খুলে নতুন পাসওয়ার্ড সেট করে লগইন করুন।"
     );
 
   } catch (error) {
@@ -409,6 +484,7 @@ async function uploadProfilePhoto(file) {
       }
     );
 
+    persistLocalSession(auth.currentUser || user, { photoURL });
     showMessage("প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে।");
 
     return photoURL;
@@ -431,10 +507,11 @@ async function logoutUser() {
     await signOut(auth);
 
     window.aynaCurrentUser = null;
+    clearLocalSession();
 
     showMessage("আপনি সফলভাবে লগআউট করেছেন।");
 
-    window.location.href = "./index.html";
+    redirectTo(HOME_HUB_URL, 200);
 
   } catch (error) {
     console.error("Logout Error:", error);
@@ -463,6 +540,8 @@ onAuthStateChanged(auth, async (user) => {
 
     return;
   }
+
+  persistLocalSession(user);
 
   try {
     const snapshot = await get(
@@ -505,7 +584,7 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 /* ============================================================
-   GLOBAL FUNCTIONS
+   GLOBAL FUNCTIONS & BRIDGE REGISTRATION
    ============================================================ */
 
 window.registerUser = registerUser;
@@ -514,10 +593,16 @@ window.resetPassword = resetPassword;
 window.uploadProfilePhoto = uploadProfilePhoto;
 window.logoutUser = logoutUser;
 
-/* ============================================================
-   READY
-   ============================================================ */
+if (window.AYNA_FIREBASE_BRIDGE && typeof window.AYNA_FIREBASE_BRIDGE.registerModule === "function") {
+  window.AYNA_FIREBASE_BRIDGE.registerModule("auth", {
+    registerUser,
+    loginUser,
+    resetPassword,
+    uploadProfilePhoto,
+    logoutUser
+  });
+}
 
 console.log(
-  "AYNA BOOK Authentication System Ready."
+  "AYNA BOOK Authentication System Ready (Direct Account + AI Bridge)."
 );
