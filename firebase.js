@@ -1,42 +1,71 @@
+// ============================================
+// AYNA BOOK — Firebase Configuration
+// Firebase SDK Version: 10.12.2
+// ============================================
 
-import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import { getStorage } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-// AYNA BOOK Firebase Configuration
+// ============================================
+// Firebase Project Configuration
+// ============================================
+
 const firebaseConfig = {
-  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  apiKey: "AIzaSyDUMMY_REPLACE_WITH_YOUR_REAL_API_KEY",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL: "https://ayna-book-default-rtdb.firebaseio.com",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
-  messagingSenderId: "805601138500",
-  appId: "1:805601138500:web:47acdc90cb0cb521626911",
-  measurementId: "G-RKHHSKNB4B"
+  messagingSenderId: "REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
+  appId: "REPLACE_WITH_YOUR_FIREBASE_APP_ID"
 };
 
+// ============================================
 // Initialize Firebase
-const app = getApps().length
-  ? getApp()
-  : initializeApp(firebaseConfig);
+// ============================================
 
-// Firebase Services
+const app = initializeApp(firebaseConfig);
+
+// ============================================
+// Initialize Firebase Services
+// ============================================
+
 const auth = getAuth(app);
+
 const firestore = getFirestore(app);
+
 const database = getDatabase(app);
+
 const storage = getStorage(app);
 
-// Export Services
+// ============================================
+// Export Firebase Services
+// database এবং db একই Realtime Database
+// ============================================
+
 export {
   app,
   auth,
   firestore,
   database,
+  database as db,
   storage
 };
+
+// ============================================
+// AYNA BOOK Firebase Ready
+// ============================================
+
+console.log("AYNA BOOK Firebase initialized successfully.");
