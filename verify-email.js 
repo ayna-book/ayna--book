@@ -1,6 +1,7 @@
 
 /* =====================================================
-   AYNA BOOK - EMAIL VERIFICATION
+   AYNA BOOK
+   EMAIL VERIFICATION SYSTEM
    File: verify-email.js
    Firebase SDK: 10.12.2
    ===================================================== */
@@ -34,7 +35,7 @@ const logoutBtn = document.getElementById("logoutBtn");
 const message = document.getElementById("message");
 
 // -----------------------------------------------------
-// VARIABLES
+// STATE
 // -----------------------------------------------------
 
 let currentUser = null;
@@ -42,7 +43,7 @@ let busy = false;
 let resendSeconds = 0;
 let resendTimer = null;
 
-const COOLDOWN = 30;
+const RESEND_COOLDOWN = 30;
 
 // -----------------------------------------------------
 // MESSAGE
@@ -69,13 +70,8 @@ function setLoading(show) {
     loading.style.display = show ? "block" : "none";
   }
 
-  if (checkBtn) {
-    checkBtn.disabled = show;
-  }
-
-  if (logoutBtn) {
-    logoutBtn.disabled = show;
-  }
+  if (checkBtn) checkBtn.disabled = show;
+  if (logoutBtn) logoutBtn.disabled = show;
 
   if (resendBtn) {
     resendBtn.disabled = show || resendSeconds > 0;
@@ -83,26 +79,26 @@ function setLoading(show) {
 }
 
 // -----------------------------------------------------
-// DISPLAY EMAIL
+// EMAIL DISPLAY
 // -----------------------------------------------------
 
 function displayEmail(user) {
-  if (!emailBox) return;
-
-  emailBox.textContent =
-    user?.email || "ইমেইল পাওয়া যায়নি";
+  if (emailBox) {
+    emailBox.textContent =
+      user?.email || "ইমেইল পাওয়া যায়নি";
+  }
 }
 
 // -----------------------------------------------------
-// RESEND COOLDOWN
+// RESEND BUTTON TIMER
 // -----------------------------------------------------
 
-function startCooldown(seconds = COOLDOWN) {
+function startCooldown(seconds = RESEND_COOLDOWN) {
   clearInterval(resendTimer);
 
   resendSeconds = seconds;
 
-  function updateButton() {
+  function tick() {
     if (!resendBtn) return;
 
     if (resendSeconds > 0) {
@@ -122,9 +118,8 @@ function startCooldown(seconds = COOLDOWN) {
     }
   }
 
-  updateButton();
-
-  resendTimer = setInterval(updateButton, 1000);
+  tick();
+  resendTimer = setInterval(tick, 1000);
 }
 
 // -----------------------------------------------------
@@ -144,17 +139,31 @@ async function saveVerifiedStatus(user) {
       }
     );
   } catch (error) {
-    console.error(
-      "AYNA BOOK Database Update Error:",
+    // Auth verification remains the source of truth.
+    console.warn(
+      "AYNA BOOK: Database status update failed:",
       error
     );
-
-    // Firebase Auth verification is still authoritative.
   }
 }
 
 // -----------------------------------------------------
-// CHECK VERIFICATION
+// REDIRECT AFTER VERIFICATION
+// -----------------------------------------------------
+
+async function completeVerification(user) {
+  await saveVerifiedStatus(user);
+
+  showMessage(
+    "অভিনন্দন! আপনার ইমেইল সফলভাবে যাচাই হয়েছে।",
+    "success"
+  );
+
+  window.location.replace("./profile.html");
+}
+
+// -----------------------------------------------------
+// CHECK EMAIL VERIFICATION
 // -----------------------------------------------------
 
 async function checkVerification() {
@@ -174,24 +183,17 @@ async function checkVerification() {
     }
 
     if (currentUser.emailVerified) {
-      await saveVerifiedStatus(currentUser);
-
-      showMessage(
-        "অভিনন্দন! আপনার ইমেইল সফলভাবে যাচাই হয়েছে।",
-        "success"
-      );
-
-      window.location.replace("./profile.html");
+      await completeVerification(currentUser);
       return;
     }
 
     showMessage(
-      "এখনো ইমেইল যাচাই হয়নি। ইমেইলের লিংকে ক্লিক করে আবার পরীক্ষা করুন।",
+      "এখনো ইমেইল যাচাই হয়নি। ইমেইলের ভেরিফিকেশন লিংকে ক্লিক করে আবার চেষ্টা করুন।",
       "error"
     );
 
   } catch (error) {
-    console.error("Verification Error:", error);
+    console.error("AYNA BOOK Verification Error:", error);
 
     showMessage(
       "যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
@@ -233,28 +235,21 @@ async function resendVerificationEmail() {
     }
 
     if (currentUser.emailVerified) {
-      await saveVerifiedStatus(currentUser);
-
-      showMessage(
-        "আপনার ইমেইল ইতোমধ্যে যাচাই হয়েছে।",
-        "success"
-      );
-
-      window.location.replace("./profile.html");
+      await completeVerification(currentUser);
       return;
     }
 
     await sendEmailVerification(currentUser);
 
     showMessage(
-      "নতুন ভেরিফিকেশন ইমেইল পাঠানো হয়েছে। ইনবক্স ও Spam ফোল্ডার দেখুন।",
+      "নতুন ভেরিফিকেশন ইমেইল পাঠানো হয়েছে। আপনার Inbox এবং Spam/Junk ফোল্ডার দেখুন।",
       "success"
     );
 
     startCooldown();
 
   } catch (error) {
-    console.error("Resend Verification Error:", error);
+    console.error("AYNA BOOK Resend Error:", error);
 
     let errorText =
       "ইমেইল পাঠানো যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।";
@@ -262,16 +257,15 @@ async function resendVerificationEmail() {
     if (error.code === "auth/too-many-requests") {
       errorText =
         "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ অপেক্ষা করুন।";
-    }
-
-    if (error.code === "auth/network-request-failed") {
+    } else if (error.code === "auth/network-request-failed") {
       errorText =
         "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
-    }
-
-    if (error.code === "auth/unauthorized-continue-uri") {
+    } else if (error.code === "auth/unauthorized-continue-uri") {
       errorText =
-        "Firebase-এর অনুমোদিত ডোমেইন সেটিং পরীক্ষা করুন।";
+        "Firebase অনুমোদিত ডোমেইন সেটিং পরীক্ষা করুন।";
+    } else if (error.code === "auth/invalid-credential") {
+      errorText =
+        "আপনার লগইন সেশন যাচাই করা যায়নি। আবার লগইন করুন।";
     }
 
     showMessage(errorText, "error");
@@ -298,7 +292,7 @@ async function logoutUser() {
     window.location.replace("./index.html");
 
   } catch (error) {
-    console.error("Logout Error:", error);
+    console.error("AYNA BOOK Logout Error:", error);
 
     showMessage(
       "লগআউট করা যায়নি। আবার চেষ্টা করুন।",
@@ -312,7 +306,7 @@ async function logoutUser() {
 }
 
 // -----------------------------------------------------
-// INITIALIZE
+// INITIALIZE VERIFICATION PAGE
 // -----------------------------------------------------
 
 async function initializeVerification() {
@@ -340,9 +334,7 @@ async function initializeVerification() {
     displayEmail(currentUser);
 
     if (currentUser.emailVerified) {
-      await saveVerifiedStatus(currentUser);
-
-      window.location.replace("./profile.html");
+      await completeVerification(currentUser);
       return;
     }
 
@@ -354,10 +346,13 @@ async function initializeVerification() {
     startCooldown();
 
   } catch (error) {
-    console.error("Initialization Error:", error);
+    console.error(
+      "AYNA BOOK Initialization Error:",
+      error
+    );
 
     showMessage(
-      "পেজ চালু করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+      "পেজ চালু করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন এবং আবার চেষ্টা করুন।",
       "error"
     );
 
@@ -392,7 +387,7 @@ if (logoutBtn) {
 }
 
 // -----------------------------------------------------
-// START APPLICATION
+// START
 // -----------------------------------------------------
 
 initializeVerification();
