@@ -1,8 +1,9 @@
 
-// ============================================
-// AYNA BOOK — Firebase Configuration
-// Firebase SDK Version: 10.12.2
-// ============================================
+/* ============================================================
+   AYNA BOOK ★
+   CENTRAL FIREBASE CONFIGURATION
+   Firebase SDK: 10.12.2
+   ============================================================ */
 
 import {
   initializeApp,
@@ -26,11 +27,9 @@ import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-// ============================================
-// AYNA BOOK — Real Firebase Project Configuration
-// ============================================
+/* Firebase Configuration */
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
   databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -41,41 +40,29 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// ============================================
-// Initialize Firebase App
-// ============================================
+/* Initialize ONE Firebase App */
 
-const app = getApps().length
+export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-// ============================================
-// Initialize Firebase Services
-// ============================================
+/* Initialize Firebase Services */
 
-const auth = getAuth(app);
+export const auth = getAuth(app);
 
-const firestore = getFirestore(app);
+export const database = getDatabase(app);
 
-const database = getDatabase(app);
+export const db = database;
 
-const storage = getStorage(app);
+export const firestore = getFirestore(app);
 
-// ============================================
-// Export Firebase Services
-// ============================================
+export const storage = getStorage(app);
 
-export {
-  app,
-  auth,
-  firestore,
-  database,
-  database as db,
-  storage
-};
+/* Firebase Status */
 
-// ============================================
-// Firebase Initialization Status
-// ============================================
+export const firebaseReady = true;
 
-console.log("AYNA BOOK Firebase initialized successfully.");
+console.log(
+  "AYNA BOOK ★ Firebase Core Initialized",
+  firebaseConfig.projectId
+);
