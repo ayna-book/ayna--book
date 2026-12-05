@@ -60,30 +60,43 @@ const ALLOWED_PHOTO_TYPES = [
    HELPERS
    ============================================================ */
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 function getValue(id) {
   return $(id)?.value?.trim() || "";
 }
 
-function showMessage(message) {
-  const output = $("authMessage");
-  const status = $("authStatus");
+function showMessage(message, type = "info") {
+  const output =
+    $("loginMessage") ||
+    $("authMessage") ||
+    $("authStatus") ||
+    $("registerMessage");
 
   if (output) {
     output.textContent = message;
-    if (status) status.style.display = "block";
+    output.style.display = "block";
+    output.className = "message " + type;
   } else {
-    alert(message);
+    console.log("AYNA BOOK:", message);
   }
 }
 
 function hideMessage() {
-  const output = $("authMessage");
-  const status = $("authStatus");
+  const ids = [
+    "loginMessage",
+    "authMessage",
+    "authStatus",
+    "registerMessage"
+  ];
 
-  if (output) output.textContent = "";
-  if (status) status.style.display = "none";
+  ids.forEach(id => {
+    const element = $(id);
+    if (element) {
+      element.textContent = "";
+      element.style.display = "none";
+    }
+  });
 }
 
 function validEmail(email) {
@@ -154,7 +167,6 @@ function getErrorMessage(error) {
 /* ============================================================
    LOCAL UI SESSION
    এটি Authentication-এর বিকল্প নয়।
-   প্রকৃত পরিচয় Firebase Auth দিয়ে যাচাই হবে।
    ============================================================ */
 
 function saveLocalSession(user, profile = {}) {
@@ -178,7 +190,9 @@ function clearLocalSession() {
   try {
     localStorage.removeItem("ayna_active_session");
     localStorage.removeItem("ayna_verified_session");
-  } catch (error) {}
+  } catch (error) {
+    console.warn("Session cleanup warning:", error);
+  }
 }
 
 /* ============================================================
@@ -190,8 +204,6 @@ async function notifyAI(context, fallback) {
     $("aiAssistantOutput") ||
     $("aiMainOutput");
 
-  if (!output) return fallback;
-
   try {
     if (
       window.AYNA_AI &&
@@ -200,7 +212,7 @@ async function notifyAI(context, fallback) {
       const response = await window.AYNA_AI.ask(context);
 
       if (response) {
-        output.textContent = response;
+        if (output) output.textContent = response;
         return response;
       }
     }
@@ -208,7 +220,8 @@ async function notifyAI(context, fallback) {
     console.warn("AYNA AI unavailable:", error);
   }
 
-  output.textContent = fallback;
+  if (output) output.textContent = fallback;
+
   return fallback;
 }
 
@@ -219,12 +232,20 @@ async function notifyAI(context, fallback) {
 async function uploadPhoto(file, uid) {
   if (!file) return "";
 
+  if (!storage) {
+    throw new Error("Firebase Storage সংযোগ পাওয়া যায়নি।");
+  }
+
   if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
-    throw new Error("শুধু JPG, PNG অথবা WEBP ছবি ব্যবহার করুন।");
+    throw new Error(
+      "শুধু JPG, PNG অথবা WEBP ছবি ব্যবহার করুন।"
+    );
   }
 
   if (file.size > MAX_PHOTO_SIZE) {
-    throw new Error("ছবির আকার ৫ MB-এর কম হতে হবে।");
+    throw new Error(
+      "ছবির আকার ৫ MB-এর কম হতে হবে।"
+    );
   }
 
   const extension = file.type.split("/")[1];
@@ -248,13 +269,13 @@ async function uploadPhoto(file, uid) {
 async function saveUserProfile(user, data) {
   const userRef = ref(database, `users/${user.uid}`);
 
+  const now = Date.now();
+
   await set(userRef, {
     uid: user.uid,
-
-    // Existing profile fields
     aynaId: data.aynaId,
     fullName: data.fullName,
-    email: user.email,
+    email: user.email || "",
     country: data.country,
     phone: data.phone,
 
@@ -262,14 +283,13 @@ async function saveUserProfile(user, data) {
     plan: "free",
     status: "active",
 
-    // Additional profile information
     name: data.fullName,
     photoURL: data.photoURL || "",
     emailVerified: Boolean(user.emailVerified),
 
-    createdAt: data.createdAt,
-    updatedAt: Date.now(),
-    lastLoginAt: Date.now()
+    createdAt: data.createdAt || now,
+    updatedAt: now,
+    lastLoginAt: now
   });
 }
 
@@ -286,6 +306,7 @@ async function registerUser() {
     getValue("regCountry") || "Bangladesh";
 
   const password = $("regPassword")?.value || "";
+
   const confirmPassword =
     $("confirmPassword")?.value || "";
 
@@ -293,27 +314,30 @@ async function registerUser() {
     $("regPhoto")?.files?.[0] || null;
 
   if (fullName.length < 2) {
-    showMessage("আপনার পূর্ণ নাম লিখুন।");
+    showMessage("আপনার পূর্ণ নাম লিখুন।", "error");
     return;
   }
 
   if (!validEmail(email)) {
-    showMessage("সঠিক ইমেইল ঠিকানা লিখুন।");
+    showMessage("সঠিক ইমেইল ঠিকানা লিখুন।", "error");
     return;
   }
 
   if (!validPhone(phone)) {
-    showMessage("সঠিক মোবাইল নম্বর লিখুন।");
+    showMessage("সঠিক মোবাইল নম্বর লিখুন।", "error");
     return;
   }
 
   if (password.length < 8) {
-    showMessage("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
+    showMessage(
+      "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।",
+      "error"
+    );
     return;
   }
 
   if (password !== confirmPassword) {
-    showMessage("দুটি পাসওয়ার্ড মিলছে না।");
+    showMessage("দুটি পাসওয়ার্ড মিলছে না।", "error");
     return;
   }
 
@@ -324,12 +348,17 @@ async function registerUser() {
       photoFile.size > MAX_PHOTO_SIZE
     )
   ) {
-    showMessage("সঠিক JPG, PNG অথবা WEBP ছবি দিন (সর্বোচ্চ ৫ MB)।");
+    showMessage(
+      "সঠিক JPG, PNG অথবা WEBP ছবি দিন (সর্বোচ্চ ৫ MB)।",
+      "error"
+    );
     return;
   }
 
   try {
     hideMessage();
+
+    await authReady;
 
     const credential =
       await createUserWithEmailAndPassword(
@@ -343,13 +372,9 @@ async function registerUser() {
     let photoURL = "";
     let photoWarning = "";
 
-    // Photo upload is optional
     if (photoFile) {
       try {
-        photoURL = await uploadPhoto(
-          photoFile,
-          user.uid
-        );
+        photoURL = await uploadPhoto(file = photoFile, user.uid);
       } catch (error) {
         console.error("Photo upload:", error);
         photoWarning =
@@ -359,15 +384,14 @@ async function registerUser() {
 
     await updateProfile(user, {
       displayName: fullName,
-      photoURL: photoURL || null
+      ...(photoURL ? { photoURL } : {})
     });
 
     const now = Date.now();
 
     const profileData = {
-      aynaId: "AYNA-" + user.uid
-        .substring(0, 12)
-        .toUpperCase(),
+      aynaId: "AYNA-" +
+        user.uid.substring(0, 12).toUpperCase(),
 
       fullName,
       country,
@@ -376,12 +400,10 @@ async function registerUser() {
       createdAt: now
     };
 
-    // Database profile must save successfully
     await saveUserProfile(user, profileData);
 
     saveLocalSession(user, profileData);
 
-    // Send email verification
     let verificationWarning = "";
 
     try {
@@ -396,7 +418,8 @@ async function registerUser() {
     showMessage(
       "AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইল যাচাই করুন।" +
       photoWarning +
-      verificationWarning
+      verificationWarning,
+      "success"
     );
 
     await notifyAI(
@@ -413,7 +436,7 @@ async function registerUser() {
 
     const message = getErrorMessage(error);
 
-    showMessage(message);
+    showMessage(message, "error");
 
     await notifyAI(
       "AYNA BOOK registration error: " + error.code,
@@ -424,24 +447,33 @@ async function registerUser() {
 
 /* ============================================================
    LOGIN
+   Supports:
+   loginUser(email, password)
+   loginUser() with login form fields
    ============================================================ */
 
-async function loginUser() {
-  const email = getValue("loginEmail").toLowerCase();
-  const password = $("loginPassword")?.value || "";
+async function loginUser(emailArg, passwordArg) {
+  const email = (
+    emailArg || getValue("loginEmail")
+  ).trim().toLowerCase();
+
+  const password =
+    passwordArg ?? $("loginPassword")?.value ?? "";
 
   if (!validEmail(email)) {
-    showMessage("সঠিক ইমেইল লিখুন।");
-    return;
+    showMessage("সঠিক ইমেইল লিখুন।", "error");
+    throw new Error("সঠিক ইমেইল ঠিকানা লিখুন।");
   }
 
   if (!password) {
-    showMessage("আপনার পাসওয়ার্ড লিখুন।");
-    return;
+    showMessage("আপনার পাসওয়ার্ড লিখুন।", "error");
+    throw new Error("আপনার পাসওয়ার্ড লিখুন।");
   }
 
   try {
     hideMessage();
+
+    await authReady;
 
     const credential =
       await signInWithEmailAndPassword(
@@ -456,50 +488,84 @@ async function loginUser() {
 
     const currentUser = auth.currentUser || user;
 
-    if (!currentUser.emailVerified) {
-      saveLocalSession(currentUser);
+    saveLocalSession(currentUser);
 
+    if (!currentUser.emailVerified) {
       showMessage(
-        "আপনার ইমেইল যাচাই করা হয়নি। Verify পেজে নিয়ে যাওয়া হচ্ছে।"
+        "আপনার ইমেইল যাচাই করা হয়নি। Verify পেজে নিয়ে যাওয়া হচ্ছে।",
+        "info"
       );
 
-      setTimeout(() => redirectTo(VERIFY_URL), 800);
-      return;
+      setTimeout(() => redirectTo(VERIFY_URL), 700);
+
+      return {
+        user: currentUser,
+        emailVerified: false
+      };
     }
 
-    // Update login information
-    const userRef = ref(
-      database,
-      `users/${currentUser.uid}`
-    );
+    /*
+      Authentication Login সফল।
+      Database update ব্যর্থ হলেও Login ব্যর্থ হবে না।
+    */
 
-    await update(userRef, {
-      emailVerified: true,
-      lastLoginAt: Date.now(),
-      updatedAt: Date.now()
-    });
+    try {
+      const userRef = ref(
+        database,
+        `users/${currentUser.uid}`
+      );
+
+      const snapshot = await get(userRef);
+
+      if (snapshot.exists()) {
+        await update(userRef, {
+          emailVerified: true,
+          lastLoginAt: Date.now(),
+          updatedAt: Date.now()
+        });
+      } else {
+        console.warn(
+          "User profile missing in Realtime Database."
+        );
+      }
+
+    } catch (databaseError) {
+      console.error(
+        "Login profile update warning:",
+        databaseError
+      );
+    }
 
     saveLocalSession(currentUser);
 
-    showMessage("লগইন সফল! আপনার অ্যাকাউন্ট খুলছে...");
+    showMessage(
+      "লগইন সফল! আপনার অ্যাকাউন্ট খুলছে...",
+      "success"
+    );
 
     await notifyAI(
       "AYNA BOOK user login successful",
       "স্বাগতম! আপনার AYNA BOOK Dashboard চালু হচ্ছে।"
     );
 
-    setTimeout(() => redirectTo(DASHBOARD_URL), 500);
+    return {
+      user: currentUser,
+      emailVerified: true
+    };
 
   } catch (error) {
     console.error("Login error:", error);
 
     const message = getErrorMessage(error);
-    showMessage(message);
+
+    showMessage(message, "error");
 
     await notifyAI(
       "AYNA BOOK login error",
       "লগইন হয়নি: " + message
     );
+
+    throw error;
   }
 }
 
@@ -511,20 +577,37 @@ async function resendVerificationEmail() {
   const user = auth.currentUser;
 
   if (!user) {
-    showMessage("প্রথমে আপনার অ্যাকাউন্টে লগইন করুন।");
-    return;
+    showMessage(
+      "প্রথমে আপনার অ্যাকাউন্টে লগইন করুন।",
+      "error"
+    );
+    throw new Error("আপনি লগইন করেননি।");
   }
 
   try {
+    await reload(user);
+
+    if (auth.currentUser?.emailVerified) {
+      showMessage(
+        "আপনার ইমেইল ইতিমধ্যে যাচাই করা হয়েছে।",
+        "success"
+      );
+      return true;
+    }
+
     await sendEmailVerification(user);
 
     showMessage(
-      "নতুন Verification Email পাঠানো হয়েছে। Inbox ও Spam দেখুন।"
+      "নতুন Verification Email পাঠানো হয়েছে। Inbox ও Spam দেখুন।",
+      "success"
     );
+
+    return true;
 
   } catch (error) {
     console.error("Resend verification:", error);
-    showMessage(getErrorMessage(error));
+    showMessage(getErrorMessage(error), "error");
+    throw error;
   }
 }
 
@@ -532,7 +615,7 @@ async function checkEmailVerification() {
   const user = auth.currentUser;
 
   if (!user) {
-    showMessage("প্রথমে লগইন করুন।");
+    showMessage("প্রথমে লগইন করুন।", "error");
     return false;
   }
 
@@ -543,30 +626,43 @@ async function checkEmailVerification() {
 
     if (!currentUser.emailVerified) {
       showMessage(
-        "এখনো ইমেইল যাচাই হয়নি। ইমেইলের Verification Link খুলুন।"
+        "এখনো ইমেইল যাচাই হয়নি। Verification Link খুলুন।",
+        "error"
       );
       return false;
     }
 
-    await update(
-      ref(database, `users/${currentUser.uid}`),
-      {
-        emailVerified: true,
-        updatedAt: Date.now()
-      }
-    );
+    try {
+      await update(
+        ref(database, `users/${currentUser.uid}`),
+        {
+          emailVerified: true,
+          updatedAt: Date.now()
+        }
+      );
+    } catch (databaseError) {
+      console.error(
+        "Verification profile update warning:",
+        databaseError
+      );
+    }
 
     saveLocalSession(currentUser);
 
-    showMessage("ইমেইল যাচাই সফল হয়েছে! Dashboard খুলছে...");
+    showMessage(
+      "ইমেইল যাচাই সফল হয়েছে! Dashboard খুলছে...",
+      "success"
+    );
 
-    setTimeout(() => redirectTo(DASHBOARD_URL), 700);
+    setTimeout(() => {
+      redirectTo(DASHBOARD_URL);
+    }, 700);
 
     return true;
 
   } catch (error) {
     console.error("Verification check:", error);
-    showMessage(getErrorMessage(error));
+    showMessage(getErrorMessage(error), "error");
     return false;
   }
 }
@@ -575,27 +671,35 @@ async function checkEmailVerification() {
    PASSWORD RESET
    ============================================================ */
 
-async function resetPassword() {
+async function resetPassword(emailArg) {
   const email = (
+    emailArg ||
     getValue("resetEmail") ||
     getValue("loginEmail")
-  ).toLowerCase();
+  ).trim().toLowerCase();
 
   if (!validEmail(email)) {
-    showMessage("পাসওয়ার্ড রিসেটের জন্য সঠিক ইমেইল লিখুন।");
-    return;
+    showMessage(
+      "Password Reset করতে সঠিক ইমেইল লিখুন।",
+      "error"
+    );
+    throw new Error("সঠিক ইমেইল ঠিকানা লিখুন।");
   }
 
   try {
     await sendPasswordResetEmail(auth, email);
 
     showMessage(
-      "Password Reset Link পাঠানো হয়েছে। আপনার Inbox ও Spam দেখুন।"
+      "Password Reset Link পাঠানো হয়েছে। আপনার Inbox ও Spam দেখুন।",
+      "success"
     );
+
+    return true;
 
   } catch (error) {
     console.error("Password reset:", error);
-    showMessage(getErrorMessage(error));
+    showMessage(getErrorMessage(error), "error");
+    throw error;
   }
 }
 
@@ -607,15 +711,12 @@ async function uploadProfilePhoto(file) {
   const user = auth.currentUser;
 
   if (!user) {
-    showMessage("প্রথমে লগইন করুন।");
-    return;
+    showMessage("প্রথমে লগইন করুন।", "error");
+    return null;
   }
 
   try {
-    const photoURL = await uploadPhoto(
-      file,
-      user.uid
-    );
+    const photoURL = await uploadPhoto(file, user.uid);
 
     await updateProfile(user, {
       photoURL
@@ -631,13 +732,16 @@ async function uploadProfilePhoto(file) {
 
     saveLocalSession(user, { photoURL });
 
-    showMessage("প্রোফাইল ছবি আপডেট হয়েছে।");
+    showMessage(
+      "প্রোফাইল ছবি আপডেট হয়েছে।",
+      "success"
+    );
 
     return photoURL;
 
   } catch (error) {
     console.error("Profile photo update:", error);
-    showMessage(getErrorMessage(error));
+    showMessage(getErrorMessage(error), "error");
     return null;
   }
 }
@@ -654,13 +758,19 @@ async function logoutUser() {
 
     window.aynaCurrentUser = null;
 
-    showMessage("আপনি সফলভাবে Logout করেছেন।");
+    showMessage(
+      "আপনি সফলভাবে Logout করেছেন।",
+      "success"
+    );
 
-    setTimeout(() => redirectTo(HOME_URL), 300);
+    redirectTo(HOME_URL);
+
+    return true;
 
   } catch (error) {
     console.error("Logout error:", error);
-    showMessage(getErrorMessage(error));
+    showMessage(getErrorMessage(error), "error");
+    throw error;
   }
 }
 
@@ -711,14 +821,15 @@ async function handleAuthState(user) {
 
     document.dispatchEvent(
       new CustomEvent("ayna-auth-changed", {
-        detail: { user: currentProfile }
+        detail: {
+          user: currentProfile
+        }
       })
     );
 
   } catch (error) {
     console.error("Profile loading error:", error);
 
-    // Always notify the page even if database read fails
     window.aynaCurrentUser = {
       uid: user.uid,
       email: user.email || "",
@@ -743,13 +854,13 @@ async function handleAuthState(user) {
    START AUTH LISTENER
    ============================================================ */
 
-const authStateReady = new Promise((resolve) => {
+const authStateReady = new Promise(resolve => {
   let firstState = true;
 
   onAuthStateChanged(
     auth,
 
-    async (user) => {
+    async user => {
       await handleAuthState(user);
 
       if (firstState) {
@@ -758,7 +869,7 @@ const authStateReady = new Promise((resolve) => {
       }
     },
 
-    (error) => {
+    error => {
       console.error("Auth state error:", error);
 
       if (firstState) {
