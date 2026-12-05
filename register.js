@@ -1,15 +1,15 @@
 
-/* ============================================================
-   AYNA BOOK
-   USER REGISTRATION SYSTEM
+/* =========================================================
+   AYNA BOOK — USER REGISTRATION
    File: register.js
    Firebase SDK: 10.12.2
    Works with: register.html and firebase-init.js
-   ============================================================ */
+   ========================================================= */
 
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  updateProfile,
   reload
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -24,9 +24,7 @@ import {
   authReady
 } from "./firebase-init.js";
 
-/* ============================================================
-   SETTINGS
-   ============================================================ */
+/* ================= SETTINGS ================= */
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const MAX_PHOTO_BASE64_LENGTH = 500000;
@@ -35,68 +33,35 @@ const OUTPUT_IMAGE_SIZE = 600;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 50;
 
-/* ============================================================
-   HTML ELEMENTS
-   ============================================================ */
+/* ================= HTML ELEMENTS ================= */
 
 const registerForm = document.getElementById("registerForm");
+const profilePhotoInput = document.getElementById("profilePhoto");
+const previewImage = document.getElementById("previewImage");
+const photoPlaceholder = document.getElementById("photoPlaceholder");
 
-const profilePhotoInput =
-  document.getElementById("profilePhoto");
+const regFullName = document.getElementById("regFullName");
+const regEmail = document.getElementById("regEmail");
+const regCountry = document.getElementById("regCountry");
+const regPhone = document.getElementById("regPhone");
+const regPassword = document.getElementById("regPassword");
+const regConfirmPassword = document.getElementById("regConfirmPassword");
 
-const previewImage =
-  document.getElementById("previewImage");
+const termsCheckbox = document.getElementById("termsCheckbox");
+const registerButton = document.getElementById("registerButton");
+const registerMessage = document.getElementById("registerMessage");
+const loadingOverlay = document.getElementById("loadingOverlay");
 
-const photoPlaceholder =
-  document.getElementById("photoPlaceholder");
+const toggleRegPassword = document.getElementById("toggleRegPassword");
+const toggleRegConfirmPassword = document.getElementById("toggleRegConfirmPassword");
 
-const regFullName =
-  document.getElementById("regFullName");
-
-const regEmail =
-  document.getElementById("regEmail");
-
-const regCountry =
-  document.getElementById("regCountry");
-
-const regPhone =
-  document.getElementById("regPhone");
-
-const regPassword =
-  document.getElementById("regPassword");
-
-const regConfirmPassword =
-  document.getElementById("regConfirmPassword");
-
-const termsCheckbox =
-  document.getElementById("termsCheckbox");
-
-const registerButton =
-  document.getElementById("registerButton");
-
-const registerMessage =
-  document.getElementById("registerMessage");
-
-const loadingOverlay =
-  document.getElementById("loadingOverlay");
-
-const toggleRegPassword =
-  document.getElementById("toggleRegPassword");
-
-const toggleRegConfirmPassword =
-  document.getElementById("toggleRegConfirmPassword");
-
-/* ============================================================
-   STATE
-   ============================================================ */
+/* ================= STATE ================= */
 
 let selectedPhotoBase64 = "";
 let selectedPhotoMimeType = "";
 let registerBusy = false;
 
-/* ============================================================
-   MESSAGE
-   ============================================================ */
+/* ================= MESSAGE ================= */
 
 function showMessage(message, type = "info") {
   if (!registerMessage) {
@@ -113,37 +78,26 @@ function showMessage(message, type = "info") {
     info: "#ffffff"
   };
 
-  registerMessage.style.color =
-    colors[type] || colors.info;
-
+  registerMessage.style.color = colors[type] || colors.info;
   registerMessage.setAttribute("role", "status");
   registerMessage.setAttribute("aria-live", "polite");
 }
 
-/* ============================================================
-   LOADING
-   ============================================================ */
+/* ================= LOADING ================= */
 
 function setLoading(isLoading, message = "") {
   if (registerButton) {
     registerButton.disabled = isLoading;
-
     registerButton.textContent = isLoading
       ? "⏳ Account তৈরি হচ্ছে..."
       : "🚀 Create AYNA BOOK Account";
   }
 
   if (loadingOverlay) {
-    loadingOverlay.style.display =
-      isLoading ? "flex" : "none";
+    loadingOverlay.style.display = isLoading ? "flex" : "none";
+    loadingOverlay.setAttribute("aria-hidden", String(!isLoading));
 
-    loadingOverlay.setAttribute(
-      "aria-hidden",
-      isLoading ? "false" : "true"
-    );
-
-    const loadingText =
-      loadingOverlay.querySelector(".loading-text");
+    const loadingText = loadingOverlay.querySelector(".loading-text");
 
     if (loadingText && message) {
       loadingText.textContent = message;
@@ -151,9 +105,7 @@ function setLoading(isLoading, message = "") {
   }
 }
 
-/* ============================================================
-   PASSWORD SHOW / HIDE
-   ============================================================ */
+/* ================= PASSWORD SHOW / HIDE ================= */
 
 function setupPasswordToggle(button, input) {
   if (!button || !input) return;
@@ -164,7 +116,6 @@ function setupPasswordToggle(button, input) {
     event.preventDefault();
 
     const show = input.type === "password";
-
     input.type = show ? "text" : "password";
     button.textContent = show ? "🙈" : "👁";
 
@@ -176,22 +127,12 @@ function setupPasswordToggle(button, input) {
 }
 
 setupPasswordToggle(toggleRegPassword, regPassword);
+setupPasswordToggle(toggleRegConfirmPassword, regConfirmPassword);
 
-setupPasswordToggle(
-  toggleRegConfirmPassword,
-  regConfirmPassword
-);
-
-/* ============================================================
-   IMAGE HELPERS
-   ============================================================ */
+/* ================= PHOTO HELPERS ================= */
 
 function isAllowedImageType(type) {
-  return [
-    "image/jpeg",
-    "image/png",
-    "image/webp"
-  ].includes(type);
+  return ["image/jpeg", "image/png", "image/webp"].includes(type);
 }
 
 function readFileAsDataURL(file) {
@@ -199,10 +140,7 @@ function readFileAsDataURL(file) {
     const reader = new FileReader();
 
     reader.onload = () => resolve(reader.result);
-
-    reader.onerror = () => {
-      reject(new Error("PHOTO_READ_FAILED"));
-    };
+    reader.onerror = () => reject(new Error("PHOTO_READ_FAILED"));
 
     reader.readAsDataURL(file);
   });
@@ -213,23 +151,16 @@ function loadImage(dataURL) {
     const image = new Image();
 
     image.onload = () => resolve(image);
-
-    image.onerror = () => {
-      reject(new Error("PHOTO_INVALID"));
-    };
+    image.onerror = () => reject(new Error("PHOTO_INVALID"));
 
     image.src = dataURL;
   });
 }
 
-/* ============================================================
-   COMPRESS PROFILE PHOTO
-   ============================================================ */
+/* ================= COMPRESS PHOTO ================= */
 
 async function compressProfilePhoto(file) {
-  if (!file) {
-    throw new Error("PHOTO_REQUIRED");
-  }
+  if (!file) throw new Error("PHOTO_REQUIRED");
 
   if (!isAllowedImageType(file.type)) {
     throw new Error("PHOTO_TYPE");
@@ -239,11 +170,8 @@ async function compressProfilePhoto(file) {
     throw new Error("PHOTO_TOO_LARGE");
   }
 
-  const originalDataURL =
-    await readFileAsDataURL(file);
-
-  const image =
-    await loadImage(originalDataURL);
+  const originalDataURL = await readFileAsDataURL(file);
+  const image = await loadImage(originalDataURL);
 
   const width = image.naturalWidth;
   const height = image.naturalHeight;
@@ -253,31 +181,19 @@ async function compressProfilePhoto(file) {
   }
 
   const squareSize = Math.min(width, height);
-
   const sourceX = Math.floor((width - squareSize) / 2);
   const sourceY = Math.floor((height - squareSize) / 2);
 
   const canvas = document.createElement("canvas");
-
   canvas.width = OUTPUT_IMAGE_SIZE;
   canvas.height = OUTPUT_IMAGE_SIZE;
 
-  const context = canvas.getContext("2d", {
-    alpha: false
-  });
+  const context = canvas.getContext("2d", { alpha: false });
 
-  if (!context) {
-    throw new Error("CANVAS_FAILED");
-  }
+  if (!context) throw new Error("CANVAS_FAILED");
 
   context.fillStyle = "#080d1a";
-
-  context.fillRect(
-    0,
-    0,
-    OUTPUT_IMAGE_SIZE,
-    OUTPUT_IMAGE_SIZE
-  );
+  context.fillRect(0, 0, OUTPUT_IMAGE_SIZE, OUTPUT_IMAGE_SIZE);
 
   context.drawImage(
     image,
@@ -292,22 +208,14 @@ async function compressProfilePhoto(file) {
   );
 
   let quality = 0.82;
-
-  let dataURL = canvas.toDataURL(
-    "image/jpeg",
-    quality
-  );
+  let dataURL = canvas.toDataURL("image/jpeg", quality);
 
   while (
     dataURL.length > MAX_PHOTO_BASE64_LENGTH &&
     quality > 0.35
   ) {
     quality -= 0.07;
-
-    dataURL = canvas.toDataURL(
-      "image/jpeg",
-      quality
-    );
+    dataURL = canvas.toDataURL("image/jpeg", quality);
   }
 
   if (dataURL.length > MAX_PHOTO_BASE64_LENGTH) {
@@ -316,131 +224,91 @@ async function compressProfilePhoto(file) {
 
   return {
     dataURL,
-    mimeType: "image/jpeg",
-    width: OUTPUT_IMAGE_SIZE,
-    height: OUTPUT_IMAGE_SIZE
+    mimeType: "image/jpeg"
   };
 }
 
-/* ============================================================
-   PHOTO SELECTION
-   ============================================================ */
+/* ================= PHOTO SELECTION ================= */
 
 if (profilePhotoInput) {
-  profilePhotoInput.addEventListener(
-    "change",
-    async () => {
-      const file = profilePhotoInput.files?.[0];
+  profilePhotoInput.addEventListener("change", async () => {
+    const file = profilePhotoInput.files?.[0];
+    if (!file) return;
 
-      if (!file) return;
+    showMessage("⏳ Profile Photo প্রস্তুত করা হচ্ছে...", "info");
+
+    try {
+      const result = await compressProfilePhoto(file);
+
+      selectedPhotoBase64 = result.dataURL;
+      selectedPhotoMimeType = result.mimeType;
+
+      if (previewImage) {
+        previewImage.src = selectedPhotoBase64;
+        previewImage.style.display = "block";
+      }
+
+      if (photoPlaceholder) {
+        photoPlaceholder.style.display = "none";
+      }
+
+      showMessage("✅ Profile Photo প্রস্তুত হয়েছে।", "success");
+
+    } catch (error) {
+      console.error("Photo error:", error);
+
+      selectedPhotoBase64 = "";
+      selectedPhotoMimeType = "";
+      profilePhotoInput.value = "";
+
+      if (previewImage) {
+        previewImage.src = "";
+        previewImage.style.display = "none";
+      }
+
+      if (photoPlaceholder) {
+        photoPlaceholder.style.display = "flex";
+      }
+
+      const messages = {
+        PHOTO_TYPE: "শুধু JPG, PNG অথবা WebP ছবি ব্যবহার করুন।",
+        PHOTO_TOO_LARGE: "ছবি সর্বোচ্চ 5 MB হতে পারবে।",
+        PHOTO_COMPRESS_FAILED: "ছবিটি ছোট করা যায়নি। অন্য ছবি ব্যবহার করুন।",
+        PHOTO_INVALID: "ছবিটি সঠিক নয়। অন্য ছবি ব্যবহার করুন।",
+        PHOTO_READ_FAILED: "ছবি পড়া যায়নি। আবার চেষ্টা করুন।"
+      };
 
       showMessage(
-        "⏳ Profile Photo প্রস্তুত করা হচ্ছে...",
-        "info"
+        messages[error.message] || "Profile Photo প্রস্তুত করা যায়নি।",
+        "error"
       );
-
-      try {
-        const result =
-          await compressProfilePhoto(file);
-
-        selectedPhotoBase64 = result.dataURL;
-        selectedPhotoMimeType = result.mimeType;
-
-        if (previewImage) {
-          previewImage.src = selectedPhotoBase64;
-          previewImage.style.display = "block";
-        }
-
-        if (photoPlaceholder) {
-          photoPlaceholder.style.display = "none";
-        }
-
-        showMessage(
-          "✅ Profile Photo প্রস্তুত হয়েছে।",
-          "success"
-        );
-
-      } catch (error) {
-        console.error("Photo error:", error);
-
-        selectedPhotoBase64 = "";
-        selectedPhotoMimeType = "";
-
-        profilePhotoInput.value = "";
-
-        if (previewImage) {
-          previewImage.src = "";
-          previewImage.style.display = "none";
-        }
-
-        if (photoPlaceholder) {
-          photoPlaceholder.style.display = "flex";
-        }
-
-        const messages = {
-          PHOTO_TYPE:
-            "শুধু JPG, PNG অথবা WebP ছবি ব্যবহার করুন।",
-
-          PHOTO_TOO_LARGE:
-            "Profile Photo সর্বোচ্চ 5 MB হতে পারবে।",
-
-          PHOTO_COMPRESS_FAILED:
-            "ছবিটি ছোট করা যায়নি। অন্য ছবি ব্যবহার করুন।",
-
-          PHOTO_INVALID:
-            "ছবিটি সঠিক নয়। অন্য ছবি ব্যবহার করুন।",
-
-          PHOTO_READ_FAILED:
-            "ছবি পড়া যায়নি। আবার চেষ্টা করুন।"
-        };
-
-        showMessage(
-          messages[error.message] ||
-          "Profile Photo প্রস্তুত করা যায়নি।",
-          "error"
-        );
-      }
     }
-  );
+  });
 }
 
-/* ============================================================
-   NORMALIZATION
-   ============================================================ */
+/* ================= NORMALIZATION ================= */
 
 function normalizeEmail(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase();
+  return String(value || "").trim().toLowerCase();
 }
 
 function normalizePhone(value) {
-  return String(value || "")
-    .trim()
-    .replace(/[()\s-]/g, "");
+  return String(value || "").trim().replace(/[()\s-]/g, "");
 }
 
-/* ============================================================
-   VALIDATION
-   ============================================================ */
+/* ================= VALIDATION ================= */
 
 function validateName(name) {
   const value = String(name || "").trim();
 
-  if (value.length < 2) {
-    return "Full Name কমপক্ষে 2 অক্ষরের হতে হবে।";
-  }
-
-  if (value.length > 100) {
-    return "Full Name সর্বোচ্চ 100 অক্ষরের হতে পারবে।";
-  }
+  if (value.length < 2) return "Full Name কমপক্ষে 2 অক্ষরের হতে হবে।";
+  if (value.length > 100) return "Full Name সর্বোচ্চ 100 অক্ষরের হতে পারবে।";
 
   return "";
 }
 
 function validateEmail(email) {
-  const pattern =
-    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/i;
+  const pattern = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/i;
 
   if (!pattern.test(email)) {
     return "সঠিক Gmail address লিখুন। যেমন: example@gmail.com";
@@ -452,13 +320,8 @@ function validateEmail(email) {
 function validateCountry(country) {
   const value = String(country || "").trim();
 
-  if (!value) {
-    return "Country নির্বাচন করুন।";
-  }
-
-  if (value.length > 80) {
-    return "Country-এর নাম সঠিকভাবে লিখুন।";
-  }
+  if (!value) return "Country নির্বাচন করুন।";
+  if (value.length > 80) return "Country-এর নাম সঠিকভাবে লিখুন।";
 
   return "";
 }
@@ -485,8 +348,10 @@ function validatePassword(password) {
   return "";
 }
 
+/* ================= AYNA ID ================= */
+
 function generateAynaId() {
-  let randomPart = "";
+  let randomPart;
 
   if (
     typeof crypto !== "undefined" &&
@@ -501,102 +366,50 @@ function generateAynaId() {
 
   return (
     "AYNA-" +
-    randomPart
-      .replace(/-/g, "")
-      .substring(0, 12)
-      .toUpperCase()
+    randomPart.replace(/-/g, "").substring(0, 12).toUpperCase()
   );
 }
 
-/* ============================================================
-   FORM VALIDATION
-   ============================================================ */
+/* ================= FORM VALIDATION ================= */
 
 function validateForm() {
-  const fullName =
-    String(regFullName?.value || "").trim();
-
-  const email =
-    normalizeEmail(regEmail?.value);
-
-  const country =
-    String(regCountry?.value || "").trim();
-
-  const phone =
-    normalizePhone(regPhone?.value);
-
-  const password =
-    String(regPassword?.value || "");
-
-  const confirmPassword =
-    String(regConfirmPassword?.value || "");
+  const fullName = String(regFullName?.value || "").trim();
+  const email = normalizeEmail(regEmail?.value);
+  const country = String(regCountry?.value || "").trim();
+  const phone = normalizePhone(regPhone?.value);
+  const password = String(regPassword?.value || "");
+  const confirmPassword = String(regConfirmPassword?.value || "");
 
   if (!selectedPhotoBase64) {
-    showMessage(
-      "📷 Profile Photo নির্বাচন করুন।",
-      "error"
-    );
-
+    showMessage("📷 Profile Photo নির্বাচন করুন।", "error");
     profilePhotoInput?.focus();
     return null;
   }
 
-  const nameError = validateName(fullName);
+  const checks = [
+    [validateName(fullName), regFullName],
+    [validateEmail(email), regEmail],
+    [validateCountry(country), regCountry],
+    [validatePhone(phone), regPhone],
+    [validatePassword(password), regPassword]
+  ];
 
-  if (nameError) {
-    showMessage(nameError, "error");
-    regFullName?.focus();
-    return null;
-  }
-
-  const emailError = validateEmail(email);
-
-  if (emailError) {
-    showMessage(emailError, "error");
-    regEmail?.focus();
-    return null;
-  }
-
-  const countryError = validateCountry(country);
-
-  if (countryError) {
-    showMessage(countryError, "error");
-    regCountry?.focus();
-    return null;
-  }
-
-  const phoneError = validatePhone(phone);
-
-  if (phoneError) {
-    showMessage(phoneError, "error");
-    regPhone?.focus();
-    return null;
-  }
-
-  const passwordError = validatePassword(password);
-
-  if (passwordError) {
-    showMessage(passwordError, "error");
-    regPassword?.focus();
-    return null;
+  for (const [error, element] of checks) {
+    if (error) {
+      showMessage(error, "error");
+      element?.focus();
+      return null;
+    }
   }
 
   if (password !== confirmPassword) {
-    showMessage(
-      "Password এবং Confirm Password একই নয়।",
-      "error"
-    );
-
+    showMessage("Password এবং Confirm Password একই নয়।", "error");
     regConfirmPassword?.focus();
     return null;
   }
 
   if (!termsCheckbox?.checked) {
-    showMessage(
-      "Registration করার আগে Terms ও Privacy গ্রহণ করুন।",
-      "error"
-    );
-
+    showMessage("Registration করার আগে Terms ও Privacy গ্রহণ করুন।", "error");
     termsCheckbox?.focus();
     return null;
   }
@@ -610,47 +423,27 @@ function validateForm() {
   };
 }
 
-/* ============================================================
-   FIREBASE DATABASE PROFILE
-   ============================================================ */
+/* ================= DATABASE PROFILE ================= */
 
 async function createUserRecord(user, profileData) {
-  const userRef = ref(
-    database,
-    `users/${user.uid}`
-  );
-
+  const userRef = ref(database, `users/${user.uid}`);
   const now = Date.now();
 
   const userData = {
     uid: user.uid,
-
     aynaId: profileData.aynaId,
-
     fullName: profileData.fullName,
-
     email: user.email,
-
     phone: profileData.phone,
-
     country: profileData.country,
-
     photoURL: selectedPhotoBase64 || "",
-
     photoMimeType: selectedPhotoMimeType || "",
-
     accountType: "personal",
-
     plan: "free",
-
     emailVerified: false,
-
     createdAt: now,
-
     updatedAt: now,
-
     profileLocked: true,
-
     status: "active"
   };
 
@@ -659,9 +452,7 @@ async function createUserRecord(user, profileData) {
   return userData;
 }
 
-/* ============================================================
-   FIREBASE ERROR MESSAGES
-   ============================================================ */
+/* ================= FIREBASE ERROR MESSAGES ================= */
 
 function getFirebaseErrorMessage(error) {
   console.error(
@@ -719,20 +510,15 @@ function getFirebaseErrorMessage(error) {
   );
 }
 
-/* ============================================================
-   REGISTER USER
-   ============================================================ */
+/* ================= REGISTER USER ================= */
 
 async function registerUser(event) {
   event.preventDefault();
   event.stopPropagation();
 
-  if (registerBusy) {
-    return;
-  }
+  if (registerBusy) return;
 
   registerBusy = true;
-
   showMessage("");
 
   const formData = validateForm();
@@ -742,65 +528,49 @@ async function registerUser(event) {
     return;
   }
 
-  setLoading(
-    true,
-    "আপনার AYNA BOOK Account তৈরি করা হচ্ছে..."
-  );
-
-  let createdUser = null;
+  setLoading(true, "আপনার AYNA BOOK Account তৈরি করা হচ্ছে...");
 
   try {
-    /* Wait for Firebase Auth initialization */
+    // Firebase Auth initialization
+    await authReady;
 
-    if (authReady) {
-      await authReady;
-    }
+    // STEP 1: Create Firebase Authentication account
+    setLoading(true, "ধাপ ১/৪: Firebase Account তৈরি হচ্ছে...");
 
-    /* STEP 1: Create Authentication Account */
-
-    setLoading(
-      true,
-      "ধাপ ১/৪: Firebase Account তৈরি হচ্ছে..."
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      formData.email,
+      formData.password
     );
 
-    const credential =
-      await createUserWithEmailAndPassword(
-        auth,
-        formData.email,
-        formData.password
-      );
-
-    createdUser = credential.user;
+    const createdUser = credential.user;
 
     if (!createdUser) {
       throw new Error("USER_CREATION_FAILED");
     }
 
-    /* STEP 2: Save Profile */
+    // STEP 2: Update Auth profile
+    setLoading(true, "ধাপ ২/৪: Profile প্রস্তুত হচ্ছে...");
 
-    setLoading(
-      true,
-      "ধাপ ২/৪: Profile Database-এ সংরক্ষণ হচ্ছে..."
-    );
+    await updateProfile(createdUser, {
+      displayName: formData.fullName,
+      photoURL: null
+    });
+
+    // STEP 3: Save profile in Realtime Database
+    setLoading(true, "ধাপ ৩/৪: Database-এ Profile সংরক্ষণ হচ্ছে...");
 
     const aynaId = generateAynaId();
 
-    await createUserRecord(
-      createdUser,
-      {
-        aynaId,
-        fullName: formData.fullName,
-        phone: formData.phone,
-        country: formData.country
-      }
-    );
+    await createUserRecord(createdUser, {
+      aynaId,
+      fullName: formData.fullName,
+      phone: formData.phone,
+      country: formData.country
+    });
 
-    /* STEP 3: Send Verification Email */
-
-    setLoading(
-      true,
-      "ধাপ ৩/৪: Verification Email পাঠানো হচ্ছে..."
-    );
+    // STEP 4: Send verification email
+    setLoading(true, "ধাপ ৪/৪: Verification Email পাঠানো হচ্ছে...");
 
     let verificationSent = true;
 
@@ -808,79 +578,39 @@ async function registerUser(event) {
       await sendEmailVerification(createdUser);
     } catch (emailError) {
       verificationSent = false;
-
-      console.error(
-        "Verification email error:",
-        emailError
-      );
+      console.error("Verification email error:", emailError);
     }
-
-    /* STEP 4: Reload Auth User */
-
-    setLoading(
-      true,
-      "ধাপ ৪/৪: Account যাচাই করা হচ্ছে..."
-    );
 
     try {
       await reload(createdUser);
     } catch (reloadError) {
-      console.warn(
-        "User reload warning:",
-        reloadError
-      );
+      console.warn("User reload warning:", reloadError);
     }
 
-    /* SUCCESS */
-
-    if (regPassword) {
-      regPassword.value = "";
-    }
-
-    if (regConfirmPassword) {
-      regConfirmPassword.value = "";
-    }
+    // Clear password fields
+    if (regPassword) regPassword.value = "";
+    if (regConfirmPassword) regConfirmPassword.value = "";
 
     if (verificationSent) {
       showMessage(
         "✅ AYNA BOOK Account তৈরি হয়েছে। আপনার Gmail-এ Verification Link পাঠানো হয়েছে।",
         "success"
       );
-
-      setTimeout(() => {
-        window.location.replace("./verify-email.html");
-      }, 1500);
-
     } else {
       showMessage(
-        "Account তৈরি হয়েছে, কিন্তু Verification Email পাঠানো যায়নি। ইন্টারনেট পরীক্ষা করে Verification পেজ থেকে আবার চেষ্টা করুন।",
+        "Account তৈরি হয়েছে, কিন্তু Verification Email পাঠানো যায়নি। Verification পেজ থেকে আবার চেষ্টা করুন।",
         "warning"
       );
-
-      setTimeout(() => {
-        window.location.replace("./verify-email.html");
-      }, 2500);
     }
 
+    setTimeout(() => {
+      window.location.replace("./verify-email.html");
+    }, verificationSent ? 1500 : 2500);
+
   } catch (error) {
-    console.error(
-      "AYNA BOOK registration error:",
-      error
-    );
+    console.error("AYNA BOOK registration error:", error);
 
-    /*
-      IMPORTANT:
-      Automatically deleting the Auth user here can leave
-      inconsistent Database data or destroy a recoverable
-      account. Keep the account and show the actual error.
-      If the Database write failed, the profile may need
-      recovery before the user can use the app.
-    */
-
-    showMessage(
-      getFirebaseErrorMessage(error),
-      "error"
-    );
+    showMessage(getFirebaseErrorMessage(error), "error");
 
   } finally {
     registerBusy = false;
@@ -888,76 +618,47 @@ async function registerUser(event) {
   }
 }
 
-/* ============================================================
-   FORM SUBMIT
-   ============================================================ */
+/* ================= FORM SUBMIT ================= */
 
 if (registerForm) {
-  registerForm.addEventListener(
-    "submit",
-    registerUser,
-    false
-  );
+  registerForm.addEventListener("submit", registerUser, false);
 } else {
-  console.error(
-    "AYNA BOOK: registerForm not found in register.html"
-  );
+  console.error("AYNA BOOK: registerForm not found in register.html");
 }
 
-/* ============================================================
-   LIVE PASSWORD MATCH CHECK
-   ============================================================ */
+/* ================= LIVE PASSWORD MATCH ================= */
 
 if (regConfirmPassword) {
-  regConfirmPassword.addEventListener(
-    "input",
-    () => {
-      const password = regPassword?.value || "";
-      const confirm = regConfirmPassword.value || "";
+  regConfirmPassword.addEventListener("input", () => {
+    const password = regPassword?.value || "";
+    const confirm = regConfirmPassword.value || "";
 
-      if (!confirm) {
-        regConfirmPassword.style.borderColor = "";
-        return;
-      }
-
-      regConfirmPassword.style.borderColor =
-        password === confirm
-          ? "#00ff99"
-          : "#ff6b6b";
+    if (!confirm) {
+      regConfirmPassword.style.borderColor = "";
+      return;
     }
-  );
+
+    regConfirmPassword.style.borderColor =
+      password === confirm ? "#00ff99" : "#ff6b6b";
+  });
 }
 
-/* ============================================================
-   EMAIL NORMALIZATION
-   ============================================================ */
+/* ================= EMAIL NORMALIZATION ================= */
 
 if (regEmail) {
-  regEmail.addEventListener(
-    "blur",
-    () => {
-      regEmail.value = normalizeEmail(regEmail.value);
-    }
-  );
+  regEmail.addEventListener("blur", () => {
+    regEmail.value = normalizeEmail(regEmail.value);
+  });
 }
 
-/* ============================================================
-   PHONE NORMALIZATION
-   ============================================================ */
+/* ================= PHONE NORMALIZATION ================= */
 
 if (regPhone) {
-  regPhone.addEventListener(
-    "blur",
-    () => {
-      regPhone.value = normalizePhone(regPhone.value);
-    }
-  );
+  regPhone.addEventListener("blur", () => {
+    regPhone.value = normalizePhone(regPhone.value);
+  });
 }
 
-/* ============================================================
-   START
-   ============================================================ */
+/* ================= START ================= */
 
-console.log(
-  "AYNA BOOK registration system loaded successfully."
-);
+console.log("AYNA BOOK registration system loaded.");
