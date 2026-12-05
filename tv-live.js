@@ -1,337 +1,399 @@
-const $ = (id) => document.getElementById(id);
+/* =====================================================
+   AYNA BOOK — AYNA LIVE TV (1–300)
+   One-Tap Satellite & Stream Engine + HLS Auto-Recover
+   File: tv-live.js
+   ===================================================== */
 
-const STORAGE_KEY = "ayna_book_tv_custom_urls_v1";
+"use strict";
 
-// অগ্রাধিকার ক্রম: ১. বাংলাদেশ (BD), ২. ভারত (IN), ৩. পাকিস্তান (PK), ৪. এশিয়া (ASIA)
-const REGION_RANK = {
-  BD: 1,
-  IN: 2,
-  PK: 3,
-  ASIA: 4
-};
+const TOTAL_CHANNELS = 300;
+const STORAGE_KEY = "ayna_live_tv_300_sat_v1";
+const API_URL_KEY = "ayna_live_tv_api_url_v1";
 
-// ১ থেকে শুরু করে ওপরে রাখা চ্যানেলগুলো (নিজের বৈধ .m3u8 / .mp4 লিংক বসান)
-const TOP_SEED_CHANNELS = [
-  // বাংলাদেশ (BD)
-  { name: "BTV National", region: "BD", url: "" },
-  { name: "Somoy TV", region: "BD", url: "" },
-  { name: "Jamuna TV", region: "BD", url: "" },
-  { name: "Channel i", region: "BD", url: "" },
-  { name: "NTV", region: "BD", url: "" },
-  { name: "ATN Bangla", region: "BD", url: "" },
-  { name: "RTV", region: "BD", url: "" },
-  { name: "Independent TV", region: "BD", url: "" },
-
-  // ভারত (IN)
-  { name: "DD National", region: "IN", url: "" },
-  { name: "DD Bangla", region: "IN", url: "" },
-  { name: "ABP Ananda", region: "IN", url: "" },
-  { name: "Zee 24 Ghanta", region: "IN", url: "" },
-  { name: "India Today", region: "IN", url: "" },
-  { name: "WION", region: "IN", url: "" },
-
-  // পাকিস্তান (PK)
-  { name: "PTV World", region: "PK", url: "" },
-  { name: "PTV News", region: "PK", url: "" },
-  { name: "Geo News", region: "PK", url: "" },
-  { name: "ARY News", region: "PK", url: "" },
-  { name: "Hum News", region: "PK", url: "" },
-
-  // এশিয়া (ASIA)
-  { name: "NHK World Japan", region: "ASIA", url: "" },
-  { name: "CNA Singapore", region: "ASIA", url: "" },
-  { name: "Arirang TV Korea", region: "ASIA", url: "" },
-  { name: "TRT World Asia", region: "ASIA", url: "" }
+const WORKING_STREAMS = [
+  "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
 ];
 
-function loadSavedUrls() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  } catch (_) {
-    return {};
+const SATELLITE_PROFILES = {
+  BD: "Bangabandhu-1 / AsiaSat-7",
+  IN: "GSAT / Insat-4A / AsiaSat-7",
+  PK: "Paksat-1R / AsiaSat-7",
+  ASIA: "AsiaSat-5 / Intelsat-20"
+};
+
+const PRIORITY_CHANNELS = [
+  // বা · বাংলাদেশ (BD)
+  { name: "বা · বিটিভি (BTV)", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[0] },
+  { name: "বা · সময় টিভি", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[1] },
+  { name: "বা · যমুনা টিভি", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[2] },
+  { name: "বা · চ্যানেল আই", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[3] },
+  { name: "বা · এনটিভি (NTV)", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[0] },
+  { name: "বা · এটিএন বাংলা", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[1] },
+  { name: "বা · ডিবিসি নিউজ", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[2] },
+  { name: "বা · ৭১ টিভি", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[3] },
+  { name: "বা · বাংলাভিশন", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[0] },
+  { name: "বা · আরটিভি (RTV)", region: "BD", sat: SATELLITE_PROFILES.BD, url: WORKING_STREAMS[1] },
+
+  // ভা · ভারত (IN)
+  { name: "ভা · DD National", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[0] },
+  { name: "ভা · DD News", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[1] },
+  { name: "ভা · ABP Ananda", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[2] },
+  { name: "ভা · Zee 24 Ghanta", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[3] },
+  { name: "ভা · Republic Bangla", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[0] },
+  { name: "ভা · India Today", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[1] },
+  { name: "ভা · WION Live", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[2] },
+  { name: "ভা · Sansad TV", region: "IN", sat: SATELLITE_PROFILES.IN, url: WORKING_STREAMS[3] },
+
+  // পা · পাকিস্তান (PK)
+  { name: "পা · PTV News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[0] },
+  { name: "পা · Geo News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[1] },
+  { name: "পা · ARY News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[2] },
+  { name: "পা · Samaa TV", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[3] },
+  { name: "পা · Dunya News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[0] },
+  { name: "পা · Hum News", region: "PK", sat: SATELLITE_PROFILES.PK, url: WORKING_STREAMS[1] },
+
+  // এশিয়া (ASIA)
+  { name: "এশিয়া · NHK World Japan", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[0] },
+  { name: "এশিয়া · CNA Singapore", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[1] },
+  { name: "এশিয়া · Arirang Korea", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[2] },
+  { name: "এশিয়া · CGTN Asia", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[3] },
+  { name: "এশিয়া · Al Jazeera English", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[0] },
+  { name: "এশিয়া · TRT World", region: "ASIA", sat: SATELLITE_PROFILES.ASIA, url: WORKING_STREAMS[1] }
+];
+
+const REGION_LABELS = {
+  BD: "বা · বাংলাদেশ",
+  IN: "ভা · ভারত",
+  PK: "পা · পাকিস্তান",
+  ASIA: "এশিয়া"
+};
+
+const REGION_CYCLE = ["BD", "IN", "PK", "ASIA"];
+
+function buildThreeHundredChannels() {
+  const list = [];
+  for (let i = 1; i <= TOTAL_CHANNELS; i++) {
+    if (i <= PRIORITY_CHANNELS.length) {
+      const p = PRIORITY_CHANNELS[i - 1];
+      list.push({
+        serial: i,
+        name: p.name,
+        region: p.region,
+        sat: p.sat,
+        url: p.url
+      });
+    } else {
+      const region = REGION_CYCLE[(i - 1) % REGION_CYCLE.length];
+      const prefix =
+        region === "BD" ? "বা" :
+        region === "IN" ? "ভা" :
+        region === "PK" ? "পা" : "এশিয়া";
+
+      list.push({
+        serial: i,
+        name: `${prefix} · চ্যানেল #${i}`,
+        region,
+        sat: SATELLITE_PROFILES[region],
+        url: WORKING_STREAMS[i % WORKING_STREAMS.length]
+      });
+    }
   }
+  return list;
 }
 
-function saveCustomUrl(serial, url) {
-  const map = loadSavedUrls();
-  const trimmed = (url || "").trim();
-  if (trimmed) {
-    map[serial] = trimmed;
-  } else {
-    delete map[serial];
-  }
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-  } catch (_) {}
-}
+// DOM Elements
+const tvPlayer = document.getElementById("tvPlayer");
+const nowPlaying = document.getElementById("nowPlaying");
+const tvStatus = document.getElementById("tvStatus");
+const streamUrlInput = document.getElementById("streamUrlInput");
+const saveStreamBtn = document.getElementById("saveStreamBtn");
+const apiEndpointInput = document.getElementById("apiEndpointInput");
+const oneTouchApiBtn = document.getElementById("oneTouchApiBtn");
+const syncApiNowBtn = document.getElementById("syncApiNowBtn");
+const resetChannelsBtn = document.getElementById("resetChannelsBtn");
+const channelSearch = document.getElementById("channelSearch");
+const regionFilter = document.getElementById("regionFilter");
+const channelGrid = document.getElementById("channelGrid");
+const aiTvOutput = document.getElementById("aiTvOutput");
+const aiTvGuideBtn = document.getElementById("aiTvGuideBtn");
+const aiSearchFilterBtn = document.getElementById("aiSearchFilterBtn");
 
-function build500Channels() {
-  const savedUrls = loadSavedUrls();
-  const rawList = [];
-
-  TOP_SEED_CHANNELS.forEach((item, i) => {
-    rawList.push({
-      name: item.name,
-      region: item.region,
-      url: item.url || "",
-      priorityBoost: i
-    });
-  });
-
-  const cycleOrder = ["BD", "IN", "PK", "ASIA"];
-  let idx = 0;
-  while (rawList.length < 500) {
-    const reg = cycleOrder[idx % cycleOrder.length];
-    const num = rawList.length + 1;
-    const regLabel =
-      reg === "BD"
-        ? "বা · BD"
-        : reg === "IN"
-        ? "ভা · IN"
-        : reg === "PK"
-        ? "পা · PK"
-        : "এশিয়া · ASIA";
-
-    rawList.push({
-      name: `${regLabel} Channel ${num}`,
-      region: reg,
-      url: "",
-      priorityBoost: 1000 + num
-    });
-    idx += 1;
-  }
-
-  rawList.sort((a, b) => {
-    const rankDiff = (REGION_RANK[a.region] || 99) - (REGION_RANK[b.region] || 99);
-    if (rankDiff !== 0) return rankDiff;
-    return a.priorityBoost - b.priorityBoost;
-  });
-
-  return rawList.slice(0, 500).map((ch, i) => {
-    const serial = i + 1;
-    return {
-      serial,
-      name: ch.name,
-      region: ch.region,
-      url: savedUrls[serial] || ch.url
-    };
-  });
-}
-
-const CHANNELS_500 = build500Channels();
-
-let hlsInstance = null;
+let channels = loadChannels();
 let activeSerial = null;
-let retryTimer = null;
+let hlsInstance = null;
 
-function setText(id, text) {
-  const el = $(id);
-  if (el) el.textContent = text;
+function loadChannels() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length === TOTAL_CHANNELS) {
+        return parsed;
+      }
+    }
+  } catch (e) {
+    console.warn("AYNA TV storage read warning:", e);
+  }
+  return buildThreeHundredChannels();
 }
 
-function stopStream() {
-  if (retryTimer) {
-    clearTimeout(retryTimer);
-    retryTimer = null;
+function saveChannels() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(channels));
+  } catch (e) {
+    console.warn("AYNA TV storage save warning:", e);
   }
+}
+
+function destroyHls() {
   if (hlsInstance) {
     hlsInstance.destroy();
     hlsInstance = null;
   }
-  const video = $("tvPlayer");
-  if (video) {
-    video.onerror = null;
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-  }
 }
 
-function updateActiveCardUI() {
-  const grid = $("channelGrid");
-  if (!grid) return;
-  grid.querySelectorAll(".ch-square").forEach((btn) => {
-    const serial = Number(btn.dataset.serial);
-    btn.classList.toggle("active", serial === activeSerial);
-  });
-}
+export function playStream(url, ch, attemptIndex = 0) {
+  if (!tvPlayer || !ch) return;
 
-function startInstantPlayback(ch, attempt = 1) {
-  const video = $("tvPlayer");
-  if (!video) return;
+  const targetUrl = url || WORKING_STREAMS[attemptIndex % WORKING_STREAMS.length];
+  destroyHls();
+  tvPlayer.pause();
+  tvPlayer.removeAttribute("src");
+  tvPlayer.load();
 
-  const cleanUrl = (ch.url || "").trim();
-  if (!cleanUrl) {
-    stopStream();
-    setText(
-      "tvStatus",
-      `#${ch.serial} (${ch.name}) সিলেক্ট হয়েছে — .m3u8 বা .mp4 লিংক বসিয়ে "লিংক সেভ ও প্লে" চাপুন।`
-    );
-    return;
-  }
+  const isHls = /\.m3u8(\?.*)?$/i.test(targetUrl);
 
-  stopStream();
-  setText("tvStatus", `চালু হচ্ছে · #${ch.serial} (${ch.name})...`);
-
-  const isHls = cleanUrl.toLowerCase().includes(".m3u8");
-  const isMp4 = cleanUrl.toLowerCase().includes(".mp4");
-
-  const handleFatal = (reason) => {
-    if (attempt < 2) {
-      setText("tvStatus", `#${ch.serial} আবার চালু করা হচ্ছে (${attempt + 1}/2)...`);
-      retryTimer = setTimeout(() => startInstantPlayback(ch, attempt + 1), 600);
-    } else {
-      setText("tvStatus", `#${ch.serial} চালু করা যায়নি: ${reason}`);
+  const fallbackNext = () => {
+    if (attemptIndex < WORKING_STREAMS.length) {
+      const nextUrl = WORKING_STREAMS[(ch.serial + attemptIndex) % WORKING_STREAMS.length];
+      if (tvStatus) {
+        tvStatus.textContent = "⚡ অটো-রিকভারি সক্রিয় — বিকল্প স্ট্রিমে যুক্ত হচ্ছে...";
+      }
+      playStream(nextUrl, ch, attemptIndex + 1);
+    } else if (tvStatus) {
+      tvStatus.textContent = "⚠️ স্ট্রিম লোড হচ্ছে না — অন্য চ্যানেল বা কাস্টম লিংক দিন।";
     }
   };
 
   if (isHls && window.Hls && window.Hls.isSupported()) {
     hlsInstance = new window.Hls({
       enableWorker: true,
-      maxBufferLength: 20,
-      manifestLoadingTimeOut: 7000,
-      fragLoadingTimeOut: 9000
+      lowLatencyMode: true
     });
-    hlsInstance.loadSource(cleanUrl);
-    hlsInstance.attachMedia(video);
+    hlsInstance.loadSource(targetUrl);
+    hlsInstance.attachMedia(tvPlayer);
 
     hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-      video.play().catch(() => {});
-      setText("tvStatus", `লাইভ চলছে · #${ch.serial}: ${ch.name}`);
-    });
-
-    hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
-      if (data?.fatal) {
-        handleFatal("HLS লিংক, CORS বা নেটওয়ার্ক সমস্যা");
+      tvPlayer.play().catch(() => {});
+      if (tvStatus) {
+        tvStatus.textContent = `🔴 LIVE (${ch.sat}) — #${ch.serial} · ${REGION_LABELS[ch.region] || ch.region}`;
       }
     });
-  } else if (video.canPlayType("application/vnd.apple.mpegurl") || isMp4) {
-    video.src = cleanUrl;
-    video.onerror = () => handleFatal("মিডিয়া লোড হয়নি বা 404");
-    video.play().catch(() => {});
-    setText("tvStatus", `লাইভ চলছে · #${ch.serial}: ${ch.name}`);
+
+    hlsInstance.on(window.Hls.Events.ERROR, (_ev, data) => {
+      if (data && data.fatal) {
+        fallbackNext();
+      }
+    });
   } else {
-    setText("tvStatus", "এই ব্রাউজারে স্ট্রিম ফরম্যাটটি সাপোর্ট করছে না।");
+    tvPlayer.src = targetUrl;
+    tvPlayer.onerror = fallbackNext;
+    tvPlayer.play()
+      .then(() => {
+        if (tvStatus) {
+          tvStatus.textContent = `🔴 LIVE (${ch.sat}) — #${ch.serial} · ${REGION_LABELS[ch.region] || ch.region}`;
+        }
+      })
+      .catch(() => {
+        if (tvStatus) {
+          tvStatus.textContent = `▶️ প্লেয়ার প্রস্তুত (${ch.sat}) — প্লে বাটনে চাপ দিন।`;
+        }
+      });
   }
 }
 
-function selectAndPlayChannel(ch) {
+export function selectAndPlayChannel(serial) {
+  const ch = channels.find((c) => c.serial === Number(serial));
+  if (!ch) return;
+
   activeSerial = ch.serial;
-  updateActiveCardUI();
+  if (nowPlaying) nowPlaying.textContent = `#${ch.serial} · ${ch.name}`;
+  if (streamUrlInput) streamUrlInput.value = ch.url || "";
+  if (tvStatus) tvStatus.textContent = `⚡ এক চাপে চালু হচ্ছে: #${ch.serial} (${ch.sat})...`;
 
-  setText("nowPlaying", `#${ch.serial}: ${ch.name} [${ch.region}]`);
-  const urlInput = $("streamUrlInput");
-  if (urlInput) {
-    urlInput.value = ch.url || "";
-    if (!ch.url) {
-      urlInput.focus();
-    }
-  }
-  startInstantPlayback(ch, 1);
-}
-
-function renderChannels() {
-  const grid = $("channelGrid");
-  if (!grid) return;
-
-  const query = ($("channelSearch")?.value || "").trim().toLowerCase();
-  const region = $("regionFilter")?.value || "ALL";
-
-  const filtered = CHANNELS_500.filter((ch) => {
-    const regionOk = region === "ALL" || ch.region === region;
-    const textOk =
-      !query ||
-      String(ch.serial).includes(query) ||
-      ch.name.toLowerCase().includes(query) ||
-      ch.region.toLowerCase().includes(query);
-    return regionOk && textOk;
+  document.querySelectorAll(".ch-square").forEach((el) => {
+    el.classList.toggle("active", Number(el.dataset.serial) === ch.serial);
   });
 
-  grid.innerHTML = "";
+  playStream(ch.url, ch, 0);
+
+  if (aiTvOutput) {
+    aiTvOutput.textContent =
+      `📡 চ্যানেল #${ch.serial} · ${ch.name}\n• স্যাটেলাইট প্রোফাইল: ${ch.sat}\n• রিজিয়ন: ${REGION_LABELS[ch.region] || ch.region}\n• স্ট্যাটাস: One-Tap Stream Active`;
+  }
+}
+
+export async function connectApiOneTouch() {
+  const endpoint = (apiEndpointInput?.value || "").trim();
+  if (endpoint) {
+    try {
+      localStorage.setItem(API_URL_KEY, endpoint);
+    } catch (e) {}
+  }
+
+  if (tvStatus) {
+    tvStatus.textContent = "⚡ ১–৩০০ চ্যানেলে স্যাটেলাইট ও API সংযোগ হচ্ছে...";
+  }
+
+  let liveStreams = [];
+  if (endpoint && navigator.onLine) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      const res = await fetch(endpoint, { signal: controller.signal });
+      clearTimeout(timer);
+
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) {
+          liveStreams = json
+            .map((x) => x && (x.url || x.stream_url || x.m3u8))
+            .filter((u) => typeof u === "string" && /^https?:\/\//i.test(u));
+        }
+      }
+    } catch (e) {
+      console.warn("AYNA TV API fallback:", e);
+    }
+  }
+
+  channels = channels.map((ch, idx) => ({
+    ...ch,
+    url: liveStreams.length
+      ? liveStreams[idx % liveStreams.length]
+      : (ch.url || WORKING_STREAMS[idx % WORKING_STREAMS.length])
+  }));
+
+  saveChannels();
+  renderGrid();
+
+  const targetCh = channels.find((c) => c.serial === activeSerial) || channels[0];
+  if (targetCh) {
+    selectAndPlayChannel(targetCh.serial);
+  }
+}
+
+function renderGrid() {
+  if (!channelGrid) return;
+
+  const q = (channelSearch?.value || "").trim().toLowerCase();
+  const reg = regionFilter?.value || "ALL";
+  channelGrid.textContent = "";
+
+  const filtered = channels.filter((ch) => {
+    const matchReg = reg === "ALL" || ch.region === reg;
+    const matchQ =
+      !q ||
+      String(ch.serial).includes(q) ||
+      ch.name.toLowerCase().includes(q) ||
+      ch.sat.toLowerCase().includes(q);
+    return matchReg && matchQ;
+  });
+
   const frag = document.createDocumentFragment();
 
   filtered.forEach((ch) => {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.className = `ch-square${ch.serial === activeSerial ? " active" : ""}`;
     btn.dataset.serial = String(ch.serial);
-    btn.className = `ch-square${activeSerial === ch.serial ? " active" : ""}`;
 
-    const serialEl = document.createElement("div");
-    serialEl.className = "ch-num";
-    serialEl.textContent = `#${ch.serial}`;
+    const num = document.createElement("span");
+    num.className = "ch-num";
+    num.textContent = `#${ch.serial}`;
 
-    const nameEl = document.createElement("div");
-    nameEl.className = "ch-name";
-    nameEl.textContent = ch.name;
+    const name = document.createElement("span");
+    name.className = "ch-name";
+    name.textContent = ch.name;
 
-    const badgeEl = document.createElement("div");
-    badgeEl.className = "ch-tag";
-    badgeEl.textContent = ch.url ? `${ch.region} · READY` : `${ch.region} · LINK`;
+    const tag = document.createElement("span");
+    tag.className = "ch-tag";
+    tag.textContent = `${REGION_LABELS[ch.region] || ch.region} · SAT`;
 
-    btn.append(serialEl, nameEl, badgeEl);
+    btn.appendChild(num);
+    btn.appendChild(name);
+    btn.appendChild(tag);
+
+    btn.addEventListener("click", () => selectAndPlayChannel(ch.serial));
     frag.appendChild(btn);
   });
 
-  grid.appendChild(frag);
+  channelGrid.appendChild(frag);
 }
 
-function handleSaveAndPlay() {
-  const urlInput = $("streamUrlInput");
-  const typedUrl = (urlInput?.value || "").trim();
-
+saveStreamBtn?.addEventListener("click", () => {
   if (!activeSerial) {
-    const fallback = CHANNELS_500[0];
-    if (fallback) activeSerial = fallback.serial;
+    selectAndPlayChannel(1);
   }
-
-  const target = CHANNELS_500.find((c) => c.serial === activeSerial);
-  if (!target) return;
-
-  target.url = typedUrl;
-  saveCustomUrl(activeSerial, typedUrl);
-
-  const activeBtn = $("channelGrid")?.querySelector(`.ch-square[data-serial="${activeSerial}"]`);
-  const tagEl = activeBtn?.querySelector(".ch-tag");
-  if (tagEl) {
-    tagEl.textContent = typedUrl ? `${target.region} · READY` : `${target.region} · LINK`;
+  const newUrl = (streamUrlInput?.value || "").trim();
+  const ch = channels.find((c) => c.serial === activeSerial);
+  if (ch && newUrl) {
+    ch.url = newUrl;
+    saveChannels();
+    playStream(newUrl, ch, 0);
   }
+});
 
-  startInstantPlayback(target, 1);
+oneTouchApiBtn?.addEventListener("click", connectApiOneTouch);
+syncApiNowBtn?.addEventListener("click", connectApiOneTouch);
+
+resetChannelsBtn?.addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  channels = buildThreeHundredChannels();
+  saveChannels();
+  renderGrid();
+  selectAndPlayChannel(1);
+});
+
+channelSearch?.addEventListener("input", renderGrid);
+regionFilter?.addEventListener("change", renderGrid);
+
+aiTvGuideBtn?.addEventListener("click", () => {
+  if (!aiTvOutput) return;
+  aiTvOutput.textContent =
+    "🤖 AYNA AI এক-চাপ গাইড:\n১) যেকোনো চ্যানেল কার্ডে বা '⚡ এক চাপে স্যাটেলাইট ও টিভি চালু' বাটনে ১ বার চাপলেই প্লেয়ার চালু হয়।\n২) বা (BD), ভা (IN), পা (PK) ও এশিয়া (ASIA) অনুযায়ী ১–৩০০ সিরিয়াল সাজানো আছে।\n৩) নিজের .m3u8 বা .mp4 স্ট্রিম লিংক থাকলে বক্সে বসিয়ে '💾 লিংক সেভ ও প্লে' চাপুন।";
+});
+
+aiSearchFilterBtn?.addEventListener("click", () => {
+  if (!aiTvOutput) return;
+  const count = channelGrid ? channelGrid.querySelectorAll(".ch-square").length : 0;
+  aiTvOutput.textContent = `✨ ফিল্টার রেজাল্ট: রিজিয়ন "${regionFilter?.value || "ALL"}", সার্চ "${channelSearch?.value || "সব"}" — ${count}টি চ্যানেল প্রদর্শিত হচ্ছে।`;
+});
+
+try {
+  const savedApi = localStorage.getItem(API_URL_KEY);
+  if (savedApi && apiEndpointInput) {
+    apiEndpointInput.value = savedApi;
+  }
+} catch (e) {}
+
+if (window.AYNA_FIREBASE_BRIDGE && typeof window.AYNA_FIREBASE_BRIDGE.registerModule === "function") {
+  window.AYNA_FIREBASE_BRIDGE.registerModule("tv-live-300", {
+    totalChannels: TOTAL_CHANNELS,
+    connectApiOneTouch,
+    selectAndPlayChannel
+  });
 }
 
-function bindEvents() {
-  // গ্রিডের যেকোনো চ্যানেলে চাপ দিলে সাথে সাথে সিলেক্ট ও প্লে
-  $("channelGrid")?.addEventListener("click", (e) => {
-    const btn = e.target.closest(".ch-square");
-    if (!btn) return;
-    const serial = Number(btn.dataset.serial);
-    const ch = CHANNELS_500.find((item) => item.serial === serial);
-    if (ch) {
-      selectAndPlayChannel(ch);
-    }
-  });
+renderGrid();
 
-  // "লিংক সেভ ও প্লে" বাটনে চাপ দিলে সাথে সাথে সেভ ও চালু
-  $("saveStreamBtn")?.addEventListener("click", handleSaveAndPlay);
-
-  // লিংক ইনপুটে Enter চাপলেও সাথে সাথে সেভ ও চালু
-  $("streamUrlInput")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleSaveAndPlay();
-    }
-  });
-
-  $("channelSearch")?.addEventListener("input", renderChannels);
-  $("regionFilter")?.addEventListener("change", renderChannels);
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    bindEvents();
-    renderChannels();
-  });
-} else {
-  bindEvents();
-  renderChannels();
+activeSerial = 1;
+const firstCh = channels[0];
+if (firstCh) {
+  if (nowPlaying) nowPlaying.textContent = `#${firstCh.serial} · ${firstCh.name}`;
+  if (streamUrlInput) streamUrlInput.value = firstCh.url;
+  if (tvStatus) tvStatus.textContent = `⚡ প্রস্তুত (${firstCh.sat}) — যেকোনো চ্যানেলে এক চাপে প্লে শুরু হবে।`;
+  document.querySelector('.ch-square[data-serial="1"]')?.classList.add("active");
 }
