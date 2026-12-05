@@ -2,10 +2,10 @@
 // ============================================================
 // AYNA BOOK
 // CENTRAL FIREBASE INITIALIZATION
-// Uses the existing firebase.js configuration
 // Firebase SDK: 10.12.2
 // ============================================================
 
+// Import shared Firebase services
 import {
   app,
   auth,
@@ -14,19 +14,50 @@ import {
   storage
 } from "./firebase.js";
 
+// Import Authentication state listener
 import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// Wait until Firebase Auth has initialized
-const authReady = new Promise((resolve) => {
-  const unsubscribe = onAuthStateChanged(auth, () => {
-    unsubscribe();
-    resolve();
-  });
+// ============================================================
+// Wait for Firebase Authentication Initialization
+// ============================================================
+
+const authReady = new Promise((resolve, reject) => {
+  let unsubscribe = null;
+
+  try {
+    unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => {
+        if (unsubscribe) {
+          unsubscribe();
+        }
+
+        resolve(user);
+      },
+      (error) => {
+        if (unsubscribe) {
+          unsubscribe();
+        }
+
+        console.error(
+          "AYNA BOOK Authentication Error:",
+          error
+        );
+
+        reject(error);
+      }
+    );
+  } catch (error) {
+    reject(error);
+  }
 });
 
-// Export shared Firebase services
+// ============================================================
+// Export Shared Firebase Services
+// ============================================================
+
 export {
   app,
   auth,
@@ -36,4 +67,11 @@ export {
   authReady
 };
 
-console.log("AYNA BOOK Firebase initialized:", app.name);
+// ============================================================
+// Initialization Status
+// ============================================================
+
+console.log(
+  "AYNA BOOK Firebase initialization completed:",
+  app.name
+);
