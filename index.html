@@ -283,6 +283,12 @@
       margin-top: 10px;
     }
 
+    .status-note {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--gold-light);
+    }
+
     .auth-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -403,7 +409,7 @@
 
     <!-- পাতা ১: সব ফিচার একসাথে -->
     <section id="pageAll" class="app-page active">
-      <div class="grid-cards">
+      <div class="grid-cards" id="hubCardsGrid">
 
         <!-- কার্ড ০: সচল লগইন, রেজিস্ট্রেশন ও সিকিউরিটি -->
         <article class="gold-box" id="cardAuth">
@@ -472,6 +478,7 @@
           <audio id="liveRadioPlayer" class="media-frame" controls preload="none">
             <source src="https://stream.live.vc.bbcmedia.co.uk/bbc_world_service" type="audio/mpeg">
           </audio>
+          <div id="radioStatusNote" class="status-note">স্টেশন নির্বাচন করে চালু করুন।</div>
           <div class="btn-cluster">
             <button type="button" class="btn-24k" id="playRadioBtn">▶️ রেডিও চালু</button>
             <button type="button" class="btn-24k" id="stopRadioBtn">⏹️ রেডিও বন্ধ</button>
@@ -487,9 +494,10 @@
             <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4">AYNA World Documentary (HD)</option>
             <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">AYNA Global Entertainment (HD)</option>
           </select>
-          <video id="liveTvPlayer" class="media-frame" controls playsinline>
+          <video id="liveTvPlayer" class="media-frame" controls playsinline preload="metadata">
             <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
           </video>
+          <div id="tvStatusNote" class="status-note">চ্যানেল নির্বাচন করে চালু করুন।</div>
           <div class="btn-cluster">
             <button type="button" class="btn-24k" id="playTvBtn">📺 TV চালু</button>
             <button type="button" class="btn-24k" id="stopTvBtn">⏹️ TV বন্ধ</button>
@@ -552,48 +560,11 @@
       </div>
     </section>
 
-    <!-- অন্যান্য ভেতরের পাতা -->
-    <section id="pageSocial" class="app-page">
-      <div class="gold-box">
-        <h2>📰 সোশ্যাল ফিড ও চ্যাট পাতা</h2>
-        <div class="btn-cluster">
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll" data-focus="postContentInput">✍️ পোস্ট বক্সে যান</button>
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll" data-focus="chatMsgInput">💬 চ্যাট বক্সে যান</button>
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll">🏠 সব ফিচার হাবে ফিরুন</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="pageMedia" class="app-page">
-      <div class="gold-box">
-        <h2>📻 রেডিও, TV ও সংবাদ পাতা</h2>
-        <div class="btn-cluster">
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll" data-focus="radioStationSelect">📻 রেডিও প্লেয়ারে যান</button>
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll" data-focus="tvChannelSelect">📺 TV প্লেয়ারে যান</button>
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll">🏠 সব ফিচার হাবে ফিরুন</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="pageMarket" class="app-page">
-      <div class="gold-box">
-        <h2>🛒 মার্কেটপ্লেস ও গোল্ড পাতা</h2>
-        <div class="btn-cluster">
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll" data-focus="cardMarket">🛍️ পণ্য ও কার্টে যান</button>
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll">🏠 সব ফিচার হাবে ফিরুন</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="pageRadar" class="app-page">
-      <div class="gold-box">
-        <h2>📡 রাডার ও GPS পাতা</h2>
-        <div class="btn-cluster">
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll" data-focus="detectGpsBtn">📍 GPS লোকেশনে যান</button>
-          <button type="button" class="btn-24k" data-action="open-page" data-page="pageAll">🏠 সব ফিচার হাবে ফিরুন</button>
-        </div>
-      </div>
-    </section>
+    <!-- অভ্যন্তরীণ পাতাগুলোর কন্টেইনার (ডাইনামিকভাবে নির্দিষ্ট কার্ড দেখায়) -->
+    <section id="pageSocial" class="app-page"></section>
+    <section id="pageMedia" class="app-page"></section>
+    <section id="pageMarket" class="app-page"></section>
+    <section id="pageRadar" class="app-page"></section>
 
   </main>
 
@@ -613,6 +584,7 @@
       const aiScreen = document.getElementById("superAiScreen");
       const authStatusBox = document.getElementById("authStatusBox");
       const currentUserBadge = document.getElementById("currentUserBadge");
+      const hubCardsGrid = document.getElementById("hubCardsGrid");
 
       const USERS_KEY = "ayna_users_v1";
       const SESSION_KEY = "ayna_session_v1";
@@ -630,21 +602,24 @@
       function writeStorage(key, value) {
         try {
           localStorage.setItem(key, JSON.stringify(value));
-        } catch (err) {}
+          return true;
+        } catch (err) {
+          return false;
+        }
       }
 
       function generateSmartAiReply(promptText) {
         const q = (promptText || "").toLowerCase();
         if (q.includes("স্বর্ণ") || q.includes("গোল্ড") || q.includes("gold") || q.includes("বাজার")) {
-          return "🪙 AYNA AI গোল্ড ও বাজার তথ্য:\n• ২৪ ক্যারেট স্বর্ণ (১ গ্রাম) আনুমানিক ১২,৫০০ টাকা।\n• মার্কেটপ্লেস কার্ড থেকে পণ্য কার্টে যোগ করে অর্ডার ও কারেন্সি হিসাব করতে পারেন।";
+          return "🪙 AYNA AI গোল্ড ও বাজার তথ্য:\n• ২৪ ক্যারেট স্বর্ণ (১ গ্রাম) আনুমানিক ১২,৫০০ টাকা (ডেমো রেট)।\n• মার্কেটপ্লেস কার্ড থেকে পণ্য কার্টে যোগ করে অর্ডার ও কারেন্সি হিসাব করতে পারেন।";
         }
         if (q.includes("রেডিও") || q.includes("টিভি") || q.includes("tv")) {
-          return "📻📺 AYNA AI মিডিয়া গাইড:\n• রেডিও ও TV কার্ড থেকে চ্যানেল বেছে নিয়ে চালু বা বন্ধ করতে পারেন।";
+          return "📻📺 AYNA AI মিডিয়া গাইড:\n• রেডিও ও TV কার্ড থেকে চ্যানেল বেছে নিয়ে চালু বা বন্ধ করতে পারেন। নেটওয়ার্ক বা ব্রাউজার পারমিশনে সমস্যা হলে প্লেয়ারের কন্ট্রোল ব্যবহার করুন।";
         }
         if (q.includes("রাডার") || q.includes("gps") || q.includes("সময়")) {
-          return "📡 AYNA AI রাডার ও সময় তথ্য:\n• '📍 লাইভ GPS নিন' বাটনে চাপলে অবস্থান দেখাবে এবং '🗣️ সময় বলুন' বাটনে চাপলে সময় শোনাবে।";
+          return "📡 AYNA AI রাডার ও সময় তথ্য:\n• '📍 লাইভ GPS নিন' বাটনে চাপলে ব্রাউজার অনুমতিসাপেক্ষে অবস্থান দেখাবে এবং '🗣️ সময় বলুন' বাটনে চাপলে সময় শোনাবে।";
         }
-        return `✨ AYNA AI উত্তর:\nবিষয়: "${promptText}"\n• AYNA BOOK-এর লগইন/রেজিস্ট্রেশন, ফিড, রেডিও, TV, বাজার, চ্যাট ও GPS—সব ফিচার সচল আছে।`;
+        return `✨ AYNA AI উত্তর:\nবিষয়: "${promptText}"\n• AYNA BOOK-এর লগইন/রেজিস্ট্রেশন, ফিড, রেডিও, TV, বাজার, চ্যাট ও GPS কন্ট্রোল সক্রিয় আছে।`;
       }
 
       async function triggerAynaAi(promptText) {
@@ -662,9 +637,72 @@
         aiScreen.textContent = generateSmartAiReply(promptText);
       }
 
+      // যেকোনো পাতায় গেলে সংশ্লিষ্ট কার্ডগুলো দৃশ্যমান রাখা (DOM থেকে মুছে না ফেলে স্থানান্তর করা)
+      const PAGE_CARD_MAP = {
+        pageAll: ["cardAuth", "cardFeed", "cardRadio", "cardTv", "cardMarket", "cardChat", "cardRadar"],
+        pageSocial: ["cardFeed", "cardChat"],
+        pageMedia: ["cardRadio", "cardTv"],
+        pageMarket: ["cardMarket"],
+        pageRadar: ["cardRadar"]
+      };
+
+      function mountCardsForPage(pageId) {
+        const targetIds = PAGE_CARD_MAP[pageId] || PAGE_CARD_MAP.pageAll;
+        const targetContainer = pageId === "pageAll"
+          ? hubCardsGrid
+          : document.getElementById(pageId);
+
+        if (!targetContainer) return;
+
+        if (pageId !== "pageAll") {
+          targetContainer.textContent = "";
+          const headerBar = document.createElement("div");
+          headerBar.className = "gold-box";
+          headerBar.style.marginBottom = "16px";
+
+          const h2 = document.createElement("h2");
+          h2.style.marginTop = "0";
+          const titles = {
+            pageSocial: "📰 সোশ্যাল ফিড ও চ্যাট",
+            pageMedia: "📻 লাইভ রেডিও ও TV",
+            pageMarket: "🛒 মার্কেটপ্লেস ও গোল্ড",
+            pageRadar: "📡 রাডার ও GPS"
+          };
+          h2.textContent = titles[pageId] || "AYNA BOOK";
+
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.className = "btn-24k";
+          backBtn.textContent = "🏠 সব ফিচার হাবে ফিরুন";
+          backBtn.addEventListener("click", () => openInternalPage("pageAll"));
+
+          headerBar.appendChild(h2);
+          headerBar.appendChild(backBtn);
+          targetContainer.appendChild(headerBar);
+
+          const subGrid = document.createElement("div");
+          subGrid.className = "grid-cards";
+          targetIds.forEach((id) => {
+            const card = document.getElementById(id);
+            if (card) subGrid.appendChild(card);
+          });
+          targetContainer.appendChild(subGrid);
+        } else {
+          PAGE_CARD_MAP.pageAll.forEach((id) => {
+            const card = document.getElementById(id);
+            if (card && card.parentElement !== hubCardsGrid) {
+              hubCardsGrid.appendChild(card);
+            }
+          });
+        }
+      }
+
       function openInternalPage(pageId, focusId) {
+        const validPage = PAGE_CARD_MAP[pageId] ? pageId : "pageAll";
+        mountCardsForPage(validPage);
+
         document.querySelectorAll(".app-page").forEach((sec) => sec.classList.remove("active"));
-        const targetSec = document.getElementById(pageId) || document.getElementById("pageAll");
+        const targetSec = document.getElementById(validPage) || document.getElementById("pageAll");
         targetSec.classList.add("active");
 
         if (focusId) {
@@ -867,6 +905,13 @@
         }
       ]);
 
+      function savePostsWithFallback(nextPosts) {
+        if (writeStorage(POSTS_KEY, nextPosts)) return true;
+        // বড় ছবির কারণে কোটা পূর্ণ হলে ছবি ছাড়া সংরক্ষণের চেষ্টা
+        const slimPosts = nextPosts.map((p, i) => (i === 0 ? { ...p, img: "" } : p));
+        return writeStorage(POSTS_KEY, slimPosts);
+      }
+
       function renderPosts() {
         feedList.textContent = "";
         postsData.forEach((post, idx) => {
@@ -899,7 +944,7 @@
           likeBtn.textContent = `👍 লাইক (${post.likes})`;
           likeBtn.addEventListener("click", () => {
             postsData[idx].likes += 1;
-            writeStorage(POSTS_KEY, postsData);
+            savePostsWithFallback(postsData);
             renderPosts();
           });
 
@@ -909,7 +954,7 @@
           aiCommentBtn.textContent = "✨ AI কমেন্ট";
           aiCommentBtn.addEventListener("click", () => {
             postsData[idx].comments.push("🤖 AYNA AI: দারুণ ও অনুপ্রেরণাদায়ক পোস্ট!");
-            writeStorage(POSTS_KEY, postsData);
+            savePostsWithFallback(postsData);
             renderPosts();
             aiScreen.textContent = "✨ AI পোস্টে কমেন্ট যুক্ত করেছে।";
           });
@@ -934,7 +979,7 @@
             const val = cInput.value.trim();
             if (!val) return;
             postsData[idx].comments.push(val);
-            writeStorage(POSTS_KEY, postsData);
+            savePostsWithFallback(postsData);
             renderPosts();
           });
 
@@ -971,10 +1016,13 @@
         }
 
         if (file) {
+          if (file.size > 1.5 * 1024 * 1024) {
+            aiScreen.textContent = "⚠️ ছবিটি ১.৫ MB-এর বড়; ছোট ছবি দিলে স্থায়ীভাবে সংরক্ষিত হবে।";
+          }
           const reader = new FileReader();
           reader.onload = () => {
             postsData.unshift({ author, text: text || "ছবি পোস্ট করা হয়েছে", likes: 1, img: reader.result, comments: [] });
-            writeStorage(POSTS_KEY, postsData);
+            savePostsWithFallback(postsData);
             document.getElementById("postContentInput").value = "";
             fileInput.value = "";
             renderPosts();
@@ -983,7 +1031,7 @@
           reader.readAsDataURL(file);
         } else {
           postsData.unshift({ author, text, likes: 1, img: "", comments: [] });
-          writeStorage(POSTS_KEY, postsData);
+          savePostsWithFallback(postsData);
           document.getElementById("postContentInput").value = "";
           renderPosts();
           aiScreen.textContent = "✅ পোস্ট সফলভাবে ফিডে যুক্ত হয়েছে।";
@@ -999,37 +1047,55 @@
       // রেডিও ও TV
       const radioPlayer = document.getElementById("liveRadioPlayer");
       const radioSelect = document.getElementById("radioStationSelect");
-      radioSelect.addEventListener("change", () => {
+      const radioStatusNote = document.getElementById("radioStatusNote");
+
+      function loadRadioStream(autoPlay) {
         radioPlayer.src = radioSelect.value;
-      });
-      document.getElementById("playRadioBtn").addEventListener("click", () => {
-        radioPlayer.src = radioSelect.value;
-        radioPlayer.play().then(() => {
-          aiScreen.textContent = "📻 লাইভ রেডিও চালু হয়েছে।";
-        }).catch(() => {
-          aiScreen.textContent = "📻 প্লেয়ারের Play বাটনে চাপুন বা নেটওয়ার্ক যাচাই করুন।";
-        });
-      });
+        radioPlayer.load();
+        if (autoPlay) {
+          radioStatusNote.textContent = "রেডিও স্ট্রিম লোড হচ্ছে...";
+          radioPlayer.play().then(() => {
+            radioStatusNote.textContent = "📻 লাইভ রেডিও চলছে।";
+            aiScreen.textContent = "📻 লাইভ রেডিও চালু হয়েছে।";
+          }).catch(() => {
+            radioStatusNote.textContent = "⚠️ সরাসরি প্লে করা যায়নি; প্লেয়ারের Play বাটনে চাপুন বা স্ট্রিম লিংক যাচাই করুন।";
+            aiScreen.textContent = "📻 প্লেয়ারের Play বাটনে চাপুন বা নেটওয়ার্ক/স্ট্রিম যাচাই করুন।";
+          });
+        }
+      }
+
+      radioSelect.addEventListener("change", () => loadRadioStream(false));
+      document.getElementById("playRadioBtn").addEventListener("click", () => loadRadioStream(true));
       document.getElementById("stopRadioBtn").addEventListener("click", () => {
         radioPlayer.pause();
+        radioStatusNote.textContent = "⏹️ রেডিও বন্ধ করা হয়েছে।";
         aiScreen.textContent = "⏹️ রেডিও বন্ধ করা হয়েছে।";
       });
 
       const tvPlayer = document.getElementById("liveTvPlayer");
       const tvSelect = document.getElementById("tvChannelSelect");
-      tvSelect.addEventListener("change", () => {
+      const tvStatusNote = document.getElementById("tvStatusNote");
+
+      function loadTvStream(autoPlay) {
         tvPlayer.src = tvSelect.value;
-      });
-      document.getElementById("playTvBtn").addEventListener("click", () => {
-        tvPlayer.src = tvSelect.value;
-        tvPlayer.play().then(() => {
-          aiScreen.textContent = "📺 TV লাইভ চালু হয়েছে।";
-        }).catch(() => {
-          aiScreen.textContent = "📺 ভিডিও প্লেয়ারের Play বাটনে চাপুন।";
-        });
-      });
+        tvPlayer.load();
+        if (autoPlay) {
+          tvStatusNote.textContent = "ভিডিও স্ট্রিম লোড হচ্ছে...";
+          tvPlayer.play().then(() => {
+            tvStatusNote.textContent = "📺 TV লাইভ চলছে।";
+            aiScreen.textContent = "📺 TV লাইভ চালু হয়েছে।";
+          }).catch(() => {
+            tvStatusNote.textContent = "⚠️ সরাসরি প্লে করা যায়নি; প্লেয়ারের Play বাটনে চাপুন।";
+            aiScreen.textContent = "📺 ভিডিও প্লেয়ারের Play বাটনে চাপুন।";
+          });
+        }
+      }
+
+      tvSelect.addEventListener("change", () => loadTvStream(false));
+      document.getElementById("playTvBtn").addEventListener("click", () => loadTvStream(true));
       document.getElementById("stopTvBtn").addEventListener("click", () => {
         tvPlayer.pause();
+        tvStatusNote.textContent = "⏹️ TV বন্ধ করা হয়েছে।";
         aiScreen.textContent = "⏹️ TV বন্ধ করা হয়েছে।";
       });
 
@@ -1088,7 +1154,8 @@
           return;
         }
         const total = cart.reduce((s, x) => s + x.price, 0);
-        aiScreen.textContent = `✅ অর্ডার সম্পন্ন! ${cart.length}টি পণ্যের মোট মূল্য ${total} ৳।`;
+        const count = cart.length;
+        aiScreen.textContent = `✅ অর্ডার সম্পন্ন! ${count}টি পণ্যের মোট মূল্য ${total} ৳।`;
         cart = [];
         syncCart();
       });
@@ -1147,7 +1214,7 @@
             aiScreen.textContent = `📍 আপনার GPS স্থানাঙ্ক: ${coords}`;
           },
           () => {
-            gpsEl.textContent = "লোকেশন অনুমতি প্রয়োজন";
+            gpsEl.textContent = "লোকেশন অনুমতি প্রয়োজন বা HTTPS/সার্ভার দরকার";
           }
         );
       });
@@ -1200,7 +1267,7 @@
         aiScreen.textContent = "🤖 AYNA AI প্রস্তুত! আপনার প্রশ্ন লিখুন।";
       });
 
-      // গ্লোবাল ইভেন্ট ডেলিগেশন (স্কেল পরিবর্তন, পাতা খোলা, লগইন/রেজিস্ট্রেশন ট্যাব ও AI বাটন)
+      // গ্লোবাল ইভেন্ট ডেলিগেশন
       document.addEventListener("click", (e) => {
         const trigger = e.target.closest("[data-action]");
         if (!trigger) return;
