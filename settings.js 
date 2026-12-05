@@ -1,0 +1,396 @@
+
+/* =====================================================
+   AYNA BOOK — USER SETTINGS
+   File: settings.js
+   Firebase SDK: 10.14.1
+===================================================== */
+
+import {
+  ref,
+  get,
+  set,
+  update,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+import {
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+import { auth, db, storage } from "./firebase.js";
+
+/* =========================
+   AUTH CHECK
+========================= */
+
+function getUser() {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("সেটিংস পরিবর্তনের আগে লগইন করুন।");
+  }
+
+  return user;
+}
+
+/* =========================
+   DEFAULT SETTINGS
+========================= */
+
+const DEFAULT_SETTINGS = {
+  privacy: {
+    profileVisibility: "public",
+    searchable: true,
+    showOnlineStatus: true
+  },
+
+  notifications: {
+    messages: true,
+    friendRequests: true,
+    likes: true,
+    comments: true,
+    announcements: true
+  },
+
+  appearance: {
+    theme: "light",
+    language: "bn"
+  }
+};
+
+/* =========================
+   GET SETTINGS
+========================= */
+
+export async function getMySettings() {
+  const user = getUser();
+
+  const snapshot = await get(
+    ref(db, `userSettings/${user.uid}`)
+  );
+
+  if (!snapshot.exists()) {
+    return structuredClone(DEFAULT_SETTINGS);
+  }
+
+  const saved = snapshot.val() || {};
+
+  return {
+    privacy: {
+      ...DEFAULT_SETTINGS.privacy,
+      ...(saved.privacy || {})
+    },
+
+    notifications: {
+      ...DEFAULT_SETTINGS.notifications,
+      ...(saved.notifications || {})
+    },
+
+    appearance: {
+      ...DEFAULT_SETTINGS.appearance,
+      ...(saved.appearance || {})
+    }
+  };
+}
+
+/* =========================
+   SAVE SETTINGS
+========================= */
+
+export async function saveMySettings(settings) {
+  const user = getUser();
+
+  if (!settings || typeof settings !== "object") {
+    throw new Error("সঠিক সেটিংস তথ্য দিন।");
+  }
+
+  const allowedVisibility = ["public", "friends", "private"];
+  const allowedThemes = ["light", "dark", "system"];
+  const allowedLanguages = ["bn", "en"];
+
+  const visibility = settings.privacy?.profileVisibility;
+  const theme = settings.appearance?.theme;
+  const language = settings.appearance?.language;
+
+  if (!allowedVisibility.includes(visibility)) {
+    throw new Error("সঠিক প্রোফাইল প্রাইভেসি নির্বাচন করুন।");
+  }
+
+  if (!allowedThemes.includes(theme)) {
+    throw new Error("সঠিক থিম নির্বাচন করুন।");
+  }
+
+  if (!allowedLanguages.includes(language)) {
+    throw new Error("সঠিক ভাষা নির্বাচন করুন।");
+  }
+
+  const cleanSettings = {
+    privacy: {
+      profileVisibility: visibility,
+      searchable: settings.privacy?.searchable === true,
+      showOnlineStatus: settings.privacy?.showOnlineStatus !== false
+    },
+
+    notifications: {
+      messages: settings.notifications?.messages !== false,
+      friendRequests: settings.notifications?.friendRequests !== false,
+      likes: settings.notifications?.likes !== false,
+      comments: settings.notifications?.comments !== false,
+      announcements: settings.notifications?.announcements !== false
+    },
+
+    appearance: {
+      theme,
+      language
+    },
+
+    updatedAt: serverTimestamp()
+  };
+
+  await set(
+    ref(db, `userSettings/${user.uid}`),
+    cleanSettings
+  );
+
+  return true;
+}
+
+/* =========================
+   UPDATE PROFILE NAME
+========================= */
+
+export async function updateMyName(newName) {
+  const user = getUser();
+
+  const name = String(newName || "").trim();
+
+  if (name.length < 2 || name.length > 50) {
+    throw new Error("নাম ২ থেকে ৫০ অক্ষরের মধ্যে লিখুন।");
+  }
+
+  await updateProfile(user, {
+    displayName: name
+  });
+
+  await update(ref(db, `users/${user.uid}`), {
+    displayName: name,
+    name,
+    updatedAt: serverTimestamp()
+  });
+
+  return true;
+}
+
+/* =========================
+   UPDATE USERNAME
+========================= */
+
+/*
+নোট:
+একটি username অনন্য রাখা জরুরি।
+শুধু ক্লায়েন্টের এই কোড দিয়ে username
+নিশ্চিতভাবে unique করা যায় না।
+Production-এ transaction বা trusted
+Cloud Function ব্যবহার করুন।
+*/
+
+export async function updateMyUsername(newUsername) {
+  const user = getUser();
+
+  const username = String(newUsername || "")
+    .trim()
+    .replace(/^@/, "")
+    .toLowerCase();
+
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    throw new Error(
+      "ইউজারনেম ৩-২০ অক্ষরের হতে হবে। শুধু ইংরেজি অক্ষর, সংখ্যা ও _ ব্যবহার করুন।"
+    );
+  }
+
+  const usernameRef = ref(db, `usernames/${username}`);
+  const existing = await get(usernameRef);
+
+  if (existing.exists() && existing.val() !== user.uid) {
+    throw new Error("এই ইউজারনেমটি আগে থেকেই ব্যবহার হচ্ছে।");
+  }
+
+  const userRef = ref(db, `users/${user.uid}`);
+  const userSnapshot = await get(userRef);
+  const oldUsername = userSnapshot.val()?.username;
+
+  await update(userRef, {
+    username,
+    updatedAt: serverTimestamp()
+  });
+
+  await set(usernameRef, user.uid);
+
+  if (oldUsername && oldUsername !== username) {
+    const oldRef = ref(db, `usernames/${oldUsername}`);
+    const oldSnapshot = await get(oldRef);
+
+    if (oldSnapshot.val() === user.uid) {
+      const { remove } = await import(
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js"
+      );
+
+      await remove(oldRef);
+    }
+  }
+
+  return username;
+}
+
+/* =========================
+   UPDATE BIO
+========================= */
+
+export async function updateMyBio(newBio) {
+  const user = getUser();
+
+  const bio = String(newBio || "").trim();
+
+  if (bio.length > 250) {
+    throw new Error("বায়ো সর্বোচ্চ ২৫০ অক্ষরের হতে পারবে।");
+  }
+
+  await update(ref(db, `users/${user.uid}`), {
+    bio,
+    updatedAt: serverTimestamp()
+  });
+
+  return true;
+}
+
+/* =========================
+   UPDATE PROFILE PHOTO
+========================= */
+
+export async function updateMyProfilePhoto(file) {
+  const user = getUser();
+
+  if (!(file instanceof File)) {
+    throw new Error("একটি ছবি নির্বাচন করুন।");
+  }
+
+  if (!file.type.startsWith("image/")) {
+    throw new Error("শুধু ছবির ফাইল আপলোড করা যাবে।");
+  }
+
+  const maxSize = 5 * 1024 * 1024;
+
+  if (file.size > maxSize) {
+    throw new Error("ছবির সাইজ সর্বোচ্চ ৫ MB হতে পারবে।");
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+
+  if (!["jpg", "jpeg", "png", "webp"].includes(extension)) {
+    throw new Error("JPG, PNG অথবা WEBP ছবি নির্বাচন করুন।");
+  }
+
+  const imageRef = storageRef(
+    storage,
+    `profilePhotos/${user.uid}/profile_${Date.now()}.${extension}`
+  );
+
+  await uploadBytes(imageRef, file, {
+    contentType: file.type
+  });
+
+  const photoURL = await getDownloadURL(imageRef);
+
+  await updateProfile(user, {
+    photoURL
+  });
+
+  await update(ref(db, `users/${user.uid}`), {
+    photoURL,
+    updatedAt: serverTimestamp()
+  });
+
+  return photoURL;
+}
+
+/* =========================
+   APPLY THEME
+========================= */
+
+export function applyTheme(theme) {
+  const allowed = ["light", "dark", "system"];
+
+  if (!allowed.includes(theme)) {
+    theme = "light";
+  }
+
+  const selectedTheme =
+    theme === "system"
+      ? (
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+        )
+      : theme;
+
+  document.documentElement.dataset.theme = selectedTheme;
+
+  return selectedTheme;
+}
+
+/* =========================
+   APPLY LANGUAGE
+========================= */
+
+export function applyLanguage(language) {
+  const allowed = ["bn", "en"];
+
+  if (!allowed.includes(language)) {
+    language = "bn";
+  }
+
+  document.documentElement.lang = language;
+
+  return language;
+}
+
+/* =========================
+   SAVE SEARCH VISIBILITY
+========================= */
+
+export async function updateSearchVisibility(searchable) {
+  const user = getUser();
+
+  const value = searchable === true;
+
+  await update(ref(db, `userSettings/${user.uid}/privacy`), {
+    searchable: value
+  });
+
+  /*
+  Search index-এও searchable অবস্থা
+  আপডেট করতে হবে।
+  */
+
+  await update(ref(db, `userSearchIndex/${user.uid}`), {
+    searchable: value
+  });
+
+  return true;
+}
+
+/* =========================
+   EXPORT SETTINGS
+========================= */
+
+export async function exportMySettings() {
+  const settings = await getMySettings();
+
+  return JSON.stringify(settings, null, 2);
+}
