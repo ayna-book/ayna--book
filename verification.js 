@@ -1,0 +1,344 @@
+
+/* =====================================================
+   AYNA BOOK — ACCOUNT VERIFICATION SYSTEM
+   File: verification.js
+   Firebase SDK: 10.14.1
+===================================================== */
+
+import {
+  ref,
+  get,
+  set,
+  update,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+import {
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+import { auth, db, storage } from "./firebase.js";
+
+/* =========================
+   CONFIGURATION
+========================= */
+
+const APPLICATION_PATH = "verificationApplications";
+
+const DOCUMENT_TYPES = [
+  "national_id",
+  "passport",
+  "driving_license",
+  "other"
+];
+
+const ALLOWED_FILE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf"
+];
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+/* =========================
+   AUTH CHECK
+========================= */
+
+function getCurrentUser() {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("প্রথমে AYNA BOOK-এ লগইন করুন।");
+  }
+
+  return user;
+}
+
+/* =========================
+   SUBMIT VERIFICATION
+========================= */
+
+export async function submitVerification({
+  legalName,
+  documentType,
+  documentNumber,
+  documentFile,
+  reason = ""
+}) {
+  const user = getCurrentUser();
+
+  legalName = String(legalName || "").trim();
+  documentNumber = String(documentNumber || "").trim();
+  reason = String(reason || "").trim();
+
+  if (legalName.length < 3 || legalName.length > 100) {
+    throw new Error("সঠিক পূর্ণ নাম লিখুন।");
+  }
+
+  if (!DOCUMENT_TYPES.includes(documentType)) {
+    throw new Error("পরিচয়পত্রের ধরন নির্বাচন করুন।");
+  }
+
+  if (documentNumber.length < 4 || documentNumber.length > 40) {
+    throw new Error("সঠিক পরিচয়পত্র নম্বর লিখুন।");
+  }
+
+  if (!(documentFile instanceof File)) {
+    throw new Error("পরিচয়পত্রের ছবি বা PDF আপলোড করুন।");
+  }
+
+  if (!ALLOWED_FILE_TYPES.includes(documentFile.type)) {
+    throw new Error("শুধু JPG, PNG, WEBP অথবা PDF গ্রহণযোগ্য।");
+  }
+
+  if (documentFile.size > MAX_FILE_SIZE) {
+    throw new Error("ফাইলের সাইজ সর্বোচ্চ ৫ MB হতে পারবে।");
+  }
+
+  if (reason.length > 500) {
+    throw new Error("বিবরণ সর্বোচ্চ ৫০০ অক্ষরের হতে পারবে।");
+  }
+
+  const existingSnapshot = await get(
+    ref(db, `${APPLICATION_PATH}/${user.uid}`)
+  );
+
+  if (existingSnapshot.exists()) {
+    const existing = existingSnapshot.val();
+
+    if (
+      existing.status === "pending" ||
+      existing.status === "approved"
+    ) {
+      throw new Error(
+        "আপনার একটি আবেদন ইতিমধ্যে জমা আছে অথবা অনুমোদিত হয়েছে।"
+      );
+    }
+  }
+
+  const extension = documentFile.name.split(".").pop().toLowerCase();
+
+  const fileRef = storageRef(
+    storage,
+    `verificationDocuments/${user.uid}/${Date.now()}.${extension}`
+  );
+
+  await uploadBytes(fileRef, documentFile, {
+    contentType: documentFile.type
+  });
+
+  const documentURL = await getDownloadURL(fileRef);
+
+  const application = {
+    uid: user.uid,
+    legalName,
+    documentType,
+    documentNumber,
+    documentURL,
+    reason,
+    status: "pending",
+    submittedAt: serverTimestamp(),
+    reviewedAt: null,
+    reviewedBy: null,
+    adminNote: ""
+  };
+
+  await set(
+    ref(db, `${APPLICATION_PATH}/${user.uid}`),
+    application
+  );
+
+  return true;
+}
+
+/* =========================
+   GET MY APPLICATION
+========================= */
+
+export async function getMyVerificationStatus() {
+  const user = getCurrentUser();
+
+  const snapshot = await get(
+    ref(db, `${APPLICATION_PATH}/${user.uid}`)
+  );
+
+  if (!snapshot.exists()) {
+    return {
+      status: "not_submitted",
+      message: "আপনি এখনো আবেদন করেননি।"
+    };
+  }
+
+  const application = snapshot.val();
+
+  return {
+    status: application.status || "pending",
+    legalName: application.legalName || "",
+    submittedAt: application.submittedAt || null,
+    reviewedAt: application.reviewedAt || null,
+    adminNote: application.adminNote || ""
+  };
+}
+
+/* =========================
+   CHECK VERIFIED STATUS
+========================= */
+
+export async function isVerified(uid = auth.currentUser?.uid) {
+  if (!uid) return false;
+
+  const snapshot = await get(
+    ref(db, `users/${uid}/verified`)
+  );
+
+  return snapshot.val() === true;
+}
+
+/* =========================
+   ADMIN CHECK
+========================= */
+
+export async function isVerificationAdmin() {
+  const user = getCurrentUser();
+
+  const snapshot = await get(
+    ref(db, `admins/${user.uid}`)
+  );
+
+  return snapshot.val() === true;
+}
+
+/* =========================
+   GET PENDING APPLICATIONS
+========================= */
+
+export async function getPendingApplications() {
+  getCurrentUser();
+
+  if (!(await isVerificationAdmin())) {
+    throw new Error("শুধু অনুমোদিত অ্যাডমিন আবেদন দেখতে পারবেন।");
+  }
+
+  const snapshot = await get(
+    ref(db, APPLICATION_PATH)
+  );
+
+  if (!snapshot.exists()) return [];
+
+  const applications = [];
+
+  snapshot.forEach(child => {
+    const application = child.val();
+
+    if (application.status === "pending") {
+      applications.push({
+        ...application,
+        uid: child.key
+      });
+    }
+  });
+
+  return applications;
+}
+
+/* =========================
+   REVIEW APPLICATION
+========================= */
+
+export async function reviewVerification(
+  targetUID,
+  decision,
+  adminNote = ""
+) {
+  const admin = getCurrentUser();
+
+  if (!(await isVerificationAdmin())) {
+    throw new Error("আপনার অ্যাডমিন অনুমতি নেই।");
+  }
+
+  if (!["approved", "rejected"].includes(decision)) {
+    throw new Error("সঠিক সিদ্ধান্ত নির্বাচন করুন।");
+  }
+
+  const applicationRef = ref(
+    db,
+    `${APPLICATION_PATH}/${targetUID}`
+  );
+
+  const snapshot = await get(applicationRef);
+
+  if (!snapshot.exists()) {
+    throw new Error("আবেদন পাওয়া যায়নি।");
+  }
+
+  const application = snapshot.val();
+
+  if (application.status !== "pending") {
+    throw new Error("এই আবেদনটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।");
+  }
+
+  await update(applicationRef, {
+    status: decision,
+    reviewedAt: serverTimestamp(),
+    reviewedBy: admin.uid,
+    adminNote: String(adminNote || "").trim().slice(0, 500)
+  });
+
+  await update(
+    ref(db, `users/${targetUID}`),
+    {
+      verified: decision === "approved",
+      verificationStatus: decision
+    }
+  );
+
+  return true;
+}
+
+/* =========================
+   VERIFIED BADGE DISPLAY
+========================= */
+
+export function createVerifiedBadge() {
+  const badge = document.createElement("span");
+
+  badge.className = "ayna-verified-badge";
+  badge.textContent = "✓";
+  badge.title = "Verified Account";
+  badge.setAttribute("aria-label", "Verified Account");
+
+  return badge;
+}
+
+export async function displayVerifiedName(container, uid, name) {
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const text = document.createElement("span");
+  text.textContent = name || "AYNA BOOK User";
+
+  container.appendChild(text);
+
+  if (await isVerified(uid)) {
+    container.appendChild(createVerifiedBadge());
+  }
+}
+
+/* =========================
+   APPLICATION STATUS LABEL
+========================= */
+
+export function getVerificationStatusLabel(status) {
+  const labels = {
+    not_submitted: "আবেদন করা হয়নি",
+    pending: "পর্যালোচনার অপেক্ষায়",
+    approved: "অনুমোদিত",
+    rejected: "প্রত্যাখ্যাত"
+  };
+
+  return labels[status] || "অজানা";
+}
