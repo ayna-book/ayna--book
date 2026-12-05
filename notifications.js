@@ -1,9 +1,3 @@
-// =========================================================
-// AYNA BOOK
-// NOTIFICATION SYSTEM
-// File: notifications.js
-// Firebase SDK: 13.4.0
-// =========================================================
 
 import {
   getDatabase,
@@ -12,416 +6,217 @@ import {
   set,
   get,
   update,
-  remove,
+  onValue,
   query,
-  orderByChild
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  orderByChild,
+  limitToLast
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-import {
-  app,
-  auth
-} from "./app.js";
+import { auth } from "./firebase.js";
 
-const database = getDatabase(app);
+const database = getDatabase();
 
+const NOTIFICATION_LIMIT = 50;
 
-// =========================================================
-// CURRENT USER
-// =========================================================
-
-function getUser() {
-
+function getNotificationPath() {
   const user = auth.currentUser;
 
   if (!user) {
-    throw new Error("Please sign in first.");
+    throw new Error("প্রথমে লগইন করুন।");
   }
 
-  return user;
-
+  return `notifications/${user.uid}`;
 }
 
-
-// =========================================================
 // CREATE NOTIFICATION
-// =========================================================
 
-export async function createNotification(data) {
-
-  try {
-
-    const user = getUser();
-
-    const targetUid = data?.targetUid;
-    const type = data?.type;
-    const message = String(data?.message || "").trim();
-
-    const allowedTypes = [
-      "follow",
-      "like",
-      "comment"
-    ];
-
-    if (!targetUid || !allowedTypes.includes(type)) {
-      throw new Error("Invalid notification information.");
-    }
-
-    if (targetUid === user.uid) {
-      return {
-        success: true,
-        skipped: true,
-        message: "Self notification skipped."
-      };
-    }
-
-    if (!message || message.length > 300) {
-      throw new Error("Notification message is invalid.");
-    }
-
-    // Get sender profile
-    const profileSnapshot = await get(
-      ref(database, `users/${user.uid}`)
-    );
-
-    if (!profileSnapshot.exists()) {
-      throw new Error("Sender profile not found.");
-    }
-
-    const profile = profileSnapshot.val();
-
-    const notificationRef = push(
-      ref(database, `notifications/${targetUid}`)
-    );
-
-    const notification = {
-
-      notificationId: notificationRef.key,
-
-      type: type,
-
-      fromUid: user.uid,
-
-      fromAynaId: profile.aynaId,
-
-      fromFullName: profile.fullName,
-
-      fromPhotoURL: profile.photoURL || "",
-
-      postId: data.postId || "",
-
-      message: message,
-
-      createdAt: Date.now(),
-
-      read: false
-
-    };
-
-    await set(notificationRef, notification);
-
-    return {
-      success: true,
-      notificationId: notificationRef.key,
-      message: "Notification created successfully."
-    };
-
-  } catch (error) {
-
-    console.error("Create Notification Error:", error);
-
-    return {
-      success: false,
-      message: error.message
-    };
-
+export async function createNotification(
+  userId,
+  title,
+  message,
+  type = "general"
+) {
+  if (!userId || !title || !message) {
+    throw new Error("নোটিফিকেশনের তথ্য অসম্পূর্ণ।");
   }
 
+  const notificationRef = push(
+    ref(database, `notifications/${userId}`)
+  );
+
+  await set(notificationRef, {
+    id: notificationRef.key,
+    title,
+    message,
+    type,
+    read: false,
+    createdAt: Date.now()
+  });
+
+  return notificationRef.key;
 }
 
-
-// =========================================================
 // GET NOTIFICATIONS
-// =========================================================
 
 export async function getNotifications() {
+  const path = getNotificationPath();
 
-  try {
+  const snapshot = await get(
+    query(
+      ref(database, path),
+      orderByChild("createdAt"),
+      limitToLast(NOTIFICATION_LIMIT)
+    )
+  );
 
-    const user = getUser();
+  if (!snapshot.exists()) {
+    return [];
+  }
 
-    const notificationsRef = query(
-      ref(database, `notifications/${user.uid}`),
-      orderByChild("createdAt")
-    );
+  const notifications = [];
 
-    const snapshot = await get(notificationsRef);
+  snapshot.forEach((child) => {
+    notifications.push(child.val());
+  });
 
+  return notifications.reverse();
+}
+
+// LISTEN TO NOTIFICATIONS
+
+export function listenNotifications(callback) {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("প্রথমে লগইন করুন।");
+  }
+
+  const notificationQuery = query(
+    ref(database, `notifications/${user.uid}`),
+    orderByChild("createdAt"),
+    limitToLast(NOTIFICATION_LIMIT)
+  );
+
+  return onValue(notificationQuery, (snapshot) => {
     const notifications = [];
 
-    if (snapshot.exists()) {
+    snapshot.forEach((child) => {
+      notifications.push(child.val());
+    });
 
-      snapshot.forEach((child) => {
-        notifications.push(child.val());
-      });
-
-    }
-
-    notifications.sort(
-      (a, b) => b.createdAt - a.createdAt
-    );
-
-    return {
-      success: true,
-      notifications,
-      count: notifications.length
-    };
-
-  } catch (error) {
-
-    console.error("Get Notifications Error:", error);
-
-    return {
-      success: false,
-      notifications: [],
-      count: 0,
-      message: error.message
-    };
-
-  }
-
+    callback(notifications.reverse());
+  });
 }
 
-
-// =========================================================
 // MARK AS READ
-// =========================================================
 
 export async function markNotificationRead(notificationId) {
+  if (!notificationId) return;
 
-  try {
+  const path =
+    `${getNotificationPath()}/${notificationId}`;
 
-    const user = getUser();
-
-    if (!notificationId) {
-      throw new Error("Notification ID is required.");
-    }
-
-    const notificationRef = ref(
-      database,
-      `notifications/${user.uid}/${notificationId}`
-    );
-
-    const snapshot = await get(notificationRef);
-
-    if (!snapshot.exists()) {
-      throw new Error("Notification not found.");
-    }
-
-    await update(notificationRef, {
-      read: true
-    });
-
-    return {
-      success: true,
-      message: "Notification marked as read."
-    };
-
-  } catch (error) {
-
-    console.error("Mark Read Error:", error);
-
-    return {
-      success: false,
-      message: error.message
-    };
-
-  }
-
+  await update(ref(database, path), {
+    read: true
+  });
 }
 
-
-// =========================================================
 // MARK ALL AS READ
-// =========================================================
 
 export async function markAllNotificationsRead() {
+  const notifications = await getNotifications();
 
-  try {
+  const updates = {};
 
-    const user = getUser();
+  notifications.forEach((notification) => {
+    if (notification.id) {
+      updates[`${notification.id}/read`] = true;
+    }
+  });
 
-    const snapshot = await get(
-      ref(database, `notifications/${user.uid}`)
+  if (Object.keys(updates).length > 0) {
+    await update(
+      ref(database, getNotificationPath()),
+      updates
     );
-
-    if (!snapshot.exists()) {
-      return {
-        success: true,
-        message: "No notifications found."
-      };
-    }
-
-    const updates = {};
-
-    snapshot.forEach((child) => {
-
-      if (child.val().read !== true) {
-        updates[`${child.key}/read`] = true;
-      }
-
-    });
-
-    if (Object.keys(updates).length > 0) {
-
-      await update(
-        ref(database, `notifications/${user.uid}`),
-        updates
-      );
-
-    }
-
-    return {
-      success: true,
-      message: "All notifications marked as read."
-    };
-
-  } catch (error) {
-
-    console.error("Mark All Read Error:", error);
-
-    return {
-      success: false,
-      message: error.message
-    };
-
   }
-
 }
 
+// UNREAD COUNT
 
-// =========================================================
-// GET UNREAD COUNT
-// =========================================================
+export async function getUnreadCount() {
+  const notifications = await getNotifications();
 
-export async function getUnreadNotificationCount() {
+  return notifications.filter(
+    notification => !notification.read
+  ).length;
+}
 
-  try {
+// DISPLAY NOTIFICATIONS
 
-    const user = getUser();
+export function displayNotifications(
+  containerId = "notificationList"
+) {
+  const container = document.getElementById(containerId);
 
-    const snapshot = await get(
-      ref(database, `notifications/${user.uid}`)
-    );
+  if (!container) return;
 
-    let count = 0;
+  return listenNotifications((notifications) => {
+    container.replaceChildren();
 
-    if (snapshot.exists()) {
+    if (notifications.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "কোনো নতুন নোটিফিকেশন নেই।";
+      container.appendChild(empty);
+      return;
+    }
 
-      snapshot.forEach((child) => {
+    notifications.forEach((notification) => {
+      const item = document.createElement("div");
 
-        if (child.val().read !== true) {
-          count++;
+      item.className = notification.read
+        ? "notification read"
+        : "notification unread";
+
+      const title = document.createElement("h4");
+      title.textContent = notification.title || "Notification";
+
+      const message = document.createElement("p");
+      message.textContent = notification.message || "";
+
+      const button = document.createElement("button");
+
+      button.textContent = notification.read
+        ? "পড়া হয়েছে"
+        : "পড়ুন";
+
+      button.disabled = Boolean(notification.read);
+
+      button.addEventListener("click", async () => {
+        try {
+          await markNotificationRead(notification.id);
+        } catch (error) {
+          console.error(error);
+          alert("নোটিফিকেশন আপডেট করা যায়নি।");
         }
-
       });
 
-    }
-
-    return {
-      success: true,
-      count
-    };
-
-  } catch (error) {
-
-    console.error("Unread Count Error:", error);
-
-    return {
-      success: false,
-      count: 0,
-      message: error.message
-    };
-
-  }
-
+      item.append(title, message, button);
+      container.appendChild(item);
+    });
+  });
 }
 
+// GLOBAL ACCESS
 
-// =========================================================
-// DELETE NOTIFICATION
-// =========================================================
+window.AYNA_NOTIFICATIONS = {
+  createNotification,
+  getNotifications,
+  listenNotifications,
+  markNotificationRead,
+  markAllNotificationsRead,
+  getUnreadCount,
+  displayNotifications
+};
 
-export async function deleteNotification(notificationId) {
-
-  try {
-
-    const user = getUser();
-
-    if (!notificationId) {
-      throw new Error("Notification ID is required.");
-    }
-
-    await remove(
-      ref(
-        database,
-        `notifications/${user.uid}/${notificationId}`
-      )
-    );
-
-    return {
-      success: true,
-      message: "Notification deleted successfully."
-    };
-
-  } catch (error) {
-
-    console.error("Delete Notification Error:", error);
-
-    return {
-      success: false,
-      message: error.message
-    };
-
-  }
-
-}
-
-
-// =========================================================
-// DELETE ALL NOTIFICATIONS
-// =========================================================
-
-export async function deleteAllNotifications() {
-
-  try {
-
-    const user = getUser();
-
-    await remove(
-      ref(database, `notifications/${user.uid}`)
-    );
-
-    return {
-      success: true,
-      message: "All notifications deleted."
-    };
-
-  } catch (error) {
-
-    console.error("Delete All Notifications Error:", error);
-
-    return {
-      success: false,
-      message: error.message
-    };
-
-  }
-
-}
-
-
-// =========================================================
-// EXPORT
-// =========================================================
-
-export { database };
+console.log("AYNA BOOK Notification System Ready");
