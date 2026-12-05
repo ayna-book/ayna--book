@@ -25,6 +25,7 @@
     }
 
     .avatar {
+      display: block;
       width: 100px;
       height: 100px;
       object-fit: cover;
@@ -358,8 +359,8 @@
         return;
       }
 
-      if (!file.type.startsWith("image/")) {
-        showMessage("দয়া করে একটি সঠিক ছবি নির্বাচন করুন।");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showMessage("JPG, PNG অথবা WEBP ছবি নির্বাচন করুন।");
         photoInput.value = "";
         photoPreview.hidden = true;
         return;
@@ -418,7 +419,12 @@
           return;
         }
 
-        setBusy(button, true, "অ্যাকাউন্ট তৈরি হচ্ছে...", "অ্যাকাউন্ট তৈরি করুন");
+        setBusy(
+          button,
+          true,
+          "অ্যাকাউন্ট তৈরি হচ্ছে...",
+          "অ্যাকাউন্ট তৈরি করুন"
+        );
 
         try {
           await window.registerUser();
