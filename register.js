@@ -1,4 +1,3 @@
-
 /* =========================================================
    AYNA BOOK — USER REGISTRATION
    File: register.js
@@ -510,6 +509,49 @@ function getFirebaseErrorMessage(error) {
   );
 }
 
+/* ================= VERIFICATION ERROR MESSAGES ================= */
+
+function getVerificationErrorMessage(error) {
+  const code = error?.code || "unknown";
+
+  const messages = {
+    "auth/too-many-requests":
+      "অনেকবার Verification Email চাওয়া হয়েছে। কিছুক্ষণ অপেক্ষা করুন।",
+
+    "auth/quota-exceeded":
+      "Firebase Email quota শেষ হয়েছে। পরে আবার চেষ্টা করুন।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগের কারণে Verification Email পাঠানো যায়নি।",
+
+    "auth/operation-not-allowed":
+      "Firebase Console-এ Email/Password Sign-in চালু নেই।",
+
+    "auth/invalid-email":
+      "অ্যাকাউন্টের Email Address সঠিক নয়।",
+
+    "auth/user-disabled":
+      "এই অ্যাকাউন্টটি Firebase থেকে বন্ধ করা হয়েছে।",
+
+    "auth/unauthorized-continue-uri":
+      "Verification redirect domain অনুমোদিত নয়। Firebase Authorized Domains পরীক্ষা করুন।",
+
+    "auth/invalid-continue-uri":
+      "Verification redirect URL সঠিক নয়।",
+
+    "auth/invalid-message-payload":
+      "Firebase Verification Email Template-এ সমস্যা আছে।",
+
+    "auth/invalid-sender":
+      "Firebase Email Sender configuration পরীক্ষা করুন।"
+  };
+
+  return {
+    code,
+    message: messages[code] || "Firebase Verification Email পাঠাতে পারেনি।"
+  };
+}
+
 /* ================= REGISTER USER ================= */
 
 async function registerUser(event) {
@@ -531,7 +573,7 @@ async function registerUser(event) {
   setLoading(true, "আপনার AYNA BOOK Account তৈরি করা হচ্ছে...");
 
   try {
-    // Firebase Auth initialization
+    // Firebase Authentication initialization
     await authReady;
 
     // STEP 1: Create Firebase Authentication account
@@ -572,15 +614,28 @@ async function registerUser(event) {
     // STEP 4: Send verification email
     setLoading(true, "ধাপ ৪/৪: Verification Email পাঠানো হচ্ছে...");
 
-    let verificationSent = true;
+    let verificationSent = false;
+    let verificationError = null;
 
     try {
       await sendEmailVerification(createdUser);
+      verificationSent = true;
+
+      console.log("AYNA BOOK: Verification email request successful.");
+
     } catch (emailError) {
       verificationSent = false;
-      console.error("Verification email error:", emailError);
+      verificationError = emailError;
+
+      console.error(
+        "AYNA BOOK VERIFICATION EMAIL ERROR:",
+        emailError?.code,
+        emailError?.message,
+        emailError
+      );
     }
 
+    // Reload user
     try {
       await reload(createdUser);
     } catch (reloadError) {
@@ -593,19 +648,25 @@ async function registerUser(event) {
 
     if (verificationSent) {
       showMessage(
-        "✅ AYNA BOOK Account তৈরি হয়েছে। আপনার Gmail-এ Verification Link পাঠানো হয়েছে।",
+        "✅ AYNA BOOK Account তৈরি হয়েছে। আপনার Gmail-এ Verification Link পাঠানো হয়েছে। Spam/Junk ফোল্ডারও পরীক্ষা করুন।",
         "success"
       );
     } else {
+      const errorInfo = getVerificationErrorMessage(verificationError);
+
       showMessage(
-        "Account তৈরি হয়েছে, কিন্তু Verification Email পাঠানো যায়নি। Verification পেজ থেকে আবার চেষ্টা করুন।",
+        "⚠️ Account তৈরি হয়েছে, কিন্তু Verification Email পাঠানো যায়নি। " +
+        errorInfo.message +
+        " Firebase Error Code: " +
+        errorInfo.code,
         "warning"
       );
     }
 
+    // Go to verification page
     setTimeout(() => {
       window.location.replace("./verify-email.html");
-    }, verificationSent ? 1500 : 2500);
+    }, verificationSent ? 2000 : 5000);
 
   } catch (error) {
     console.error("AYNA BOOK registration error:", error);
