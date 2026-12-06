@@ -1,0 +1,122 @@
+
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+
+        ".validate": "newData.hasChildren(['fullName', 'email', 'accountStatus'])",
+
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
+        },
+
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 254"
+        },
+
+        "country": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+
+        "accountStatus": {
+          ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'disabled')"
+        },
+
+        "accountType": {
+          ".validate": "newData.isString() && (newData.val() === 'personal' || newData.val() === 'business' || newData.val() === 'vip' || newData.val() === 'vvip')"
+        },
+
+        "emailVerified": {
+          ".validate": "newData.isBoolean()"
+        },
+
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "lastLoginAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "$other": {
+          ".validate": true
+        }
+      }
+    },
+
+    "publicProfiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid || (data.child('enabled').val() === true && data.child('visibility').val() === 'public')",
+
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+
+        ".validate": "newData.hasChildren(['displayName', 'visibility', 'enabled'])",
+
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+        },
+
+        "username": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+
+        "country": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+
+        "photoURL": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "coverURL": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "website": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "visibility": {
+          ".validate": "newData.val() === 'public'"
+        },
+
+        "enabled": {
+          ".validate": "newData.val() === true"
+        },
+
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
