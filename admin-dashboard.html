@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="theme-color"
+    content="#030914"
+  >
+
+  <meta
+    name="description"
+    content="AYNA BOOK Administration Control Center"
+  >
+
+  <title>AYNA BOOK ★ Admin Control Center</title>
+
+  <!-- ADMIN DASHBOARD DESIGN -->
+  <link
+    rel="stylesheet"
+    href="./admin-dashboard.css"
+  >
+
+</head>
+
+<body>
+
+  <main class="admin-container">
+
+    <!-- ==================================
+         HEADER
+    =================================== -->
+
+    <header class="admin-header">
+
+      <div class="admin-brand">
+
+        <div class="admin-logo">
+          AYNA BOOK ★
+        </div>
+
+        <div>
+
+          <h1 class="admin-title">
+            Admin Control Center
+          </h1>
+
+          <p class="admin-subtitle">
+            Global Administration & Security
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="admin-header-actions">
+
+        <button
+          type="button"
+          class="admin-btn"
+          id="adminRefreshButton"
+        >
+          ↻ Refresh
+        </button>
+
+        <button
+          type="button"
+          class="admin-btn admin-btn-danger"
+          id="adminLogoutButton"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- ==================================
+         CONNECTION STATUS
+    =================================== -->
+
+    <section
+      class="admin-status-bar"
+      aria-live="polite"
+    >
+
+      <div>
+        API Connection:
+        <strong id="adminAPIStatus">
+          Checking...
+        </strong>
+      </div>
+
+      <div>
+        Last Updated:
+        <strong id="adminLastUpdated">
+          —
+        </strong>
+      </div>
+
+      <div>
+        Dashboard:
+        <strong id="adminDashboardStatus">
+          Initializing...
+        </strong>
+      </div>
+
+    </section>
+
+
+    <!-- ==================================
+         DASHBOARD OVERVIEW
+    =================================== -->
+
+    <section class="admin-section">
+
+      <h2 class="admin-section-title">
+        📊 Dashboard Overview
+      </h2>
+
+      <div class="admin-stats-grid">
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            Total Users
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="totalUsers"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            👥
+          </div>
+
+        </article>
+
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            Verified Users
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="verifiedUsers"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            ✓
+          </div>
+
+        </article>
+
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            Active Users
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="activeUsers"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            🟢
+          </div>
+
+        </article>
+
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            Total Admins
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="totalAdmins"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            🛡️
+          </div>
+
+        </article>
+
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            QR Scans
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="totalQRScans"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            📷
+          </div>
+
+        </article>
+
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            QR Generated
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="totalQRGenerated"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            ▦
+          </div>
+
+        </article>
+
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            Security Events
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="securityEvents"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            🔐
+          </div>
+
+        </article>
+
+
+        <article class="admin-stat-card">
+
+          <div class="admin-stat-label">
+            Blocked Events
+          </div>
+
+          <strong
+            class="admin-stat-value"
+            id="blockedEvents"
+          >
+            —
+          </strong>
+
+          <div class="admin-stat-icon">
+            🚫
+          </div>
+
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- ==================================
+         USER MANAGEMENT
+    =================================== -->
+
+    <section class="admin-section">
+
+      <div class="admin-panel">
+
+        <div class="admin-panel-heading">
+
+          <h2>
+            👥 User Management
+          </h2>
+
+          <span class="admin-badge admin-badge-success">
+            Admin View
+          </span>
+
+        </div>
+
+
+        <div class="admin-toolbar">
+
+          <input
+            type="search"
+            id="adminUserSearch"
+            class="admin-input admin-search"
+            placeholder="Search users by email or UID..."
+            autocomplete="off"
+            aria-label="Search users"
+          >
+
+        </div>
+
+
+        <div class="admin-table-wrapper">
+
+          <table class="admin-table">
+
+            <thead>
+
+              <tr>
+                <th>UID</th>
+                <th>Email</th>
+                <th>Email Verification</th>
+                <th>Account Status</th>
+                <th>Created At</th>
+              </tr>
+
+            </thead>
+
+            <tbody id="adminUsersTable">
+
+              <tr>
+                <td colspan="5">
+                  Loading users...
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <div class="admin-pagination">
+
+          <button
+            type="button"
+            class="admin-btn"
+            id="adminLoadMoreUsers"
+          >
+            Load More Users
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ==================================
+         QR ACTIVITY MONITORING
+    =================================== -->
+
+    <section class="admin-section">
+
+      <div class="admin-panel">
+
+        <div class="admin-panel-heading">
+
+          <h2>
+            ▦ QR Activity Monitoring
+          </h2>
+
+          <button
+            type="button"
+            class="admin-btn admin-btn-primary"
+            id="adminExportAuditButton"
+          >
+            Export QR Audit
+          </button>
+
+        </div>
+
+
+        <div class="admin-toolbar">
+
+          <select
+            id="adminAuditFilter"
+            class="admin-select admin-filter"
+            aria-label="Filter QR activity"
+          >
+
+            <option value="all">
+              All QR Activities
+            </option>
+
+            <option value="QR_GENERATED">
+              QR Generated
+            </option>
+
+            <option value="QR_SCANNED">
+              QR Scanned
+            </option>
+
+            <option value="QR_SHARED">
+              QR Shared
+            </option>
+
+            <option value="QR_DOWNLOADED">
+              QR Downloaded
+            </option>
+
+            <option value="QR_PROFILE_OPENED">
+              Profile Opened
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="admin-table-wrapper">
+
+          <table class="admin-table">
+
+            <thead>
+
+              <tr>
+                <th>User UID</th>
+                <th>Event Type</th>
+                <th>Result</th>
+                <th>Timestamp</th>
+              </tr>
+
+            </thead>
+
+            <tbody id="adminAuditTable">
+
+              <tr>
+                <td colspan="4">
+                  Loading QR activities...
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ==================================
+         SECURITY MONITORING
+    =================================== -->
+
+    <section class="admin-section">
+
+      <div class="admin-panel admin-security-panel">
+
+        <div class="admin-panel-heading">
+
+          <h2>
+            🔐 Security Monitoring
+          </h2>
+
+          <span class="admin-badge admin-badge-warning">
+            Security Events
+          </span>
+
+        </div>
+
+
+        <div class="admin-table-wrapper">
+
+          <table class="admin-table">
+
+            <thead>
+
+              <tr>
+                <th>Event Type</th>
+                <th>User UID</th>
+                <th>Status</th>
+                <th>Timestamp</th>
+              </tr>
+
+            </thead>
+
+            <tbody id="adminSecurityTable">
+
+              <tr>
+                <td colspan="4">
+                  Loading security events...
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ==================================
+         FOOTER
+    =================================== -->
+
+    <footer class="admin-footer">
+
+      <strong>AYNA BOOK ★</strong>
+
+      <p>
+        Global Digital Identity • Connect • Share • Create
+      </p>
+
+      <p>
+        Authorized Administration Only
+      </p>
+
+    </footer>
+
+  </main>
+
+
+  <!-- ==================================
+       ADMIN DASHBOARD INTEGRATION
+  =================================== -->
+
+  <script
+    type="module"
+    src="./admin-dashboard-integration.js"
+  ></script>
+
+</body>
+
+</html>
