@@ -1,175 +1,675 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071b49">
-  <title>AYNA BOOK | Public Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+
+  <title>AYNA BOOK — Public Profile</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 18px;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg,#071b49,#512b81,#087f91);
-      color: white;
+    :root {
+      --bg: #080808;
+      --card: #151515;
+      --gold: #ffd700;
+      --gold-dark: #b8860b;
+      --white: #fff;
+      --muted: #aaa;
+      --border: rgba(255,215,0,.3);
+      --green: #22c55e;
+      --red: #ef4444;
     }
-    .card {
-      max-width: 520px; margin: 25px auto;
-      padding: 25px; border-radius: 22px;
-      background: #ffffff15; border: 1px solid #ffffff40;
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--white);
+      font-family: "Hind Siliguri", sans-serif;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px;
+      background: #101010;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      color: var(--gold);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .top-link {
+      text-decoration: none;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+    }
+
+    .container {
+      width: min(94%, 650px);
+      margin: 25px auto;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    }
+
+    .cover {
+      height: 160px;
+      background:
+        radial-gradient(circle at 30% 30%, #4c3a00, transparent 45%),
+        linear-gradient(135deg, #171717, #302400, #080808);
+      background-position: center;
+      background-size: cover;
+    }
+
+    .profile-content {
+      padding: 0 20px 24px;
       text-align: center;
     }
-    #photo {
-      width: 125px; height: 125px;
-      border-radius: 50%; object-fit: cover;
-      border: 4px solid #35d9ef;
-      background: #ffffff20;
+
+    .avatar {
+      width: 112px;
+      height: 112px;
+      margin: -55px auto 12px;
+      position: relative;
+      border-radius: 50%;
+      border: 4px solid var(--card);
+      background: #292929;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-size: 44px;
+      overflow: hidden;
     }
-    .muted { color: #e2e8f0; line-height: 1.7; }
-    button,a {
-      display: block; width: 100%;
-      margin-top: 14px; padding: 14px;
-      border: 0; border-radius: 11px;
-      background: linear-gradient(90deg,#ff4fa3,#8b5cf6,#35d9ef);
-      color: white; font-weight: bold;
-      text-decoration: none; cursor: pointer;
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
-    #status { overflow-wrap: anywhere; }
+
+    .name {
+      color: var(--gold);
+      font-size: 27px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .username {
+      color: var(--muted);
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--gold);
+      font-size: 13px;
+    }
+
+    .bio {
+      max-width: 480px;
+      margin: 17px auto;
+      line-height: 1.8;
+      color: #ddd;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .details {
+      margin-top: 20px;
+      border-top: 1px solid #333;
+      text-align: left;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 2px;
+      border-bottom: 1px solid #292929;
+    }
+
+    .detail-label {
+      color: var(--muted);
+    }
+
+    .detail-value {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 10px;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #111;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn.secondary {
+      color: var(--gold);
+      background: #242424;
+      border: 1px solid var(--border);
+    }
+
+    .status-card {
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-top: 20px;
+    }
+
+    .status-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .status-title {
+      color: var(--gold);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .status-message {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer {
+      padding: 25px 15px;
+      text-align: center;
+      color: #777;
+      font-size: 13px;
+    }
+
+    @media (max-width: 420px) {
+      .name {
+        font-size: 23px;
+      }
+
+      .cover {
+        height: 130px;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <main class="card">
-    <h1>🌍 AYNA BOOK</h1>
-    <p class="muted">My World. My Story. My AYNA BOOK.</p>
 
-    <img id="photo" alt="Profile photo" hidden>
-    <h2 id="name">প্রোফাইল লোড হচ্ছে...</h2>
-    <p id="username" class="muted"></p>
-    <p id="bio" class="muted"></p>
-    <p id="status" role="status" aria-live="polite"></p>
+  <header class="topbar">
+    <div class="brand">🌐 AYNA BOOK</div>
+    <a class="top-link" href="./index.html">হোম</a>
+  </header>
 
-    <button id="copyButton" hidden>🔗 Copy Profile Link</button>
-    <button id="shareButton" hidden>📤 Share Profile</button>
-    <a href="./signup.html">AYNA BOOK-এ যোগ দিন</a>
-    <a href="./index.html">হোম পেজ</a>
+  <main class="container">
+
+    <section id="loadingBox" class="status-card">
+      <div class="status-icon">⌛</div>
+      <div class="status-title">প্রোফাইল লোড হচ্ছে</div>
+      <div class="status-message">
+        অনুগ্রহ করে অপেক্ষা করুন...
+      </div>
+    </section>
+
+    <section id="errorBox" class="status-card hidden">
+      <div class="status-icon">🔒</div>
+      <div class="status-title" id="errorTitle">
+        প্রোফাইল পাওয়া যায়নি
+      </div>
+      <div class="status-message" id="errorMessage">
+        এই প্রোফাইলটি বর্তমানে দেখা যাচ্ছে না।
+      </div>
+      <a class="top-link" href="./index.html"
+         style="display:inline-block;margin-top:18px">
+        AYNA BOOK হোমে ফিরে যান
+      </a>
+    </section>
+
+    <section id="profileCard" class="profile-card hidden">
+
+      <div class="cover" id="cover"></div>
+
+      <div class="profile-content">
+
+        <div class="avatar" id="avatar">
+          👤
+        </div>
+
+        <div class="name" id="displayName">
+          AYNA BOOK User
+        </div>
+
+        <div class="username" id="username"></div>
+
+        <div class="badge" id="profileBadge">
+          AYNA BOOK MEMBER
+        </div>
+
+        <div class="bio" id="bio"></div>
+
+        <div class="details">
+
+          <div class="detail-row hidden" id="countryRow">
+            <span class="detail-label">🌍 দেশ</span>
+            <span class="detail-value" id="country"></span>
+          </div>
+
+          <div class="detail-row hidden" id="websiteRow">
+            <span class="detail-label">🔗 ওয়েবসাইট</span>
+            <span class="detail-value" id="website"></span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">🌐 প্ল্যাটফর্ম</span>
+            <span class="detail-value">AYNA BOOK</span>
+          </div>
+
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="shareButton">
+            ↗ প্রোফাইল শেয়ার
+          </button>
+
+          <button class="btn secondary" id="copyButton">
+            📋 লিংক কপি
+          </button>
+        </div>
+
+        <div class="status-message" style="margin-top:18px">
+          এটি ব্যবহারকারীর প্রকাশের অনুমতি দেওয়া পাবলিক প্রোফাইল।
+        </div>
+
+      </div>
+    </section>
+
   </main>
 
+  <footer class="footer">
+    AYNA BOOK ★ — Connect • Share • Create
+  </footer>
+
+
   <script type="module">
-    import { initializeApp }
-      from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
 
     import {
-      getAuth, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+      database
+    } from "./firebase.js";
 
     import {
-      getFirestore, doc, getDoc
-    } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+      ref,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-      authDomain: "ayna-book.firebaseapp.com",
-      projectId: "ayna-book",
-      storageBucket: "ayna-book.firebasestorage.app",
-      messagingSenderId: "805601138500",
-      appId: "1:805601138500:web:47acdc90cb0cb521626911",
-      measurementId: "G-RKHHSKNB4B"
-    };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
     const $ = id => document.getElementById(id);
 
-    const params = new URLSearchParams(location.search);
-    const uid = params.get("uid");
+    let publicProfileURL = window.location.href;
 
-    let profileLink = location.href;
 
-    function showError(message) {
-      $("name").textContent = "প্রোফাইল পাওয়া যায়নি";
-      $("status").textContent = message;
+    function showError(title, message) {
+
+      $("loadingBox").classList.add("hidden");
+      $("profileCard").classList.add("hidden");
+      $("errorBox").classList.remove("hidden");
+
+      $("errorTitle").textContent = title;
+      $("errorMessage").textContent = message;
     }
 
+
+    function safeText(value, maxLength = 1000) {
+
+      if (typeof value !== "string") {
+        return "";
+      }
+
+      return value.trim().slice(0, maxLength);
+    }
+
+
+    function safeImageURL(value) {
+
+      if (typeof value !== "string") {
+        return "";
+      }
+
+      try {
+
+        const url = new URL(value);
+
+        if (url.protocol !== "https:") {
+          return "";
+        }
+
+        return url.href;
+
+      } catch (error) {
+        return "";
+      }
+    }
+
+
+    function safeWebsiteURL(value) {
+
+      if (typeof value !== "string") {
+        return "";
+      }
+
+      try {
+
+        const url = new URL(value);
+
+        if (url.protocol !== "https:") {
+          return "";
+        }
+
+        return url.href;
+
+      } catch (error) {
+        return "";
+      }
+    }
+
+
+    function renderProfile(profile) {
+
+      const name =
+        safeText(profile.displayName, 80) ||
+        "AYNA BOOK User";
+
+      const username =
+        safeText(profile.username, 40);
+
+      const bio =
+        safeText(profile.bio, 1000);
+
+      const country =
+        safeText(profile.country, 80);
+
+      const photoURL =
+        safeImageURL(profile.photoURL);
+
+      const coverURL =
+        safeImageURL(profile.coverURL);
+
+      const websiteURL =
+        safeWebsiteURL(profile.website);
+
+
+      $("displayName").textContent = name;
+
+      $("username").textContent =
+        username ? "@" + username : "";
+
+      $("bio").textContent = bio;
+
+      $("bio").classList.toggle("hidden", !bio);
+
+
+      if (photoURL) {
+
+        const img = document.createElement("img");
+
+        img.src = photoURL;
+        img.alt = "Public profile photo";
+        img.referrerPolicy = "no-referrer";
+
+        img.onerror = () => {
+          $("avatar").textContent = "👤";
+        };
+
+        $("avatar").replaceChildren(img);
+
+      } else {
+
+        $("avatar").textContent = "👤";
+
+      }
+
+
+      if (coverURL) {
+        $("cover").style.backgroundImage =
+          `url("${coverURL}")`;
+      }
+
+
+      if (country) {
+
+        $("country").textContent = country;
+        $("countryRow").classList.remove("hidden");
+
+      }
+
+
+      if (websiteURL) {
+
+        const link = document.createElement("a");
+
+        link.href = websiteURL;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "ওয়েবসাইট দেখুন";
+        link.style.color = "#ffd700";
+
+        $("website").replaceChildren(link);
+        $("websiteRow").classList.remove("hidden");
+
+      }
+
+
+      $("loadingBox").classList.add("hidden");
+      $("errorBox").classList.add("hidden");
+      $("profileCard").classList.remove("hidden");
+
+    }
+
+
     async function loadPublicProfile() {
-      if (!uid) {
-        showError("প্রোফাইল লিংকে ব্যবহারকারীর ID নেই।");
+
+      const params = new URLSearchParams(
+        window.location.search
+      );
+
+      const uid = params.get("uid");
+
+
+      if (
+        !uid ||
+        uid.length > 128 ||
+        !/^[A-Za-z0-9_-]+$/.test(uid)
+      ) {
+
+        showError(
+          "ভুল প্রোফাইল লিংক",
+          "সঠিক AYNA BOOK Profile QR অথবা লিংক ব্যবহার করুন।"
+        );
+
         return;
       }
 
+
       try {
-        const snapshot = await getDoc(doc(db, "users", uid));
+
+        /*
+         * Only the separate publicProfiles node is read.
+         * Never read the private users/{uid} record here.
+         */
+
+        const profileRef = ref(
+          database,
+          "publicProfiles/" + uid
+        );
+
+        const snapshot = await get(profileRef);
+
 
         if (!snapshot.exists()) {
-          showError("এই প্রোফাইলটি পাওয়া যায়নি।");
+
+          showError(
+            "পাবলিক প্রোফাইল পাওয়া যায়নি",
+            "ব্যবহারকারী এখনো পাবলিক প্রোফাইল প্রকাশ করেননি অথবা প্রোফাইলটি সরানো হয়েছে।"
+          );
+
           return;
         }
 
-        const data = snapshot.data();
 
-        if (data.publicProfile !== true) {
-          showError("এই ব্যবহারকারীর প্রোফাইল প্রকাশ্য নয়।");
+        const profile = snapshot.val();
+
+
+        if (
+          !profile ||
+          profile.visibility !== "public" ||
+          profile.enabled !== true
+        ) {
+
+          showError(
+            "প্রোফাইলটি ব্যক্তিগত",
+            "এই ব্যবহারকারী তার প্রোফাইল সবার জন্য প্রকাশ করেননি।"
+          );
+
           return;
         }
 
-        $("name").textContent = data.fullName || "AYNA BOOK User";
-        $("username").textContent = data.username
-          ? "@" + data.username : "";
 
-        $("bio").textContent = data.bio || "";
+        renderProfile(profile);
 
-        if (data.photo) {
-          $("photo").src = data.photo;
-          $("photo").hidden = false;
-        }
-
-        const ownProfile = auth.currentUser?.uid === uid;
-        if (ownProfile) {
-          $("copyButton").hidden = false;
-          $("shareButton").hidden = false;
-        }
-
-        $("status").textContent = "AYNA BOOK Public Profile";
       } catch (error) {
-        console.error(error);
-        showError(
-          "প্রোফাইল লোড হয়নি। Firestore-এর Public Read Rules পরীক্ষা করুন।"
+
+        console.error(
+          "[AYNA BOOK] Public profile error:",
+          error
         );
+
+        showError(
+          "প্রোফাইল লোড করা যায়নি",
+          "ডেটাবেস অনুমতি বা ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+        );
+
       }
+
     }
 
-    onAuthStateChanged(auth, () => {
-      loadPublicProfile();
-    });
 
-    $("copyButton").addEventListener("click", async () => {
+    async function shareProfile() {
+
+      const data = {
+        title: "AYNA BOOK Profile",
+        text: "AYNA BOOK-এ এই প্রোফাইলটি দেখুন।",
+        url: publicProfileURL
+      };
+
       try {
-        await navigator.clipboard.writeText(profileLink);
-        $("status").textContent = "প্রোফাইল লিংক কপি হয়েছে।";
-      } catch {
-        $("status").textContent =
-          "লিংক কপি হয়নি। ব্রাউজারের Share অপশন ব্যবহার করুন।";
-      }
-    });
 
-    $("shareButton").addEventListener("click", async () => {
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "My AYNA BOOK Profile",
-            url: profileLink
-          });
-        } catch (error) {
-          if (error.name !== "AbortError") {
-            $("status").textContent = "শেয়ার করা যায়নি।";
-          }
+        if (navigator.share) {
+
+          await navigator.share(data);
+
+        } else {
+
+          await navigator.clipboard.writeText(
+            publicProfileURL
+          );
+
+          alert("প্রোফাইল লিংক কপি হয়েছে।");
+
         }
-      } else {
-        $("status").textContent =
-          "আপনার ব্রাউজারে Share সুবিধা নেই। Copy Link ব্যবহার করুন।";
+
+      } catch (error) {
+
+        if (error.name !== "AbortError") {
+          alert("শেয়ার করা যায়নি।");
+        }
+
       }
-    });
+
+    }
+
+
+    async function copyProfileLink() {
+
+      try {
+
+        await navigator.clipboard.writeText(
+          publicProfileURL
+        );
+
+        alert("প্রোফাইল লিংক কপি হয়েছে।");
+
+      } catch (error) {
+
+        alert("লিংক কপি করা যায়নি।");
+
+      }
+
+    }
+
+
+    $("shareButton").addEventListener(
+      "click",
+      shareProfile
+    );
+
+    $("copyButton").addEventListener(
+      "click",
+      copyProfileLink
+    );
+
+
+    loadPublicProfile();
+
   </script>
+
 </body>
 </html>
