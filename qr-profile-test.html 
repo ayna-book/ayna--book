@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0f">
+  <title>AYNA BOOK — QR Profile Test</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #090a0f;
+      color: #fff;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      font-size: 17px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 25px auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 10px;
+      border-bottom: 1px solid #b8860b;
+    }
+
+    .brand {
+      color: #ffd700;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .card {
+      background: #14141b;
+      border: 1px solid #66531b;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    h2 {
+      color: #ffd700;
+      font-size: 21px;
+      margin-top: 0;
+    }
+
+    button, a.action {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 12px 0;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #111;
+      text-align: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button.secondary, a.secondary {
+      background: #24242d;
+      border: 1px solid #b8860b;
+      color: #ffd700;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      background: #08080d;
+      border: 1px solid #8c7225;
+      border-radius: 9px;
+      color: white;
+      font-size: 16px;
+    }
+
+    .status {
+      background: #20202a;
+      border-radius: 9px;
+      padding: 13px;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    .small {
+      color: #bbb;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .result {
+      padding: 12px;
+      border-bottom: 1px solid #333;
+      line-height: 1.5;
+    }
+
+    .pass {
+      color: #6ee7a2;
+    }
+
+    .fail {
+      color: #ff7777;
+    }
+
+    .pending {
+      color: #ffd700;
+    }
+
+    .footer {
+      color: #777;
+      text-align: center;
+      padding: 25px 5px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <header>
+      <div class="brand">🌐 AYNA BOOK</div>
+      <p>QR Profile Sharing Test Center</p>
+      <div class="small">Connect • Share • Create</div>
+    </header>
+
+    <section class="card">
+      <h2>১. Firebase Account Test</h2>
+
+      <div id="authResult" class="status pending">
+        Firebase Account পরীক্ষা হচ্ছে...
+      </div>
+
+      <div id="userResult" class="status">
+        ব্যবহারকারীর তথ্য অপেক্ষমাণ।
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>২. Public Profile Test</h2>
+
+      <button id="profileTestButton">
+        Public Profile পরীক্ষা করুন
+      </button>
+
+      <div id="profileResult" class="status pending">
+        পরীক্ষা এখনো শুরু হয়নি।
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>৩. QR Profile Link Test</h2>
+
+      <label for="uidInput">AYNA BOOK User UID</label>
+
+      <input
+        id="uidInput"
+        type="text"
+        placeholder="এখানে User UID লিখুন"
+        maxlength="128"
+      >
+
+      <button id="generateLinkButton">
+        Profile Link তৈরি করুন
+      </button>
+
+      <div id="linkResult" class="status">
+        লিংক এখনো তৈরি হয়নি।
+      </div>
+
+      <button id="openProfileButton" class="secondary" disabled>
+        Public Profile খুলুন
+      </button>
+
+      <a href="./account-qr.html" class="action secondary">
+        QR Account Sharing খুলুন
+      </a>
+    </section>
+
+    <section class="card">
+      <h2>৪. প্রয়োজনীয় পেজ পরীক্ষা</h2>
+
+      <div id="pagesResult"></div>
+
+      <button id="checkPagesButton">
+        প্রয়োজনীয় পেজ পরীক্ষা করুন
+      </button>
+    </section>
+
+    <section class="card">
+      <h2>৫. পরীক্ষার সারাংশ</h2>
+
+      <div id="summaryResult" class="status pending">
+        পরীক্ষা সম্পন্ন হলে ফলাফল এখানে দেখাবে।
+      </div>
+
+      <button id="runAllButton">
+        সব পরীক্ষা চালান
+      </button>
+
+      <button id="reloadButton" class="secondary">
+        আবার পরীক্ষা করুন
+      </button>
+    </section>
+
+    <footer class="footer">
+      AYNA BOOK ★ — Your Digital World, Your Identity, Your Control.
+    </footer>
+
+  </main>
+
+  <script type="module">
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+      ref,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    import {
+      auth,
+      database
+    } from "./firebase.js";
+
+    import {
+      waitForAuth
+    } from "./firebase-init.js";
+
+    const $ = id => document.getElementById(id);
+
+    let currentUser = null;
+    let publicProfilePassed = false;
+    let authPassed = false;
+    let pageTests = [];
+
+    function showResult(element, message, type = "pending") {
+      element.className = "status " + type;
+      element.textContent = message;
+    }
+
+    function addPageResult(name, passed, detail) {
+      pageTests.push({ name, passed, detail });
+
+      const item = document.createElement("div");
+      item.className = "result";
+
+      const heading = document.createElement("strong");
+      heading.className = passed ? "pass" : "fail";
+      heading.textContent = (passed ? "✓ " : "✗ ") + name;
+
+      const description = document.createElement("div");
+      description.className = "small";
+      description.textContent = detail;
+
+      item.append(heading, description);
+      $("pagesResult").appendChild(item);
+    }
+
+    async function checkAuth() {
+      try {
+        await waitForAuth();
+
+        currentUser = auth.currentUser;
+
+        if (!currentUser) {
+          authPassed = false;
+
+          showResult(
+            $("authResult"),
+            "লগইন নেই। প্রথমে AYNA BOOK-এ লগইন করুন।",
+            "fail"
+          );
+
+          $("userResult").textContent = "কোনো লগইন করা ব্যবহারকারী নেই।";
+          return false;
+        }
+
+        authPassed = true;
+
+        showResult(
+          $("authResult"),
+          "Firebase Authentication সংযোগ সফল।",
+          "pass"
+        );
+
+        $("userResult").textContent =
+          "নাম: " + (currentUser.displayName || "AYNA BOOK User") +
+          "\nUID: " + currentUser.uid +
+          "\nইমেইল যাচাইকৃত: " +
+          (currentUser.emailVerified ? "হ্যাঁ" : "না");
+
+        $("uidInput").value = currentUser.uid;
+
+        return true;
+
+      } catch (error) {
+        authPassed = false;
+
+        showResult(
+          $("authResult"),
+          "Firebase Authentication সমস্যা: " + error.message,
+          "fail"
+        );
+
+        return false;
+      }
+    }
+
+    async function checkPublicProfile() {
+      if (!currentUser) {
+        showResult(
+          $("profileResult"),
+          "Public Profile পরীক্ষা করতে লগইন করুন।",
+          "fail"
+        );
+        return false;
+      }
+
+      try {
+        const snapshot = await get(
+          ref(database, "publicProfiles/" + currentUser.uid)
+        );
+
+        if (!snapshot.exists()) {
+          publicProfilePassed = false;
+
+          showResult(
+            $("profileResult"),
+            "Public Profile পাওয়া যায়নি। Public Profile Settings থেকে প্রোফাইল প্রকাশ করুন।",
+            "fail"
+          );
+
+          return false;
+        }
+
+        const profile = snapshot.val();
+
+        const valid =
+          profile.enabled === true &&
+          profile.visibility === "public" &&
+          typeof profile.displayName === "string" &&
+          profile.displayName.length >= 2;
+
+        publicProfilePassed = valid;
+
+        if (!valid) {
+          showResult(
+            $("profileResult"),
+            "প্রোফাইল ডেটা পাওয়া গেছে, কিন্তু প্রকাশের প্রয়োজনীয় তথ্য সঠিক নয়।",
+            "fail"
+          );
+
+          return false;
+        }
+
+        showResult(
+          $("profileResult"),
+          "Public Profile সক্রিয়। নাম: " + profile.displayName,
+          "pass"
+        );
+
+        return true;
+
+      } catch (error) {
+        publicProfilePassed = false;
+
+        showResult(
+          $("profileResult"),
+          "Public Profile পড়া যায়নি: " + error.message,
+          "fail"
+        );
+
+        return false;
+      }
+    }
+
+    function generateProfileLink() {
+      const uid = $("uidInput").value.trim();
+
+      if (!uid || uid.length > 128) {
+        showResult(
+          $("linkResult"),
+          "সঠিক User UID লিখুন।",
+          "fail"
+        );
+        return;
+      }
+
+      const url = new URL(
+        "./public-profile.html",
+        window.location.href
+      );
+
+      url.searchParams.set("uid", uid);
+
+      $("linkResult").textContent = url.href;
+      $("openProfileButton").disabled = false;
+      $("openProfileButton").dataset.url = url.href;
+    }
+
+    $("generateLinkButton").addEventListener(
+      "click",
+      generateProfileLink
+    );
+
+    $("openProfileButton").addEventListener("click", () => {
+      const url = $("openProfileButton").dataset.url;
+
+      if (url) {
+        window.location.href = url;
+      }
+    });
+
+    async function checkPages() {
+      $("pagesResult").innerHTML = "";
+      pageTests = [];
+
+      const files = [
+        "index.html",
+        "login.html",
+        "register.html",
+        "profile.html",
+        "account-qr.html",
+        "public-profile.html",
+        "public-profile-settings.html",
+        "terms.html",
+        "privacy.html"
+      ];
+
+      for (const file of files) {
+        try {
+          const url = new URL(file, window.location.href);
+
+          const response = await fetch(url, {
+            method: "HEAD",
+            cache: "no-store"
+          });
+
+          addPageResult(
+            file,
+            response.ok,
+            response.ok
+              ? "ফাইল পাওয়া গেছে। HTTP " + response.status
+              : "ফাইল পাওয়া যায়নি। HTTP " + response.status
+          );
+
+        } catch (error) {
+          addPageResult(
+            file,
+            false,
+            "ফাইল পরীক্ষা করা যায়নি: " + error.message
+          );
+        }
+      }
+
+      return pageTests.every(item => item.passed);
+    }
+
+    async function runAllTests() {
+      $("runAllButton").disabled = true;
+
+      showResult(
+        $("summaryResult"),
+        "পরীক্ষা চলছে...",
+        "pending"
+      );
+
+      const authOK = await checkAuth();
+
+      let profileOK = false;
+
+      if (authOK) {
+        profileOK = await checkPublicProfile();
+      }
+
+      const pagesOK = await checkPages();
+
+      const total = pageTests.length + 2;
+
+      const passed =
+        pageTests.filter(item => item.passed).length +
+        (authOK ? 1 : 0) +
+        (profileOK ? 1 : 0);
+
+      const failed = total - passed;
+
+      showResult(
+        $("summaryResult"),
+        "পরীক্ষা সম্পন্ন। সফল: " + passed +
+        " / " + total +
+        "। ব্যর্থ: " + failed +
+        "।" +
+        (failed === 0
+          ? " সব প্রাথমিক পরীক্ষা সফল।"
+          : " ব্যর্থ পরীক্ষাগুলো ঠিক করে আবার পরীক্ষা করুন।"),
+        failed === 0 ? "pass" : "fail"
+      );
+
+      $("runAllButton").disabled = false;
+    }
+
+    $("profileTestButton").addEventListener(
+      "click",
+      checkPublicProfile
+    );
+
+    $("checkPagesButton").addEventListener(
+      "click",
+      checkPages
+    );
+
+    $("runAllButton").addEventListener(
+      "click",
+      runAllTests
+    );
+
+    $("reloadButton").addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    onAuthStateChanged(auth, user => {
+      currentUser = user;
+
+      if (user) {
+        $("uidInput").value = user.uid;
+      }
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>
