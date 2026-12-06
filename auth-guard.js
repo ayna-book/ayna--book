@@ -1,15 +1,16 @@
 
 /* =========================================================
-   AYNA BOOK
+   AYNA BOOK ★
    AUTHENTICATION GUARD
    File: auth-guard.js
-   Firebase SDK: 13.4.0
+   Firebase SDK: 10.12.2
 
    REQUIREMENTS:
    - Firebase login required
-   - Gmail verification required
+   - Email verification required
    - Persistent login session
    - Redirect unverified users
+   - Protect private pages
 ========================================================= */
 
 import {
@@ -20,17 +21,19 @@ import {
 import {
   onAuthStateChanged,
   reload
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 
 /* =========================================================
-   CONFIGURATION
+   1. CONFIGURATION
 ========================================================= */
 
 const LOGIN_PAGE = "./login.html";
 const VERIFY_PAGE = "./verify-email.html";
+const DASHBOARD_PAGE = "./dashboard.html";
 
 const PUBLIC_PAGES = [
+  "index.html",
   "login.html",
   "register.html",
   "signup.html",
@@ -40,16 +43,18 @@ const PUBLIC_PAGES = [
 
 
 /* =========================================================
-   CURRENT PAGE
+   2. CURRENT PAGE
 ========================================================= */
 
 const currentPage = (
   window.location.pathname.split("/").pop() || "index.html"
 ).toLowerCase();
 
+const isPublicPage = PUBLIC_PAGES.includes(currentPage);
+
 
 /* =========================================================
-   REDIRECT CONTROL
+   3. REDIRECT CONTROL
 ========================================================= */
 
 let redirecting = false;
@@ -66,7 +71,7 @@ function redirectTo(page) {
 
 
 /* =========================================================
-   AUTH STATUS
+   4. AUTH STATUS
 ========================================================= */
 
 function setGuardStatus(status, user = null) {
@@ -74,7 +79,8 @@ function setGuardStatus(status, user = null) {
   window.AYNA_AUTH_STATUS = {
     status,
     uid: user?.uid || null,
-    emailVerified: user?.emailVerified || false,
+    email: user?.email || null,
+    emailVerified: Boolean(user?.emailVerified),
     checkedAt: Date.now()
   };
 
@@ -88,112 +94,268 @@ function setGuardStatus(status, user = null) {
 
 
 /* =========================================================
-   AUTH GUARD
+   5. GLOBAL AUTH API
+========================================================= */
+
+window.AYNA_AUTH_GUARD = {
+
+  getStatus() {
+
+    return window.AYNA_AUTH_STATUS || {
+      status: "checking",
+      uid: null,
+      email: null,
+      emailVerified: false
+    };
+
+  },
+
+  isVerified() {
+
+    return window.AYNA_AUTH_STATUS?.status === "verified";
+
+  },
+
+  isAuthenticated() {
+
+    return Boolean(auth.currentUser);
+
+  },
+
+  isChecking() {
+
+    return window.AYNA_AUTH_STATUS?.status === "checking";
+
+  }
+
+};
+
+
+/* =========================================================
+   6. AUTH GUARD
 ========================================================= */
 
 async function startAuthGuard() {
 
   try {
 
-    if (authReady) {
-      await authReady;
-    }
+    /*
+      Wait until Firebase restores
+      the saved authentication session.
+    */
+
+    await authReady;
 
     if (!auth) {
-      throw new Error("Firebase Authentication unavailable.");
+      throw new Error(
+        "Firebase Authentication unavailable."
+      );
     }
 
-    onAuthStateChanged(auth, async user => {
+    /*
+      Start a single authentication listener.
+    */
 
-      if (redirecting) return;
+    onAuthStateChanged(
+      auth,
 
-      /*
-        Public pages:
-        Login, Register, Forgot Password,
-        Verify Email.
-      */
+      async user => {
 
-      if (PUBLIC_PAGES.includes(currentPage)) {
+        if (redirecting) return;
+
+        /* -----------------------------------------------
+           PUBLIC PAGES
+        ------------------------------------------------ */
+
+        if (isPublicPage) {
+
+          /*
+            Verified users should not remain
+            on Login or Registration pages.
+          */
+
+          if (
+            user &&
+            currentPage !== "verify-email.html"
+          ) {
+
+            try {
+
+              await reload(user);
+
+            } catch (error) {
+
+              console.error(
+                "AYNA Auth Reload Error:",
+                error
+              );
+
+              setGuardStatus("error", user);
+
+              return;
+            }
+
+            const refreshedUser = auth.currentUser || user;
+
+            if (
+              refreshedUser.emailVerified &&
+              (
+                currentPage === "login.html" ||
+                currentPage === "register.html" ||
+                currentPage === "signup.html"
+              )
+            ) {
+
+              setGuardStatus(
+                "verified",
+                refreshedUser
+              );
+
+              redirectTo(DASHBOARD_PAGE);
+
+              return;
+
+            }
+
+            if (!refreshedUser.emailVerified) {
+
+              setGuardStatus(
+                "unverified",
+                refreshedUser
+              );
+
+              /*
+                Keep the user on Verify page
+                or send them there from Login/Register.
+              */
+
+              if (
+                currentPage !== "verify-email.html" &&
+                currentPage !== "index.html" &&
+                currentPage !== "forgot-password.html"
+              ) {
+
+                redirectTo(VERIFY_PAGE);
+
+                return;
+
+              }
+
+              return;
+
+            }
+
+            setGuardStatus(
+              "verified",
+              refreshedUser
+            );
+
+            return;
+
+          }
+
+          setGuardStatus(
+            user ? "authenticated" : "guest",
+            user
+          );
+
+          return;
+
+        }
+
+
+        /* -----------------------------------------------
+           PRIVATE PAGES
+        ------------------------------------------------ */
+
+        /*
+          No authenticated user:
+          Redirect to Login.
+        */
+
+        if (!user) {
+
+          setGuardStatus("guest");
+
+          redirectTo(LOGIN_PAGE);
+
+          return;
+
+        }
+
+
+        /* -----------------------------------------------
+           REFRESH USER INFORMATION
+        ------------------------------------------------ */
+
+        try {
+
+          await reload(user);
+
+        } catch (error) {
+
+          console.error(
+            "AYNA BOOK user reload error:",
+            error
+          );
+
+          setGuardStatus("error");
+
+          redirectTo(LOGIN_PAGE);
+
+          return;
+
+        }
+
+        const currentUser = auth.currentUser || user;
+
+
+        /* -----------------------------------------------
+           EMAIL VERIFICATION REQUIRED
+        ------------------------------------------------ */
+
+        if (!currentUser.emailVerified) {
+
+          setGuardStatus(
+            "unverified",
+            currentUser
+          );
+
+          redirectTo(VERIFY_PAGE);
+
+          return;
+
+        }
+
+
+        /* -----------------------------------------------
+           VERIFIED USER
+        ------------------------------------------------ */
 
         setGuardStatus(
-          user ? "authenticated" : "guest",
-          user
+          "verified",
+          currentUser
         );
 
-        return;
+      },
 
-      }
-
-
-      /*
-        No logged-in user:
-        Go to login page.
-      */
-
-      if (!user) {
-
-        setGuardStatus("guest");
-
-        redirectTo(LOGIN_PAGE);
-
-        return;
-
-      }
-
-
-      /*
-        Refresh Firebase user information.
-      */
-
-      try {
-
-        await reload(user);
-
-      } catch (error) {
+      error => {
 
         console.error(
-          "AYNA BOOK user reload error:",
+          "AYNA BOOK Auth Listener Error:",
           error
         );
 
         setGuardStatus("error");
 
-        redirectTo(LOGIN_PAGE);
+        if (!isPublicPage) {
 
-        return;
+          redirectTo(LOGIN_PAGE);
 
-      }
-
-
-      /*
-        Gmail verification required.
-      */
-
-      if (!user.emailVerified) {
-
-        setGuardStatus(
-          "unverified",
-          user
-        );
-
-        redirectTo(VERIFY_PAGE);
-
-        return;
+        }
 
       }
-
-
-      /*
-        Verified user:
-        Allow page to continue.
-      */
-
-      setGuardStatus(
-        "verified",
-        user
-      );
-
-    });
+    );
 
   } catch (error) {
 
@@ -204,13 +366,7 @@ async function startAuthGuard() {
 
     setGuardStatus("error");
 
-    /*
-      Do not redirect public pages
-      because users must still be able
-      to reach registration and login.
-    */
-
-    if (!PUBLIC_PAGES.includes(currentPage)) {
+    if (!isPublicPage) {
 
       redirectTo(LOGIN_PAGE);
 
@@ -222,38 +378,38 @@ async function startAuthGuard() {
 
 
 /* =========================================================
-   GLOBAL AUTH API
-========================================================= */
-
-window.AYNA_AUTH_GUARD = {
-
-  getStatus: () => {
-
-    return window.AYNA_AUTH_STATUS || {
-      status: "checking",
-      uid: null,
-      emailVerified: false
-    };
-
-  },
-
-  isVerified: () => {
-
-    return window.AYNA_AUTH_STATUS?.status === "verified";
-
-  },
-
-  isAuthenticated: () => {
-
-    return Boolean(auth.currentUser);
-
-  }
-
-};
-
-
-/* =========================================================
-   START GUARD
+   7. START GUARD
 ========================================================= */
 
 startAuthGuard();
+
+
+/* =========================================================
+   8. INITIALIZATION LOG
+========================================================= */
+
+console.log(
+  "=========================================="
+);
+
+console.log(
+  "AYNA BOOK ★ AUTH GUARD LOADED"
+);
+
+console.log(
+  "Current Page:",
+  currentPage
+);
+
+console.log(
+  "Public Page:",
+  isPublicPage
+);
+
+console.log(
+  "Firebase SDK: 10.12.2"
+);
+
+console.log(
+  "=========================================="
+);
