@@ -1,0 +1,1137 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090d">
+
+  <title>AYNA BOOK — Global QR Center</title>
+
+  <meta
+    name="description"
+    content="AYNA BOOK Global QR Center — Generate, scan, verify and share public profiles."
+  >
+
+  <style>
+    :root {
+      --bg: #08090d;
+      --panel: #11131b;
+      --panel2: #181b25;
+      --gold: #ffd700;
+      --gold2: #b8860b;
+      --white: #ffffff;
+      --muted: #a7a9b4;
+      --border: rgba(255,215,0,.25);
+      --green: #36d68a;
+      --red: #ff5c70;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      font-size: 16px;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      min-height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #10121a;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      color: var(--gold);
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: .5px;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+    }
+
+    .top-button {
+      background: transparent;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      color: var(--gold);
+      padding: 10px 13px;
+      font-weight: 700;
+    }
+
+    .container {
+      width: min(100% - 24px, 760px);
+      margin: 22px auto 45px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 25px 15px;
+      background: linear-gradient(145deg, #171923, #0d0e14);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+
+    .hero-icon {
+      font-size: 45px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 5px 0 10px;
+      color: var(--gold);
+      font-size: clamp(25px, 6vw, 34px);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 19px;
+      margin-bottom: 17px;
+      box-shadow: 0 8px 25px rgba(0,0,0,.16);
+    }
+
+    .card h2 {
+      color: var(--gold);
+      font-size: 21px;
+      margin: 0 0 15px;
+    }
+
+    .profile-name {
+      color: var(--white);
+      font-size: 20px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .muted {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .status {
+      background: #1a1d27;
+      border: 1px solid #343846;
+      border-radius: 11px;
+      padding: 13px;
+      margin-top: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .status.success {
+      color: var(--green);
+      border-color: rgba(54,214,138,.4);
+    }
+
+    .status.error {
+      color: var(--red);
+      border-color: rgba(255,92,112,.4);
+    }
+
+    .status.warning {
+      color: var(--gold);
+    }
+
+    .qr-area {
+      min-height: 275px;
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 15px auto;
+      max-width: 310px;
+      overflow: hidden;
+    }
+
+    #qrDisplay {
+      min-width: 240px;
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrDisplay img,
+    #qrDisplay canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .qr-placeholder {
+      color: #444;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .link-box {
+      background: #090a10;
+      border: 1px solid #303442;
+      border-radius: 10px;
+      padding: 12px;
+      overflow-wrap: anywhere;
+      color: var(--gold);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 45px;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      min-height: 49px;
+      border: 1px solid var(--gold);
+      border-radius: 11px;
+      padding: 11px;
+      background: #24200d;
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #111;
+      border: 0;
+    }
+
+    .btn.secondary {
+      background: #1a1d27;
+      color: white;
+      border-color: #454958;
+    }
+
+    .btn.danger {
+      background: #35151d;
+      color: #ff8291;
+      border-color: #8d3445;
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      min-height: 49px;
+      margin: 10px 0;
+      padding: 12px;
+      color: white;
+      background: #090a10;
+      border: 1px solid #3b4050;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    .scanner-box {
+      background: #050608;
+      border: 1px dashed var(--gold2);
+      border-radius: 13px;
+      padding: 12px;
+      min-height: 120px;
+      overflow: hidden;
+    }
+
+    #qrReader {
+      width: 100%;
+      min-height: 100px;
+    }
+
+    #qrReader video {
+      width: 100% !important;
+      border-radius: 10px;
+    }
+
+    .verified-profile {
+      display: none;
+      padding: 15px;
+      margin-top: 14px;
+      background: #101e18;
+      border: 1px solid rgba(54,214,138,.45);
+      border-radius: 12px;
+    }
+
+    .verified-profile.show {
+      display: block;
+    }
+
+    .verified-profile strong {
+      color: var(--green);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      padding: 20px 10px;
+    }
+
+    a {
+      color: var(--gold);
+    }
+
+    @media (max-width: 420px) {
+      .button-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 15px;
+      }
+
+      .brand {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      🌐 AYNA BOOK
+      <small>GLOBAL QR CENTER</small>
+    </div>
+
+    <button class="top-button" id="homeButton">
+      ← Home
+    </button>
+  </header>
+
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="hero-icon">▦</div>
+
+      <h1>Global QR Center</h1>
+
+      <p class="subtitle">
+        আপনার AYNA BOOK অ্যাকাউন্টকে QR Code-এর মাধ্যমে
+        সহজে শেয়ার, স্ক্যান ও Public Profile যাচাই করুন।
+      </p>
+    </section>
+
+
+    <!-- ACCOUNT -->
+
+    <section class="card">
+      <h2>👤 আপনার অ্যাকাউন্ট</h2>
+
+      <div class="profile-name" id="profileName">
+        অ্যাকাউন্ট লোড হচ্ছে...
+      </div>
+
+      <p class="muted" id="accountInfo">
+        Firebase Account Status যাচাই হচ্ছে।
+      </p>
+
+      <div class="status warning" id="accountStatus">
+        অপেক্ষা করুন...
+      </div>
+
+      <button
+        class="btn secondary"
+        id="profileSettingsButton"
+        style="width:100%;margin-top:12px"
+      >
+        Public Profile Settings
+      </button>
+    </section>
+
+
+    <!-- GENERATOR -->
+
+    <section class="card">
+      <h2>▦ My Account QR</h2>
+
+      <p class="muted">
+        আপনার Public Profile-এর জন্য QR Code তৈরি করুন।
+        QR স্ক্যান করলে প্রকাশিত Public Profile খোলা যাবে।
+      </p>
+
+      <div class="qr-area">
+        <div id="qrDisplay">
+          <div class="qr-placeholder">
+            <div style="font-size:45px">▦</div>
+            QR Code তৈরি করতে নিচের বাটনে চাপ দিন।
+          </div>
+        </div>
+      </div>
+
+      <div class="link-box" id="profileURL">
+        আপনার Public Profile Link এখানে দেখা যাবে।
+      </div>
+
+      <div class="button-grid">
+        <button class="btn primary" id="generateQRButton">
+          QR তৈরি করুন
+        </button>
+
+        <button class="btn" id="downloadQRButton" disabled>
+          QR Download
+        </button>
+
+        <button class="btn" id="copyQRLinkButton" disabled>
+          Link Copy
+        </button>
+
+        <button class="btn" id="shareQRLinkButton" disabled>
+          Share Profile
+        </button>
+      </div>
+
+      <div class="status" id="qrStatus">
+        QR তৈরির জন্য প্রস্তুত।
+      </div>
+    </section>
+
+
+    <!-- SCANNER -->
+
+    <section class="card">
+      <h2>📷 Global QR Scanner</h2>
+
+      <p class="muted">
+        অন্য AYNA BOOK ব্যবহারকারীর QR Code স্ক্যান করুন।
+        ক্যামেরা ব্যবহারের জন্য অনুমতি প্রয়োজন।
+      </p>
+
+      <div class="scanner-box">
+        <div id="qrReader"></div>
+      </div>
+
+      <div class="button-grid">
+        <button class="btn primary" id="startScanButton">
+          Scanner চালু করুন
+        </button>
+
+        <button class="btn danger" id="stopScanButton" disabled>
+          Scanner বন্ধ করুন
+        </button>
+      </div>
+
+      <div class="status" id="scanStatus">
+        Scanner বন্ধ আছে।
+      </div>
+
+      <div class="verified-profile" id="verifiedProfile">
+        <strong>✓ Public Profile Verified</strong>
+
+        <p id="verifiedName"></p>
+
+        <p class="muted" id="verifiedBio"></p>
+
+        <button
+          class="btn primary"
+          id="openScannedButton"
+          style="width:100%"
+        >
+          প্রোফাইল খুলুন
+        </button>
+      </div>
+    </section>
+
+
+    <!-- UID LOOKUP -->
+
+    <section class="card">
+      <h2>🔎 Find Public Profile</h2>
+
+      <p class="muted">
+        Firebase User UID দিয়ে প্রকাশিত Public Profile খুঁজুন।
+      </p>
+
+      <input
+        type="text"
+        id="searchUID"
+        placeholder="ব্যবহারকারীর UID লিখুন"
+        maxlength="128"
+        autocomplete="off"
+      >
+
+      <button
+        class="btn primary"
+        id="findProfileButton"
+        style="width:100%"
+      >
+        Profile যাচাই করুন
+      </button>
+
+      <div class="status" id="searchResult">
+        এখনো কোনো UID যাচাই করা হয়নি।
+      </div>
+
+      <button
+        class="btn"
+        id="openFoundProfileButton"
+        style="width:100%;margin-top:12px"
+        disabled
+      >
+        যাচাইকৃত Profile খুলুন
+      </button>
+    </section>
+
+
+    <!-- SYSTEM STATUS -->
+
+    <section class="card">
+      <h2>⚙️ QR System Status</h2>
+
+      <div class="status" id="qrIntegrationStatus">
+        QR Integration লোড হচ্ছে...
+      </div>
+
+      <button
+        class="btn secondary"
+        id="refreshStatusButton"
+        style="width:100%;margin-top:12px"
+      >
+        Status Refresh
+      </button>
+    </section>
+
+
+    <footer class="footer">
+      <strong style="color:var(--gold)">
+        AYNA BOOK ★
+      </strong>
+
+      <br>
+
+      Connect • Share • Create
+
+      <br>
+
+      Your Digital World, Your Identity, Your Control.
+
+      <br>
+
+      © <span id="currentYear"></span> AYNA BOOK
+    </footer>
+
+  </main>
+
+
+  <!-- QR MODULES -->
+
+  <script type="module">
+
+    import {
+      auth
+    } from "./firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from
+      "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+      waitForAuth
+    } from "./firebase-init.js";
+
+    import "./qr-global.js";
+
+    import "./qr-profile-verification.js";
+
+    import "./qr-global-integration.js";
+
+
+    const $ = id => document.getElementById(id);
+
+
+    let currentUser = null;
+
+    let verifiedUID = null;
+
+    let verifiedURL = null;
+
+    let lastVerifiedProfile = null;
+
+    let authReady = false;
+
+
+    function status(id, message, type = "") {
+      const element = $(id);
+
+      if (!element) return;
+
+      element.textContent = message;
+
+      element.className = "status";
+
+      if (type) {
+        element.classList.add(type);
+      }
+    }
+
+
+    function getIntegration() {
+      const integration = window.AYNA_QR_INTEGRATION;
+
+      if (!integration) {
+        throw new Error(
+          "QR Integration পাওয়া যায়নি।"
+        );
+      }
+
+      return integration;
+    }
+
+
+    function updateAccount() {
+      if (!currentUser) {
+        $("profileName").textContent = "অতিথি ব্যবহারকারী";
+
+        $("accountInfo").textContent =
+          "QR তৈরি করতে লগইন করুন।";
+
+        status(
+          "accountStatus",
+          "আপনি লগইন করেননি।",
+          "warning"
+        );
+
+        $("generateQRButton").disabled = true;
+
+        return;
+      }
+
+      $("profileName").textContent =
+        currentUser.displayName || "AYNA BOOK User";
+
+      $("accountInfo").textContent =
+        currentUser.email || "ইমেইল প্রদর্শিত নয়";
+
+      if (currentUser.emailVerified) {
+        status(
+          "accountStatus",
+          "✓ Email Verified Account",
+          "success"
+        );
+
+      } else {
+        status(
+          "accountStatus",
+          "ইমেইল যাচাই করা হয়নি।",
+          "warning"
+        );
+      }
+
+      $("generateQRButton").disabled =
+        !currentUser.emailVerified;
+    }
+
+
+    function updateSystemStatus() {
+      try {
+        const integration = getIntegration();
+
+        const result = integration.getStatus();
+
+        status(
+          "qrIntegrationStatus",
+
+          "QR Module: " +
+          (result.qrModuleAvailable ? "Ready" : "Not Ready") +
+
+          "\nLogin: " +
+          (result.authenticated ? "Yes" : "No") +
+
+          "\nScanner: " +
+          (result.scannerActive ? "Running" : "Stopped") +
+
+          "\nProfile Verified: " +
+          (result.profileVerified ? "Yes" : "No"),
+
+          result.qrModuleAvailable ? "success" : "warning"
+        );
+
+      } catch (error) {
+
+        status(
+          "qrIntegrationStatus",
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    function displayVerifiedProfile(result) {
+      lastVerifiedProfile = result.profile;
+
+      verifiedUID = result.uid;
+
+      verifiedURL = result.profileURL;
+
+      $("verifiedName").textContent =
+        result.profile.displayName || "AYNA BOOK User";
+
+      $("verifiedBio").textContent =
+        result.profile.bio || "কোনো Bio দেওয়া হয়নি।";
+
+      $("verifiedProfile").classList.add("show");
+
+      $("openScannedButton").disabled = false;
+    }
+
+
+    function displayFoundProfile(result) {
+      lastVerifiedProfile = result.profile;
+
+      verifiedUID = result.uid;
+
+      verifiedURL = result.profileURL;
+
+      $("searchResult").textContent =
+        "✓ Public Profile পাওয়া গেছে: " +
+        result.profile.displayName;
+
+      $("searchResult").className =
+        "status success";
+
+      $("openFoundProfileButton").disabled = false;
+    }
+
+
+    async function generateQR() {
+      try {
+        if (!currentUser) {
+          throw new Error("প্রথমে লগইন করুন।");
+        }
+
+        if (!currentUser.emailVerified) {
+          throw new Error("প্রথমে ইমেইল যাচাই করুন।");
+        }
+
+        status(
+          "qrStatus",
+          "QR তৈরি হচ্ছে..."
+        );
+
+        const integration = getIntegration();
+
+        const result = await integration.generateQR(
+          currentUser.uid,
+          "qrDisplay"
+        );
+
+        $("profileURL").textContent =
+          result.profileURL;
+
+        $("downloadQRButton").disabled = false;
+
+        $("copyQRLinkButton").disabled = false;
+
+        $("shareQRLinkButton").disabled = false;
+
+        status(
+          "qrStatus",
+          "QR Code তৈরি হয়েছে। Public Profile প্রকাশিত আছে কি না যাচাই করুন।",
+          "success"
+        );
+
+        updateSystemStatus();
+
+      } catch (error) {
+
+        status(
+          "qrStatus",
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    async function downloadQR() {
+      try {
+        await getIntegration().downloadQR("qrDisplay");
+
+        status(
+          "qrStatus",
+          "QR Download সম্পন্ন হয়েছে।",
+          "success"
+        );
+
+      } catch (error) {
+
+        status(
+          "qrStatus",
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    async function copyLink() {
+      try {
+        const url = await getIntegration().copyLink(
+          currentUser?.uid
+        );
+
+        $("profileURL").textContent = url;
+
+        status(
+          "qrStatus",
+          "Profile Link কপি হয়েছে।",
+          "success"
+        );
+
+      } catch (error) {
+
+        status(
+          "qrStatus",
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    async function shareLink() {
+      try {
+        await getIntegration().shareLink(
+          currentUser?.uid
+        );
+
+        status(
+          "qrStatus",
+          "Share প্রক্রিয়া সম্পন্ন হয়েছে।",
+          "success"
+        );
+
+      } catch (error) {
+
+        status(
+          "qrStatus",
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    async function startScanner() {
+      try {
+        if (!window.isSecureContext) {
+          throw new Error(
+            "ক্যামেরা ব্যবহারের জন্য HTTPS প্রয়োজন।"
+          );
+        }
+
+        status(
+          "scanStatus",
+          "ক্যামেরা চালু হচ্ছে..."
+        );
+
+        await getIntegration().startScanner(
+          "qrReader",
+
+          {
+            onVerified: result => {
+
+              displayVerifiedProfile(result);
+
+              status(
+                "scanStatus",
+                "QR ও Public Profile যাচাই সফল।",
+                "success"
+              );
+
+              $("stopScanButton").disabled = true;
+
+              updateSystemStatus();
+            },
+
+            onError: error => {
+
+              status(
+                "scanStatus",
+                error.message,
+                "error"
+              );
+            },
+
+            onScanError: error => {
+              console.warn("QR scan:", error);
+            }
+          }
+        );
+
+        $("startScanButton").disabled = true;
+
+        $("stopScanButton").disabled = false;
+
+      } catch (error) {
+
+        status(
+          "scanStatus",
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    async function stopScanner() {
+      try {
+        await getIntegration().stopScanner();
+
+        $("startScanButton").disabled = false;
+
+        $("stopScanButton").disabled = true;
+
+        status(
+          "scanStatus",
+          "Scanner বন্ধ করা হয়েছে।"
+        );
+
+        updateSystemStatus();
+
+      } catch (error) {
+
+        status(
+          "scanStatus",
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    async function findProfile() {
+      try {
+        const uid = $("searchUID").value.trim();
+
+        if (!uid) {
+          throw new Error("UID লিখুন।");
+        }
+
+        $("findProfileButton").disabled = true;
+
+        $("openFoundProfileButton").disabled = true;
+
+        status(
+          "searchResult",
+          "Public Profile যাচাই হচ্ছে..."
+        );
+
+        const result =
+          await getIntegration().verifyProfile(uid);
+
+        displayFoundProfile(result);
+
+      } catch (error) {
+
+        status(
+          "searchResult",
+          error.message,
+          "error"
+        );
+
+      } finally {
+
+        $("findProfileButton").disabled = false;
+      }
+    }
+
+
+    function openVerifiedProfile() {
+      if (!verifiedUID || !lastVerifiedProfile) {
+        alert("আগে Public Profile যাচাই করুন।");
+        return;
+      }
+
+      const url =
+        verifiedURL;
+
+      if (!url) {
+        alert("Profile Link পাওয়া যায়নি।");
+        return;
+      }
+
+      window.location.assign(url);
+    }
+
+
+    function goHome() {
+      window.location.assign("./index.html");
+    }
+
+
+    function goProfileSettings() {
+      window.location.assign(
+        "./public-profile-settings.html"
+      );
+    }
+
+
+    function attachEvents() {
+      $("homeButton").addEventListener(
+        "click",
+        goHome
+      );
+
+      $("profileSettingsButton").addEventListener(
+        "click",
+        goProfileSettings
+      );
+
+      $("generateQRButton").addEventListener(
+        "click",
+        generateQR
+      );
+
+      $("downloadQRButton").addEventListener(
+        "click",
+        downloadQR
+      );
+
+      $("copyQRLinkButton").addEventListener(
+        "click",
+        copyLink
+      );
+
+      $("shareQRLinkButton").addEventListener(
+        "click",
+        shareLink
+      );
+
+      $("startScanButton").addEventListener(
+        "click",
+        startScanner
+      );
+
+      $("stopScanButton").addEventListener(
+        "click",
+        stopScanner
+      );
+
+      $("findProfileButton").addEventListener(
+        "click",
+        findProfile
+      );
+
+      $("openScannedButton").addEventListener(
+        "click",
+        openVerifiedProfile
+      );
+
+      $("openFoundProfileButton").addEventListener(
+        "click",
+        openVerifiedProfile
+      );
+
+      $("refreshStatusButton").addEventListener(
+        "click",
+        updateSystemStatus
+      );
+
+      $("searchUID").addEventListener(
+        "keydown",
+        event => {
+          if (event.key === "Enter") {
+            findProfile();
+          }
+        }
+      );
+    }
+
+
+    async function initialize() {
+      $("currentYear").textContent =
+        new Date().getFullYear();
+
+      attachEvents();
+
+      try {
+        await waitForAuth();
+
+        onAuthStateChanged(auth, user => {
+          currentUser = user;
+
+          authReady = true;
+
+          updateAccount();
+
+          updateSystemStatus();
+        });
+
+      } catch (error) {
+
+        status(
+          "accountStatus",
+          "Firebase Auth সংযোগে সমস্যা: " + error.message,
+          "error"
+        );
+      }
+
+      updateSystemStatus();
+    }
+
+
+    initialize();
+
+  </script>
+
+</body>
+</html>
