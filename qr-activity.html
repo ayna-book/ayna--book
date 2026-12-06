@@ -1,0 +1,958 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#090a0f">
+
+  <title>AYNA BOOK — QR Activity History</title>
+
+  <style>
+    :root {
+      --bg: #090a0f;
+      --panel: #14141b;
+      --panel2: #1b1b24;
+      --gold: #ffd700;
+      --gold2: #b8860b;
+      --white: #ffffff;
+      --muted: #a6a6b0;
+      --border: rgba(255,215,0,.25);
+      --green: #25c779;
+      --red: #ff5b64;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      font-size: 16px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 17px;
+      background: #101016;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      color: var(--white);
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: .4px;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .header-link {
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      width: min(100%, 850px);
+      margin: auto;
+      padding: 18px 14px 40px;
+    }
+
+    .hero {
+      padding: 22px 18px;
+      background: linear-gradient(135deg,#1c1a10,#14141b);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      color: var(--gold);
+      font-size: 24px;
+      margin: 0 0 10px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .status {
+      padding: 13px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin-bottom: 15px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .status.success {
+      border-color: var(--green);
+    }
+
+    .status.error {
+      border-color: var(--red);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      padding: 17px;
+      border-radius: 13px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .stat-number {
+      font-size: 27px;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 17px 0;
+    }
+
+    button {
+      min-height: 47px;
+      padding: 12px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      background: var(--gold);
+      color: #17130a;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      color: var(--gold);
+      background: transparent;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .section-title {
+      color: var(--gold);
+      font-size: 19px;
+      margin: 23px 0 13px;
+    }
+
+    .filter {
+      width: 100%;
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--white);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .activity-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .activity {
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .activity-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .activity-name {
+      color: var(--white);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .activity-time {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .event-icon {
+      font-size: 25px;
+    }
+
+    .event-badge {
+      display: inline-block;
+      padding: 5px 9px;
+      background: #292719;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--gold);
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    .details {
+      padding: 10px;
+      background: var(--panel2);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 9px;
+    }
+
+    .empty {
+      padding: 35px 15px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 13px;
+      line-height: 1.8;
+    }
+
+    .login-panel {
+      padding: 25px 15px;
+      text-align: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .login-panel a {
+      display: inline-block;
+      margin-top: 13px;
+      color: #17130a;
+      background: var(--gold);
+      padding: 13px 22px;
+      text-decoration: none;
+      border-radius: 9px;
+      font-weight: 800;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    @media(max-width:480px) {
+      .brand {
+        font-size: 18px;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+
+      button {
+        flex: 1 1 100%;
+        font-size: 15px;
+      }
+
+      .stats {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">🌐 AYNA <span>BOOK</span></div>
+
+  <a class="header-link" href="./index.html">
+    ← Home
+  </a>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>🔐 QR Activity History</h1>
+
+    <p class="subtitle">
+      আপনার QR Code, Profile Link এবং Security Activity
+      এক জায়গায় দেখুন। আপনার অ্যাকাউন্টের কার্যক্রম
+      পর্যবেক্ষণ করুন।
+    </p>
+  </section>
+
+  <div id="pageStatus" class="status">
+    Firebase Authentication যাচাই হচ্ছে...
+  </div>
+
+  <section id="loginPanel" class="login-panel" hidden>
+    <h2>🔒 Login Required</h2>
+
+    <p>
+      ব্যক্তিগত QR Activity History দেখতে
+      প্রথমে আপনার AYNA BOOK অ্যাকাউন্টে লগইন করুন।
+    </p>
+
+    <a href="./login.html">Login Now</a>
+  </section>
+
+  <section id="dashboard" hidden>
+
+    <div class="stats">
+
+      <div class="stat">
+        <div class="stat-label">মোট রেকর্ড</div>
+        <div class="stat-number" id="totalCount">0</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">QR তৈরি</div>
+        <div class="stat-number" id="generatedCount">0</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">QR স্ক্যান</div>
+        <div class="stat-number" id="scannedCount">0</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Security Alerts</div>
+        <div class="stat-number" id="securityCount">0</div>
+      </div>
+
+    </div>
+
+    <h2 class="section-title">📊 Activity Management</h2>
+
+    <div class="toolbar">
+      <button id="refreshButton">
+        ↻ Refresh History
+      </button>
+
+      <button id="downloadButton" class="secondary">
+        ↓ Download JSON
+      </button>
+
+      <button id="homeButton" class="secondary">
+        Home
+      </button>
+    </div>
+
+    <h2 class="section-title">🔎 Filter Activity</h2>
+
+    <select id="eventFilter" class="filter">
+      <option value="ALL">সব কার্যক্রম</option>
+      <option value="QR_GENERATED">QR তৈরি</option>
+      <option value="QR_SCANNED">QR স্ক্যান</option>
+      <option value="PUBLIC_PROFILE_VERIFIED">Profile Verified</option>
+      <option value="PUBLIC_PROFILE_VERIFICATION_FAILED">Verification Failed</option>
+      <option value="PROFILE_LINK_COPIED">Link Copy</option>
+      <option value="PROFILE_LINK_SHARED">Link Share</option>
+      <option value="SECURITY_ACCESS_DENIED">Security Alert</option>
+      <option value="QR_SCANNER_STARTED">Scanner Started</option>
+      <option value="QR_SCANNER_STOPPED">Scanner Stopped</option>
+    </select>
+
+    <h2 class="section-title">🕒 Recent Activity</h2>
+
+    <div id="activityList" class="activity-list">
+      <div class="empty">
+        Activity History লোড হচ্ছে...
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <strong>AYNA BOOK ★</strong><br>
+  QR Activity & Security History<br>
+  Connect • Share • Create
+</footer>
+
+
+<script type="module">
+
+import { auth } from "./firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  waitForAuth
+} from "./firebase-init.js";
+
+import "./qr-audit-log.js";
+
+
+/* ------------------------------------------------------------
+   1. ELEMENTS
+------------------------------------------------------------ */
+
+const $ = id => document.getElementById(id);
+
+const pageStatus = $("pageStatus");
+
+const loginPanel = $("loginPanel");
+
+const dashboard = $("dashboard");
+
+const activityList = $("activityList");
+
+let currentUser = null;
+
+let allRecords = [];
+
+
+/* ------------------------------------------------------------
+   2. EVENT LABELS
+------------------------------------------------------------ */
+
+const EVENT_LABELS = {
+
+  QR_GENERATED: {
+    title: "QR Code তৈরি",
+    icon: "▦"
+  },
+
+  QR_SCANNED: {
+    title: "QR Code স্ক্যান",
+    icon: "📷"
+  },
+
+  PUBLIC_PROFILE_VERIFIED: {
+    title: "Public Profile Verified",
+    icon: "✓"
+  },
+
+  PUBLIC_PROFILE_VERIFICATION_FAILED: {
+    title: "Profile Verification Failed",
+    icon: "⚠"
+  },
+
+  PROFILE_LINK_COPIED: {
+    title: "Profile Link Copy",
+    icon: "📋"
+  },
+
+  PROFILE_LINK_SHARED: {
+    title: "Profile Link Share",
+    icon: "↗"
+  },
+
+  SECURITY_ACCESS_DENIED: {
+    title: "Security Access Denied",
+    icon: "🔒"
+  },
+
+  QR_SCANNER_STARTED: {
+    title: "QR Scanner Started",
+    icon: "📷"
+  },
+
+  QR_SCANNER_STOPPED: {
+    title: "QR Scanner Stopped",
+    icon: "⏹"
+  }
+};
+
+
+/* ------------------------------------------------------------
+   3. STATUS
+------------------------------------------------------------ */
+
+function setStatus(message, type = "") {
+  pageStatus.textContent = message;
+
+  pageStatus.className =
+    "status " + type;
+}
+
+
+/* ------------------------------------------------------------
+   4. SAFE TEXT
+------------------------------------------------------------ */
+
+function makeText(tag, value, className = "") {
+  const element = document.createElement(tag);
+
+  element.textContent = String(value ?? "");
+
+  if (className) {
+    element.className = className;
+  }
+
+  return element;
+}
+
+
+/* ------------------------------------------------------------
+   5. DATE FORMAT
+------------------------------------------------------------ */
+
+function formatDate(timestamp) {
+  const date = new Date(Number(timestamp));
+
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown date";
+  }
+
+  return date.toLocaleString("bn-BD", {
+    dateStyle: "medium",
+    timeStyle: "medium"
+  });
+}
+
+
+/* ------------------------------------------------------------
+   6. RENDER STATS
+------------------------------------------------------------ */
+
+function renderStats(records) {
+
+  const count = type =>
+    records.filter(
+      item => item.eventType === type
+    ).length;
+
+  $("totalCount").textContent = records.length;
+
+  $("generatedCount").textContent =
+    count("QR_GENERATED");
+
+  $("scannedCount").textContent =
+    count("QR_SCANNED");
+
+  $("securityCount").textContent =
+    count("SECURITY_ACCESS_DENIED") +
+    count("PUBLIC_PROFILE_VERIFICATION_FAILED");
+}
+
+
+/* ------------------------------------------------------------
+   7. RENDER ACTIVITY
+------------------------------------------------------------ */
+
+function renderActivity(records) {
+
+  activityList.replaceChildren();
+
+  if (!records.length) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty";
+
+    empty.textContent =
+      "এখনো কোনো QR Activity রেকর্ড পাওয়া যায়নি।";
+
+    activityList.appendChild(empty);
+
+    return;
+  }
+
+  records.forEach(record => {
+
+    const card = document.createElement("article");
+
+    card.className = "activity";
+
+    const top = document.createElement("div");
+
+    top.className = "activity-top";
+
+    const left = document.createElement("div");
+
+    const eventInfo =
+      EVENT_LABELS[record.eventType] || {
+        title: record.eventType || "Unknown Activity",
+        icon: "•"
+      };
+
+    left.appendChild(
+      makeText(
+        "div",
+        eventInfo.title,
+        "activity-name"
+      )
+    );
+
+    left.appendChild(
+      makeText(
+        "div",
+        formatDate(record.timestamp),
+        "activity-time"
+      )
+    );
+
+    left.appendChild(
+      makeText(
+        "span",
+        record.eventType || "UNKNOWN",
+        "event-badge"
+      )
+    );
+
+    top.appendChild(left);
+
+    top.appendChild(
+      makeText(
+        "div",
+        eventInfo.icon,
+        "event-icon"
+      )
+    );
+
+    card.appendChild(top);
+
+    const details = record.details || {};
+
+    const detailBox = document.createElement("div");
+
+    detailBox.className = "details";
+
+    const allowed = [
+      ["targetUID", "Target UID"],
+      ["result", "Result"],
+      ["reason", "Reason"],
+      ["source", "Source"],
+      ["profileVisibility", "Visibility"],
+      ["scannerType", "Scanner"],
+      ["deviceType", "Device"],
+      ["errorCode", "Error Code"]
+    ];
+
+    let hasDetails = false;
+
+    allowed.forEach(([key, label]) => {
+
+      if (
+        details[key] === undefined ||
+        details[key] === null ||
+        details[key] === ""
+      ) {
+        return;
+      }
+
+      hasDetails = true;
+
+      const line = document.createElement("div");
+
+      line.textContent =
+        label + ": " + String(details[key]);
+
+      detailBox.appendChild(line);
+    });
+
+    if (hasDetails) {
+      card.appendChild(detailBox);
+    }
+
+    activityList.appendChild(card);
+  });
+}
+
+
+/* ------------------------------------------------------------
+   8. FILTER
+------------------------------------------------------------ */
+
+function applyFilter() {
+
+  const selected = $("eventFilter").value;
+
+  const filtered =
+    selected === "ALL"
+      ? allRecords
+      : allRecords.filter(
+          item => item.eventType === selected
+        );
+
+  renderActivity(filtered);
+}
+
+
+/* ------------------------------------------------------------
+   9. LOAD HISTORY
+------------------------------------------------------------ */
+
+async function loadHistory() {
+
+  if (!currentUser) {
+    return;
+  }
+
+  setStatus(
+    "আপনার QR Activity History লোড হচ্ছে..."
+  );
+
+  activityList.replaceChildren(
+    makeText(
+      "div",
+      "লোড হচ্ছে...",
+      "empty"
+    )
+  );
+
+  try {
+
+    if (!window.AYNA_QR_AUDIT) {
+      throw new Error(
+        "QR Audit Module পাওয়া যায়নি।"
+      );
+    }
+
+    const records =
+      await window.AYNA_QR_AUDIT.getMyHistory(100);
+
+    allRecords = records;
+
+    renderStats(records);
+
+    applyFilter();
+
+    setStatus(
+      "আপনার QR Activity History সফলভাবে লোড হয়েছে।",
+      "success"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    allRecords = [];
+
+    renderStats([]);
+
+    renderActivity([]);
+
+    setStatus(
+      "History লোড করা যায়নি: " + error.message,
+      "error"
+    );
+  }
+}
+
+
+/* ------------------------------------------------------------
+   10. DOWNLOAD JSON
+------------------------------------------------------------ */
+
+function downloadReport() {
+
+  if (!allRecords.length) {
+    setStatus(
+      "ডাউনলোড করার মতো কোনো রেকর্ড নেই।",
+      "error"
+    );
+
+    return;
+  }
+
+  const report = {
+    app: "AYNA BOOK",
+
+    reportType: "QR Activity History",
+
+    generatedAt: new Date().toISOString(),
+
+    uid: currentUser?.uid || null,
+
+    totalRecords: allRecords.length,
+
+    records: allRecords
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(report, null, 2)],
+    {
+      type: "application/json"
+    }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+
+  anchor.download =
+    "ayna-book-qr-activity-" +
+    new Date().toISOString().slice(0, 10) +
+    ".json";
+
+  document.body.appendChild(anchor);
+
+  anchor.click();
+
+  anchor.remove();
+
+  URL.revokeObjectURL(url);
+
+  setStatus(
+    "JSON রিপোর্ট ডাউনলোড শুরু হয়েছে।",
+    "success"
+  );
+}
+
+
+/* ------------------------------------------------------------
+   11. BUTTONS
+------------------------------------------------------------ */
+
+$("refreshButton").addEventListener(
+  "click",
+  loadHistory
+);
+
+$("downloadButton").addEventListener(
+  "click",
+  downloadReport
+);
+
+$("eventFilter").addEventListener(
+  "change",
+  applyFilter
+);
+
+$("homeButton").addEventListener(
+  "click",
+  () => {
+    window.location.href = "./index.html";
+  }
+);
+
+
+/* ------------------------------------------------------------
+   12. AUTHENTICATION
+------------------------------------------------------------ */
+
+try {
+
+  await waitForAuth();
+
+  onAuthStateChanged(
+    auth,
+
+    async user => {
+
+      currentUser = user || null;
+
+      if (!user) {
+
+        dashboard.hidden = true;
+
+        loginPanel.hidden = false;
+
+        setStatus(
+          "আপনার ব্যক্তিগত ইতিহাস দেখতে লগইন করুন।"
+        );
+
+        return;
+      }
+
+      loginPanel.hidden = true;
+
+      dashboard.hidden = false;
+
+      await loadHistory();
+    },
+
+    error => {
+
+      console.error(error);
+
+      setStatus(
+        "Authentication Error: " + error.message,
+        "error"
+      );
+    }
+  );
+
+} catch (error) {
+
+  console.error(error);
+
+  setStatus(
+    "Firebase প্রস্তুত নয়: " + error.message,
+    "error"
+  );
+}
+
+
+/* ------------------------------------------------------------
+   13. AUDIT EVENT NOTIFICATION
+------------------------------------------------------------ */
+
+window.addEventListener(
+  "ayna:qr-audit-recorded",
+
+  event => {
+
+    const record = event.detail;
+
+    if (!record || !currentUser) return;
+
+    setStatus(
+      "নতুন Activity রেকর্ড হয়েছে। Refresh করলে ইতিহাস দেখবেন।",
+      "success"
+    );
+  }
+);
+
+
+/* ------------------------------------------------------------
+   14. YEAR
+------------------------------------------------------------ */
+
+console.log(
+  "AYNA BOOK QR Activity Dashboard Ready"
+);
+
+</script>
+
+</body>
+</html>
