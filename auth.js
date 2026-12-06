@@ -41,7 +41,7 @@ import {
 } from "./firebase-init.js";
 
 /* ============================================================
-   CONFIGURATION
+   1. CONFIGURATION
    ============================================================ */
 
 const DASHBOARD_URL = "./dashboard.html";
@@ -57,7 +57,7 @@ const ALLOWED_PHOTO_TYPES = [
 ];
 
 /* ============================================================
-   HELPERS
+   2. HELPERS
    ============================================================ */
 
 const $ = id => document.getElementById(id);
@@ -83,15 +83,14 @@ function showMessage(message, type = "info") {
 }
 
 function hideMessage() {
-  const ids = [
+  [
     "loginMessage",
     "authMessage",
     "authStatus",
     "registerMessage"
-  ];
-
-  ids.forEach(id => {
+  ].forEach(id => {
     const element = $(id);
+
     if (element) {
       element.textContent = "";
       element.style.display = "none";
@@ -143,9 +142,6 @@ function getErrorMessage(error) {
     "auth/invalid-api-key":
       "Firebase API Key পরীক্ষা করুন।",
 
-    "auth/api-key-not-valid":
-      "Firebase API Key সঠিক নয়।",
-
     "auth/requires-recent-login":
       "নিরাপত্তার জন্য আবার লগইন করুন।",
 
@@ -165,8 +161,9 @@ function getErrorMessage(error) {
 }
 
 /* ============================================================
-   LOCAL UI SESSION
-   এটি Authentication-এর বিকল্প নয়।
+   3. LOCAL UI SESSION
+   This is NOT an authentication system.
+   Firebase Auth remains the source of truth.
    ============================================================ */
 
 function saveLocalSession(user, profile = {}) {
@@ -196,7 +193,7 @@ function clearLocalSession() {
 }
 
 /* ============================================================
-   AI BRIDGE
+   4. OPTIONAL AI BRIDGE
    ============================================================ */
 
 async function notifyAI(context, fallback) {
@@ -226,7 +223,7 @@ async function notifyAI(context, fallback) {
 }
 
 /* ============================================================
-   PROFILE PHOTO UPLOAD
+   5. PROFILE PHOTO UPLOAD
    ============================================================ */
 
 async function uploadPhoto(file, uid) {
@@ -263,18 +260,24 @@ async function uploadPhoto(file, uid) {
 }
 
 /* ============================================================
-   CREATE USER PROFILE IN REALTIME DATABASE
+   6. SAVE USER PROFILE
    ============================================================ */
 
 async function saveUserProfile(user, data) {
-  const userRef = ref(database, `users/${user.uid}`);
+  const userRef = ref(
+    database,
+    `users/${user.uid}`
+  );
 
   const now = Date.now();
 
-  await set(userRef, {
+  const profile = {
     uid: user.uid,
+
     aynaId: data.aynaId,
     fullName: data.fullName,
+    name: data.fullName,
+
     email: user.email || "",
     country: data.country,
     phone: data.phone,
@@ -283,18 +286,21 @@ async function saveUserProfile(user, data) {
     plan: "free",
     status: "active",
 
-    name: data.fullName,
     photoURL: data.photoURL || "",
     emailVerified: Boolean(user.emailVerified),
 
     createdAt: data.createdAt || now,
     updatedAt: now,
     lastLoginAt: now
-  });
+  };
+
+  await set(userRef, profile);
+
+  return profile;
 }
 
 /* ============================================================
-   REGISTRATION
+   7. REGISTRATION
    ============================================================ */
 
 async function registerUser() {
@@ -349,7 +355,7 @@ async function registerUser() {
     )
   ) {
     showMessage(
-      "সঠিক JPG, PNG অথবা WEBP ছবি দিন (সর্বোচ্চ ৫ MB)।",
+      "JPG, PNG অথবা WEBP ছবি দিন। সর্বোচ্চ ৫ MB।",
       "error"
     );
     return;
@@ -372,11 +378,18 @@ async function registerUser() {
     let photoURL = "";
     let photoWarning = "";
 
+    /* Photo upload is optional */
+
     if (photoFile) {
       try {
-        photoURL = await uploadPhoto(file = photoFile, user.uid);
+        // Corrected: pass photoFile directly.
+        photoURL = await uploadPhoto(
+          photoFile,
+          user.uid
+        );
       } catch (error) {
         console.error("Photo upload:", error);
+
         photoWarning =
           " ছবি আপলোড হয়নি; পরে Profile থেকে দিতে পারবেন।";
       }
@@ -390,7 +403,8 @@ async function registerUser() {
     const now = Date.now();
 
     const profileData = {
-      aynaId: "AYNA-" +
+      aynaId:
+        "AYNA-" +
         user.uid.substring(0, 12).toUpperCase(),
 
       fullName,
@@ -400,7 +414,16 @@ async function registerUser() {
       createdAt: now
     };
 
-    await saveUserProfile(user, profileData);
+    let databaseWarning = "";
+
+    try {
+      await saveUserProfile(user, profileData);
+    } catch (error) {
+      console.error("Profile database save:", error);
+
+      databaseWarning =
+        " Profile Database-এ সংরক্ষণ হয়নি। Database Rules পরীক্ষা করতে হবে।";
+    }
 
     saveLocalSession(user, profileData);
 
@@ -412,14 +435,15 @@ async function registerUser() {
       console.error("Verification email:", error);
 
       verificationWarning =
-        " যাচাইকরণ ইমেইল পাঠানো যায়নি। Verify পেজ থেকে আবার পাঠান।";
+        " Verification Email পাঠানো যায়নি। Verify পেজ থেকে আবার পাঠান।";
     }
 
     showMessage(
-      "AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইল যাচাই করুন।" +
+      "AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করুন।" +
       photoWarning +
+      databaseWarning +
       verificationWarning,
-      "success"
+      databaseWarning ? "error" : "success"
     );
 
     await notifyAI(
@@ -429,7 +453,7 @@ async function registerUser() {
 
     setTimeout(() => {
       redirectTo(VERIFY_URL);
-    }, 1200);
+    }, 1500);
 
   } catch (error) {
     console.error("Registration error:", error);
@@ -439,17 +463,14 @@ async function registerUser() {
     showMessage(message, "error");
 
     await notifyAI(
-      "AYNA BOOK registration error: " + error.code,
+      "AYNA BOOK registration error",
       "Registration সম্পন্ন হয়নি: " + message
     );
   }
 }
 
 /* ============================================================
-   LOGIN
-   Supports:
-   loginUser(email, password)
-   loginUser() with login form fields
+   8. LOGIN
    ============================================================ */
 
 async function loginUser(emailArg, passwordArg) {
@@ -490,13 +511,17 @@ async function loginUser(emailArg, passwordArg) {
 
     saveLocalSession(currentUser);
 
+    /* Email verification is required */
+
     if (!currentUser.emailVerified) {
       showMessage(
         "আপনার ইমেইল যাচাই করা হয়নি। Verify পেজে নিয়ে যাওয়া হচ্ছে।",
         "info"
       );
 
-      setTimeout(() => redirectTo(VERIFY_URL), 700);
+      setTimeout(() => {
+        redirectTo(VERIFY_URL);
+      }, 700);
 
       return {
         user: currentUser,
@@ -504,10 +529,7 @@ async function loginUser(emailArg, passwordArg) {
       };
     }
 
-    /*
-      Authentication Login সফল।
-      Database update ব্যর্থ হলেও Login ব্যর্থ হবে না।
-    */
+    /* Update last login information */
 
     try {
       const userRef = ref(
@@ -539,7 +561,7 @@ async function loginUser(emailArg, passwordArg) {
     saveLocalSession(currentUser);
 
     showMessage(
-      "লগইন সফল! আপনার অ্যাকাউন্ট খুলছে...",
+      "লগইন সফল! Dashboard খুলছে...",
       "success"
     );
 
@@ -547,6 +569,12 @@ async function loginUser(emailArg, passwordArg) {
       "AYNA BOOK user login successful",
       "স্বাগতম! আপনার AYNA BOOK Dashboard চালু হচ্ছে।"
     );
+
+    /* Corrected: redirect after successful login */
+
+    setTimeout(() => {
+      redirectTo(DASHBOARD_URL);
+    }, 800);
 
     return {
       user: currentUser,
@@ -570,7 +598,7 @@ async function loginUser(emailArg, passwordArg) {
 }
 
 /* ============================================================
-   EMAIL VERIFICATION
+   9. RESEND EMAIL VERIFICATION
    ============================================================ */
 
 async function resendVerificationEmail() {
@@ -581,6 +609,7 @@ async function resendVerificationEmail() {
       "প্রথমে আপনার অ্যাকাউন্টে লগইন করুন।",
       "error"
     );
+
     throw new Error("আপনি লগইন করেননি।");
   }
 
@@ -592,10 +621,11 @@ async function resendVerificationEmail() {
         "আপনার ইমেইল ইতিমধ্যে যাচাই করা হয়েছে।",
         "success"
       );
+
       return true;
     }
 
-    await sendEmailVerification(user);
+    await sendEmailVerification(auth.currentUser);
 
     showMessage(
       "নতুন Verification Email পাঠানো হয়েছে। Inbox ও Spam দেখুন।",
@@ -606,10 +636,16 @@ async function resendVerificationEmail() {
 
   } catch (error) {
     console.error("Resend verification:", error);
+
     showMessage(getErrorMessage(error), "error");
+
     throw error;
   }
 }
+
+/* ============================================================
+   10. CHECK EMAIL VERIFICATION
+   ============================================================ */
 
 async function checkEmailVerification() {
   const user = auth.currentUser;
@@ -629,17 +665,21 @@ async function checkEmailVerification() {
         "এখনো ইমেইল যাচাই হয়নি। Verification Link খুলুন।",
         "error"
       );
+
       return false;
     }
 
     try {
-      await update(
-        ref(database, `users/${currentUser.uid}`),
-        {
-          emailVerified: true,
-          updatedAt: Date.now()
-        }
+      const userRef = ref(
+        database,
+        `users/${currentUser.uid}`
       );
+
+      await update(userRef, {
+        emailVerified: true,
+        updatedAt: Date.now()
+      });
+
     } catch (databaseError) {
       console.error(
         "Verification profile update warning:",
@@ -656,19 +696,21 @@ async function checkEmailVerification() {
 
     setTimeout(() => {
       redirectTo(DASHBOARD_URL);
-    }, 700);
+    }, 800);
 
     return true;
 
   } catch (error) {
     console.error("Verification check:", error);
+
     showMessage(getErrorMessage(error), "error");
+
     return false;
   }
 }
 
 /* ============================================================
-   PASSWORD RESET
+   11. PASSWORD RESET
    ============================================================ */
 
 async function resetPassword(emailArg) {
@@ -683,6 +725,7 @@ async function resetPassword(emailArg) {
       "Password Reset করতে সঠিক ইমেইল লিখুন।",
       "error"
     );
+
     throw new Error("সঠিক ইমেইল ঠিকানা লিখুন।");
   }
 
@@ -690,7 +733,7 @@ async function resetPassword(emailArg) {
     await sendPasswordResetEmail(auth, email);
 
     showMessage(
-      "Password Reset Link পাঠানো হয়েছে। আপনার Inbox ও Spam দেখুন।",
+      "Password Reset Link পাঠানো হয়েছে। Inbox ও Spam দেখুন।",
       "success"
     );
 
@@ -698,13 +741,15 @@ async function resetPassword(emailArg) {
 
   } catch (error) {
     console.error("Password reset:", error);
+
     showMessage(getErrorMessage(error), "error");
+
     throw error;
   }
 }
 
 /* ============================================================
-   UPDATE PROFILE PHOTO
+   12. UPDATE PROFILE PHOTO
    ============================================================ */
 
 async function uploadProfilePhoto(file) {
@@ -716,7 +761,10 @@ async function uploadProfilePhoto(file) {
   }
 
   try {
-    const photoURL = await uploadPhoto(file, user.uid);
+    const photoURL = await uploadPhoto(
+      file,
+      user.uid
+    );
 
     await updateProfile(user, {
       photoURL
@@ -741,13 +789,15 @@ async function uploadProfilePhoto(file) {
 
   } catch (error) {
     console.error("Profile photo update:", error);
+
     showMessage(getErrorMessage(error), "error");
+
     return null;
   }
 }
 
 /* ============================================================
-   LOGOUT
+   13. LOGOUT
    ============================================================ */
 
 async function logoutUser() {
@@ -769,18 +819,22 @@ async function logoutUser() {
 
   } catch (error) {
     console.error("Logout error:", error);
+
     showMessage(getErrorMessage(error), "error");
+
     throw error;
   }
 }
 
 /* ============================================================
-   AUTH STATE & PROFILE LOADING
+   14. AUTH STATE & PROFILE LOADING
    ============================================================ */
 
 async function handleAuthState(user) {
-  document.body.dataset.auth =
-    user ? "logged-in" : "logged-out";
+  if (document.body) {
+    document.body.dataset.auth =
+      user ? "logged-in" : "logged-out";
+  }
 
   if (!user) {
     window.aynaCurrentUser = null;
@@ -851,7 +905,7 @@ async function handleAuthState(user) {
 }
 
 /* ============================================================
-   START AUTH LISTENER
+   15. AUTH STATE LISTENER
    ============================================================ */
 
 const authStateReady = new Promise(resolve => {
@@ -881,7 +935,7 @@ const authStateReady = new Promise(resolve => {
 });
 
 /* ============================================================
-   GLOBAL FUNCTIONS
+   16. GLOBAL FUNCTIONS
    ============================================================ */
 
 window.registerUser = registerUser;
@@ -898,17 +952,21 @@ window.checkEmailVerification =
   checkEmailVerification;
 
 /* ============================================================
-   FIREBASE & AUTH BRIDGE
+   17. AUTH BRIDGE
    ============================================================ */
 
 window.AYNA_FIREBASE_BRIDGE =
   window.AYNA_FIREBASE_BRIDGE || {
-    version: "2026.3",
+    version: "2026.12",
     ready: false,
     modules: {},
 
     registerModule(name, module) {
       this.modules[name] = module;
+    },
+
+    getModule(name) {
+      return this.modules[name] || null;
     }
   };
 
@@ -928,6 +986,34 @@ window.AYNA_FIREBASE_BRIDGE.registerModule(
 
 window.AYNA_AUTH_READY = authStateReady;
 
+/* ============================================================
+   18. INITIALIZATION
+   ============================================================ */
+
 console.log(
-  "AYNA BOOK ★ Authentication Module Loaded"
+  "=========================================="
+);
+
+console.log(
+  "AYNA BOOK ★ AUTHENTICATION MODULE LOADED"
+);
+
+console.log(
+  "Registration: Ready"
+);
+
+console.log(
+  "Login: Ready"
+);
+
+console.log(
+  "Email Verification: Ready"
+);
+
+console.log(
+  "Password Reset: Ready"
+);
+
+console.log(
+  "=========================================="
 );
