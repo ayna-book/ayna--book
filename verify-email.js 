@@ -1,58 +1,94 @@
 
 /* ============================================================
    AYNA BOOK ★
-   EMAIL VERIFICATION PAGE CONTROLLER
+   COMPLETE EMAIL VERIFICATION SYSTEM
    Firebase SDK: 10.12.2
+
+   Email Verification
+   Resend Verification
+   Reload User Status
+   Logout
+   Dashboard Redirect
    ============================================================ */
 
-import {
-  auth,
-  authReady
-} from "./firebase-init.js";
+import { auth } from "./firebase-init.js";
 
 import {
-  onAuthStateChanged
+  onAuthStateChanged,
+  sendEmailVerification,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-/* Elements */
+/* ------------------------------------------------------------
+   HTML ELEMENTS
+------------------------------------------------------------ */
 
 const $ = (id) => document.getElementById(id);
 
 const emailBox = $("emailBox");
 const loading = $("loading");
 const message = $("message");
+
 const checkBtn = $("checkBtn");
 const resendBtn = $("resendBtn");
 const logoutBtn = $("logoutBtn");
+const loginBtn = $("loginBtn");
+
 const aiOutput = $("verifyAiOutput");
 
+/* ------------------------------------------------------------
+   VARIABLES
+------------------------------------------------------------ */
+
 let currentUser = null;
+let authInitialized = false;
 let busy = false;
 
-/* UI Helpers */
+/* ------------------------------------------------------------
+   MESSAGE SYSTEM
+------------------------------------------------------------ */
 
-function showMessage(text) {
+function showMessage(text, type = "info") {
   if (!message) return;
 
   message.textContent = text;
+  message.className = "status " + type;
   message.style.display = "block";
 }
 
-function setLoading(active) {
-  if (loading) {
-    loading.style.display = active ? "block" : "none";
-  }
+function clearMessage() {
+  if (!message) return;
 
-  if (checkBtn) checkBtn.disabled = active;
-  if (resendBtn) resendBtn.disabled = active;
-  if (logoutBtn) logoutBtn.disabled = active;
+  message.textContent = "";
+  message.className = "status";
+  message.style.display = "none";
 }
 
 function setAI(text) {
-  if (aiOutput) aiOutput.textContent = text;
+  if (!aiOutput) return;
+
+  aiOutput.textContent = text;
+  aiOutput.style.display = "block";
 }
 
-/* Display current email */
+/* ------------------------------------------------------------
+   LOADING SYSTEM
+------------------------------------------------------------ */
+
+function setLoading(active, text = "অনুগ্রহ করে অপেক্ষা করুন...") {
+  if (loading) {
+    loading.textContent = text;
+    loading.style.display = active ? "block" : "none";
+  }
+
+  if (checkBtn) checkBtn.disabled = active || !currentUser;
+  if (resendBtn) resendBtn.disabled = active || !currentUser;
+  if (logoutBtn) logoutBtn.disabled = active || !currentUser;
+}
+
+/* ------------------------------------------------------------
+   EMAIL DISPLAY
+------------------------------------------------------------ */
 
 function displayEmail(user) {
   if (!emailBox) return;
@@ -61,172 +97,303 @@ function displayEmail(user) {
     user?.email || "ইমেইল পাওয়া যায়নি";
 }
 
-/* Wait for Firebase Auth */
+/* ------------------------------------------------------------
+   AUTH STATE CHECK
+------------------------------------------------------------ */
 
-async function initializeVerificationPage() {
-  try {
-    await authReady;
+function updateButtons() {
+  if (checkBtn) {
+    checkBtn.disabled = busy || !currentUser;
+  }
 
-    if (!auth.currentUser) {
-      if (emailBox) {
-        emailBox.textContent = "লগইন প্রয়োজন";
-      }
+  if (resendBtn) {
+    resendBtn.disabled = busy || !currentUser;
+  }
 
-      showMessage(
-        "আপনার অ্যাকাউন্টে লগইন করুন। তারপর ইমেইল যাচাই করতে পারবেন।"
-      );
-
-      return;
-    }
-
-    currentUser = auth.currentUser;
-    displayEmail(currentUser);
-
-    setAI(
-      "AYNA AI প্রস্তুত। আপনার ইমেইল যাচাইয়ের জন্য অপেক্ষা করছি।"
-    );
-
-  } catch (error) {
-    console.error("Verification initialization:", error);
-
-    showMessage(
-      "Verification পেজ চালু হয়নি। পেজটি আবার Refresh করুন।"
-    );
+  if (logoutBtn) {
+    logoutBtn.disabled = busy || !currentUser;
   }
 }
 
-/* Check verification */
+function requireUser() {
+  if (!authInitialized) {
+    showMessage(
+      "Firebase সংযোগ প্রস্তুত হচ্ছে। একটু অপেক্ষা করুন।",
+      "info"
+    );
+
+    return false;
+  }
+
+  if (!currentUser) {
+    showMessage(
+      "আপনি লগইন করেননি। প্রথমে লগইন করুন।",
+      "error"
+    );
+
+    return false;
+  }
+
+  return true;
+}
+
+/* ------------------------------------------------------------
+   FRIENDLY FIREBASE ERRORS
+------------------------------------------------------------ */
+
+function getFriendlyError(error) {
+  const code = error?.code || "";
+
+  const errors = {
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+    "auth/user-token-expired":
+      "আপনার লগইন সেশনের মেয়াদ শেষ হয়েছে। আবার লগইন করুন।",
+
+    "auth/invalid-email":
+      "আপনার ইমেইল ঠিকানাটি সঠিক নয়।",
+
+    "auth/operation-not-allowed":
+      "Firebase Console-এ Email/Password Authentication চালু করুন।",
+
+    "auth/email-already-in-use":
+      "এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।",
+
+    "auth/requires-recent-login":
+      "নিরাপত্তার জন্য আবার লগইন করুন।"
+  };
+
+  return errors[code] ||
+    error?.message ||
+    "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+}
+
+/* ------------------------------------------------------------
+   CHECK EMAIL VERIFICATION
+------------------------------------------------------------ */
 
 async function checkVerification() {
   if (busy) return;
 
-  if (!auth.currentUser) {
-    showMessage("প্রথমে লগইন করুন।");
-    return;
-  }
+  if (!requireUser()) return;
 
   busy = true;
-  setLoading(true);
+  updateButtons();
+
+  setLoading(
+    true,
+    "Gmail Verification Status পরীক্ষা হচ্ছে..."
+  );
+
+  clearMessage();
 
   try {
-    const user = auth.currentUser;
+    // Firebase থেকে সর্বশেষ User Status আনুন
+    await currentUser.reload();
 
-    await user.reload();
+    // Updated Firebase User
+    currentUser = auth.currentUser;
 
-    const refreshedUser = auth.currentUser;
+    if (!currentUser) {
+      throw new Error(
+        "আপনার লগইন সেশন পাওয়া যায়নি। আবার লগইন করুন।"
+      );
+    }
 
-    if (!refreshedUser?.emailVerified) {
+    displayEmail(currentUser);
+
+    // Verification এখনো হয়নি
+    if (!currentUser.emailVerified) {
       showMessage(
-        "আপনার ইমেইল এখনো যাচাই হয়নি। Inbox অথবা Spam থেকে Verification Link খুলুন।"
+        "আপনার Gmail এখনো Verified হয়নি। Gmail Inbox থেকে Verification Link খুলুন।",
+        "error"
       );
 
       setAI(
-        "ইমেইলের Verification Link খুলুন। তারপর এখানে ফিরে এসে আবার পরীক্ষা করুন।"
+        "Gmail খুলুন।\n" +
+        "AYNA BOOK-এর Verification Email খুঁজুন।\n" +
+        "Verification Link-এ ক্লিক করুন।\n" +
+        "তারপর এই পেজে ফিরে আবার যাচাই করুন।"
       );
 
       return;
     }
 
-    // Use the centralized auth function
-    if (
-      typeof window.checkEmailVerification === "function"
-    ) {
-      await window.checkEmailVerification();
-    } else {
-      throw new Error(
-        "Authentication module is not loaded."
-      );
-    }
+    // Verification সফল
+    showMessage(
+      "অভিনন্দন! আপনার Gmail সফলভাবে Verified হয়েছে।",
+      "success"
+    );
+
+    setAI(
+      "AYNA BOOK Email Verification সফল হয়েছে। Dashboard-এ প্রবেশ করা হচ্ছে..."
+    );
+
+    // Dashboard Redirect
+    window.setTimeout(() => {
+      window.location.replace("./dashboard.html");
+    }, 1500);
 
   } catch (error) {
-    console.error("Verification check error:", error);
+    console.error(
+      "AYNA BOOK Verification Error:",
+      error
+    );
 
     showMessage(
-      error.message || "ইমেইল যাচাই পরীক্ষা করা যায়নি।"
+      getFriendlyError(error),
+      "error"
     );
 
   } finally {
     busy = false;
     setLoading(false);
+    updateButtons();
   }
 }
 
-/* Resend verification email */
+/* ------------------------------------------------------------
+   RESEND VERIFICATION EMAIL
+------------------------------------------------------------ */
 
 async function resendVerification() {
   if (busy) return;
 
-  if (!auth.currentUser) {
-    showMessage("প্রথমে লগইন করুন।");
-    return;
-  }
+  if (!requireUser()) return;
 
   busy = true;
-  setLoading(true);
+  updateButtons();
+
+  setLoading(
+    true,
+    "Verification Email পাঠানো হচ্ছে..."
+  );
+
+  clearMessage();
 
   try {
-    if (
-      typeof window.resendVerificationEmail !== "function"
-    ) {
+    await currentUser.reload();
+
+    currentUser = auth.currentUser;
+
+    if (!currentUser) {
       throw new Error(
-        "Authentication module is not loaded."
+        "লগইন সেশন পাওয়া যায়নি।"
       );
     }
 
-    await window.resendVerificationEmail();
+    displayEmail(currentUser);
+
+    // Already verified
+    if (currentUser.emailVerified) {
+      showMessage(
+        "আপনার Gmail ইতিমধ্যে Verified হয়েছে।",
+        "success"
+      );
+
+      setAI(
+        "আপনার ইমেইল যাচাই সম্পন্ন হয়েছে। এখন Dashboard-এ প্রবেশ করতে পারেন।"
+      );
+
+      return;
+    }
+
+    // Return user to this verification page after email action
+    const actionCodeSettings = {
+      url: window.location.href.split("?")[0],
+      handleCodeInApp: false
+    };
+
+    await sendEmailVerification(
+      currentUser,
+      actionCodeSettings
+    );
+
+    showMessage(
+      "Verification Email পাঠানো হয়েছে। Gmail Inbox, Spam ও Promotions ফোল্ডার দেখুন।",
+      "success"
+    );
 
     setAI(
-      "Verification Email পাঠানোর অনুরোধ করা হয়েছে। Inbox ও Spam ফোল্ডার দেখুন।"
+      "আপনার Gmail-এ AYNA BOOK-এর Verification Link পাঠানো হয়েছে। ইমেইলের লিংকে ক্লিক করে যাচাই সম্পন্ন করুন।"
     );
 
   } catch (error) {
-    console.error("Resend email error:", error);
+    console.error(
+      "AYNA BOOK Resend Error:",
+      error
+    );
 
     showMessage(
-      error.message || "ইমেইল পাঠানো যায়নি।"
+      getFriendlyError(error),
+      "error"
     );
 
   } finally {
     busy = false;
     setLoading(false);
+    updateButtons();
   }
 }
 
-/* Logout */
+/* ------------------------------------------------------------
+   SIGN OUT
+------------------------------------------------------------ */
 
 async function logout() {
   if (busy) return;
 
+  busy = true;
+  updateButtons();
+
+  setLoading(
+    true,
+    "AYNA BOOK থেকে Sign Out হচ্ছে..."
+  );
+
   try {
-    if (typeof window.logoutUser === "function") {
-      await window.logoutUser();
-    } else {
-      throw new Error(
-        "Authentication module is not loaded."
-      );
-    }
+    await signOut(auth);
+
+    window.location.replace("./login.html");
 
   } catch (error) {
-    console.error("Logout error:", error);
-    showMessage("Logout সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
+    console.error(
+      "AYNA BOOK Logout Error:",
+      error
+    );
+
+    showMessage(
+      getFriendlyError(error),
+      "error"
+    );
+
+    busy = false;
+    setLoading(false);
+    updateButtons();
   }
 }
 
-/* AI Assistance */
+/* ------------------------------------------------------------
+   AI HELP
+------------------------------------------------------------ */
 
 async function handleAI(context) {
-  const fallback = {
-    "direct-account":
-      "ইমেইলে AYNA BOOK-এর Verification Link খুলুন। সফলভাবে যাচাই হলে আবার এই পেজে এসে Verification পরীক্ষা করুন।",
-
+  const answers = {
     "not-received":
-      "Inbox, Spam ও Junk ফোল্ডার দেখুন। ইমেইল না পেলে আবার Verification Email পাঠান।",
+      "Gmail Inbox, Spam, Junk এবং Promotions ফোল্ডার পরীক্ষা করুন। ইমেইল না পেলে Verification Email আবার পাঠান।",
 
     "stuck-loading":
-      "ইন্টারনেট সংযোগ পরীক্ষা করুন। পেজ Refresh করুন এবং আবার লগইন করে চেষ্টা করুন।"
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন। Firebase সংযোগ ঠিক আছে কি না দেখুন। এরপর পেজ Refresh করে আবার চেষ্টা করুন।",
+
+    "direct-account":
+      "Gmail-এর Verification Link খুলুন। এরপর AYNA BOOK-এ ফিরে এসে 'আমি ইমেইল যাচাই করেছি' বাটনে চাপ দিন।"
   };
 
-  setAI("AYNA AI সহায়তা প্রস্তুত করছে...");
+  setAI("AYNA BOOK সহায়তা:");
 
   try {
     if (
@@ -241,13 +408,21 @@ async function handleAI(context) {
       }
     }
   } catch (error) {
-    console.warn("AYNA AI assistance:", error);
+    console.warn(
+      "AYNA AI Assistance:",
+      error
+    );
   }
 
-  setAI(fallback[context] || "AYNA AI সহায়তা প্রস্তুত।");
+  setAI(
+    answers[context] ||
+    "AYNA BOOK সহায়তা প্রস্তুত।"
+  );
 }
 
-/* Button Events */
+/* ------------------------------------------------------------
+   BUTTON EVENTS
+------------------------------------------------------------ */
 
 checkBtn?.addEventListener(
   "click",
@@ -264,29 +439,83 @@ logoutBtn?.addEventListener(
   logout
 );
 
-document.querySelectorAll("[data-verify-ai]")
+loginBtn?.addEventListener("click", () => {
+  window.location.href = "./login.html";
+});
+
+document
+  .querySelectorAll("[data-verify-ai]")
   .forEach((button) => {
     button.addEventListener("click", () => {
       handleAI(button.dataset.verifyAi);
     });
   });
 
-/* Auth State */
+/* ------------------------------------------------------------
+   FIREBASE AUTH STATE LISTENER
+------------------------------------------------------------ */
 
-onAuthStateChanged(auth, (user) => {
-  currentUser = user || null;
+onAuthStateChanged(
+  auth,
 
-  if (user) {
-    displayEmail(user);
-  } else if (emailBox) {
-    emailBox.textContent = "লগইন প্রয়োজন";
+  (user) => {
+    authInitialized = true;
+    currentUser = user || null;
+
+    if (user) {
+      displayEmail(user);
+
+      if (user.emailVerified) {
+        showMessage(
+          "আপনার Gmail ইতিমধ্যে Verified হয়েছে।",
+          "success"
+        );
+
+        setAI(
+          "আপনার Gmail Verified। Dashboard-এ যেতে যাচাই বাটনে চাপ দিন।"
+        );
+
+      } else {
+        clearMessage();
+
+        setAI(
+          "আপনার Gmail Verification-এর অপেক্ষায় আছি।"
+        );
+      }
+
+    } else {
+      currentUser = null;
+
+      if (emailBox) {
+        emailBox.textContent = "লগইন প্রয়োজন";
+      }
+
+      showMessage(
+        "আপনার AYNA BOOK অ্যাকাউন্টে লগইন করুন।",
+        "error"
+      );
+    }
+
+    updateButtons();
+  },
+
+  (error) => {
+    authInitialized = true;
+
+    console.error(
+      "AYNA BOOK Auth State Error:",
+      error
+    );
+
+    showMessage(
+      "Firebase Authentication সংযোগে সমস্যা হয়েছে।",
+      "error"
+    );
+
+    updateButtons();
   }
-});
-
-/* Start */
-
-initializeVerificationPage();
+);
 
 console.log(
-  "AYNA BOOK ★ Email Verification Controller Ready"
+  "AYNA BOOK ★ Email Verification System Ready"
 );
