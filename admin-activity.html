@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="theme-color"
+    content="#030914"
+  >
+
+  <meta
+    name="description"
+    content="AYNA BOOK Admin Activity and Security Audit Center"
+  >
+
+  <title>AYNA BOOK ★ Admin Activity Center</title>
+
+  <link
+    rel="stylesheet"
+    href="./admin-dashboard.css"
+  >
+
+  <style>
+
+    .activity-summary {
+      display: grid;
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .activity-card {
+      padding: 18px;
+      background: linear-gradient(
+        145deg,
+        #102746,
+        #071326
+      );
+      border: 1px solid rgba(212,175,55,.5);
+      border-radius: 14px;
+    }
+
+    .activity-card h3 {
+      margin: 0;
+      color: #aebbd0;
+      font-size: 13px;
+    }
+
+    .activity-number {
+      display: block;
+      margin-top: 8px;
+      color: #ffe45c;
+      font-size: 27px;
+      font-weight: 900;
+    }
+
+    .activity-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .activity-toolbar input,
+    .activity-toolbar select {
+      flex: 1 1 200px;
+    }
+
+    .activity-notice {
+      margin-top: 12px;
+      padding: 13px;
+      border: 1px solid rgba(255,179,71,.5);
+      border-radius: 10px;
+      background: rgba(255,179,71,.08);
+      color: #ffd27e;
+      font-size: 13px;
+    }
+
+    .activity-error {
+      color: #ffaaaa;
+    }
+
+    .activity-success {
+      color: #71f0b8;
+    }
+
+    .activity-loading {
+      color: #38e8ff;
+    }
+
+    .activity-empty {
+      text-align: center;
+      padding: 25px;
+      color: #aebbd0;
+    }
+
+    @media(max-width: 650px) {
+
+      .activity-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .activity-toolbar {
+        flex-direction: column;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <main class="admin-container">
+
+    <!-- HEADER -->
+
+    <header class="admin-header">
+
+      <div class="admin-brand">
+
+        <div class="admin-logo">
+          AYNA BOOK ★
+        </div>
+
+        <div>
+
+          <h1 class="admin-title">
+            Admin Activity Center
+          </h1>
+
+          <p class="admin-subtitle">
+            Administrative Activity & Security Monitoring
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="admin-header-actions">
+
+        <a
+          href="./admin-dashboard.html"
+          class="admin-btn"
+        >
+          ← Dashboard
+        </a>
+
+        <a
+          href="./admin-settings.html"
+          class="admin-btn"
+        >
+          ⚙ Settings
+        </a>
+
+        <button
+          type="button"
+          class="admin-btn admin-btn-danger"
+          id="activityLogoutButton"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- AUTH STATUS -->
+
+    <section
+      class="admin-status-bar"
+      aria-live="polite"
+    >
+
+      <div>
+        Admin Access:
+        <strong id="activityAuthStatus">
+          Checking...
+        </strong>
+      </div>
+
+      <div>
+        Data Status:
+        <strong id="activityDataStatus">
+          Loading...
+        </strong>
+      </div>
+
+      <div>
+        Last Updated:
+        <strong id="activityLastUpdated">
+          —
+        </strong>
+      </div>
+
+    </section>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="admin-section">
+
+      <h2 class="admin-section-title">
+        📋 Administrative Activity Overview
+      </h2>
+
+      <div class="admin-panel">
+
+        <p>
+          Monitor available AYNA BOOK QR activity and
+          security events from the authorized Admin account.
+        </p>
+
+        <div class="activity-notice">
+          এই পৃষ্ঠায় বর্তমানে API থেকে পাওয়া QR Audit এবং
+          Security Events দেখানো হবে। Admin Login History
+          ও Configuration Change History-এর জন্য আলাদা
+          trusted backend audit implementation প্রয়োজন।
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SUMMARY -->
+
+    <section class="admin-section">
+
+      <h2 class="admin-section-title">
+        📊 Activity Summary
+      </h2>
+
+      <div class="activity-summary">
+
+        <article class="activity-card">
+
+          <h3>QR Audit Records Loaded</h3>
+
+          <strong
+            class="activity-number"
+            id="activityQRCount"
+          >
+            —
+          </strong>
+
+        </article>
+
+
+        <article class="activity-card">
+
+          <h3>Security Events Loaded</h3>
+
+          <strong
+            class="activity-number"
+            id="activitySecurityCount"
+          >
+            —
+          </strong>
+
+        </article>
+
+
+        <article class="activity-card">
+
+          <h3>Last Data Refresh</h3>
+
+          <strong
+            class="activity-number"
+            id="activityRefreshCount"
+          >
+            —
+          </strong>
+
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- QR AUDIT -->
+
+    <section class="admin-section">
+
+      <div class="admin-panel">
+
+        <div class="admin-panel-heading">
+
+          <h2>
+            ▦ QR Activity History
+          </h2>
+
+          <button
+            type="button"
+            class="admin-btn admin-btn-primary"
+            id="activityExportQR"
+          >
+            Export QR Records
+          </button>
+
+        </div>
+
+
+        <div class="activity-toolbar">
+
+          <input
+            type="search"
+            id="activityQRSearch"
+            class="admin-input"
+            placeholder="Search QR activity..."
+            aria-label="Search QR activity"
+          >
+
+          <select
+            id="activityQRFilter"
+            class="admin-select"
+            aria-label="Filter QR activity"
+          >
+
+            <option value="all">
+              All QR Events
+            </option>
+
+            <option value="QR_GENERATED">
+              QR Generated
+            </option>
+
+            <option value="QR_SCANNED">
+              QR Scanned
+            </option>
+
+            <option value="QR_SHARED">
+              QR Shared
+            </option>
+
+            <option value="QR_DOWNLOADED">
+              QR Downloaded
+            </option>
+
+            <option value="QR_PROFILE_OPENED">
+              Profile Opened
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="admin-table-wrapper">
+
+          <table class="admin-table">
+
+            <thead>
+
+              <tr>
+
+                <th>User UID</th>
+
+                <th>Event Type</th>
+
+                <th>Result</th>
+
+                <th>Timestamp</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody id="activityQRTable">
+
+              <tr>
+                <td colspan="4">
+                  Loading QR activity...
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SECURITY EVENTS -->
+
+    <section class="admin-section">
+
+      <div class="admin-panel admin-security-panel">
+
+        <div class="admin-panel-heading">
+
+          <h2>
+            🔐 Security Event History
+          </h2>
+
+          <button
+            type="button"
+            class="admin-btn"
+            id="activityExportSecurity"
+          >
+            Export Security Records
+          </button>
+
+        </div>
+
+
+        <div class="activity-toolbar">
+
+          <input
+            type="search"
+            id="activitySecuritySearch"
+            class="admin-input"
+            placeholder="Search security events..."
+            aria-label="Search security events"
+          >
+
+        </div>
+
+
+        <div class="admin-table-wrapper">
+
+          <table class="admin-table">
+
+            <thead>
+
+              <tr>
+
+                <th>Event Type</th>
+
+                <th>User UID</th>
+
+                <th>Status</th>
+
+                <th>Timestamp</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody id="activitySecurityTable">
+
+              <tr>
+                <td colspan="4">
+                  Loading security events...
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- REFRESH -->
+
+    <section class="admin-section">
+
+      <div class="admin-panel">
+
+        <div class="admin-panel-heading">
+
+          <h2>
+            🔄 Activity Controls
+          </h2>
+
+        </div>
+
+        <div class="settings-actions">
+
+          <button
+            type="button"
+            class="admin-btn admin-btn-primary"
+            id="activityRefreshButton"
+          >
+            Refresh Activity
+          </button>
+
+          <button
+            type="button"
+            class="admin-btn"
+            id="activityClearSearchButton"
+          >
+            Clear Search
+          </button>
+
+        </div>
+
+        <div
+          id="activityMessage"
+          class="settings-status"
+          role="status"
+          aria-live="polite"
+        >
+          Initializing activity monitor...
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- AUDIT LIMITATIONS -->
+
+    <section class="admin-section">
+
+      <div class="activity-notice">
+
+        <strong>Security and Audit Limitations</strong>
+
+        <ul>
+
+          <li>
+            Client-side audit records can be modified by a
+            compromised client.
+          </li>
+
+          <li>
+            This page does not independently verify that
+            an event actually occurred.
+          </li>
+
+          <li>
+            Admin login history is not automatically
+            available from the current API.
+          </li>
+
+          <li>
+            Configuration change history requires a
+            server-side audit endpoint.
+          </li>
+
+          <li>
+            Do not use this page as the sole source for
+            security incident investigations.
+          </li>
+
+        </ul>
+
+      </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="admin-footer">
+
+      <strong>AYNA BOOK ★</strong>
+
+      <p>
+        Connect • Share • Create
+      </p>
+
+      <p>
+        Authorized Admin Activity Center
+      </p>
+
+    </footer>
+
+  </main>
+
+
+  <!-- AUTHENTICATION AND ACTIVITY MODULE -->
+
+  <script
+    type="module"
+    src="./admin-activity.js"
+  ></script>
+
+</body>
+
+</html>
