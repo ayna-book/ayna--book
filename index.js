@@ -1,278 +1,521 @@
 
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { initializeApp } = require("firebase-admin/app");
-const { getDatabase, ServerValue } = require("firebase-admin/database");
+/* =========================================================
+   AYNA BOOK ★
+   GLOBAL SOCIAL MEDIA
+   File: index.js
 
-initializeApp();
+   Features:
+   - Create text/image/audio/video posts
+   - Edit and delete posts
+   - Like, comment, share, copy and save
+   - Camera preview
+   - Local post storage
+   ========================================================= */
 
-const db = getDatabase();
-const REGION = "asia-southeast1";
+const $ = id => document.getElementById(id);
 
-// Login যাচাই
-function requireUser(req) {
-  if (!req.auth) {
-    throw new HttpsError(
-      "unauthenticated",
-      "প্রথমে AYNA BOOK-এ Login করুন।"
-    );
-  }
+const STORAGE_KEY = "ayna_book_posts_v1";
+const SAVED_KEY = "ayna_book_saved_v1";
 
-  return req.auth.uid;
-}
+let posts = loadPosts();
+let savedPosts = loadSaved();
+let editingPostId = null;
+let cameraStream = null;
 
-// Admin পরিচয় যাচাই
-function requireAdmin(req) {
-  const uid = requireUser(req);
+/* -----------------------------
+   STORAGE
+----------------------------- */
 
-  if (req.auth.token.admin !== true) {
-    throw new HttpsError(
-      "permission-denied",
-      "শুধু অনুমোদিত Admin এই কাজ করতে পারবেন।"
-    );
-  }
-
-  return uid;
-}
-
-function clean(value, max) {
-  return typeof value === "string"
-    ? value.trim().slice(0, max)
-    : "";
-}
-
-// নিরাপদ HTTPS URL যাচাই
-function httpsUrl(value) {
+function loadPosts() {
   try {
-    const url = new URL(value);
-
-    return (
-      url.protocol === "https:" &&
-      !!url.hostname &&
-      !url.username &&
-      !url.password
-    );
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
   } catch {
-    return false;
+    return [];
   }
 }
 
-// দুটি আলাদা ডোমেইনের উৎস যাচাই
-function distinctDomains(urls) {
-  const domains = new Set();
-
-  for (const value of urls) {
-    if (!httpsUrl(value)) return false;
-
-    const domain = new URL(value)
-      .hostname.toLowerCase()
-      .replace(/^www\./, "");
-
-    domains.add(domain);
+function loadSaved() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_KEY)) || [];
+  } catch {
+    return [];
   }
-
-  return domains.size === urls.length;
 }
 
-// ১. ব্যবহারকারীর খবর জমা
-// সরাসরি প্রকাশ হবে না।
-exports.submitNews = onCall(
-  { region: REGION },
-  async (req) => {
-    const uid = requireUser(req);
-
-    const title = clean(req.data?.title, 180);
-    const summary = clean(req.data?.summary, 1200);
-    const sourceUrl = clean(req.data?.sourceUrl, 1500);
-
-    if (
-      title.length < 12 ||
-      summary.length < 30 ||
-      !httpsUrl(sourceUrl)
-    ) {
-      throw new HttpsError(
-        "invalid-argument",
-        "সঠিক শিরোনাম, সারাংশ ও HTTPS সংবাদ-উৎস দিন।"
-      );
-    }
-
-    const item = {
-      title,
-      summary,
-      sourceUrl,
-
-      sourceDomain: new URL(sourceUrl).hostname,
-
-      country: clean(req.data?.country, 80) || "Unknown",
-      language: clean(req.data?.language, 40) || "unknown",
-      category: clean(req.data?.category, 60) || "general",
-
-      status: "pending_review",
-      verificationStatus: "unverified",
-
-      submittedBy: uid,
-      createdAt: ServerValue.TIMESTAMP
-    };
-
-    const record = db.ref("newsSubmissions").push();
-
-    await record.set(item);
-
-    return {
-      id: record.key,
-      status: "pending_review",
-      message: "খবরটি যাচাইয়ের জন্য জমা হয়েছে।"
-    };
+function savePosts() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  } catch {
+    alert("স্টোরেজ পূর্ণ হয়েছে। ছোট ফাইল ব্যবহার করুন।");
   }
-);
+}
 
-// ২. Admin খবর যাচাই ও অনুমোদন
-exports.reviewNews = onCall(
-  { region: REGION },
-  async (req) => {
-    const adminUid = requireAdmin(req);
+function saveSaved() {
+  localStorage.setItem(SAVED_KEY, JSON.stringify(savedPosts));
+}
 
-    const id = clean(req.data?.id, 120);
-    const decision = clean(req.data?.decision, 20);
-    const editorNote = clean(req.data?.editorNote, 1000);
+/* -----------------------------
+   CREATE / UPDATE POST
+----------------------------- */
 
-    const evidenceUrls = Array.isArray(req.data?.evidenceUrls)
-      ? req.data.evidenceUrls.slice(0, 4).map(
-          value => clean(value, 1500)
-        )
-      : [];
+async function publishPost() {
+  const text = $("postText")?.value.trim() || "";
+  const file = $("postFile")?.files?.[0] || null;
+  const privacy = $("privacy")?.value || "Public";
 
-    if (
-      !id ||
-      !/^[A-Za-z0-9_-]+$/.test(id) ||
-      !["approve", "reject"].includes(decision) ||
-      editorNote.length < 20
-    ) {
-      throw new HttpsError(
-        "invalid-argument",
-        "News ID, সিদ্ধান্ত এবং পর্যালোচনার নোট প্রয়োজন।"
-      );
+  if (!text && !file && editingPostId === null) {
+    alert("লেখা অথবা মিডিয়া নির্বাচন করুন।");
+    return;
+  }
+
+  let media = null;
+
+  if (file) {
+    if (file.size > 1024 * 1024) {
+      alert("এই ডেমো সংস্করণে ১ MB-এর ছোট ফাইল ব্যবহার করুন।");
+      return;
     }
 
-    const submissionRef = db.ref(`newsSubmissions/${id}`);
-    const snapshot = await submissionRef.get();
+    media = await readFile(file);
+  }
 
-    if (!snapshot.exists()) {
-      throw new HttpsError(
-        "not-found",
-        "খবরটি পাওয়া যায়নি।"
-      );
+  if (editingPostId !== null) {
+    const post = posts.find(p => p.id === editingPostId);
+
+    if (post) {
+      post.text = text;
+      post.privacy = privacy;
+      post.updatedAt = Date.now();
+
+      if (media) {
+        post.media = media;
+      }
     }
 
-    const item = snapshot.val();
+    editingPostId = null;
+  } else {
+    posts.unshift({
+      id: createId(),
+      text,
+      media,
+      privacy,
+      likes: [],
+      comments: [],
+      reactions: [],
+      createdAt: Date.now(),
+      updatedAt: null
+    });
+  }
 
-    if (item.status !== "pending_review") {
-      throw new HttpsError(
-        "failed-precondition",
-        "খবরটি ইতিমধ্যে পর্যালোচিত হয়েছে।"
-      );
+  savePosts();
+
+  $("postText").value = "";
+  $("postFile").value = "";
+
+  renderFeed();
+}
+
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      resolve({
+        name: file.name,
+        type: file.type,
+        data: reader.result
+      });
+    };
+
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function createId() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 9);
+}
+
+/* -----------------------------
+   RENDER FEED
+----------------------------- */
+
+function renderFeed() {
+  const feed = $("feed");
+  if (!feed) return;
+
+  feed.innerHTML = "";
+
+  if (posts.length === 0) {
+    feed.innerHTML =
+      '<div class="card">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি করুন!</div>';
+    return;
+  }
+
+  posts.forEach(post => {
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const header = document.createElement("div");
+    header.innerHTML = `
+      <strong>AYNA BOOK Member</strong>
+      <span class="small"> · ${formatDate(post.createdAt)}</span>
+      <span class="small"> · ${escapeHTML(post.privacy)}</span>
+    `;
+
+    const menu = document.createElement("div");
+    menu.className = "actions";
+
+    const edit = makeButton("✏️ Edit", () => editPost(post.id));
+    const correction = makeButton("📝 Correction", () => editPost(post.id));
+    const remove = makeButton("🗑 Delete", () => deletePost(post.id));
+
+    menu.append(edit, correction, remove);
+
+    const content = document.createElement("p");
+    content.textContent = post.text || "";
+
+    article.append(header, menu, content);
+
+    if (post.media?.data) {
+      const mediaElement = createMedia(post.media);
+      if (mediaElement) article.appendChild(mediaElement);
     }
 
-    const reviewedAt = ServerValue.TIMESTAMP;
+    const actions = document.createElement("div");
+    actions.className = "actions";
 
-    // Reject
-    if (decision === "reject") {
-      await submissionRef.update({
-        status: "rejected",
-        verificationStatus: "rejected",
-        editorNote,
-        reviewedBy: adminUid,
-        reviewedAt
+    actions.append(
+      makeButton("👍 Like " + (post.likes?.length || 0),
+        () => likePost(post.id)),
+      makeButton("💬 Comment", () => commentPost(post.id)),
+      makeButton("🔗 Share", () => sharePost(post.id)),
+      makeButton("📋 Copy", () => copyPost(post.id)),
+      makeButton("🔖 Save", () => savePost(post.id)),
+      makeButton("❤️ React", () => reactPost(post.id))
+    );
+
+    article.appendChild(actions);
+
+    if (post.comments?.length) {
+      const comments = document.createElement("div");
+      comments.className = "small";
+
+      post.comments.forEach(comment => {
+        const line = document.createElement("p");
+        line.textContent = "💬 " + comment;
+        comments.appendChild(line);
       });
 
-      return {
-        status: "rejected",
-        message: "খবরটি প্রকাশের জন্য প্রত্যাখ্যান করা হয়েছে।"
-      };
+      article.appendChild(comments);
     }
 
-    // Approve করার আগে দুইটি আলাদা উৎস প্রয়োজন
-    if (
-      evidenceUrls.length < 2 ||
-      !distinctDomains(evidenceUrls)
-    ) {
-      throw new HttpsError(
-        "invalid-argument",
-        "দুটি আলাদা ডোমেইনের HTTPS প্রমাণ-লিংক দিন।"
-      );
+    if (post.reactions?.length) {
+      const reactions = document.createElement("p");
+      reactions.textContent =
+        "Reactions: " + post.reactions.join(" ");
+      article.appendChild(reactions);
     }
 
-    const publishedNews = {
-      ...item,
+    feed.appendChild(article);
+  });
+}
 
-      status: "published",
-      verificationStatus: "editor_reviewed",
+function createMedia(media) {
+  let element;
 
-      evidenceUrls,
-      editorNote,
+  if (media.type.startsWith("image/")) {
+    element = document.createElement("img");
+    element.alt = "AYNA BOOK post image";
+  } else if (media.type.startsWith("video/")) {
+    element = document.createElement("video");
+    element.controls = true;
+    element.playsInline = true;
+  } else if (media.type.startsWith("audio/")) {
+    element = document.createElement("audio");
+    element.controls = true;
+  } else {
+    return null;
+  }
 
-      reviewedBy: adminUid,
-      reviewedAt
-    };
+  element.src = media.data;
+  element.style.maxWidth = "100%";
+  return element;
+}
 
-    // অনুমোদিত খবর প্রকাশ
-    await db.ref(`newsPublished/${id}`).set(publishedNews);
+function makeButton(label, action) {
+  const button = document.createElement("button");
+  button.className = "btn";
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", action);
+  return button;
+}
 
-    await submissionRef.update({
-      status: "approved",
-      verificationStatus: "editor_reviewed",
-      evidenceUrls,
-      editorNote,
-      reviewedBy: adminUid,
-      reviewedAt
+/* -----------------------------
+   EDIT / DELETE
+----------------------------- */
+
+function editPost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  $("postText").value = post.text || "";
+  $("privacy").value = post.privacy || "Public";
+
+  editingPostId = id;
+
+  $("postText").focus();
+  alert("পোস্ট সম্পাদনা করুন, তারপর Publish Post চাপুন।");
+}
+
+function deletePost(id) {
+  if (!confirm("আপনি কি এই পোস্টটি মুছে ফেলতে চান?")) {
+    return;
+  }
+
+  posts = posts.filter(p => p.id !== id);
+  savePosts();
+  renderFeed();
+}
+
+/* -----------------------------
+   LIKE / COMMENT / REACTION
+----------------------------- */
+
+function likePost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  post.likes ||= [];
+
+  const myLike = "local-user";
+
+  if (post.likes.includes(myLike)) {
+    post.likes = post.likes.filter(x => x !== myLike);
+  } else {
+    post.likes.push(myLike);
+  }
+
+  savePosts();
+  renderFeed();
+}
+
+function commentPost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  const comment = prompt("আপনার মন্তব্য লিখুন:");
+
+  if (!comment?.trim()) return;
+
+  post.comments ||= [];
+  post.comments.push(comment.trim());
+
+  savePosts();
+  renderFeed();
+}
+
+function reactPost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  const reaction = prompt("Reaction দিন: ❤️ 😂 😮 😢 👍");
+
+  if (!reaction?.trim()) return;
+
+  post.reactions ||= [];
+  post.reactions.push(reaction.trim());
+
+  savePosts();
+  renderFeed();
+}
+
+/* -----------------------------
+   SHARE / COPY / SAVE
+----------------------------- */
+
+async function sharePost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  const text = post.text || "AYNA BOOK Post";
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "AYNA BOOK",
+        text
+      });
+    } catch (error) {
+      console.log("Share cancelled", error);
+    }
+  } else {
+    await copyText(text);
+    alert("পোস্টের লেখা কপি হয়েছে।");
+  }
+}
+
+async function copyPost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  await copyText(post.text || "AYNA BOOK");
+  alert("পোস্টের লেখা কপি হয়েছে।");
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const input = document.createElement("textarea");
+    input.value = text;
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand("copy");
+    input.remove();
+  }
+}
+
+function savePost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  if (!savedPosts.includes(id)) {
+    savedPosts.push(id);
+  }
+
+  saveSaved();
+  alert("পোস্ট Saved হয়েছে।");
+}
+
+/* -----------------------------
+   CAMERA PREVIEW
+----------------------------- */
+
+async function startCamera() {
+  const preview = $("cameraPreview");
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    alert("এই ব্রাউজারে ক্যামেরা সুবিধা পাওয়া যাচ্ছে না।");
+    return;
+  }
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: true
     });
 
-    return {
-      status: "published",
-      message: "পর্যালোচনার পর খবর প্রকাশিত হয়েছে।"
-    };
+    preview.srcObject = cameraStream;
+    preview.hidden = false;
+    await preview.play();
+  } catch (error) {
+    alert("ক্যামেরা চালু করা যায়নি: " + error.message);
   }
-);
+}
 
-// ৩. পাঠকের Report
-exports.reportNews = onCall(
-  { region: REGION },
-  async (req) => {
-    const uid = requireUser(req);
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
 
-    const id = clean(req.data?.id, 120);
-    const reason = clean(req.data?.reason, 300);
+  const preview = $("cameraPreview");
 
-    if (
-      !id ||
-      !/^[A-Za-z0-9_-]+$/.test(id) ||
-      reason.length < 5
-    ) {
-      throw new HttpsError(
-        "invalid-argument",
-        "News ID ও রিপোর্টের কারণ দিন।"
-      );
+  if (preview) {
+    preview.pause();
+    preview.srcObject = null;
+    preview.hidden = true;
+  }
+}
+
+/* -----------------------------
+   STREAM PLAYER
+----------------------------- */
+
+function playStream() {
+  const url = $("streamUrl")?.value.trim();
+  const player = $("streamPlayer");
+
+  if (!url) {
+    alert("একটি অনুমোদিত Stream URL দিন।");
+    return;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    if (!["https:", "http:"].includes(parsed.protocol)) {
+      throw new Error("Invalid protocol");
     }
 
-    const published = await db
-      .ref(`newsPublished/${id}`)
-      .get();
+    player.src = parsed.href;
+    player.play().catch(() => {
+      alert("এই স্ট্রিমটি ব্রাউজারে চালানো যাচ্ছে না।");
+    });
+  } catch {
+    alert("সঠিক Stream URL দিন।");
+  }
+}
 
-    if (!published.exists()) {
-      throw new HttpsError(
-        "not-found",
-        "প্রকাশিত খবরটি পাওয়া যায়নি।"
+/* -----------------------------
+   NAVIGATION
+----------------------------- */
+
+function goPage(index) {
+  const container = $("pages");
+  if (!container) return;
+
+  container.scrollTo({
+    left: index * container.clientWidth,
+    behavior: "smooth"
+  });
+
+  document.querySelectorAll("nav button").forEach((button, i) => {
+    button.classList.toggle("active", i === index);
+  });
+}
+
+function formatDate(timestamp) {
+  return new Date(timestamp).toLocaleString();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+/* -----------------------------
+   INITIALIZE
+----------------------------- */
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderFeed();
+
+  document.querySelectorAll("nav button").forEach((button, index) => {
+    button.addEventListener("click", () => goPage(index));
+  });
+
+  const container = $("pages");
+
+  if (container) {
+    container.addEventListener("scroll", () => {
+      const index = Math.round(
+        container.scrollLeft / container.clientWidth
       );
-    }
 
-    await db
-      .ref(`newsReports/${id}/${uid}`)
-      .set({
-        reason,
-        createdAt: ServerValue.TIMESTAMP
+      document.querySelectorAll("nav button").forEach((button, i) => {
+        button.classList.toggle("active", i === index);
       });
-
-    return {
-      message: "আপনার রিপোর্ট Admin-এর কাছে পাঠানো হয়েছে।"
-    };
+    });
   }
-);
+});
+
+window.addEventListener("beforeunload", stopCamera);
