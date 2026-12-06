@@ -1,0 +1,1071 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090d">
+
+  <title>AYNA BOOK — QR Security Test</title>
+
+  <style>
+    :root {
+      --bg: #08090d;
+      --panel: #12151e;
+      --gold: #ffd700;
+      --white: #ffffff;
+      --muted: #a8aab4;
+      --green: #36d68a;
+      --red: #ff6578;
+      --border: rgba(255,215,0,.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      font-size: 16px;
+    }
+
+    .header {
+      background: #11141d;
+      border-bottom: 1px solid var(--border);
+      padding: 17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      color: var(--gold);
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    .container {
+      width: min(100% - 24px, 760px);
+      margin: 22px auto 40px;
+    }
+
+    .hero,
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 25px 16px;
+    }
+
+    h1,
+    h2 {
+      color: var(--gold);
+    }
+
+    h1 {
+      font-size: 27px;
+      margin: 8px 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 14px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .status {
+      background: #090b11;
+      border: 1px solid #343846;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 10px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .success {
+      color: var(--green);
+      border-color: rgba(54,214,138,.45);
+    }
+
+    .error {
+      color: var(--red);
+      border-color: rgba(255,101,120,.45);
+    }
+
+    .warning {
+      color: var(--gold);
+    }
+
+    .test-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #292d39;
+      padding: 12px 0;
+    }
+
+    .test-item:last-child {
+      border-bottom: 0;
+    }
+
+    .test-name {
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .test-result {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .pass {
+      color: var(--green);
+    }
+
+    .fail {
+      color: var(--red);
+    }
+
+    .pending {
+      color: var(--gold);
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      margin: 8px 0;
+      color: white;
+      background: #080a10;
+      border: 1px solid #414655;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    button {
+      min-height: 47px;
+      padding: 11px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: #29230c;
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #111;
+      border: 0;
+    }
+
+    button.secondary {
+      background: #20232d;
+      border-color: #464b59;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .full {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    pre {
+      background: #07090e;
+      border: 1px solid #303542;
+      border-radius: 10px;
+      padding: 13px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #d8d9df;
+      font-size: 13px;
+      line-height: 1.6;
+      max-height: 350px;
+      overflow: auto;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      font-size: 13px;
+    }
+
+    @media(max-width: 430px) {
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .header {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="brand">
+    🌐 AYNA BOOK
+    <small>QR SECURITY TEST CENTER</small>
+  </div>
+
+  <button id="homeButton">← Home</button>
+</header>
+
+
+<main class="container">
+
+  <section class="hero">
+    <div style="font-size:42px">🛡️</div>
+
+    <h1>QR Security Dashboard</h1>
+
+    <p>
+      AYNA BOOK QR Generator, Scanner, Firebase
+      Authentication এবং Public Profile Security পরীক্ষা করুন।
+    </p>
+  </section>
+
+
+  <!-- AUTH STATUS -->
+
+  <section class="card">
+    <h2>👤 Account Authentication</h2>
+
+    <div class="test-item">
+      <span class="test-name">Firebase Auth</span>
+      <span class="test-result pending" id="authResult">পরীক্ষাধীন</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">Login Status</span>
+      <span class="test-result pending" id="loginResult">পরীক্ষাধীন</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">Email Verification</span>
+      <span class="test-result pending" id="emailResult">পরীক্ষাধীন</span>
+    </div>
+
+    <div class="status" id="accountDetails">
+      Account তথ্য লোড হচ্ছে...
+    </div>
+  </section>
+
+
+  <!-- MODULE STATUS -->
+
+  <section class="card">
+    <h2>⚙️ QR Security Modules</h2>
+
+    <div class="test-item">
+      <span class="test-name">QR Security Module</span>
+      <span class="test-result pending" id="securityModuleResult">পরীক্ষাধীন</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">QR Generator Module</span>
+      <span class="test-result pending" id="generatorResult">পরীক্ষাধীন</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">QR Integration Module</span>
+      <span class="test-result pending" id="integrationResult">পরীক্ষাধীন</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">Profile Verification Module</span>
+      <span class="test-result pending" id="verificationResult">পরীক্ষাধীন</span>
+    </div>
+
+    <button class="primary full" id="moduleTestButton">
+      Module পরীক্ষা করুন
+    </button>
+  </section>
+
+
+  <!-- SECURITY TESTS -->
+
+  <section class="card">
+    <h2>🛡️ Security Tests</h2>
+
+    <div class="test-item">
+      <span class="test-name">Authentication Check</span>
+      <span class="test-result pending" id="authCheckResult">অপেক্ষমাণ</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">Verified Account Check</span>
+      <span class="test-result pending" id="verifiedCheckResult">অপেক্ষমাণ</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">Invalid UID Rejection</span>
+      <span class="test-result pending" id="uidCheckResult">অপেক্ষমাণ</span>
+    </div>
+
+    <div class="test-item">
+      <span class="test-name">Unsafe URL Rejection</span>
+      <span class="test-result pending" id="urlCheckResult">অপেক্ষমাণ</span>
+    </div>
+
+    <button class="primary full" id="securityTestButton">
+      Security Test চালু করুন
+    </button>
+
+    <div class="status" id="securityTestStatus">
+      Security Test এখনো শুরু হয়নি।
+    </div>
+  </section>
+
+
+  <!-- OWN PROFILE -->
+
+  <section class="card">
+    <h2>👤 My Public Profile Test</h2>
+
+    <p>
+      আপনার নিজের UID দিয়ে Public Profile Access পরীক্ষা করুন।
+    </p>
+
+    <button class="primary full" id="myProfileTestButton">
+      নিজের Profile পরীক্ষা করুন
+    </button>
+
+    <div class="status" id="myProfileStatus">
+      এখনো পরীক্ষা করা হয়নি।
+    </div>
+  </section>
+
+
+  <!-- OTHER PROFILE -->
+
+  <section class="card">
+    <h2>🔎 Other Profile Access Test</h2>
+
+    <p>
+      অন্য ব্যবহারকারীর Firebase UID দিয়ে প্রকাশিত
+      Public Profile পরীক্ষা করুন।
+    </p>
+
+    <input
+      id="targetUID"
+      type="text"
+      maxlength="128"
+      placeholder="অন্য ব্যবহারকারীর UID"
+      autocomplete="off"
+    >
+
+    <button class="primary full" id="otherProfileTestButton">
+      Public Profile যাচাই করুন
+    </button>
+
+    <div class="status" id="otherProfileStatus">
+      UID পরীক্ষা করা হয়নি।
+    </div>
+  </section>
+
+
+  <!-- RATE LIMIT -->
+
+  <section class="card">
+    <h2>⏱️ Rate Limit Status</h2>
+
+    <div class="status" id="rateLimitStatus">
+      Rate Limit তথ্য অপেক্ষমাণ।
+    </div>
+
+    <button class="secondary full" id="refreshStatusButton">
+      Security Status Refresh
+    </button>
+  </section>
+
+
+  <!-- REPORT -->
+
+  <section class="card">
+    <h2>📋 Test Report</h2>
+
+    <div class="status" id="summaryStatus">
+      কোনো পরীক্ষা সম্পন্ন হয়নি।
+    </div>
+
+    <pre id="testReport">AYNA BOOK QR Security Test Report
+
+অপেক্ষমাণ...</pre>
+
+    <div class="buttons">
+      <button id="copyReportButton">
+        Report Copy
+      </button>
+
+      <button class="secondary" id="clearReportButton">
+        Report Clear
+      </button>
+    </div>
+  </section>
+
+
+  <footer class="footer">
+    <strong style="color:var(--gold)">
+      AYNA BOOK ★
+    </strong>
+
+    <br>
+
+    Connect • Share • Create
+
+    <br>
+
+    © <span id="currentYear"></span> AYNA BOOK
+  </footer>
+
+</main>
+
+
+<script type="module">
+
+  import {
+    auth,
+    database
+  } from "./firebase.js";
+
+  import {
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  import {
+    ref,
+    get
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  import {
+    waitForAuth
+  } from "./firebase-init.js";
+
+  import "./qr-global.js";
+  import "./qr-profile-verification.js";
+  import "./qr-global-integration.js";
+  import "./qr-security.js";
+
+
+  const $ = id => document.getElementById(id);
+
+
+  let currentUser = null;
+
+  let authReady = false;
+
+  const report = [];
+
+  const results = {};
+
+
+  function setResult(id, message, type = "pending") {
+    const element = $(id);
+
+    if (!element) return;
+
+    element.textContent = message;
+
+    element.className = "test-result " + type;
+  }
+
+
+  function showStatus(id, message, type = "") {
+    const element = $(id);
+
+    if (!element) return;
+
+    element.textContent = message;
+
+    element.className = "status";
+
+    if (type) {
+      element.classList.add(type);
+    }
+  }
+
+
+  function addReport(name, result, detail = "") {
+    const entry = {
+      name,
+      result,
+      detail,
+      time: new Date().toISOString()
+    };
+
+    report.push(entry);
+
+    results[name] = result;
+
+    renderReport();
+  }
+
+
+  function renderReport() {
+    const passed = report.filter(
+      item => item.result === "PASS"
+    ).length;
+
+    const failed = report.filter(
+      item => item.result === "FAIL"
+    ).length;
+
+    const skipped = report.filter(
+      item => item.result === "SKIPPED"
+    ).length;
+
+    $("summaryStatus").textContent =
+      `PASS: ${passed} | FAIL: ${failed} | SKIPPED: ${skipped} | TOTAL: ${report.length}`;
+
+    $("testReport").textContent =
+      "AYNA BOOK ★ QR SECURITY TEST REPORT\n\n" +
+
+      report.map(item => {
+
+        return (
+          `[${item.result}] ${item.name}\n` +
+          `Details: ${item.detail || "-"}\n` +
+          `Time: ${item.time}\n`
+        );
+
+      }).join("\n");
+  }
+
+
+  function test(name, callback) {
+    try {
+      const result = callback();
+
+      addReport(name, "PASS", result || "পরীক্ষা সফল।");
+
+      return true;
+
+    } catch (error) {
+
+      addReport(
+        name,
+        "FAIL",
+        error.message || String(error)
+      );
+
+      return false;
+    }
+  }
+
+
+  function getSecurity() {
+    if (!window.AYNA_QR_SECURITY) {
+      throw new Error("QR Security Module পাওয়া যায়নি।");
+    }
+
+    return window.AYNA_QR_SECURITY;
+  }
+
+
+  function getIntegration() {
+    if (!window.AYNA_QR_INTEGRATION) {
+      throw new Error("QR Integration Module পাওয়া যায়নি।");
+    }
+
+    return window.AYNA_QR_INTEGRATION;
+  }
+
+
+  function updateAccountStatus() {
+    setResult(
+      "authResult",
+      auth ? "READY" : "FAILED",
+      auth ? "pass" : "fail"
+    );
+
+    setResult(
+      "loginResult",
+      currentUser ? "LOGGED IN" : "GUEST",
+      currentUser ? "pass" : "warning"
+    );
+
+    setResult(
+      "emailResult",
+      currentUser?.emailVerified
+        ? "VERIFIED"
+        : currentUser
+          ? "NOT VERIFIED"
+          : "NOT LOGGED IN",
+      currentUser?.emailVerified
+        ? "pass"
+        : "warning"
+    );
+
+    $("accountDetails").textContent =
+      currentUser
+        ? `Name: ${currentUser.displayName || "AYNA BOOK User"}\nUID: ${currentUser.uid}\nEmail Verified: ${currentUser.emailVerified ? "Yes" : "No"}`
+        : "আপনি লগইন করেননি।";
+  }
+
+
+  function checkModules() {
+    const securityReady =
+      Boolean(window.AYNA_QR_SECURITY);
+
+    const generatorReady =
+      Boolean(window.AYNA_QR);
+
+    const integrationReady =
+      Boolean(window.AYNA_QR_INTEGRATION);
+
+    const verificationReady =
+      Boolean(window.AYNA_PROFILE_VERIFY);
+
+    setResult(
+      "securityModuleResult",
+      securityReady ? "READY" : "MISSING",
+      securityReady ? "pass" : "fail"
+    );
+
+    setResult(
+      "generatorResult",
+      generatorReady ? "READY" : "MISSING",
+      generatorReady ? "pass" : "fail"
+    );
+
+    setResult(
+      "integrationResult",
+      integrationReady ? "READY" : "MISSING",
+      integrationReady ? "pass" : "fail"
+    );
+
+    setResult(
+      "verificationResult",
+      verificationReady ? "READY" : "MISSING",
+      verificationReady ? "pass" : "fail"
+    );
+
+    addReport(
+      "QR Security Module",
+      securityReady ? "PASS" : "FAIL",
+      securityReady ? "Module loaded" : "Module missing"
+    );
+
+    addReport(
+      "QR Generator Module",
+      generatorReady ? "PASS" : "FAIL",
+      generatorReady ? "Module loaded" : "Module missing"
+    );
+
+    addReport(
+      "QR Integration Module",
+      integrationReady ? "PASS" : "FAIL",
+      integrationReady ? "Module loaded" : "Module missing"
+    );
+
+    addReport(
+      "Profile Verification Module",
+      verificationReady ? "PASS" : "FAIL",
+      verificationReady ? "Module loaded" : "Module missing"
+    );
+  }
+
+
+  async function runSecurityTests() {
+    const security = getSecurity();
+
+    showStatus(
+      "securityTestStatus",
+      "Security Test চলছে..."
+    );
+
+    const authPass = test(
+      "Authentication Check",
+      () => {
+        security.checkAuthentication();
+
+        return "Authenticated account found";
+      }
+    );
+
+    setResult(
+      "authCheckResult",
+      authPass ? "PASS" : "FAIL",
+      authPass ? "pass" : "fail"
+    );
+
+
+    const verifiedPass = test(
+      "Verified Account Check",
+      () => {
+        security.checkVerifiedAccount();
+
+        return "Email verified";
+      }
+    );
+
+    setResult(
+      "verifiedCheckResult",
+      verifiedPass ? "PASS" : "FAIL",
+      verifiedPass ? "pass" : "fail"
+    );
+
+
+    const invalidUIDPass = test(
+      "Invalid UID Rejection",
+      () => {
+        let rejected = false;
+
+        try {
+          security.createSafeProfileURL("<invalid>");
+        } catch {
+          rejected = true;
+        }
+
+        if (!rejected) {
+          throw new Error(
+            "Invalid UID প্রত্যাখ্যান হয়নি।"
+          );
+        }
+
+        return "Invalid UID correctly rejected";
+      }
+    );
+
+    setResult(
+      "uidCheckResult",
+      invalidUIDPass ? "PASS" : "FAIL",
+      invalidUIDPass ? "pass" : "fail"
+    );
+
+
+    const unsafeURLPass = test(
+      "Unsafe URL Rejection",
+      () => {
+        let rejected = false;
+
+        try {
+          security.validateProfileURL(
+            "javascript:alert(1)"
+          );
+        } catch {
+          rejected = true;
+        }
+
+        if (!rejected) {
+          throw new Error(
+            "Unsafe URL প্রত্যাখ্যান হয়নি।"
+          );
+        }
+
+        return "Unsafe URL correctly rejected";
+      }
+    );
+
+    setResult(
+      "urlCheckResult",
+      unsafeURLPass ? "PASS" : "FAIL",
+      unsafeURLPass ? "pass" : "fail"
+    );
+
+
+    const passed = [
+      authPass,
+      verifiedPass,
+      invalidUIDPass,
+      unsafeURLPass
+    ].filter(Boolean).length;
+
+    showStatus(
+      "securityTestStatus",
+      `Security Tests সম্পন্ন।\nPASS: ${passed}/4`,
+      passed === 4 ? "success" : "warning"
+    );
+
+    refreshSecurityStatus();
+  }
+
+
+  async function testMyPublicProfile() {
+    try {
+      if (!currentUser) {
+        throw new Error("প্রথমে লগইন করুন।");
+      }
+
+      showStatus(
+        "myProfileStatus",
+        "আপনার Public Profile পরীক্ষা হচ্ছে..."
+      );
+
+      const result = await getSecurity()
+        .checkPublicProfileAccess(currentUser.uid);
+
+      showStatus(
+        "myProfileStatus",
+        `✓ Public Profile পাওয়া গেছে।\nনাম: ${result.displayName}\nUID: ${result.uid}\nLink: ${result.profileURL}`,
+        "success"
+      );
+
+      addReport(
+        "My Public Profile",
+        "PASS",
+        "Published profile accessible"
+      );
+
+    } catch (error) {
+
+      showStatus(
+        "myProfileStatus",
+        error.message,
+        "error"
+      );
+
+      addReport(
+        "My Public Profile",
+        "FAIL",
+        error.message
+      );
+    }
+
+    refreshSecurityStatus();
+  }
+
+
+  async function testOtherProfile() {
+    const uid = $("targetUID").value.trim();
+
+    if (!uid) {
+      showStatus(
+        "otherProfileStatus",
+        "একটি UID লিখুন।",
+        "warning"
+      );
+
+      return;
+    }
+
+    try {
+      showStatus(
+        "otherProfileStatus",
+        "Public Profile যাচাই হচ্ছে..."
+      );
+
+      const result = await getSecurity()
+        .checkPublicProfileAccess(uid);
+
+      showStatus(
+        "otherProfileStatus",
+        `✓ Public Profile Access সফল।\nনাম: ${result.displayName}\nUID: ${result.uid}\nLink: ${result.profileURL}`,
+        "success"
+      );
+
+      addReport(
+        "Other Public Profile",
+        "PASS",
+        `Public profile accessible: ${result.uid}`
+      );
+
+    } catch (error) {
+
+      showStatus(
+        "otherProfileStatus",
+        error.message,
+        "error"
+      );
+
+      addReport(
+        "Other Public Profile",
+        "FAIL",
+        error.message
+      );
+    }
+
+    refreshSecurityStatus();
+  }
+
+
+  function refreshSecurityStatus() {
+    try {
+      const security = getSecurity();
+
+      const state = security.getStatus();
+
+      $("rateLimitStatus").textContent =
+        `Authenticated: ${state.authenticated}\n` +
+        `Email Verified: ${state.emailVerified}\n` +
+        `QR Generation Allowed: ${state.qrGenerationAllowed}\n` +
+        `Recent Requests: ${state.requestCount}\n` +
+        `Blocked Until: ${state.blockedUntil ? new Date(state.blockedUntil).toLocaleString() : "No Block"}\n` +
+        `Last Error: ${state.lastError?.message || "None"}`;
+
+    } catch (error) {
+
+      showStatus(
+        "rateLimitStatus",
+        error.message,
+        "error"
+      );
+    }
+  }
+
+
+  async function copyReport() {
+    try {
+      await navigator.clipboard.writeText(
+        $("testReport").textContent
+      );
+
+      alert("Test Report কপি হয়েছে।");
+
+    } catch {
+      alert(
+        "কপি করা যায়নি। Report নির্বাচন করে কপি করুন।"
+      );
+    }
+  }
+
+
+  function clearReport() {
+    report.length = 0;
+
+    Object.keys(results).forEach(
+      key => delete results[key]
+    );
+
+    renderReport();
+
+    showStatus(
+      "securityTestStatus",
+      "Report পরিষ্কার করা হয়েছে।"
+    );
+  }
+
+
+  function attachEvents() {
+    $("homeButton").addEventListener(
+      "click",
+      () => window.location.assign("./index.html")
+    );
+
+    $("moduleTestButton").addEventListener(
+      "click",
+      checkModules
+    );
+
+    $("securityTestButton").addEventListener(
+      "click",
+      runSecurityTests
+    );
+
+    $("myProfileTestButton").addEventListener(
+      "click",
+      testMyPublicProfile
+    );
+
+    $("otherProfileTestButton").addEventListener(
+      "click",
+      testOtherProfile
+    );
+
+    $("refreshStatusButton").addEventListener(
+      "click",
+      refreshSecurityStatus
+    );
+
+    $("copyReportButton").addEventListener(
+      "click",
+      copyReport
+    );
+
+    $("clearReportButton").addEventListener(
+      "click",
+      clearReport
+    );
+  }
+
+
+  async function initialize() {
+    $("currentYear").textContent =
+      new Date().getFullYear();
+
+    attachEvents();
+
+    try {
+      await waitForAuth();
+
+      onAuthStateChanged(auth, user => {
+        currentUser = user;
+
+        authReady = true;
+
+        updateAccountStatus();
+
+        refreshSecurityStatus();
+      });
+
+      checkModules();
+
+    } catch (error) {
+
+      showStatus(
+        "accountDetails",
+        "Firebase Auth Error: " + error.message,
+        "error"
+      );
+    }
+  }
+
+
+  initialize();
+
+</script>
+
+</body>
+</html>
