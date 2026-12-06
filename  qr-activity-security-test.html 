@@ -1,0 +1,1128 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0f">
+
+  <title>AYNA BOOK — QR Security Test</title>
+
+  <style>
+    :root {
+      --bg: #090a0f;
+      --panel: #15151d;
+      --panel2: #20202a;
+      --gold: #ffd700;
+      --white: #fff;
+      --muted: #aaaab5;
+      --border: rgba(255,215,0,.25);
+      --green: #22c77a;
+      --red: #ff5964;
+      --orange: #ffad42;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+    }
+
+    header {
+      padding: 17px;
+      background: #111118;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    main {
+      width: min(100%, 850px);
+      margin: auto;
+      padding: 17px 13px 40px;
+    }
+
+    .hero {
+      padding: 23px 17px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: linear-gradient(135deg,#24200f,#15151d);
+      margin-bottom: 17px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 23px;
+      color: var(--gold);
+    }
+
+    .muted {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .panel {
+      padding: 17px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 18px;
+      color: var(--gold);
+      margin: 0 0 14px;
+    }
+
+    .status {
+      padding: 13px;
+      border-radius: 9px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .failure {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .warning {
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .test-row:last-child {
+      border-bottom: 0;
+    }
+
+    .test-name {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .result {
+      min-width: 75px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .pass {
+      color: var(--green);
+    }
+
+    .fail {
+      color: var(--red);
+    }
+
+    .pending {
+      color: var(--orange);
+    }
+
+    button {
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #17130a;
+      font-weight: 800;
+      font-size: 14px;
+      min-height: 46px;
+      padding: 12px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      color: var(--gold);
+      background: transparent;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .buttons button {
+      flex: 1 1 190px;
+    }
+
+    .report {
+      padding: 13px;
+      background: var(--panel2);
+      border-radius: 9px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      line-height: 1.7;
+      max-height: 300px;
+      overflow: auto;
+    }
+
+    .summary-number {
+      font-size: 27px;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    @media(max-width:480px) {
+      .brand {
+        font-size: 17px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .test-row {
+        align-items: flex-start;
+      }
+
+      .result {
+        min-width: 60px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">🌐 AYNA <span>BOOK</span></div>
+  <a href="./index.html">← Home</a>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>🛡 QR Security Test Dashboard</h1>
+
+    <p class="muted">
+      AYNA BOOK QR System, Audit Log, Firebase Storage
+      এবং Security Integration-এর পরীক্ষার ড্যাশবোর্ড।
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>🔐 Authentication Status</h2>
+    <div id="authStatus" class="status">
+      Firebase Authentication পরীক্ষা হচ্ছে...
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>📋 Module Test Results</h2>
+
+    <div id="testResults">
+
+      <div class="test-row">
+        <span class="test-name">Firebase Connection</span>
+        <span class="result pending" id="testFirebase">WAIT</span>
+      </div>
+
+      <div class="test-row">
+        <span class="test-name">QR Generator</span>
+        <span class="result pending" id="testQR">WAIT</span>
+      </div>
+
+      <div class="test-row">
+        <span class="test-name">QR Profile Verification</span>
+        <span class="result pending" id="testProfile">WAIT</span>
+      </div>
+
+      <div class="test-row">
+        <span class="test-name">QR Security Module</span>
+        <span class="result pending" id="testSecurity">WAIT</span>
+      </div>
+
+      <div class="test-row">
+        <span class="test-name">QR Audit Module</span>
+        <span class="result pending" id="testAudit">WAIT</span>
+      </div>
+
+      <div class="test-row">
+        <span class="test-name">QR Activity Integration</span>
+        <span class="result pending" id="testIntegration">WAIT</span>
+      </div>
+
+      <div class="test-row">
+        <span class="test-name">Firebase Audit Storage</span>
+        <span class="result pending" id="testStorage">WAIT</span>
+      </div>
+
+      <div class="test-row">
+        <span class="test-name">Audit History Read</span>
+        <span class="result pending" id="testHistory">WAIT</span>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>📊 Test Summary</h2>
+
+    <div class="summary-number" id="passCount">0 / 8</div>
+
+    <p class="muted" id="summaryText">
+      পরীক্ষা শুরু হয়নি।
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>⚙ Test Controls</h2>
+
+    <div class="buttons">
+      <button id="runTestButton">
+        ▶ Run All Tests
+      </button>
+
+      <button id="refreshButton" class="secondary">
+        ↻ Refresh Tests
+      </button>
+
+      <button id="auditTestButton" class="secondary">
+        Create Test Audit Event
+      </button>
+
+      <button id="historyButton" class="secondary">
+        View Audit History
+      </button>
+
+      <button id="downloadButton" class="secondary">
+        Download Test Report
+      </button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>🧾 Diagnostic Report</h2>
+
+    <div id="diagnosticReport" class="report">
+      System Ready. Run tests to generate report.
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>⚠ Security Information</h2>
+
+    <p class="muted">
+      এই Dashboard-এর PASS ফলাফল শুধু নির্দিষ্ট
+      Browser-side পরীক্ষা সফল হওয়ার প্রমাণ।
+      এটি Firebase Rules-এর সম্পূর্ণ নিরাপত্তা,
+      সার্ভার-নিয়ন্ত্রিত Audit বা সব ধরনের আক্রমণ
+      প্রতিরোধ নিশ্চিত করে না।
+    </p>
+
+    <p class="muted">
+      প্রকৃত Security Audit-এর জন্য Cloud Functions
+      বা বিশ্বস্ত Backend প্রয়োজন। Client-side Audit
+      Log ব্যবহারকারী পরিবর্তন করতে পারেন।
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <strong>AYNA BOOK ★</strong><br>
+  Security • Privacy • Trust<br>
+  Connect • Share • Create
+</footer>
+
+
+<script type="module">
+
+import { auth, database } from "./firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  ref,
+  get
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+import {
+  waitForAuth
+} from "./firebase-init.js";
+
+import "./qr-global.js";
+import "./qr-profile-verification.js";
+import "./qr-global-integration.js";
+import "./qr-security.js";
+import "./qr-audit-log.js";
+import "./qr-activity-integration.js";
+
+
+/* ------------------------------------------------------------
+   1. STATE
+------------------------------------------------------------ */
+
+const RESULTS = {};
+
+const REPORT = {
+  app: "AYNA BOOK",
+
+  testPage: "qr-activity-security-test.html",
+
+  startedAt: null,
+
+  completedAt: null,
+
+  authenticated: false,
+
+  tests: [],
+
+  warnings: []
+};
+
+let currentUser = null;
+
+
+/* ------------------------------------------------------------
+   2. HELPERS
+------------------------------------------------------------ */
+
+const $ = id => document.getElementById(id);
+
+
+function setTest(id, passed, message = "") {
+
+  const element = $(id);
+
+  if (!element) return;
+
+  element.textContent =
+    passed ? "PASS" : "FAIL";
+
+  element.className =
+    "result " + (passed ? "pass" : "fail");
+
+  RESULTS[id] = {
+    passed,
+    message,
+    checkedAt: new Date().toISOString()
+  };
+}
+
+
+function addReport(message) {
+
+  const report = $("diagnosticReport");
+
+  report.textContent +=
+    "\n" + message;
+}
+
+
+function setAuthStatus(message, type = "") {
+
+  const element = $("authStatus");
+
+  element.textContent = message;
+
+  element.className =
+    "status " + type;
+}
+
+
+function moduleAvailable(name, object, methods = []) {
+
+  if (!object || typeof object !== "object") {
+    return {
+      passed: false,
+      message: name + " module unavailable"
+    };
+  }
+
+  const missing = methods.filter(
+    method => typeof object[method] !== "function"
+  );
+
+  return {
+    passed: missing.length === 0,
+
+    message: missing.length
+      ? "Missing methods: " + missing.join(", ")
+      : name + " module available"
+  };
+}
+
+
+/* ------------------------------------------------------------
+   3. SUMMARY
+------------------------------------------------------------ */
+
+function updateSummary() {
+
+  const keys = Object.keys(RESULTS);
+
+  const passed = keys.filter(
+    key => RESULTS[key].passed
+  ).length;
+
+  $("passCount").textContent =
+    passed + " / 8";
+
+  $("summaryText").textContent =
+    passed === 8
+      ? "সব ৮টি নির্দিষ্ট পরীক্ষা সফল হয়েছে।"
+      : passed + "টি পরীক্ষা সফল হয়েছে। বাকি পরীক্ষাগুলো দেখুন।";
+}
+
+
+/* ------------------------------------------------------------
+   4. TEST FIREBASE
+------------------------------------------------------------ */
+
+async function testFirebase() {
+
+  const passed =
+    Boolean(auth) &&
+    Boolean(database);
+
+  setTest(
+    "testFirebase",
+    passed,
+    passed
+      ? "Firebase SDK initialized"
+      : "Firebase SDK unavailable"
+  );
+
+  return passed;
+}
+
+
+/* ------------------------------------------------------------
+   5. TEST QR MODULE
+------------------------------------------------------------ */
+
+function testQR() {
+
+  const result = moduleAvailable(
+    "QR Generator",
+    window.AYNA_QR,
+    [
+      "generateProfileQR",
+      "downloadProfileQR",
+      "startScanner",
+      "stopScanner"
+    ]
+  );
+
+  setTest(
+    "testQR",
+    result.passed,
+    result.message
+  );
+
+  return result.passed;
+}
+
+
+/* ------------------------------------------------------------
+   6. TEST PROFILE MODULE
+------------------------------------------------------------ */
+
+function testProfile() {
+
+  const result = moduleAvailable(
+    "Profile Verification",
+    window.AYNA_PROFILE_VERIFY,
+    [
+      "verifyPublicProfile",
+      "verifyQRProfileURL",
+      "openVerifiedProfile"
+    ]
+  );
+
+  setTest(
+    "testProfile",
+    result.passed,
+    result.message
+  );
+
+  return result.passed;
+}
+
+
+/* ------------------------------------------------------------
+   7. TEST SECURITY MODULE
+------------------------------------------------------------ */
+
+function testSecurity() {
+
+  const result = moduleAvailable(
+    "QR Security",
+    window.AYNA_QR_SECURITY,
+    [
+      "checkAuthentication",
+      "checkVerifiedAccount",
+      "validateProfileURL",
+      "checkPublicProfileAccess",
+      "getStatus"
+    ]
+  );
+
+  setTest(
+    "testSecurity",
+    result.passed,
+    result.message
+  );
+
+  return result.passed;
+}
+
+
+/* ------------------------------------------------------------
+   8. TEST AUDIT MODULE
+------------------------------------------------------------ */
+
+function testAudit() {
+
+  const result = moduleAvailable(
+    "QR Audit",
+    window.AYNA_QR_AUDIT,
+    [
+      "recordEvent",
+      "getMyHistory",
+      "getSummary",
+      "retryPendingEvents"
+    ]
+  );
+
+  setTest(
+    "testAudit",
+    result.passed,
+    result.message
+  );
+
+  return result.passed;
+}
+
+
+/* ------------------------------------------------------------
+   9. TEST INTEGRATION
+------------------------------------------------------------ */
+
+function testIntegration() {
+
+  const result = moduleAvailable(
+    "QR Activity Integration",
+    window.AYNA_QR_ACTIVITY_INTEGRATION,
+    [
+      "initialize",
+      "logEvent",
+      "getStatus"
+    ]
+  );
+
+  setTest(
+    "testIntegration",
+    result.passed,
+    result.message
+  );
+
+  return result.passed;
+}
+
+
+/* ------------------------------------------------------------
+   10. TEST FIREBASE AUDIT STORAGE
+------------------------------------------------------------ */
+
+async function testStorage() {
+
+  if (!currentUser) {
+
+    setTest(
+      "testStorage",
+      false,
+      "Login required"
+    );
+
+    return false;
+  }
+
+  try {
+
+    const auditRef = ref(
+      database,
+      "qrAuditLogs/" + currentUser.uid
+    );
+
+    await get(auditRef);
+
+    setTest(
+      "testStorage",
+      true,
+      "Audit path readable"
+    );
+
+    return true;
+
+  } catch (error) {
+
+    setTest(
+      "testStorage",
+      false,
+      error.message
+    );
+
+    return false;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   11. TEST HISTORY
+------------------------------------------------------------ */
+
+async function testHistory() {
+
+  if (!currentUser) {
+
+    setTest(
+      "testHistory",
+      false,
+      "Login required"
+    );
+
+    return false;
+  }
+
+  try {
+
+    const history =
+      await window.AYNA_QR_AUDIT.getMyHistory(10);
+
+    const passed = Array.isArray(history);
+
+    setTest(
+      "testHistory",
+      passed,
+      passed
+        ? "History returned " + history.length + " records"
+        : "Invalid history response"
+    );
+
+    return passed;
+
+  } catch (error) {
+
+    setTest(
+      "testHistory",
+      false,
+      error.message
+    );
+
+    return false;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   12. RUN ALL TESTS
+------------------------------------------------------------ */
+
+async function runAllTests() {
+
+  if (!currentUser) {
+
+    setAuthStatus(
+      "প্রথমে AYNA BOOK-এ Login করুন।",
+      "failure"
+    );
+
+    return;
+  }
+
+  $("runTestButton").disabled = true;
+
+  REPORT.startedAt = new Date().toISOString();
+
+  REPORT.tests = [];
+
+  $("diagnosticReport").textContent =
+    "AYNA BOOK QR Security Test Started...";
+
+  addReport(
+    "User UID: " + currentUser.uid
+  );
+
+  const tests = [
+    ["Firebase", testFirebase],
+    ["QR Generator", testQR],
+    ["Profile Verification", testProfile],
+    ["QR Security", testSecurity],
+    ["QR Audit", testAudit],
+    ["QR Integration", testIntegration],
+    ["Firebase Audit Storage", testStorage],
+    ["Audit History", testHistory]
+  ];
+
+  for (const [name, testFunction] of tests) {
+
+    try {
+
+      const passed = await testFunction();
+
+      addReport(
+        (passed ? "PASS: " : "FAIL: ") + name
+      );
+
+    } catch (error) {
+
+      addReport(
+        "ERROR: " + name + " — " + error.message
+      );
+
+      REPORT.warnings.push({
+        test: name,
+        message: error.message
+      });
+    }
+  }
+
+  REPORT.completedAt = new Date().toISOString();
+
+  REPORT.authenticated = Boolean(currentUser);
+
+  REPORT.tests = Object.entries(RESULTS).map(
+    ([name, value]) => ({
+      name,
+      ...value
+    })
+  );
+
+  updateSummary();
+
+  addReport("Test completed.");
+
+  $("runTestButton").disabled = false;
+}
+
+
+/* ------------------------------------------------------------
+   13. CREATE AUDIT TEST EVENT
+------------------------------------------------------------ */
+
+async function createTestAuditEvent() {
+
+  if (!currentUser) {
+
+    setAuthStatus(
+      "Audit Event তৈরি করতে Login করুন।",
+      "failure"
+    );
+
+    return;
+  }
+
+  try {
+
+    const result =
+      await window.AYNA_QR_ACTIVITY_INTEGRATION.logEvent(
+        "QR_GENERATED",
+        {
+          result: "success",
+          source: "SECURITY_TEST"
+        }
+      );
+
+    if (result.success) {
+
+      addReport(
+        "TEST AUDIT EVENT: Recorded"
+      );
+
+      setAuthStatus(
+        "Test Audit Event তৈরি হয়েছে। History আবার পরীক্ষা করুন।",
+        "success"
+      );
+
+    } else {
+
+      addReport(
+        "TEST AUDIT EVENT: Not confirmed"
+      );
+
+      setAuthStatus(
+        "Audit Event সংরক্ষণ নিশ্চিত করা যায়নি।",
+        "warning"
+      );
+    }
+
+  } catch (error) {
+
+    addReport(
+      "AUDIT EVENT ERROR: " + error.message
+    );
+
+    setAuthStatus(
+      error.message,
+      "failure"
+    );
+  }
+}
+
+
+/* ------------------------------------------------------------
+   14. VIEW HISTORY
+------------------------------------------------------------ */
+
+async function viewHistory() {
+
+  if (!currentUser) return;
+
+  try {
+
+    const history =
+      await window.AYNA_QR_AUDIT.getMyHistory(20);
+
+    addReport(
+      "AUDIT HISTORY RECORDS: " + history.length
+    );
+
+    for (const item of history) {
+
+      addReport(
+        (item.eventType || "UNKNOWN") +
+        " | " +
+        new Date(item.timestamp).toLocaleString()
+      );
+    }
+
+  } catch (error) {
+
+    addReport(
+      "HISTORY ERROR: " + error.message
+    );
+  }
+}
+
+
+/* ------------------------------------------------------------
+   15. DOWNLOAD REPORT
+------------------------------------------------------------ */
+
+function downloadReport() {
+
+  const report = {
+    ...REPORT,
+
+    generatedAt: new Date().toISOString(),
+
+    summary: {
+      total: Object.keys(RESULTS).length,
+
+      passed: Object.values(RESULTS).filter(
+        item => item.passed
+      ).length,
+
+      failed: Object.values(RESULTS).filter(
+        item => !item.passed
+      ).length
+    }
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(report, null, 2)],
+    {
+      type: "application/json"
+    }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+
+  anchor.download =
+    "ayna-book-qr-security-test.json";
+
+  document.body.appendChild(anchor);
+
+  anchor.click();
+
+  anchor.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+
+/* ------------------------------------------------------------
+   16. BUTTON EVENTS
+------------------------------------------------------------ */
+
+$("runTestButton").addEventListener(
+  "click",
+  runAllTests
+);
+
+$("refreshButton").addEventListener(
+  "click",
+  runAllTests
+);
+
+$("auditTestButton").addEventListener(
+  "click",
+  createTestAuditEvent
+);
+
+$("historyButton").addEventListener(
+  "click",
+  viewHistory
+);
+
+$("downloadButton").addEventListener(
+  "click",
+  downloadReport
+);
+
+
+/* ------------------------------------------------------------
+   17. AUTHENTICATION
+------------------------------------------------------------ */
+
+try {
+
+  await waitForAuth();
+
+  onAuthStateChanged(
+    auth,
+
+    async user => {
+
+      currentUser = user || null;
+
+      if (!user) {
+
+        setAuthStatus(
+          "Login Required — ব্যক্তিগত Security Test-এর জন্য Login করুন।",
+          "failure"
+        );
+
+        $("runTestButton").disabled = true;
+
+        return;
+      }
+
+      setAuthStatus(
+        "Authenticated: " + user.uid +
+        " | Email Verified: " +
+        (user.emailVerified ? "Yes" : "No"),
+        "success"
+      );
+
+      $("runTestButton").disabled = false;
+
+      await runAllTests();
+    },
+
+    error => {
+
+      setAuthStatus(
+        "Authentication Error: " + error.message,
+        "failure"
+      );
+    }
+  );
+
+} catch (error) {
+
+  setAuthStatus(
+    "Firebase Initialization Failed: " + error.message,
+    "failure"
+  );
+}
+
+
+/* ------------------------------------------------------------
+   18. INTEGRATION READY EVENT
+------------------------------------------------------------ */
+
+window.addEventListener(
+  "ayna:qr-activity-integration-ready",
+
+  event => {
+
+    addReport(
+      "QR Activity Integration Ready"
+    );
+
+    console.log(
+      "QR Integration Status:",
+      event.detail
+    );
+  }
+);
+
+
+console.log(
+  "AYNA BOOK ★ QR Security Test Dashboard Ready"
+);
+
+</script>
+
+</body>
+</html>
