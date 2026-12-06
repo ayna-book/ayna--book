@@ -1,0 +1,699 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0f">
+  <title>AYNA BOOK — Global QR System</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #090a0f;
+      color: #fff;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      font-size: 17px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 20px auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 22px 10px;
+      border-bottom: 1px solid #b8860b;
+    }
+
+    .brand {
+      color: #ffd700;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .subtitle {
+      color: #ccc;
+      margin-top: 8px;
+    }
+
+    .card {
+      background: #14141b;
+      border: 1px solid #66531b;
+      border-radius: 17px;
+      padding: 21px;
+      margin-top: 20px;
+      box-shadow: 0 0 18px #b8860b15;
+    }
+
+    h2 {
+      color: #ffd700;
+      font-size: 22px;
+      margin-top: 0;
+    }
+
+    button, a.action {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 11px 0;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #111;
+      font-size: 17px;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button.secondary, a.secondary {
+      background: #252530;
+      color: #ffd700;
+      border: 1px solid #a8872c;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    #qrDisplay {
+      width: fit-content;
+      min-width: 180px;
+      min-height: 180px;
+      margin: 20px auto;
+      padding: 14px;
+      background: #fff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrDisplay img,
+    #qrDisplay canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    #qrReader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #080808;
+      margin-top: 15px;
+    }
+
+    .profile-name {
+      text-align: center;
+      color: #ffd700;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .link-box {
+      background: #08080d;
+      border: 1px solid #806b28;
+      border-radius: 9px;
+      padding: 13px;
+      overflow-wrap: anywhere;
+      color: #f5d76e;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .status {
+      background: #20202a;
+      border-radius: 9px;
+      padding: 13px;
+      margin-top: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .small {
+      color: #bbb;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .footer {
+      text-align: center;
+      color: #777;
+      padding: 25px 5px;
+      font-size: 13px;
+    }
+
+    a {
+      color: #ffd700;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header>
+      <div class="brand">🌐 AYNA BOOK</div>
+      <div class="subtitle">GLOBAL QR ACCOUNT SYSTEM</div>
+      <p class="small">Connect • Share • Create</p>
+    </header>
+
+    <section class="card">
+
+      <h2>১. আমার Global QR Profile</h2>
+
+      <div class="profile-name" id="profileName">
+        Account Loading...
+      </div>
+
+      <div id="qrDisplay">
+        <span style="color:#222">QR Code Loading...</span>
+      </div>
+
+      <div class="small" style="text-align:center">
+        আপনার Public Profile শেয়ার করার জন্য এই QR কোড ব্যবহার করুন।
+      </div>
+
+      <div class="link-box" id="profileURL">
+        Profile URL তৈরি হচ্ছে...
+      </div>
+
+      <button id="generateQRButton">
+        QR কোড তৈরি করুন
+      </button>
+
+      <button id="downloadQRButton" class="secondary" disabled>
+        QR কোড ডাউনলোড
+      </button>
+
+      <button id="copyQRLinkButton" class="secondary" disabled>
+        Profile Link কপি করুন
+      </button>
+
+      <button id="shareQRLinkButton" class="secondary" disabled>
+        Profile শেয়ার করুন
+      </button>
+
+      <a class="action secondary"
+         href="./public-profile-settings.html">
+        Public Profile Settings
+      </a>
+
+      <div id="qrStatus" class="status">
+        Firebase Account যাচাই হচ্ছে...
+      </div>
+
+    </section>
+
+    <section class="card">
+
+      <h2>২. Global QR Scanner</h2>
+
+      <p class="small">
+        অন্য ব্যবহারকারীর AYNA BOOK QR কোড স্ক্যান করে তার Public Profile খুলুন।
+      </p>
+
+      <button id="startScanButton">
+        📷 ক্যামেরা চালু করুন
+      </button>
+
+      <button id="stopScanButton" class="secondary" disabled>
+        ক্যামেরা বন্ধ করুন
+      </button>
+
+      <div id="qrReader"></div>
+
+      <div id="scanStatus" class="status">
+        QR Scanner প্রস্তুত।
+      </div>
+
+      <button id="openScannedButton" disabled>
+        স্ক্যান করা প্রোফাইল খুলুন
+      </button>
+
+    </section>
+
+    <section class="card">
+
+      <h2>৩. UID দিয়ে Profile খুঁজুন</h2>
+
+      <p class="small">
+        কোনো ব্যবহারকারীর Public UID থাকলে এখানে লিখে তার Public Profile লিংক তৈরি করতে পারবেন।
+      </p>
+
+      <input
+        id="searchUID"
+        type="text"
+        placeholder="AYNA BOOK User UID"
+        maxlength="128"
+        style="width:100%;padding:14px;background:#08080d;border:1px solid #806b28;border-radius:9px;color:white;font-size:16px"
+      >
+
+      <button id="findProfileButton">
+        Profile Link তৈরি করুন
+      </button>
+
+      <div id="searchResult" class="status">
+        অপেক্ষমাণ...
+      </div>
+
+      <button id="openFoundProfileButton" class="secondary" disabled>
+        Public Profile খুলুন
+      </button>
+
+    </section>
+
+    <section class="card">
+
+      <h2>৪. নিরাপত্তা নির্দেশনা</h2>
+
+      <p class="small">
+        • QR-এ শুধু Public Profile URL থাকবে।
+        <br>
+        • ব্যক্তিগত ইমেইল ও ফোন QR-এ রাখা হবে না।
+        <br>
+        • প্রোফাইল প্রকাশিত না থাকলে অন্যরা দেখতে পারবে না।
+        <br>
+        • QR Scanner ব্যবহারে HTTPS ও Camera Permission প্রয়োজন।
+        <br>
+        • QR লাইব্রেরি ও Scanner লাইব্রেরির জন্য ইন্টারনেট প্রয়োজন।
+      </p>
+
+    </section>
+
+    <footer class="footer">
+      AYNA BOOK ★
+      <br>
+      Your Digital World, Your Identity, Your Control.
+    </footer>
+
+  </main>
+
+  <script type="module">
+
+    import {
+      auth
+    } from "./firebase.js";
+
+    import {
+      waitForAuth
+    } from "./firebase-init.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+
+    const $ = id => document.getElementById(id);
+
+    let currentUser = null;
+    let scannedProfileURL = "";
+    let foundProfileURL = "";
+    let qrGenerated = false;
+
+
+    function setStatus(id, message) {
+      $(id).textContent = message;
+    }
+
+
+    function createProfileURL(uid) {
+
+      if (!uid || typeof uid !== "string" || uid.length > 128) {
+        throw new Error("সঠিক UID পাওয়া যায়নি।");
+      }
+
+      const url = new URL(
+        "./public-profile.html",
+        window.location.href
+      );
+
+      url.searchParams.set("uid", uid);
+
+      return url.href;
+    }
+
+
+    function validateProfileURL(rawURL) {
+
+      let url;
+
+      try {
+        url = new URL(rawURL);
+      } catch {
+        throw new Error("QR লিংক সঠিক নয়।");
+      }
+
+      if (url.origin !== window.location.origin) {
+        throw new Error("এটি AYNA BOOK-এর নিজস্ব ওয়েবসাইটের লিংক নয়।");
+      }
+
+      const expectedPath = new URL(
+        "./public-profile.html",
+        window.location.href
+      ).pathname;
+
+      if (url.pathname !== expectedPath) {
+        throw new Error("এটি AYNA BOOK Public Profile QR নয়।");
+      }
+
+      const uid = url.searchParams.get("uid");
+
+      if (!uid || uid.length > 128) {
+        throw new Error("Public Profile UID পাওয়া যায়নি।");
+      }
+
+      return url.href;
+    }
+
+
+    async function generateQR() {
+
+      if (!currentUser) {
+        setStatus("qrStatus", "প্রথমে লগইন করুন।");
+        return;
+      }
+
+      try {
+
+        await window.AYNA_QR.generateProfileQR(
+          "qrDisplay",
+          currentUser.uid
+        );
+
+        const url = createProfileURL(currentUser.uid);
+
+        $("profileURL").textContent = url;
+
+        $("downloadQRButton").disabled = false;
+        $("copyQRLinkButton").disabled = false;
+        $("shareQRLinkButton").disabled = false;
+
+        qrGenerated = true;
+
+        setStatus(
+          "qrStatus",
+          "QR তৈরি হয়েছে। Public Profile Settings থেকে প্রোফাইল প্রকাশ নিশ্চিত করুন।"
+        );
+
+      } catch (error) {
+
+        setStatus(
+          "qrStatus",
+          "QR তৈরি করা যায়নি: " + error.message
+        );
+
+      }
+    }
+
+
+    $("generateQRButton").addEventListener(
+      "click",
+      generateQR
+    );
+
+
+    $("downloadQRButton").addEventListener(
+      "click",
+      async () => {
+
+        if (!qrGenerated) return;
+
+        try {
+
+          await window.AYNA_QR.downloadProfileQR(
+            "qrDisplay"
+          );
+
+          setStatus("qrStatus", "QR ডাউনলোড শুরু হয়েছে।");
+
+        } catch (error) {
+
+          setStatus("qrStatus", error.message);
+
+        }
+      }
+    );
+
+
+    $("copyQRLinkButton").addEventListener(
+      "click",
+      async () => {
+
+        if (!currentUser) return;
+
+        try {
+
+          await window.AYNA_QR.copyProfileLink();
+
+          setStatus("qrStatus", "Profile Link কপি হয়েছে।");
+
+        } catch (error) {
+
+          setStatus("qrStatus", error.message);
+
+        }
+      }
+    );
+
+
+    $("shareQRLinkButton").addEventListener(
+      "click",
+      async () => {
+
+        if (!currentUser) return;
+
+        try {
+
+          await window.AYNA_QR.shareProfileLink();
+
+          setStatus("qrStatus", "Share প্রক্রিয়া সম্পন্ন হয়েছে।");
+
+        } catch (error) {
+
+          if (error.name !== "AbortError") {
+            setStatus("qrStatus", error.message);
+          }
+
+        }
+      }
+    );
+
+
+    $("startScanButton").addEventListener(
+      "click",
+      async () => {
+
+        try {
+
+          await window.AYNA_QR.startScanner(
+            "qrReader",
+
+            result => {
+
+              scannedProfileURL = result.url;
+
+              $("openScannedButton").disabled = false;
+
+              setStatus(
+                "scanStatus",
+                "QR স্ক্যান সফল। UID: " + result.uid
+              );
+
+              $("stopScanButton").disabled = true;
+              $("startScanButton").disabled = false;
+
+            },
+
+            error => {
+
+              setStatus(
+                "scanStatus",
+                error.message
+              );
+
+            }
+          );
+
+          $("startScanButton").disabled = true;
+          $("stopScanButton").disabled = false;
+
+          setStatus(
+            "scanStatus",
+            "ক্যামেরা চালু হয়েছে। QR কোড স্ক্যান করুন।"
+          );
+
+        } catch (error) {
+
+          setStatus(
+            "scanStatus",
+            "ক্যামেরা চালু হয়নি: " + error.message
+          );
+
+        }
+      }
+    );
+
+
+    $("stopScanButton").addEventListener(
+      "click",
+      async () => {
+
+        try {
+
+          await window.AYNA_QR.stopScanner();
+
+          $("startScanButton").disabled = false;
+          $("stopScanButton").disabled = true;
+
+          setStatus(
+            "scanStatus",
+            "ক্যামেরা বন্ধ হয়েছে।"
+          );
+
+        } catch (error) {
+
+          setStatus("scanStatus", error.message);
+
+        }
+      }
+    );
+
+
+    $("openScannedButton").addEventListener(
+      "click",
+      () => {
+
+        if (!scannedProfileURL) return;
+
+        try {
+
+          const safeURL = validateProfileURL(
+            scannedProfileURL
+          );
+
+          window.location.assign(safeURL);
+
+        } catch (error) {
+
+          setStatus("scanStatus", error.message);
+
+        }
+      }
+    );
+
+
+    $("findProfileButton").addEventListener(
+      "click",
+      () => {
+
+        try {
+
+          const uid = $("searchUID").value.trim();
+
+          foundProfileURL = createProfileURL(uid);
+
+          $("searchResult").textContent =
+            foundProfileURL;
+
+          $("openFoundProfileButton").disabled = false;
+
+        } catch (error) {
+
+          foundProfileURL = "";
+
+          $("openFoundProfileButton").disabled = true;
+
+          setStatus(
+            "searchResult",
+            error.message
+          );
+
+        }
+      }
+    );
+
+
+    $("openFoundProfileButton").addEventListener(
+      "click",
+      () => {
+
+        if (!foundProfileURL) return;
+
+        window.location.assign(
+          validateProfileURL(foundProfileURL)
+        );
+
+      }
+    );
+
+
+    async function initialize() {
+
+      try {
+
+        await waitForAuth();
+
+        onAuthStateChanged(auth, user => {
+
+          currentUser = user;
+
+          if (!user) {
+
+            $("profileName").textContent = "Guest User";
+
+            $("generateQRButton").disabled = true;
+
+            setStatus(
+              "qrStatus",
+              "লগইন নেই। QR তৈরি করতে লগইন করুন।"
+            );
+
+            return;
+          }
+
+          $("profileName").textContent =
+            user.displayName || "AYNA BOOK User";
+
+          $("generateQRButton").disabled = false;
+
+          generateQR();
+
+        });
+
+      } catch (error) {
+
+        setStatus(
+          "qrStatus",
+          "Firebase সংযোগ সমস্যা: " + error.message
+        );
+
+      }
+    }
+
+
+    window.addEventListener("beforeunload", () => {
+
+      window.AYNA_QR?.stopScanner().catch(() => {});
+
+    });
+
+
+    initialize();
+
+  </script>
+
+  <script type="module" src="./qr-global.js"></script>
+
+</body>
+</html>
