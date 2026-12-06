@@ -9,6 +9,60 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid"
       }
+    },
+
+    "publicProfiles": {
+      "$uid": {
+        ".read": "(auth != null && auth.uid === $uid) || (data.child('enabled').val() === true && data.child('visibility').val() === 'public')",
+
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+
+        ".validate": "newData.hasChildren(['displayName', 'visibility', 'enabled'])",
+
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+        },
+
+        "username": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+
+        "country": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+
+        "photoURL": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "coverURL": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "website": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "visibility": {
+          ".validate": "newData.val() === 'public'"
+        },
+
+        "enabled": {
+          ".validate": "newData.val() === true"
+        },
+
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
