@@ -4,206 +4,353 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="AYNA BOOK-এ নতুন অ্যাকাউন্ট তৈরি করুন।">
 
-  <title>রেজিস্ট্রেশন — AYNA BOOK</title>
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Create your AYNA BOOK global account">
 
-  <link rel="stylesheet" href="./styles.css">
+  <title>Registration | AYNA BOOK ★</title>
 
   <style>
+    :root {
+      --bg: #08090d;
+      --panel: #11131b;
+      --gold: #ffd700;
+      --gold2: #c99b22;
+      --white: #ffffff;
+      --muted: #a9adba;
+      --border: rgba(255, 215, 0, 0.27);
+      --danger: #ff6b6b;
+      --success: #38d996;
+    }
+
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
       min-height: 100vh;
+      padding: 22px 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(
+          circle at 50% 0%,
+          rgba(255, 215, 0, 0.10),
+          transparent 38%
+        ),
+        var(--bg);
+      color: var(--white);
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
     }
 
-    .register-wrapper {
-      width: min(100% - 28px, 540px);
-      margin: 35px auto;
+    button,
+    input,
+    select {
+      font: inherit;
     }
 
-    .register-card {
-      padding: 26px;
-      border: 1px solid rgba(232, 207, 121, .35);
-      border-radius: 18px;
-      background: rgba(20, 20, 20, .96);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
-    }
-
-    .register-heading {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .register-heading h1 {
-      color: #e8cf79;
-      margin-bottom: 8px;
-    }
-
-    .register-heading p {
-      color: #ccc;
-      line-height: 1.6;
-    }
-
-    .register-card label {
-      display: block;
-      margin: 15px 0 7px;
-      color: #eee;
-      font-size: 14px;
-    }
-
-    .register-card input,
-    .register-card select {
+    .container {
       width: 100%;
-      min-height: 46px;
-      padding: 11px 13px;
-      border: 1px solid #555;
-      border-radius: 9px;
-      background: #101010;
-      color: #fff;
+      max-width: 540px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-logo {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 23px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 37px;
+      font-weight: 900;
+      background: linear-gradient(145deg, #25200c, #11131b);
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.15);
+    }
+
+    .brand h1 {
+      color: var(--gold);
+      font-size: clamp(29px, 7vw, 38px);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .brand p {
+      margin-top: 9px;
+      color: var(--muted);
       font-size: 15px;
     }
 
-    .register-card input:focus,
-    .register-card select:focus {
-      outline: 2px solid #c8a94d;
-      border-color: #e8cf79;
+    .card {
+      padding: 27px 23px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #151722, #0f1118);
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.45);
+    }
+
+    .card h2 {
+      text-align: center;
+      font-size: 27px;
+      margin-bottom: 9px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 24px;
     }
 
     .photo-area {
       text-align: center;
-      margin: 15px 0;
+      margin-bottom: 25px;
     }
 
     .photo-preview {
-      width: 112px;
-      height: 112px;
+      width: 116px;
+      height: 116px;
       display: block;
-      margin: 12px auto;
-      border-radius: 50%;
-      border: 2px solid #e8cf79;
+      margin: 0 auto 13px;
       object-fit: cover;
-      background: #252525;
-    }
-
-    .photo-placeholder {
-      width: 112px;
-      height: 112px;
-      display: grid;
-      place-items: center;
-      margin: 12px auto;
       border-radius: 50%;
-      border: 2px dashed #a98b3f;
-      color: #e8cf79;
-      font-size: 13px;
+      border: 3px solid var(--gold);
+      background: #202330;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.13);
     }
 
-    .password-row {
+    .photo-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 10px 19px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .photo-label:active {
+      background: rgba(255, 215, 0, 0.12);
+    }
+
+    .photo-help {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .required {
+      color: #ff7979;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border: 1px solid #363a48;
+      border-radius: 11px;
+      outline: none;
+      background: #090b12;
+      color: var(--white);
+      font-size: 15px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.09);
+    }
+
+    .field input::placeholder {
+      color: #777c89;
+    }
+
+    .field select option {
+      background: #11131b;
+      color: white;
+    }
+
+    .password-wrap {
       position: relative;
     }
 
-    .password-row input {
-      padding-right: 65px;
+    .password-wrap input {
+      padding-right: 80px;
     }
 
-    .password-toggle {
+    .show-password {
       position: absolute;
-      right: 8px;
       top: 50%;
+      right: 9px;
       transform: translateY(-50%);
       border: 0;
+      padding: 9px;
       background: transparent;
-      color: #e8cf79;
+      color: var(--gold);
       cursor: pointer;
-      padding: 8px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
-    .terms-row {
-      display: flex !important;
+    .terms {
+      display: flex;
       align-items: flex-start;
-      gap: 9px;
-      line-height: 1.6;
-      margin: 20px 0 !important;
+      gap: 10px;
+      margin: 20px 0;
+      color: #c5c7d0;
+      font-size: 14px;
+      line-height: 1.7;
     }
 
-    .terms-row input {
-      width: 18px;
-      min-height: 18px;
-      margin-top: 3px;
+    .terms input {
+      width: 19px;
+      height: 19px;
       flex-shrink: 0;
+      margin-top: 2px;
+      accent-color: var(--gold);
     }
 
-    .terms-row a {
-      color: #e8cf79;
+    .terms a {
+      color: var(--gold);
+      text-decoration: none;
     }
 
-    .register-message {
+    .submit-button {
+      width: 100%;
+      min-height: 58px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(100deg, #b8860b, #ffd700, #e6b800);
+      color: #111;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 22px rgba(255, 215, 0, 0.16);
+    }
+
+    .submit-button:active {
+      transform: scale(0.98);
+    }
+
+    .submit-button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .status {
       display: none;
-      padding: 12px;
-      margin: 14px 0;
-      border-radius: 9px;
-      border: 1px solid #a98b3f;
-      background: #211d10;
-      color: #f1d985;
-      line-height: 1.6;
+      margin: 17px 0;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.7;
       overflow-wrap: anywhere;
     }
 
-    #registerButton {
-      width: 100%;
-      min-height: 48px;
-      border: 0;
-      border-radius: 9px;
-      background: linear-gradient(120deg, #b28b32, #f0d77f);
-      color: #111;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
+    .status[data-status="success"],
+    .status[data-status="info"] {
+      display: block;
+      background: rgba(56, 217, 150, 0.10);
+      border: 1px solid rgba(56, 217, 150, 0.35);
+      color: #a7f5d3;
     }
 
-    #registerButton:disabled {
-      opacity: .6;
-      cursor: not-allowed;
+    .status[data-status="error"] {
+      display: block;
+      background: rgba(255, 107, 107, 0.10);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+      color: #ffaaaa;
     }
 
-    .login-link {
+    .status[data-status="warning"] {
+      display: block;
+      background: rgba(255, 215, 0, 0.10);
+      border: 1px solid var(--border);
+      color: #ffe783;
+    }
+
+    .login-box {
       text-align: center;
-      margin-top: 20px;
-      color: #ccc;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+      margin-top: 22px;
     }
 
-    .login-link a {
-      color: #e8cf79;
+    .login-box a {
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: none;
     }
 
-    .loading-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(0, 0, 0, .8);
-      color: #e8cf79;
-      align-items: center;
-      justify-content: center;
+    .security-note {
+      margin-top: 21px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(255, 215, 0, 0.045);
+      border: 1px solid rgba(255, 215, 0, 0.12);
+      color: #b9b9c2;
+      font-size: 13px;
+      line-height: 1.8;
       text-align: center;
-      font-size: 17px;
     }
 
-    .loading-overlay.active {
-      display: flex;
+    footer {
+      text-align: center;
+      margin-top: 22px;
+      color: #747987;
+      font-size: 13px;
+      line-height: 1.8;
     }
 
-    @media (max-width: 480px) {
-      .register-card {
-        padding: 18px;
+    footer strong {
+      color: var(--gold);
+    }
+
+    @media (max-width: 380px) {
+      .card {
+        padding: 22px 16px;
       }
 
-      .register-wrapper {
-        margin: 18px auto;
+      .card h2 {
+        font-size: 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
       }
     }
   </style>
@@ -211,236 +358,340 @@
 
 <body>
 
-  <!-- HEADER -->
-  <header class="top">
-    <a class="brand" href="./index.html">
-      AYNA <span>BOOK</span>
-    </a>
+  <main class="container">
 
-    <nav>
-      <a href="./index.html">হোম</a>
-    </nav>
-  </header>
+    <!-- BRAND -->
+    <header class="brand">
 
-  <!-- REGISTRATION -->
-  <main class="register-wrapper">
+      <div class="brand-logo">A★</div>
 
-    <section class="register-card">
+      <h1>AYNA BOOK</h1>
 
-      <div class="register-heading">
-        <h1>নতুন অ্যাকাউন্ট তৈরি করুন</h1>
-        <p>
-          AYNA BOOK পরিবারের সদস্য হতে আপনার তথ্য পূরণ করুন।
-        </p>
-      </div>
+      <p>Connect • Share • Create</p>
 
-      <div
-        id="registerMessage"
-        class="register-message"
-        role="status"
-        aria-live="polite">
-      </div>
+    </header>
 
+
+    <!-- REGISTRATION CARD -->
+    <section class="card">
+
+      <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+
+      <p class="subtitle">
+        AYNA BOOK-এর বিশ্বব্যাপী ডিজিটাল কমিউনিটিতে
+        আপনাকে স্বাগতম।
+      </p>
+
+
+      <!-- REGISTRATION FORM -->
       <form id="registerForm" novalidate>
 
         <!-- PROFILE PHOTO -->
         <div class="photo-area">
 
-          <label for="profilePhoto">
-            প্রোফাইল ছবি (ঐচ্ছিক)
+          <img
+            id="profilePhotoPreview"
+            class="photo-preview"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='116' viewBox='0 0 116 116'%3E%3Crect width='116' height='116' rx='58' fill='%23202330'/%3E%3Ccircle cx='58' cy='42' r='21' fill='%23ffd700' opacity='.75'/%3E%3Cpath d='M18 108c4-26 20-39 40-39s36 13 40 39' fill='%23ffd700' opacity='.75'/%3E%3C/svg%3E"
+            alt="Profile photo preview"
+          >
+
+          <label
+            class="photo-label"
+            for="profilePhoto"
+          >
+            📷 প্রোফাইল ছবি নির্বাচন করুন
           </label>
 
-          <div id="photoPlaceholder" class="photo-placeholder">
-            ছবি নির্বাচন করুন
-          </div>
-
-          <img
-            id="previewImage"
-            class="photo-preview"
-            alt="প্রোফাইল ছবির প্রিভিউ"
-            hidden>
-
           <input
-            id="profilePhoto"
             type="file"
-            accept="image/jpeg,image/png,image/webp">
+            id="profilePhoto"
+            name="profilePhoto"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          >
 
-          <small>
-            JPG, PNG অথবা WEBP; সর্বোচ্চ ৫ MB।
-          </small>
+          <p class="photo-help">
+            JPG, PNG অথবা WebP • সর্বোচ্চ ৫ MB
+          </p>
 
         </div>
+
 
         <!-- FULL NAME -->
-        <label for="regFullName">
-          পূর্ণ নাম
-        </label>
+        <div class="field">
 
-        <input
-          id="regFullName"
-          name="fullName"
-          type="text"
-          minlength="2"
-          maxlength="80"
-          autocomplete="name"
-          placeholder="আপনার পূর্ণ নাম লিখুন"
-          required>
+          <label for="fullName">
+            পূর্ণ নাম <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            placeholder="আপনার সম্পূর্ণ নাম লিখুন"
+            autocomplete="name"
+            minlength="2"
+            maxlength="80"
+            required
+          >
+
+        </div>
+
 
         <!-- EMAIL -->
-        <label for="regEmail">
-          Gmail / ইমেইল
-        </label>
+        <div class="field">
 
-        <input
-          id="regEmail"
-          name="email"
-          type="email"
-          autocomplete="email"
-          placeholder="example@gmail.com"
-          required>
+          <label for="registerEmail">
+            Gmail / Email Address <span class="required">*</span>
+          </label>
+
+          <input
+            type="email"
+            id="registerEmail"
+            name="email"
+            placeholder="example@gmail.com"
+            autocomplete="email"
+            maxlength="254"
+            required
+          >
+
+        </div>
+
 
         <!-- COUNTRY -->
-        <label for="regCountry">
-          দেশ নির্বাচন করুন
-        </label>
+        <div class="field">
 
-        <select
-          id="regCountry"
-          name="country"
-          autocomplete="country-name"
-          required>
+          <label for="country">
+            দেশ নির্বাচন করুন <span class="required">*</span>
+          </label>
 
-          <option value="">দেশ নির্বাচন করুন</option>
-          <option value="Bangladesh">বাংলাদেশ</option>
-          <option value="India">ভারত</option>
-          <option value="Pakistan">পাকিস্তান</option>
-          <option value="United States">যুক্তরাষ্ট্র</option>
-          <option value="United Kingdom">যুক্তরাজ্য</option>
-          <option value="Saudi Arabia">সৌদি আরব</option>
-          <option value="United Arab Emirates">সংযুক্ত আরব আমিরাত</option>
-          <option value="Malaysia">মালয়েশিয়া</option>
-          <option value="Canada">কানাডা</option>
-          <option value="Australia">অস্ট্রেলিয়া</option>
-          <option value="Other">অন্যান্য</option>
+          <select
+            id="country"
+            name="country"
+            required
+          >
 
-        </select>
+            <option value="">আপনার দেশ নির্বাচন করুন</option>
+
+            <option value="Bangladesh">Bangladesh</option>
+            <option value="India">India</option>
+            <option value="Pakistan">Pakistan</option>
+            <option value="Nepal">Nepal</option>
+            <option value="Bhutan">Bhutan</option>
+            <option value="Sri Lanka">Sri Lanka</option>
+            <option value="Maldives">Maldives</option>
+            <option value="Afghanistan">Afghanistan</option>
+            <option value="Saudi Arabia">Saudi Arabia</option>
+            <option value="United Arab Emirates">United Arab Emirates</option>
+            <option value="Qatar">Qatar</option>
+            <option value="Kuwait">Kuwait</option>
+            <option value="Oman">Oman</option>
+            <option value="United States">United States</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Canada">Canada</option>
+            <option value="Australia">Australia</option>
+            <option value="Germany">Germany</option>
+            <option value="France">France</option>
+            <option value="Italy">Italy</option>
+            <option value="Japan">Japan</option>
+            <option value="South Korea">South Korea</option>
+            <option value="China">China</option>
+            <option value="Singapore">Singapore</option>
+            <option value="Malaysia">Malaysia</option>
+            <option value="Indonesia">Indonesia</option>
+            <option value="Other">Other Country</option>
+
+          </select>
+
+        </div>
+
 
         <!-- PHONE -->
-        <label for="regPhone">
-          মোবাইল নম্বর
-        </label>
+        <div class="field">
 
-        <input
-          id="regPhone"
-          name="phone"
-          type="tel"
-          autocomplete="tel"
-          placeholder="+8801XXXXXXXXX"
-          required>
+          <label for="phone">
+            মোবাইল নম্বর
+          </label>
+
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="+8801XXXXXXXXX"
+            autocomplete="tel"
+            maxlength="20"
+          >
+
+        </div>
+
 
         <!-- PASSWORD -->
-        <label for="regPassword">
-          পাসওয়ার্ড
-        </label>
+        <div class="field">
 
-        <div class="password-row">
-          <input
-            id="regPassword"
-            name="password"
-            type="password"
-            minlength="8"
-            autocomplete="new-password"
-            placeholder="কমপক্ষে ৮ অক্ষর"
-            required>
+          <label for="registerPassword">
+            Password <span class="required">*</span>
+          </label>
 
-          <button
-            id="toggleRegPassword"
-            class="password-toggle"
-            type="button"
-            aria-label="পাসওয়ার্ড দেখুন">
-            দেখুন
-          </button>
+          <div class="password-wrap">
+
+            <input
+              type="password"
+              id="registerPassword"
+              name="password"
+              placeholder="৮ থেকে ৫০ অক্ষরের পাসওয়ার্ড"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="50"
+              required
+            >
+
+            <button
+              type="button"
+              class="show-password"
+              data-toggle-password="registerPassword"
+            >
+              দেখুন
+            </button>
+
+          </div>
+
         </div>
+
 
         <!-- CONFIRM PASSWORD -->
-        <label for="regConfirmPassword">
-          পাসওয়ার্ড নিশ্চিত করুন
-        </label>
+        <div class="field">
 
-        <div class="password-row">
-          <input
-            id="regConfirmPassword"
-            name="confirmPassword"
-            type="password"
-            minlength="8"
-            autocomplete="new-password"
-            placeholder="পাসওয়ার্ড আবার লিখুন"
-            required>
+          <label for="confirmPassword">
+            Confirm Password <span class="required">*</span>
+          </label>
 
-          <button
-            id="toggleRegConfirmPassword"
-            class="password-toggle"
-            type="button"
-            aria-label="পাসওয়ার্ড দেখুন">
-            দেখুন
-          </button>
+          <div class="password-wrap">
+
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              placeholder="পাসওয়ার্ড আবার লিখুন"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="50"
+              required
+            >
+
+            <button
+              type="button"
+              class="show-password"
+              data-toggle-password="confirmPassword"
+            >
+              দেখুন
+            </button>
+
+          </div>
+
         </div>
 
+
         <!-- TERMS -->
-        <label class="terms-row" for="termsCheckbox">
+        <div class="terms">
 
           <input
-            id="termsCheckbox"
-            name="terms"
             type="checkbox"
-            required>
+            id="acceptTerms"
+            name="terms"
+            required
+          >
 
-          <span>
+          <label for="acceptTerms">
             আমি AYNA BOOK-এর
-            <a href="./terms.html">শর্তাবলি</a>
+            <a href="./terms.html">Terms & Conditions</a>
             এবং
-            <a href="./privacy.html">গোপনীয়তা নীতি</a>
-            মেনে নিচ্ছি।
-          </span>
+            <a href="./privacy.html">Privacy Policy</a>
+            পড়েছি এবং সম্মতি দিচ্ছি।
+          </label>
 
-        </label>
+        </div>
+
+
+        <!-- STATUS -->
+        <div
+          id="authStatus"
+          class="status"
+          aria-live="polite"
+        ></div>
+
 
         <!-- SUBMIT -->
         <button
+          type="submit"
           id="registerButton"
-          type="submit">
-
-          অ্যাকাউন্ট তৈরি করুন
-
+          class="submit-button"
+        >
+          ✨ অ্যাকাউন্ট তৈরি করুন
         </button>
 
       </form>
 
-      <div class="login-link">
-        আগে থেকেই অ্যাকাউন্ট আছে?
-        <a href="./index.html#account">লগইন করুন</a>
+
+      <!-- LOGIN LINK -->
+      <div class="login-box">
+
+        ইতিমধ্যে আপনার অ্যাকাউন্ট আছে?
+
+        <br>
+
+        <a href="./login.html">
+          🔐 Login করুন
+        </a>
+
+      </div>
+
+
+      <!-- SECURITY INFORMATION -->
+      <div class="security-note">
+
+        🔒 আপনার অ্যাকাউন্টের নিরাপত্তা আমাদের অগ্রাধিকার।
+
+        <br>
+
+        Registration-এর পর আপনার Gmail-এ Verification Link পাঠানো হবে।
+
+        <br>
+
+        Gmail-এর Inbox অথবা Spam/Junk Folder পরীক্ষা করুন।
+
       </div>
 
     </section>
 
+
+    <!-- FOOTER -->
+    <footer>
+
+      <strong>AYNA BOOK ★</strong>
+
+      <br>
+
+      Your Digital World, Your Identity, Your Control.
+
+      <br>
+
+      © <span id="currentYear"></span> AYNA BOOK
+
+    </footer>
+
   </main>
 
-  <!-- LOADING -->
-  <div
-    id="loadingOverlay"
-    class="loading-overlay"
-    role="status"
-    aria-live="polite">
 
-    <div>
-      <p>AYNA BOOK অ্যাকাউন্ট তৈরি হচ্ছে...</p>
-      <p>অনুগ্রহ করে অপেক্ষা করুন।</p>
-    </div>
+  <!-- FIREBASE MODULES -->
+  <script type="module" src="./firebase-init.js"></script>
+  <script type="module" src="./auth.js"></script>
 
-  </div>
 
-  <!-- REGISTRATION SCRIPT -->
-  <script type="module" src="./register.js"></script>
+  <script>
+    document.getElementById("currentYear").textContent =
+      new Date().getFullYear();
+  </script>
 
 </body>
 </html>
