@@ -1,0 +1,1019 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080a10">
+
+  <title>AYNA BOOK — Admin QR Monitoring</title>
+
+  <style>
+    :root {
+      --bg:#080a10;
+      --panel:#151821;
+      --panel2:#202431;
+      --gold:#ffd700;
+      --white:#fff;
+      --muted:#a9afbd;
+      --border:rgba(255,215,0,.25);
+      --green:#26ce83;
+      --red:#ff5c68;
+      --orange:#ffad42;
+    }
+
+    * {
+      box-sizing:border-box;
+    }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--white);
+      font-family:Arial,"Noto Sans Bengali",sans-serif;
+    }
+
+    header {
+      position:sticky;
+      top:0;
+      z-index:5;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:17px;
+      background:#10131b;
+      border-bottom:1px solid var(--border);
+    }
+
+    .brand {
+      font-size:20px;
+      font-weight:900;
+    }
+
+    .brand span {
+      color:var(--gold);
+    }
+
+    a {
+      color:var(--gold);
+      text-decoration:none;
+    }
+
+    main {
+      width:min(100%,1000px);
+      margin:auto;
+      padding:17px 13px 40px;
+    }
+
+    .hero {
+      padding:22px 17px;
+      background:linear-gradient(135deg,#29230e,#171923);
+      border:1px solid var(--border);
+      border-radius:15px;
+      margin-bottom:17px;
+    }
+
+    h1 {
+      color:var(--gold);
+      font-size:23px;
+      margin:0 0 10px;
+    }
+
+    h2 {
+      color:var(--gold);
+      font-size:18px;
+      margin:0 0 14px;
+    }
+
+    .muted {
+      color:var(--muted);
+      line-height:1.7;
+    }
+
+    .panel {
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:13px;
+      padding:17px;
+      margin-bottom:14px;
+    }
+
+    .status {
+      padding:13px;
+      border:1px solid var(--border);
+      background:var(--panel2);
+      border-radius:9px;
+      line-height:1.6;
+      overflow-wrap:anywhere;
+    }
+
+    .success {
+      border-color:var(--green);
+    }
+
+    .danger {
+      border-color:var(--red);
+    }
+
+    .warning {
+      border-color:var(--orange);
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+    }
+
+    .stat {
+      background:var(--panel2);
+      padding:15px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.07);
+    }
+
+    .stat-label {
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .stat-value {
+      color:var(--gold);
+      font-size:27px;
+      font-weight:900;
+    }
+
+    .toolbar {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    button {
+      padding:12px 15px;
+      min-height:45px;
+      border-radius:9px;
+      border:1px solid var(--gold);
+      background:var(--gold);
+      color:#15120a;
+      font-weight:800;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    button.secondary {
+      background:transparent;
+      color:var(--gold);
+    }
+
+    button:disabled {
+      opacity:.45;
+      cursor:not-allowed;
+    }
+
+    input,select {
+      width:100%;
+      padding:13px;
+      border:1px solid var(--border);
+      border-radius:9px;
+      background:var(--panel2);
+      color:var(--white);
+      font-size:15px;
+      outline:none;
+      margin:5px 0 12px;
+    }
+
+    label {
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .record {
+      padding:14px;
+      margin-top:10px;
+      background:var(--panel2);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:10px;
+      overflow-wrap:anywhere;
+    }
+
+    .record-title {
+      color:var(--gold);
+      font-weight:800;
+      margin-bottom:7px;
+    }
+
+    .record-meta {
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.7;
+    }
+
+    .empty {
+      padding:22px 12px;
+      color:var(--muted);
+      text-align:center;
+      border:1px dashed var(--border);
+      border-radius:10px;
+    }
+
+    footer {
+      padding:24px 10px;
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.8;
+    }
+
+    [hidden] {
+      display:none !important;
+    }
+
+    @media(min-width:650px) {
+      .stats {
+        grid-template-columns:repeat(4,minmax(0,1fr));
+      }
+    }
+
+    @media(max-width:480px) {
+      .brand {
+        font-size:17px;
+      }
+
+      h1 {
+        font-size:20px;
+      }
+
+      .toolbar button {
+        width:100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">🌐 AYNA <span>BOOK</span></div>
+  <a href="./index.html">← Home</a>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>🛡 Admin QR Monitoring</h1>
+
+    <p class="muted">
+      AYNA BOOK QR Activity, Public Profile Verification,
+      Audit Records এবং Security Events পর্যবেক্ষণ।
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>🔐 Admin Authorization</h2>
+
+    <div id="authStatus" class="status">
+      Authentication যাচাই হচ্ছে...
+    </div>
+  </section>
+
+  <section id="deniedPanel" class="panel" hidden>
+    <h2>⛔ Access Restricted</h2>
+
+    <p class="muted">
+      আপনার অ্যাকাউন্টের Admin Permission পাওয়া যায়নি।
+      এই Dashboard শুধু অনুমোদিত Admin ব্যবহার করতে পারবেন।
+    </p>
+
+    <div class="toolbar">
+      <button id="loginButton">Login</button>
+      <button id="homeButton" class="secondary">Home</button>
+    </div>
+  </section>
+
+  <section id="adminDashboard" hidden>
+
+    <section class="panel">
+      <h2>📊 QR Activity Statistics</h2>
+
+      <div class="stats">
+
+        <div class="stat">
+          <div class="stat-label">Total Records</div>
+          <div class="stat-value" id="totalCount">0</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">QR Generated</div>
+          <div class="stat-value" id="generatedCount">0</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">QR Scanned</div>
+          <div class="stat-value" id="scannedCount">0</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">Security Alerts</div>
+          <div class="stat-value" id="securityCount">0</div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>🔎 Audit Record Search</h2>
+
+      <label for="targetUID">User UID</label>
+
+      <input
+        id="targetUID"
+        type="text"
+        maxlength="128"
+        placeholder="অনুমোদিত ব্যবহারকারীর UID লিখুন"
+        autocomplete="off"
+      >
+
+      <label for="eventFilter">Activity Type</label>
+
+      <select id="eventFilter">
+        <option value="ALL">সব কার্যক্রম</option>
+        <option value="QR_GENERATED">QR তৈরি</option>
+        <option value="QR_SCANNED">QR স্ক্যান</option>
+        <option value="PUBLIC_PROFILE_VERIFIED">Profile Verified</option>
+        <option value="PUBLIC_PROFILE_VERIFICATION_FAILED">Verification Failed</option>
+        <option value="PROFILE_LINK_COPIED">Link Copy</option>
+        <option value="PROFILE_LINK_SHARED">Link Share</option>
+        <option value="SECURITY_ACCESS_DENIED">Security Alert</option>
+      </select>
+
+      <div class="toolbar">
+        <button id="searchButton">Search Records</button>
+        <button id="refreshButton" class="secondary">Refresh</button>
+        <button id="downloadButton" class="secondary">Download JSON</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>🕒 Audit Records</h2>
+
+      <div id="recordsList">
+        <div class="empty">
+          Audit Records লোড করুন।
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>📋 Admin Diagnostic</h2>
+
+      <div id="diagnostic" class="status">
+        Admin Dashboard প্রস্তুত।
+      </div>
+    </section>
+
+  </section>
+
+</main>
+
+<footer>
+  <strong>AYNA BOOK ★</strong><br>
+  Admin • Security • Monitoring<br>
+  Connect • Share • Create
+</footer>
+
+
+<script type="module">
+
+import {
+  auth,
+  database
+} from "./firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  ref,
+  get,
+  query,
+  orderByChild,
+  limitToLast
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+import {
+  waitForAuth
+} from "./firebase-init.js";
+
+
+/* ============================================================
+   ADMIN CONFIGURATION
+
+   IMPORTANT:
+   Set this to your actual Firebase Admin UID only after
+   deciding who is authorized to administer this dashboard.
+
+   This browser-side check only controls the UI.
+   Enforce authorization in Firebase Rules or trusted backend.
+   ============================================================ */
+
+const ADMIN_CONFIG = {
+
+  authorizedUIDs: [
+    // "YOUR_VERIFIED_ADMIN_UID"
+  ],
+
+  adminRoleNode: "adminRoles",
+
+  auditNode: "qrAuditLogs",
+
+  maxRecords: 100
+};
+
+
+/* ------------------------------------------------------------
+   1. STATE
+------------------------------------------------------------ */
+
+let currentUser = null;
+
+let records = [];
+
+let isAdmin = false;
+
+
+/* ------------------------------------------------------------
+   2. ELEMENTS
+------------------------------------------------------------ */
+
+const $ = id => document.getElementById(id);
+
+
+/* ------------------------------------------------------------
+   3. SAFE TEXT
+------------------------------------------------------------ */
+
+function makeText(tag, value, className = "") {
+
+  const element = document.createElement(tag);
+
+  element.textContent = String(value ?? "");
+
+  if (className) {
+    element.className = className;
+  }
+
+  return element;
+}
+
+
+function setStatus(element, message, type = "") {
+
+  element.textContent = message;
+
+  element.className = "status " + type;
+}
+
+
+/* ------------------------------------------------------------
+   4. CHECK ADMIN ROLE
+------------------------------------------------------------ */
+
+async function checkAdminPermission(user) {
+
+  if (!user) {
+    return false;
+  }
+
+  if (ADMIN_CONFIG.authorizedUIDs.includes(user.uid)) {
+    return true;
+  }
+
+  /*
+    Optional Firebase admin role lookup.
+
+    The adminRoles/{uid} record must be controlled
+    by trusted server-side administration, not by users.
+  */
+
+  try {
+
+    const roleRef = ref(
+      database,
+      `${ADMIN_CONFIG.adminRoleNode}/${user.uid}`
+    );
+
+    const snapshot = await get(roleRef);
+
+    if (!snapshot.exists()) {
+      return false;
+    }
+
+    const role = snapshot.val();
+
+    return (
+      role === "admin" ||
+      role?.role === "admin" &&
+      role?.enabled === true
+    );
+
+  } catch (error) {
+
+    console.error(
+      "[AYNA ADMIN] Permission check failed:",
+      error
+    );
+
+    return false;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   5. LOAD USER AUDIT RECORDS
+------------------------------------------------------------ */
+
+async function loadAuditRecords(uid) {
+
+  if (!isAdmin) {
+    throw new Error("Admin permission required.");
+  }
+
+  if (
+    typeof uid !== "string" ||
+    !/^[A-Za-z0-9_-]{1,128}$/.test(uid)
+  ) {
+    throw new Error("Invalid User UID.");
+  }
+
+  const auditQuery = query(
+    ref(
+      database,
+      `${ADMIN_CONFIG.auditNode}/${uid}`
+    ),
+
+    orderByChild("timestamp"),
+
+    limitToLast(ADMIN_CONFIG.maxRecords)
+  );
+
+  const snapshot = await get(auditQuery);
+
+  const output = [];
+
+  snapshot.forEach(child => {
+
+    output.push({
+      ...child.val(),
+      databaseKey: child.key
+    });
+
+  });
+
+  return output.sort(
+    (a,b) => Number(b.timestamp) - Number(a.timestamp)
+  );
+}
+
+
+/* ------------------------------------------------------------
+   6. FILTER RECORDS
+------------------------------------------------------------ */
+
+function getFilteredRecords() {
+
+  const type = $("eventFilter").value;
+
+  if (type === "ALL") {
+    return records;
+  }
+
+  return records.filter(
+    item => item.eventType === type
+  );
+}
+
+
+/* ------------------------------------------------------------
+   7. RENDER STATISTICS
+------------------------------------------------------------ */
+
+function renderStatistics() {
+
+  const count = type =>
+    records.filter(
+      item => item.eventType === type
+    ).length;
+
+  $("totalCount").textContent = records.length;
+
+  $("generatedCount").textContent =
+    count("QR_GENERATED");
+
+  $("scannedCount").textContent =
+    count("QR_SCANNED");
+
+  $("securityCount").textContent =
+    count("SECURITY_ACCESS_DENIED") +
+    count("PUBLIC_PROFILE_VERIFICATION_FAILED");
+}
+
+
+/* ------------------------------------------------------------
+   8. RENDER RECORDS
+------------------------------------------------------------ */
+
+function renderRecords() {
+
+  const container = $("recordsList");
+
+  container.replaceChildren();
+
+  const filtered = getFilteredRecords();
+
+  if (!filtered.length) {
+
+    container.appendChild(
+      makeText(
+        "div",
+        "কোনো Audit Record পাওয়া যায়নি।",
+        "empty"
+      )
+    );
+
+    return;
+  }
+
+  filtered.forEach(item => {
+
+    const card = document.createElement("article");
+
+    card.className = "record";
+
+    card.appendChild(
+      makeText(
+        "div",
+        item.eventType || "UNKNOWN EVENT",
+        "record-title"
+      )
+    );
+
+    card.appendChild(
+      makeText(
+        "div",
+        "UID: " + (item.uid || "Unavailable"),
+        "record-meta"
+      )
+    );
+
+    card.appendChild(
+      makeText(
+        "div",
+        "Time: " +
+          new Date(Number(item.timestamp)).toLocaleString(),
+        "record-meta"
+      )
+    );
+
+    card.appendChild(
+      makeText(
+        "div",
+        "Event ID: " + (item.eventId || item.databaseKey || "N/A"),
+        "record-meta"
+      )
+    );
+
+    const details = item.details || {};
+
+    const detailLines = [];
+
+    for (const key of [
+      "result",
+      "reason",
+      "source",
+      "targetUID",
+      "errorCode"
+    ]) {
+
+      if (
+        details[key] !== undefined &&
+        details[key] !== null
+      ) {
+
+        detailLines.push(
+          key + ": " + String(details[key])
+        );
+      }
+    }
+
+    if (detailLines.length) {
+
+      card.appendChild(
+        makeText(
+          "div",
+          detailLines.join("\n"),
+          "record-meta"
+        )
+      );
+    }
+
+    container.appendChild(card);
+  });
+}
+
+
+/* ------------------------------------------------------------
+   9. SEARCH
+------------------------------------------------------------ */
+
+async function searchRecords() {
+
+  if (!isAdmin) {
+    return;
+  }
+
+  const uid = $("targetUID").value.trim();
+
+  setStatus(
+    $("diagnostic"),
+    "Audit Records অনুসন্ধান হচ্ছে..."
+  );
+
+  $("searchButton").disabled = true;
+
+  try {
+
+    records = await loadAuditRecords(uid);
+
+    renderStatistics();
+
+    renderRecords();
+
+    setStatus(
+      $("diagnostic"),
+      "অনুসন্ধান সম্পন্ন। " +
+      records.length +
+      "টি রেকর্ড পাওয়া গেছে।",
+      "success"
+    );
+
+  } catch (error) {
+
+    records = [];
+
+    renderStatistics();
+
+    renderRecords();
+
+    setStatus(
+      $("diagnostic"),
+      error.message,
+      "danger"
+    );
+
+  } finally {
+
+    $("searchButton").disabled = false;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   10. DOWNLOAD REPORT
+------------------------------------------------------------ */
+
+function downloadReport() {
+
+  if (!isAdmin || !records.length) {
+
+    setStatus(
+      $("diagnostic"),
+      "ডাউনলোড করার মতো Audit Record নেই।",
+      "warning"
+    );
+
+    return;
+  }
+
+  const report = {
+
+    app: "AYNA BOOK",
+
+    reportType: "Admin QR Audit Report",
+
+    generatedAt: new Date().toISOString(),
+
+    adminUID: currentUser.uid,
+
+    targetUID: $("targetUID").value.trim(),
+
+    totalRecords: records.length,
+
+    records
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(report,null,2)],
+    {
+      type: "application/json"
+    }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+
+  anchor.download =
+    "ayna-book-admin-qr-audit.json";
+
+  document.body.appendChild(anchor);
+
+  anchor.click();
+
+  anchor.remove();
+
+  URL.revokeObjectURL(url);
+
+  setStatus(
+    $("diagnostic"),
+    "JSON রিপোর্ট ডাউনলোড শুরু হয়েছে।",
+    "success"
+  );
+}
+
+
+/* ------------------------------------------------------------
+   11. AUTHORIZATION UI
+------------------------------------------------------------ */
+
+function showDenied(message) {
+
+  $("adminDashboard").hidden = true;
+
+  $("deniedPanel").hidden = false;
+
+  setStatus(
+    $("authStatus"),
+    message,
+    "danger"
+  );
+}
+
+
+async function authorizeAdmin(user) {
+
+  if (!user) {
+
+    isAdmin = false;
+
+    showDenied(
+      "প্রথমে AYNA BOOK অ্যাকাউন্টে Login করুন।"
+    );
+
+    return;
+  }
+
+  const allowed = await checkAdminPermission(user);
+
+  isAdmin = allowed;
+
+  if (!allowed) {
+
+    showDenied(
+      "Admin Permission পাওয়া যায়নি। Access Denied."
+    );
+
+    return;
+  }
+
+  $("deniedPanel").hidden = true;
+
+  $("adminDashboard").hidden = false;
+
+  setStatus(
+    $("authStatus"),
+    "Admin Access Authorized. UID: " + user.uid,
+    "success"
+  );
+
+  setStatus(
+    $("diagnostic"),
+    "Admin Dashboard প্রস্তুত। User UID দিয়ে অনুসন্ধান করুন।",
+    "success"
+  );
+}
+
+
+/* ------------------------------------------------------------
+   12. BUTTON EVENTS
+------------------------------------------------------------ */
+
+$("searchButton").addEventListener(
+  "click",
+  searchRecords
+);
+
+$("refreshButton").addEventListener(
+  "click",
+  searchRecords
+);
+
+$("downloadButton").addEventListener(
+  "click",
+  downloadReport
+);
+
+$("eventFilter").addEventListener(
+  "change",
+  renderRecords
+);
+
+$("loginButton").addEventListener(
+  "click",
+  () => {
+    window.location.href = "./login.html";
+  }
+);
+
+$("homeButton").addEventListener(
+  "click",
+  () => {
+    window.location.href = "./index.html";
+  }
+);
+
+
+/* ------------------------------------------------------------
+   13. AUTHENTICATION
+------------------------------------------------------------ */
+
+try {
+
+  await waitForAuth();
+
+  onAuthStateChanged(
+    auth,
+
+    async user => {
+
+      currentUser = user || null;
+
+      if (!user) {
+
+        showDenied(
+          "Login Required."
+        );
+
+        return;
+      }
+
+      try {
+
+        await authorizeAdmin(user);
+
+      } catch (error) {
+
+        isAdmin = false;
+
+        showDenied(
+          "Admin authorization failed: " +
+          error.message
+        );
+      }
+    },
+
+    error => {
+
+      showDenied(
+        "Authentication Error: " + error.message
+      );
+    }
+  );
+
+} catch (error) {
+
+  showDenied(
+    "Firebase Initialization Error: " +
+    error.message
+  );
+}
+
+
+/* ------------------------------------------------------------
+   14. STARTUP
+------------------------------------------------------------ */
+
+console.log(
+  "AYNA BOOK ★ Admin QR Monitoring Dashboard Ready"
+);
+
+</script>
+
+</body>
+</html>
