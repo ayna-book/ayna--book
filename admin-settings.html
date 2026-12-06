@@ -1,0 +1,783 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="theme-color"
+    content="#030914"
+  >
+
+  <meta
+    name="description"
+    content="AYNA BOOK Admin Settings and Security Configuration"
+  >
+
+  <title>AYNA BOOK ★ Admin Settings</title>
+
+  <link
+    rel="stylesheet"
+    href="./admin-dashboard.css"
+  >
+
+  <style>
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .settings-card {
+      padding: 18px;
+      background: linear-gradient(
+        145deg,
+        #102746,
+        #071326
+      );
+      border: 1px solid rgba(212,175,55,.5);
+      border-radius: 15px;
+    }
+
+    .settings-card h2 {
+      margin-top: 0;
+      color: #ffe45c;
+      font-size: 17px;
+    }
+
+    .settings-card p {
+      color: #aebbd0;
+      font-size: 13px;
+    }
+
+    .settings-field {
+      margin: 15px 0;
+    }
+
+    .settings-field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .settings-value {
+      display: block;
+      padding: 11px;
+      background: #030b18;
+      border: 1px solid rgba(212,175,55,.35);
+      border-radius: 8px;
+      color: #ffe45c;
+      overflow-wrap: anywhere;
+    }
+
+    .settings-note {
+      padding: 12px;
+      margin-top: 12px;
+      background: rgba(255,179,71,.08);
+      border: 1px solid rgba(255,179,71,.4);
+      border-radius: 9px;
+      color: #ffd27e;
+      font-size: 12px;
+    }
+
+    .settings-status {
+      padding: 12px;
+      margin: 14px 0;
+      background: #071326;
+      border: 1px solid rgba(212,175,55,.4);
+      border-radius: 9px;
+      color: #38e8ff;
+    }
+
+    .settings-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 12px 0;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .settings-check input {
+      width: 18px;
+      height: 18px;
+      accent-color: #d4af37;
+      flex-shrink: 0;
+    }
+
+    .settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .settings-actions a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid #d4af37;
+      border-radius: 9px;
+      background: #0d203b;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .settings-actions a:hover {
+      background: rgba(212,175,55,.15);
+      text-decoration: none;
+    }
+
+    .settings-warning {
+      padding: 15px;
+      border: 1px solid #ff5555;
+      border-radius: 10px;
+      background: rgba(255,85,85,.08);
+      color: #ffaaaa;
+      font-size: 13px;
+    }
+
+    @media(max-width: 700px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <main class="admin-container">
+
+    <!-- HEADER -->
+
+    <header class="admin-header">
+
+      <div class="admin-brand">
+
+        <div class="admin-logo">
+          AYNA BOOK ★
+        </div>
+
+        <div>
+
+          <h1 class="admin-title">
+            Admin Settings
+          </h1>
+
+          <p class="admin-subtitle">
+            System Configuration & Security Center
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="admin-header-actions">
+
+        <a
+          class="admin-btn"
+          href="./admin-dashboard.html"
+        >
+          ← Dashboard
+        </a>
+
+        <button
+          type="button"
+          class="admin-btn admin-btn-danger"
+          id="adminSettingsLogout"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- STATUS -->
+
+    <section class="admin-status-bar">
+
+      <div>
+        Admin Access:
+        <strong id="settingsAuthStatus">
+          Checking...
+        </strong>
+      </div>
+
+      <div>
+        Settings:
+        <strong id="settingsPageStatus">
+          Loading...
+        </strong>
+      </div>
+
+    </section>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="admin-section">
+
+      <h2 class="admin-section-title">
+        ⚙️ AYNA BOOK System Settings
+      </h2>
+
+      <div class="admin-panel">
+
+        <h2 style="color:#ffe45c">
+          Global Administration Center
+        </h2>
+
+        <p>
+          Manage system configuration, security policies,
+          backend connectivity and administrative preferences.
+        </p>
+
+        <div class="settings-note">
+          এই পৃষ্ঠার বর্তমান সংস্করণ Configuration Overview।
+          Backend integration ছাড়া এখান থেকে প্রকৃত Firebase
+          Rules, API Secret বা Admin Permissions পরিবর্তন হবে না।
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SETTINGS GRID -->
+
+    <section class="admin-section">
+
+      <div class="settings-grid">
+
+
+        <!-- SECURITY -->
+
+        <article class="settings-card">
+
+          <h2>🔐 Security Configuration</h2>
+
+          <p>
+            Authentication and platform security overview.
+          </p>
+
+          <div class="settings-field">
+
+            <label>Admin Authentication</label>
+
+            <span class="settings-value">
+              Firebase Authentication
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Admin Authorization</label>
+
+            <span class="settings-value">
+              Firebase Custom Claim: admin
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Email Verification</label>
+
+            <span class="settings-value">
+              Required for Admin API access
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Database Security</label>
+
+            <span class="settings-value">
+              Firebase Realtime Database Rules
+            </span>
+
+          </div>
+
+          <div class="settings-note">
+            Security policy পরিবর্তন করতে Trusted Backend
+            এবং যাচাইকৃত Admin Permission প্রয়োজন।
+          </div>
+
+        </article>
+
+
+        <!-- API CONFIGURATION -->
+
+        <article class="settings-card">
+
+          <h2>🌐 API Configuration</h2>
+
+          <p>
+            AYNA BOOK Admin Backend connectivity.
+          </p>
+
+          <div class="settings-field">
+
+            <label>Backend Platform</label>
+
+            <span class="settings-value">
+              Google Cloud Run
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>API Endpoint</label>
+
+            <span class="settings-value">
+              Configure in admin-api-client.js
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>API Prefix</label>
+
+            <span class="settings-value">
+              /api/admin
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Authentication</label>
+
+            <span class="settings-value">
+              Firebase ID Token
+            </span>
+
+          </div>
+
+          <div class="settings-note">
+            API Secret, Service Account JSON অথবা Private Key
+            কখনো HTML, JavaScript বা GitHub Repository-তে রাখবেন না।
+          </div>
+
+        </article>
+
+
+        <!-- DATABASE -->
+
+        <article class="settings-card">
+
+          <h2>🗄️ Database Configuration</h2>
+
+          <p>
+            Firebase database service information.
+          </p>
+
+          <div class="settings-field">
+
+            <label>Firebase Project</label>
+
+            <span class="settings-value">
+              ayna-book
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Database Type</label>
+
+            <span class="settings-value">
+              Realtime Database
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Database Region</label>
+
+            <span class="settings-value">
+              asia-southeast1
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Admin Audit Path</label>
+
+            <span class="settings-value">
+              qrAuditLogs/
+            </span>
+
+          </div>
+
+          <div class="settings-note">
+            Database Rules পরিবর্তনের আগে সম্পূর্ণ অ্যাপের
+            প্রয়োজনীয় Data Paths যাচাই করুন।
+          </div>
+
+        </article>
+
+
+        <!-- SYSTEM PREFERENCES -->
+
+        <article class="settings-card">
+
+          <h2>🎨 System Preferences</h2>
+
+          <p>
+            Administrative interface preferences.
+          </p>
+
+          <div class="settings-field">
+
+            <label>Interface Theme</label>
+
+            <span class="settings-value">
+              Dark Navy + Gold
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Interface Language</label>
+
+            <span class="settings-value">
+              English
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Responsive Layout</label>
+
+            <span class="settings-value">
+              Mobile + Tablet + Desktop
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Time Display</label>
+
+            <span class="settings-value">
+              Browser Local Time
+            </span>
+
+          </div>
+
+        </article>
+
+
+        <!-- QR SECURITY -->
+
+        <article class="settings-card">
+
+          <h2>▦ QR Security Settings</h2>
+
+          <p>
+            Public profile QR and activity configuration.
+          </p>
+
+          <div class="settings-field">
+
+            <label>QR Profile Visibility</label>
+
+            <span class="settings-value">
+              Controlled by publicProfiles/
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>QR Audit Collection</label>
+
+            <span class="settings-value">
+              qrAuditLogs/
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>Public Profile Access</label>
+
+            <span class="settings-value">
+              Public profiles only when enabled
+            </span>
+
+          </div>
+
+          <div class="settings-note">
+            QR Audit-এর Client-side Records পরিবর্তনযোগ্য।
+            এগুলোকে অপরিবর্তনীয় Security Evidence ভাববেন না।
+          </div>
+
+        </article>
+
+
+        <!-- AI CONFIGURATION -->
+
+        <article class="settings-card">
+
+          <h2>🤖 AYNA AI Configuration</h2>
+
+          <p>
+            AI service integration overview.
+          </p>
+
+          <div class="settings-field">
+
+            <label>AI Service</label>
+
+            <span class="settings-value">
+              Backend Integration Required
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>AI API Endpoint</label>
+
+            <span class="settings-value">
+              Configure on Trusted Backend
+            </span>
+
+          </div>
+
+          <div class="settings-field">
+
+            <label>AI Features</label>
+
+            <span class="settings-value">
+              Text • Translation • Search • Assistance
+            </span>
+
+          </div>
+
+          <div class="settings-note">
+            AI Provider API Key শুধু Server-side Secret Manager-এ
+            সংরক্ষণ করতে হবে।
+          </div>
+
+        </article>
+
+
+      </div>
+
+    </section>
+
+
+    <!-- ADMIN SECURITY NOTICE -->
+
+    <section class="admin-section">
+
+      <h2 class="admin-section-title">
+        🛡️ Administrative Security Notice
+      </h2>
+
+      <div class="settings-warning">
+
+        <strong>Important Security Rules</strong>
+
+        <ul>
+
+          <li>
+            শুধু অনুমোদিত Admin-কে Dashboard access দিন।
+          </li>
+
+          <li>
+            Admin Custom Claim কেবল Trusted Server থেকে সেট করুন।
+          </li>
+
+          <li>
+            Firebase Database Rules-এ প্রতিটি Data Path সুরক্ষিত করুন।
+          </li>
+
+          <li>
+            Service Account Private Key কখনো Public Repository-তে রাখবেন না।
+          </li>
+
+          <li>
+            API-তে Authentication, Authorization এবং Input Validation বাধ্যতামূলক।
+          </li>
+
+          <li>
+            Backup, monitoring এবং incident response ব্যবস্থা রাখুন।
+          </li>
+
+        </ul>
+
+      </div>
+
+    </section>
+
+
+    <!-- ACTIONS -->
+
+    <section class="admin-section">
+
+      <div class="admin-panel">
+
+        <h2 class="admin-section-title">
+          Quick Administration
+        </h2>
+
+        <div class="settings-actions">
+
+          <a href="./admin-dashboard.html">
+            📊 Dashboard
+          </a>
+
+          <a href="./admin-activity.html">
+            📋 Admin Activity
+          </a>
+
+          <a href="./qr-activity-admin.html">
+            ▦ QR Monitoring
+          </a>
+
+          <a href="./index.html">
+            🏠 AYNA BOOK Home
+          </a>
+
+        </div>
+
+        <p class="admin-subtitle">
+          কিছু লিংক সংশ্লিষ্ট পৃষ্ঠা তৈরি ও প্রকাশের পর কাজ করবে।
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="admin-footer">
+
+      <strong>AYNA BOOK ★</strong>
+
+      <p>
+        Connect • Share • Create
+      </p>
+
+      <p>
+        Global Digital Identity & Administration
+      </p>
+
+    </footer>
+
+  </main>
+
+
+  <!-- ADMIN AUTHENTICATION GUARD -->
+
+  <script type="module">
+
+    import {
+      verifyAdminSession,
+      adminLogout
+    } from "./admin-auth.js";
+
+    const authStatus =
+      document.getElementById("settingsAuthStatus");
+
+    const pageStatus =
+      document.getElementById("settingsPageStatus");
+
+    document
+      .getElementById("adminSettingsLogout")
+      ?.addEventListener("click", async () => {
+
+        await adminLogout();
+
+      });
+
+    async function protectSettingsPage() {
+
+      try {
+
+        const result = await verifyAdminSession({
+          redirect: true
+        });
+
+        if (!result || !result.success) {
+
+          authStatus.textContent = "Access Denied";
+
+          pageStatus.textContent = "Restricted";
+
+          document.body.innerHTML = `
+            <main class="admin-container">
+              <section class="admin-access-denied">
+                <h1>Access Denied</h1>
+                <p>
+                  This page is available to authorized
+                  AYNA BOOK administrators only.
+                </p>
+                <a href="./login.html">
+                  Return to Login
+                </a>
+              </section>
+            </main>
+          `;
+
+          return;
+
+        }
+
+        authStatus.textContent = "Verified Admin";
+
+        pageStatus.textContent = "Overview Loaded";
+
+      } catch (error) {
+
+        console.error(
+          "Admin Settings Authentication Error:",
+          error
+        );
+
+        authStatus.textContent = "Verification Failed";
+
+        pageStatus.textContent = "Unavailable";
+
+      }
+
+    }
+
+    protectSettingsPage();
+
+  </script>
+
+</body>
+
+</html>
