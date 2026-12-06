@@ -58,7 +58,7 @@
 
     .tagline {
       color: #d8dce5;
-      font-size: 14px;
+      font-size: 17px;
       margin-bottom: 22px;
     }
 
@@ -66,7 +66,7 @@
       background: rgba(5, 12, 26, .96);
       border: 1px solid #d4af37;
       border-radius: 20px;
-      padding: 26px 20px;
+      padding: 30px 20px;
       box-shadow: 0 0 28px rgba(212, 175, 55, .18);
     }
 
@@ -77,35 +77,36 @@
 
     h1 {
       color: #ffe15a;
-      font-size: 25px;
-      margin: 8px 0 14px;
+      font-size: 27px;
+      margin: 8px 0 18px;
     }
 
     .description {
       color: #e2e7f0;
-      line-height: 1.7;
-      font-size: 15px;
+      line-height: 1.8;
+      font-size: 17px;
     }
 
     .email-box {
-      margin: 20px 0;
-      padding: 14px;
+      margin: 22px 0;
+      padding: 17px 12px;
       border: 1px solid #8e762d;
       border-radius: 12px;
       background: #0b1830;
       color: #ffe15a;
       overflow-wrap: anywhere;
-      font-size: 15px;
-      min-height: 45px;
+      font-size: 16px;
+      min-height: 55px;
     }
 
     .status {
       display: none;
       margin: 15px 0;
-      padding: 12px;
+      padding: 13px;
       border-radius: 10px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.6;
+      text-align: center;
     }
 
     .status.success {
@@ -133,19 +134,19 @@
       display: none;
       color: #ffe15a;
       margin: 14px 0;
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .btn {
       display: block;
       width: 100%;
-      padding: 15px 12px;
-      margin-top: 12px;
-      border-radius: 12px;
+      padding: 17px 12px;
+      margin-top: 13px;
+      border-radius: 13px;
       border: 1px solid #d4af37;
       background: linear-gradient(135deg, #ffe66b, #c49a24);
       color: #101010;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -167,8 +168,8 @@
     }
 
     .help {
-      margin-top: 22px;
-      padding-top: 16px;
+      margin-top: 25px;
+      padding-top: 17px;
       border-top: 1px solid #34415a;
       text-align: left;
     }
@@ -176,13 +177,13 @@
     .help h3 {
       color: #ffe15a;
       text-align: center;
-      font-size: 17px;
+      font-size: 18px;
     }
 
     .help p {
       color: #d8dce5;
-      font-size: 13px;
-      line-height: 1.7;
+      font-size: 14px;
+      line-height: 1.8;
     }
 
     .ai-output {
@@ -195,7 +196,7 @@
       color: #d9f2ff;
       text-align: left;
       white-space: pre-wrap;
-      line-height: 1.6;
+      line-height: 1.7;
       font-size: 14px;
     }
 
@@ -205,15 +206,10 @@
       margin-top: 18px;
     }
 
-    a {
-      color: #ffe15a;
-      text-decoration: none;
-    }
-
     @media (max-width: 380px) {
       .logo { font-size: 28px; }
-      h1 { font-size: 22px; }
-      .card { padding: 22px 15px; }
+      h1 { font-size: 23px; }
+      .card { padding: 23px 15px; }
     }
   </style>
 </head>
@@ -252,11 +248,11 @@
 
       <div id="message" class="status"></div>
 
-      <button id="checkBtn" class="btn">
+      <button id="checkBtn" class="btn" disabled>
         ✓ আমি ইমেইল যাচাই করেছি
       </button>
 
-      <button id="resendBtn" class="btn secondary">
+      <button id="resendBtn" class="btn secondary" disabled>
         ↻ Verification Email আবার পাঠান
       </button>
 
@@ -264,7 +260,7 @@
         লগইন পেজে যান
       </button>
 
-      <button id="logoutBtn" class="btn danger">
+      <button id="logoutBtn" class="btn danger" disabled>
         Sign Out
       </button>
 
@@ -275,20 +271,23 @@
         <p>
           ১. Gmail-এর Inbox চেক করুন।<br>
           ২. Spam বা Junk ফোল্ডার দেখুন।<br>
-          ৩. ইন্টারনেট সংযোগ পরীক্ষা করুন।<br>
-          ৪. প্রয়োজন হলে আবার Verification Email পাঠান।<br>
-          ৫. ইমেইলের লিংকে ক্লিক করে এই পেজে ফিরে আসুন।
+          ৩. Promotions ফোল্ডার দেখুন।<br>
+          ৪. ইন্টারনেট সংযোগ পরীক্ষা করুন।<br>
+          ৫. প্রয়োজন হলে আবার Verification Email পাঠান।
         </p>
 
-        <button class="btn secondary" data-verify-ai="not-received">
+        <button class="btn secondary"
+          data-verify-ai="not-received">
           AI সাহায্য — ইমেইল পাইনি
         </button>
 
-        <button class="btn secondary" data-verify-ai="stuck-loading">
+        <button class="btn secondary"
+          data-verify-ai="stuck-loading">
           AI সাহায্য — যাচাই হচ্ছে না
         </button>
 
-        <button class="btn secondary" data-verify-ai="direct-account">
+        <button class="btn secondary"
+          data-verify-ai="direct-account">
           AI সাহায্য — অ্যাকাউন্ট সমস্যা
         </button>
 
@@ -304,17 +303,7 @@
 
   </main>
 
-  <!-- Firebase এবং AYNA BOOK JavaScript Modules -->
-  <script type="module" src="./firebase-init.js"></script>
-  <script type="module" src="./auth.js"></script>
-  <script type="module" src="./ayna-ai-client.js"></script>
   <script type="module" src="./verify-email.js"></script>
-
-  <script>
-    document.getElementById("loginBtn").addEventListener("click", () => {
-      window.location.href = "./login.html";
-    });
-  </script>
 
 </body>
 </html>
