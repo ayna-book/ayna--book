@@ -30,73 +30,54 @@ import {
 
 /* ============================================================
    1. AUTHENTICATION READINESS
-   Firebase checks the saved login session.
+   Wait for Firebase to restore the saved login session.
    ============================================================ */
 
+let resolveAuthReady;
+let initialAuthStateResolved = false;
+
 export const authReady = new Promise((resolve) => {
-  let unsubscribe = () => {};
-  let completed = false;
-
-  const finish = (user) => {
-    if (completed) return;
-
-    completed = true;
-    unsubscribe();
-    resolve(user || null);
-  };
-
-  unsubscribe = onAuthStateChanged(
-    auth,
-
-    (user) => {
-      finish(user);
-    },
-
-    (error) => {
-      console.error(
-        "AYNA BOOK Auth Initialization Error:",
-        error
-      );
-
-      finish(auth.currentUser || null);
-    }
-  );
+  resolveAuthReady = resolve;
 });
 
 /* ============================================================
-   2. FIREBASE BRIDGE
-   Shared global module registry.
+   2. GLOBAL AYNA FIREBASE BRIDGE
    ============================================================ */
 
-window.AYNA_FIREBASE_BRIDGE =
-  window.AYNA_FIREBASE_BRIDGE || {
-    version: "2026.3",
-    ready: false,
-    modules: {},
+if (typeof window !== "undefined") {
 
-    registerModule(name, module) {
-      if (!name || !module) {
-        console.warn(
-          "AYNA Bridge: Invalid module registration."
+  window.AYNA_FIREBASE_BRIDGE =
+    window.AYNA_FIREBASE_BRIDGE || {
+      version: "2026.12",
+      ready: false,
+      modules: {},
+
+      registerModule(name, module) {
+        if (!name || !module) {
+          console.warn(
+            "AYNA Bridge: Invalid module registration."
+          );
+          return false;
+        }
+
+        this.modules[name] = module;
+
+        console.log(
+          "AYNA Bridge Module Registered:",
+          name
         );
-        return;
+
+        return true;
+      },
+
+      getModule(name) {
+        return this.modules[name] || null;
       }
-
-      this.modules[name] = module;
-
-      console.log(
-        "AYNA Bridge Module Registered:",
-        name
-      );
-    },
-
-    getModule(name) {
-      return this.modules[name] || null;
-    }
-  };
+    };
+}
 
 /* ============================================================
-   3. REGISTER FIREBASE SERVICES
+   3. FIREBASE MODULE
    ============================================================ */
 
 const firebaseModule = {
@@ -111,21 +92,26 @@ const firebaseModule = {
   authReady
 };
 
-window.AYNA_FIREBASE_BRIDGE.registerModule(
-  "firebase-init",
-  firebaseModule
-);
+if (typeof window !== "undefined") {
+
+  window.AYNA_FIREBASE_BRIDGE.registerModule(
+    "firebase-init",
+    firebaseModule
+  );
+}
 
 /* ============================================================
-   4. AUTH STATUS HELPER
+   4. AUTH STATUS
    ============================================================ */
 
-function getFirebaseStatus() {
+export function getFirebaseStatus() {
+
   const user = auth.currentUser;
 
   return {
     projectId: firebaseConfig.projectId,
-    initialized: Boolean(firebaseReady),
+    initialized: firebaseReady === true,
+    authStateReady: initialAuthStateResolved,
     authenticated: Boolean(user),
     uid: user?.uid || null,
     email: user?.email || null,
@@ -135,42 +121,80 @@ function getFirebaseStatus() {
 
 /* ============================================================
    5. AI BRIDGE
-   This bridge exposes Firebase status.
-   It does not create an AI model or API connection.
+   This only provides Firebase status.
+   It does NOT connect an AI model or API.
    ============================================================ */
 
-window.AYNA_AI = window.AYNA_AI || {};
+if (typeof window !== "undefined") {
 
-window.AYNA_AI.getFirebaseStatus =
-  getFirebaseStatus;
+  window.AYNA_AI = window.AYNA_AI || {};
+
+  window.AYNA_AI.getFirebaseStatus =
+    getFirebaseStatus;
+}
 
 /* ============================================================
-   6. GLOBAL AUTH READY
+   6. SINGLE AUTH STATE LISTENER
+   One listener handles readiness and auth events.
    ============================================================ */
 
-window.AYNA_FIREBASE_READY = true;
+onAuthStateChanged(
+  auth,
 
-window.AYNA_AUTH_READY = authReady;
+  (user) => {
+
+    if (!initialAuthStateResolved) {
+
+      initialAuthStateResolved = true;
+
+      resolveAuthReady(user || null);
+    }
+
+    if (typeof document !== "undefined") {
+
+      document.dispatchEvent(
+        new CustomEvent("ayna-firebase-auth-state", {
+          detail: {
+            authenticated: Boolean(user),
+            uid: user?.uid || null,
+            email: user?.email || null,
+            emailVerified: Boolean(user?.emailVerified)
+          }
+        })
+      );
+    }
+  },
+
+  (error) => {
+
+    console.error(
+      "AYNA BOOK Auth State Error:",
+      error
+    );
+
+    if (!initialAuthStateResolved) {
+
+      initialAuthStateResolved = true;
+
+      resolveAuthReady(auth.currentUser || null);
+    }
+  }
+);
 
 /* ============================================================
-   7. OPTIONAL AUTH STATUS EVENT
+   7. GLOBAL READINESS
    ============================================================ */
 
-onAuthStateChanged(auth, (user) => {
-  document.dispatchEvent(
-    new CustomEvent("ayna-firebase-auth-state", {
-      detail: {
-        authenticated: Boolean(user),
-        uid: user?.uid || null,
-        emailVerified: Boolean(user?.emailVerified)
-      }
-    })
-  );
-});
+if (typeof window !== "undefined") {
+
+  window.AYNA_FIREBASE_READY =
+    firebaseReady === true;
+
+  window.AYNA_AUTH_READY = authReady;
+}
 
 /* ============================================================
    8. EXPORT FIREBASE SERVICES
-   Other JS modules can import these.
    ============================================================ */
 
 export {
@@ -204,6 +228,10 @@ console.log(
 console.log(
   "Firebase Ready:",
   firebaseReady
+);
+
+console.log(
+  "Firebase SDK: 10.12.2"
 );
 
 console.log(
