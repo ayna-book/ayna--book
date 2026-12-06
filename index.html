@@ -1,1223 +1,819 @@
 <!DOCTYPE html>
-<html lang="bn" class="dark">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK ★ — Global AI • Quantum • Supercomputing • Future Technology</title>
-  <meta name="description" content="AYNA BOOK (Project ID: ayna-book, No: 805601138500) — Global Social Media, Live TV, AI Super Hub, Quantum Research Hub, Supercomputer Hub, Specialized Intelligence Centers & Future Technology Roadmap." />
-  <meta property="og:title" content="AYNA BOOK ★ — My World, My Story, My Ayna Book" />
-  <meta property="og:description" content="AYNA BOOK — Global AI • Quantum • Supercomputing • Future Technology Super App" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://ayna-book.github.io/ayna--book/" />
-  <meta property="og:image" content="https://ayna-book.github.io/ayna--book/" />
-  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#07152f" />
+  <meta name="description" content="AYNA BOOK ★ Global Social Media Super App — Real Browser-Powered Modules" />
+  <title>AYNA BOOK ★ Global Social Media Super App</title>
 
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="alternate" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./feature.css" />
-  <link rel="stylesheet" href="./ayna-ui-patch.css" />
-  <link rel="stylesheet" href="./auth-fullscreen.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            fb: {
-              bg: '#18191a',
-              card: '#242526',
-              input: '#3a3b3c',
-              border: '#393a3b',
-              accent: '#2374e1',
-              text: '#e4e6eb',
-              subtext: '#b0b3b8'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-192.png" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
   <style>
-    @font-face {
-      font-family: "Optimistic";
-      font-style: normal;
-      font-weight: 400 600;
-      font-display: swap;
-      src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+    :root {
+      --bg: #030914;
+      --panel: #0b1930;
+      --panel2: #102344;
+      --gold: #ffd84a;
+      --gold2: #d4af37;
+      --white: #fff;
+      --muted: #bdc9dc;
+      --border: #75612c;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --plan: #818cf8;
     }
-    @font-face {
-      font-family: "Optimistic Mono";
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-    }
-    :where(html) {
-      font-family: "Optimistic", "Hind Siliguri", system-ui, sans-serif;
-    }
-    :where(code, pre, kbd, samp) {
-      font-family: "Optimistic Mono", ui-monospace, monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      background: #18191a;
-      color: #e4e6eb;
-      font-family: 'Hind Siliguri', 'Optimistic', sans-serif;
-      padding-bottom: 84px;
-      overflow-x: hidden;
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, sans-serif;
+      padding-bottom: 76px;
     }
-    .view { display: none; }
-    .view.active { display: block; animation: fadeIn 0.2s ease-in; }
-    @keyframes fadeIn { from { opacity: 0.4; } to { opacity: 1; } }
-    .nav-tab.active { color: #2374e1; border-bottom: 3px solid #2374e1; }
-    .pw-wrap { position: relative; }
-    .pw-eye {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: #b0b3b8; cursor: pointer; font-size: 14px;
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: linear-gradient(100deg, #153d7d, #08162f);
+      border-bottom: 2px solid var(--gold2);
+      padding: 12px 14px;
     }
-    .sky-header { background: linear-gradient(180deg, #001f5e, #0a4fd6 45%, #2f9bff 75%, #7cc4ff); }
-    .auth-sky { background: linear-gradient(180deg, #001f5e, #0a4fd6 50%, #7cc4ff); }
-    .corner-star {
-      display: inline-block; width: 10px; height: 10px; border-radius: 50%;
-      background: #001f5e; color: #fff; font-size: 7px; line-height: 10px;
-      text-align: center; vertical-align: super; margin-left: 2px;
-      animation: livingStar 1s ease-in-out infinite;
-      box-shadow: 0 0 4px #fff, 0 0 8px #fff;
-      border: 0.5px solid rgba(255, 255, 255, 0.95);
+    .top {
+      max-width: 1200px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    @keyframes livingStar {
-      0% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 1; }
-      100% { transform: scale(1); opacity: 0.85; }
+    .logo {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 1px;
     }
-    body[data-theme="navy"] { background: #001f5e !important; color: #fff; }
-    body[data-theme="black"] { background: #000 !important; color: #e4e6eb; }
-    body[data-theme="white"] { background: #fff !important; color: #111; }
-    body[data-theme="white"] .bg-fb-card { background: #f0f2f5 !important; color: #111 !important; border-color: #d1d5db !important; }
-    body[data-theme="white"] .bg-fb-input { background: #e4e6eb !important; color: #111 !important; }
-    body[data-theme="pink"] { background: #ffd6e7 !important; color: #4a0020; }
-    body[data-theme="mix"] { background: #0a0a0a !important; color: #fff; }
-    body[data-theme="mix"] .bg-fb-card { background: #111 !important; border: 1px solid #ff69b4 !important; }
-    body[data-theme="mix"] .bg-fb-input { background: #1a1a1a !important; border: 1px solid #ff69b4 !important; }
-    body[data-theme="mix"] .sky-header { background: linear-gradient(90deg, #001f5e 0%, #000 45%, #ff1493 100%) !important; }
-    .badge-active { background: #059669; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
-    .badge-research { background: #d97706; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
-    .badge-planned { background: #4f46e5; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
-    .arrow-float {
-      position: fixed; left: 50%; transform: translateX(-50%); bottom: 10px;
-      z-index: 999; display: flex; gap: 4px;
+    .tagline { font-size: 12px; color: #fff; margin-top: 3px; }
+    .actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--gold2);
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: #102344;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
     }
-    .arrow-float button {
-      padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4);
-      background: #001f5e; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+    .btn.primary { background: var(--gold); color: #07152f; }
+    .btn.ok { background: #065f46; border-color: var(--ok); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid var(--ok); }
+    .pill.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid var(--warn); }
+    .pill.plan { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border: 1px solid var(--plan); }
+
+    main { max-width: 1200px; margin: auto; padding: 15px; }
+    .hero {
+      text-align: center;
+      padding: 22px 14px;
+      background: linear-gradient(145deg, #102b50, #07152f);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(24px, 5vw, 38px); margin: 0; color: var(--gold); }
+    .hero p { color: var(--muted); line-height: 1.6; margin: 8px 0 14px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #07152f;
+      border-color: var(--gold);
+    }
+
+    .panel-view { display: none; }
+    .panel-view.active { display: block; }
+
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .box h2, .box h3 { margin: 0 0 10px; color: var(--gold); }
+
+    .search {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      background: #0b1930;
+      color: white;
+      border: 1px solid var(--gold2);
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .card {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      min-height: 74px;
+      background: linear-gradient(145deg, #102344, #08162b);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .card .emoji { font-size: 25px; flex-shrink: 0; }
+    .card strong { font-size: 13px; display: block; color: white; }
+    .card small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .inp {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: #fff;
+      outline: none;
+    }
+    .post-item {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .msg-log {
+      height: 180px;
+      overflow-y: auto;
+      background: #071224;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .msg-line { margin-bottom: 6px; padding: 6px 9px; border-radius: 7px; background: #102344; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--gold2);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+    .bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #08162b;
+      border-top: 1px solid var(--gold2);
+      padding: 7px 4px;
+      display: flex;
+      justify-content: space-around;
+    }
+    .bottom button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .bottom span { display: block; font-size: 18px; margin-bottom: 2px; }
+
+    footer {
+      margin-top: 26px;
+      padding: 20px 12px;
+      text-align: center;
+      background: #08162b;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
     }
   </style>
 </head>
-<body class="bg-fb-bg text-fb-text" data-theme="mix">
+<body>
 
-  <!-- AUTH SCREEN -->
-  <div id="authScreen" class="max-w-md mx-auto p-4 my-6">
-    <div class="auth-sky text-center rounded-2xl p-5">
-      <h1 class="text-3xl font-bold text-white">AYNA BOOK<span class="corner-star">★</span></h1>
-      <p class="text-xs text-white font-semibold mt-1">GLOBAL AI • QUANTUM • SUPERCOMPUTING • FUTURE TECHNOLOGY</p>
-      <p class="text-[11px] text-white/90 mt-1">Project ID: ayna-book • No: 805601138500 • aynabookofficeal@gmail.com</p>
+<header>
+  <div class="top">
+    <div>
+      <div class="logo">🌐 AYNA BOOK ★</div>
+      <div class="tagline">Project ID: ayna-book • No: 805601138500 • aynabookofficeal@gmail.com</div>
     </div>
-
-    <div class="bg-fb-card border border-fb-border rounded-2xl p-5 space-y-4 mt-4">
-      <div class="flex gap-2 bg-fb-input p-1 rounded-xl">
-        <button id="tabLoginBtn" onclick="authTab('login')" class="flex-1 py-2 rounded-lg font-bold text-xs bg-fb-accent text-white">লগইন</button>
-        <button id="tabRegBtn" onclick="authTab('reg')" class="flex-1 py-2 rounded-lg font-bold text-xs text-fb-subtext hover:text-white">রেজিস্ট্রেশন</button>
-      </div>
-
-      <div id="loginBox" class="space-y-3">
-        <div>
-          <label class="block text-xs text-fb-subtext mb-1">ইমেইল / ফোন</label>
-          <input id="loginEmail" type="text" placeholder="ইমেইল অথবা ফোন নম্বর" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-fb-subtext mb-1">পাসওয়ার্ড</label>
-          <div class="pw-wrap">
-            <input id="loginPass" type="password" placeholder="পাসওয়ার্ড দিন" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 pr-10 text-xs text-white" />
-            <button type="button" class="pw-eye" onclick="togglePass('loginPass', this)" aria-label="Toggle Password"><i class="fa-solid fa-eye"></i></button>
-          </div>
-        </div>
-        <button onclick="doLogin()" class="w-full py-2.5 bg-fb-accent text-white font-bold text-xs rounded-xl">লগইন করুন</button>
-        <div class="flex justify-between text-xs pt-1">
-          <button onclick="authTab('forgot')" class="text-fb-accent">পাসওয়ার্ড ভুলে গেছেন?</button>
-          <button onclick="enterApp()" class="text-emerald-400 font-semibold">সরাসরি প্রবেশ করুন →</button>
-        </div>
-      </div>
-
-      <div id="regBox" class="hidden space-y-3">
-        <div>
-          <label class="block text-xs text-fb-subtext mb-1">পূর্ণ নাম <span class="text-red-400 font-bold">(স্থায়ী নীতি)</span></label>
-          <input id="regName" type="text" placeholder="আপনার পূর্ণ নাম" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-fb-subtext mb-1">ইমেইল</label>
-          <input id="regEmail" type="email" placeholder="ইমেইল ঠিকানা" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-fb-subtext mb-1">ফোন নম্বর</label>
-          <input id="regPhone" type="tel" placeholder="017xxxxxxxx" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-fb-subtext mb-1">পাসওয়ার্ড</label>
-          <div class="pw-wrap">
-            <input id="regPass" type="password" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 pr-10 text-xs text-white" />
-            <button type="button" class="pw-eye" onclick="togglePass('regPass', this)" aria-label="Toggle Password"><i class="fa-solid fa-eye"></i></button>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs text-fb-subtext mb-1">পুনরায় পাসওয়ার্ড</label>
-          <div class="pw-wrap">
-            <input id="regPass2" type="password" placeholder="পাসওয়ার্ড আবার লিখুন" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 pr-10 text-xs text-white" />
-            <button type="button" class="pw-eye" onclick="togglePass('regPass2', this)" aria-label="Toggle Password"><i class="fa-solid fa-eye"></i></button>
-          </div>
-        </div>
-        <button onclick="doRegister()" class="w-full py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl">রেজিস্ট্রেশন সম্পূর্ণ করুন</button>
-      </div>
-
-      <div id="forgotBox" class="hidden space-y-3">
-        <h3 class="text-sm font-bold">পাসওয়ার্ড রিসেট করুন</h3>
-        <input id="forgotEmail" type="email" placeholder="আপনার ইমেইল দিন" class="w-full bg-fb-input border border-fb-border rounded-xl px-3 py-2.5 text-xs text-white" />
-        <button onclick="alert('রিসেট কোড ইমেইলে পাঠানো হয়েছে (ব্যাকএন্ড সংযোগ যাচাই করুন)।')" class="w-full py-2.5 bg-fb-accent text-white font-bold text-xs rounded-xl">রিসেট কোড পাঠান</button>
-        <div class="text-center"><button onclick="authTab('login')" class="text-xs text-fb-subtext">← লগইনে ফিরুন</button></div>
-      </div>
+    <div class="actions">
+      <span id="sessionBadge" class="pill ok" style="display:none;"></span>
+      <button id="btnOpenLogin" class="btn sm" type="button" onclick="openAuthModal('login')">Login</button>
+      <button id="btnOpenReg" class="btn primary sm" type="button" onclick="openAuthModal('register')">Register</button>
+      <button id="btnLogout" class="btn sm" type="button" style="display:none;" onclick="logoutUser()">Logout</button>
     </div>
   </div>
+</header>
 
-  <!-- MAIN APPLICATION -->
-  <div id="appScreen" class="hidden">
-    <header class="sky-header sticky top-0 z-50 border-b border-fb-border px-4 py-2 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <button onclick="toggleSideMenu()" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white" aria-label="Menu"><i class="fa-solid fa-bars text-lg"></i></button>
-        <div>
-          <h1 class="text-lg font-bold tracking-tight text-white cursor-pointer leading-none" onclick="switchTab('feed')">AYNA BOOK<span class="corner-star">★</span></h1>
-          <span class="text-[10px] text-white/90 block">GLOBAL AI • QUANTUM • SUPERCOMPUTING • FUTURE TECHNOLOGY</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="switchTab('feed')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-white" title="New Post"><i class="fa-solid fa-plus"></i></button>
-        <button onclick="toggleSearch()" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-white" title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-        <button onclick="switchTab('messenger')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-white relative" title="Messenger">
-          <i class="fa-solid fa-comment"></i>
-          <span class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">4</span>
-        </button>
-      </div>
-    </header>
+<main>
+  <section class="hero">
+    <h1>AYNA BOOK ★ REAL-CAPABLE SUPER APP</h1>
+    <p>
+      ব্রাউজারের রিয়েল API (IndexedDB, LocalStorage, Geolocation, SpeechSynthesis, HLS.js) দিয়ে কার্যকর ফিচারসমূহ সক্রিয়।
+      যেসব সেবায় সার্ভার/লাইসেন্স/সোর্স প্রয়োজন সেগুলো আলাদা স্ট্যাটাসে রাখা হয়েছে।
+    </p>
+    <div id="liveClockBox" class="pill ok">সময় লোড হচ্ছে...</div>
+  </section>
 
-    <div id="searchBar" class="hidden bg-fb-card p-3 border-b border-fb-border max-w-4xl mx-auto">
-      <input oninput="doSearch(this.value)" placeholder="AYNA BOOK ফাইল, ফিচার, সেন্টার বা ব্যবহারকারী খুঁজুন..." class="w-full bg-fb-input rounded-full px-4 py-2 text-sm text-fb-text" />
-      <p id="searchResult" class="text-xs text-emerald-400 mt-2 px-2"></p>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="social" onclick="switchPanel('social')">📰 Real Feed & Media</button>
+    <button class="tab-btn" type="button" data-tab="chat" onclick="switchPanel('chat')">💬 Local Chat & Notes</button>
+    <button class="tab-btn" type="button" data-tab="media" onclick="switchPanel('media')">📺 Stream & Voice Clock</button>
+    <button class="tab-btn" type="button" data-tab="gps" onclick="switchPanel('gps')">📍 Real GPS & Converter</button>
+    <button class="tab-btn" type="button" data-tab="hub" onclick="switchPanel('hub')">🗂️ All Modules & Policy</button>
+  </div>
+
+  <!-- 1. REAL FEED & MEDIA (IndexedDB + ObjectURL) -->
+  <section id="panel-social" class="panel-view active">
+    <div class="box">
+      <h2>✍️ রিয়েল পোস্ট ও মিডিয়া ফিড (IndexedDB-তে সংরক্ষিত)</h2>
+      <div class="field">
+        <label for="postText">পোস্ট ক্যাপশন</label>
+        <textarea id="postText" rows="2" class="inp" placeholder="আপনার পোস্ট লিখুন..."></textarea>
+      </div>
+      <div class="row-flex" style="margin-bottom:10px;">
+        <input id="postMediaFile" type="file" accept="image/*,video/*,audio/*" class="inp" style="flex:1;min-width:220px;" />
+        <button class="btn primary" type="button" onclick="createRealPost()">পোস্ট প্রকাশ করুন</button>
+        <button class="btn sm" type="button" onclick="clearAllPosts()">সব পোস্ট মুছুন</button>
+      </div>
+      <div id="postStatus" style="font-size:12px;color:var(--muted);"></div>
     </div>
 
-    <nav class="sticky top-14 z-40 bg-fb-card border-b border-fb-border flex justify-around items-center overflow-x-auto">
-      <button onclick="switchTab('feed')" class="nav-tab active py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="feed"><i class="fa-solid fa-house mr-1"></i> ফিড</button>
-      <button onclick="switchTab('reels')" class="nav-tab py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="reels"><i class="fa-solid fa-clapperboard mr-1"></i> রিলস</button>
-      <button onclick="switchTab('friends')" class="nav-tab py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="friends"><i class="fa-solid fa-user-group mr-1"></i> ফ্রেন্ডস</button>
-      <button onclick="switchTab('marketplace')" class="nav-tab py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="marketplace"><i class="fa-solid fa-store mr-1"></i> মার্কেট</button>
-      <button onclick="switchTab('worldhub')" class="nav-tab py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="worldhub"><i class="fa-solid fa-globe mr-1"></i> ওয়ার্ল্ড হাব</button>
-      <button onclick="switchTab('techhub')" class="nav-tab py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="techhub"><i class="fa-solid fa-microchip mr-1"></i> টেক ও ফিউচার</button>
-      <button onclick="switchTab('messenger')" class="nav-tab py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="messenger"><i class="fa-solid fa-comment-dots mr-1"></i> চ্যাট</button>
-      <button onclick="switchTab('profile')" class="nav-tab py-3 px-3 flex-1 flex justify-center text-sm font-bold text-fb-subtext whitespace-nowrap" data-view="profile"><span id="navAvatar" class="w-6 h-6 rounded-full bg-fb-accent text-white flex items-center justify-center font-bold text-xs">S</span></button>
-    </nav>
+    <div id="realPostsList"></div>
+  </section>
 
-    <main class="max-w-4xl mx-auto py-3 px-3 space-y-4">
-
-      <!-- FEED VIEW (ACTIVE CORE SOCIAL) -->
-      <section id="feed" class="view active space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-fb-card border border-fb-border">
-          <span class="text-xs font-bold"><span class="badge-active">ACTIVE CORE</span> থিম নির্বাচন:</span>
-          <div class="flex gap-1.5">
-            <button onclick="setTheme('navy')" class="px-2 py-1 rounded text-[11px] bg-[#001f5e] text-white">Navy</button>
-            <button onclick="setTheme('black')" class="px-2 py-1 rounded text-[11px] bg-black text-white border border-gray-600">Black</button>
-            <button onclick="setTheme('white')" class="px-2 py-1 rounded text-[11px] bg-white text-black">White</button>
-            <button onclick="setTheme('pink')" class="px-2 py-1 rounded text-[11px] bg-pink-500 text-white">Pink</button>
-            <button onclick="setTheme('mix')" class="px-2 py-1 rounded text-[11px] bg-gradient-to-r from-[#001f5e] via-black to-pink-600 text-white">Mix</button>
-          </div>
-        </div>
-
-        <div class="bg-fb-card p-3 rounded-xl border border-fb-border space-y-3">
-          <div class="flex items-center gap-2">
-            <span id="feedAvatar" class="w-10 h-10 rounded-full bg-fb-accent text-white flex items-center justify-center font-bold">S</span>
-            <input type="text" id="feedInput" placeholder="আপনার মনে কি চলছে? — পোস্ট ক্যাপশন লিখুন" class="w-full bg-fb-input rounded-full px-4 py-2 text-sm text-fb-text" />
-          </div>
-          <div class="bg-fb-input rounded-xl p-3 space-y-2 text-xs">
-            <label class="font-bold block">📷 ছবি আপলোড</label>
-            <input type="file" id="postPhoto" accept="image/*" onchange="handleFile(this, 'photo')" class="w-full text-xs" />
-            <label class="font-bold block">🎥 ভিডিও আপলোড</label>
-            <input type="file" id="postVideo" accept="video/*" onchange="handleFile(this, 'video')" class="w-full text-xs" />
-            <label class="font-bold block">🎵 অডিও আপলোড</label>
-            <input type="file" id="postAudio" accept="audio/*" onchange="handleFile(this, 'audio')" class="w-full text-xs" />
-            <div id="previewArea" class="space-y-2"></div>
-            <p id="uploadStatus" class="text-fb-subtext">ছবি / ভিডিও / অডিও বাছলে প্রিভিউ দেখা যাবে। লোকাল/IndexedDB সংরক্ষণ সক্রিয়।</p>
-          </div>
-          <button onclick="addPost()" class="w-full py-2.5 bg-fb-accent text-white font-bold text-xs rounded-xl">📤 POST NOW — পোস্ট করুন</button>
-        </div>
-
-        <div id="postList" class="space-y-3"></div>
-
-        <div class="bg-fb-card rounded-xl border border-fb-border p-3 space-y-2 post-card">
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="font-bold text-sm">AYNA BOOK Official • আয়না বুক</h4>
-              <span class="text-[11px] text-fb-subtext">Live Architecture • Project No: 805601138500</span>
-            </div>
-            <span class="badge-active">ACTIVE</span>
-          </div>
-          <p class="post-caption text-sm">AYNA BOOK ★ — বর্তমান ব্যবহারযোগ্য ফিচার ও লাইভ সার্ভিস আগে কার্যকর, আর গবেষণা ও ভবিষ্যৎ প্রযুক্তি ধাপে ধাপে যাচাই সাপেক্ষে যুক্ত হচ্ছে।</p>
-          <div class="flex gap-2 text-xs font-semibold text-fb-subtext pt-2 border-t border-fb-border">
-            <button onclick="toggleLike(this)" class="flex-1 py-1.5 hover:bg-fb-input rounded-lg">♥ Like (<span>128</span>)</button>
-            <button onclick="toggleComment(this)" class="flex-1 py-1.5 hover:bg-fb-input rounded-lg">💬 Comment</button>
-            <button onclick="sharePost()" class="flex-1 py-1.5 hover:bg-fb-input rounded-lg">↗️ Share</button>
-          </div>
-          <div class="comment-box hidden">
-            <input placeholder="কমেন্ট লিখে Enter চাপুন..." onkeydown="if(event.key==='Enter'){addComment(this)}" class="w-full bg-fb-input rounded-full px-3 py-2 text-xs" />
-          </div>
-        </div>
-      </section>
-
-      <!-- REELS & LIVE TV VIEW -->
-      <section id="reels" class="view space-y-3">
-        <div class="bg-fb-card p-3 rounded-xl border border-fb-border space-y-2">
-          <div class="flex items-center justify-between">
-            <b class="text-sm">🎥 Reels & Live TV (Live-tv.html / tv-live.js / hls.js v1.5.17)</b>
-            <span class="badge-active">ACTIVE MODULE</span>
-          </div>
-          <p class="text-xs text-fb-subtext">BD, IN, PK, ASIA অগ্রাধিকারসহ ৫০০ চ্যানেল ও আপলোড করা ভিডিও দেখার বিভাগ।</p>
-          <div id="myVideosReels" class="space-y-2"></div>
-          <p id="noVideoReels" class="text-xs text-fb-subtext">এখনো কোনো নতুন ভিডিও আপলোড হয়নি — ফিড থেকে ভিডিও আপলোড করুন।</p>
-        </div>
-      </section>
-
-      <!-- FRIENDS VIEW -->
-      <section id="friends" class="view space-y-3">
-        <div class="bg-fb-card p-4 rounded-xl border border-fb-border space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">Friends & Global Community</h2>
-            <span class="badge-active">ACTIVE</span>
-          </div>
-          <div id="friendList" class="space-y-2 text-xs"></div>
-        </div>
-      </section>
-
-      <!-- MARKETPLACE VIEW -->
-      <section id="marketplace" class="view space-y-3">
-        <div class="bg-fb-card p-4 rounded-xl border border-fb-border space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">AYNA Global Marketplace & Commerce</h2>
-            <span class="badge-active">ACTIVE / TESTING</span>
-          </div>
-          <p class="text-xs text-fb-subtext">পেমেন্ট ও সার্ভিস নম্বর (বিকাশ/নগদ): <b>01400751906</b> • প্রজেক্ট আইডি: <b>ayna-book</b></p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="bg-fb-input p-3 rounded-xl">
-              <b class="text-sm block">REDMI NOTE 13 Pro Max</b>
-              <span class="text-emerald-400 font-bold">৳23,000</span>
-              <p class="text-fb-subtext mt-1">marketplace.html • add-product.js • orders.js</p>
-            </div>
-            <div class="bg-fb-input p-3 rounded-xl">
-              <b class="text-sm block">Samsung A32 Official</b>
-              <span class="text-emerald-400 font-bold">৳6,700</span>
-              <p class="text-fb-subtext mt-1">payment.js • payment-status.js • admin-payment.js</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- WORLD HUB VIEW -->
-      <section id="worldhub" class="view space-y-3">
-        <div class="bg-fb-card p-4 rounded-xl border border-fb-border space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-fb-accent">🌍 AYNA World Hub & Global Services</h2>
-            <span class="badge-active">ACTIVE / VERIFYING</span>
-          </div>
-          <p class="text-xs text-fb-subtext">রাডার, জিপিএস, আবহাওয়া, স্বাস্থ্য, কৃষি, চাকরি, ক্যালেন্ডার, নামাজ, রেডিও, টিভি ও ১৯৫ দেশের ডিরেক্টরি।</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div class="bg-fb-input p-2.5 rounded-xl"><b>📡 Radar & GPS:</b> radar.js, radar-compass.html, military-radar.js, aviation-radar.js, weather-radar.js, civil-weather-radar.js, gps.html, gps-ai-module.js, smart-traffic.js</div>
-            <div class="bg-fb-input p-2.5 rounded-xl"><b>🩺 Health & Agri:</b> world-doctors.html, diagnostics-health-hub.js, medical-research.html, medicine-store.html, world-farmers.js, poultry-farmers.js, world-jobs.js</div>
-            <div class="bg-fb-input p-2.5 rounded-xl"><b>🕌 Time, Prayer & Calendar:</b> clock.js, hourly-clock.html, voice-clock.js, calendar.js, arabic-calendar.js, prayer.js, ayna-geo-prayer.js, world-holidays.js, ulema-research.js</div>
-            <div class="bg-fb-input p-2.5 rounded-xl"><b>🌐 Leaders & Directories:</b> world-leaders.js, leaders.json, world-officials.js, Global_195_Government_Officials_Di..., world-ngo-rights.js, bd-directory.html, business-directory.html, countries.html, google-official-sites.html, google-connect-hub.js, apple.html</div>
-            <div class="bg-fb-input p-2.5 rounded-xl"><b>📺 Media & News:</b> Live-tv.html, tv-live.html, tv-live.js, radio.js, bangla-radio-tv.html, uhd-sound-engine.js, uhd-sounds-engine.js, studio.html, breaking-news.html, real-news.js, viral-news.js, fake-news.js</div>
-            <div class="bg-fb-input p-2.5 rounded-xl"><b>🛒 Markets & Currency:</b> currency-exchange.html, currency-market.html, gold-market.js, ayna-market-filter.js, beef-market.js, construction-market.js, fish-market.js, world-market.js, world-grocery.js, world-grocery-auto.html, world-bazaar-auto.html, world-vegetable.js, world-garments.js</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TECH, RESEARCH & FUTURE HUB VIEW (STRICT IMPLEMENTATION POLICY) -->
-      <section id="techhub" class="view space-y-4">
-        <div class="bg-fb-card p-4 rounded-xl border border-fb-border">
-          <h2 class="text-xl font-bold text-white">AYNA BOOK ★ — GLOBAL AI • QUANTUM • SUPERCOMPUTING • FUTURE TECHNOLOGY</h2>
-          <p class="text-xs text-fb-subtext mt-1">
-            <b>বাস্তবায়নের নীতি:</b> বর্তমান ব্যবহারযোগ্য প্রযুক্তি আগে সক্রিয়; পরীক্ষামূলক প্রযুক্তি গবেষণা বিভাগে এবং ভবিষ্যৎ প্রযুক্তি পরিকল্পনা বিভাগে রাখা হয়েছে। কোনো গবেষণাধীন প্রযুক্তিকে চালু বা তৈরি হয়ে গেছে বলে দেখানো হয়নি।
-          </p>
-        </div>
-
-        <!-- 1. CURRENTLY USABLE / ACTIVE TECHNOLOGY -->
-        <div class="bg-fb-card p-4 rounded-xl border border-emerald-600/60 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-emerald-400">১. বর্তমান ব্যবহারযোগ্য প্রযুক্তি (Currently Usable / Active Core)</h3>
-            <span class="badge-active">ACTIVE / USABLE</span>
-          </div>
-          <p class="text-xs text-fb-subtext">ওয়েব ইন্টারফেস, অফলাইন ক্যাশ, কোল্ড ফলব্যাক, ফায়ারবেস ব্রিজ এবং অ্যান্ড্রয়েড কোডবেসের বর্তমান কার্যকরী মডিউলসমূহ:</p>
-          <div id="activeTechContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-        </div>
-
-        <!-- 2. EXPERIMENTAL / RESEARCH CENTERS & LABS -->
-        <div class="bg-fb-card p-4 rounded-xl border border-amber-500/60 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-amber-400">২. পরীক্ষামূলক প্রযুক্তি ও গবেষণা বিভাগ (Experimental & Research Centers)</h3>
-            <span class="badge-research">RESEARCH ONLY — NOT LIVE</span>
-          </div>
-          <p class="text-xs text-fb-subtext">এই বিভাগগুলোর সকল সিস্টেম গবেষণা ও পরীক্ষামূলক পর্যায়ে রয়েছে; এগুলোকে পূর্ণাঙ্গ চালু বা বাণিজ্যিকভাবে তৈরি হয়ে গেছে বলে গণ্য করা হবে না:</p>
-          <div id="researchTechContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-        </div>
-
-        <!-- 3. FUTURE TECHNOLOGY ROADMAP -->
-        <div class="bg-fb-card p-4 rounded-xl border border-indigo-500/60 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-indigo-400">৩. ভবিষ্যৎ প্রযুক্তি পরিকল্পনা বিভাগ (Future Technology Plan)</h3>
-            <span class="badge-planned">PLANNED ROADMAP</span>
-          </div>
-          <p class="text-xs text-fb-subtext">পরবর্তী ধাপে ধাপে মূল প্ল্যাটফর্মে যুক্ত করার পরিকল্পিত প্রযুক্তি ও গবেষণা কেন্দ্রসমূহ:</p>
-          <div id="plannedTechContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-        </div>
-
-        <!-- COMPLETE PROJECT FILE INVENTORY (NO FILE OMITTED) -->
-        <div class="bg-fb-card p-4 rounded-xl border border-fb-border space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-cyan-400">📁 সম্পূর্ণ প্রজেক্ট ফাইল ইনভেন্টরি (Web, Backend, Cold JSON, CI/CD & Android Kotlin)</h3>
-            <span id="totalFileBadge" class="badge-active">ALL FILES INCLUDED</span>
-          </div>
-          <div id="allFilesContainer" class="bg-fb-input p-3 rounded-xl text-[11px] leading-relaxed max-h-80 overflow-y-auto space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- MESSENGER VIEW -->
-      <section id="messenger" class="view space-y-3">
-        <div class="bg-fb-card p-4 rounded-xl border border-fb-border space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">AYNA Messenger</h2>
-            <span class="badge-active">ACTIVE UI</span>
-          </div>
-          <p class="text-xs text-fb-subtext">messenger.js • chat.js • call-manager.js • audio-video-messaging.html • ayna-voice-signal.js • ayna-voice-recorder.js</p>
-          <div id="chatList" class="space-y-2"></div>
-          <div id="chatBox" class="hidden bg-fb-input rounded-xl p-3 space-y-2">
-            <div class="flex justify-between items-center border-b border-fb-border pb-2">
-              <b id="chatName" class="text-sm"></b>
-              <button onclick="document.getElementById('chatBox').classList.add('hidden')" class="text-xs text-red-400">বন্ধ করুন ✕</button>
-            </div>
-            <div id="messages" class="h-44 overflow-y-auto space-y-1.5 text-xs p-1"></div>
-            <div class="flex gap-2">
-              <input id="msgInput" placeholder="মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')sendMsg()" class="flex-1 bg-fb-card rounded-full px-3 py-2 text-xs text-white" />
-              <button onclick="sendMsg()" class="px-4 py-2 bg-fb-accent text-white rounded-full text-xs font-bold">পাঠান</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PROFILE & SECURITY VIEW -->
-      <section id="profile" class="view space-y-3">
-        <div class="bg-fb-card p-4 rounded-xl border border-fb-border space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 id="profileName" class="text-xl font-bold">Sharmin Shefa</h2>
-              <p id="profileEmail" class="text-xs text-fb-subtext">aynabookofficeal@gmail.com</p>
-              <p class="text-xs text-fb-subtext">Cox's Bazar • Project ID: ayna-book • No: 805601138500</p>
-            </div>
-            <button onclick="doLogout()" class="px-3 py-1.5 bg-red-600 text-white text-xs font-bold rounded-lg">Log Out</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div class="bg-fb-input p-3 rounded-xl">
-              <b>🔐 Account & Security Files:</b> auth.js, auth-guard.js, login.js, login-activity.js, signup.js, register.js, page-register, forgot-password.js, verify-email.js, security.js, security-dashboard.js, session-logout.js, session-security.js, privacy.js, privacy-settings.js, passwed.html, ownership.html, set-admin-claim.js, account-security.html, account-types.js, 4account.html
-            </div>
-            <div class="bg-fb-input p-3 rounded-xl">
-              <b>🔥 Firebase, Storage & Sync Files:</b> firebase-config.js, firebase-init.js, firebase.js, firebase.json, firestore.rules, database.js, database.rules.json, github-firebase-config.html, ayna-fcm-push.js, ayna-admin-reports-fcm.js, ayna-advanced-telemetry.js, storage.js, storage.rules, storage-test.js, storage-vault.js, ayna-indexeddb-cache.js, backup-engine.js, backup-restore-hub.js, realtime-sync-bus.js, offline.js, net-status-monitor.js, connectivity.js, auto-network.html, update.js, sw.js
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- SIDE MENU -->
-  <div id="sideMenu" class="fixed inset-0 bg-black/70 z-50 hidden">
-    <div class="w-72 h-full bg-fb-card p-4 space-y-3 border-r border-fb-border text-sm">
-      <div class="flex justify-between items-center border-b border-fb-border pb-2">
-        <b>AYNA BOOK ★ Menu</b>
-        <button onclick="toggleSideMenu()" class="text-lg">✕</button>
+  <!-- 2. LOCAL CHAT & NOTES (LocalStorage) -->
+  <section id="panel-chat" class="panel-view">
+    <div class="box">
+      <h2>💬 মেসেজ ও নোট লগ (LocalStorage)</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">
+        নোট: পূর্ণাঙ্গ মাল্টি-ইউজার রিয়েল-টাইম চ্যাটের জন্য Firebase Realtime Database / Firestore বা WebSocket সার্ভার যুক্ত করতে হবে। এই প্যানেলটি আপনার ব্রাউজারে রিয়েল লোকাল মেসেজ/নোট সংরক্ষণ করে।
+      </p>
+      <div id="chatLog" class="msg-log"></div>
+      <div class="row-flex">
+        <input id="chatInput" type="text" class="inp" placeholder="মেসেজ বা নোট লিখে Enter চাপুন..." style="flex:1;" onkeydown="if(event.key==='Enter')sendLocalChat()" />
+        <button class="btn primary" type="button" onclick="sendLocalChat()">পাঠান</button>
+        <button class="btn sm" type="button" onclick="clearLocalChat()">ক্লিয়ার</button>
       </div>
-      <div onclick="switchTab('feed'); toggleSideMenu()" class="p-2 hover:bg-fb-input rounded-lg cursor-pointer">🏠 হোম ফিড</div>
-      <div onclick="switchTab('worldhub'); toggleSideMenu()" class="p-2 hover:bg-fb-input rounded-lg cursor-pointer">🌍 World Hub</div>
-      <div onclick="switchTab('techhub'); toggleSideMenu()" class="p-2 hover:bg-fb-input rounded-lg cursor-pointer">🔬 AI • Quantum • Supercomputing • Future</div>
-      <div onclick="switchTab('messenger'); toggleSideMenu()" class="p-2 hover:bg-fb-input rounded-lg cursor-pointer">💬 মেসেঞ্জার</div>
-      <div onclick="switchTab('profile'); toggleSideMenu()" class="p-2 hover:bg-fb-input rounded-lg cursor-pointer">⚙️ প্রোফাইল ও সিকিউরিটি</div>
-      <div onclick="doLogout()" class="p-2 hover:bg-fb-input rounded-lg cursor-pointer text-red-400">🚪 লগআউট</div>
+    </div>
+  </section>
+
+  <!-- 3. STREAM PLAYER (HLS.js v1.5.17 + MP4) & SPEAKING CLOCK -->
+  <section id="panel-media" class="panel-view">
+    <div class="box">
+      <h2>📺 লাইভ স্ট্রিম প্লেয়ার (.m3u8 / .mp4 via hls.js v1.5.17)</h2>
+      <div class="row-flex" style="margin-bottom:10px;">
+        <input id="streamUrlInput" type="url" class="inp" placeholder="https://example.com/live/stream.m3u8 অথবা .mp4 লিংক দিন" style="flex:1;min-width:240px;" />
+        <button class="btn primary" type="button" onclick="playCustomStream()">স্ট্রিম চালু করুন</button>
+      </div>
+      <video id="aynaVideoPlayer" controls playsinline style="width:100%;max-height:360px;background:#000;border-radius:10px;"></video>
+      <p id="streamStatus" style="font-size:12px;color:var(--muted);margin-top:8px;">একটি বৈধ .m3u8 বা .mp4 স্ট্রিম URL দিন।</p>
+    </div>
+
+    <div class="box">
+      <h3>🗣️ AI Speaking Clock (Browser SpeechSynthesis)</h3>
+      <p style="font-size:12px;color:var(--muted);">ডিভাইসের ভয়েস ইঞ্জিন ব্যবহার করে বর্তমান সময় পড়ে শোনাবে।</p>
+      <button class="btn ok" type="button" onclick="speakCurrentTime()">🔊 বর্তমান সময় বলুন</button>
+    </div>
+  </section>
+
+  <!-- 4. REAL GPS & CONVERTER -->
+  <section id="panel-gps" class="panel-view">
+    <div class="box">
+      <h2>📍 রিয়েল GPS লোকেশন (Geolocation API)</h2>
+      <p style="font-size:12px;color:var(--muted);">ব্রাউজারে Location Permission দিলে আপনার প্রকৃত Latitude, Longitude ও Accuracy দেখাবে।</p>
+      <button class="btn primary" type="button" onclick="fetchRealGPS()">আমার লোকেশন নিন</button>
+      <div id="gpsOutput" style="margin-top:10px;font-size:13px;color:var(--gold);"></div>
+    </div>
+
+    <div class="box">
+      <h2>💱 কারেন্সি / ইউনিট ক্যালকুলেটর (ম্যানুয়াল রেট)</h2>
+      <p style="font-size:12px;color:var(--muted);">লাইভ ফরেক্স API ছাড়া ভুল রেট দেখানোর বদলে এখানে নিজের নির্ধারিত রেটে রিয়েল হিসাব করুন।</p>
+      <div class="row-flex">
+        <input id="convAmount" type="number" step="any" value="100" class="inp" style="max-width:150px;" />
+        <input id="convRate" type="number" step="any" value="120" class="inp" style="max-width:150px;" placeholder="রেট (যেমন 120)" />
+        <button class="btn primary" type="button" onclick="calcConversion()">হিসাব করুন</button>
+        <span id="convResult" class="pill ok">ফলাফল: 12000</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ALL MODULES & IMPLEMENTATION POLICY -->
+  <section id="panel-hub" class="panel-view">
+    <input id="hubSearch" class="search" type="search" placeholder="🔎 মডিউল বা ফাইল খুঁজুন..." oninput="filterHubCards(this.value)" />
+
+    <div class="box">
+      <h2>✅ ১. সক্রিয় / ব্রাউজারে কার্যকর মডিউল (ACTIVE)</h2>
+      <div id="activeGrid" class="grid"></div>
+    </div>
+
+    <div class="box">
+      <h2>🔬 ২. গবেষণা ও পরীক্ষামূলক বিভাগ (RESEARCH ONLY — NOT LIVE)</h2>
+      <p style="font-size:12px;color:var(--muted);">এগুলো গবেষণা/পরীক্ষামূলক পর্যায়ে রয়েছে; পূর্ণাঙ্গ চালু বা বাণিজ্যিকভাবে তৈরি হয়েছে বলে গণ্য নয়।</p>
+      <div id="researchGrid" class="grid"></div>
+    </div>
+
+    <div class="box">
+      <h2>🧭 ৩. ভবিষ্যৎ প্রযুক্তি পরিকল্পনা (PLANNED ROADMAP)</h2>
+      <div id="plannedGrid" class="grid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="row-flex" style="justify-content:space-between;margin-bottom:10px;">
+      <h3 id="authTitle" style="margin:0;color:var(--gold);">Login</h3>
+      <button class="btn sm" type="button" onclick="closeAuthModal()">✕</button>
+    </div>
+
+    <div id="loginView">
+      <div class="field">
+        <label for="loginEmail">ইমেইল</label>
+        <input id="loginEmail" type="email" class="inp" placeholder="example@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="loginPass">পাসওয়ার্ড</label>
+        <input id="loginPass" type="password" class="inp" placeholder="পাসওয়ার্ড দিন" />
+      </div>
+      <div class="row-flex">
+        <button class="btn primary" type="button" onclick="doLogin()">লগইন করুন</button>
+        <button class="btn sm" type="button" onclick="toggleAuthMode('register')">নতুন অ্যাকাউন্ট</button>
+      </div>
+    </div>
+
+    <div id="registerView" style="display:none;">
+      <div class="field">
+        <label for="regName">পূর্ণ নাম</label>
+        <input id="regName" type="text" class="inp" placeholder="আপনার পূর্ণ নাম" />
+      </div>
+      <div class="field">
+        <label for="regEmail">ইমেইল</label>
+        <input id="regEmail" type="email" class="inp" placeholder="example@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="regPass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+        <input id="regPass" type="password" class="inp" placeholder="পাসওয়ার্ড দিন" />
+      </div>
+      <div class="row-flex">
+        <button class="btn ok" type="button" onclick="doRegister()">রেজিস্ট্রেশন করুন</button>
+        <button class="btn sm" type="button" onclick="toggleAuthMode('login')">লগইনে ফিরুন</button>
+      </div>
     </div>
   </div>
+</div>
 
-  <!-- BOTTOM NAVIGATION ARROWS -->
-  <div class="arrow-float">
-    <button onclick="goBackArrow()">← Back</button>
-    <button onclick="goNextArrow()">Next →</button>
-    <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ Top</button>
-  </div>
+<nav class="bottom">
+  <button type="button" onclick="switchPanel('social')"><span>📰</span>Feed</button>
+  <button type="button" onclick="switchPanel('chat')"><span>💬</span>Chat</button>
+  <button type="button" onclick="switchPanel('media')"><span>📺</span>Stream</button>
+  <button type="button" onclick="switchPanel('gps')"><span>📍</span>GPS</button>
+  <button type="button" onclick="switchPanel('hub')"><span>🗂️</span>Hub</button>
+</nav>
 
-  <script>
-    const ACTIVE_ECOSYSTEM = [
-      {
-        title: "Core Platform, UI & Social Modules",
-        status: "ACTIVE",
-        files: [
-          "index.html", "index.js", "app.js", "aynabook.html", "aynabook.js",
-          "home.html", "home.js", "dashboard.html", "dashboard.js", "dashboard.php",
-          "styles.css", "feature.css", "ayna-ui-patch.css", "auth-fullscreen.css",
-          "post.html", "post.js", "posts.html", "posts.js", "ayna-post-drafts.js",
-          "ayna-bookmarks-reactions.js", "comments.js", "likes.js", "follow.js",
-          "stories.html", "reels.html", "reels.js", "videos.html", "photos.html",
-          "memories.html", "friends.html", "groups.html", "groups.js",
-          "ayna-group-msg-actions.js", "ayna-group-pin-currency.js", "ayna-social-extras.html",
-          "ayna-book-complete-hub.html", "profile.html", "profile.js", "public-profile.html",
-          "user-search.html", "messenger.html", "messenger.js", "chat.html", "chat.js",
-          "call-manager.js", "audio-video-messaging.html", "ayna-voice-signal.js",
-          "ayna-voice-recorder.js", "notifications.html", "notifications.js",
-          "notifications-page.js", "ayna-fcm-push.js"
-        ]
-      },
-      {
-        title: "AI Super Hub (Usable AI Clients, Clocks, Temp, Search & Moderation)",
-        status: "ACTIVE",
-        files: [
-          "ai.html", "ai.js", "ai-command-orchestrator.js", "ayna-ai-client.js",
-          "ayna-ai-server.js", "ayna-ai-signal.js", "ayna-ai-speaking-clock.js",
-          "ayna-unified-ai-clock-temp.js", "ayna-cold-clock-temp.js", "ayna-temperature-ai.js",
-          "SpeakingClockCard", "TemperatureAiCard", "ayna-radar-compass-ai.js",
-          "ayna-auto-ev-ai.js", "ayna-nobel-laureates-ai.js", "ayna-trade-ai.js",
-          "ayna-world-stats-ai.js", "ayna-smart-search.js", "ayna-safety-moderation.js",
-          "translator.js", "ayna-reports-queue.html", "ayna-report-review-client.js",
-          "ayna-report-review-endpoint.js", "ayna-moderation-panel.html", "ayna-admin-reports-fcm.js"
-        ]
-      },
-      {
-        title: "Supercomputer Hub (Speed Booster, Cold JSON, IndexedDB, Firebase & Media)",
-        status: "ACTIVE",
-        files: [
-          "supercomputer.html", "supercomputer.js", "speed-booster-engine.js",
-          "ayna-media-optimizer.js", "ayna-indexeddb-cache.js", "backup-engine.js",
-          "backup-restore-hub.js", "realtime-sync-bus.js", "offline.js",
-          "net-status-monitor.js", "connectivity.js", "auto-network.html", "update.js",
-          "sw.js", "manifest.json", "manifest.webmanifest", "pwa-icon-maker.js",
-          "app-icon-generator.js", "icon-192.png", "icon-512.png", "qr.html", "qr.js",
-          "ayna-qr-hub.js", "qr-scanner-engine.js", "firebase-config.js", "firebase-init.js",
-          "firebase.js", "firebase.json", "firestore.rules", "database.js",
-          "database.rules.json", "github-firebase-config.html", "ayna-advanced-telemetry.js",
-          "storage.js", "storage.rules", "storage-test.js", "storage-vault.js",
-          "ayna-150-alerts-cold.json", "ayna-cold-backup.json", "ayna-cold-bundle.json",
-          "ayna-desktop-ai-cold.json", "ayna_mobile_ai_cold.json", "ayna_unified_cold.json",
-          "tv-live.html", "tv-live.js", "radio.html", "radio.js", "bangla-radio-tv.html",
-          "uhd-sound-engine.html", "uhd-sound-engine.js", "uhd-sounds-engine.js"
-        ]
-      },
-      {
-        title: "Android Native Application (Kotlin & Gradle KTS)",
-        status: "ACTIVE",
-        files: [
-          "android-app/.github/", "android-app/build.gradle.kts", "android-app/gradle.properties",
-          "android-app/settings.gradle.kts", "android-app/app/AndroidManifest.xml",
-          "android-app/app/AuthScreen.kt", "android-app/app/HomeScreen.kt",
-          "android-app/app/Homescreen.kt", "android-app/app/MainActivity.kt",
-          "android-app/app/Mainactivity.kt", "android-app/app/MessagingScreen.kt",
-          "android-app/app/Messagingscreen.kt", "android-app/app/ModerationScreen.kt",
-          "android-app/app/PostScreen.kt", "android-app/app/Postscreen.kt",
-          "android-app/app/Ayna150AlertCard.kt", "android-app/app/Ayna150AlertEngine.kt",
-          "android-app/app/AynaAiClient.kt", "android-app/app/AynaAiSpeakingClock.kt",
-          "android-app/app/AynaAutoEvAiUpdater.kt", "android-app/app/AynaAutoEvCard.kt",
-          "android-app/app/AynaClockTempCard.kt", "android-app/app/AynaColdAiSync.kt",
-          "android-app/app/AynaColdBackupStore.kt", "android-app/app/AynaColdClockTemp.kt",
-          "android-app/app/AynaMobileComputerAiCard.kt", "android-app/app/AynaNobelLaureatesAiEngine.kt",
-          "android-app/app/AynaNobelLaureatesCard.kt", "android-app/app/AynaRadarCompassAiEngine.kt",
-          "android-app/app/AynaTemperatureAi.kt", "android-app/app/AynaTradeAiCard.kt",
-          "android-app/app/AynaTradeAiEngine.kt", "android-app/app/AynaUnifiedAiClockTemp.kt",
-          "android-app/app/AynaWorldStatsAiCard.kt", "android-app/app/AynaWorldStatsAiEngine.kt",
-          "android-app/app/AynaAdminCheck.kt", "android-app/app/AynaFirebaseMessagingService.kt",
-          "android-app/app/AynaModerationReviewApi.kt", "android-app/app/strings.xml",
-          "android-app/app/themes.xml", "android-app/app/colors.xml"
-        ]
-      }
-    ];
+<footer>
+  <strong style="color:var(--gold)">🌐 AYNA BOOK ★</strong><br />
+  Project ID: ayna-book • No: 805601138500 • Contact: aynabookofficeal@gmail.com
+</footer>
 
-    const RESEARCH_ECOSYSTEM = [
-      {
-        center: "Quantum Research Hub",
-        status: "RESEARCH",
-        note: "কোয়ান্টাম সিমুলেশন, সাউন্ড ও সিকিউরিটি গবেষণা (চালু/তৈরি হয়ে গেছে বলে গণ্য নয়)।",
-        files: ["quantum.html", "quantum.js", "quantum-security.js", "ayna-quantum-engine.html", "ayna-quantum-engine.js", "ayna-quantum-sound.js"]
-      },
-      {
-        center: "AYNA Aviation Intelligence Center",
-        status: "RESEARCH",
-        note: "এভিয়েশন ইন্টেলিজেন্স ও রাডার গবেষণা (পরীক্ষামূলক পর্যায়ে)।",
-        files: ["aviation-radar.html", "aviation-radar.js", "radar-compass.html", "radar-overlay-renderer.js", "radar-sound-sync-bridge.js"]
-      },
-      {
-        center: "AYNA Weather Intelligence Center",
-        status: "RESEARCH",
-        note: "আবহাওয়া বুদ্ধিমত্তা ও সিভিল ওয়েদার রাডার গবেষণা।",
-        files: ["weather-radar.html", "weather-radar.js", "radar-weather-civil.html", "civil-weather-radar.js", "ayna-temperature-ai.js"]
-      },
-      {
-        center: "AYNA Blockchain Center",
-        status: "RESEARCH",
-        note: "ব্লকচেইন ভেরিফিকেশন ও ডিজিটাল লেজার গবেষণা (চালু নয়)।",
-        files: ["ownership.html", "security-dashboard.js", "session-security.js"]
-      },
-      {
-        center: "AYNA 6G Research Center",
-        status: "RESEARCH",
-        note: "পরবর্তী প্রজন্মের ৬জি নেটওয়ার্ক ও হাই-ফ্রিকোয়েন্সি সিগন্যাল গবেষণা।",
-        files: ["auto-network.html", "connectivity.js", "net-status-monitor.js"]
-      },
-      {
-        center: "AYNA Nanotechnology Lab",
-        status: "RESEARCH",
-        note: "ন্যানোটেকনোলজি ও অ্যাডভান্সড ম্যাটেরিয়ালস গবেষণাগার।",
-        files: ["medical-research.html", "diagnostics-health-hub.js"]
-      },
-      {
-        center: "AYNA Semiconductor Center",
-        status: "RESEARCH",
-        note: "সেমিকন্ডাক্টর ও চিপ আর্কিটেকচার গবেষণা বিভাগ।",
-        files: ["supercomputer.js", "speed-booster-engine.js"]
-      },
-      {
-        center: "AYNA Digital Twin Center",
-        status: "RESEARCH",
-        note: "ডিজিটাল টুইন সিমুলেশন ও ভার্চুয়াল মডেল গবেষণা।",
-        files: ["world-locations.html", "gps-ai-module.js"]
-      },
-      {
-        center: "AYNA Metaverse Center",
-        status: "RESEARCH",
-        note: "মেটাভার্স ও স্পেশিয়াল ইন্টার‍্যাকশন গবেষণা (পরীক্ষামূলক)।",
-        files: ["studio.html", "ayna-social-extras.html"]
-      },
-      {
-        center: "AYNA Smart City Center",
-        status: "RESEARCH",
-        note: "স্মার্ট সিটি, ট্রাফিক ও লোকেশন অ্যালার্ট গবেষণা।",
-        files: ["smart-traffic.html", "smart-traffic.js", "location-alert.html", "global-alert.html", "us-alerts.html", "us-alerts.js"]
-      },
-      {
-        center: "AYNA Climate Intelligence Center",
-        status: "RESEARCH",
-        note: "জলবায়ু পরিবর্তন ও পরিবেশ বিশ্লেষণ গবেষণা।",
-        files: ["world-farmers.html", "world-farmers.js", "poultry-farmers.js"]
-      },
-      {
-        center: "AYNA Energy Innovation Center",
-        status: "RESEARCH",
-        note: "জ্বালানি উদ্ভাবন ও ইভি/পাওয়ার সিস্টেম গবেষণা।",
-        files: ["ayna-auto-ev-ai.js", "AynaAutoEvAiUpdater.kt", "AynaAutoEvCard.kt"]
-      },
-      {
-        center: "AYNA Autonomous Systems Center",
-        status: "RESEARCH",
-        note: "অটোনোমাস সিস্টেম ও স্বয়ংক্রিয় নেভিগেশন গবেষণা।",
-        files: ["gps.html", "compass.html", "compass.js", "direction.html", "device-orientation-compass.js"]
-      },
-      {
-        center: "AYNA Financial Intelligence Center",
-        status: "RESEARCH",
-        note: "আর্থিক বিশ্লেষণ, কারেন্সি ও ট্রেড ইন্টেলিজেন্স গবেষণা।",
-        files: ["ayna-trade-ai.js", "AynaTradeAiEngine.kt", "currency-exchange.html", "currency-market.html", "gold-market.html", "gold-market.js"]
-      },
-      {
-        center: "AYNA Global Education AI Center",
-        status: "RESEARCH",
-        note: "গ্লোবাল এডুকেশন এআই ও জ্ঞান গবেষণা বিভাগ।",
-        files: ["ayna-nobel-laureates-ai.js", "AynaNobelLaureatesAiEngine.kt", "ulema-research.html", "ulema-research.js"]
-      },
-      {
-        center: "AYNA Ocean Technology Center",
-        status: "RESEARCH",
-        note: "মহাসাগর প্রযুক্তি ও মেরিন ডাটা গবেষণা।",
-        files: ["fish-market.html", "fish-market.js", "radar.html", "radar.js"]
-      }
-    ];
+<script>
+  "use strict";
 
-    const PLANNED_ECOSYSTEM = [
-      {
-        title: "AYNA Future Technology Research Center & Roadmap",
-        status: "PLANNED",
-        note: "ভবিষ্যতের পরীক্ষামূলক ও রোডম্যাপ প্রযুক্তি (এখনো চালু নয়, পরিকল্পিত ধাপ)।",
-        files: [
-          "Future Technology Hub (Planned)",
-          "Post-Quantum Cryptography (PQC — ML-KEM / ML-DSA)",
-          "WebAssembly (Wasm) Compute Modules",
-          "WebRTC SFU / TURN Multi-User Media Relay",
-          "Edge AI / On-Device Models",
-          "Passkey & Biometric Authentication",
-          "Microservices / GraphQL / WebSockets",
-          "OpenTelemetry & Automated End-to-End Testing"
-        ]
-      }
-    ];
+  // Live Clock
+  function tickClock() {
+    const now = new Date();
+    document.getElementById("liveClockBox").textContent =
+      "বর্তমান সময়: " + now.toLocaleString("bn-BD", { dateStyle: "full", timeStyle: "medium" });
+  }
+  setInterval(tickClock, 1000);
+  tickClock();
 
-    const ALL_PROJECT_FILES = [
-      "index.html", "index.js", "app.js", "aynabook.html", "aynabook.js", "home.html", "home.js",
-      "dashboard.html", "dashboard.js", "dashboard.php", "auth.html", "auth.js", "auth-guard.js",
-      "auth-fullscreen.css", "login.html", "login.js", "login-activity.html", "login-activity.js",
-      "signup.html", "signup.js", "register.html", "register.js", "page-register",
-      "forgot-password.html", "forgot-password.js", "verify-email.html", "verify-email.js",
-      "security.html", "security.js", "security-dashboard.js", "session-logout.js", "session-security.js",
-      "privacy.html", "privacy.js", "privacy-settings.html", "privacy-settings.js", "passwed.html",
-      "ownership.html", "set-admin-claim.js", "account-security.html", "account-types.js", "4account.html",
-      "ai.html", "ai.js", "ai-command-orchestrator.js", "ayna-ai-client.js", "ayna-ai-server.js",
-      "ayna-ai-signal.js", "ayna-ai-speaking-clock.js", "ayna-unified-ai-clock-temp.js",
-      "ayna-cold-clock-temp.js", "ayna-temperature-ai.js", "ayna-radar-compass-ai.js",
-      "ayna-auto-ev-ai.js", "ayna-nobel-laureates-ai.js", "ayna-trade-ai.js",
-      "ayna-world-stats-ai.js", "ayna-smart-search.js", "ayna-safety-moderation.js",
-      "ayna-voice-signal.js", "ayna-voice-recorder.js", "SpeakingClockCard", "TemperatureAiCard",
-      "quantum.html", "quantum.js", "quantum-security.js", "ayna-quantum-engine.html",
-      "ayna-quantum-engine.js", "ayna-quantum-sound.js", "supercomputer.html", "supercomputer.js",
-      "speed-booster-engine.js", "radar.html", "radar.js", "radar-compass.html",
-      "radar-overlay-renderer.js", "radar-sound-sync-bridge.js", "radar-weather-civil.html",
-      "civil-weather-radar.js", "military-radar.html", "military-radar.js", "aviation-radar.html",
-      "aviation-radar.js", "weather-radar.html", "weather-radar.js", "device-orientation-compass.js",
-      "compass.html", "compass.js", "direction.html", "gps.html", "gps-ai-module.js",
-      "location-alert.html", "global-alert.html", "us-alerts.html", "us-alerts.js",
-      "world-locations.html", "smart-traffic.html", "smart-traffic.js", "clock.html", "clock.js",
-      "hourly-clock.html", "voice-clock.html", "voice-clock.js", "calendar.html", "calendar.js",
-      "arabic-calendar.html", "arabic-calendar.js", "prayer.html", "prayer.js", "ayna-geo-prayer.js",
-      "post.html", "post.js", "posts.html", "posts.js", "ayna-post-drafts.js",
-      "ayna-bookmarks-reactions.js", "comments.js", "likes.js", "follow.js", "stories.html",
-      "reels.html", "reels.js", "videos.html", "photos.html", "memories.html", "friends.html",
-      "groups.html", "groups.js", "ayna-group-msg-actions.js", "ayna-group-pin-currency.js",
-      "ayna-social-extras.html", "ayna-book-complete-hub.html", "profile.html", "profile.js",
-      "public-profile.html", "chat.html", "chat.js", "messenger.html", "messenger.js",
-      "call-manager.js", "audio-video-messaging.html", "notifications.html", "notifications.js",
-      "notifications-page.js", "user-search.html", "radio.html", "radio.js", "bangla-radio-tv.html",
-      "Live-tv.html", "tv-live.html", "tv-live.js", "uhd-sound-engine.html", "uhd-sound-engine.js",
-      "uhd-sounds-engine.js", "studio.html", "breaking-news.html", "real-news.html", "real-news.js",
-      "viral-news.html", "viral-news.js", "fake-news.html", "fake-news.js",
-      "ayna-reports-queue.html", "ayna-report-review-client.js", "ayna-report-review-endpoint.js",
-      "ayna-moderation-panel.html", "marketplace.html", "add-product.html", "add-product.js",
-      "orders.html", "orders.js", "payment.html", "payment.js", "payment-pending.html",
-      "payment-status.js", "admin-payment.html", "admin-payment.js", "currency-exchange.html",
-      "currency-market.html", "gold-market.html", "gold-market.js", "ayna-market-filter.js",
-      "ayna-media-optimizer.js", "beef-market.html", "beef-market.js", "construction-market.html",
-      "construction-market.js", "fish-market.html", "fish-market.js", "world-market.html",
-      "world-market.js", "world-grocery.html", "world-grocery.js", "world-grocery-auto.html",
-      "world-bazaar-auto.html", "world-vegetable.html", "world-vegetable.js", "world-garments.html",
-      "world-garments.js", "world-jobs.html", "world-jobs.js", "world-doctors.html",
-      "diagnostics-health-hub.js", "medical-research.html", "medicine-store.html",
-      "world-farmers.html", "world-farmers.js", "poultry-farmers.js", "world-leaders.html",
-      "world-leaders.js", "world-leaders-auto.html", "leaders.json", "world-officials.html",
-      "world-officials.js", "Global_195_Government_Officials_Di...", "world-ngo-rights.html",
-      "world-ngo-rights.js", "world-air-rail.html", "world-air-rail.js", "world-holidays.html",
-      "world-holidays.js", "ulema-research.html", "ulema-research.js", "bd-directory.html",
-      "business-directory.html", "countries.html", "google-official-sites.html",
-      "google-connect-hub.js", "apple.html", "firebase-config.js", "firebase-init.js",
-      "firebase.js", "firebase.json", "firestore.rules", "database.js", "database.rules.json",
-      "github-firebase-config.html", "ayna-fcm-push.js", "ayna-admin-reports-fcm.js",
-      "ayna-advanced-telemetry.js", "storage.js", "storage.rules", "storage-test.js",
-      "storage-vault.js", "ayna-indexeddb-cache.js", "backup-engine.js", "backup-restore-hub.js",
-      "realtime-sync-bus.js", "offline.js", "net-status-monitor.js", "connectivity.js",
-      "auto-network.html", "update.js", "translator.js", "qr.html", "qr.js", "ayna-qr-hub.js",
-      "qr-scanner-engine.js", "pwa-icon-maker.js", "app-icon-generator.js", "icon-192.png",
-      "icon-512.png", "sw.js", "manifest.json", "manifest.webmanifest", "button.html",
-      "about.html", "allfile.html", "allfile.js", "ayna-150-alerts-cold.json",
-      "ayna-cold-backup.json", "ayna-cold-bundle.json", "ayna-desktop-ai-cold.json",
-      "ayna_mobile_ai_cold.json", "ayna_unified_cold.json", "package.json", "version.json",
-      "vercel.json", "vite.config.js", "_config.yml", "build-apk.yml", "deploy-check.js",
-      "deploy-pages.yml", "jekyll-gh-pages.yml", "node deploy-check.js", "sha1.yml",
-      "ayna-book-check.yml", "styles.css", "feature.css", "ayna-ui-patch.css", "README.md",
-      "AYNA-BOOK-FILE-STRUCTURE.txt",
-      "android-app/.github/", "android-app/app/AndroidManifest.xml", "android-app/app/AuthScreen.kt",
-      "android-app/app/HomeScreen.kt", "android-app/app/Homescreen.kt", "android-app/app/MainActivity.kt",
-      "android-app/app/Mainactivity.kt", "android-app/app/MessagingScreen.kt",
-      "android-app/app/Messagingscreen.kt", "android-app/app/ModerationScreen.kt",
-      "android-app/app/PostScreen.kt", "android-app/app/Postscreen.kt",
-      "android-app/app/Ayna150AlertCard.kt", "android-app/app/Ayna150AlertEngine.kt",
-      "android-app/app/AynaAiClient.kt", "android-app/app/AynaAiSpeakingClock.kt",
-      "android-app/app/AynaAutoEvAiUpdater.kt", "android-app/app/AynaAutoEvCard.kt",
-      "android-app/app/AynaClockTempCard.kt", "android-app/app/AynaColdAiSync.kt",
-      "android-app/app/AynaColdBackupStore.kt", "android-app/app/AynaColdClockTemp.kt",
-      "android-app/app/AynaMobileComputerAiCard.kt", "android-app/app/AynaNobelLaureatesAiEngine.kt",
-      "android-app/app/AynaNobelLaureatesCard.kt", "android-app/app/AynaRadarCompassAiEngine.kt",
-      "android-app/app/AynaTemperatureAi.kt", "android-app/app/AynaTradeAiCard.kt",
-      "android-app/app/AynaTradeAiEngine.kt", "android-app/app/AynaUnifiedAiClockTemp.kt",
-      "android-app/app/AynaWorldStatsAiCard.kt", "android-app/app/AynaWorldStatsAiEngine.kt",
-      "android-app/app/AynaAdminCheck.kt", "android-app/app/AynaFirebaseMessagingService.kt",
-      "android-app/app/AynaModerationReviewApi.kt", "android-app/app/strings.xml",
-      "android-app/app/themes.xml", "android-app/app/colors.xml", "android-app/build.gradle.kts",
-      "android-app/gradle.properties", "android-app/settings.gradle.kts"
-    ];
+  // Panel Switcher
+  function switchPanel(name) {
+    document.querySelectorAll(".panel-view").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    const target = document.getElementById("panel-" + name);
+    if (target) target.classList.add("active");
+    const btn = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+    if (btn) btn.classList.add("active");
+  }
 
-    function createCardElement(title, badgeText, badgeClass, description, filesList) {
-      const card = document.createElement("div");
-      card.className = "bg-fb-input p-3 rounded-xl space-y-1.5";
+  // Auth (LocalStorage Session)
+  function getUsers() {
+    try { return JSON.parse(localStorage.getItem("ayna_real_users") || "{}"); }
+    catch { return {}; }
+  }
+  function saveUsers(u) { localStorage.setItem("ayna_real_users", JSON.stringify(u)); }
 
-      const header = document.createElement("div");
-      header.className = "flex justify-between items-center gap-2";
-
-      const titleEl = document.createElement("b");
-      titleEl.className = "text-white";
-      titleEl.textContent = title;
-
-      const badgeEl = document.createElement("span");
-      badgeEl.className = `${badgeClass} shrink-0`;
-      badgeEl.textContent = badgeText;
-
-      header.append(titleEl, badgeEl);
-      card.appendChild(header);
-
-      if (description) {
-        const descEl = document.createElement("p");
-        descEl.className = "text-[11px] text-fb-subtext";
-        descEl.textContent = description;
-        card.appendChild(descEl);
-      }
-
-      if (Array.isArray(filesList) && filesList.length) {
-        const filesEl = document.createElement("p");
-        filesEl.className = "text-[11px] text-white/85 break-words";
-        filesEl.textContent = `মডিউল/ফাইল: ${filesList.join(", ")}`;
-        card.appendChild(filesEl);
-      }
-
-      return card;
+  function openAuthModal(mode) {
+    toggleAuthMode(mode);
+    document.getElementById("authModal").classList.add("open");
+  }
+  function closeAuthModal() {
+    document.getElementById("authModal").classList.remove("open");
+  }
+  function toggleAuthMode(mode) {
+    const isReg = mode === "register";
+    document.getElementById("authTitle").textContent = isReg ? "Register" : "Login";
+    document.getElementById("loginView").style.display = isReg ? "none" : "block";
+    document.getElementById("registerView").style.display = isReg ? "block" : "none";
+  }
+  function doLogin() {
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("loginPass").value.trim();
+    if (!email || !pass) return alert("ইমেইল ও পাসওয়ার্ড লিখুন!");
+    const users = getUsers();
+    const found = users[email];
+    if (!found) return alert("এই ইমেইলে অ্যাকাউন্ট নেই। আগে রেজিস্ট্রেশন করুন।");
+    if (found.pass !== pass) return alert("ভুল পাসওয়ার্ড!");
+    localStorage.setItem("ayna_real_session", JSON.stringify(found));
+    syncAuthUI();
+    closeAuthModal();
+  }
+  function doRegister() {
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("regPass").value.trim();
+    if (!name || !email || pass.length < 6) return alert("নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন!");
+    const users = getUsers();
+    users[email] = { name, email, pass };
+    saveUsers(users);
+    localStorage.setItem("ayna_real_session", JSON.stringify(users[email]));
+    syncAuthUI();
+    closeAuthModal();
+    alert("রেজিস্ট্রেশন ও লগইন সম্পন্ন হয়েছে!");
+  }
+  function logoutUser() {
+    localStorage.removeItem("ayna_real_session");
+    syncAuthUI();
+  }
+  function syncAuthUI() {
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem("ayna_real_session") || "null"); }
+    catch { session = null; }
+    const badge = document.getElementById("sessionBadge");
+    const loginBtn = document.getElementById("btnOpenLogin");
+    const regBtn = document.getElementById("btnOpenReg");
+    const logoutBtn = document.getElementById("btnLogout");
+    if (session && session.email) {
+      badge.textContent = "● " + session.name + " (" + session.email + ")";
+      badge.style.display = "inline-block";
+      loginBtn.style.display = "none";
+      regBtn.style.display = "none";
+      logoutBtn.style.display = "inline-block";
+    } else {
+      badge.style.display = "none";
+      loginBtn.style.display = "inline-block";
+      regBtn.style.display = "inline-block";
+      logoutBtn.style.display = "none";
     }
+  }
+  syncAuthUI();
 
-    function renderEcosystemSections() {
-      const activeBox = document.getElementById("activeTechContainer");
-      const researchBox = document.getElementById("researchTechContainer");
-      const plannedBox = document.getElementById("plannedTechContainer");
-      const allFilesBox = document.getElementById("allFilesContainer");
-
-      if (activeBox) {
-        activeBox.replaceChildren(
-          ...ACTIVE_ECOSYSTEM.map(item =>
-            createCardElement(item.title, item.status, "badge-active", "বর্তমান ব্যবহারযোগ্য / সক্রিয় বিভাগ", item.files)
-          )
-        );
-      }
-
-      if (researchBox) {
-        researchBox.replaceChildren(
-          ...RESEARCH_ECOSYSTEM.map(item =>
-            createCardElement(item.center, item.status, "badge-research", item.note, item.files)
-          )
-        );
-      }
-
-      if (plannedBox) {
-        plannedBox.replaceChildren(
-          ...PLANNED_ECOSYSTEM.map(item => {
-            const card = createCardElement(item.title, item.status, "badge-planned", item.note, item.files);
-            card.classList.add("md:col-span-2");
-            return card;
-          })
-        );
-      }
-
-      if (allFilesBox) {
-        const countEl = document.createElement("div");
-        countEl.innerHTML = `<b>মোট তালিকাভুক্ত এন্ট্রি:</b> ${ALL_PROJECT_FILES.length}`;
-
-        const listEl = document.createElement("div");
-        listEl.className = "text-white/90 break-words";
-        listEl.textContent = ALL_PROJECT_FILES.join(" , ");
-
-        allFilesBox.replaceChildren(countEl, listEl);
-      }
+  // IndexedDB for Real Posts + Media Blobs
+  let db;
+  const dbReq = indexedDB.open("AynaBookRealDB", 1);
+  dbReq.onupgradeneeded = (e) => {
+    const database = e.target.result;
+    if (!database.objectStoreNames.contains("posts")) {
+      database.createObjectStore("posts", { keyPath: "id", autoIncrement: true });
     }
+  };
+  dbReq.onsuccess = (e) => {
+    db = e.target.result;
+    renderAllPosts();
+  };
 
-    let currentUser = null;
-    let pendingMedia = { photo: "", video: "", audio: "" };
-    let aynaHistory = ["feed"];
-    let aynaHistIdx = 0;
+  function createRealPost() {
+    if (!db) return alert("IndexedDB এখনো প্রস্তুত নয়।");
+    const text = document.getElementById("postText").value.trim();
+    const fileInput = document.getElementById("postMediaFile");
+    const file = fileInput.files[0] || null;
+    if (!text && !file) return alert("ক্যাপশন লিখুন অথবা মিডিয়া ফাইল বাছুন!");
 
-    function togglePass(id, btn) {
-      const inp = document.getElementById(id);
-      const icon = btn.querySelector("i");
-      if (!inp) return;
-      const isHidden = inp.type === "password";
-      inp.type = isHidden ? "text" : "password";
-      if (icon) {
-        icon.classList.toggle("fa-eye", !isHidden);
-        icon.classList.toggle("fa-eye-slash", isHidden);
-      }
-    }
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem("ayna_real_session") || "null"); } catch {}
+    const author = session?.name || "AYNA User";
 
-    function authTab(mode) {
-      ["loginBox", "regBox", "forgotBox"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      document.getElementById("tabLoginBtn").className = "flex-1 py-2 rounded-lg font-bold text-xs text-fb-subtext hover:text-white";
-      document.getElementById("tabRegBtn").className = "flex-1 py-2 rounded-lg font-bold text-xs text-fb-subtext hover:text-white";
-      if (mode === "login") {
-        document.getElementById("loginBox").classList.remove("hidden");
-        document.getElementById("tabLoginBtn").className = "flex-1 py-2 rounded-lg font-bold text-xs bg-fb-accent text-white";
-      } else if (mode === "reg") {
-        document.getElementById("regBox").classList.remove("hidden");
-        document.getElementById("tabRegBtn").className = "flex-1 py-2 rounded-lg font-bold text-xs bg-emerald-600 text-white";
-      } else {
-        document.getElementById("forgotBox").classList.remove("hidden");
-      }
-    }
-
-    function getUsers() {
-      try { return JSON.parse(localStorage.getItem("ayna_users") || "{}"); }
-      catch { return {}; }
-    }
-
-    function saveUsers(users) {
-      localStorage.setItem("ayna_users", JSON.stringify(users));
-    }
-
-    function doLogin() {
-      const email = document.getElementById("loginEmail").value.trim();
-      const pass = document.getElementById("loginPass").value.trim();
-      if (!email || !pass) return alert("ইমেইল/ফোন ও পাসওয়ার্ড লিখুন!");
-      const users = getUsers();
-      const key = email.toLowerCase();
-      let user = users[key];
-      if (user && user.pass !== pass) return alert("ভুল পাসওয়ার্ড!");
-      if (!user) {
-        user = { name: "Sharmin Shefa", email, pass };
-        users[key] = user;
-        saveUsers(users);
-      }
-      currentUser = user;
-      localStorage.setItem("ayna_session", JSON.stringify(user));
-      enterApp();
-    }
-
-    function doRegister() {
-      const name = document.getElementById("regName").value.trim();
-      const email = document.getElementById("regEmail").value.trim();
-      const phone = document.getElementById("regPhone").value.trim();
-      const pass = document.getElementById("regPass").value.trim();
-      const pass2 = document.getElementById("regPass2").value.trim();
-      if (!name || !email || !pass) return alert("সকল প্রয়োজনীয় তথ্য পূরণ করুন!");
-      if (pass !== pass2) return alert("পাসওয়ার্ড দুটি মেলেনি!");
-      const users = getUsers();
-      users[email.toLowerCase()] = { name, email, phone, pass };
-      saveUsers(users);
-      alert("রেজিস্ট্রেশন সম্পন্ন হয়েছে! এখন লগইন করুন।");
-      authTab("login");
-    }
-
-    function doLogout() {
-      localStorage.removeItem("ayna_session");
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("authScreen").classList.remove("hidden");
-      authTab("login");
-    }
-
-    function enterApp() {
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-      const name = currentUser?.name || "Sharmin Shefa";
-      const email = currentUser?.email || "aynabookofficeal@gmail.com";
-      document.getElementById("profileName").textContent = name;
-      document.getElementById("profileEmail").textContent = email;
-      const initial = name.charAt(0).toUpperCase() || "S";
-      ["feedAvatar", "navAvatar"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = initial;
-      });
-      renderEcosystemSections();
-      renderFriends();
-      renderChats();
-    }
-
-    function setTheme(theme) {
-      document.body.setAttribute("data-theme", theme);
-    }
-
-    function toggleSideMenu() {
-      document.getElementById("sideMenu").classList.toggle("hidden");
-    }
-
-    function toggleSearch() {
-      document.getElementById("searchBar").classList.toggle("hidden");
-    }
-
-    function doSearch(query) {
-      const res = document.getElementById("searchResult");
-      const trimmed = query.trim();
-      if (!trimmed) return (res.textContent = "");
-      const matches = ALL_PROJECT_FILES.filter(f => f.toLowerCase().includes(trimmed.toLowerCase()));
-      res.textContent = matches.length
-        ? `"${trimmed}"-এর সাথে মিলেছে (${matches.length}টি): ${matches.slice(0, 8).join(", ")}`
-        : `"${trimmed}"-এর জন্য কোনো ফাইল নাম পাওয়া যায়নি।`;
-    }
-
-    function switchTab(viewId) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-      const target = document.getElementById(viewId);
-      if (target) target.classList.add("active");
-      const btn = document.querySelector(`.nav-tab[data-view="${viewId}"]`);
-      if (btn) btn.classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (aynaHistory[aynaHistIdx] !== viewId) {
-        aynaHistory = aynaHistory.slice(0, aynaHistIdx + 1);
-        aynaHistory.push(viewId);
-        aynaHistIdx = aynaHistory.length - 1;
-      }
-    }
-
-    function goBackArrow() {
-      if (aynaHistIdx > 0) {
-        aynaHistIdx--;
-        switchTab(aynaHistory[aynaHistIdx]);
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }
-
-    function goNextArrow() {
-      const order = ["feed", "reels", "friends", "marketplace", "worldhub", "techhub", "messenger", "profile"];
-      const cur = aynaHistory[aynaHistIdx] || "feed";
-      switchTab(order[(order.indexOf(cur) + 1) % order.length]);
-    }
-
-    function handleFile(input, type) {
-      const file = input.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      pendingMedia[type] = url;
-      const area = document.getElementById("previewArea");
-
-      let mediaEl;
-      if (type === "photo") {
-        mediaEl = document.createElement("img");
-        mediaEl.src = url;
-        mediaEl.className = "w-full max-h-60 object-contain rounded-lg";
-      } else if (type === "video") {
-        mediaEl = document.createElement("video");
-        mediaEl.src = url;
-        mediaEl.controls = true;
-        mediaEl.className = "w-full max-h-60 rounded-lg";
-      } else if (type === "audio") {
-        mediaEl = document.createElement("audio");
-        mediaEl.src = url;
-        mediaEl.controls = true;
-        mediaEl.className = "w-full";
-      }
-      if (mediaEl) area.appendChild(mediaEl);
-      document.getElementById("uploadStatus").textContent = `বাছাইকৃত ফাইল: ${file.name}`;
-    }
-
-    function addPost() {
-      const inputEl = document.getElementById("feedInput");
-      const cap = inputEl.value.trim();
-      if (!cap && !pendingMedia.photo && !pendingMedia.video && !pendingMedia.audio) {
-        return alert("ক্যাপশন লিখুন অথবা মিডিয়া ফাইল বাছুন!");
-      }
-
-      if (pendingMedia.video) {
-        document.getElementById("noVideoReels").style.display = "none";
-        const reelVid = document.createElement("video");
-        reelVid.src = pendingMedia.video;
-        reelVid.controls = true;
-        reelVid.className = "w-full max-h-64 rounded-lg";
-        document.getElementById("myVideosReels").prepend(reelVid);
-      }
-
-      const card = document.createElement("div");
-      card.className = "bg-fb-card rounded-xl border border-fb-border p-3 space-y-2 post-card";
-
-      const topBar = document.createElement("div");
-      topBar.className = "flex justify-between items-center";
-      const authorEl = document.createElement("b");
-      authorEl.textContent = currentUser?.name || "Sharmin Shefa";
-      const badgeEl = document.createElement("span");
-      badgeEl.className = "badge-active";
-      badgeEl.textContent = "ACTIVE POST";
-      topBar.append(authorEl, badgeEl);
-
-      const capEl = document.createElement("p");
-      capEl.className = "post-caption text-sm";
-      capEl.textContent = cap || "নতুন পোস্ট";
-
-      card.append(topBar, capEl);
-
-      if (pendingMedia.photo) {
-        const img = document.createElement("img");
-        img.src = pendingMedia.photo;
-        img.className = "w-full max-h-72 object-contain rounded-lg mt-2";
-        card.appendChild(img);
-      }
-      if (pendingMedia.video) {
-        const vid = document.createElement("video");
-        vid.src = pendingMedia.video;
-        vid.controls = true;
-        vid.className = "w-full max-h-72 rounded-lg mt-2";
-        card.appendChild(vid);
-      }
-      if (pendingMedia.audio) {
-        const aud = document.createElement("audio");
-        aud.src = pendingMedia.audio;
-        aud.controls = true;
-        aud.className = "w-full mt-2";
-        card.appendChild(aud);
-      }
-
-      const actions = document.createElement("div");
-      actions.className = "flex gap-2 text-xs font-semibold text-fb-subtext pt-2 border-t border-fb-border";
-      actions.innerHTML = `
-        <button onclick="toggleLike(this)" class="flex-1 py-1 hover:bg-fb-input rounded-lg">♥ Like (<span>0</span>)</button>
-        <button onclick="toggleComment(this)" class="flex-1 py-1 hover:bg-fb-input rounded-lg">💬 Comment</button>
-        <button onclick="sharePost()" class="flex-1 py-1 hover:bg-fb-input rounded-lg">↗️ Share</button>
-      `;
-
-      const commentBox = document.createElement("div");
-      commentBox.className = "comment-box hidden";
-      const commentInp = document.createElement("input");
-      commentInp.placeholder = "কমেন্ট লিখে Enter চাপুন...";
-      commentInp.className = "w-full bg-fb-input rounded-full px-3 py-2 text-xs";
-      commentInp.addEventListener("keydown", e => {
-        if (e.key === "Enter") addComment(commentInp);
-      });
-      commentBox.appendChild(commentInp);
-
-      card.append(actions, commentBox);
-      document.getElementById("postList").prepend(card);
-
-      inputEl.value = "";
-      document.getElementById("previewArea").replaceChildren();
-      pendingMedia = { photo: "", video: "", audio: "" };
-    }
-
-    function toggleLike(btn) {
-      const span = btn.querySelector("span");
-      const current = parseInt(span.textContent || "0", 10);
-      const liked = btn.classList.toggle("text-red-500");
-      span.textContent = liked ? current + 1 : Math.max(0, current - 1);
-    }
-
-    function toggleComment(btn) {
-      const box = btn.closest(".post-card").querySelector(".comment-box");
-      box.classList.toggle("hidden");
-    }
-
-    function addComment(inp) {
-      const text = inp.value.trim();
-      if (!text) return;
-      const div = document.createElement("div");
-      div.className = "text-xs bg-fb-input rounded-lg px-3 py-1.5 mt-1";
-      div.textContent = text;
-      inp.parentElement.insertBefore(div, inp);
-      inp.value = "";
-    }
-
-    function sharePost() {
-      navigator.clipboard?.writeText(window.location.href).catch(() => {});
-      alert("লিংক কপি করা হয়েছে!");
-    }
-
-    const friendsData = ["Jubair Ahmad (Online)", "Marufa Binta (Online)", "Mahbub Alam", "Janobani • জনবাণী"];
-    function renderFriends() {
-      const list = document.getElementById("friendList");
-      list.replaceChildren(
-        ...friendsData.map(name => {
-          const row = document.createElement("div");
-          row.className = "flex justify-between items-center bg-fb-input p-2.5 rounded-xl";
-          const spanName = document.createElement("span");
-          spanName.textContent = name;
-          const spanStatus = document.createElement("span");
-          spanStatus.className = "text-emerald-400";
-          spanStatus.textContent = "Connected";
-          row.append(spanName, spanStatus);
-          return row;
-        })
-      );
-    }
-
-    const chatData = [
-      { name: "Mahbub Alam", msgs: ["আসসালামু আলাইকুম", "AYNA BOOK প্রজেক্ট কেমন চলছে?"] },
-      { name: "Jubair Ahmad", msgs: ["ঠিক আছে ভাই", "নতুন মডিউলগুলো চেক করছি।"] }
-    ];
-    let activeChat = 0;
-
-    function renderChats() {
-      const list = document.getElementById("chatList");
-      list.replaceChildren(
-        ...chatData.map((c, idx) => {
-          const item = document.createElement("div");
-          item.className = "flex justify-between items-center bg-fb-input p-2.5 rounded-xl cursor-pointer text-xs";
-          item.onclick = () => openChat(idx);
-
-          const nameEl = document.createElement("b");
-          nameEl.textContent = c.name;
-
-          const lastEl = document.createElement("span");
-          lastEl.className = "text-fb-subtext";
-          lastEl.textContent = c.msgs[c.msgs.length - 1];
-
-          item.append(nameEl, lastEl);
-          return item;
-        })
-      );
-    }
-
-    function openChat(idx) {
-      activeChat = idx;
-      document.getElementById("chatBox").classList.remove("hidden");
-      document.getElementById("chatName").textContent = chatData[idx].name;
-      renderMessages();
-    }
-
-    function renderMessages() {
-      const box = document.getElementById("messages");
-      box.replaceChildren(
-        ...chatData[activeChat].msgs.map(text => {
-          const bubble = document.createElement("div");
-          bubble.className = "bg-fb-card px-3 py-1.5 rounded-xl";
-          bubble.textContent = text;
-          return bubble;
-        })
-      );
-    }
-
-    function sendMsg() {
-      const inp = document.getElementById("msgInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      chatData[activeChat].msgs.push(text);
-      inp.value = "";
-      renderMessages();
-    }
-
-    window.AYNA_FIREBASE_BRIDGE = {
-      projectId: "ayna-book",
-      projectNumber: "805601138500",
-      paymentNumber: "01400751906",
-      repoUrl: "https://github.com/ayna-book/ayna--book",
-      liveUrl: "https://ayna-book.github.io/ayna--book/",
-      email: "aynabookofficeal@gmail.com",
-      policy: { usableFirst: true, researchNotLive: true, futurePlanned: true }
+    const record = {
+      author,
+      text: text || "মিডিয়া পোস্ট",
+      mediaBlob: file || null,
+      mediaType: file ? file.type : "",
+      mediaName: file ? file.name : "",
+      createdAt: new Date().toLocaleString("bn-BD")
     };
 
-    window.addEventListener("DOMContentLoaded", () => {
-      const savedSession = localStorage.getItem("ayna_session");
-      if (savedSession) {
-        try { currentUser = JSON.parse(savedSession); } catch {}
+    const tx = db.transaction("posts", "readwrite");
+    tx.objectStore("posts").add(record);
+    tx.oncomplete = () => {
+      document.getElementById("postText").value = "";
+      fileInput.value = "";
+      document.getElementById("postStatus").textContent = "পোস্ট IndexedDB-তে সংরক্ষিত হয়েছে।";
+      renderAllPosts();
+    };
+  }
+
+  function renderAllPosts() {
+    if (!db) return;
+    const container = document.getElementById("realPostsList");
+    container.replaceChildren();
+    const tx = db.transaction("posts", "readonly");
+    const req = tx.objectStore("posts").getAll();
+    req.onsuccess = () => {
+      const items = (req.result || []).reverse();
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "box";
+        empty.style.color = "var(--muted)";
+        empty.textContent = "এখনো কোনো পোস্ট নেই। উপরে লিখে বা ফাইল দিয়ে প্রথম পোস্ট করুন।";
+        container.appendChild(empty);
+        return;
       }
-      renderEcosystemSections();
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "post-item";
+
+        const head = document.createElement("div");
+        head.style.display = "flex";
+        head.style.justifyContent = "space-between";
+        head.style.fontSize = "12px";
+        head.style.color = "var(--gold)";
+        const b = document.createElement("strong");
+        b.textContent = item.author;
+        const dt = document.createElement("span");
+        dt.textContent = item.createdAt;
+        head.append(b, dt);
+
+        const p = document.createElement("p");
+        p.style.margin = "8px 0";
+        p.textContent = item.text;
+
+        card.append(head, p);
+
+        if (item.mediaBlob) {
+          const url = URL.createObjectURL(item.mediaBlob);
+          if (item.mediaType.startsWith("image/")) {
+            const img = document.createElement("img");
+            img.src = url;
+            img.style.maxWidth = "100%";
+            img.style.maxHeight = "320px";
+            img.style.borderRadius = "8px";
+            card.appendChild(img);
+          } else if (item.mediaType.startsWith("video/")) {
+            const vid = document.createElement("video");
+            vid.src = url;
+            vid.controls = true;
+            vid.style.maxWidth = "100%";
+            vid.style.maxHeight = "320px";
+            vid.style.borderRadius = "8px";
+            card.appendChild(vid);
+          } else if (item.mediaType.startsWith("audio/")) {
+            const aud = document.createElement("audio");
+            aud.src = url;
+            aud.controls = true;
+            aud.style.width = "100%";
+            card.appendChild(aud);
+          }
+        }
+        container.appendChild(card);
+      });
+    };
+  }
+
+  function clearAllPosts() {
+    if (!db) return;
+    const tx = db.transaction("posts", "readwrite");
+    tx.objectStore("posts").clear();
+    tx.oncomplete = renderAllPosts;
+  }
+
+  // Local Chat / Notes
+  function getChatMsgs() {
+    try { return JSON.parse(localStorage.getItem("ayna_local_chat") || "[]"); }
+    catch { return []; }
+  }
+  function renderLocalChat() {
+    const log = document.getElementById("chatLog");
+    const msgs = getChatMsgs();
+    log.replaceChildren();
+    msgs.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "msg-line";
+      div.textContent = `[${m.time}] ${m.text}`;
+      log.appendChild(div);
     });
-  </script>
+    log.scrollTop = log.scrollHeight;
+  }
+  function sendLocalChat() {
+    const inp = document.getElementById("chatInput");
+    const val = inp.value.trim();
+    if (!val) return;
+    const msgs = getChatMsgs();
+    msgs.push({ text: val, time: new Date().toLocaleTimeString("bn-BD") });
+    localStorage.setItem("ayna_local_chat", JSON.stringify(msgs));
+    inp.value = "";
+    renderLocalChat();
+  }
+  function clearLocalChat() {
+    localStorage.removeItem("ayna_local_chat");
+    renderLocalChat();
+  }
+  renderLocalChat();
+
+  // Stream Player (HLS.js v1.5.17)
+  let hlsInstance = null;
+  function playCustomStream() {
+    const url = document.getElementById("streamUrlInput").value.trim();
+    const video = document.getElementById("aynaVideoPlayer");
+    const status = document.getElementById("streamStatus");
+    if (!url) return alert("একটি স্ট্রিম URL দিন!");
+
+    if (hlsInstance) {
+      hlsInstance.destroy();
+      hlsInstance = null;
+    }
+
+    if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+      hlsInstance = new window.Hls();
+      hlsInstance.loadSource(url);
+      hlsInstance.attachMedia(video);
+      hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        video.play().catch(() => {});
+        status.textContent = "HLS স্ট্রিম লোড হয়েছে: " + url;
+      });
+      hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
+        status.textContent = "HLS ত্রুটি: " + (data?.details || "স্ট্রিম চালু করা যায়নি");
+      });
+    } else {
+      video.src = url;
+      video.play().catch(() => {});
+      status.textContent = "ডাইরেক্ট মিডিয়া সোর্স সেট করা হয়েছে: " + url;
+    }
+  }
+
+  // Speaking Clock
+  function speakCurrentTime() {
+    if (!("speechSynthesis" in window)) {
+      return alert("এই ব্রাউজারে SpeechSynthesis সমর্থিত নয়।");
+    }
+    const text = "এখন সময় " + new Date().toLocaleTimeString("bn-BD");
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "bn-BD";
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Real GPS
+  function fetchRealGPS() {
+    const out = document.getElementById("gpsOutput");
+    if (!("geolocation" in navigator)) {
+      out.textContent = "এই ডিভাইসে Geolocation সমর্থিত নয়।";
+      return;
+    }
+    out.textContent = "লোকেশন খোঁজা হচ্ছে...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        out.textContent = `Latitude: ${latitude.toFixed(6)}, Longitude: ${longitude.toFixed(6)} (±${Math.round(accuracy)}m)`;
+      },
+      (err) => {
+        out.textContent = "লোকেশন পাওয়া যায়নি: " + err.message;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  // Manual Converter
+  function calcConversion() {
+    const amt = parseFloat(document.getElementById("convAmount").value) || 0;
+    const rate = parseFloat(document.getElementById("convRate").value) || 0;
+    document.getElementById("convResult").textContent = "ফলাফল: " + (amt * rate).toLocaleString("bn-BD");
+  }
+
+  // Modules & Strict Policy Lists
+  const ACTIVE_LIST = [
+    { e: "📰", t: "Feed & IndexedDB Store", s: "ACTIVE • Local Media/Posts" },
+    { e: "📺", t: "tv-live.js / HLS.js v1.5.17", s: "ACTIVE • Stream Engine" },
+    { e: "🗣️", t: "Speaking Clock", s: "ACTIVE • Web Speech API" },
+    { e: "📍", t: "GPS Location", s: "ACTIVE • Geolocation API" },
+    { e: "🔐", t: "Auth & Session", s: "ACTIVE • LocalStorage" },
+    { e: "💾", t: "Offline Cache / sw.js", s: "ACTIVE • PWA Support" }
+  ];
+  const RESEARCH_LIST = [
+    { e: "⚛️", t: "Quantum Research Hub", s: "RESEARCH ONLY — NOT LIVE" },
+    { e: "✈️", t: "Aviation Intelligence", s: "RESEARCH ONLY — NOT LIVE" },
+    { e: "🌦️", t: "Weather Intelligence", s: "RESEARCH ONLY — NOT LIVE" },
+    { e: "⛓️", t: "Blockchain Center", s: "RESEARCH ONLY — NOT LIVE" },
+    { e: "📶", t: "6G Research Center", s: "RESEARCH ONLY — NOT LIVE" },
+    { e: "🔬", t: "Nanotechnology Lab", s: "RESEARCH ONLY — NOT LIVE" }
+  ];
+  const PLANNED_LIST = [
+    { e: "🛡️", t: "Post-Quantum Cryptography", s: "PLANNED ROADMAP" },
+    { e: "⚡", t: "WebAssembly Compute", s: "PLANNED ROADMAP" },
+    { e: "🎥", t: "WebRTC SFU/TURN Relay", s: "PLANNED ROADMAP" },
+    { e: "🔑", t: "Passkey & Biometrics", s: "PLANNED ROADMAP" }
+  ];
+
+  function renderCards(containerId, list, pillClass) {
+    const box = document.getElementById(containerId);
+    box.replaceChildren(
+      ...list.map(item => {
+        const card = document.createElement("div");
+        card.className = "card hub-card";
+        const em = document.createElement("span");
+        em.className = "emoji";
+        em.textContent = item.e;
+        const info = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = item.t;
+        const badge = document.createElement("span");
+        badge.className = "pill " + pillClass;
+        badge.style.marginTop = "5px";
+        badge.textContent = item.s;
+        info.append(strong, badge);
+        card.append(em, info);
+        return card;
+      })
+    );
+  }
+  renderCards("activeGrid", ACTIVE_LIST, "ok");
+  renderCards("researchGrid", RESEARCH_LIST, "warn");
+  renderCards("plannedGrid", PLANNED_LIST, "plan");
+
+  function filterHubCards(q) {
+    const query = q.trim().toLowerCase();
+    document.querySelectorAll(".hub-card").forEach(c => {
+      c.style.display = c.textContent.toLowerCase().includes(query) ? "flex" : "none";
+    });
+  }
+</script>
 </body>
 </html>
