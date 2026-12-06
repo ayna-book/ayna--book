@@ -1,0 +1,1025 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+
+  <title>AYNA BOOK — Public Profile Settings</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080808;
+      --card: #151515;
+      --gold: #ffd700;
+      --gold-dark: #b8860b;
+      --white: #fff;
+      --muted: #aaa;
+      --border: rgba(255,215,0,.3);
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--white);
+      font-family: "Hind Siliguri", sans-serif;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    .topbar {
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #101010;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .back {
+      color: var(--gold);
+      text-decoration: none;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .container {
+      width: min(94%, 650px);
+      margin: 24px auto;
+    }
+
+    .heading {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .heading h1 {
+      color: var(--gold);
+      font-size: 27px;
+      margin: 0;
+    }
+
+    .heading p {
+      color: var(--muted);
+      margin: 5px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 17px;
+    }
+
+    .card h2 {
+      color: var(--gold);
+      font-size: 21px;
+      margin: 0 0 15px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: #080808;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 9px;
+      padding: 13px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 5px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 14px;
+      border-radius: 11px;
+      background: #090909;
+      border: 1px solid #333;
+    }
+
+    .toggle-text strong {
+      color: var(--gold);
+      display: block;
+      font-size: 17px;
+    }
+
+    .toggle-text small {
+      display: block;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .switch {
+      position: relative;
+      width: 55px;
+      height: 30px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      background: #555;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 4px;
+      top: 4px;
+      border-radius: 50%;
+      background: #fff;
+      transition: .2s;
+    }
+
+    .switch input:checked + .slider {
+      background: #b8860b;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(25px);
+    }
+
+    .preview {
+      text-align: center;
+      padding: 15px;
+      background: #090909;
+      border: 1px solid #333;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+
+    .avatar {
+      width: 85px;
+      height: 85px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: #242424;
+      display: grid;
+      place-items: center;
+      font-size: 35px;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-name {
+      font-size: 20px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .preview-bio {
+      color: var(--muted);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin-top: 5px;
+    }
+
+    .button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #111;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button.secondary {
+      background: #242424;
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .button.danger {
+      background: #351313;
+      color: #ff7777;
+      border: 1px solid #733;
+    }
+
+    .button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      padding: 12px 5px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .status.success { color: var(--green); }
+    .status.error { color: #ff7777; }
+
+    .hidden { display: none !important; }
+
+    .security-note {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .footer {
+      text-align: center;
+      color: #777;
+      padding: 22px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">🌐 AYNA BOOK</div>
+    <a class="back" href="./index.html">← হোম</a>
+  </header>
+
+  <main class="container">
+
+    <div class="heading">
+      <h1>Public Profile Settings</h1>
+      <p>আপনার প্রোফাইল কে দেখতে পারবে তা নিয়ন্ত্রণ করুন।</p>
+    </div>
+
+    <section class="card">
+
+      <h2>🔐 Public Profile Control</h2>
+
+      <div class="toggle-row">
+
+        <div class="toggle-text">
+          <strong>পাবলিক প্রোফাইল চালু</strong>
+          <small>
+            চালু করলে অনুমোদিত তথ্য QR Code দিয়ে দেখা যাবে।
+          </small>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="publicEnabled">
+          <span class="slider"></span>
+        </label>
+
+      </div>
+
+      <div class="status" id="visibilityStatus">
+        অ্যাকাউন্ট যাচাই হচ্ছে...
+      </div>
+
+    </section>
+
+
+    <form id="profileForm">
+
+      <section class="card">
+
+        <h2>👤 প্রকাশযোগ্য তথ্য</h2>
+
+        <div class="field">
+          <label for="displayName">প্রদর্শিত নাম</label>
+          <input
+            type="text"
+            id="displayName"
+            maxlength="80"
+            placeholder="আপনার নাম"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            maxlength="30"
+            placeholder="যেমন: aynauser"
+          >
+          <div class="help">
+            ইংরেজি অক্ষর, সংখ্যা ও underscore ব্যবহার করুন।
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bio">Bio / পরিচিতি</label>
+          <textarea
+            id="bio"
+            maxlength="500"
+            placeholder="আপনার সম্পর্কে সংক্ষেপে লিখুন..."
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="country">দেশ</label>
+          <input
+            type="text"
+            id="country"
+            maxlength="80"
+            placeholder="যেমন: Bangladesh"
+          >
+        </div>
+
+        <div class="field">
+          <label for="photoURL">Profile Photo URL</label>
+          <input
+            type="url"
+            id="photoURL"
+            maxlength="1000"
+            placeholder="https://example.com/photo.jpg"
+          >
+          <div class="help">
+            শুধু HTTPS ছবির লিংক গ্রহণ করা হবে।
+            এখানে ছবি আপলোড করা হয় না।
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="coverURL">Cover Photo URL</label>
+          <input
+            type="url"
+            id="coverURL"
+            maxlength="1000"
+            placeholder="https://example.com/cover.jpg"
+          >
+        </div>
+
+        <div class="field">
+          <label for="website">Website URL</label>
+          <input
+            type="url"
+            id="website"
+            maxlength="1000"
+            placeholder="https://example.com"
+          >
+        </div>
+
+      </section>
+
+
+      <section class="card">
+
+        <h2>👁️ প্রোফাইল প্রিভিউ</h2>
+
+        <div class="preview">
+
+          <div class="avatar" id="previewAvatar">
+            👤
+          </div>
+
+          <div class="preview-name" id="previewName">
+            আপনার নাম
+          </div>
+
+          <div class="preview-bio" id="previewBio">
+            আপনার পরিচিতি এখানে দেখা যাবে।
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <section class="card">
+
+        <h2>💾 পরিবর্তন সংরক্ষণ</h2>
+
+        <p class="security-note">
+          পাবলিক প্রোফাইলে শুধু এই পেজে দেওয়া তথ্য সংরক্ষিত হবে।
+          ইমেইল, ফোন নম্বর, পাসওয়ার্ড, ব্যক্তিগত অ্যাকাউন্ট তথ্য
+          প্রকাশ করা হবে না।
+        </p>
+
+        <button
+          type="submit"
+          class="button"
+          id="saveButton"
+        >
+          ✓ পাবলিক প্রোফাইল সংরক্ষণ
+        </button>
+
+        <button
+          type="button"
+          class="button secondary"
+          id="viewProfileButton"
+        >
+          🌐 আমার পাবলিক প্রোফাইল দেখুন
+        </button>
+
+        <button
+          type="button"
+          class="button danger"
+          id="disableProfileButton"
+        >
+          🔒 পাবলিক প্রোফাইল বন্ধ ও মুছে ফেলুন
+        </button>
+
+        <div class="status" id="saveStatus"></div>
+
+      </section>
+
+    </form>
+
+
+    <section class="card">
+
+      <h2>🛡️ Privacy & Security</h2>
+
+      <p class="security-note">
+        ১. পাবলিক প্রোফাইল বন্ধ থাকলে অন্যরা আপনার তথ্য দেখতে পারবে না।<br>
+        ২. ফোন নম্বর ও ইমেইল পাবলিক ডেটাবেসে রাখা হবে না।<br>
+        ৩. প্রোফাইলের ছবি URL হিসেবে সংরক্ষণ করা হবে।<br>
+        ৪. ছবি লিংক পরিবর্তন বা সরানোর দায়িত্ব আপনার।<br>
+        ৫. Firebase Database Rules দিয়ে মালিকের অনুমতি যাচাই করতে হবে।
+      </p>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    AYNA BOOK ★ — Connect • Share • Create
+  </footer>
+
+
+  <script type="module">
+
+    import { auth, database } from "./firebase.js";
+
+    import {
+      ref,
+      get,
+      set,
+      remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+      waitForAuth
+    } from "./firebase-init.js";
+
+
+    const $ = id => document.getElementById(id);
+
+    let currentUser = null;
+    let existingProfile = null;
+
+
+    function setStatus(message, type = "") {
+
+      $("saveStatus").textContent = message;
+      $("saveStatus").className = "status " + type;
+
+    }
+
+
+    function cleanText(value, max = 500) {
+
+      return String(value || "")
+        .trim()
+        .slice(0, max);
+
+    }
+
+
+    function validateHttpsURL(value, label) {
+
+      if (!value) return "";
+
+      let url;
+
+      try {
+        url = new URL(value);
+      } catch {
+        throw new Error(label + " সঠিক URL নয়।");
+      }
+
+      if (url.protocol !== "https:") {
+        throw new Error(label + " অবশ্যই HTTPS URL হতে হবে।");
+      }
+
+      return url.href;
+
+    }
+
+
+    function readForm() {
+
+      const displayName =
+        cleanText($("displayName").value, 80);
+
+      const username =
+        cleanText($("username").value, 30);
+
+      const bio =
+        cleanText($("bio").value, 500);
+
+      const country =
+        cleanText($("country").value, 80);
+
+      if (!displayName) {
+        throw new Error("প্রদর্শিত নাম লিখুন।");
+      }
+
+      if (
+        username &&
+        !/^[A-Za-z0-9_]+$/.test(username)
+      ) {
+        throw new Error(
+          "Username-এ শুধু ইংরেজি অক্ষর, সংখ্যা ও underscore ব্যবহার করুন।"
+        );
+      }
+
+      return {
+        displayName,
+        username,
+        bio,
+        country,
+        photoURL: validateHttpsURL(
+          cleanText($("photoURL").value, 1000),
+          "Profile Photo"
+        ),
+        coverURL: validateHttpsURL(
+          cleanText($("coverURL").value, 1000),
+          "Cover Photo"
+        ),
+        website: validateHttpsURL(
+          cleanText($("website").value, 1000),
+          "Website"
+        )
+      };
+
+    }
+
+
+    function updatePreview() {
+
+      $("previewName").textContent =
+        $("displayName").value.trim() || "আপনার নাম";
+
+      $("previewBio").textContent =
+        $("bio").value.trim() ||
+        "আপনার পরিচিতি এখানে দেখা যাবে।";
+
+      const photo = $("photoURL").value.trim();
+
+      $("previewAvatar").replaceChildren();
+
+      if (photo && /^https:\/\//i.test(photo)) {
+
+        const img = document.createElement("img");
+
+        img.src = photo;
+        img.alt = "Profile preview";
+        img.referrerPolicy = "no-referrer";
+
+        img.onerror = () => {
+          $("previewAvatar").textContent = "👤";
+        };
+
+        $("previewAvatar").appendChild(img);
+
+      } else {
+
+        $("previewAvatar").textContent = "👤";
+
+      }
+
+    }
+
+
+    function fillForm(profile) {
+
+      $("displayName").value =
+        profile.displayName || "";
+
+      $("username").value =
+        profile.username || "";
+
+      $("bio").value =
+        profile.bio || "";
+
+      $("country").value =
+        profile.country || "";
+
+      $("photoURL").value =
+        profile.photoURL || "";
+
+      $("coverURL").value =
+        profile.coverURL || "";
+
+      $("website").value =
+        profile.website || "";
+
+      $("publicEnabled").checked =
+        profile.enabled === true &&
+        profile.visibility === "public";
+
+      updatePreview();
+
+      $("visibilityStatus").textContent =
+        $("publicEnabled").checked
+          ? "আপনার পাবলিক প্রোফাইল চালু আছে।"
+          : "আপনার পাবলিক প্রোফাইল বন্ধ আছে।";
+
+    }
+
+
+    async function loadProfile(user) {
+
+      currentUser = user;
+
+      if (!user) {
+        window.location.replace("./login.html");
+        return;
+      }
+
+      if (!user.emailVerified) {
+
+        setStatus(
+          "পাবলিক প্রোফাইল পরিচালনার আগে ইমেইল যাচাই করুন।",
+          "error"
+        );
+
+        $("profileForm").classList.add("hidden");
+        return;
+
+      }
+
+      try {
+
+        const publicRef = ref(
+          database,
+          "publicProfiles/" + user.uid
+        );
+
+        const snapshot = await get(publicRef);
+
+        existingProfile = snapshot.exists()
+          ? snapshot.val()
+          : null;
+
+
+        const userRef = ref(
+          database,
+          "users/" + user.uid
+        );
+
+        const userSnapshot = await get(userRef);
+
+        const privateProfile = userSnapshot.exists()
+          ? userSnapshot.val()
+          : {};
+
+
+        fillForm({
+          displayName:
+            existingProfile?.displayName ||
+            privateProfile.fullName ||
+            privateProfile.displayName ||
+            user.displayName ||
+            "",
+
+          username: existingProfile?.username || "",
+          bio: existingProfile?.bio || "",
+          country:
+            existingProfile?.country ||
+            privateProfile.country ||
+            "",
+
+          photoURL:
+            existingProfile?.photoURL ||
+            privateProfile.profilePhoto ||
+            "",
+
+          coverURL: existingProfile?.coverURL || "",
+          website: existingProfile?.website || "",
+
+          enabled:
+            existingProfile?.enabled === true,
+
+          visibility:
+            existingProfile?.visibility || "private"
+        });
+
+        setStatus(
+          "আপনার প্রোফাইল সেটিংস লোড হয়েছে।",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error(error);
+
+        setStatus(
+          "প্রোফাইল লোড করা যায়নি। Firebase Database Rules পরীক্ষা করুন।",
+          "error"
+        );
+
+      }
+
+    }
+
+
+    async function saveProfile(event) {
+
+      event.preventDefault();
+
+      if (!currentUser) {
+        setStatus("প্রথমে লগইন করুন।", "error");
+        return;
+      }
+
+      if (!currentUser.emailVerified) {
+        setStatus("ইমেইল যাচাই করা প্রয়োজন।", "error");
+        return;
+      }
+
+      const enabled = $("publicEnabled").checked;
+
+      if (!enabled) {
+        setStatus(
+          "প্রোফাইল বন্ধ রাখা আছে। প্রকাশ করতে উপরের সুইচ চালু করুন।",
+          "error"
+        );
+        return;
+      }
+
+      try {
+
+        const profile = readForm();
+
+        $("saveButton").disabled = true;
+
+        setStatus("প্রোফাইল সংরক্ষণ হচ্ছে...");
+
+        const publicData = {
+          displayName: profile.displayName,
+          username: profile.username,
+          bio: profile.bio,
+          country: profile.country,
+          photoURL: profile.photoURL,
+          coverURL: profile.coverURL,
+          website: profile.website,
+
+          visibility: "public",
+          enabled: true,
+
+          updatedAt: Date.now()
+        };
+
+        const publicRef = ref(
+          database,
+          "publicProfiles/" + currentUser.uid
+        );
+
+        await set(publicRef, publicData);
+
+        existingProfile = publicData;
+
+        $("visibilityStatus").textContent =
+          "আপনার পাবলিক প্রোফাইল চালু আছে।";
+
+        setStatus(
+          "সফলভাবে পাবলিক প্রোফাইল সংরক্ষণ হয়েছে।",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error(error);
+
+        setStatus(
+          error.message ||
+          "প্রোফাইল সংরক্ষণ করা যায়নি।",
+          "error"
+        );
+
+      } finally {
+
+        $("saveButton").disabled = false;
+
+      }
+
+    }
+
+
+    async function disableProfile() {
+
+      if (!currentUser) return;
+
+      const confirmed = window.confirm(
+        "আপনি কি নিশ্চিত? পাবলিক প্রোফাইল মুছে ফেলা হবে।"
+      );
+
+      if (!confirmed) return;
+
+      try {
+
+        $("disableProfileButton").disabled = true;
+
+        const publicRef = ref(
+          database,
+          "publicProfiles/" + currentUser.uid
+        );
+
+        await remove(publicRef);
+
+        existingProfile = null;
+
+        $("publicEnabled").checked = false;
+
+        $("visibilityStatus").textContent =
+          "পাবলিক প্রোফাইল বন্ধ করা হয়েছে।";
+
+        setStatus(
+          "পাবলিক প্রোফাইল ডেটা মুছে ফেলা হয়েছে।",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error(error);
+
+        setStatus(
+          "প্রোফাইল বন্ধ করা যায়নি। Database Rules পরীক্ষা করুন।",
+          "error"
+        );
+
+      } finally {
+
+        $("disableProfileButton").disabled = false;
+
+      }
+
+    }
+
+
+    function viewProfile() {
+
+      if (!currentUser) return;
+
+      const url = new URL(
+        "./public-profile.html",
+        window.location.href
+      );
+
+      url.searchParams.set("uid", currentUser.uid);
+
+      window.location.href = url.href;
+
+    }
+
+
+    // LIVE PREVIEW
+
+    [
+      "displayName",
+      "username",
+      "bio",
+      "country",
+      "photoURL",
+      "coverURL",
+      "website"
+    ].forEach(id => {
+
+      $(id).addEventListener(
+        "input",
+        updatePreview
+      );
+
+    });
+
+
+    // BUTTON EVENTS
+
+    $("profileForm").addEventListener(
+      "submit",
+      saveProfile
+    );
+
+    $("disableProfileButton").addEventListener(
+      "click",
+      disableProfile
+    );
+
+    $("viewProfileButton").addEventListener(
+      "click",
+      viewProfile
+    );
+
+    $("publicEnabled").addEventListener(
+      "change",
+      () => {
+
+        $("visibilityStatus").textContent =
+          $("publicEnabled").checked
+            ? "সংরক্ষণ করলে পাবলিক প্রোফাইল চালু হবে।"
+            : "সুইচ বন্ধ করা হয়েছে। পরিবর্তন সংরক্ষণ করতে পাবলিক প্রোফাইল বন্ধ করুন বাটন ব্যবহার করুন।";
+
+      }
+    );
+
+
+    // AUTHENTICATION
+
+    try {
+
+      await waitForAuth();
+
+      onAuthStateChanged(auth, user => {
+
+        if (user) {
+          loadProfile(user);
+        } else {
+          window.location.replace("./login.html");
+        }
+
+      });
+
+    } catch (error) {
+
+      console.error(error);
+
+      setStatus(
+        "Firebase Authentication সংযোগ পাওয়া যায়নি।",
+        "error"
+      );
+
+    }
+
+  </script>
+
+</body>
+</html>
