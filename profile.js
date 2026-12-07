@@ -1,457 +1,564 @@
 
 /* ============================================================
    AYNA BOOK ★
-   PUBLIC PROFILE MANAGER
-   File: profile.js
+   FILE: profile.js
+
+   PROFILE MANAGEMENT SYSTEM
    Firebase SDK: 10.12.2
 
-   কাজ:
-   1. নিজের পাবলিক প্রোফাইল তৈরি
-   2. প্রোফাইল তথ্য আপডেট
-   3. পাবলিক প্রোফাইল লোড
-   4. প্রোফাইল ছবি আপডেট
-   5. ব্যক্তিগত তথ্য গোপন রাখা
-
-   NOTE:
-   Firebase Storage ছাড়া এই ফাইল ছবি আপলোড করে না।
-   ছবি হিসেবে HTTPS URL ব্যবহার করা যাবে।
+   Features:
+   1. Load user profile
+   2. Edit profile
+   3. Generate account QR
+   4. Download QR
+   5. Password reset email
+   6. Secure logout
    ============================================================ */
 
 import {
-  onAuthStateChanged
+  auth,
+  db,
+  authPersistenceReady
+} from "./firebase.js";
+
+import {
+  onAuthStateChanged,
+  updateProfile,
+  sendPasswordResetEmail,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
   ref,
   get,
-  set,
-  update,
-  serverTimestamp
+  update
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import {
-  auth,
-  database,
-  authPersistenceReady
-} from "./firebase.js";
+/* ------------------------------------------------------------
+   1. HTML ELEMENTS
+------------------------------------------------------------ */
 
+const profilePhoto = document.getElementById("profilePhoto");
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+const verificationStatus =
+  document.getElementById("verificationStatus");
 
-const PROFILE_CONFIG = Object.freeze({
-  USERS_PATH: "users",
-  PUBLIC_PATH: "publicProfiles",
-  MAX_NAME_LENGTH: 80,
-  MAX_COUNTRY_LENGTH: 80,
-  MAX_BIO_LENGTH: 500,
-  MAX_PHOTO_URL_LENGTH: 2048
-});
+const accountType = document.getElementById("accountType");
 
+const infoName = document.getElementById("infoName");
+const infoEmail = document.getElementById("infoEmail");
+const infoCountry = document.getElementById("infoCountry");
+const infoPhone = document.getElementById("infoPhone");
+const infoAccountType =
+  document.getElementById("infoAccountType");
 
-function cleanText(value, maxLength) {
-  return String(value || "")
-    .trim()
-    .slice(0, maxLength);
+const editProfileButton =
+  document.getElementById("editProfileButton");
+
+const editProfileForm =
+  document.getElementById("editProfileForm");
+
+const editName = document.getElementById("editName");
+const editCountry = document.getElementById("editCountry");
+const editPhone = document.getElementById("editPhone");
+
+const saveProfileButton =
+  document.getElementById("saveProfileButton");
+
+const cancelEditButton =
+  document.getElementById("cancelEditButton");
+
+const profileMessage =
+  document.getElementById("profileMessage");
+
+const generateQrButton =
+  document.getElementById("generateQrButton");
+
+const downloadQrButton =
+  document.getElementById("downloadQrButton");
+
+const qrCanvas =
+  document.getElementById("profileQrCanvas");
+
+const resetPasswordButton =
+  document.getElementById("resetPasswordButton");
+
+const logoutButton =
+  document.getElementById("logoutButton");
+
+/* ------------------------------------------------------------
+   2. GLOBAL VARIABLES
+------------------------------------------------------------ */
+
+let currentUser = null;
+let currentProfile = null;
+let currentQrGenerated = false;
+
+/* ------------------------------------------------------------
+   3. MESSAGE HELPER
+------------------------------------------------------------ */
+
+function showMessage(message, type = "info") {
+  profileMessage.textContent = message;
+
+  const colors = {
+    success: "#32d583",
+    error: "#ff6464",
+    info: "#ffd700"
+  };
+
+  profileMessage.style.color =
+    colors[type] || colors.info;
 }
 
+/* ------------------------------------------------------------
+   4. LOAD USER PROFILE
+------------------------------------------------------------ */
 
-function validPhotoURL(value) {
-  if (!value) return "";
+async function loadProfile(user) {
+  currentUser = user;
 
-  const url = cleanText(
-    value,
-    PROFILE_CONFIG.MAX_PHOTO_URL_LENGTH
-  );
+  showMessage("প্রোফাইল লোড হচ্ছে...", "info");
 
   try {
-    const parsed = new URL(url);
+    const snapshot = await get(
+      ref(db, `users/${user.uid}`)
+    );
 
-    if (parsed.protocol !== "https:") {
-      throw new Error("শুধু HTTPS ছবি URL গ্রহণযোগ্য।");
+    if (!snapshot.exists()) {
+      throw new Error(
+        "আপনার প্রোফাইল ডেটা পাওয়া যায়নি।"
+      );
     }
 
-    return parsed.href;
+    currentProfile = snapshot.val();
+
+    displayProfile(user, currentProfile);
+
+    showMessage(
+      "আপনার প্রোফাইল সফলভাবে লোড হয়েছে।",
+      "success"
+    );
 
   } catch (error) {
-    throw new Error(
-      "সঠিক HTTPS প্রোফাইল ছবি URL দিন।"
+    console.error("Profile load error:", error);
+
+    showMessage(
+      error.message || "প্রোফাইল লোড করা যায়নি।",
+      "error"
     );
   }
 }
 
-
-function getCurrentUID() {
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("প্রথমে লগইন করুন।");
-  }
-
-  return user.uid;
-}
-
-
 /* ------------------------------------------------------------
-   ১. নিজের পাবলিক প্রোফাইল তৈরি
-   ------------------------------------------------------------ */
+   5. DISPLAY PROFILE
+------------------------------------------------------------ */
 
-export async function createPublicProfile() {
-  await authPersistenceReady;
+function displayProfile(user, profile) {
+  const name =
+    profile.fullName ||
+    user.displayName ||
+    "AYNA BOOK User";
 
-  const uid = getCurrentUID();
+  const email =
+    user.email ||
+    profile.email ||
+    "";
 
-  const userSnapshot = await get(
-    ref(database, `${PROFILE_CONFIG.USERS_PATH}/${uid}`)
-  );
+  const country =
+    profile.country || "তথ্য দেওয়া হয়নি";
 
-  const userData = userSnapshot.exists()
-    ? userSnapshot.val()
-    : {};
+  const phone =
+    profile.phone || "তথ্য দেওয়া হয়নি";
 
-  const publicRef = ref(
-    database,
-    `${PROFILE_CONFIG.PUBLIC_PATH}/${uid}`
-  );
+  const type =
+    profile.accountType || "personal";
 
-  const existingSnapshot = await get(publicRef);
+  profileName.textContent = name;
+  profileEmail.textContent = email;
 
-  if (existingSnapshot.exists()) {
-    return existingSnapshot.val();
-  }
+  infoName.textContent = name;
+  infoEmail.textContent = email;
+  infoCountry.textContent = country;
+  infoPhone.textContent = phone;
 
-  const publicProfile = {
-    uid,
-    fullName: cleanText(
-      userData.fullName || auth.currentUser.displayName,
-      PROFILE_CONFIG.MAX_NAME_LENGTH
-    ),
-    country: cleanText(
-      userData.country,
-      PROFILE_CONFIG.MAX_COUNTRY_LENGTH
-    ),
-    bio: "",
-    profilePhoto: "",
-    publicVerified: false,
-    createdAt: Date.now(),
-    updatedAt: Date.now()
+  const accountLabels = {
+    personal: "Personal Account",
+    business: "Business Account",
+    vip: "VIP Account",
+    vvip: "VVIP Account"
   };
 
-  await set(publicRef, publicProfile);
+  const accountLabel =
+    accountLabels[type.toLowerCase()] ||
+    "Personal Account";
 
-  return publicProfile;
-}
+  accountType.textContent = accountLabel;
+  infoAccountType.textContent = accountLabel;
 
-
-/* ------------------------------------------------------------
-   ২. নিজের পাবলিক প্রোফাইল আপডেট
-   ------------------------------------------------------------ */
-
-export async function updatePublicProfile(data = {}) {
-  await authPersistenceReady;
-
-  const uid = getCurrentUID();
-
-  const name = cleanText(
-    data.fullName,
-    PROFILE_CONFIG.MAX_NAME_LENGTH
-  );
-
-  const country = cleanText(
-    data.country,
-    PROFILE_CONFIG.MAX_COUNTRY_LENGTH
-  );
-
-  const bio = cleanText(
-    data.bio,
-    PROFILE_CONFIG.MAX_BIO_LENGTH
-  );
-
-  const photo = validPhotoURL(data.profilePhoto || "");
-
-  if (!name) {
-    throw new Error("আপনার নাম লিখুন।");
+  if (profile.photoURL || user.photoURL) {
+    profilePhoto.src =
+      profile.photoURL || user.photoURL;
   }
 
-  const publicRef = ref(
-    database,
-    `${PROFILE_CONFIG.PUBLIC_PATH}/${uid}`
-  );
+  if (user.emailVerified) {
+    verificationStatus.textContent =
+      "✓ Email Verified";
 
-  const existing = await get(publicRef);
+    verificationStatus.classList.remove(
+      "unverified"
+    );
 
-  const previous = existing.exists()
-    ? existing.val()
-    : {};
+  } else {
+    verificationStatus.textContent =
+      "⚠ Email Not Verified";
 
-  const publicProfile = {
-    uid,
-    fullName: name,
-    country,
-    bio,
-    profilePhoto: photo,
-    publicVerified: previous.publicVerified === true,
-    createdAt: previous.createdAt || Date.now(),
-    updatedAt: Date.now()
-  };
-
-  await set(publicRef, publicProfile);
-
-  // মূল users প্রোফাইলেও সাধারণ তথ্য আপডেট
-  await update(
-    ref(database, `${PROFILE_CONFIG.USERS_PATH}/${uid}`),
-    {
-      fullName: name,
-      country,
-      updatedAt: Date.now()
-    }
-  );
-
-  return publicProfile;
-}
-
-
-/* ------------------------------------------------------------
-   ৩. UID দিয়ে পাবলিক প্রোফাইল লোড
-   ------------------------------------------------------------ */
-
-export async function getPublicProfile(uid) {
-  const safeUID = cleanText(uid, 128);
-
-  if (!safeUID) {
-    throw new Error("প্রোফাইল UID পাওয়া যায়নি।");
-  }
-
-  const snapshot = await get(
-    ref(
-      database,
-      `${PROFILE_CONFIG.PUBLIC_PATH}/${safeUID}`
-    )
-  );
-
-  if (!snapshot.exists()) {
-    return null;
-  }
-
-  const data = snapshot.val();
-
-  // ব্যক্তিগত তথ্য কখনো ফেরত দেওয়া হবে না
-  return {
-    uid: safeUID,
-    fullName: cleanText(
-      data.fullName,
-      PROFILE_CONFIG.MAX_NAME_LENGTH
-    ),
-    country: cleanText(
-      data.country,
-      PROFILE_CONFIG.MAX_COUNTRY_LENGTH
-    ),
-    bio: cleanText(
-      data.bio,
-      PROFILE_CONFIG.MAX_BIO_LENGTH
-    ),
-    profilePhoto: validPhotoURL(
-      data.profilePhoto || ""
-    ),
-    publicVerified: data.publicVerified === true,
-    createdAt: data.createdAt || null,
-    updatedAt: data.updatedAt || null
-  };
-}
-
-
-/* ------------------------------------------------------------
-   ৪. নিজের প্রোফাইল লোড
-   ------------------------------------------------------------ */
-
-export async function getMyPublicProfile() {
-  await authPersistenceReady;
-
-  const uid = getCurrentUID();
-
-  let profile = await getPublicProfile(uid);
-
-  if (!profile) {
-    await createPublicProfile();
-    profile = await getPublicProfile(uid);
-  }
-
-  return profile;
-}
-
-
-/* ------------------------------------------------------------
-   ৫. HTML পেজে পাবলিক প্রোফাইল দেখানো
-   ------------------------------------------------------------ */
-
-export async function renderPublicProfile(uid) {
-  const profile = await getPublicProfile(uid);
-
-  if (!profile) {
-    const name = document.getElementById("profileName");
-
-    if (name) {
-      name.textContent = "প্রোফাইল পাওয়া যায়নি";
-    }
-
-    return null;
-  }
-
-  const setValue = (id, value) => {
-    const element = document.getElementById(id);
-
-    if (element) {
-      element.textContent = value || "—";
-    }
-  };
-
-  setValue("profileName", profile.fullName);
-  setValue("profileCountry", profile.country);
-  setValue("profileBio", profile.bio);
-
-  setValue(
-    "verificationStatus",
-    profile.publicVerified
-      ? "✓ Verified Public Profile"
-      : "AYNA BOOK Member"
-  );
-
-  const photo = document.getElementById("profilePhoto");
-
-  if (photo && profile.profilePhoto) {
-    photo.src = profile.profilePhoto;
-  }
-
-  if (profile.createdAt) {
-    const date = new Date(profile.createdAt);
-
-    setValue(
-      "memberSince",
-      Number.isNaN(date.getTime())
-        ? "—"
-        : date.toLocaleDateString("bn-BD")
+    verificationStatus.classList.add(
+      "unverified"
     );
   }
 
-  return profile;
+  editName.value = name;
+  editCountry.value =
+    profile.country || "";
+
+  editPhone.value =
+    profile.phone || "";
 }
 
+/* ------------------------------------------------------------
+   6. OPEN EDIT PROFILE
+------------------------------------------------------------ */
+
+editProfileButton.addEventListener("click", () => {
+  if (!currentUser) return;
+
+  editProfileForm.classList.toggle("open");
+});
 
 /* ------------------------------------------------------------
-   ৬. নিজের প্রোফাইল ফর্ম সংযুক্ত করা
+   7. CANCEL EDIT
+------------------------------------------------------------ */
 
-   HTML ID:
-   profileEditForm
-   editFullName
-   editCountry
-   editBio
-   editPhotoURL
-   profileEditStatus
-   ------------------------------------------------------------ */
+cancelEditButton.addEventListener("click", () => {
+  editProfileForm.classList.remove("open");
 
-export function connectProfileEditForm() {
-  const form = document.getElementById("profileEditForm");
+  if (currentUser && currentProfile) {
+    displayProfile(currentUser, currentProfile);
+  }
+});
 
-  if (!form) return false;
+/* ------------------------------------------------------------
+   8. SAVE PROFILE
+------------------------------------------------------------ */
 
-  const status = document.getElementById("profileEditStatus");
-
-  form.addEventListener("submit", async (event) => {
+editProfileForm.addEventListener(
+  "submit",
+  async (event) => {
     event.preventDefault();
 
-    if (status) {
-      status.textContent = "প্রোফাইল আপডেট হচ্ছে...";
-    }
+    if (!currentUser) return;
 
     try {
-      const data = {
-        fullName:
-          document.getElementById("editFullName")?.value,
+      saveProfileButton.disabled = true;
 
-        country:
-          document.getElementById("editCountry")?.value,
+      saveProfileButton.textContent =
+        "সংরক্ষণ হচ্ছে...";
 
-        bio:
-          document.getElementById("editBio")?.value,
+      const name = editName.value.trim();
+      const country = editCountry.value.trim();
+      const phone = editPhone.value.trim();
 
-        profilePhoto:
-          document.getElementById("editPhotoURL")?.value
+      if (name.length < 2) {
+        throw new Error(
+          "সঠিক সম্পূর্ণ নাম লিখুন।"
+        );
+      }
+
+      if (!country || !phone) {
+        throw new Error(
+          "দেশ ও ফোন নম্বর পূরণ করুন।"
+        );
+      }
+
+      /* Update Firebase Authentication display name */
+      await updateProfile(currentUser, {
+        displayName: name
+      });
+
+      /* Update own RTDB profile */
+      await update(
+        ref(db, `users/${currentUser.uid}`),
+        {
+          fullName: name,
+          country: country,
+          phone: phone,
+          updatedAt: Date.now()
+        }
+      );
+
+      currentProfile = {
+        ...currentProfile,
+        fullName: name,
+        country: country,
+        phone: phone,
+        updatedAt: Date.now()
       };
 
-      await updatePublicProfile(data);
+      displayProfile(
+        currentUser,
+        currentProfile
+      );
 
-      if (status) {
-        status.textContent =
-          "প্রোফাইল সফলভাবে আপডেট হয়েছে।";
-      }
+      editProfileForm.classList.remove("open");
+
+      showMessage(
+        "আপনার প্রোফাইল সফলভাবে আপডেট হয়েছে।",
+        "success"
+      );
 
     } catch (error) {
-      console.error(error);
+      console.error(
+        "Profile update error:",
+        error
+      );
 
-      if (status) {
-        status.textContent =
-          error.message || "প্রোফাইল আপডেট করা যায়নি।";
-      }
+      showMessage(
+        error.message ||
+        "প্রোফাইল আপডেট করা যায়নি।",
+        "error"
+      );
+
+    } finally {
+      saveProfileButton.disabled = false;
+
+      saveProfileButton.textContent =
+        "পরিবর্তন সংরক্ষণ করুন";
     }
-  });
-
-  return true;
-}
-
+  }
+);
 
 /* ------------------------------------------------------------
-   ৭. লগইন হলে নিজের পাবলিক প্রোফাইল তৈরি/যাচাই
-   ------------------------------------------------------------ */
+   9. GENERATE ACCOUNT QR CODE
+------------------------------------------------------------ */
 
-export async function initializeProfileManager() {
-  await authPersistenceReady;
+async function generateProfileQR() {
+  if (!currentUser) {
+    showMessage(
+      "প্রথমে লগইন করুন।",
+      "error"
+    );
+    return;
+  }
 
-  return new Promise((resolve) => {
-    const unsubscribe = onAuthStateChanged(
+  try {
+    if (!window.QRCode) {
+      throw new Error(
+        "QR Code Library লোড হয়নি।"
+      );
+    }
+
+    const profileUrl = new URL(
+      "./profile.html",
+      window.location.href
+    );
+
+    profileUrl.searchParams.set(
+      "uid",
+      currentUser.uid
+    );
+
+    await window.QRCode.toCanvas(
+      qrCanvas,
+      profileUrl.toString(),
+      {
+        width: 210,
+        margin: 2,
+        color: {
+          dark: "#080d1b",
+          light: "#ffffff"
+        },
+        errorCorrectionLevel: "H"
+      }
+    );
+
+    currentQrGenerated = true;
+
+    showMessage(
+      "আপনার QR Code তৈরি হয়েছে।",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("QR generation error:", error);
+
+    showMessage(
+      error.message ||
+      "QR Code তৈরি করা যায়নি।",
+      "error"
+    );
+  }
+}
+
+generateQrButton.addEventListener(
+  "click",
+  generateProfileQR
+);
+
+/* ------------------------------------------------------------
+   10. DOWNLOAD QR CODE
+------------------------------------------------------------ */
+
+downloadQrButton.addEventListener("click", () => {
+  if (!currentQrGenerated) {
+    showMessage(
+      "প্রথমে QR Code তৈরি করুন।",
+      "error"
+    );
+    return;
+  }
+
+  try {
+    const link = document.createElement("a");
+
+    link.download = "ayna-book-profile-qr.png";
+
+    link.href = qrCanvas.toDataURL(
+      "image/png"
+    );
+
+    link.click();
+
+    showMessage(
+      "QR Code ডাউনলোড শুরু হয়েছে।",
+      "success"
+    );
+
+  } catch (error) {
+    showMessage(
+      "QR Code ডাউনলোড করা যায়নি।",
+      "error"
+    );
+  }
+});
+
+/* ------------------------------------------------------------
+   11. PASSWORD RESET EMAIL
+------------------------------------------------------------ */
+
+resetPasswordButton.addEventListener(
+  "click",
+  async () => {
+    if (!currentUser || !currentUser.email) return;
+
+    try {
+      resetPasswordButton.disabled = true;
+
+      await sendPasswordResetEmail(
+        auth,
+        currentUser.email
+      );
+
+      showMessage(
+        "পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে।",
+        "success"
+      );
+
+    } catch (error) {
+      console.error(
+        "Password reset error:",
+        error
+      );
+
+      showMessage(
+        "পাসওয়ার্ড পরিবর্তনের ইমেইল পাঠানো যায়নি।",
+        "error"
+      );
+
+    } finally {
+      resetPasswordButton.disabled = false;
+    }
+  }
+);
+
+/* ------------------------------------------------------------
+   12. LOGOUT
+------------------------------------------------------------ */
+
+logoutButton.addEventListener(
+  "click",
+  async () => {
+    const confirmed = window.confirm(
+      "আপনি কি AYNA BOOK থেকে লগআউট করতে চান?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      logoutButton.disabled = true;
+
+      await signOut(auth);
+
+      window.location.replace("./login.html");
+
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      showMessage(
+        "লগআউট করা যায়নি। আবার চেষ্টা করুন।",
+        "error"
+      );
+
+      logoutButton.disabled = false;
+    }
+  }
+);
+
+/* ------------------------------------------------------------
+   13. AUTH STATE INITIALIZATION
+------------------------------------------------------------ */
+
+async function initializeProfile() {
+  try {
+    await authPersistenceReady;
+
+    onAuthStateChanged(
       auth,
       async (user) => {
         if (!user) {
-          resolve(null);
+          window.location.replace("./login.html");
           return;
         }
 
-        try {
-          const profile = await getMyPublicProfile();
-
-          connectProfileEditForm();
-
-          resolve(profile);
-
-        } catch (error) {
-          console.error(
-            "AYNA BOOK Profile Manager:",
-            error
-          );
-
-          resolve(null);
-        } finally {
-          unsubscribe();
-        }
+        await loadProfile(user);
       },
       (error) => {
-        console.error(error);
-        unsubscribe();
-        resolve(null);
+        console.error(
+          "Auth state error:",
+          error
+        );
+
+        showMessage(
+          "অ্যাকাউন্ট যাচাই করা যায়নি।",
+          "error"
+        );
       }
     );
-  });
+
+  } catch (error) {
+    console.error(
+      "Profile initialization error:",
+      error
+    );
+
+    showMessage(
+      "Firebase প্রস্তুত হয়নি।",
+      "error"
+    );
+  }
 }
 
+initializeProfile();
 
-/* ------------------------------------------------------------
-   ৮. গ্লোবাল AYNA PROFILE API
-   ------------------------------------------------------------ */
-
-export const AYNA_PROFILE = Object.freeze({
-  createPublicProfile,
-  updatePublicProfile,
-  getPublicProfile,
-  getMyPublicProfile,
-  renderPublicProfile,
-  connectProfileEditForm,
-  initializeProfileManager
-});
-
-window.AYNA_PROFILE = AYNA_PROFILE;
+console.log("AYNA BOOK Profile Manager Loaded.");
