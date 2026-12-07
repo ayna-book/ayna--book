@@ -1,11 +1,6 @@
 
-/* AYNA BOOK — Firebase Configuration
-   Project: ayna-c4ed8
-   Firebase SDK: 10.12.2
-*/
-
 import { initializeApp, getApps, getApp }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getAuth,
@@ -21,6 +16,7 @@ import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
+// AYNA BOOK — ayna-c4ed8
 const firebaseConfig = {
   apiKey: "AIzaSyBThepTkkJ2-Pc0DpnzGM9oLNLE8BmXhIY",
   authDomain: "ayna-c4ed8.firebaseapp.com",
