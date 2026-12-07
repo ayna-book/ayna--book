@@ -1,11 +1,27 @@
 
 /* ============================================================
    AYNA BOOK ★
+   FILE: firebase-init.js
    FIREBASE INITIALIZATION & AUTH STATE MANAGER
-   File: firebase-init.js
+
    Firebase SDK: 10.12.2
 
+   কাজ:
+   1. Firebase initialization যাচাই
+   2. Authentication state পর্যবেক্ষণ
+   3. Realtime Database connection পর্যবেক্ষণ
+   4. Global Firebase bridge তৈরি
+   5. অন্যান্য JavaScript ফাইলের জন্য Ready Promise
    ============================================================ */
+
+import {
+  app,
+  auth,
+  db,
+  authPersistenceReady,
+  firebaseInitializationReady,
+  firebaseServices
+} from "./firebase.js";
 
 import {
   onAuthStateChanged
@@ -16,393 +32,182 @@ import {
   onValue
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import {
-  app,
-  auth,
-  database,
-  firestore,
-  storage,
-  firebaseConfig,
-  firebaseReady,
-  authPersistenceReady,
-  firebaseInitializationReady,
-  getFirebaseStatus
-} from "./firebase.js";
+/* ------------------------------------------------------------
+   1. GLOBAL STATUS
+------------------------------------------------------------ */
 
-
-// ============================================================
-// 1. FIREBASE STATUS
-// ============================================================
-
-const AYNA_FIREBASE_STATUS = {
+const AYNA_STATUS = {
   initialized: false,
-  authenticationReady: false,
-  authenticated: false,
+  authReady: false,
   databaseConnected: false,
-  databaseStatusKnown: false,
-  firestoreInitialized: false,
-  storageInitialized: false,
-  error: null,
-  lastUpdated: null
+  currentUser: null,
+  error: null
 };
 
-let currentUser = null;
-let authFirstCheckCompleted = false;
+/* ------------------------------------------------------------
+   2. AUTH READY
+------------------------------------------------------------ */
+
 let authUnsubscribe = null;
-let databaseUnsubscribe = null;
 
-let resolveAuthReady;
-
-const authReady = new Promise((resolve) => {
-  resolveAuthReady = resolve;
-});
-
-
-// ============================================================
-// 2. STATUS FUNCTIONS
-// ============================================================
-
-function getFirebaseStatusSnapshot() {
-  return {
-    ...AYNA_FIREBASE_STATUS,
-    user: currentUser
-      ? {
-          uid: currentUser.uid,
-          email: currentUser.email || null,
-          displayName: currentUser.displayName || null,
-          emailVerified: Boolean(currentUser.emailVerified),
-          isAnonymous: Boolean(currentUser.isAnonymous)
-        }
-      : null
-  };
-}
-
-function updateFirebaseStatus(changes = {}) {
-  Object.assign(AYNA_FIREBASE_STATUS, changes);
-  AYNA_FIREBASE_STATUS.lastUpdated = new Date().toISOString();
-
-  return getFirebaseStatusSnapshot();
-}
-
-function getStatus() {
-  return getFirebaseStatusSnapshot();
-}
-
-
-// ============================================================
-// 3. AUTH STATE EVENTS
-// ============================================================
-
-function dispatchAuthState(user) {
-  const eventDetail = {
-    user,
-    isAuthenticated: Boolean(user),
-    emailVerified: Boolean(user && user.emailVerified),
-    status: getFirebaseStatusSnapshot()
-  };
-
-  window.dispatchEvent(
-    new CustomEvent("ayna:authstate", {
-      detail: eventDetail
-    })
-  );
-
-  window.dispatchEvent(
-    new CustomEvent("ayna-firebase-auth-state", {
-      detail: eventDetail
-    })
-  );
-}
-
-
-// ============================================================
-// 4. AUTH INITIALIZATION
-// ============================================================
-
-async function initializeAuthentication() {
-  try {
-    await authPersistenceReady;
+export const authReady = Promise.resolve(
+  authPersistenceReady
+).then(() => {
+  return new Promise((resolve, reject) => {
+    let firstStateReceived = false;
 
     authUnsubscribe = onAuthStateChanged(
       auth,
-
       (user) => {
-        currentUser = user || null;
+        AYNA_STATUS.authReady = true;
+        AYNA_STATUS.currentUser = user || null;
 
-        updateFirebaseStatus({
-          authenticationReady: true,
-          authenticated: Boolean(user),
-          error: null
-        });
+        window.AYNA_CURRENT_USER = user || null;
 
-        dispatchAuthState(currentUser);
-
-        if (!authFirstCheckCompleted) {
-          authFirstCheckCompleted = true;
-          resolveAuthReady(currentUser);
-        }
-
-        console.info(
-          "AYNA BOOK: Auth state updated.",
-          user ? "Signed in" : "Guest"
-        );
-      },
-
-      (error) => {
-        console.error("AYNA BOOK Auth Error:", error);
-
-        updateFirebaseStatus({
-          authenticationReady: false,
-          error: error.message || "Authentication listener failed."
-        });
-
-        if (!authFirstCheckCompleted) {
-          authFirstCheckCompleted = true;
-          resolveAuthReady(null);
+        if (!firstStateReceived) {
+          firstStateReceived = true;
+          resolve(user || null);
         }
 
         window.dispatchEvent(
-          new CustomEvent("ayna:firebase-error", {
-            detail: {
-              service: "authentication",
-              message: error.message || "Authentication error"
-            }
+          new CustomEvent("ayna-auth-changed", {
+            detail: { user: user || null }
           })
         );
+      },
+      (error) => {
+        AYNA_STATUS.error = error.message;
+
+        if (!firstStateReceived) {
+          firstStateReceived = true;
+          reject(error);
+        }
       }
     );
+  });
+});
 
-  } catch (error) {
-    console.error("AYNA BOOK Auth Initialization Error:", error);
+/* ------------------------------------------------------------
+   3. REALTIME DATABASE CONNECTION
+------------------------------------------------------------ */
 
-    updateFirebaseStatus({
-      authenticationReady: false,
-      error: error.message || "Authentication initialization failed."
-    });
+export const databaseConnectionReady = new Promise(
+  (resolve) => {
+    const connectionRef = ref(db, ".info/connected");
 
-    if (!authFirstCheckCompleted) {
-      authFirstCheckCompleted = true;
-      resolveAuthReady(null);
-    }
-  }
-}
+    let firstConnectionState = false;
 
-
-// ============================================================
-// 5. DATABASE CONNECTION MONITOR
-// ============================================================
-
-function initializeDatabaseConnectionMonitor() {
-  try {
-    const connectedRef = ref(database, ".info/connected");
-
-    databaseUnsubscribe = onValue(
-      connectedRef,
-
+    onValue(
+      connectionRef,
       (snapshot) => {
         const connected = snapshot.val() === true;
 
-        updateFirebaseStatus({
-          databaseConnected: connected,
-          databaseStatusKnown: true
-        });
+        AYNA_STATUS.databaseConnected = connected;
+
+        window.AYNA_DATABASE_CONNECTED = connected;
+
+        if (!firstConnectionState) {
+          firstConnectionState = true;
+          resolve(connected);
+        }
 
         window.dispatchEvent(
-          new CustomEvent("ayna:database-status", {
-            detail: {
-              connected,
-              status: getFirebaseStatusSnapshot()
-            }
+          new CustomEvent("ayna-database-connection", {
+            detail: { connected }
           })
         );
-
-        console.info(
-          "AYNA BOOK RTDB:",
-          connected ? "Connected" : "Disconnected"
-        );
       },
-
       (error) => {
-        console.error("AYNA BOOK Database Error:", error);
+        AYNA_STATUS.error = error.message;
+        AYNA_STATUS.databaseConnected = false;
 
-        updateFirebaseStatus({
-          databaseConnected: false,
-          databaseStatusKnown: true,
-          error: error.message || "Database connection check failed."
-        });
+        if (!firstConnectionState) {
+          firstConnectionState = true;
+          resolve(false);
+        }
       }
     );
-
-  } catch (error) {
-    console.error("AYNA BOOK Database Monitor Error:", error);
-
-    updateFirebaseStatus({
-      databaseConnected: false,
-      databaseStatusKnown: false,
-      error: error.message || "Database monitor unavailable."
-    });
   }
-}
+);
 
+/* ------------------------------------------------------------
+   4. FIREBASE INITIALIZATION READY
+------------------------------------------------------------ */
 
-// ============================================================
-// 6. AUTH HELPER FUNCTIONS
-// ============================================================
+export const AYNAFirebaseReady = Promise.all([
+  authReady,
+  firebaseInitializationReady
+]).then(([user]) => {
+  AYNA_STATUS.initialized = true;
 
-async function waitForAuth() {
-  return await authReady;
-}
+  return {
+    ready: true,
+    app,
+    auth,
+    db,
+    user,
+    services: firebaseServices
+  };
+}).catch((error) => {
+  AYNA_STATUS.error = error.message;
 
-function getCurrentUser() {
-  return currentUser || auth.currentUser || null;
-}
+  console.error(
+    "AYNA BOOK Firebase initialization error:",
+    error
+  );
 
-function isAuthenticated() {
-  return Boolean(getCurrentUser());
-}
-
-function isEmailVerified() {
-  const user = getCurrentUser();
-  return Boolean(user && user.emailVerified);
-}
-
-
-// ============================================================
-// 7. GLOBAL FIREBASE BRIDGE
-// ============================================================
-
-const AYNA_FIREBASE_BRIDGE = Object.freeze({
-  getStatus,
-  getCurrentUser,
-  isAuthenticated,
-  isEmailVerified,
-  waitForAuth,
-  getAuthReady: () => authReady,
-  getFirebaseApp: () => app,
-  getDatabase: () => database,
-  getFirestore: () => firestore,
-  getStorage: () => storage
+  throw error;
 });
 
-window.AYNA_FIREBASE_BRIDGE = AYNA_FIREBASE_BRIDGE;
-window.AYNA_FIREBASE_READY = firebaseInitializationReady;
-window.AYNA_AUTH_READY = authReady;
+/* ------------------------------------------------------------
+   5. GLOBAL FIREBASE BRIDGE
+------------------------------------------------------------ */
 
-
-// ============================================================
-// 8. MAIN INITIALIZATION
-// ============================================================
-
-async function initializeAynaBookFirebase() {
-  try {
-    await firebaseInitializationReady;
-    await firebaseReady;
-
-    updateFirebaseStatus({
-      initialized: true,
-      firestoreInitialized: Boolean(firestore),
-      storageInitialized: Boolean(storage),
-      error: null
-    });
-
-    console.info("AYNA BOOK: Firebase initialized.");
-
-    initializeDatabaseConnectionMonitor();
-
-    await initializeAuthentication();
-
-    window.dispatchEvent(
-      new CustomEvent("ayna:firebase-ready", {
-        detail: {
-          status: getFirebaseStatusSnapshot()
-        }
-      })
-    );
-
-    return getFirebaseStatusSnapshot();
-
-  } catch (error) {
-    console.error("AYNA BOOK Firebase Initialization Error:", error);
-
-    updateFirebaseStatus({
-      initialized: false,
-      error: error.message || "Firebase initialization failed."
-    });
-
-    window.dispatchEvent(
-      new CustomEvent("ayna:firebase-error", {
-        detail: {
-          service: "firebase",
-          message: error.message || "Firebase initialization failed."
-        }
-      })
-    );
-
-    if (!authFirstCheckCompleted) {
-      authFirstCheckCompleted = true;
-      resolveAuthReady(null);
-    }
-
-    return getFirebaseStatusSnapshot();
-  }
-}
-
-
-// ============================================================
-// 9. START FIREBASE
-// ============================================================
-
-const firebaseInitPromise = initializeAynaBookFirebase();
-
-window.AYNA_FIREBASE_INIT_PROMISE = firebaseInitPromise;
-
-
-// ============================================================
-// 10. CLEANUP
-// ============================================================
-
-window.AYNA_FIREBASE_CLEANUP = function () {
-  if (typeof authUnsubscribe === "function") {
-    authUnsubscribe();
-    authUnsubscribe = null;
-  }
-
-  if (typeof databaseUnsubscribe === "function") {
-    databaseUnsubscribe();
-    databaseUnsubscribe = null;
-  }
-
-  console.info("AYNA BOOK: Firebase listeners stopped.");
-};
-
-
-// ============================================================
-// 11. PUBLIC EXPORTS
-// ============================================================
-
-export {
+window.AYNA_FIREBASE_INIT = {
   app,
   auth,
-  database,
-  firestore,
-  storage,
-  firebaseConfig,
-  firebaseReady,
-  authPersistenceReady,
-  firebaseInitializationReady,
-  getFirebaseStatus,
+  db,
 
-  AYNA_FIREBASE_BRIDGE,
-  AYNA_FIREBASE_STATUS,
+  ready: AYNAFirebaseReady,
   authReady,
-  waitForAuth,
-  getCurrentUser,
-  isAuthenticated,
-  isEmailVerified,
-  getStatus,
-  firebaseInitPromise
+  databaseConnectionReady,
+
+  getStatus() {
+    return {
+      ...AYNA_STATUS
+    };
+  },
+
+  getCurrentUser() {
+    return auth.currentUser;
+  },
+
+  isLoggedIn() {
+    return !!auth.currentUser;
+  }
 };
 
-console.info(
-  "🌐 AYNA BOOK ★ Firebase initialization module loaded."
-);
+/* ------------------------------------------------------------
+   6. AUTH STATUS HELPER
+------------------------------------------------------------ */
+
+export function getCurrentUser() {
+  return auth.currentUser;
+}
+
+export function isUserLoggedIn() {
+  return !!auth.currentUser;
+}
+
+/* ------------------------------------------------------------
+   7. INITIALIZATION LOG
+------------------------------------------------------------ */
+
+AYNAFirebaseReady.then(() => {
+  console.log("AYNA BOOK Firebase initialization ready.");
+
+}).catch((error) => {
+  console.error("AYNA BOOK Firebase failed:", error);
+});
+
+console.log("AYNA BOOK Firebase Init Manager loaded.");
