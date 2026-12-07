@@ -2,14 +2,16 @@
 /* ============================================================
    AYNA BOOK ★ MASTER EDITION
    FILE: register.js
+   FIREBASE SDK: 10.12.2
 
-   FIREBASE REGISTRATION SYSTEM
-   Firebase SDK: 10.12.2
+   DATABASE: CLOUD FIRESTORE ONLY
+   AUTH: FIREBASE AUTHENTICATION
+   FILES: FIREBASE STORAGE (PROFILE PHOTO)
 
    FEATURES:
    1. Create Firebase Account
    2. Upload Profile Photo
-   3. Save User Profile in RTDB
+   3. Save User Profile in Firestore
    4. Send Email Verification
    5. Validate Registration Form
    6. Handle Registration Errors
@@ -19,7 +21,10 @@ import {
   auth,
   db,
   storage,
-  authPersistenceReady
+  authPersistenceReady,
+  doc,
+  setDoc,
+  serverTimestamp
 } from "./firebase.js";
 
 import {
@@ -28,12 +33,6 @@ import {
   sendEmailVerification,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-  ref,
-  set,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 import {
   ref as storageRef,
@@ -85,28 +84,22 @@ const messageBox =
    ============================================================ */
 
 function showMessage(message, type = "error") {
-
-  if (!messageBox) return;
+  if (!messageBox) {
+    alert(message);
+    return;
+  }
 
   messageBox.textContent = message;
-
-  messageBox.className =
-    "message " + type;
-
+  messageBox.className = "message " + type;
   messageBox.style.display = "block";
-
 }
 
 function clearMessage() {
-
   if (!messageBox) return;
 
   messageBox.textContent = "";
-
   messageBox.className = "message";
-
   messageBox.style.display = "none";
-
 }
 
 
@@ -115,7 +108,6 @@ function clearMessage() {
    ============================================================ */
 
 function setLoading(loading) {
-
   if (!registerButton) return;
 
   registerButton.disabled = loading;
@@ -123,7 +115,6 @@ function setLoading(loading) {
   registerButton.textContent = loading
     ? "অ্যাকাউন্ট তৈরি হচ্ছে..."
     : "Create Account";
-
 }
 
 
@@ -132,47 +123,49 @@ function setLoading(loading) {
    ============================================================ */
 
 function getRegistrationError(error) {
-
   const code = error?.code || "";
 
-  switch (code) {
+  const messages = {
+    "auth/email-already-in-use":
+      "এই Email দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে। Login করুন।",
 
-    case "auth/email-already-in-use":
-      return "এই Email দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে। Login করুন।";
+    "auth/invalid-email":
+      "সঠিক Email Address লিখুন।",
 
-    case "auth/invalid-email":
-      return "সঠিক Email Address লিখুন।";
+    "auth/weak-password":
+      "Password আরও শক্তিশালী করুন।",
 
-    case "auth/weak-password":
-      return "Password আরও শক্তিশালী করুন।";
+    "auth/operation-not-allowed":
+      "Firebase Console-এ Email/Password Authentication চালু করুন।",
 
-    case "auth/operation-not-allowed":
-      return "Firebase Console-এ Email/Password Authentication চালু করুন।";
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
 
-    case "auth/network-request-failed":
-      return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+    "auth/api-key-not-valid":
+      "Firebase API Key সঠিক নয়।",
 
-    case "auth/api-key-not-valid":
-      return "Firebase API Key সঠিক নয়।";
+    "auth/unauthorized-domain":
+      "Firebase Authentication-এর Authorized Domains-এ ওয়েবসাইটের Domain যোগ করুন।",
 
-    case "storage/unauthorized":
-      return "Firebase Storage Rules ছবি Upload করার অনুমতি দিচ্ছে না।";
+    "storage/unauthorized":
+      "Firebase Storage Rules ছবি Upload করার অনুমতি দিচ্ছে না।",
 
-    case "storage/quota-exceeded":
-      return "Firebase Storage-এর ব্যবহারসীমা অতিক্রম হয়েছে।";
+    "storage/quota-exceeded":
+      "Firebase Storage-এর ব্যবহারসীমা অতিক্রম হয়েছে।",
 
-    case "storage/bucket-not-found":
-      return "Firebase Storage Bucket পাওয়া যায়নি।";
+    "storage/bucket-not-found":
+      "Firebase Storage Bucket পাওয়া যায়নি।",
 
-    case "database/permission-denied":
-      return "Realtime Database Rules তথ্য সংরক্ষণের অনুমতি দিচ্ছে না।";
+    "firestore/permission-denied":
+      "Firestore Rules তথ্য সংরক্ষণের অনুমতি দিচ্ছে না।",
 
-    default:
-      return error?.message ||
-        "Registration ব্যর্থ হয়েছে। আবার চেষ্টা করুন।";
+    "permission-denied":
+      "Firestore Rules তথ্য সংরক্ষণের অনুমতি দিচ্ছে না।"
+  };
 
-  }
-
+  return messages[code] ||
+    error?.message ||
+    "Registration ব্যর্থ হয়েছে। আবার চেষ্টা করুন।";
 }
 
 
@@ -181,34 +174,35 @@ function getRegistrationError(error) {
    ============================================================ */
 
 function validateRegistration() {
-
   const fullName =
-    fullNameInput.value.trim();
+    fullNameInput?.value.trim() || "";
 
   const email =
-    emailInput.value.trim();
+    emailInput?.value.trim() || "";
 
   const country =
-    countryInput.value;
+    countryInput?.value || "";
 
   const phone =
-    phoneInput.value.trim();
+    phoneInput?.value.trim() || "";
 
   const password =
-    passwordInput.value;
+    passwordInput?.value || "";
 
   const confirmPassword =
-    confirmPasswordInput.value;
+    confirmPasswordInput?.value || "";
 
   const photo =
-    photoInput.files[0];
+    photoInput?.files?.[0];
 
   if (fullName.length < 2) {
-    throw new Error("পূর্ণ নাম কমপক্ষে ২ অক্ষরের হতে হবে।");
+    throw new Error(
+      "পূর্ণ নাম কমপক্ষে ২ অক্ষরের হতে হবে।"
+    );
   }
 
-  if (!email) {
-    throw new Error("Email Address লিখুন।");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("সঠিক Email Address লিখুন।");
   }
 
   if (!country) {
@@ -230,23 +224,33 @@ function validateRegistration() {
   ];
 
   if (!allowedTypes.includes(photo.type)) {
-    throw new Error("শুধু JPG, PNG অথবা WebP ছবি গ্রহণযোগ্য।");
+    throw new Error(
+      "শুধু JPG, PNG অথবা WebP ছবি গ্রহণযোগ্য।"
+    );
   }
 
   if (photo.size > 5 * 1024 * 1024) {
-    throw new Error("প্রোফাইল ছবির সাইজ সর্বোচ্চ ৫ MB।");
+    throw new Error(
+      "প্রোফাইল ছবির সাইজ সর্বোচ্চ ৫ MB।"
+    );
   }
 
   if (password.length < 8 || password.length > 50) {
-    throw new Error("Password ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।");
+    throw new Error(
+      "Password ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।"
+    );
   }
 
   if (password !== confirmPassword) {
-    throw new Error("Password এবং Confirm Password মিলছে না।");
+    throw new Error(
+      "Password এবং Confirm Password মিলছে না।"
+    );
   }
 
-  if (!termsInput.checked) {
-    throw new Error("Terms & Conditions গ্রহণ করুন।");
+  if (!termsInput?.checked) {
+    throw new Error(
+      "Terms & Conditions গ্রহণ করুন।"
+    );
   }
 
   return {
@@ -257,7 +261,6 @@ function validateRegistration() {
     password,
     photo
   };
-
 }
 
 
@@ -266,12 +269,11 @@ function validateRegistration() {
    ============================================================ */
 
 async function uploadProfilePhoto(user, photo) {
-
-  const extension = photo.type === "image/png"
-    ? "png"
-    : photo.type === "image/webp"
-      ? "webp"
-      : "jpg";
+  const extension = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  }[photo.type];
 
   const photoPath =
     `profilePhotos/${user.uid}/profile.${extension}`;
@@ -298,23 +300,21 @@ async function uploadProfilePhoto(user, photo) {
     photoURL,
     photoPath
   };
-
 }
 
 
 /* ============================================================
-   7. SAVE USER PROFILE
+   7. SAVE USER PROFILE IN CLOUD FIRESTORE
    ============================================================ */
 
 async function saveUserProfile(user, data, photoData) {
-
-  const userReference = ref(
+  const userReference = doc(
     db,
-    `users/${user.uid}`
+    "users",
+    user.uid
   );
 
   const profileData = {
-
     uid: user.uid,
 
     fullName: data.fullName,
@@ -342,11 +342,9 @@ async function saveUserProfile(user, data, photoData) {
     createdAt: serverTimestamp(),
 
     updatedAt: serverTimestamp()
-
   };
 
-  await set(userReference, profileData);
-
+  await setDoc(userReference, profileData);
 }
 
 
@@ -354,173 +352,142 @@ async function saveUserProfile(user, data, photoData) {
    8. REGISTRATION FORM SUBMIT
    ============================================================ */
 
-registerForm?.addEventListener("submit", async event => {
+registerForm?.addEventListener(
+  "submit",
+  async event => {
 
-  event.preventDefault();
+    event.preventDefault();
 
-  clearMessage();
+    clearMessage();
 
-  let createdUser = null;
+    let createdUser = null;
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
+    try {
 
-    /* -----------------------------------------
-       A. VALIDATE
-       ----------------------------------------- */
+      /* A. VALIDATE */
 
-    const data = validateRegistration();
+      const data = validateRegistration();
 
+      /* B. CHECK INTERNET */
 
-    /* -----------------------------------------
-       B. CHECK INTERNET
-       ----------------------------------------- */
+      if (!navigator.onLine) {
+        throw new Error(
+          "ইন্টারনেট সংযোগ নেই।"
+        );
+      }
 
-    if (!navigator.onLine) {
-      throw new Error("ইন্টারনেট সংযোগ নেই।");
-    }
+      /* C. WAIT FOR FIREBASE */
 
+      await authPersistenceReady;
 
-    /* -----------------------------------------
-       C. WAIT FOR FIREBASE
-       ----------------------------------------- */
+      /* D. CREATE AUTH ACCOUNT */
 
-    await authPersistenceReady;
+      const credential =
+        await createUserWithEmailAndPassword(
+          auth,
+          data.email,
+          data.password
+        );
 
+      createdUser = credential.user;
 
-    /* -----------------------------------------
-       D. CREATE AUTH ACCOUNT
-       ----------------------------------------- */
+      /* E. UPLOAD PROFILE PHOTO */
 
-    const credential =
-      await createUserWithEmailAndPassword(
-        auth,
-        data.email,
-        data.password
+      showMessage(
+        "প্রোফাইল ছবি Upload হচ্ছে...",
+        "success"
       );
 
-    createdUser = credential.user;
+      const photoData =
+        await uploadProfilePhoto(
+          createdUser,
+          data.photo
+        );
 
+      /* F. UPDATE AUTH PROFILE */
 
-    /* -----------------------------------------
-       E. UPLOAD PROFILE PHOTO
-       ----------------------------------------- */
+      await updateProfile(createdUser, {
+        displayName: data.fullName,
+        photoURL: photoData.photoURL
+      });
 
-    showMessage(
-      "প্রোফাইল ছবি Upload হচ্ছে...",
-      "success"
-    );
+      /* G. SAVE PROFILE IN FIRESTORE */
 
-    const photoData =
-      await uploadProfilePhoto(
+      showMessage(
+        "আপনার Profile সংরক্ষণ হচ্ছে...",
+        "success"
+      );
+
+      await saveUserProfile(
         createdUser,
-        data.photo
+        data,
+        photoData
       );
 
+      /* H. SEND EMAIL VERIFICATION */
 
-    /* -----------------------------------------
-       F. UPDATE AUTH PROFILE
-       ----------------------------------------- */
+      await sendEmailVerification(createdUser);
 
-    await updateProfile(createdUser, {
+      /* I. SIGN OUT UNVERIFIED USER */
 
-      displayName: data.fullName,
+      await signOut(auth);
 
-      photoURL: photoData.photoURL
-
-    });
-
-
-    /* -----------------------------------------
-       G. SAVE DATABASE PROFILE
-       ----------------------------------------- */
-
-    await saveUserProfile(
-      createdUser,
-      data,
-      photoData
-    );
-
-
-    /* -----------------------------------------
-       H. SEND EMAIL VERIFICATION
-       ----------------------------------------- */
-
-    await sendEmailVerification(createdUser);
-
-
-    /* -----------------------------------------
-       I. SIGN OUT UNVERIFIED USER
-       ----------------------------------------- */
-
-    await signOut(auth);
-
-
-    /* -----------------------------------------
-       J. SUCCESS
-       ----------------------------------------- */
-
-    showMessage(
-      "আপনার অ্যাকাউন্ট তৈরি হয়েছে! Gmail-এর Inbox অথবা Spam Folder থেকে Email Verify করুন। এরপর Login করুন।",
-      "success"
-    );
-
-    registerForm.reset();
-
-    const preview =
-      document.getElementById("photoPreview");
-
-    if (preview) {
-      preview.textContent = "👤";
-    }
-
-    setTimeout(() => {
-
-      window.location.href = "./login.html";
-
-    }, 3500);
-
-
-  } catch (error) {
-
-    console.error(
-      "AYNA BOOK Registration Error:",
-      error
-    );
-
-    /*
-      If an Auth account was created but a later
-      upload/database step failed, do not silently
-      delete the account. The user may need to
-      complete setup or contact support.
-    */
-
-    if (createdUser) {
+      /* J. SUCCESS */
 
       showMessage(
-        "আপনার Authentication Account তৈরি হয়েছে, " +
-        "কিন্তু Profile Setup সম্পূর্ণ হয়নি। " +
-        "এই Email দিয়ে আবার Registration করবেন না। " +
-        "সমস্যাটি সমাধান করে Profile Setup সম্পন্ন করতে হবে। " +
-        "কারণ: " + getRegistrationError(error)
+        "আপনার অ্যাকাউন্ট তৈরি হয়েছে! " +
+        "Gmail-এর Inbox অথবা Spam Folder থেকে " +
+        "Email Verify করুন। এরপর Login করুন।",
+        "success"
       );
 
-    } else {
+      registerForm.reset();
 
-      showMessage(
-        getRegistrationError(error)
+      const preview =
+        document.getElementById("photoPreview");
+
+      if (preview) {
+        preview.textContent = "👤";
+      }
+
+      setTimeout(() => {
+        window.location.href = "./login.html";
+      }, 3500);
+
+    } catch (error) {
+
+      console.error(
+        "AYNA BOOK Registration Error:",
+        error
       );
+
+      if (createdUser) {
+
+        showMessage(
+          "Authentication Account তৈরি হয়েছে, " +
+          "কিন্তু Profile Setup সম্পূর্ণ হয়নি। " +
+          "এই Email দিয়ে আবার Registration করবেন না। " +
+          "সমস্যাটি সমাধান করে Profile Setup সম্পন্ন করতে হবে। " +
+          "কারণ: " + getRegistrationError(error)
+        );
+
+      } else {
+
+        showMessage(
+          getRegistrationError(error)
+        );
+
+      }
+
+    } finally {
+
+      setLoading(false);
 
     }
-
-  } finally {
-
-    setLoading(false);
-
   }
-
-});
+);
 
 
 /* ============================================================
@@ -528,17 +495,25 @@ registerForm?.addEventListener("submit", async event => {
    ============================================================ */
 
 window.addEventListener("offline", () => {
-
   showMessage(
     "ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে।"
   );
-
 });
 
 window.addEventListener("online", () => {
-
   clearMessage();
+});
 
+
+/* ============================================================
+   10. STARTUP CHECK
+   ============================================================ */
+
+authPersistenceReady.catch(error => {
+  console.error(
+    "Firebase persistence error:",
+    error
+  );
 });
 
 
