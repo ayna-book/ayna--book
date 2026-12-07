@@ -4,264 +4,241 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="AYNA BOOK - Global Super Digital Ecosystem">
-  <title>AYNA BOOK ★ Master Edition</title>
+  <meta name="theme-color" content="#050507">
+  <meta name="description" content="AYNA BOOK Secure Login">
 
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
+  <title>Login | AYNA BOOK ★</title>
 
   <style>
     :root {
       --gold: #ffd700;
-      --black: #080808;
+      --gold-dark: #b8860b;
+      --black: #050507;
+      --panel: #111116;
       --white: #ffffff;
-      --border-gold: #80651b;
-      --blue: #123d75;
-      --panel: #111111;
+      --blue: #0878ff;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: var(--black);
       color: var(--white);
       font-family: Arial, "Noto Sans Bengali", sans-serif;
     }
 
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      display: grid;
-      grid-template-columns: 48px 1fr 48px;
-      align-items: center;
-      min-height: 62px;
-      padding: 7px 10px;
-      background: #080808;
-      border-bottom: 1px solid var(--gold);
-    }
-
-    .app-header h1 {
-      margin: 0;
-      text-align: center;
-      color: var(--gold);
-      font-size: 21px;
-      font-weight: 900;
-    }
-
-    .header-button {
-      padding: 8px;
-      border: 1px solid var(--gold);
-      border-radius: 9px;
-      background: var(--blue);
-      color: white;
-      font-size: 21px;
-    }
-
-    #pageViewport {
+    .login-container {
       width: 100%;
-      min-height: 70vh;
+      max-width: 460px;
+      padding: 30px 24px;
+      border: 1px solid var(--gold-dark);
+      border-radius: 22px;
+      background: var(--panel);
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.13);
     }
 
-    .app-page {
-      display: none !important;
-      min-height: 72vh;
-      padding: 16px;
-      background: #080808;
-      color: white;
-    }
-
-    .app-page.active {
-      display: block !important;
-    }
-
-    .gold-cover {
-      margin: 12px;
-      min-height: 78vh;
-      border: 2px solid #fff1a0;
-      border-radius: 16px;
+    .brand {
       text-align: center;
-      color: #1b1400;
-      background:
-        radial-gradient(circle at 50% 20%, #fff9c9, transparent 30%),
-        linear-gradient(135deg, #8a6500, #ffd700, #b8860b, #fff0a0, #9a7100);
-      box-shadow: inset 0 0 25px #fff4a0, 0 0 16px #ffd70055;
+      margin-bottom: 25px;
     }
 
-    .gold-cover h2 {
-      color: #211800;
-      font-size: clamp(30px, 8vw, 44px);
-      text-shadow: 0 2px 3px #fff5b5;
+    .brand-logo {
+      font-size: 35px;
+      margin-bottom: 8px;
     }
 
-    .gold-cover p {
-      color: #211800;
-      font-weight: bold;
+    .brand h1 {
+      color: var(--gold);
+      font-size: 29px;
+      letter-spacing: 1px;
     }
 
-    .gold-cover-content {
-      padding: 45px 14px 25px;
+    .brand p {
+      color: #cccccc;
+      font-size: 14px;
+      margin-top: 9px;
+      line-height: 1.7;
     }
 
-    .gold-cover a,
-    .gold-cover button {
-      display: inline-block;
-      margin: 6px;
-      padding: 13px 18px;
-      border: 1px solid white;
-      border-radius: 10px;
-      background: #102c55;
-      color: white;
-      text-decoration: none;
-      font-weight: bold;
+    .gold-line {
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold),
+        transparent
+      );
+      margin: 22px 0;
     }
 
-    .page-title {
-      margin: 10px 0 20px;
+    h2 {
       text-align: center;
       color: var(--gold);
       font-size: 24px;
+      margin-bottom: 22px;
     }
 
-    .app-card {
-      margin: 12px 0;
-      padding: 15px;
-      border: 1px solid var(--border-gold);
-      border-radius: 13px;
-      background: var(--panel);
-      color: white;
+    .form-group {
+      margin-bottom: 19px;
     }
 
-    .app-card h3 {
-      color: var(--gold);
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffffff;
     }
 
-    .app-input,
-    .app-textarea,
-    select {
+    input {
       width: 100%;
-      margin: 7px 0;
-      padding: 12px;
-      border: 1px solid var(--border-gold);
-      border-radius: 9px;
-      background: #080808;
+      min-height: 53px;
+      padding: 13px;
+      border: 1px solid #55555d;
+      border-radius: 10px;
+      outline: none;
+      background: #08080c;
       color: white;
       font-size: 16px;
     }
 
-    .app-textarea {
-      min-height: 100px;
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
     }
 
-    .app-button {
-      display: inline-block;
-      margin: 5px 3px;
-      padding: 12px 16px;
-      border: 1px solid var(--gold);
-      border-radius: 9px;
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 65px;
+    }
+
+    .show-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--gold);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 15px 0 20px;
+      font-size: 14px;
+      color: #dddddd;
+    }
+
+    .remember-row input {
+      width: 19px;
+      min-height: 19px;
+      accent-color: var(--gold);
+    }
+
+    .login-button {
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      border-radius: 12px;
       background: var(--blue);
       color: white;
-      font-size: 15px;
+      font-size: 19px;
       font-weight: bold;
-      text-decoration: none;
       cursor: pointer;
     }
 
-    .media-preview {
+    .login-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .login-button:active {
+      transform: scale(0.98);
+    }
+
+    .links {
+      margin-top: 22px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    .media-preview img,
-    .media-preview video {
-      max-width: 100%;
-      max-height: 230px;
-      border-radius: 10px;
-    }
-
-    .media-preview audio {
-      width: 100%;
-    }
-
-    .feed-post {
-      margin: 12px 0;
-      padding: 14px;
-      border: 1px solid var(--border-gold);
-      border-radius: 12px;
-      background: #111111;
-    }
-
-    .feed-post h3 {
-      color: var(--gold);
-    }
-
-    .page-navigation {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 10px;
-      border-top: 1px solid var(--border-gold);
-      background: #090909;
-    }
-
-    .page-indicator {
-      flex: 1;
+      flex-direction: column;
+      gap: 15px;
       text-align: center;
+    }
+
+    .links a {
       color: var(--gold);
+      font-size: 15px;
+      text-decoration: none;
     }
 
-    .bottom-navigation {
-      position: sticky;
-      bottom: 0;
-      z-index: 900;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      padding: 7px;
-      border-top: 1px solid var(--border-gold);
-      background: #080808;
+    .links a:hover {
+      text-decoration: underline;
     }
 
-    .bottom-navigation button {
-      padding: 9px 2px;
-      border: 1px solid var(--border-gold);
-      border-radius: 8px;
-      background: #14213a;
+    .message {
+      display: none;
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 9px;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .message.error {
+      display: block;
+      color: #ffb5b5;
+      background: #351313;
+      border: 1px solid #a33;
+    }
+
+    .message.success {
+      display: block;
+      color: #b9ffca;
+      background: #102b19;
+      border: 1px solid #287a42;
+    }
+
+    .security-note {
+      margin-top: 25px;
+      text-align: center;
+      color: #999999;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .back-home {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
       color: white;
-      font-size: 11px;
+      text-decoration: none;
+      font-size: 14px;
     }
 
-    .bottom-navigation button.active {
-      background: var(--gold);
-      color: #080808;
-    }
+    @media (max-width: 380px) {
+      .login-container {
+        padding: 24px 17px;
+      }
 
-    .membership-price {
-      color: var(--gold);
-      font-size: 24px;
-      font-weight: bold;
-    }
-
-    .muted {
-      color: #c0c0c0;
-    }
-
-    .app-footer {
-      padding: 18px;
-      text-align: center;
-      color: #aaa;
-    }
-
-    @media (min-width: 750px) {
-      .app-page {
-        max-width: 950px;
-        margin: auto;
-        padding: 24px;
+      .brand h1 {
+        font-size: 25px;
       }
     }
   </style>
@@ -269,413 +246,141 @@
 
 <body>
 
-<!-- GLOBAL HEADER -->
-<header class="app-header">
-  <button class="header-button" id="menuButton" type="button"
-    aria-label="Menu">☰</button>
+  <main class="login-container">
 
-  <h1>🌐 AYNA BOOK ★</h1>
+    <header class="brand">
+      <div class="brand-logo">🌐</div>
 
-  <button class="header-button" id="globalSearchButton"
-    type="button" aria-label="Search">⌕</button>
-</header>
-
-<!-- GLOBAL SEARCH -->
-<div id="globalSearchPanel" class="app-card" hidden>
-  <input id="globalSearchInput" class="app-input"
-    type="search" placeholder="AYNA BOOK-এ খুঁজুন">
-</div>
-
-<main id="pageViewport">
-
-  <!-- PAGE 1: GOLDEN WELCOME -->
-  <section class="app-page gold-cover active"
-    id="welcomePage" data-page="welcome">
-
-    <div class="gold-cover-content">
-      <h2>🌐 AYNA BOOK</h2>
-      <h3>24K GOLD GLOBAL SUPER APP</h3>
-
-      <p>Connect • Share • Create</p>
-      <p>আমার দুনিয়া, আমার গল্প</p>
+      <h1>AYNA BOOK ★</h1>
 
       <p>
-        আধুনিক সামাজিক যোগাযোগ, লাইভ মিডিয়া,
-        স্মার্ট প্রযুক্তি ও উন্নত AI-এর এক ডিজিটাল ঠিকানা।
+        Connect • Share • Create<br>
+        আপনার ডিজিটাল পৃথিবীতে স্বাগতম
       </p>
+    </header>
 
-      <a href="./register.html">নতুন অ্যাকাউন্ট</a>
-      <a href="./login.html">Login</a>
-      <a href="./forgot-password.html">Forgot Password</a>
+    <div class="gold-line"></div>
 
-      <div style="margin-top:25px">
-        <button type="button" data-page="home">
-          AYNA BOOK-এ প্রবেশ করুন →
-        </button>
+    <h2>Login করুন</h2>
+
+    <form id="loginForm">
+
+      <div class="form-group">
+        <label for="loginEmail">
+          Gmail / Email Address
+        </label>
+
+        <input
+          type="email"
+          id="loginEmail"
+          name="email"
+          placeholder="আপনার Email লিখুন"
+          autocomplete="username"
+          required
+        >
       </div>
-    </div>
-  </section>
 
+      <div class="form-group">
 
-  <!-- PAGE 2: SOCIAL FEED -->
-  <section class="app-page" id="homePage" data-page="home">
+        <label for="loginPassword">
+          Password
+        </label>
 
-    <h2 class="page-title">২. Smart Social Feed</h2>
+        <div class="password-wrapper">
 
-    <div class="app-card">
-      <h3>✍️ নতুন পোস্ট তৈরি করুন</h3>
+          <input
+            type="password"
+            id="loginPassword"
+            name="password"
+            placeholder="আপনার Password লিখুন"
+            autocomplete="current-password"
+            required
+          >
 
-      <textarea id="postText" class="app-textarea"
-        placeholder="আপনার মনের কথা লিখুন..."></textarea>
+          <button
+            type="button"
+            class="show-password"
+            id="togglePassword"
+          >
+            দেখুন
+          </button>
 
-      <label>📷 ছবি নির্বাচন করুন</label>
-      <input id="postImages" class="app-input"
-        type="file" accept="image/*" multiple>
-
-      <label>🎬 ভিডিও নির্বাচন করুন</label>
-      <input id="postVideo" class="app-input"
-        type="file" accept="video/*">
-
-      <label>🎵 অডিও নির্বাচন করুন</label>
-      <input id="postAudio" class="app-input"
-        type="file" accept="audio/*">
-
-      <div id="postMediaPreview" class="media-preview"></div>
-
-      <select id="postAudience" class="app-input">
-        <option value="public">🌍 Public</option>
-        <option value="friends">👥 Friends</option>
-        <option value="private">🔒 Only Me</option>
-      </select>
-
-      <button id="publishPostButton" class="app-button"
-        type="button">পোস্ট Publish করুন</button>
-    </div>
-
-    <div class="app-card">
-      <h3>📰 Global News Feed</h3>
-      <button id="refreshFeedButton" class="app-button"
-        type="button">Refresh Feed</button>
-
-      <div id="newsFeed">
-        <p class="muted">এখনো Feed লোড হয়নি।</p>
+        </div>
       </div>
-    </div>
 
-    <div class="app-card">
-      <h3>Social Features</h3>
-      <p>Like • Reaction • Comment • Reply • Share • Repost • Poll</p>
-      <p class="muted">এসব ফিচারের কার্যকর Backend পরবর্তী ধাপে যুক্ত হবে।</p>
-    </div>
-  </section>
+      <label class="remember-row">
+        <input
+          type="checkbox"
+          id="rememberMe"
+          checked
+        >
+        আমাকে লগইন অবস্থায় রাখুন
+      </label>
 
-
-  <!-- PAGE 3: PROFILE & QR -->
-  <section class="app-page" id="profilePage" data-page="profile">
-
-    <h2 class="page-title">৩. Profile & Digital Barcode Pass</h2>
-
-    <div class="app-card">
-      <h3 id="profileName">আপনার নাম</h3>
-      <p id="profileEmail" class="muted">আপনার ইমেইল</p>
-
-      <div id="profilePhotoArea"></div>
-
-      <a href="./profile.html" class="app-button">
-        My Profile
-      </a>
-
-      <a href="./profile-settings.html" class="app-button">
-        Profile Settings
-      </a>
-
-      <a href="./profile-qr.html" class="app-button">
-        Digital QR Pass
-      </a>
-
-      <canvas id="profileQrCanvas"></canvas>
-
-      <button id="generateQrButton" class="app-button"
-        type="button">QR তৈরি করুন</button>
-    </div>
-
-    <div class="app-card">
-      <h3>Digital Identity</h3>
-      <p>Unique User ID • QR Code • Membership Badge</p>
-      <p>Personal • Business • VIP • VVIP</p>
-    </div>
-  </section>
-
-
-  <!-- PAGE 4: MESSENGER -->
-  <section class="app-page" id="messengerPage" data-page="messenger">
-
-    <h2 class="page-title">৪. Messenger & Calls</h2>
-
-    <div class="app-card">
-      <h3>💬 AYNA Messenger</h3>
-      <p>Personal Chat • Group Chat • Voice Message</p>
-      <p>Photo • Video • Document • Location Sharing</p>
-      <a href="./messenger.html" class="app-button">
-        Messenger খুলুন
-      </a>
-    </div>
-
-    <div class="app-card">
-      <h3>Voice & Video Calls</h3>
-      <p>WebRTC ভিত্তিক কলিং ব্যবস্থা যুক্ত করার বিভাগ।</p>
-    </div>
-  </section>
-
-
-  <!-- PAGE 5: VIDEO & LIVE -->
-  <section class="app-page" id="videoPage" data-page="video">
-
-    <h2 class="page-title">৫. Video, Shorts & Live Studio</h2>
-
-    <div class="app-card">
-      <h3>🎬 AYNA Video</h3>
-      <p>Shorts • Reels • Long Video • Watch History</p>
-      <input class="app-input" type="file" accept="video/*">
-    </div>
-
-    <div class="app-card">
-      <h3>Live Studio</h3>
-      <p>Personal Live • Group Live • Public Live</p>
-      <p class="muted">Live সম্প্রচারের জন্য Streaming Backend প্রয়োজন।</p>
-    </div>
-  </section>
-
-
-  <!-- PAGE 6: LIVE TV RADIO NEWS -->
-  <section class="app-page" id="newsPage" data-page="news">
-
-    <h2 class="page-title">৬. Live TV, Radio & News</h2>
-
-    <div class="app-card">
-      <h3>📺 Priority TV Channels</h3>
-
-      <button class="app-button" type="button">🇧🇩 Bangladesh</button>
-      <button class="app-button" type="button">🇮🇳 India</button>
-      <button class="app-button" type="button">🇵🇰 Pakistan</button>
-      <button class="app-button" type="button">🌏 Asia</button>
-
-      <p class="muted">
-        বৈধ ও কার্যকর .m3u8 / .mp4 Stream URL যুক্ত হলে
-        চ্যানেলগুলো চালানো যাবে।
-      </p>
-    </div>
-
-    <div class="app-card">
-      <h3>📻 Online Radio</h3>
-      <p>বাংলাদেশ ও আন্তর্জাতিক রেডিও স্টেশন।</p>
-    </div>
-
-    <div class="app-card">
-      <h3>📰 Global News</h3>
-      <p>দেশি-বিদেশি সংবাদ ও সংবাদ বিভাগ।</p>
-    </div>
-  </section>
-
-
-  <!-- PAGE 7: COMMUNITY -->
-  <section class="app-page" id="communityPage" data-page="community">
-
-    <h2 class="page-title">৭. Communities & Groups</h2>
-
-    <div class="app-card">
-      <h3>👥 Community Hub</h3>
-      <p>Public Groups • Private Groups • Discussions</p>
-      <p>Admin • Moderator • Group Rules</p>
-      <button class="app-button" type="button">
-        Create Community
+      <button
+        type="submit"
+        class="login-button"
+        id="loginButton"
+      >
+        Login করুন
       </button>
-    </div>
-  </section>
 
+      <div
+        id="loginMessage"
+        class="message"
+        role="status"
+        aria-live="polite"
+      ></div>
 
-  <!-- PAGE 8: MARKETPLACE -->
-  <section class="app-page" id="marketPage" data-page="market">
+    </form>
 
-    <h2 class="page-title">৮. AYNA Marketplace</h2>
+    <nav class="links">
 
-    <div class="app-card">
-      <h3>🛍️ Global Marketplace</h3>
-      <p>Products • Services • Business Listings</p>
-      <p>Orders • Delivery • Reviews</p>
-
-      <button class="app-button" type="button">
-        পণ্য যোগ করুন
-      </button>
-    </div>
-  </section>
-
-
-  <!-- PAGE 9: AI & SMART TOOLS -->
-  <section class="app-page" id="aiPage" data-page="ai">
-
-    <h2 class="page-title">৯. AYNA SUPER AI & Smart Tools</h2>
-
-    <div class="app-card">
-      <h3>🤖 AYNA AI Assistant</h3>
-
-      <form id="aiForm">
-        <textarea id="aiPrompt" class="app-textarea"
-          placeholder="AYNA AI-কে প্রশ্ন করুন..."></textarea>
-
-        <button class="app-button" type="submit">
-          AI-কে জিজ্ঞাসা করুন
-        </button>
-
-        <button id="aiVoiceButton" class="app-button"
-          type="button">🎙️ Voice Input</button>
-      </form>
-
-      <div id="aiResponse" aria-live="polite"></div>
-    </div>
-
-    <div class="app-card">
-      <h3>Smart Utilities</h3>
-      <p>QR • Barcode • Calculator • Currency Converter</p>
-      <p>Unit Converter • Calendar • Notes • Reminder</p>
-      <p>Weather • GPS • Radar • World Clock</p>
-    </div>
-  </section>
-
-
-  <!-- PAGE 10: SETTINGS & MEMBERSHIP -->
-  <section class="app-page" id="settingsPage" data-page="settings">
-
-    <h2 class="page-title">১০. Settings & Membership</h2>
-
-    <div class="app-card">
-      <h3>🔔 Notifications</h3>
-      <p>নোটিফিকেশন ও অ্যাকাউন্ট সতর্কতা।</p>
-    </div>
-
-    <div class="app-card">
-      <h3>👑 Membership Accounts</h3>
-
-      <p>Personal Account</p>
-      <div class="membership-price">$0 / Free</div>
-
-      <p>Business Account</p>
-      <div class="membership-price">$15 / Year</div>
-
-      <p>VIP Account</p>
-      <div class="membership-price">$15 / Year</div>
-
-      <p>VVIP Account</p>
-      <div class="membership-price">$25 / Year</div>
-    </div>
-
-    <div class="app-card">
-      <h3>Payment Methods</h3>
-      <p>Bangladesh: bKash • Nagad • Rocket • Upay</p>
-      <p>International: PayPal • Payoneer</p>
-      <p class="muted">
-        পেমেন্ট যাচাই ও Membership সক্রিয় করার জন্য
-        নিরাপদ Payment Backend প্রয়োজন।
-      </p>
-    </div>
-
-    <div class="app-card">
-      <h3>Account & Security</h3>
-      <p>Privacy • Password • 2FA • Passkeys</p>
-
-      <a href="./profile-settings.html" class="app-button">
-        Privacy Settings
+      <a href="./forgot-password.html">
+        Password ভুলে গেছেন?
       </a>
 
-      <button id="logoutButton" class="app-button"
-        type="button">Logout</button>
-    </div>
-  </section>
+      <a href="./register.html">
+        নতুন অ্যাকাউন্ট তৈরি করুন
+      </a>
 
-</main>
+    </nav>
 
+    <div class="gold-line"></div>
 
-<!-- PAGE CONTROLS -->
-<div class="page-navigation">
-  <button id="previousPageButton" class="app-button"
-    type="button">← Previous</button>
+    <p class="security-note">
+      🔒 AYNA BOOK Secure Authentication<br>
+      আপনার অ্যাকাউন্টের নিরাপত্তা বজায় রাখুন।
+    </p>
 
-  <div id="pageIndicators" class="page-indicator">
-    Page 1 / 10
-  </div>
+    <a href="./index.html" class="back-home">
+      ← মূল পৃষ্ঠায় ফিরে যান
+    </a>
 
-  <button id="nextPageButton" class="app-button"
-    type="button">Next →</button>
-</div>
+  </main>
 
+  <script>
+    const passwordInput =
+      document.getElementById("loginPassword");
 
-<!-- BOTTOM NAVIGATION -->
-<nav class="bottom-navigation" aria-label="Main navigation">
-  <button type="button" data-page="home">🏠 Feed</button>
-  <button type="button" data-page="profile">👤 Profile</button>
-  <button type="button" data-page="messenger">💬 Chat</button>
-  <button type="button" data-page="news">📺 TV</button>
-  <button type="button" data-page="settings">⚙️ Settings</button>
-</nav>
+    const togglePassword =
+      document.getElementById("togglePassword");
 
+    togglePassword.addEventListener("click", () => {
 
-<footer class="app-footer">
-  <strong>AYNA BOOK ★</strong>
-  <p>Connect • Share • Create</p>
-  <p>Global Super Digital Ecosystem</p>
-</footer>
+      const isPassword =
+        passwordInput.type === "password";
 
+      passwordInput.type =
+        isPassword ? "text" : "password";
 
-<!-- QR LIBRARY -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+      togglePassword.textContent =
+        isPassword ? "লুকান" : "দেখুন";
 
-<!-- APPLICATION -->
-<script type="module" src="./app.js"></script>
-
-
-<!-- MEDIA PREVIEW -->
-<script>
-  const previewArea = document.getElementById("postMediaPreview");
-
-  const mediaInputs = [
-    "postImages",
-    "postVideo",
-    "postAudio"
-  ];
-
-  mediaInputs.forEach(id => {
-    const input = document.getElementById(id);
-
-    input.addEventListener("change", () => {
-      previewArea.innerHTML = "";
-
-      mediaInputs.forEach(inputId => {
-        const field = document.getElementById(inputId);
-
-        Array.from(field.files || []).forEach(file => {
-          const url = URL.createObjectURL(file);
-          let element;
-
-          if (file.type.startsWith("image/")) {
-            element = document.createElement("img");
-            element.alt = file.name;
-          } else if (file.type.startsWith("video/")) {
-            element = document.createElement("video");
-            element.controls = true;
-          } else if (file.type.startsWith("audio/")) {
-            element = document.createElement("audio");
-            element.controls = true;
-          }
-
-          if (element) {
-            element.src = url;
-            previewArea.appendChild(element);
-          }
-        });
-      });
     });
-  });
-</script>
+  </script>
+
+  <script type="module" src="./login.js"></script>
 
 </body>
 </html>
