@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050507">
+  <title>Account QR Code | AYNA BOOK</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      min-height: 100vh;
+      background: #050507;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px 10px;
+      border-bottom: 2px solid #d4af37;
+    }
+
+    .header h1 {
+      color: #ffffff;
+      font-size: 29px;
+      margin: 0 0 8px;
+    }
+
+    .header p {
+      color: #d4af37;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .card {
+      margin-top: 25px;
+      padding: 24px 18px;
+      border: 2px solid #d4af37;
+      border-radius: 16px;
+      background: #101014;
+      text-align: center;
+    }
+
+    .profile-photo {
+      width: 100px;
+      height: 100px;
+      border: 3px solid #d4af37;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #222;
+    }
+
+    .name {
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: bold;
+      margin: 13px 0 5px;
+    }
+
+    .email {
+      color: #c8c8c8;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 230px;
+      margin: 22px auto;
+      padding: 15px;
+      background: #ffffff;
+      border-radius: 12px;
+      width: fit-content;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .hint {
+      color: #cccccc;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .button {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin-top: 13px;
+      border: 2px solid #d4af37;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #080808;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .secondary {
+      background: #101d35;
+      color: #ffffff;
+      border-color: #d4af37;
+    }
+
+    .status {
+      min-height: 22px;
+      color: #ffd700;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .back {
+      display: block;
+      margin-top: 20px;
+      color: #ffd700;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .footer {
+      text-align: center;
+      color: #888888;
+      font-size: 12px;
+      margin: 25px 0 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <header class="header">
+      <h1>AYNA BOOK</h1>
+      <p>MY ACCOUNT QR CODE</p>
+    </header>
+
+    <section class="card">
+
+      <img
+        id="profilePhoto"
+        class="profile-photo"
+        src="icon-192.png"
+        alt="Profile Photo"
+      >
+
+      <div id="profileName" class="name">লোড হচ্ছে...</div>
+      <div id="profileEmail" class="email"></div>
+
+      <div id="qrcode"></div>
+
+      <p class="hint">
+        এই QR Code স্ক্যান করে আপনার AYNA BOOK প্রোফাইল লিংক খুলতে পারবেন।
+      </p>
+
+      <button class="button" id="downloadQR">
+        QR CODE DOWNLOAD
+      </button>
+
+      <button class="button secondary" id="shareQR">
+        SHARE PROFILE LINK
+      </button>
+
+      <button class="button secondary" id="copyQR">
+        COPY PROFILE LINK
+      </button>
+
+      <div id="qrStatus" class="status"></div>
+
+    </section>
+
+    <a href="dashboard.html" class="back">
+      ← Dashboard-এ ফিরে যান
+    </a>
+
+    <div class="footer">
+      AYNA BOOK ★ Connect • Share • Create
+    </div>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script type="module">
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+      ref,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    import {
+      auth,
+      database,
+      authPersistenceReady
+    } from "./firebase.js";
+
+    const nameElement = document.getElementById("profileName");
+    const emailElement = document.getElementById("profileEmail");
+    const photoElement = document.getElementById("profilePhoto");
+    const qrElement = document.getElementById("qrcode");
+    const statusElement = document.getElementById("qrStatus");
+
+    let profileURL = "";
+
+    function showStatus(message) {
+      statusElement.textContent = message;
+    }
+
+    function createQR(url) {
+      if (typeof QRCode === "undefined") {
+        showStatus("QR লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+        return;
+      }
+
+      qrElement.innerHTML = "";
+
+      new QRCode(qrElement, {
+        text: url,
+        width: 210,
+        height: 210,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    document.getElementById("downloadQR").addEventListener("click", () => {
+      const canvas = qrElement.querySelector("canvas");
+      const image = qrElement.querySelector("img");
+
+      let dataURL = "";
+
+      if (canvas) {
+        dataURL = canvas.toDataURL("image/png");
+      } else if (image) {
+        dataURL = image.src;
+      }
+
+      if (!dataURL) {
+        showStatus("QR Code তৈরি হয়নি।");
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = dataURL;
+      link.download = "AYNA-BOOK-Account-QR.png";
+      link.click();
+
+      showStatus("QR Code ডাউনলোড শুরু হয়েছে।");
+    });
+
+    document.getElementById("copyQR").addEventListener("click", async () => {
+      if (!profileURL) return;
+
+      try {
+        await navigator.clipboard.writeText(profileURL);
+        showStatus("প্রোফাইল লিংক কপি হয়েছে।");
+      } catch (error) {
+        showStatus("কপি করা যায়নি। লিংকটি ম্যানুয়ালি কপি করুন: " + profileURL);
+      }
+    });
+
+    document.getElementById("shareQR").addEventListener("click", async () => {
+      if (!profileURL) return;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "AYNA BOOK Profile",
+            text: "আমার AYNA BOOK প্রোফাইল দেখুন",
+            url: profileURL
+          });
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            showStatus("শেয়ার করা যায়নি।");
+          }
+        }
+      } else {
+        try {
+          await navigator.clipboard.writeText(profileURL);
+          showStatus("শেয়ার সুবিধা নেই। প্রোফাইল লিংক কপি হয়েছে।");
+        } catch (error) {
+          showStatus("প্রোফাইল লিংক: " + profileURL);
+        }
+      }
+    });
+
+    async function loadAccount(user) {
+      const snapshot = await get(ref(database, "users/" + user.uid));
+      const profile = snapshot.exists() ? snapshot.val() : {};
+
+      const name = profile.fullName || user.displayName || "AYNA BOOK User";
+      const email = profile.email || user.email || "";
+
+      nameElement.textContent = name;
+      emailElement.textContent = email;
+
+      if (profile.profilePhoto || user.photoURL) {
+        photoElement.src = profile.profilePhoto || user.photoURL;
+      }
+
+      // প্রোফাইল পেজের ঠিকানা; UID দিয়ে নির্দিষ্ট অ্যাকাউন্ট শনাক্ত হবে।
+      profileURL = new URL(
+        "profile.html?uid=" + encodeURIComponent(user.uid),
+        window.location.href
+      ).href;
+
+      createQR(profileURL);
+    }
+
+    try {
+      await authPersistenceReady;
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          window.location.replace("login.html");
+          return;
+        }
+
+        try {
+          await loadAccount(user);
+        } catch (error) {
+          console.error(error);
+          showStatus("অ্যাকাউন্টের তথ্য লোড করা যায়নি।");
+        }
+      });
+
+    } catch (error) {
+      console.error(error);
+      showStatus("Firebase সংযোগে সমস্যা হয়েছে।");
+    }
+  </script>
+
+</body>
+</html>
