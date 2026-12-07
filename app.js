@@ -1,8 +1,8 @@
 
 /* =========================================================
-   AYNA BOOK ★ GLOBAL AI SUPER APP
+   AYNA BOOK ★ GLOBAL SOCIAL MEDIA SUPER APP
    FILE: app.js
-   Dashboard Controller
+   VERSION: 3.0
    ========================================================= */
 
 import {
@@ -20,795 +20,740 @@ import {
   push,
   set,
   get,
-  update,
+  onValue,
   query,
   orderByChild,
-  limitToLast,
-  onValue
+  limitToLast
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-/* =========================
-   BASIC HELPERS
-========================= */
 
-const $ = (id) => document.getElementById(id);
+/* =========================================================
+   1. APP CONFIGURATION
+   ========================================================= */
 
-const safeText = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+const APP_NAME = "AYNA BOOK";
 
-const setMessage = (id, message) => {
-  const element = $(id);
-  if (element) element.textContent = message;
-};
+const PAGE_NAMES = [
+  "welcome",
+  "home",
+  "explore",
+  "community",
+  "messenger",
+  "video",
+  "market",
+  "news",
+  "ai",
+  "profile"
+];
 
+let currentPage = 0;
 let currentUser = null;
-let feedUnsubscribe = null;
-let selectedMedia = [];
-let selectedProfilePhoto = null;
+let feedListenerStarted = false;
 
-/* =========================
-   YEAR
-========================= */
+const $ = (selector) => document.querySelector(selector);
 
-if ($("currentYear")) {
-  $("currentYear").textContent = new Date().getFullYear();
-}
+const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-/* =========================
-   DASHBOARD NAVIGATION
-========================= */
+function showMessage(message, type = "info") {
+  let box = $("#appMessage");
 
-const dashboardBars = $("dashboardBars");
-const menuButton = $("menuButton");
-
-function openMenu() {
-  if (!dashboardBars) return;
-
-  dashboardBars.classList.add("open");
-  menuButton?.setAttribute("aria-expanded", "true");
-}
-
-function closeMenu() {
-  dashboardBars?.classList.remove("open");
-  menuButton?.setAttribute("aria-expanded", "false");
-}
-
-menuButton?.addEventListener("click", () => {
-  if (dashboardBars?.classList.contains("open")) {
-    closeMenu();
-  } else {
-    openMenu();
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "appMessage";
+    box.style.cssText = `
+      position:fixed;
+      left:12px;
+      right:12px;
+      bottom:20px;
+      z-index:99999;
+      padding:14px;
+      border-radius:12px;
+      background:#171717;
+      color:white;
+      border:1px solid #ffd700;
+      text-align:center;
+      box-shadow:0 5px 25px #000;
+    `;
+    document.body.appendChild(box);
   }
-});
 
-function showPage(pageName) {
-  const allowedPages = ["home", "profile", "qr", "features"];
+  box.textContent = message;
+  box.style.borderColor =
+    type === "error" ? "#ff4545" : "#ffd700";
 
-  if (!allowedPages.includes(pageName)) return;
+  clearTimeout(box._timer);
 
-  document.querySelectorAll(".app-page").forEach((page) => {
-    const active = page.dataset.page === pageName;
-    page.classList.toggle("active", active);
-    page.hidden = !active;
+  box._timer = setTimeout(() => {
+    box.remove();
+  }, 4000);
+}
+
+
+/* =========================================================
+   2. TEN PAGE NAVIGATION
+   ========================================================= */
+
+function getPages() {
+  return $$(".app-page");
+}
+
+function showPage(index, updateHash = true) {
+  const pages = getPages();
+
+  if (!pages.length) return;
+
+  index = Math.max(0, Math.min(index, pages.length - 1));
+
+  currentPage = index;
+
+  pages.forEach((page, i) => {
+    page.classList.toggle("active", i === index);
+    page.setAttribute("aria-hidden", i !== index ? "true" : "false");
   });
 
-  document.querySelectorAll(".nav-item").forEach((button) => {
-    const active = button.dataset.target === pageName;
-    button.classList.toggle("active", active);
+  $$(".page-indicator").forEach((item, i) => {
+    item.classList.toggle("active", i === index);
+  });
 
-    if (active) {
-      button.setAttribute("aria-current", "page");
+  $$(".nav-item").forEach((item) => {
+    const target = item.dataset.page;
+    item.classList.toggle(
+      "active",
+      target === PAGE_NAMES[index]
+    );
+  });
+
+  if (updateHash) {
+    history.replaceState(null, "", `#${PAGE_NAMES[index] || index}`);
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+  const page = pages[index];
+
+  if (page) {
+    page.dispatchEvent(
+      new CustomEvent("ayna:page-open", {
+        bubbles: true
+      })
+    );
+  }
+}
+
+function nextPage() {
+  showPage(currentPage + 1);
+}
+
+function previousPage() {
+  showPage(currentPage - 1);
+}
+
+function createPageControls() {
+  const pages = getPages();
+  const container = $("#pageIndicators");
+
+  if (!container || !pages.length) return;
+
+  container.innerHTML = "";
+
+  pages.forEach((page, index) => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "page-indicator";
+    button.setAttribute("aria-label", `পাতা ${index + 1}`);
+    button.textContent = String(index + 1);
+
+    button.addEventListener("click", () => {
+      showPage(index);
+    });
+
+    container.appendChild(button);
+  });
+}
+
+
+/* =========================================================
+   3. SWIPE CONTROL
+   ========================================================= */
+
+let touchStartX = 0;
+let touchStartY = 0;
+let touchEndX = 0;
+let touchEndY = 0;
+
+const swipeArea = $("#pageViewport") || document;
+
+swipeArea.addEventListener("touchstart", (event) => {
+  const touch = event.changedTouches[0];
+
+  touchStartX = touch.screenX;
+  touchStartY = touch.screenY;
+}, { passive: true });
+
+swipeArea.addEventListener("touchend", (event) => {
+  const touch = event.changedTouches[0];
+
+  touchEndX = touch.screenX;
+  touchEndY = touch.screenY;
+
+  const differenceX = touchEndX - touchStartX;
+  const differenceY = touchEndY - touchStartY;
+
+  if (
+    Math.abs(differenceX) > 80 &&
+    Math.abs(differenceX) > Math.abs(differenceY) * 1.3
+  ) {
+    const target = event.target;
+
+    if (
+      target.closest("input, textarea, select, button, a")
+    ) return;
+
+    if (differenceX < 0) {
+      nextPage();
     } else {
-      button.removeAttribute("aria-current");
+      previousPage();
     }
-  });
-
-  closeMenu();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
-  if (pageName === "qr") {
-    updateQRInformation();
   }
-}
+}, { passive: true });
 
-document.querySelectorAll(".nav-item").forEach((button) => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.target);
-  });
-});
 
-document.querySelectorAll('[data-target="profile"]').forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    showPage("profile");
-  });
-});
+/* =========================================================
+   4. NAVIGATION BUTTONS
+   ========================================================= */
 
 document.addEventListener("click", (event) => {
-  if (
-    dashboardBars?.classList.contains("open") &&
-    !dashboardBars.contains(event.target) &&
-    !menuButton?.contains(event.target)
-  ) {
-    closeMenu();
+  const nav = event.target.closest("[data-page]");
+
+  if (nav && nav.dataset.page) {
+    const index = PAGE_NAMES.indexOf(nav.dataset.page);
+
+    if (index >= 0) {
+      showPage(index);
+    }
+  }
+
+  const next = event.target.closest("[data-next-page]");
+
+  if (next) nextPage();
+
+  const previous = event.target.closest("[data-previous-page]");
+
+  if (previous) previousPage();
+});
+
+const nextButton = $("#nextPageButton");
+const previousButton = $("#previousPageButton");
+
+nextButton?.addEventListener("click", nextPage);
+previousButton?.addEventListener("click", previousPage);
+
+
+/* =========================================================
+   5. DASHBOARD MENU
+   ========================================================= */
+
+const menuButton = $("#menuButton");
+const dashboardBars = $("#dashboardBars");
+
+menuButton?.addEventListener("click", () => {
+  dashboardBars?.classList.toggle("open");
+});
+
+dashboardBars?.addEventListener("click", (event) => {
+  if (event.target.closest("[data-page]")) {
+    dashboardBars.classList.remove("open");
   }
 });
 
-/* =========================
-   GLOBAL SEARCH
-========================= */
 
-const searchPanel = $("globalSearchPanel");
+/* =========================================================
+   6. AUTHENTICATION
+   ========================================================= */
 
-$("globalSearchButton")?.addEventListener("click", () => {
-  if (!searchPanel) return;
+function updateAuthUI(user) {
+  currentUser = user || null;
 
-  searchPanel.hidden = !searchPanel.hidden;
+  const guestElements = $$("[data-guest-only]");
+  const userElements = $$("[data-user-only]");
 
-  if (!searchPanel.hidden) {
-    $("globalSearchInput")?.focus();
-  }
-});
-
-$("closeSearchButton")?.addEventListener("click", () => {
-  if (searchPanel) searchPanel.hidden = true;
-});
-
-$("globalSearchForm")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const term = $("globalSearchInput")?.value.trim();
-
-  if (!term) {
-    setMessage("searchResults", "অনুসন্ধানের জন্য কিছু লিখুন।");
-    return;
-  }
-
-  setMessage(
-    "searchResults",
-    `আপনার অনুসন্ধান: ${term}\nসার্চ সার্ভিস সংযুক্ত হলে ফলাফল দেখাবে।`
-  );
-});
-
-/* =========================
-   CREATE POST SHORTCUT
-========================= */
-
-$("createPostButton")?.addEventListener("click", () => {
-  showPage("home");
-  $("postText")?.focus();
-
-  $("postComposer")?.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
+  guestElements.forEach((element) => {
+    element.hidden = !!user;
   });
+
+  userElements.forEach((element) => {
+    element.hidden = !user;
+  });
+
+  if (user) {
+    const name =
+      user.displayName ||
+      user.email?.split("@")[0] ||
+      "AYNA User";
+
+    $$("[data-user-name]").forEach((element) => {
+      element.textContent = name;
+    });
+
+    $$("[data-user-email]").forEach((element) => {
+      element.textContent = user.email || "";
+    });
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  updateAuthUI(user);
+
+  if (user) {
+    loadUserProfile(user);
+    startFeedListener();
+  } else {
+    feedListenerStarted = false;
+  }
 });
 
-$("openPostComposer")?.addEventListener("click", () => {
-  $("postText")?.focus();
-});
 
-/* =========================
-   MEDIA FILE SELECTION
-========================= */
+/* =========================================================
+   7. USER PROFILE
+   ========================================================= */
 
-function addSelectedMedia(inputId, type) {
-  const input = $(inputId);
+async function loadUserProfile(user) {
+  try {
+    const userRef = ref(db, `users/${user.uid}`);
+    const snapshot = await get(userRef);
 
-  input?.addEventListener("change", () => {
-    const files = Array.from(input.files || []);
+    const profile = snapshot.val() || {};
 
-    for (const file of files) {
-      if (!file.type.startsWith(type + "/")) continue;
+    const fullName =
+      profile.fullName ||
+      user.displayName ||
+      user.email?.split("@")[0] ||
+      "AYNA User";
 
-      selectedMedia.push({
-        file,
-        type
+    const email = profile.email || user.email || "";
+
+    const nameInput = $("#profileName");
+    const emailInput = $("#profileEmail");
+
+    if (nameInput) nameInput.value = fullName;
+    if (emailInput) emailInput.value = email;
+
+    $$("[data-user-name]").forEach((element) => {
+      element.textContent = fullName;
+    });
+
+    $$("[data-user-email]").forEach((element) => {
+      element.textContent = email;
+    });
+
+    const photo = profile.photoURL || user.photoURL;
+
+    if (photo) {
+      $$("[data-profile-photo]").forEach((image) => {
+        image.src = photo;
       });
     }
 
-    if (selectedMedia.length > 0) {
-      setMessage(
-        "postStatus",
-        `${selectedMedia.length}টি মিডিয়া ফাইল নির্বাচিত হয়েছে।`
-      );
-    }
-  });
+  } catch (error) {
+    console.error("Profile loading error:", error);
+  }
 }
 
-addSelectedMedia("postImages", "image");
-addSelectedMedia("postVideo", "video");
-addSelectedMedia("postAudio", "audio");
 
-/* =========================
-   MEDIA STORAGE
-========================= */
+/* =========================================================
+   8. SAVE PROFILE
+   ========================================================= */
 
-/*
-  RTDB-তে বড় Base64 মিডিয়া সংরক্ষণ করা নিরাপদ বা
-  কার্যকর নয়। এই কোড ইচ্ছাকৃতভাবে বড় মিডিয়া আপলোড
-  করার ভান করে না।
+const saveProfileButton = $("#saveProfileButton");
 
-  Production media upload-এর জন্য Firebase Storage
-  অথবা অনুমোদিত media hosting service প্রয়োজন।
-*/
-
-async function prepareMediaForPost() {
-  if (selectedMedia.length === 0) return [];
-
-  throw new Error(
-    "মিডিয়া আপলোড সার্ভিস এখনো সংযুক্ত নয়। ছবি, ভিডিও ও অডিও প্রকাশের আগে Firebase Storage বা অন্য মিডিয়া সার্ভিস সংযুক্ত করুন।"
-  );
-}
-
-/* =========================
-   PUBLISH POST
-========================= */
-
-async function publishPost() {
+saveProfileButton?.addEventListener("click", async () => {
   if (!currentUser) {
-    setMessage("postStatus", "পোস্ট করতে আগে Login করুন।");
+    showMessage("প্রথমে লগইন করুন", "error");
     return;
   }
 
-  const text = $("postText")?.value.trim() || "";
-  const audience = $("postAudience")?.value || "public";
+  const fullName = $("#profileName")?.value.trim();
 
-  if (!text && selectedMedia.length === 0) {
-    setMessage("postStatus", "লেখা বা মিডিয়া যোগ করুন।");
+  if (!fullName) {
+    showMessage("আপনার নাম লিখুন", "error");
     return;
   }
-
-  const button = $("publishPostButton");
-  if (button) button.disabled = true;
 
   try {
-    const media = await prepareMediaForPost();
+    await set(
+      ref(db, `users/${currentUser.uid}/fullName`),
+      fullName
+    );
 
+    $$("[data-user-name]").forEach((element) => {
+      element.textContent = fullName;
+    });
+
+    showMessage("প্রোফাইলের নাম সংরক্ষিত হয়েছে");
+
+  } catch (error) {
+    console.error(error);
+    showMessage("প্রোফাইল সংরক্ষণ করা যায়নি", "error");
+  }
+});
+
+
+/* =========================================================
+   9. CREATE SOCIAL POST
+   ========================================================= */
+
+const publishButton = $("#publishPostButton");
+
+publishButton?.addEventListener("click", async () => {
+  if (!currentUser) {
+    showMessage("পোস্ট করতে লগইন করুন", "error");
+    return;
+  }
+
+  const text = $("#postText")?.value.trim();
+
+  if (!text) {
+    showMessage("পোস্টের লেখা লিখুন", "error");
+    return;
+  }
+
+  publishButton.disabled = true;
+  publishButton.textContent = "প্রকাশ হচ্ছে...";
+
+  try {
     const postRef = push(ref(db, "posts"));
 
     await set(postRef, {
       postId: postRef.key,
       uid: currentUser.uid,
-      name: currentUser.displayName || "AYNA BOOK User",
-      email: currentUser.email || "",
+      authorName:
+        currentUser.displayName ||
+        currentUser.email?.split("@")[0] ||
+        "AYNA User",
+      authorEmail: currentUser.email || "",
       text,
-      audience,
-      media,
       createdAt: Date.now(),
-      updatedAt: Date.now()
+      audience: $("#postAudience")?.value || "public",
+      likesCount: 0,
+      commentsCount: 0,
+      mediaType: "text"
     });
 
-    $("postText").value = "";
-    $("postImages").value = "";
-    $("postVideo").value = "";
-    $("postAudio").value = "";
-    selectedMedia = [];
+    $("#postText").value = "";
 
-    setMessage("postStatus", "আপনার পোস্ট প্রকাশিত হয়েছে।");
+    showMessage("আপনার পোস্ট প্রকাশিত হয়েছে");
 
   } catch (error) {
     console.error("Post error:", error);
-    setMessage("postStatus", error.message || "পোস্ট প্রকাশ করা যায়নি।");
+    showMessage("পোস্ট প্রকাশ করা যায়নি", "error");
+
   } finally {
-    if (button) button.disabled = false;
+    publishButton.disabled = false;
+    publishButton.textContent = "প্রকাশ করুন";
   }
-}
-
-$("publishPostButton")?.addEventListener("click", publishPost);
-
-/* =========================
-   LIVE POST NOTICE
-========================= */
-
-$("livePostButton")?.addEventListener("click", () => {
-  alert(
-    "Live Video চালুর জন্য WebRTC, ক্যামেরা-মাইক্রোফোন অনুমতি এবং Live Streaming সার্ভার সংযুক্ত করতে হবে।"
-  );
 });
 
-/* =========================
-   NEWS FEED
-========================= */
 
-function renderFeed(posts) {
-  const feed = $("newsFeed");
-  if (!feed) return;
+/* =========================================================
+   10. LOAD SOCIAL FEED
+   ========================================================= */
 
-  feed.replaceChildren();
+function startFeedListener() {
+  if (feedListenerStarted) return;
 
-  const entries = Object.entries(posts || {})
-    .map(([key, value]) => ({ ...value, key }))
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-  const visiblePosts = entries.filter((post) => {
-    if (post.audience === "public") return true;
-    return currentUser && post.uid === currentUser.uid;
-  });
-
-  if (!visiblePosts.length) {
-    const empty = document.createElement("article");
-    empty.className = "card empty-state";
-
-    const heading = document.createElement("h3");
-    heading.textContent = "AYNA BOOK News Feed";
-
-    const paragraph = document.createElement("p");
-    paragraph.textContent = "এখনো কোনো পোস্ট নেই।";
-
-    empty.append(heading, paragraph);
-    feed.appendChild(empty);
-    return;
-  }
-
-  visiblePosts.forEach((post) => {
-    const article = document.createElement("article");
-    article.className = "card feed-post";
-
-    const author = document.createElement("h3");
-    author.textContent = post.name || "AYNA BOOK User";
-
-    const time = document.createElement("p");
-    time.textContent = post.createdAt
-      ? new Date(post.createdAt).toLocaleString()
-      : "";
-
-    const content = document.createElement("p");
-    content.textContent = post.text || "";
-
-    const audience = document.createElement("p");
-    audience.textContent = `Audience: ${post.audience || "public"}`;
-
-    article.append(author, time, content, audience);
-    feed.appendChild(article);
-  });
-}
-
-function listenToFeed() {
-  if (feedUnsubscribe) {
-    feedUnsubscribe();
-    feedUnsubscribe = null;
-  }
+  feedListenerStarted = true;
 
   const postsQuery = query(
     ref(db, "posts"),
     orderByChild("createdAt"),
-    limitToLast(100)
+    limitToLast(50)
   );
 
-  feedUnsubscribe = onValue(
-    postsQuery,
-    (snapshot) => {
-      renderFeed(snapshot.val() || {});
+  onValue(postsQuery, (snapshot) => {
+    const feed = $("#newsFeed");
+
+    if (!feed) return;
+
+    feed.innerHTML = "";
+
+    const posts = [];
+
+    snapshot.forEach((child) => {
+      posts.push(child.val());
+    });
+
+    posts.reverse();
+
+    if (!posts.length) {
+      feed.innerHTML = `
+        <div class="card">
+          <h3>AYNA BOOK Feed</h3>
+          <p>এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন।</p>
+        </div>
+      `;
+      return;
+    }
+
+    posts.forEach((post) => {
+      const article = document.createElement("article");
+
+      article.className = "card feed-post";
+
+      const heading = document.createElement("h3");
+      heading.textContent = post.authorName || "AYNA User";
+
+      const date = document.createElement("small");
+      date.textContent = post.createdAt
+        ? new Date(post.createdAt).toLocaleString("bn-BD")
+        : "";
+
+      const content = document.createElement("p");
+      content.textContent = post.text || "";
+
+      const footer = document.createElement("div");
+      footer.className = "post-options";
+
+      const likes = document.createElement("span");
+      likes.textContent = `♥ ${post.likesCount || 0}`;
+
+      const comments = document.createElement("span");
+      comments.textContent = ` মন্তব্য ${post.commentsCount || 0}`;
+
+      footer.append(likes, comments);
+      article.append(heading, date, content, footer);
+
+      feed.appendChild(article);
+    });
+
+  }, (error) => {
+    console.error("Feed error:", error);
+    showMessage("Feed লোড করা যায়নি", "error");
+  });
+}
+
+
+/* =========================================================
+   11. REFRESH FEED
+   ========================================================= */
+
+$("#refreshFeedButton")?.addEventListener("click", () => {
+  if (!currentUser) {
+    showMessage("Feed দেখতে লগইন করুন");
+    return;
+  }
+
+  showMessage("Feed আপডেট হচ্ছে...");
+  feedListenerStarted = false;
+  startFeedListener();
+});
+
+
+/* =========================================================
+   12. LOGOUT
+   ========================================================= */
+
+async function logoutUser() {
+  try {
+    await signOut(auth);
+    showMessage("আপনি লগআউট হয়েছেন");
+    window.location.href = "./login.html";
+  } catch (error) {
+    console.error(error);
+    showMessage("লগআউট করা যায়নি", "error");
+  }
+}
+
+$("#logoutButton")?.addEventListener("click", logoutUser);
+
+
+/* =========================================================
+   13. QR CODE
+   Requires QRCode library in index.html
+   ========================================================= */
+
+$("#generateQrButton")?.addEventListener("click", () => {
+  if (!currentUser) {
+    showMessage("QR তৈরি করতে লগইন করুন");
+    return;
+  }
+
+  const canvas = $("#profileQrCanvas");
+
+  if (!canvas) {
+    showMessage("QR Canvas পাওয়া যায়নি", "error");
+    return;
+  }
+
+  if (typeof QRCode === "undefined") {
+    showMessage("QR Code লাইব্রেরি সংযুক্ত নেই", "error");
+    return;
+  }
+
+  const profileURL =
+    `${window.location.origin}${window.location.pathname}` +
+    `#profile-${currentUser.uid}`;
+
+  QRCode.toCanvas(
+    canvas,
+    profileURL,
+    {
+      width: 220,
+      margin: 2,
+      color: {
+        dark: "#000000",
+        light: "#ffffff"
+      }
     },
     (error) => {
-      console.error("Feed error:", error);
-      setMessage("postStatus", "Feed লোড করা যায়নি। Database Rules পরীক্ষা করুন।");
-    }
-  );
-}
-
-$("refreshFeedButton")?.addEventListener("click", () => {
-  listenToFeed();
-});
-
-/* =========================
-   PROFILE PHOTO PREVIEW
-========================= */
-
-$("profilePhotoInput")?.addEventListener("change", (event) => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-
-  const allowed = ["image/jpeg", "image/png", "image/webp"];
-
-  if (!allowed.includes(file.type)) {
-    setMessage("accountMessage", "JPG, PNG অথবা WebP ছবি নির্বাচন করুন।");
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    setMessage("accountMessage", "ছবির সর্বোচ্চ সাইজ 5 MB।");
-    event.target.value = "";
-    return;
-  }
-
-  selectedProfilePhoto = file;
-
-  const previewURL = URL.createObjectURL(file);
-
-  ["profilePhotoPreview", "profileAvatar", "composerAvatar", "qrProfileAvatar"]
-    .forEach((id) => {
-      const image = $(id);
-      if (image) image.src = previewURL;
-    });
-
-  setMessage(
-    "accountMessage",
-    "ছবির Preview দেখানো হয়েছে। স্থায়ীভাবে সংরক্ষণের জন্য Media Storage প্রয়োজন।"
-  );
-});
-
-/* =========================
-   LOAD PROFILE
-========================= */
-
-async function loadProfile(user) {
-  if (!user) return;
-
-  $("profileName").textContent =
-    user.displayName || "AYNA BOOK User";
-
-  $("profileEmail").textContent =
-    user.email || "Email unavailable";
-
-  $("profileGmail").value = user.email || "";
-
-  const userRef = ref(db, `users/${user.uid}`);
-
-  try {
-    const snapshot = await get(userRef);
-    const data = snapshot.val() || {};
-
-    $("profileFullName").value =
-      data.fullName || user.displayName || "";
-
-    $("profilePhone").value = data.phone || "";
-    $("profileProfession").value = data.profession || "";
-    $("profileMaritalStatus").value = data.maritalStatus || "";
-    $("profileBloodGroup").value = data.bloodGroup || "";
-
-    $("profileCurrentAddress").value = data.currentAddress || "";
-    $("profilePreviousAddress").value = data.previousAddress || "";
-    $("profileEducation").value = data.education || "";
-    $("profileSchool").value = data.school || "";
-    $("profileCollege").value = data.college || "";
-    $("profileUniversity").value = data.university || "";
-    $("profileResearch").value = data.research || "";
-
-    $("appLanguage").value = data.settings?.language || "bn";
-    $("appFontSize").value = data.settings?.fontSize || "normal";
-    $("appTheme").value = "black-gold";
-
-    $("notificationSetting").value =
-      data.settings?.notifications || "enabled";
-
-    $("profileVisibility").value =
-      data.settings?.visibility || "public";
-
-    if (data.profilePhotoURL) {
-      ["profileAvatar", "composerAvatar",
-       "profilePhotoPreview", "qrProfileAvatar"]
-        .forEach((id) => {
-          if ($(id)) $(id).src = data.profilePhotoURL;
-        });
-    }
-
-    $("accountStatus").textContent =
-      user.emailVerified ? "Verified Account" : "Email Not Verified";
-
-  } catch (error) {
-    console.error("Profile loading error:", error);
-    setMessage("accountMessage", "প্রোফাইল লোড করা যায়নি।");
-  }
-}
-
-/* =========================
-   SAVE PROFILE
-========================= */
-
-async function saveProfile() {
-  if (!currentUser) {
-    setMessage("accountMessage", "আগে Login করুন।");
-    return;
-  }
-
-  if (selectedProfilePhoto) {
-    setMessage(
-      "accountMessage",
-      "প্রোফাইলের তথ্য সংরক্ষণ করা যাবে, কিন্তু ছবিটি স্থায়ীভাবে সংরক্ষণ করতে Storage সংযোগ প্রয়োজন।"
-    );
-  }
-
-  const data = {
-    fullName: $("profileFullName").value.trim(),
-    phone: $("profilePhone").value.trim(),
-    profession: $("profileProfession").value.trim(),
-    maritalStatus: $("profileMaritalStatus").value,
-    bloodGroup: $("profileBloodGroup").value,
-    currentAddress: $("profileCurrentAddress").value.trim(),
-    previousAddress: $("profilePreviousAddress").value.trim(),
-    education: $("profileEducation").value.trim(),
-    school: $("profileSchool").value.trim(),
-    college: $("profileCollege").value.trim(),
-    university: $("profileUniversity").value.trim(),
-    research: $("profileResearch").value.trim(),
-
-    settings: {
-      language: $("appLanguage").value,
-      fontSize: $("appFontSize").value,
-      theme: $("appTheme").value,
-      notifications: $("notificationSetting").value,
-      visibility: $("profileVisibility").value
-    },
-
-    updatedAt: Date.now()
-  };
-
-  try {
-    await update(ref(db, `users/${currentUser.uid}`), data);
-
-    $("profileName").textContent =
-      data.fullName || "AYNA BOOK User";
-
-    setMessage("accountMessage", "Profile & Settings সংরক্ষণ হয়েছে।");
-
-  } catch (error) {
-    console.error("Save profile error:", error);
-    setMessage("accountMessage", "সংরক্ষণ ব্যর্থ। Firebase Rules পরীক্ষা করুন।");
-  }
-}
-
-$("saveProfileButton")?.addEventListener("click", saveProfile);
-
-/* =========================
-   ACCOUNT QR CODE
-========================= */
-
-function getProfileURL() {
-  if (!currentUser) return "";
-
-  return new URL(
-    `./profile.html?uid=${encodeURIComponent(currentUser.uid)}`,
-    window.location.href
-  ).href;
-}
-
-function updateQRInformation() {
-  if (!currentUser) {
-    setMessage("qrStatus", "QR তৈরি করতে Login করুন।");
-    return;
-  }
-
-  $("qrProfileName").textContent =
-    $("profileFullName")?.value ||
-    currentUser.displayName ||
-    "AYNA BOOK User";
-
-  $("qrProfileLinkText").textContent = getProfileURL();
-}
-
-async function generateQR() {
-  if (!currentUser) {
-    setMessage("qrStatus", "QR তৈরি করতে Login করুন।");
-    return;
-  }
-
-  const canvas = $("profileQrCanvas");
-  const url = getProfileURL();
-
-  if (!canvas) return;
-
-  try {
-    if (!window.QRCode) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src =
-          "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    }
-
-    const container = document.createElement("div");
-    container.style.position = "absolute";
-    container.style.left = "-9999px";
-    document.body.appendChild(container);
-
-    new window.QRCode(container, {
-      text: url,
-      width: 280,
-      height: 280,
-      colorDark: "#000000",
-      colorLight: "#ffffff",
-      correctLevel: window.QRCode.CorrectLevel.H
-    });
-
-    await new Promise((resolve) => setTimeout(resolve, 300));
-
-    const generatedCanvas = container.querySelector("canvas");
-
-    if (!generatedCanvas) {
-      throw new Error("QR Canvas তৈরি হয়নি।");
-    }
-
-    const context = canvas.getContext("2d");
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(generatedCanvas, 0, 0, 280, 280);
-
-    container.remove();
-
-    setMessage("qrStatus", "আপনার Account QR Code তৈরি হয়েছে।");
-
-  } catch (error) {
-    console.error("QR error:", error);
-    setMessage("qrStatus", "QR তৈরি করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
-  }
-}
-
-$("generateQrButton")?.addEventListener("click", generateQR);
-
-$("downloadQrButton")?.addEventListener("click", () => {
-  const canvas = $("profileQrCanvas");
-
-  if (!canvas) return;
-
-  const link = document.createElement("a");
-  link.download = "ayna-book-account-qr.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-});
-
-$("shareQrButton")?.addEventListener("click", async () => {
-  const canvas = $("profileQrCanvas");
-
-  if (!canvas) return;
-
-  try {
-    if (navigator.share && canvas.toBlob) {
-      const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, "image/png")
-      );
-
-      if (!blob) throw new Error("QR image তৈরি হয়নি।");
-
-      const file = new File([blob], "ayna-book-qr.png", {
-        type: "image/png"
-      });
-
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          title: "AYNA BOOK Account",
-          files: [file]
-        });
+      if (error) {
+        console.error(error);
+        showMessage("QR তৈরি করা যায়নি", "error");
       } else {
-        await navigator.share({
-          title: "AYNA BOOK Account",
-          url: getProfileURL()
-        });
+        showMessage("আপনার QR Code তৈরি হয়েছে");
       }
-    } else {
-      await navigator.clipboard.writeText(getProfileURL());
-      setMessage("qrStatus", "Profile Link কপি হয়েছে।");
     }
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      console.error("Share error:", error);
-      setMessage("qrStatus", "Share করা যায়নি।");
-    }
-  }
+  );
 });
 
-$("copyProfileLinkButton")?.addEventListener("click", async () => {
-  if (!currentUser) return;
 
-  try {
-    await navigator.clipboard.writeText(getProfileURL());
-    setMessage("qrStatus", "Profile Link কপি হয়েছে।");
-  } catch {
-    setMessage("qrStatus", "Link কপি করা যায়নি।");
-  }
-});
+/* =========================================================
+   14. AI ASSISTANT INTERFACE
+   ========================================================= */
 
-/* =========================
-   AI FORM
-========================= */
-
-$("aiForm")?.addEventListener("submit", (event) => {
+$("#aiForm")?.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const prompt = $("aiPrompt")?.value.trim();
+  const prompt = $("#aiPrompt")?.value.trim();
 
   if (!prompt) {
-    setMessage("aiResponse", "আপনার প্রশ্ন লিখুন।");
+    showMessage("AI-কে একটি প্রশ্ন লিখুন");
     return;
   }
 
-  setMessage(
-    "aiResponse",
-    "AYNA AI সার্ভার/API এখনো সংযুক্ত নয়। AI উত্তর পেতে নিরাপদ Backend এবং AI Provider API প্রয়োজন।"
-  );
+  const response = $("#aiResponse");
+
+  if (response) {
+    response.textContent =
+      "আপনার প্রশ্ন গ্রহণ করা হয়েছে। AI চালু করতে একটি AI API বা নিজস্ব সার্ভার সংযুক্ত করতে হবে।";
+  }
+
+  showMessage("AI সংযোগ এখনো সেটআপ করা হয়নি");
 });
 
-/* =========================
-   VOICE INPUT
-========================= */
 
-$("aiVoiceButton")?.addEventListener("click", () => {
+/* =========================================================
+   15. VOICE INPUT
+   ========================================================= */
+
+$("#aiVoiceButton")?.addEventListener("click", () => {
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    setMessage("aiResponse", "এই ব্রাউজারে Voice Recognition সমর্থিত নয়।");
+    showMessage("এই ব্রাউজারে Voice Recognition নেই", "error");
     return;
   }
 
   const recognition = new SpeechRecognition();
+
   recognition.lang = "bn-BD";
   recognition.interimResults = false;
 
   recognition.onresult = (event) => {
-    $("aiPrompt").value =
-      event.results[0][0].transcript;
+    const result = event.results[0][0].transcript;
+
+    const input = $("#aiPrompt");
+
+    if (input) input.value = result;
   };
 
   recognition.onerror = () => {
-    setMessage("aiResponse", "Voice Input কাজ করেনি।");
+    showMessage("ভয়েস শনাক্ত করা যায়নি", "error");
   };
 
   recognition.start();
 });
 
-/* =========================
-   LOGOUT
-========================= */
 
-$("logoutButton")?.addEventListener("click", async () => {
-  if (!currentUser) {
-    window.location.href = "./login.html";
-    return;
-  }
+/* =========================================================
+   16. GLOBAL SEARCH
+   ========================================================= */
 
-  const confirmed = confirm("আপনি কি AYNA BOOK থেকে Logout করতে চান?");
+$("#globalSearchButton")?.addEventListener("click", () => {
+  const panel = $("#globalSearchPanel");
 
-  if (!confirmed) return;
-
-  try {
-    await signOut(auth);
-    window.location.href = "./login.html";
-  } catch (error) {
-    console.error("Logout error:", error);
-    setMessage("accountMessage", "Logout করা যায়নি।");
+  if (panel) {
+    panel.hidden = !panel.hidden;
   }
 });
 
-/* =========================
-   FIREBASE AUTH STATE
-========================= */
+$("#globalSearchInput")?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
 
-onAuthStateChanged(auth, async (user) => {
-  currentUser = user || null;
+  const keyword = event.target.value.trim();
 
-  if (user) {
-    await loadProfile(user);
-    listenToFeed();
-    updateQRInformation();
-  } else {
-    if (feedUnsubscribe) {
-      feedUnsubscribe();
-      feedUnsubscribe = null;
+  if (!keyword) return;
+
+  showMessage(
+    `আপনার অনুসন্ধান: ${keyword} — সার্চ সার্ভিস সংযুক্ত করতে হবে।`
+  );
+});
+
+
+/* =========================================================
+   17. MEDIA UPLOAD NOTICE
+   ========================================================= */
+
+[
+  "postImages",
+  "postVideo",
+  "postAudio"
+].forEach((id) => {
+  const input = document.getElementById(id);
+
+  input?.addEventListener("change", () => {
+    if (input.files?.length) {
+      showMessage(
+        "ফাইল নির্বাচন হয়েছে। আপলোড চালু করতে Firebase Storage বা অন্য মিডিয়া সার্ভিস সংযুক্ত করতে হবে।"
+      );
     }
-
-    $("profileName").textContent = "Guest User";
-    $("profileEmail").textContent = "লগইন করা হয়নি";
-    $("accountStatus").textContent = "Guest Account";
-
-    renderFeed({});
-  }
+  });
 });
 
-/* =========================
-   INITIAL PAGE
-========================= */
 
-showPage("home");
+/* =========================================================
+   18. INITIALIZATION
+   ========================================================= */
 
-console.log("AYNA BOOK Dashboard initialized.");
+function initializeApp() {
+  createPageControls();
+
+  const pages = getPages();
+
+  if (pages.length) {
+    showPage(0, false);
+  }
+
+  const pageName = window.location.hash.replace("#", "");
+
+  const pageIndex = PAGE_NAMES.indexOf(pageName);
+
+  if (pageIndex >= 0) {
+    showPage(pageIndex, false);
+  }
+
+  console.log(`${APP_NAME} initialized`);
+  console.log("Total pages:", pages.length);
+}
+
+document.addEventListener("DOMContentLoaded", initializeApp);
+
+
+/* =========================================================
+   END OF AYNA BOOK APP.JS
+   ========================================================= */
