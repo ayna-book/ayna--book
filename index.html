@@ -4,971 +4,439 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-
-  <meta name="description"
-        content="AYNA BOOK — Global Social Media Super App">
-
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="AYNA BOOK - Global Social Media Super App">
   <title>AYNA BOOK ★ Global Super App</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #08090d;
+      color: #fff;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+    }
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: grid;
+      grid-template-columns: 48px 1fr 48px;
+      align-items: center;
+      min-height: 62px;
+      padding: 8px 12px;
+      background: #08090d;
+      border-bottom: 1px solid #b8860b;
+    }
+    .app-header h1 {
+      margin: 0;
+      text-align: center;
+      color: #ffd700;
+      font-size: 21px;
+      font-weight: 900;
+    }
+    .header-button {
+      border: 1px solid #d4af37;
+      border-radius: 10px;
+      background: #14284a;
+      color: white;
+      font-size: 22px;
+      padding: 7px;
+      cursor: pointer;
+    }
+    .app-page {
+      display: none !important;
+      min-height: 75vh;
+      padding: 16px;
+    }
+    .app-page.active {
+      display: block !important;
+    }
+    .page-title {
+      text-align: center;
+      color: #ffd700;
+      font-size: 24px;
+      margin: 12px 0 20px;
+    }
+    .app-card {
+      background: #141722;
+      border: 1px solid #66501a;
+      border-radius: 15px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .gold-cover {
+      min-height: 78vh;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 25%, #fff3a1 0%, transparent 18%),
+        linear-gradient(135deg, #8b6500, #ffd700, #a87900, #fce889, #8b6500);
+      text-align: center;
+      border-radius: 16px;
+      padding: 35px 16px;
+    }
+    .gold-cover h2 {
+      color: #171000;
+      font-size: 32px;
+      text-shadow: 0 1px 2px #fff2a6;
+    }
+    .gold-cover p { color: #171000; font-weight: bold; }
+    .gold-cover-content { padding-top: 35px; }
+    .gold-cover a, .gold-cover button {
+      display: inline-block;
+      margin: 7px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      background: #102b55;
+      color: white;
+      border: 1px solid white;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .app-button {
+      background: #153b70;
+      color: white;
+      border: 1px solid #d4af37;
+      padding: 12px 17px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 5px 3px;
+    }
+    .app-input, .app-textarea, select {
+      width: 100%;
+      background: #090d18;
+      color: white;
+      border: 1px solid #b8860b;
+      border-radius: 10px;
+      padding: 13px;
+      margin: 7px 0;
+      font-size: 16px;
+    }
+    .app-textarea { min-height: 100px; resize: vertical; }
+    .media-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .media-preview img, .media-preview video {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+    }
+    .page-navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      background: #0c101b;
+      border-top: 1px solid #80651b;
+    }
+    .page-indicator {
+      text-align: center;
+      color: #ffd700;
+      padding: 8px;
+    }
+    .bottom-navigation {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      padding: 8px;
+      background: #08090d;
+      border-top: 1px solid #80651b;
+      position: sticky;
+      bottom: 0;
+      z-index: 90;
+    }
+    .bottom-navigation button {
+      background: #14213a;
+      color: white;
+      border: 1px solid #8b7024;
+      border-radius: 9px;
+      padding: 10px 3px;
+      font-size: 12px;
+    }
+    .bottom-navigation button.active {
+      background: #b8860b;
+      color: #08090d;
+    }
+    .feed-post {
+      background: #141722;
+      border: 1px solid #66501a;
+      padding: 14px;
+      border-radius: 13px;
+      margin: 12px 0;
+    }
+    .muted { color: #b9bdc8; }
+    .app-footer {
+      text-align: center;
+      color: #aeb3c0;
+      padding: 18px;
+      font-size: 13px;
+    }
+    @media (min-width: 700px) {
+      .app-page { max-width: 900px; margin: auto; }
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="app-shell">
+<header class="app-header">
+  <button class="header-button" id="menuButton" aria-label="Menu">☰</button>
+  <h1>🌐 AYNA BOOK ★</h1>
+  <button class="header-button" id="globalSearchButton" aria-label="Search">⌕</button>
+</header>
 
-  <!-- =========================================
-       HEADER
-  ========================================== -->
+<div id="globalSearchPanel" class="app-card" hidden>
+  <input id="globalSearchInput" class="app-input"
+         type="search" placeholder="AYNA BOOK-এ খুঁজুন...">
+  <button class="app-button" type="button">Search</button>
+</div>
 
-  <header class="app-header">
+<main id="pageViewport">
 
-    <button class="header-menu-button"
-            id="menuButton"
-            aria-label="মেনু খুলুন">
-      ☰
-    </button>
-
-    <a href="#welcome" class="brand-logo">
-      🌐 AYNA BOOK
-    </a>
-
-    <div class="header-actions">
-
-      <button class="header-button"
-              id="globalSearchButton"
-              aria-label="Search">
-        🔍
-      </button>
-
-      <button class="header-button"
-              aria-label="Messenger"
-              data-page="messenger">
-        💬
-      </button>
-
-    </div>
-
-  </header>
-
-
-  <!-- =========================================
-       MAIN MENU
-  ========================================== -->
-
-  <nav class="dashboard-bars" id="dashboardBars">
-
-    <button class="dashboard-bar" data-page="home">
-      <span class="bar-icon">🏠</span>
-      Dashboard
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="explore">
-      <span class="bar-icon">🌍</span>
-      Explore
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="community">
-      <span class="bar-icon">👥</span>
-      Friends & Community
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="messenger">
-      <span class="bar-icon">💬</span>
-      AYNA Messenger
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="video">
-      <span class="bar-icon">🎬</span>
-      Video & Live
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="market">
-      <span class="bar-icon">🛍️</span>
-      Market & Business
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="news">
-      <span class="bar-icon">🔔</span>
-      News & Notifications
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="ai">
-      <span class="bar-icon">🤖</span>
-      AYNA AI Technology
-      <span class="bar-arrow">›</span>
-    </button>
-
-    <button class="dashboard-bar" data-page="profile">
-      <span class="bar-icon">👤</span>
-      Profile & Settings
-      <span class="bar-arrow">›</span>
-    </button>
-
-  </nav>
-
-
-  <!-- =========================================
-       SEARCH PANEL
-  ========================================== -->
-
-  <section class="global-search-panel" id="globalSearchPanel" hidden>
-    <label for="globalSearchInput">বিশ্বব্যাপী অনুসন্ধান</label>
-
-    <div class="search-row">
-      <input
-        id="globalSearchInput"
-        type="search"
-        placeholder="মানুষ, পোস্ট, গ্রুপ খুঁজুন..."
-      >
-      <button class="blue-button" type="button">
-        Search
-      </button>
+  <!-- PAGE 1: GOLD COVER -->
+  <section class="app-page gold-cover active" id="welcomePage"
+           data-page="welcome">
+    <div class="gold-cover-content">
+      <h2>🌐 AYNA BOOK</h2>
+      <p>24K GOLD GLOBAL SUPER APP</p>
+      <p>Connect • Share • Create</p>
+      <p>আমার দুনিয়া, আমার গল্প</p>
+      <a href="./register.html">নতুন অ্যাকাউন্ট</a>
+      <a href="./login.html">Login</a>
+      <a href="./forgot-password.html">পাসওয়ার্ড ভুলে গেছেন?</a>
+      <div style="margin-top:30px">
+        <button type="button" data-page="home">প্রবেশ করুন →</button>
+      </div>
     </div>
   </section>
 
-
-  <!-- =========================================
-       PAGE VIEWPORT
-       TOTAL 10 PAGES
-  ========================================== -->
-
-  <main class="app-main" id="pageViewport">
-
-
-    <!-- =====================================
-         PAGE 1 — GOLD WELCOME
-    ====================================== -->
-
-    <section class="app-page gold-cover active"
-             data-page="welcome"
-             id="welcomePage">
-
-      <div class="gold-cover-content">
-
-        <div class="cover-symbol">🌐</div>
-
-        <h1>AYNA BOOK</h1>
-
-        <p class="gold-subtitle">
-          Connect • Share • Create
-        </p>
-
-        <p>
-          আমার দুনিয়া, আমার গল্প
-        </p>
-
-        <p>
-          বিশ্বমানের ডিজিটাল সামাজিক যোগাযোগ ও সেবা প্ল্যাটফর্ম
-        </p>
-
-        <div class="cover-actions">
-
-          <a href="./register.html"
-             class="primary-button">
-            📝 Registration
-          </a>
-
-          <a href="./login.html"
-             class="primary-button">
-            🔐 Login
-          </a>
-
-          <a href="./forgot-password.html"
-             class="gold-button">
-            🔑 Forgot Password?
-          </a>
-
-          <button class="gold-button"
-                  type="button"
-                  data-page="home">
-            প্রবেশ করুন →
-          </button>
-
-        </div>
-
-        <p class="cover-footer">
-          AYNA BOOK ★ GLOBAL DIGITAL IDENTITY
-        </p>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 2 — HOME & SOCIAL FEED
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="home"
-             id="homePage">
-
-      <div class="page-heading">
-        <h1>🏠 AYNA BOOK Home</h1>
-        <p>আপনার সামাজিক যোগাযোগের কেন্দ্র</p>
-      </div>
-
-      <div class="card">
-
-        <div class="composer-user">
-
-          <img
-            src="./icon-192.png"
-            class="profile-photo-square"
-            data-profile-photo
-            alt="Profile"
-          >
-
-          <div>
-            <strong data-user-name>অতিথি ব্যবহারকারী</strong>
-            <p>আপনার মনের কথা শেয়ার করুন</p>
-          </div>
-
-        </div>
-
-        <textarea
-          id="postText"
-          rows="4"
-          placeholder="আপনি কী ভাবছেন?"
-        ></textarea>
-
-        <div class="composer-actions">
-
-          <label class="composer-action" for="postImages">
-            <span>📷</span> ছবি
-          </label>
-
-          <input
-            type="file"
-            id="postImages"
-            accept="image/*"
-            multiple
-            hidden
-          >
-
-          <label class="composer-action" for="postVideo">
-            <span>🎬</span> ভিডিও
-          </label>
-
-          <input
-            type="file"
-            id="postVideo"
-            accept="video/*"
-            hidden
-          >
-
-          <label class="composer-action" for="postAudio">
-            <span>🎵</span> অডিও
-          </label>
-
-          <input
-            type="file"
-            id="postAudio"
-            accept="audio/*"
-            hidden
-          >
-
-          <button class="composer-action" type="button">
-            <span>🔴</span> Live
-          </button>
-
-        </div>
-
-        <div class="post-options">
-
-          <select id="postAudience">
-            <option value="public">🌍 Public</option>
-            <option value="friends">👥 Friends</option>
-            <option value="private">🔒 Only Me</option>
-          </select>
-
-          <button
-            class="blue-button"
-            id="publishPostButton"
-            type="button">
-            প্রকাশ করুন
-          </button>
-
-        </div>
-
-      </div>
-
-
-      <div class="section-heading">
-        <h2>📰 News Feed</h2>
-
-        <button id="refreshFeedButton"
-                type="button"
-                aria-label="Refresh">
-          ↻
-        </button>
-      </div>
-
-      <div id="newsFeed" class="feed-list">
-
-        <div class="card">
-          <h3>AYNA BOOK Feed</h3>
-          <p>লগইন করলে আপনার সামাজিক পোস্ট এখানে দেখা যাবে।</p>
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 3 — EXPLORE
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="explore"
-             id="explorePage">
-
-      <div class="page-heading">
-        <h1>🌍 Explore AYNA BOOK</h1>
-        <p>নতুন মানুষ, বিষয় ও বিশ্বকে আবিষ্কার করুন</p>
-      </div>
-
-      <div class="feature-grid">
-
-        <a class="feature-card" href="#explore">
-          <span>🌎</span>
-          <h3>Global Explore</h3>
-          <p>বিশ্বের বিষয়বস্তু</p>
-        </a>
-
-        <a class="feature-card" href="#people">
-          <span>👤</span>
-          <h3>People</h3>
-          <p>নতুন মানুষ</p>
-        </a>
-
-        <a class="feature-card" href="#trending">
-          <span>🔥</span>
-          <h3>Trending</h3>
-          <p>জনপ্রিয় বিষয়</p>
-        </a>
-
-        <a class="feature-card" href="#photos">
-          <span>📸</span>
-          <h3>Photos</h3>
-          <p>ছবির জগৎ</p>
-        </a>
-
-        <a class="feature-card" href="#videos">
-          <span>🎥</span>
-          <h3>Videos</h3>
-          <p>ভিডিও আবিষ্কার</p>
-        </a>
-
-        <a class="feature-card" href="#hashtags">
-          <span>#️⃣</span>
-          <h3>Hashtags</h3>
-          <p>বিষয়ভিত্তিক খোঁজ</p>
-        </a>
-
-      </div>
-
-      <div class="card">
-        <h2>🔎 Global Search</h2>
-
-        <input
-          type="search"
-          placeholder="বিশ্বব্যাপী খুঁজুন..."
-        >
-
-        <button class="blue-button" type="button">
-          অনুসন্ধান
-        </button>
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 4 — FRIENDS & COMMUNITY
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="community"
-             id="communityPage">
-
-      <div class="page-heading">
-        <h1>👥 Friends & Community</h1>
-        <p>বন্ধু, গ্রুপ ও কমিউনিটি</p>
-      </div>
-
-      <div class="feature-grid">
-
-        <a class="feature-card" href="#friends">
-          <span>🤝</span>
-          <h3>Friends</h3>
-          <p>বন্ধু তালিকা</p>
-        </a>
-
-        <a class="feature-card" href="#requests">
-          <span>📩</span>
-          <h3>Friend Requests</h3>
-          <p>বন্ধুত্বের অনুরোধ</p>
-        </a>
-
-        <a class="feature-card" href="#groups">
-          <span>👨‍👩‍👧‍👦</span>
-          <h3>Groups</h3>
-          <p>নিজস্ব গ্রুপ</p>
-        </a>
-
-        <a class="feature-card" href="#pages">
-          <span>📄</span>
-          <h3>Pages</h3>
-          <p>সামাজিক পেজ</p>
-        </a>
-
-        <a class="feature-card" href="#events">
-          <span>📅</span>
-          <h3>Events</h3>
-          <p>অনুষ্ঠান ও ইভেন্ট</p>
-        </a>
-
-        <a class="feature-card" href="#communities">
-          <span>🌐</span>
-          <h3>Communities</h3>
-          <p>বিশ্ব কমিউনিটি</p>
-        </a>
-
-      </div>
-
-      <div class="card">
-        <h2>🌟 Community Notice</h2>
-        <p>গ্রুপ ও বন্ধু ব্যবস্থাপনা চালু করতে Firebase-এর প্রয়োজনীয় ডেটাবেস ফাংশন যুক্ত করতে হবে।</p>
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 5 — MESSENGER
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="messenger"
-             id="messengerPage">
-
-      <div class="page-heading">
-        <h1>💬 AYNA Messenger</h1>
-        <p>দ্রুত ও নিরাপদ যোগাযোগ</p>
-      </div>
-
-      <div class="feature-grid">
-
-        <a class="feature-card" href="./messenger.html">
-          <span>💬</span>
-          <h3>Messages</h3>
-          <p>চ্যাট</p>
-        </a>
-
-        <a class="feature-card" href="./messenger.html">
-          <span>📞</span>
-          <h3>Audio Call</h3>
-          <p>অডিও কল</p>
-        </a>
-
-        <a class="feature-card" href="./messenger.html">
-          <span>📹</span>
-          <h3>Video Call</h3>
-          <p>ভিডিও কল</p>
-        </a>
-
-        <a class="feature-card" href="./messenger.html">
-          <span>🎙️</span>
-          <h3>Voice Message</h3>
-          <p>ভয়েস মেসেজ</p>
-        </a>
-
-        <a class="feature-card" href="./messenger.html">
-          <span>📎</span>
-          <h3>File Sharing</h3>
-          <p>ফাইল আদান-প্রদান</p>
-        </a>
-
-        <a class="feature-card" href="./messenger.html">
-          <span>🌐</span>
-          <h3>Translation</h3>
-          <p>ভাষা অনুবাদ</p>
-        </a>
-
-      </div>
-
-      <div class="card">
-        <h2>🔐 Messenger Security</h2>
-        <p>নিরাপদ মেসেজিংয়ের জন্য authentication, database rules এবং প্রয়োজনীয় encryption ব্যবস্থা যুক্ত করতে হবে।</p>
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 6 — VIDEO & LIVE
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="video"
-             id="videoPage">
-
-      <div class="page-heading">
-        <h1>🎬 AYNA Video & Live</h1>
-        <p>ভিডিও, শর্টস ও সরাসরি সম্প্রচার</p>
-      </div>
-
-      <div class="feature-grid">
-
-        <a class="feature-card" href="#shorts">
-          <span>📱</span>
-          <h3>Shorts</h3>
-          <p>ছোট ভিডিও</p>
-        </a>
-
-        <a class="feature-card" href="#live">
-          <span>🔴</span>
-          <h3>Live Streaming</h3>
-          <p>সরাসরি সম্প্রচার</p>
-        </a>
-
-        <a class="feature-card" href="#watch">
-          <span>▶️</span>
-          <h3>Watch</h3>
-          <p>ভিডিও দেখা</p>
-        </a>
-
-        <a class="feature-card" href="#studio">
-          <span>🎞️</span>
-          <h3>Video Studio</h3>
-          <p>ভিডিও তৈরি</p>
-        </a>
-
-        <a class="feature-card" href="#radio">
-          <span>📻</span>
-          <h3>Radio</h3>
-          <p>অনলাইন রেডিও</p>
-        </a>
-
-        <a class="feature-card" href="#tv">
-          <span>📺</span>
-          <h3>TV</h3>
-          <p>টেলিভিশন</p>
-        </a>
-
-      </div>
-
-      <div class="card">
-        <h2>🎥 Media Center</h2>
-        <p>ভিডিও আপলোড, লাইভ ও সম্প্রচারের জন্য আলাদা মিডিয়া সার্ভিস প্রয়োজন।</p>
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 7 — MARKET & BUSINESS
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="market"
-             id="marketPage">
-
-      <div class="page-heading">
-        <h1>🛍️ AYNA Market</h1>
-        <p>কেনাকাটা, ব্যবসা ও ডিজিটাল সেবা</p>
-      </div>
-
-      <div class="feature-grid">
-
-        <a class="feature-card" href="#marketplace">
-          <span>🛍️</span>
-          <h3>Marketplace</h3>
-          <p>পণ্য কেনাবেচা</p>
-        </a>
-
-        <a class="feature-card" href="#business">
-          <span>🏢</span>
-          <h3>Business</h3>
-          <p>ব্যবসায়িক প্রোফাইল</p>
-        </a>
-
-        <a class="feature-card" href="#gold">
-          <span>🥇</span>
-          <h3>Gold & Market</h3>
-          <p>স্বর্ণ ও বাজার</p>
-        </a>
-
-        <a class="feature-card" href="#services">
-          <span>🧰</span>
-          <h3>Services</h3>
-          <p>ডিজিটাল সেবা</p>
-        </a>
-
-        <a class="feature-card" href="#shops">
-          <span>🏬</span>
-          <h3>Online Shops</h3>
-          <p>অনলাইন দোকান</p>
-        </a>
-
-        <a class="feature-card" href="#vip">
-          <span>💎</span>
-          <h3>VIP Membership</h3>
-          <p>সদস্যপদ</p>
-        </a>
-
-      </div>
-
-      <div class="card">
-        <h2>💳 Membership</h2>
-        <p>Business, VIP ও VVIP সদস্যপদ চালু করতে যাচাইকরণ ও নিরাপদ পেমেন্ট ব্যবস্থা প্রয়োজন।</p>
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 8 — NEWS & NOTIFICATIONS
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="news"
-             id="newsPage">
-
-      <div class="page-heading">
-        <h1>🔔 News & Notifications</h1>
-        <p>বিশ্ব সংবাদ ও আপনার আপডেট</p>
-      </div>
-
-      <div class="feature-grid">
-
-        <a class="feature-card" href="#notifications">
-          <span>🔔</span>
-          <h3>Notifications</h3>
-          <p>নোটিফিকেশন</p>
-        </a>
-
-        <a class="feature-card" href="#worldnews">
-          <span>🌍</span>
-          <h3>World News</h3>
-          <p>বিশ্ব সংবাদ</p>
-        </a>
-
-        <a class="feature-card" href="#banglanews">
-          <span>🇧🇩</span>
-          <h3>Bangladesh News</h3>
-          <p>বাংলাদেশ সংবাদ</p>
-        </a>
-
-        <a class="feature-card" href="#weather">
-          <span>🌦️</span>
-          <h3>Weather</h3>
-          <p>আবহাওয়া</p>
-        </a>
-
-        <a class="feature-card" href="#radar">
-          <span>📡</span>
-          <h3>Radar & GPS</h3>
-          <p>রাডার ও অবস্থান</p>
-        </a>
-
-        <a class="feature-card" href="#aviation">
-          <span>✈️</span>
-          <h3>Civil Aviation</h3>
-          <p>বেসামরিক বিমান</p>
-        </a>
-
-      </div>
-
-      <div class="card">
-        <h2>📰 News Center</h2>
-        <p>লাইভ সংবাদ ও আবহাওয়ার তথ্যের জন্য নির্ভরযোগ্য ডেটা API সংযুক্ত করতে হবে।</p>
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 9 — AI & FUTURE TECHNOLOGY
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="ai"
-             id="aiPage">
-
-      <div class="page-heading">
-        <h1>🤖 AYNA AI Universe</h1>
-        <p>কৃত্রিম বুদ্ধিমত্তা ও ভবিষ্যৎ প্রযুক্তি</p>
-      </div>
-
-      <div class="card ai-card">
-
-        <h2>🤖 AYNA AI Assistant</h2>
-
-        <form id="aiForm">
-
-          <textarea
-            id="aiPrompt"
-            rows="4"
-            placeholder="AYNA AI-কে প্রশ্ন করুন..."
-          ></textarea>
-
-          <div class="ai-actions">
-
-            <button class="blue-button" type="submit">
-              প্রশ্ন পাঠান
-            </button>
-
-            <button class="gold-button"
-                    type="button"
-                    id="aiVoiceButton">
-              🎙️ ভয়েস
-            </button>
-
-          </div>
-
-        </form>
-
-        <div class="ai-response" id="aiResponse">
-          আপনার AI উত্তর এখানে দেখা যাবে।
-        </div>
-
-      </div>
-
-      <div class="feature-grid">
-
-        <div class="feature-card">
-          <span>🧠</span>
-          <h3>Artificial Intelligence</h3>
-          <p>কৃত্রিম বুদ্ধিমত্তা</p>
-        </div>
-
-        <div class="feature-card">
-          <span>⚛️</span>
-          <h3>Quantum Technology</h3>
-          <p>কোয়ান্টাম প্রযুক্তি</p>
-        </div>
-
-        <div class="feature-card">
-          <span>🤖</span>
-          <h3>Robotics</h3>
-          <p>রোবট প্রযুক্তি</p>
-        </div>
-
-        <div class="feature-card">
-          <span>🧬</span>
-          <h3>Biotechnology</h3>
-          <p>জীবপ্রযুক্তি</p>
-        </div>
-
-        <div class="feature-card">
-          <span>🛰️</span>
-          <h3>Space Technology</h3>
-          <p>মহাকাশ প্রযুক্তি</p>
-        </div>
-
-        <div class="feature-card">
-          <span>🔐</span>
-          <h3>Cyber Security</h3>
-          <p>সাইবার নিরাপত্তা</p>
-        </div>
-
-        <div class="feature-card">
-          <span>☁️</span>
-          <h3>Cloud Computing</h3>
-          <p>ক্লাউড প্রযুক্তি</p>
-        </div>
-
-        <div class="feature-card">
-          <span>🌐</span>
-          <h3>Internet of Things</h3>
-          <p>IoT প্রযুক্তি</p>
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE 10 — PROFILE, QR & SETTINGS
-    ====================================== -->
-
-    <section class="app-page"
-             data-page="profile"
-             id="profilePage">
-
-      <div class="page-heading">
-        <h1>👤 My Profile</h1>
-        <p>আপনার পরিচয় ও অ্যাকাউন্ট ব্যবস্থাপনা</p>
-      </div>
-
-      <div class="card">
-
-        <div class="profile-summary">
-
-          <img
-            src="./icon-192.png"
-            class="profile-photo-square large"
-            data-profile-photo
-            alt="Profile photo"
-          >
-
-          <div class="profile-summary-info">
-            <h2 data-user-name>অতিথি ব্যবহারকারী</h2>
-            <p data-user-email>লগইন করা হয়নি</p>
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <div class="card settings-section">
-
-        <h2>⚙️ Profile Settings</h2>
-
-        <label for="profileName">আপনার নাম</label>
-
-        <input
-          id="profileName"
-          type="text"
-          placeholder="আপনার নাম"
-        >
-
-        <label for="profileEmail">ইমেইল</label>
-
-        <input
-          id="profileEmail"
-          type="email"
-          placeholder="আপনার ইমেইল"
-          readonly
-        >
-
-        <button
-          class="blue-button"
-          id="saveProfileButton"
-          type="button">
-          প্রোফাইল সংরক্ষণ
-        </button>
-
-      </div>
-
-
-      <div class="card qr-card">
-
-        <h2>📱 My Account QR Code</h2>
-
-        <p>আপনার অ্যাকাউন্ট QR কোড তৈরি করুন।</p>
-
-        <div class="qr-code-container">
-          <canvas id="profileQrCanvas"></canvas>
-        </div>
-
-        <div class="qr-actions">
-
-          <button id="generateQrButton" type="button">
-            QR তৈরি করুন
-          </button>
-
-        </div>
-
-      </div>
-
-
-      <div class="card settings-section">
-
-        <h2>🔐 Account & Security</h2>
-
-        <a class="settings-link" href="./login.html">
-          🔑 Login
-        </a>
-
-        <a class="settings-link" href="./forgot-password.html">
-          🔄 Reset Password
-        </a>
-
-        <a class="settings-link" href="./register.html">
-          📝 Registration
-        </a>
-
-        <button
-          class="danger-button"
-          id="logoutButton"
-          type="button">
-          Logout
-        </button>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================
-         PAGE INDICATORS
-    ====================================== -->
-
-    <div id="pageIndicators"
-         aria-label="পাতা নির্বাচন">
+  <!-- PAGE 2: HOME / SOCIAL FEED -->
+  <section class="app-page" id="homePage" data-page="home">
+    <h2 class="page-title">🏠 Home & Social Feed</h2>
+
+    <div class="app-card">
+      <h3>✍️ নতুন পোস্ট তৈরি করুন</h3>
+      <textarea id="postText" class="app-textarea"
+        placeholder="আপনার মনের কথা লিখুন..."></textarea>
+
+      <label for="postImages">📷 ছবি নির্বাচন করুন</label>
+      <input id="postImages" class="app-input"
+        type="file" accept="image/*" multiple>
+
+      <label for="postVideo">🎬 ভিডিও নির্বাচন করুন</label>
+      <input id="postVideo" class="app-input"
+        type="file" accept="video/*">
+
+      <label for="postAudio">🎵 অডিও নির্বাচন করুন</label>
+      <input id="postAudio" class="app-input"
+        type="file" accept="audio/*">
+
+      <div id="postMediaPreview" class="media-preview"></div>
+
+      <select id="postAudience" class="app-input">
+        <option value="public">🌍 Public</option>
+        <option value="friends">👥 Friends</option>
+        <option value="private">🔒 Only Me</option>
+      </select>
+
+      <button class="app-button" id="publishPostButton" type="button">
+        পোস্ট Publish করুন
+      </button>
     </div>
 
-    <div class="page-navigation">
-
-      <button
-        type="button"
-        id="previousPageButton"
-        data-previous-page>
-        ← আগের পাতা
+    <div class="app-card">
+      <h3>📰 News Feed</h3>
+      <button class="app-button" id="refreshFeedButton" type="button">
+        Refresh Feed
       </button>
-
-      <button
-        type="button"
-        id="nextPageButton"
-        data-next-page>
-        পরের পাতা →
-      </button>
-
+      <div id="newsFeed">
+        <p class="muted">পোস্ট লোড হচ্ছে...</p>
+      </div>
     </div>
+  </section>
 
-  </main>
+  <!-- PAGE 3: EXPLORE -->
+  <section class="app-page" id="explorePage" data-page="explore">
+    <h2 class="page-title">🌍 Explore & Search</h2>
+    <div class="app-card">
+      <input class="app-input" placeholder="মানুষ, পোস্ট, পৃষ্ঠা খুঁজুন...">
+      <button class="app-button" type="button">খুঁজুন</button>
+    </div>
+    <div class="app-card">
+      <h3>Trending</h3>
+      <p>বিশ্বের জনপ্রিয় পোস্ট ও বিষয় এখানে দেখানো হবে।</p>
+    </div>
+  </section>
 
+  <!-- PAGE 4: COMMUNITY -->
+  <section class="app-page" id="communityPage" data-page="community">
+    <h2 class="page-title">👥 Friends & Community</h2>
+    <div class="app-card">
+      <h3>Friends</h3>
+      <p>বন্ধু খুঁজুন, Follow করুন এবং সংযুক্ত থাকুন।</p>
+      <button class="app-button" type="button">বন্ধু খুঁজুন</button>
+    </div>
+    <div class="app-card">
+      <h3>Groups</h3>
+      <p>নিজের কমিউনিটি তৈরি করুন এবং গ্রুপে যোগ দিন।</p>
+      <button class="app-button" type="button">গ্রুপ তৈরি</button>
+    </div>
+  </section>
 
-  <!-- =========================================
-       FOOTER
-  ========================================== -->
+  <!-- PAGE 5: MESSENGER -->
+  <section class="app-page" id="messengerPage" data-page="messenger">
+    <h2 class="page-title">💬 AYNA Messenger</h2>
+    <div class="app-card">
+      <p>চ্যাট, ছবি, ভিডিও, ফাইল ও কল সুবিধা।</p>
+      <a class="app-button" href="./messenger.html">Messenger খুলুন</a>
+    </div>
+  </section>
 
-  <footer class="app-footer">
+  <!-- PAGE 6: VIDEO / LIVE -->
+  <section class="app-page" id="videoPage" data-page="video">
+    <h2 class="page-title">🎬 Video & Live</h2>
+    <div class="app-card">
+      <h3>Shorts • Reels • Live</h3>
+      <p>ভিডিও দেখা ও লাইভ সম্প্রচারের বিভাগ।</p>
+      <input class="app-input" type="file" accept="video/*">
+    </div>
+  </section>
 
-    <p>🌐 AYNA BOOK ★</p>
+  <!-- PAGE 7: MARKET -->
+  <section class="app-page" id="marketPage" data-page="market">
+    <h2 class="page-title">🛍️ Marketplace & Business</h2>
+    <div class="app-card">
+      <h3>AYNA Market</h3>
+      <p>পণ্য, সেবা ও ব্যবসায়িক প্রোফাইল।</p>
+      <button class="app-button" type="button">পণ্য যোগ করুন</button>
+    </div>
+  </section>
 
-    <p>Connect • Share • Create</p>
+  <!-- PAGE 8: NEWS / RADIO / TV -->
+  <section class="app-page" id="newsPage" data-page="news">
+    <h2 class="page-title">📡 News • Radio • TV</h2>
+    <div class="app-card">
+      <h3>Global News</h3>
+      <p>বাংলাদেশ ও বিশ্বের সংবাদ বিভাগ।</p>
+    </div>
+    <div class="app-card">
+      <h3>Radio & TV</h3>
+      <p>লাইভ রেডিও ও টিভি যুক্ত করার স্থান।</p>
+    </div>
+  </section>
 
-    <p>© 2026 AYNA BOOK. All Rights Reserved.</p>
+  <!-- PAGE 9: AI -->
+  <section class="app-page" id="aiPage" data-page="ai">
+    <h2 class="page-title">🤖 AYNA AI & Smart Tools</h2>
+    <div class="app-card">
+      <h3>AYNA AI Assistant</h3>
+      <form id="aiForm">
+        <textarea id="aiPrompt" class="app-textarea"
+          placeholder="AI-কে কিছু জিজ্ঞাসা করুন..."></textarea>
+        <button class="app-button" type="submit">AI-কে জিজ্ঞাসা করুন</button>
+        <button class="app-button" id="aiVoiceButton" type="button">
+          🎙️ Voice
+        </button>
+      </form>
+      <div id="aiResponse" aria-live="polite"></div>
+    </div>
+    <div class="app-card">
+      <h3>Smart Tools</h3>
+      <p>QR • Weather • GPS • Radar • World Clock</p>
+    </div>
+  </section>
 
-  </footer>
+  <!-- PAGE 10: PROFILE -->
+  <section class="app-page" id="profilePage" data-page="profile">
+    <h2 class="page-title">👤 My Profile & Settings</h2>
+    <div class="app-card">
+      <h3 id="profileName">আপনার নাম</h3>
+      <p id="profileEmail" class="muted">আপনার ইমেইল</p>
+      <a href="./profile.html" class="app-button">সম্পূর্ণ প্রোফাইল</a>
+      <a href="./profile-settings.html" class="app-button">Privacy Settings</a>
+      <canvas id="profileQrCanvas"></canvas>
+      <button class="app-button" id="generateQrButton" type="button">
+        QR তৈরি করুন
+      </button>
+      <button class="app-button" id="logoutButton" type="button">
+        Logout
+      </button>
+    </div>
+    <div class="app-card">
+      <h3>Account Types</h3>
+      <p>Personal • Business • VIP • VVIP</p>
+    </div>
+  </section>
 
+</main>
+
+<div class="page-navigation">
+  <button class="app-button" id="previousPageButton" type="button">
+    ← Previous
+  </button>
+  <div id="pageIndicators" class="page-indicator">Page 1 / 10</div>
+  <button class="app-button" id="nextPageButton" type="button">
+    Next →
+  </button>
 </div>
 
+<nav class="bottom-navigation" aria-label="Main navigation">
+  <button type="button" data-page="home">🏠 Home</button>
+  <button type="button" data-page="explore">🌍 Explore</button>
+  <button type="button" data-page="community">👥 Community</button>
+  <button type="button" data-page="messenger">💬 Chat</button>
+  <button type="button" data-page="profile">👤 Profile</button>
+</nav>
 
-<!-- =========================================
-     APPLICATION JAVASCRIPT
-========================================== -->
+<footer class="app-footer">
+  AYNA BOOK ★ — Connect • Share • Create
+</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module" src="./app.js"></script>
+
+<script>
+  // Photo/video/audio selection preview
+  const preview = document.getElementById("postMediaPreview");
+
+  ["postImages", "postVideo", "postAudio"].forEach(id => {
+    const input = document.getElementById(id);
+    input?.addEventListener("change", () => {
+      preview.innerHTML = "";
+      [...document.querySelectorAll(
+        "#postImages, #postVideo, #postAudio"
+      )].forEach(field => {
+        [...(field.files || [])].forEach(file => {
+          const url = URL.createObjectURL(file);
+          let media;
+          if (file.type.startsWith("image/")) {
+            media = document.createElement("img");
+            media.alt = file.name;
+          } else if (file.type.startsWith("video/")) {
+            media = document.createElement("video");
+            media.controls = true;
+          } else if (file.type.startsWith("audio/")) {
+            media = document.createElement("audio");
+            media.controls = true;
+          } else {
+            return;
+          }
+          media.src = url;
+          preview.appendChild(media);
+        });
+      });
+    });
+  });
+</script>
 
 </body>
 </html>
