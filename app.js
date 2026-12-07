@@ -1,19 +1,16 @@
 
-/* =========================================================
-   AYNA BOOK ★
+/* ============================================================
+   AYNA BOOK ★ MASTER EDITION
    FILE: app.js
-   VERSION: FOUNDATION 3
-   FEATURES:
-   1. Ten-page navigation
-   2. Mobile swipe navigation
-   3. Firebase authentication
-   4. Text, image, video and audio posts
-   5. Realtime news feed
-   6. Profile and logout
-   7. Search panel
-   ========================================================= */
+   10 PAGE NAVIGATION + SOCIAL FEED + FIREBASE
+   Firebase SDK: 10.12.2
+   ============================================================ */
 
-import { auth, db, storage } from "./firebase.js";
+import {
+  auth,
+  db,
+  authPersistenceReady
+} from "./firebase.js";
 
 import {
   onAuthStateChanged,
@@ -24,6 +21,7 @@ import {
   ref,
   push,
   set,
+  get,
   onValue,
   query,
   orderByChild,
@@ -31,468 +29,460 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import {
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
+/* ============================================================
+   1. PAGE SYSTEM
+   ============================================================ */
 
-/* =========================================================
-   1. GLOBAL SETTINGS
-   ========================================================= */
-
-const PAGE_NAMES = [
+const PAGE_ORDER = [
   "welcome",
   "home",
-  "explore",
-  "community",
+  "profile",
   "messenger",
   "video",
-  "market",
   "news",
+  "community",
+  "market",
   "ai",
-  "profile"
+  "settings"
 ];
 
 let currentPageIndex = 0;
-let currentUser = null;
-let feedUnsubscribe = null;
-let touchStartX = 0;
-let touchStartY = 0;
 
-const $ = (id) => document.getElementById(id);
+const pages = Array.from(
+  document.querySelectorAll(".app-page")
+);
 
-function showMessage(message, type = "info") {
-  let box = $("appGlobalMessage");
-
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "appGlobalMessage";
-    box.style.cssText = `
-      position:fixed;
-      left:12px;
-      right:12px;
-      bottom:75px;
-      z-index:9999;
-      padding:13px;
-      border-radius:10px;
-      text-align:center;
-      color:white;
-      background:#14284a;
-      border:1px solid #ffd700;
-      font-size:15px;
-    `;
-    document.body.appendChild(box);
-  }
-
-  box.textContent = message;
-  box.style.background =
-    type === "error" ? "#8b2020" :
-    type === "success" ? "#145b35" :
-    "#14284a";
-
-  box.hidden = false;
-
-  clearTimeout(box.hideTimer);
-  box.hideTimer = setTimeout(() => {
-    box.hidden = true;
-  }, 4500);
-}
-
-
-/* =========================================================
-   2. PAGE NAVIGATION
-   ========================================================= */
+const pageIndicator =
+  document.getElementById("pageIndicators");
 
 function showPage(pageName) {
-  const index = PAGE_NAMES.indexOf(pageName);
+  const index = PAGE_ORDER.indexOf(pageName);
 
-  if (index === -1) return;
+  if (index === -1) {
+    console.warn("Unknown page:", pageName);
+    return;
+  }
 
   currentPageIndex = index;
 
-  document.querySelectorAll(".app-page").forEach(page => {
-    const active = page.dataset.page === pageName;
-    page.classList.toggle("active", active);
-    page.setAttribute("aria-hidden", String(!active));
+  pages.forEach(page => {
+    const isActive = page.dataset.page === pageName;
+
+    page.classList.toggle("active", isActive);
+    page.setAttribute("aria-hidden", String(!isActive));
   });
 
-  document.querySelectorAll("[data-page]").forEach(button => {
-    if (button.tagName === "BUTTON") {
-      button.classList.toggle(
-        "active",
-        button.dataset.page === pageName
-      );
-    }
-  });
-
-  const indicator = $("pageIndicators");
-
-  if (indicator) {
-    indicator.textContent =
-      `Page ${currentPageIndex + 1} / ${PAGE_NAMES.length}`;
+  if (pageIndicator) {
+    pageIndicator.textContent =
+      `Page ${index + 1} / ${PAGE_ORDER.length}`;
   }
+
+  document.querySelectorAll(
+    ".bottom-navigation [data-page]"
+  ).forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName
+    );
+  });
 
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
+
+  history.replaceState(null, "", `#${pageName}`);
 }
 
-function nextPage() {
-  const next = Math.min(
-    currentPageIndex + 1,
-    PAGE_NAMES.length - 1
-  );
 
-  showPage(PAGE_NAMES[next]);
-}
+/* ============================================================
+   2. PAGE BUTTONS
+   ============================================================ */
 
-function previousPage() {
-  const previous = Math.max(currentPageIndex - 1, 0);
-  showPage(PAGE_NAMES[previous]);
-}
-
-document.addEventListener("click", event => {
-  const target = event.target.closest("[data-page]");
-
-  if (target) {
-    event.preventDefault();
-    showPage(target.dataset.page);
-  }
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
 });
 
-$("nextPageButton")?.addEventListener("click", nextPage);
-$("previousPageButton")?.addEventListener("click", previousPage);
+document.getElementById("previousPageButton")
+  ?.addEventListener("click", () => {
+
+    const nextIndex = Math.max(
+      0,
+      currentPageIndex - 1
+    );
+
+    showPage(PAGE_ORDER[nextIndex]);
+  });
+
+document.getElementById("nextPageButton")
+  ?.addEventListener("click", () => {
+
+    const nextIndex = Math.min(
+      PAGE_ORDER.length - 1,
+      currentPageIndex + 1
+    );
+
+    showPage(PAGE_ORDER[nextIndex]);
+  });
 
 
-/* =========================================================
+/* ============================================================
    3. MOBILE SWIPE NAVIGATION
-   ========================================================= */
+   ============================================================ */
 
-const pageViewport = $("pageViewport");
+let touchStartX = 0;
+let touchStartY = 0;
 
-pageViewport?.addEventListener("touchstart", event => {
-  if (!event.touches.length) return;
+const viewport =
+  document.getElementById("pageViewport");
 
-  touchStartX = event.touches[0].clientX;
-  touchStartY = event.touches[0].clientY;
+viewport?.addEventListener("touchstart", event => {
+  touchStartX = event.changedTouches[0].screenX;
+  touchStartY = event.changedTouches[0].screenY;
 }, { passive: true });
 
-pageViewport?.addEventListener("touchend", event => {
-  if (!event.changedTouches.length) return;
-
-  const endX = event.changedTouches[0].clientX;
-  const endY = event.changedTouches[0].clientY;
+viewport?.addEventListener("touchend", event => {
+  const endX = event.changedTouches[0].screenX;
+  const endY = event.changedTouches[0].screenY;
 
   const differenceX = endX - touchStartX;
   const differenceY = endY - touchStartY;
 
-  // Ignore vertical scrolling and small movements.
   if (
-    Math.abs(differenceX) < 80 ||
+    Math.abs(differenceX) < 90 ||
     Math.abs(differenceX) < Math.abs(differenceY)
   ) {
     return;
   }
 
   if (differenceX < 0) {
-    nextPage();
+    if (currentPageIndex < PAGE_ORDER.length - 1) {
+      showPage(PAGE_ORDER[currentPageIndex + 1]);
+    }
   } else {
-    previousPage();
+    if (currentPageIndex > 0) {
+      showPage(PAGE_ORDER[currentPageIndex - 1]);
+    }
   }
 }, { passive: true });
 
 
-/* =========================================================
+/* ============================================================
    4. MENU BUTTON
-   ========================================================= */
+   ============================================================ */
 
-$("menuButton")?.addEventListener("click", () => {
-  const nav = document.querySelector(".bottom-navigation");
+document.getElementById("menuButton")
+  ?.addEventListener("click", () => {
 
-  if (nav) {
-    nav.scrollIntoView({
-      behavior: "smooth",
-      block: "end"
-    });
+    const choices = [
+      "home",
+      "profile",
+      "messenger",
+      "video",
+      "news",
+      "community",
+      "market",
+      "ai",
+      "settings"
+    ];
+
+    const selected = prompt(
+      "AYNA BOOK PAGE:\n" +
+      "1. Social Feed\n" +
+      "2. Profile\n" +
+      "3. Messenger\n" +
+      "4. Video\n" +
+      "5. Live TV & News\n" +
+      "6. Community\n" +
+      "7. Marketplace\n" +
+      "8. AYNA AI\n" +
+      "9. Settings\n\n" +
+      "১-৯ লিখুন:"
+    );
+
+    const number = Number(selected);
+
+    if (number >= 1 && number <= 9) {
+      showPage(choices[number - 1]);
+    }
+  });
+
+
+/* ============================================================
+   5. SEARCH
+   ============================================================ */
+
+const searchButton =
+  document.getElementById("globalSearchButton");
+
+const searchPanel =
+  document.getElementById("globalSearchPanel");
+
+const searchInput =
+  document.getElementById("globalSearchInput");
+
+searchButton?.addEventListener("click", () => {
+  if (searchPanel) {
+    searchPanel.hidden = !searchPanel.hidden;
+
+    if (!searchPanel.hidden) {
+      searchInput?.focus();
+    }
   }
 });
 
 
-/* =========================================================
-   5. GLOBAL SEARCH PANEL
-   ========================================================= */
+/* ============================================================
+   6. AUTHENTICATION
+   ============================================================ */
 
-$("globalSearchButton")?.addEventListener("click", () => {
-  const panel = $("globalSearchPanel");
+const profileName =
+  document.getElementById("profileName");
 
-  if (!panel) return;
+const profileEmail =
+  document.getElementById("profileEmail");
 
-  panel.hidden = !panel.hidden;
+const logoutButton =
+  document.getElementById("logoutButton");
 
-  if (!panel.hidden) {
-    $("globalSearchInput")?.focus();
+let currentUser = null;
+let feedUnsubscribe = null;
+
+async function loadProfile(user) {
+  if (!user) return;
+
+  if (profileName) {
+    profileName.textContent =
+      user.displayName || "AYNA BOOK User";
   }
-});
 
+  if (profileEmail) {
+    profileEmail.textContent = user.email || "";
+  }
 
-/* =========================================================
-   6. AUTHENTICATION STATE
-   ========================================================= */
+  try {
+    const snapshot = await get(
+      ref(db, `users/${user.uid}`)
+    );
+
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+
+      if (profileName && data.fullName) {
+        profileName.textContent = data.fullName;
+      }
+
+      const photoArea =
+        document.getElementById("profilePhotoArea");
+
+      if (photoArea && data.photoURL) {
+        photoArea.innerHTML = "";
+
+        const image = document.createElement("img");
+        image.src = data.photoURL;
+        image.alt = "Profile Photo";
+
+        photoArea.appendChild(image);
+      }
+    }
+  } catch (error) {
+    console.error("Profile load error:", error);
+  }
+}
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
 
   if (user) {
-    await loadUserProfile(user);
+    await loadProfile(user);
     startFeedListener();
   } else {
-    stopFeedListener();
-
-    if ($("profileName")) {
-      $("profileName").textContent = "অতিথি";
+    if (feedUnsubscribe) {
+      feedUnsubscribe();
+      feedUnsubscribe = null;
     }
 
-    if ($("profileEmail")) {
-      $("profileEmail").textContent = "লগইন করা নেই";
+    if (profileName) {
+      profileName.textContent = "অতিথি ব্যবহারকারী";
     }
+
+    if (profileEmail) {
+      profileEmail.textContent = "Login করুন";
+    }
+
+    showPage("welcome");
   }
 });
 
 
-/* =========================================================
-   7. LOAD USER PROFILE
-   ========================================================= */
+/* ============================================================
+   7. LOGOUT
+   ============================================================ */
 
-async function loadUserProfile(user) {
-  if ($("profileName")) {
-    $("profileName").textContent =
-      user.displayName || "AYNA BOOK User";
-  }
-
-  if ($("profileEmail")) {
-    $("profileEmail").textContent = user.email || "";
-  }
-
+logoutButton?.addEventListener("click", async () => {
   try {
-    const { get } = await import(
-      "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
-    );
-
-    const snapshot = await get(ref(db, `users/${user.uid}`));
-
-    if (snapshot.exists()) {
-      const profile = snapshot.val();
-
-      if ($("profileName")) {
-        $("profileName").textContent =
-          profile.fullName || user.displayName || "AYNA BOOK User";
-      }
-
-      if ($("profileEmail")) {
-        $("profileEmail").textContent =
-          profile.email || user.email || "";
-      }
-    }
+    await signOut(auth);
+    alert("আপনি সফলভাবে Logout করেছেন।");
+    showPage("welcome");
   } catch (error) {
-    console.error("Profile loading error:", error);
+    console.error(error);
+    alert("Logout করা যায়নি: " + error.message);
   }
-}
+});
 
 
-/* =========================================================
-   8. MEDIA FILE VALIDATION
-   ========================================================= */
+/* ============================================================
+   8. POST MEDIA SELECTION
+   ============================================================ */
 
-function getSelectedMedia() {
-  const files = [];
+const postImages =
+  document.getElementById("postImages");
 
-  const imageInput = $("postImages");
-  const videoInput = $("postVideo");
-  const audioInput = $("postAudio");
+const postVideo =
+  document.getElementById("postVideo");
 
-  if (imageInput?.files) {
-    files.push(...Array.from(imageInput.files));
-  }
+const postAudio =
+  document.getElementById("postAudio");
 
-  if (videoInput?.files?.[0]) {
-    files.push(videoInput.files[0]);
-  }
+const mediaPreview =
+  document.getElementById("postMediaPreview");
 
-  if (audioInput?.files?.[0]) {
-    files.push(audioInput.files[0]);
-  }
+function previewSelectedMedia() {
+  if (!mediaPreview) return;
 
-  return files;
-}
+  mediaPreview.innerHTML = "";
 
-function validateMedia(files) {
-  const maxFileSize = 20 * 1024 * 1024;
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-    "video/mp4",
-    "video/webm",
-    "audio/mpeg",
-    "audio/mp4",
-    "audio/wav",
-    "audio/ogg",
-    "audio/webm"
+  const inputs = [
+    postImages,
+    postVideo,
+    postAudio
   ];
 
-  for (const file of files) {
-    if (!allowedTypes.includes(file.type)) {
-      throw new Error(
-        `এই ফাইলের ধরন সমর্থিত নয়: ${file.name}`
-      );
-    }
+  inputs.forEach(input => {
+    if (!input) return;
 
-    if (file.size > maxFileSize) {
-      throw new Error(
-        `${file.name}: ফাইল ২০ MB-এর বেশি।`
-      );
-    }
-  }
-}
+    Array.from(input.files || []).forEach(file => {
+      const url = URL.createObjectURL(file);
 
+      let element;
 
-/* =========================================================
-   9. UPLOAD MEDIA TO FIREBASE STORAGE
-   ========================================================= */
-
-async function uploadPostMedia(files, postId) {
-  const uploadedFiles = [];
-
-  for (const file of files) {
-    const safeName = file.name.replace(
-      /[^a-zA-Z0-9._-]/g,
-      "_"
-    );
-
-    const filePath =
-      `post-media/${currentUser.uid}/${postId}/${Date.now()}_${safeName}`;
-
-    const fileReference = storageRef(storage, filePath);
-
-    const uploadResult = await uploadBytes(
-      fileReference,
-      file,
-      {
-        contentType: file.type
+      if (file.type.startsWith("image/")) {
+        element = document.createElement("img");
+        element.alt = file.name;
+      } else if (file.type.startsWith("video/")) {
+        element = document.createElement("video");
+        element.controls = true;
+      } else if (file.type.startsWith("audio/")) {
+        element = document.createElement("audio");
+        element.controls = true;
       }
-    );
 
-    const downloadURL = await getDownloadURL(
-      uploadResult.ref
-    );
-
-    let mediaType = "file";
-
-    if (file.type.startsWith("image/")) {
-      mediaType = "image";
-    } else if (file.type.startsWith("video/")) {
-      mediaType = "video";
-    } else if (file.type.startsWith("audio/")) {
-      mediaType = "audio";
-    }
-
-    uploadedFiles.push({
-      name: file.name,
-      type: mediaType,
-      contentType: file.type,
-      size: file.size,
-      url: downloadURL,
-      storagePath: filePath
+      if (element) {
+        element.src = url;
+        element.dataset.previewUrl = url;
+        mediaPreview.appendChild(element);
+      }
     });
-  }
-
-  return uploadedFiles;
+  });
 }
 
+postImages?.addEventListener("change", previewSelectedMedia);
+postVideo?.addEventListener("change", previewSelectedMedia);
+postAudio?.addEventListener("change", previewSelectedMedia);
 
-/* =========================================================
-   10. PUBLISH POST
-   ========================================================= */
 
-const publishButton = $("publishPostButton");
+/* ============================================================
+   9. PUBLISH TEXT POST
+   ============================================================ */
+
+const publishButton =
+  document.getElementById("publishPostButton");
+
+const postText =
+  document.getElementById("postText");
+
+const postAudience =
+  document.getElementById("postAudience");
+
+const newsFeed =
+  document.getElementById("newsFeed");
 
 publishButton?.addEventListener("click", async () => {
+
   if (!currentUser) {
-    showMessage("পোস্ট করতে আগে Login করুন।", "error");
+    alert("পোস্ট করতে আগে Login করুন।");
+    window.location.href = "./login.html";
     return;
   }
 
-  const text = $("postText")?.value.trim() || "";
-  const audience = $("postAudience")?.value || "public";
-  const files = getSelectedMedia();
+  const text = postText?.value.trim() || "";
 
-  if (!text && files.length === 0) {
-    showMessage("লেখা অথবা ছবি/ভিডিও/অডিও নির্বাচন করুন।", "error");
+  const selectedFiles = [
+    ...(postImages?.files || []),
+    ...(postVideo?.files || []),
+    ...(postAudio?.files || [])
+  ];
+
+  if (!text && selectedFiles.length === 0) {
+    alert("লেখা অথবা ছবি/ভিডিও/অডিও নির্বাচন করুন।");
     return;
   }
 
-  if (files.length > 10) {
-    showMessage("একটি পোস্টে সর্বোচ্চ ১০টি মিডিয়া ফাইল দিন।", "error");
-    return;
+  /*
+    This initial publisher supports TEXT ONLY.
+
+    Media files are previewed locally, but are NOT
+    uploaded or saved until Firebase Storage upload
+    and Storage Rules are configured.
+  */
+
+  if (selectedFiles.length > 0) {
+    alert(
+      "মিডিয়া নির্বাচন হয়েছে। তবে Firebase Storage Upload " +
+      "এখনো সংযুক্ত হয়নি। আপাতত শুধু Text Post প্রকাশ করা যাবে।"
+    );
+
+    if (!text) return;
   }
+
+  publishButton.disabled = true;
+  publishButton.textContent = "প্রকাশ হচ্ছে...";
 
   try {
-    validateMedia(files);
+    await authPersistenceReady;
 
-    publishButton.disabled = true;
-    publishButton.textContent = "পোস্ট তৈরি হচ্ছে...";
+    const postsRef = ref(db, "posts");
+    const newPostRef = push(postsRef);
 
-    // Create a post reference first.
-    const postReference = push(ref(db, "posts"));
-    const postId = postReference.key;
-
-    // Upload selected media.
-    let media = [];
-
-    if (files.length > 0) {
-      showMessage("মিডিয়া আপলোড হচ্ছে...");
-      media = await uploadPostMedia(files, postId);
-    }
-
-    // Save post information in Realtime Database.
-    const postData = {
-      postId,
+    await set(newPostRef, {
       uid: currentUser.uid,
       authorName:
         currentUser.displayName || "AYNA BOOK User",
-      authorEmail: currentUser.email || "",
-      text,
-      audience,
-      media,
+      text: text,
+      audience: postAudience?.value || "public",
       createdAt: serverTimestamp(),
-      likesCount: 0,
-      commentsCount: 0
-    };
+      postType: "text"
+    });
 
-    await set(postReference, postData);
+    if (postText) postText.value = "";
 
-    if ($("postText")) $("postText").value = "";
-    if ($("postImages")) $("postImages").value = "";
-    if ($("postVideo")) $("postVideo").value = "";
-    if ($("postAudio")) $("postAudio").value = "";
+    if (postImages) postImages.value = "";
+    if (postVideo) postVideo.value = "";
+    if (postAudio) postAudio.value = "";
 
-    const preview = $("postMediaPreview");
-    if (preview) preview.innerHTML = "";
+    if (mediaPreview) mediaPreview.innerHTML = "";
 
-    showMessage("আপনার পোস্ট সফলভাবে প্রকাশিত হয়েছে!", "success");
-
-    showPage("home");
+    alert("আপনার পোস্ট প্রকাশ হয়েছে।");
 
   } catch (error) {
     console.error("Post publishing error:", error);
 
-    showMessage(
-      error.message || "পোস্ট প্রকাশ করা যায়নি। Firebase সেটিংস পরীক্ষা করুন।",
-      "error"
+    alert(
+      "পোস্ট প্রকাশ হয়নি। Firebase Rules ও Database URL পরীক্ষা করুন।\n" +
+      error.message
     );
 
   } finally {
@@ -502,26 +492,18 @@ publishButton?.addEventListener("click", async () => {
 });
 
 
-/* =========================================================
-   11. REALTIME FEED LISTENER
-   ========================================================= */
-
-function stopFeedListener() {
-  if (typeof feedUnsubscribe === "function") {
-    feedUnsubscribe();
-  }
-
-  feedUnsubscribe = null;
-}
+/* ============================================================
+   10. FEED LISTENER
+   ============================================================ */
 
 function startFeedListener() {
-  stopFeedListener();
 
-  const feedElement = $("newsFeed");
+  if (!currentUser || !newsFeed) return;
 
-  if (!feedElement) return;
-
-  feedElement.textContent = "পোস্ট লোড হচ্ছে...";
+  if (feedUnsubscribe) {
+    feedUnsubscribe();
+    feedUnsubscribe = null;
+  }
 
   const postsQuery = query(
     ref(db, "posts"),
@@ -531,248 +513,242 @@ function startFeedListener() {
 
   feedUnsubscribe = onValue(
     postsQuery,
+
     snapshot => {
-      feedElement.innerHTML = "";
+      newsFeed.innerHTML = "";
 
       if (!snapshot.exists()) {
-        const empty = document.createElement("p");
-        empty.className = "muted";
-        empty.textContent = "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!";
-        feedElement.appendChild(empty);
+        newsFeed.innerHTML =
+          "<p>এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন।</p>";
         return;
       }
 
       const posts = [];
 
       snapshot.forEach(child => {
-        posts.push(child.val());
+        posts.push({
+          id: child.key,
+          ...child.val()
+        });
       });
 
       posts.reverse();
 
       posts.forEach(post => {
-        // Private posts are only visible to their owner.
+
         if (
           post.audience === "private" &&
-          post.uid !== currentUser?.uid
+          post.uid !== currentUser.uid
         ) {
           return;
         }
 
-        if (
-          post.audience === "friends" &&
-          post.uid !== currentUser?.uid
-        ) {
-          return;
-        }
+        const card = document.createElement("article");
+        card.className = "feed-post";
 
-        const article = document.createElement("article");
-        article.className = "feed-post";
-
-        const author = document.createElement("h3");
-        author.textContent = post.authorName || "AYNA BOOK User";
+        const name = document.createElement("h3");
+        name.textContent = post.authorName || "AYNA BOOK User";
 
         const content = document.createElement("p");
         content.textContent = post.text || "";
 
-        const mediaContainer = document.createElement("div");
-        mediaContainer.className = "media-preview";
+        const time = document.createElement("small");
+        time.textContent = post.createdAt
+          ? new Date(post.createdAt).toLocaleString()
+          : "Just now";
 
-        (post.media || []).forEach(item => {
-          let element;
+        card.append(name, content, time);
 
-          if (item.type === "image") {
-            element = document.createElement("img");
-            element.alt = item.name || "Post image";
-            element.loading = "lazy";
-          } else if (item.type === "video") {
-            element = document.createElement("video");
-            element.controls = true;
-            element.preload = "metadata";
-          } else if (item.type === "audio") {
-            element = document.createElement("audio");
-            element.controls = true;
-          } else {
-            return;
-          }
-
-          element.src = item.url;
-          mediaContainer.appendChild(element);
-        });
-
-        const footer = document.createElement("small");
-        footer.className = "muted";
-        footer.textContent =
-          post.audience === "public" ? "🌍 Public" :
-          post.audience === "friends" ? "👥 Friends" :
-          "🔒 Only Me";
-
-        article.appendChild(author);
-
-        if (post.text) {
-          article.appendChild(content);
-        }
-
-        article.appendChild(mediaContainer);
-        article.appendChild(footer);
-
-        feedElement.appendChild(article);
+        newsFeed.appendChild(card);
       });
-
     },
+
     error => {
       console.error("Feed error:", error);
-      feedElement.textContent =
-        "Feed লোড হয়নি। Firebase Database Rules পরীক্ষা করুন।";
+
+      newsFeed.textContent =
+        "Feed লোড হয়নি। Database Rules পরীক্ষা করুন।";
     }
   );
 }
 
 
-/* =========================================================
-   12. REFRESH FEED
-   ========================================================= */
+/* ============================================================
+   11. REFRESH FEED
+   ============================================================ */
 
-$("refreshFeedButton")?.addEventListener("click", () => {
-  if (!currentUser) {
-    showMessage("Feed দেখতে Login করুন।", "error");
-    return;
-  }
+document.getElementById("refreshFeedButton")
+  ?.addEventListener("click", () => {
 
-  startFeedListener();
-  showMessage("Feed Refresh করা হচ্ছে...");
-});
-
-
-/* =========================================================
-   13. LOGOUT
-   ========================================================= */
-
-$("logoutButton")?.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    stopFeedListener();
-    showMessage("আপনি Logout করেছেন।", "success");
-    showPage("welcome");
-  } catch (error) {
-    console.error("Logout error:", error);
-    showMessage("Logout করা যায়নি।", "error");
-  }
-});
-
-
-/* =========================================================
-   14. AI FORM - UI PLACEHOLDER
-   ========================================================= */
-
-$("aiForm")?.addEventListener("submit", event => {
-  event.preventDefault();
-
-  const prompt = $("aiPrompt")?.value.trim();
-  const response = $("aiResponse");
-
-  if (!prompt) {
-    showMessage("AI-কে প্রশ্ন লিখুন।", "error");
-    return;
-  }
-
-  if (response) {
-    response.textContent =
-      "AYNA AI সংযোগ এখনো সেটআপ করা হয়নি। AI API/Backend যুক্ত হলে উত্তর পাওয়া যাবে।";
-  }
-});
-
-
-/* =========================================================
-   15. VOICE INPUT - BROWSER SUPPORT
-   ========================================================= */
-
-$("aiVoiceButton")?.addEventListener("click", () => {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    showMessage("এই ব্রাউজারে Voice Recognition সমর্থিত নয়।", "error");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = "bn-BD";
-  recognition.interimResults = false;
-
-  recognition.onresult = event => {
-    const result = event.results[0][0].transcript;
-
-    if ($("aiPrompt")) {
-      $("aiPrompt").value = result;
+    if (!currentUser) {
+      alert("Feed দেখতে Login করুন।");
+      return;
     }
-  };
 
-  recognition.onerror = () => {
-    showMessage("Voice input পাওয়া যায়নি।", "error");
-  };
-
-  recognition.start();
-});
-
-
-/* =========================================================
-   16. QR CODE
-   ========================================================= */
-
-$("generateQrButton")?.addEventListener("click", () => {
-  if (!currentUser) {
-    showMessage("QR তৈরি করতে Login করুন।", "error");
-    return;
-  }
-
-  const canvas = $("profileQrCanvas");
-
-  if (!canvas) return;
-
-  if (typeof QRCode === "undefined") {
-    showMessage("QR Code library লোড হয়নি।", "error");
-    return;
-  }
-
-  const temporaryBox = document.createElement("div");
-
-  new QRCode(temporaryBox, {
-    text: `${location.origin}${location.pathname.replace(
-      /index\.html$/,
-      ""
-    )}profile-view.html?uid=${encodeURIComponent(currentUser.uid)}`,
-    width: 180,
-    height: 180
+    startFeedListener();
   });
 
-  const qrImage = temporaryBox.querySelector("img");
 
-  if (qrImage) {
-    qrImage.onload = () => {
-      const context = canvas.getContext("2d");
-      canvas.width = 180;
-      canvas.height = 180;
-      context.drawImage(qrImage, 0, 0, 180, 180);
-    };
-  } else {
-    const qrCanvas = temporaryBox.querySelector("canvas");
+/* ============================================================
+   12. QR CODE
+   ============================================================ */
 
-    if (qrCanvas) {
-      canvas.width = 180;
-      canvas.height = 180;
-      canvas.getContext("2d").drawImage(qrCanvas, 0, 0);
+document.getElementById("generateQrButton")
+  ?.addEventListener("click", () => {
+
+    if (!currentUser) {
+      alert("QR তৈরি করতে Login করুন।");
+      return;
     }
+
+    const canvas =
+      document.getElementById("profileQrCanvas");
+
+    if (!canvas) return;
+
+    const qrContainer = document.createElement("div");
+
+    if (typeof QRCode === "undefined") {
+      alert("QR Library লোড হয়নি।");
+      return;
+    }
+
+    const profileURL =
+      new URL(
+        `./profile-view.html?uid=${encodeURIComponent(currentUser.uid)}`,
+        window.location.href
+      ).href;
+
+    new QRCode(qrContainer, {
+      text: profileURL,
+      width: 180,
+      height: 180
+    });
+
+    const image = qrContainer.querySelector("img");
+
+    if (image) {
+      image.onload = () => {
+        const context = canvas.getContext("2d");
+
+        canvas.width = 180;
+        canvas.height = 180;
+
+        context.clearRect(0, 0, 180, 180);
+        context.drawImage(image, 0, 0, 180, 180);
+      };
+    }
+  });
+
+
+/* ============================================================
+   13. AI FORM
+   ============================================================ */
+
+document.getElementById("aiForm")
+  ?.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const prompt =
+      document.getElementById("aiPrompt")?.value.trim();
+
+    const response =
+      document.getElementById("aiResponse");
+
+    if (!prompt || !response) return;
+
+    response.textContent =
+      "AYNA AI Backend এখনো সংযুক্ত হয়নি। " +
+      "AI API ও নিরাপদ Backend যুক্ত হলে এখানে উত্তর দেখা যাবে।";
+  });
+
+
+/* ============================================================
+   14. VOICE INPUT
+   ============================================================ */
+
+document.getElementById("aiVoiceButton")
+  ?.addEventListener("click", () => {
+
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert("এই ব্রাউজারে Voice Recognition সমর্থিত নয়।");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "bn-BD";
+    recognition.interimResults = false;
+
+    recognition.onresult = event => {
+      const transcript =
+        event.results[0][0].transcript;
+
+      const input =
+        document.getElementById("aiPrompt");
+
+      if (input) {
+        input.value = transcript;
+      }
+    };
+
+    recognition.onerror = event => {
+      alert("Voice Input Error: " + event.error);
+    };
+
+    recognition.start();
+  });
+
+
+/* ============================================================
+   15. SEARCH PLACEHOLDER
+   ============================================================ */
+
+searchInput?.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    alert(
+      "Global Search Backend এখনো সংযুক্ত হয়নি।"
+    );
   }
 });
 
 
-/* =========================================================
-   17. INITIAL PAGE
-   ========================================================= */
+/* ============================================================
+   16. START APPLICATION
+   ============================================================ */
 
-showPage("welcome");
+async function startAynaBook() {
 
-console.log("AYNA BOOK app.js loaded successfully.");
+  try {
+    await authPersistenceReady;
+
+    const requestedPage =
+      window.location.hash.replace("#", "");
+
+    if (PAGE_ORDER.includes(requestedPage)) {
+      showPage(requestedPage);
+    } else {
+      showPage("welcome");
+    }
+
+    console.info(
+      "AYNA BOOK Master Edition started."
+    );
+
+  } catch (error) {
+    console.error("AYNA BOOK initialization error:", error);
+    alert("Firebase initialization error: " + error.message);
+  }
+}
+
+startAynaBook();
+
+
+/* ============================================================
+   END OF AYNA BOOK APP.JS
+   ============================================================ */
