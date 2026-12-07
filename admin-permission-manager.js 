@@ -1,0 +1,963 @@
+
+/* ============================================================
+   AYNA BOOK ★
+   FILE: admin-permission-manager.js
+
+   ROLE-BASED ACCESS CONTROL (RBAC)
+
+   Features:
+   - Super Admin Verification
+   - Admin Verification
+   - Permission-Based Access
+   - Custom Claims Validation
+   - Role Information
+   - Permission Checking
+   - Protected UI Elements
+   - Access Denied Events
+   - Session Refresh
+   - Secure Fail-Closed Defaults
+
+   SECURITY:
+   This module is a FRONTEND permission helper.
+   Actual permissions MUST also be verified
+   by the backend using Firebase Admin SDK.
+
+   Never grant admin permissions from browser code.
+
+   ============================================================ */
+
+import {
+  auth
+} from "./firebase.js";
+
+import {
+  getIdTokenResult,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+
+/* ============================================================
+   CONFIGURATION
+   ============================================================ */
+
+const CONFIG = Object.freeze({
+
+  tokenRefresh: true,
+
+  redirectOnUnauthorized: false,
+
+  loginPage: "./login.html",
+
+  dashboardPage: "./admin-dashboard.html",
+
+  permissionAttribute: "data-ayna-permission",
+
+  roleAttribute: "data-ayna-role"
+
+});
+
+
+/* ============================================================
+   PERMISSION DEFINITIONS
+   ============================================================ */
+
+const PERMISSIONS = Object.freeze({
+
+  DASHBOARD_VIEW:
+    "dashboard.view",
+
+  USER_VIEW:
+    "users.view",
+
+  USER_MANAGE:
+    "users.manage",
+
+  USER_SUSPEND:
+    "users.suspend",
+
+  USER_DELETE:
+    "users.delete",
+
+  ADMIN_VIEW:
+    "admins.view",
+
+  ADMIN_MANAGE:
+    "admins.manage",
+
+  QR_VIEW:
+    "qr.view",
+
+  QR_MANAGE:
+    "qr.manage",
+
+  ACTIVITY_VIEW:
+    "activity.view",
+
+  SECURITY_VIEW:
+    "security.view",
+
+  SECURITY_MANAGE:
+    "security.manage",
+
+  CONFIG_VIEW:
+    "config.view",
+
+  CONFIG_MANAGE:
+    "config.manage",
+
+  SYSTEM_SETTINGS:
+    "system.settings",
+
+  AI_SETTINGS:
+    "ai.settings",
+
+  REPORTS_VIEW:
+    "reports.view",
+
+  BACKUP_MANAGE:
+    "backup.manage"
+
+});
+
+
+/* ============================================================
+   ROLE DEFINITIONS
+
+   These are UI-level permission maps.
+   The signed Firebase Custom Claims remain
+   the authoritative source of authorization.
+   ============================================================ */
+
+const ROLE_PERMISSIONS = Object.freeze({
+
+  viewer: [
+
+    PERMISSIONS.DASHBOARD_VIEW,
+    PERMISSIONS.USER_VIEW,
+    PERMISSIONS.QR_VIEW,
+    PERMISSIONS.ACTIVITY_VIEW,
+    PERMISSIONS.SECURITY_VIEW,
+    PERMISSIONS.REPORTS_VIEW
+
+  ],
+
+  moderator: [
+
+    PERMISSIONS.DASHBOARD_VIEW,
+    PERMISSIONS.USER_VIEW,
+    PERMISSIONS.USER_MANAGE,
+    PERMISSIONS.QR_VIEW,
+    PERMISSIONS.ACTIVITY_VIEW,
+    PERMISSIONS.SECURITY_VIEW,
+    PERMISSIONS.REPORTS_VIEW
+
+  ],
+
+  admin: [
+
+    PERMISSIONS.DASHBOARD_VIEW,
+    PERMISSIONS.USER_VIEW,
+    PERMISSIONS.USER_MANAGE,
+    PERMISSIONS.USER_SUSPEND,
+    PERMISSIONS.ADMIN_VIEW,
+    PERMISSIONS.QR_VIEW,
+    PERMISSIONS.QR_MANAGE,
+    PERMISSIONS.ACTIVITY_VIEW,
+    PERMISSIONS.SECURITY_VIEW,
+    PERMISSIONS.CONFIG_VIEW,
+    PERMISSIONS.REPORTS_VIEW
+
+  ],
+
+  superadmin: Object.values(PERMISSIONS)
+
+});
+
+
+/* ============================================================
+   STATE
+   ============================================================ */
+
+const state = {
+
+  initialized: false,
+
+  authenticated: false,
+
+  authorized: false,
+
+  uid: null,
+
+  email: null,
+
+  role: null,
+
+  claims: {},
+
+  permissions: [],
+
+  lastVerified: null,
+
+  loading: false
+
+};
+
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+
+function normalizeRole(value) {
+
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const role = value.trim().toLowerCase();
+
+  const allowed = [
+    "viewer",
+    "moderator",
+    "admin",
+    "superadmin"
+  ];
+
+  return allowed.includes(role)
+    ? role
+    : null;
+
+}
+
+
+function hasValidUser() {
+
+  const user = auth.currentUser;
+
+  return Boolean(
+    user &&
+    user.uid &&
+    user.emailVerified
+  );
+
+}
+
+
+function emit(name, detail = {}) {
+
+  window.dispatchEvent(
+
+    new CustomEvent(name, {
+
+      detail
+
+    })
+
+  );
+
+}
+
+
+function uniquePermissions(values) {
+
+  if (!Array.isArray(values)) {
+    return [];
+  }
+
+  return [
+    ...new Set(
+      values.filter(value =>
+        typeof value === "string" &&
+        Object.values(PERMISSIONS).includes(value)
+      )
+    )
+  ];
+
+}
+
+
+/* ============================================================
+   RESET STATE
+   ============================================================ */
+
+function resetState() {
+
+  state.authenticated = false;
+
+  state.authorized = false;
+
+  state.uid = null;
+
+  state.email = null;
+
+  state.role = null;
+
+  state.claims = {};
+
+  state.permissions = [];
+
+  state.lastVerified = null;
+
+}
+
+
+/* ============================================================
+   READ VERIFIED FIREBASE CUSTOM CLAIMS
+   ============================================================ */
+
+async function loadClaims(forceRefresh = false) {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+
+    resetState();
+
+    throw new Error(
+      "Authentication required."
+    );
+
+  }
+
+  if (!user.emailVerified) {
+
+    resetState();
+
+    throw new Error(
+      "Verified email required."
+    );
+
+  }
+
+  const tokenResult = await getIdTokenResult(
+    user,
+    forceRefresh || CONFIG.tokenRefresh
+  );
+
+  const claims = tokenResult.claims || {};
+
+  state.authenticated = true;
+
+  state.uid = user.uid;
+
+  state.email = user.email || null;
+
+  state.claims = claims;
+
+  state.lastVerified = new Date().toISOString();
+
+  return claims;
+
+}
+
+
+/* ============================================================
+   ROLE AND PERMISSION RESOLUTION
+   ============================================================ */
+
+function resolvePermissions(claims) {
+
+  const permissions = [];
+
+  const isSuperAdmin =
+    claims.superAdmin === true;
+
+  const isAdmin =
+    claims.admin === true;
+
+  const claimedRole = normalizeRole(
+    claims.role
+  );
+
+  /*
+   * Super Admin requires an explicit
+   * server-issued superAdmin custom claim.
+   */
+
+  if (isSuperAdmin) {
+
+    state.role = "superadmin";
+
+    permissions.push(
+      ...ROLE_PERMISSIONS.superadmin
+    );
+
+  }
+
+  /*
+   * Standard Admin requires admin:true.
+   */
+
+  else if (isAdmin) {
+
+    state.role = "admin";
+
+    permissions.push(
+      ...ROLE_PERMISSIONS.admin
+    );
+
+  }
+
+  /*
+   * Lower roles require server-issued
+   * role claim AND explicit permissions.
+   * A role string alone cannot grant access.
+   */
+
+  else if (
+    claimedRole &&
+    Array.isArray(claims.permissions)
+  ) {
+
+    state.role = claimedRole;
+
+    permissions.push(
+      ...uniquePermissions(claims.permissions)
+    );
+
+  }
+
+  else {
+
+    state.role = null;
+
+  }
+
+  /*
+   * Additional explicit permissions
+   * can be included in custom claims.
+   */
+
+  if (Array.isArray(claims.permissions)) {
+
+    permissions.push(
+      ...uniquePermissions(claims.permissions)
+    );
+
+  }
+
+  state.permissions = [
+    ...new Set(permissions)
+  ];
+
+  state.authorized =
+    state.role !== null;
+
+  return state.permissions;
+
+}
+
+
+/* ============================================================
+   VERIFY CURRENT ADMIN SESSION
+   ============================================================ */
+
+async function verifyPermissions(options = {}) {
+
+  if (state.loading) {
+
+    return state.authorized;
+
+  }
+
+  state.loading = true;
+
+  try {
+
+    const claims = await loadClaims(
+      options.forceRefresh === true
+    );
+
+    resolvePermissions(claims);
+
+    if (!state.authorized) {
+
+      emit(
+        "ayna:permission-denied",
+        {
+          uid: state.uid
+        }
+      );
+
+      if (CONFIG.redirectOnUnauthorized) {
+
+        window.location.replace(
+          CONFIG.loginPage
+        );
+
+      }
+
+      return false;
+
+    }
+
+    emit(
+      "ayna:permissions-verified",
+      getState()
+    );
+
+    return true;
+
+  } catch (error) {
+
+    resetState();
+
+    emit(
+      "ayna:permission-error",
+      {
+        message: error.message
+      }
+    );
+
+    return false;
+
+  } finally {
+
+    state.loading = false;
+
+  }
+
+}
+
+
+/* ============================================================
+   CHECK SINGLE PERMISSION
+   ============================================================ */
+
+function hasPermission(permission) {
+
+  if (!state.authorized) {
+    return false;
+  }
+
+  if (
+    !Object.values(PERMISSIONS).includes(
+      permission
+    )
+  ) {
+
+    return false;
+
+  }
+
+  return state.permissions.includes(
+    permission
+  );
+
+}
+
+
+/* ============================================================
+   CHECK MULTIPLE PERMISSIONS
+   ============================================================ */
+
+function hasAllPermissions(permissions = []) {
+
+  if (!Array.isArray(permissions)) {
+    return false;
+  }
+
+  return permissions.every(
+    hasPermission
+  );
+
+}
+
+
+function hasAnyPermission(permissions = []) {
+
+  if (!Array.isArray(permissions)) {
+    return false;
+  }
+
+  return permissions.some(
+    hasPermission
+  );
+
+}
+
+
+/* ============================================================
+   CHECK ROLE
+   ============================================================ */
+
+function hasRole(role) {
+
+  const requestedRole = normalizeRole(role);
+
+  if (!requestedRole || !state.authorized) {
+    return false;
+  }
+
+  if (requestedRole === "superadmin") {
+
+    return (
+      state.role === "superadmin"
+    );
+
+  }
+
+  if (requestedRole === "admin") {
+
+    return [
+      "admin",
+      "superadmin"
+    ].includes(state.role);
+
+  }
+
+  if (requestedRole === "moderator") {
+
+    return [
+      "moderator",
+      "admin",
+      "superadmin"
+    ].includes(state.role);
+
+  }
+
+  return state.role === requestedRole;
+
+}
+
+
+/* ============================================================
+   REQUIRE PERMISSION
+   ============================================================ */
+
+async function requirePermission(permission) {
+
+  const verified = await verifyPermissions();
+
+  if (!verified) {
+
+    throw new Error(
+      "Admin authorization required."
+    );
+
+  }
+
+  if (!hasPermission(permission)) {
+
+    emit(
+      "ayna:permission-denied",
+      {
+        permission,
+        uid: state.uid
+      }
+    );
+
+    throw new Error(
+      "You do not have permission: " +
+      permission
+    );
+
+  }
+
+  return true;
+
+}
+
+
+/* ============================================================
+   PROTECT UI ELEMENTS
+   ============================================================ */
+
+function applyPermissionUI(root = document) {
+
+  const elements = root.querySelectorAll(
+
+    `[${CONFIG.permissionAttribute}]`
+
+  );
+
+  elements.forEach(element => {
+
+    const permission = element.getAttribute(
+      CONFIG.permissionAttribute
+    );
+
+    const allowed = hasPermission(
+      permission
+    );
+
+    element.hidden = !allowed;
+
+    element.setAttribute(
+      "aria-hidden",
+      String(!allowed)
+    );
+
+  });
+
+}
+
+
+/* ============================================================
+   PROTECT ROLE ELEMENTS
+   ============================================================ */
+
+function applyRoleUI(root = document) {
+
+  const elements = root.querySelectorAll(
+
+    `[${CONFIG.roleAttribute}]`
+
+  );
+
+  elements.forEach(element => {
+
+    const requiredRole = element.getAttribute(
+      CONFIG.roleAttribute
+    );
+
+    const allowed = hasRole(
+      requiredRole
+    );
+
+    element.hidden = !allowed;
+
+    element.setAttribute(
+      "aria-hidden",
+      String(!allowed)
+    );
+
+  });
+
+}
+
+
+/* ============================================================
+   REFRESH PERMISSIONS
+   ============================================================ */
+
+async function refreshPermissions() {
+
+  const verified = await verifyPermissions({
+
+    forceRefresh: true
+
+  });
+
+  if (verified) {
+
+    applyPermissionUI();
+
+    applyRoleUI();
+
+  }
+
+  return verified;
+
+}
+
+
+/* ============================================================
+   PROTECTED ACTION WRAPPER
+   ============================================================ */
+
+function protectAction(
+  permission,
+  callback
+) {
+
+  if (typeof callback !== "function") {
+
+    throw new TypeError(
+      "Callback must be a function."
+    );
+
+  }
+
+  return async function (...args) {
+
+    await requirePermission(permission);
+
+    return callback.apply(
+      this,
+      args
+    );
+
+  };
+
+}
+
+
+/* ============================================================
+   AUTH STATE OBSERVER
+   ============================================================ */
+
+let unsubscribeAuth = null;
+
+function observeAuthentication() {
+
+  if (unsubscribeAuth) {
+    return;
+  }
+
+  unsubscribeAuth = onAuthStateChanged(
+    auth,
+    async user => {
+
+      if (!user) {
+
+        resetState();
+
+        applyPermissionUI();
+
+        applyRoleUI();
+
+        emit(
+          "ayna:permissions-reset",
+          {}
+        );
+
+        return;
+
+      }
+
+      if (!user.emailVerified) {
+
+        resetState();
+
+        applyPermissionUI();
+
+        applyRoleUI();
+
+        return;
+
+      }
+
+      const verified =
+        await verifyPermissions();
+
+      if (verified) {
+
+        applyPermissionUI();
+
+        applyRoleUI();
+
+      }
+
+    }
+  );
+
+}
+
+
+/* ============================================================
+   CURRENT PERMISSION STATE
+   ============================================================ */
+
+function getState() {
+
+  return {
+
+    authenticated: state.authenticated,
+
+    authorized: state.authorized,
+
+    uid: state.uid,
+
+    email: state.email,
+
+    role: state.role,
+
+    permissions: [
+      ...state.permissions
+    ],
+
+    lastVerified: state.lastVerified
+
+  };
+
+}
+
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+
+async function initialize() {
+
+  if (state.initialized) {
+    return getState();
+  }
+
+  state.initialized = true;
+
+  observeAuthentication();
+
+  if (!hasValidUser()) {
+
+    return getState();
+
+  }
+
+  await verifyPermissions();
+
+  applyPermissionUI();
+
+  applyRoleUI();
+
+  return getState();
+
+}
+
+
+/* ============================================================
+   PUBLIC API
+   ============================================================ */
+
+window.AYNA_PERMISSION_MANAGER = Object.freeze({
+
+  initialize,
+
+  verifyPermissions,
+
+  refreshPermissions,
+
+  hasPermission,
+
+  hasAllPermissions,
+
+  hasAnyPermission,
+
+  hasRole,
+
+  requirePermission,
+
+  protectAction,
+
+  applyPermissionUI,
+
+  applyRoleUI,
+
+  getState,
+
+  PERMISSIONS
+
+});
+
+
+/* ============================================================
+   START
+   ============================================================ */
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialize,
+    { once: true }
+  );
+
+} else {
+
+  initialize();
+
+}
+
+
+/* ============================================================
+   END OF AYNA BOOK PERMISSION MANAGER
+   ============================================================ */
