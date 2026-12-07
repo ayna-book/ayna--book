@@ -4,1170 +4,353 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090d">
-  <meta name="description" content="AYNA BOOK User Profile">
-
-  <title>My Profile | AYNA BOOK ★</title>
+  <meta name="theme-color" content="#050507">
+  <meta name="description" content="AYNA BOOK Public Profile">
+  <title>Public Profile | AYNA BOOK</title>
 
   <style>
-    :root {
-      --bg: #08090d;
-      --panel: #11131b;
-      --panel2: #191c27;
-      --gold: #ffd700;
-      --white: #ffffff;
-      --muted: #a9adba;
-      --border: rgba(255,215,0,.25);
-      --success: #38d996;
-      --danger: #ff7777;
-    }
-
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
+      margin: 0;
+      padding: 18px;
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255,215,0,.09), transparent 38%),
-        var(--bg);
-      color: var(--white);
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
-    }
-
-    button, input, textarea, select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .topbar {
-      min-height: 67px;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      background: #0d0f16;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .brand {
-      color: var(--gold);
-      font-size: 23px;
-      font-weight: 900;
-      text-decoration: none;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .top-button {
-      min-height: 40px;
-      padding: 8px 13px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--panel2);
-      color: var(--gold);
-      font-size: 13px;
-      font-weight: 700;
+      background: #050507;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
     }
 
     .container {
+      max-width: 520px;
       width: 100%;
-      max-width: 760px;
-      margin: 25px auto;
-      padding: 0 14px;
+      margin: 0 auto;
     }
 
-    .card {
-      overflow: hidden;
-      margin-bottom: 19px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: linear-gradient(145deg, #151722, #0f1118);
-      box-shadow: 0 12px 35px rgba(0,0,0,.3);
-    }
-
-    .cover {
-      height: 175px;
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255,215,0,.3), transparent 60%),
-        linear-gradient(130deg, #25200c, #151722, #090b12);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-
-    .cover-upload {
-      position: absolute;
-      right: 12px;
-      bottom: 12px;
-      padding: 9px 12px;
-      border: 1px solid var(--gold);
-      border-radius: 9px;
-      background: rgba(8,9,13,.85);
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .profile-main {
-      padding: 0 20px 23px;
+    header {
       text-align: center;
+      padding: 20px 10px;
+      border-bottom: 2px solid #d4af37;
     }
 
-    .avatar-wrap {
-      width: 130px;
-      height: 130px;
-      margin: -65px auto 13px;
-      position: relative;
-      z-index: 2;
+    header h1 {
+      margin: 0;
+      font-size: 29px;
+      color: #ffffff;
     }
 
-    .avatar {
-      width: 130px;
-      height: 130px;
+    header p {
+      color: #d4af37;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .profile-card {
+      margin-top: 25px;
+      padding: 25px 18px;
+      text-align: center;
+      border: 2px solid #d4af37;
+      border-radius: 16px;
+      background: #101014;
+    }
+
+    .photo {
+      width: 150px;
+      height: 150px;
       object-fit: cover;
-      border-radius: 50%;
-      border: 4px solid var(--gold);
-      background: #252936;
-      box-shadow: 0 0 25px rgba(255,215,0,.16);
+      border: 3px solid #d4af37;
+      border-radius: 12px;
+      background: #222;
     }
 
-    .photo-button {
-      position: absolute;
-      right: -3px;
-      bottom: 5px;
-      width: 38px;
-      height: 38px;
-      border: 2px solid var(--gold);
-      border-radius: 50%;
-      background: #171a24;
-      color: var(--gold);
-      font-size: 17px;
-    }
-
-    .profile-main h1 {
+    .name {
       font-size: 25px;
-      margin-top: 6px;
-      overflow-wrap: anywhere;
-    }
-
-    .email {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 14px;
+      font-weight: bold;
+      margin-top: 17px;
+      color: #ffffff;
       overflow-wrap: anywhere;
     }
 
     .verified {
       display: inline-block;
-      margin-top: 12px;
-      padding: 6px 11px;
-      border-radius: 20px;
-      background: rgba(56,217,150,.1);
-      border: 1px solid rgba(56,217,150,.35);
-      color: #8ef0c1;
-      font-size: 12px;
-      font-weight: 700;
+      color: #ffd700;
+      margin-top: 8px;
+      font-size: 13px;
     }
 
-    .unverified {
-      background: rgba(255,215,0,.08);
-      border-color: var(--border);
-      color: var(--gold);
+    .info {
+      margin-top: 22px;
+      text-align: left;
+      border-top: 1px solid #6e5a20;
+      padding-top: 15px;
     }
 
-    .profile-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 19px;
+    .info-row {
+      padding: 12px 5px;
+      border-bottom: 1px solid #292929;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .info-label {
+      display: block;
+      color: #d4af37;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      color: #ffffff;
+      font-size: 16px;
+    }
+
+    .bio {
+      line-height: 1.8;
+      white-space: pre-wrap;
     }
 
     .button {
-      min-height: 45px;
-      padding: 10px 17px;
-      border: 0;
-      border-radius: 10px;
-      background: linear-gradient(100deg, #b8860b, #ffd700);
-      color: #111;
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .button.secondary {
-      border: 1px solid var(--gold);
-      background: transparent;
-      color: var(--gold);
-    }
-
-    .section {
-      padding: 21px;
-    }
-
-    .section h2 {
-      margin-bottom: 18px;
-      color: var(--gold);
-      font-size: 19px;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .info-item {
-      min-width: 0;
-      padding: 14px;
-      border: 1px solid #303442;
-      border-radius: 11px;
-      background: #0c0e15;
-    }
-
-    .info-item span {
       display: block;
-      margin-bottom: 8px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .info-item strong {
-      display: block;
-      color: var(--white);
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .edit-form {
-      display: none;
-      padding-top: 18px;
-      border-top: 1px solid #333746;
-      margin-top: 20px;
-    }
-
-    .edit-form.open {
-      display: block;
-    }
-
-    .field {
-      margin-bottom: 15px;
-    }
-
-    .field label {
-      display: block;
-      margin-bottom: 8px;
-      color: var(--gold);
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .field input,
-    .field textarea {
       width: 100%;
-      min-height: 47px;
-      padding: 12px;
-      border: 1px solid #363a48;
-      border-radius: 9px;
-      outline: none;
-      background: #090b12;
-      color: white;
-      font-size: 14px;
+      padding: 15px;
+      margin-top: 14px;
+      border: 2px solid #d4af37;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #080808;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
 
-    .field textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      border-color: var(--gold);
-    }
-
-    .field input:disabled {
-      opacity: .6;
-      cursor: not-allowed;
+    .secondary {
+      background: #101d35;
+      color: #ffffff;
     }
 
     .status {
-      display: none;
-      margin: 15px 0;
-      padding: 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
-    .status[data-status="success"],
-    .status[data-status="info"] {
-      display: block;
-      color: #a7f5d3;
-      background: rgba(56,217,150,.1);
-      border: 1px solid rgba(56,217,150,.3);
-    }
-
-    .status[data-status="error"] {
-      display: block;
-      color: #ffaaaa;
-      background: rgba(255,107,107,.1);
-      border: 1px solid rgba(255,107,107,.3);
-    }
-
-    .account-note {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    .danger-button {
-      width: 100%;
-      min-height: 47px;
+      min-height: 25px;
       margin-top: 15px;
-      border: 1px solid rgba(255,107,107,.5);
-      border-radius: 10px;
-      background: rgba(255,107,107,.08);
-      color: #ff9999;
-      font-weight: 800;
-    }
-
-    .hidden-input {
-      display: none;
-    }
-
-    footer {
-      padding: 15px;
+      color: #ffd700;
       text-align: center;
-      color: #777c89;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      color: #ffd700;
+      text-decoration: none;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+      color: #888;
       font-size: 12px;
-      line-height: 1.8;
     }
 
-    footer strong {
-      color: var(--gold);
-    }
-
-    @media (max-width: 520px) {
-      .info-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .topbar {
-        padding: 11px;
-      }
-
-      .brand {
-        font-size: 19px;
-      }
-
-      .top-button {
-        padding: 8px 9px;
-        font-size: 12px;
-      }
-
-      .cover {
-        height: 145px;
-      }
+    .hidden {
+      display: none;
     }
   </style>
 </head>
 
 <body>
 
-  <!-- HEADER -->
-  <header class="topbar">
-
-    <a href="./index.html" class="brand">
-      🌐 AYNA BOOK ★
-    </a>
-
-    <div class="top-actions">
-
-      <button
-        class="top-button"
-        type="button"
-        id="homeButton"
-      >
-        🏠 Home
-      </button>
-
-      <button
-        class="top-button"
-        type="button"
-        id="logoutButton"
-      >
-        Logout
-      </button>
-
-    </div>
-
-  </header>
-
-
   <main class="container">
 
-    <!-- PROFILE CARD -->
-    <section class="card">
-
-      <div class="cover">
-
-        <img id="coverPreview" alt="Cover photo">
-
-        <label
-          class="cover-upload"
-          for="coverPhotoInput"
-        >
-          📷 Cover Photo
-        </label>
-
-        <input
-          type="file"
-          id="coverPhotoInput"
-          class="hidden-input"
-          accept="image/jpeg,image/png,image/webp"
-        >
-
-      </div>
-
-
-      <div class="profile-main">
-
-        <div class="avatar-wrap">
-
-          <img
-            id="profilePhotoPreview"
-            class="avatar"
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130' viewBox='0 0 130 130'%3E%3Crect width='130' height='130' rx='65' fill='%23252936'/%3E%3Ccircle cx='65' cy='47' r='23' fill='%23ffd700' opacity='.75'/%3E%3Cpath d='M20 125c5-30 22-45 45-45s40 15 45 45' fill='%23ffd700' opacity='.75'/%3E%3C/svg%3E"
-            alt="Profile photo"
-          >
-
-          <label
-            class="photo-button"
-            for="profilePhotoInput"
-            aria-label="Change profile photo"
-          >
-            📷
-          </label>
-
-          <input
-            type="file"
-            id="profilePhotoInput"
-            class="hidden-input"
-            accept="image/jpeg,image/png,image/webp"
-          >
-
-        </div>
-
-
-        <h1 id="profileName">
-          Profile Loading...
-        </h1>
-
-        <p class="email" id="profileEmail">
-          Email Loading...
-        </p>
-
-        <span
-          id="verificationBadge"
-          class="verified unverified"
-        >
-          যাচাই হচ্ছে...
-        </span>
-
-
-        <div class="profile-actions">
-
-          <button
-            type="button"
-            class="button"
-            id="editProfileButton"
-          >
-            ✏️ Edit Profile
-          </button>
-
-          <button
-            type="button"
-            class="button secondary"
-            id="reloadProfileButton"
-          >
-            ↻ Refresh
-          </button>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- PROFILE INFORMATION -->
-    <section class="card section">
-
-      <h2>👤 Personal Information</h2>
-
-      <div class="info-grid">
-
-        <div class="info-item">
-          <span>পূর্ণ নাম</span>
-          <strong id="infoName">লোড হচ্ছে...</strong>
-        </div>
-
-        <div class="info-item">
-          <span>Email Address</span>
-          <strong id="infoEmail">লোড হচ্ছে...</strong>
-        </div>
-
-        <div class="info-item">
-          <span>Country</span>
-          <strong id="infoCountry">লোড হচ্ছে...</strong>
-        </div>
-
-        <div class="info-item">
-          <span>Phone Number</span>
-          <strong id="infoPhone">লোড হচ্ছে...</strong>
-        </div>
-
-        <div class="info-item">
-          <span>Account Type</span>
-          <strong id="infoAccountType">Personal</strong>
-        </div>
-
-        <div class="info-item">
-          <span>Account Status</span>
-          <strong id="infoAccountStatus">Checking...</strong>
-        </div>
-
-        <div class="info-item">
-          <span>Registration Date</span>
-          <strong id="infoCreatedAt">লোড হচ্ছে...</strong>
-        </div>
-
-        <div class="info-item">
-          <span>Verification</span>
-          <strong id="infoVerification">Checking...</strong>
-        </div>
-
-      </div>
-
-
-      <!-- EDIT FORM -->
-      <form id="editProfileForm" class="edit-form">
-
-        <h2>✏️ Edit Profile</h2>
-
-        <div class="field">
-
-          <label for="editName">পূর্ণ নাম</label>
-
-          <input
-            type="text"
-            id="editName"
-            minlength="2"
-            maxlength="80"
-            required
-          >
-
-        </div>
-
-
-        <div class="field">
-
-          <label for="editCountry">দেশ</label>
-
-          <input
-            type="text"
-            id="editCountry"
-            maxlength="80"
-          >
-
-        </div>
-
-
-        <div class="field">
-
-          <label for="editPhone">মোবাইল নম্বর</label>
-
-          <input
-            type="tel"
-            id="editPhone"
-            maxlength="20"
-          >
-
-        </div>
-
-
-        <div class="field">
-
-          <label for="editBio">About Me / Bio</label>
-
-          <textarea
-            id="editBio"
-            maxlength="300"
-            placeholder="নিজের সম্পর্কে লিখুন..."
-          ></textarea>
-
-        </div>
-
-
-        <div
-          id="profileStatus"
-          class="status"
-          aria-live="polite"
-        ></div>
-
-
-        <div class="profile-actions">
-
-          <button
-            type="submit"
-            class="button"
-            id="saveProfileButton"
-          >
-            💾 Save Changes
-          </button>
-
-          <button
-            type="button"
-            class="button secondary"
-            id="cancelEditButton"
-          >
-            Cancel
-          </button>
-
-        </div>
-
-      </form>
-
-    </section>
-
-
-    <!-- ACCOUNT SECURITY -->
-    <section class="card section">
-
-      <h2>🔐 Account & Security</h2>
-
-      <p class="account-note">
-        আপনার অ্যাকাউন্ট নিরাপদ রাখতে শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।
-        Gmail Verification সম্পন্ন রাখুন এবং নিজের Login তথ্য অন্যের
-        সঙ্গে শেয়ার করবেন না।
-      </p>
-
-      <div class="profile-actions">
-
-        <button
-          type="button"
-          class="button secondary"
-          id="passwordResetButton"
-        >
-          🔑 Reset Password
-        </button>
-
-        <button
-          type="button"
-          class="button secondary"
-          id="verificationPageButton"
-        >
-          📩 Email Verification
-        </button>
-
-      </div>
-
-      <button
-        type="button"
-        class="danger-button"
-        id="logoutBottomButton"
+    <header>
+      <h1>AYNA BOOK</h1>
+      <p>CONNECT • SHARE • CREATE</p>
+    </header>
+
+    <section class="profile-card">
+
+      <img
+        id="profilePhoto"
+        class="photo"
+        src="icon-192.png"
+        alt="Profile Photo"
       >
-        Logout from AYNA BOOK
+
+      <div id="profileName" class="name">
+        প্রোফাইল লোড হচ্ছে...
+      </div>
+
+      <div id="verificationStatus" class="verified"></div>
+
+      <div class="info">
+
+        <div class="info-row">
+          <span class="info-label">🌍 Country</span>
+          <span id="profileCountry" class="info-value">—</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">📝 About</span>
+          <span id="profileBio" class="info-value bio">—</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">⭐ AYNA BOOK Member</span>
+          <span id="memberSince" class="info-value">—</span>
+        </div>
+
+      </div>
+
+      <button class="button" id="shareProfile">
+        SHARE PROFILE
       </button>
 
+      <button class="button secondary" id="copyProfile">
+        COPY PROFILE LINK
+      </button>
+
+      <div id="profileStatus" class="status"></div>
+
     </section>
 
+    <a href="index.html" class="back">
+      ← AYNA BOOK Home
+    </a>
 
-    <footer>
-      <strong>AYNA BOOK ★</strong>
-      <br>
-      Your Digital World, Your Identity, Your Control.
-      <br>
-      © <span id="currentYear"></span> AYNA BOOK
-    </footer>
+    <div class="footer">
+      AYNA BOOK ★ Global Digital Community
+    </div>
 
   </main>
 
-
-  <!-- FIREBASE PROFILE MODULE -->
   <script type="module">
-
-    import {
-      onAuthStateChanged,
-      updateProfile,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
     import {
       ref,
-      get,
-      update
+      get
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     import {
-      auth,
       database
     } from "./firebase.js";
 
-
-    // =====================================================
-    // 1. DOM HELPERS
-    // =====================================================
-
     const $ = (id) => document.getElementById(id);
 
-    let currentUser = null;
-    let currentProfile = null;
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("uid");
 
-    const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+    const profileURL = window.location.href;
 
-    const ALLOWED_IMAGE_TYPES = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
-
+    function showStatus(message) {
+      $("profileStatus").textContent = message;
+    }
 
     function setText(id, value) {
-      const element = $(id);
-
-      if (element) {
-        element.textContent =
-          value === undefined || value === null || value === ""
-            ? "তথ্য পাওয়া যায়নি"
-            : String(value);
-      }
+      $(id).textContent = value || "—";
     }
 
-
-    function showStatus(message, type = "info") {
-      const box = $("profileStatus");
-
-      box.textContent = message;
-      box.dataset.status = type;
-    }
-
-
-    function setButtonLoading(button, loading, text) {
-      if (loading) {
-        button.dataset.originalText = button.textContent;
-        button.textContent = text;
-        button.disabled = true;
-      } else {
-        button.disabled = false;
-
-        if (button.dataset.originalText) {
-          button.textContent = button.dataset.originalText;
-          delete button.dataset.originalText;
-        }
-      }
-    }
-
-
-    // =====================================================
-    // 2. DATE FORMAT
-    // =====================================================
-
-    function formatDate(timestamp) {
-      if (!timestamp) return "তথ্য পাওয়া যায়নি";
-
-      const date = new Date(timestamp);
-
-      if (Number.isNaN(date.getTime())) {
-        return "তথ্য পাওয়া যায়নি";
-      }
-
-      return date.toLocaleDateString("bn-BD", {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-      });
-    }
-
-
-    // =====================================================
-    // 3. LOAD PROFILE
-    // =====================================================
-
-    async function loadProfile(user) {
-      if (!user) return;
-
-      currentUser = user;
-
-      const snapshot = await get(
-        ref(database, `users/${user.uid}`)
-      );
-
-      currentProfile = snapshot.exists()
-        ? snapshot.val()
-        : {};
-
-      const profile = currentProfile;
-
-      const fullName =
-        profile.fullName ||
-        user.displayName ||
-        "AYNA BOOK User";
-
-      const email = user.email || profile.email || "";
-
-      const country = profile.country || "";
-
-      const phone = profile.phone || "";
-
-      setText("profileName", fullName);
-      setText("profileEmail", email);
-
-      setText("infoName", fullName);
-      setText("infoEmail", email);
-      setText("infoCountry", country);
-      setText("infoPhone", phone);
-      setText("infoAccountType", profile.accountType || "Personal");
-      setText("infoAccountStatus", profile.accountStatus || "Active");
-      setText("infoCreatedAt", formatDate(profile.createdAt));
-      setText(
-        "infoVerification",
-        user.emailVerified ? "Verified" : "Not Verified"
-      );
-
-      const badge = $("verificationBadge");
-
-      if (user.emailVerified) {
-        badge.textContent = "✓ Verified Account";
-        badge.classList.remove("unverified");
-      } else {
-        badge.textContent = "⚠ Email Not Verified";
-        badge.classList.add("unverified");
-      }
-
-      $("editName").value = fullName;
-      $("editCountry").value = country;
-      $("editPhone").value = phone;
-      $("editBio").value = profile.bio || "";
-
-      if (profile.profilePhoto) {
-        $("profilePhotoPreview").src = profile.profilePhoto;
-      }
-
-      if (profile.coverPhoto) {
-        $("coverPreview").src = profile.coverPhoto;
-        $("coverPreview").style.display = "block";
-      }
-
-      if (!snapshot.exists()) {
-        showStatus(
-          "আপনার Firebase Profile Record পাওয়া যায়নি। Database Rules ও Registration পরীক্ষা করুন।",
-          "error"
-        );
-      }
-    }
-
-
-    // =====================================================
-    // 4. AUTHENTICATION LISTENER
-    // =====================================================
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.replace("./login.html");
+    async function loadPublicProfile() {
+      if (!uid || uid.length > 128) {
+        $("profileName").textContent = "প্রোফাইল পাওয়া যায়নি";
+        showStatus("সঠিক প্রোফাইল লিংক পাওয়া যায়নি।");
         return;
       }
 
       try {
-        await loadProfile(user);
-      } catch (error) {
-        console.error("Profile loading error:", error);
-
-        showStatus(
-          "Profile লোড করা যায়নি। Firebase Database Rules পরীক্ষা করুন।",
-          "error"
+        const snapshot = await get(
+          ref(database, "publicProfiles/" + uid)
         );
-      }
-    });
 
-
-    // =====================================================
-    // 5. EDIT PROFILE
-    // =====================================================
-
-    $("editProfileButton").addEventListener("click", () => {
-      $("editProfileForm").classList.add("open");
-
-      $("editProfileForm").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-    });
-
-
-    $("cancelEditButton").addEventListener("click", () => {
-      $("editProfileForm").classList.remove("open");
-
-      if (currentUser) {
-        loadProfile(currentUser);
-      }
-    });
-
-
-    // =====================================================
-    // 6. SAVE PROFILE
-    // =====================================================
-
-    $("editProfileForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      if (!currentUser) {
-        showStatus("প্রথমে Login করুন।", "error");
-        return;
-      }
-
-      const button = $("saveProfileButton");
-
-      setButtonLoading(button, true, "সংরক্ষণ হচ্ছে...");
-
-      try {
-        const fullName = $("editName").value.trim();
-        const country = $("editCountry").value.trim();
-        const phone = $("editPhone").value.trim();
-        const bio = $("editBio").value.trim();
-
-        if (fullName.length < 2) {
-          throw new Error("নাম কমপক্ষে ২ অক্ষরের হতে হবে।");
+        if (!snapshot.exists()) {
+          $("profileName").textContent = "প্রোফাইল পাওয়া যায়নি";
+          showStatus(
+            "এই ব্যবহারকারীর পাবলিক প্রোফাইল এখনো তৈরি হয়নি।"
+          );
+          return;
         }
 
-        if (fullName.length > 80 || bio.length > 300) {
-          throw new Error("আপনার দেওয়া তথ্যের দৈর্ঘ্য সীমা অতিক্রম করেছে।");
+        const profile = snapshot.val();
+
+        setText(
+          "profileName",
+          profile.fullName || "AYNA BOOK User"
+        );
+
+        setText(
+          "profileCountry",
+          profile.country
+        );
+
+        setText(
+          "profileBio",
+          profile.bio
+        );
+
+        if (profile.profilePhoto) {
+          $("profilePhoto").src = profile.profilePhoto;
         }
 
-        await update(
-          ref(database, `users/${currentUser.uid}`),
-          {
-            fullName,
-            country,
-            phone,
-            bio,
-            updatedAt: Date.now()
+        if (profile.createdAt) {
+          const date = new Date(profile.createdAt);
+
+          if (!Number.isNaN(date.getTime())) {
+            $("memberSince").textContent =
+              date.toLocaleDateString("bn-BD");
           }
-        );
+        }
 
-        await updateProfile(currentUser, {
-          displayName: fullName
-        });
+        $("verificationStatus").textContent =
+          profile.publicVerified === true
+            ? "✓ Verified Public Profile"
+            : "AYNA BOOK Member";
 
-        await loadProfile(currentUser);
+        document.title =
+          (profile.fullName || "Profile") + " | AYNA BOOK";
 
-        showStatus(
-          "আপনার Profile সফলভাবে আপডেট হয়েছে।",
-          "success"
-        );
-
-        $("editProfileForm").classList.remove("open");
+        showStatus("প্রোফাইল সফলভাবে লোড হয়েছে।");
 
       } catch (error) {
-        console.error("Profile update error:", error);
-
+        console.error(error);
+        $("profileName").textContent = "লোড করা যায়নি";
         showStatus(
-          error.message || "Profile আপডেট করা যায়নি।",
-          "error"
-        );
-
-      } finally {
-        setButtonLoading(button, false);
-      }
-    });
-
-
-    // =====================================================
-    // 7. LOCAL IMAGE PREVIEW
-    // =====================================================
-
-    function previewImage(inputId, previewId) {
-      const input = $(inputId);
-      const preview = $(previewId);
-
-      input.addEventListener("change", () => {
-        const file = input.files?.[0];
-
-        if (!file) return;
-
-        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-          showStatus(
-            "শুধু JPG, PNG অথবা WebP ছবি ব্যবহার করুন।",
-            "error"
-          );
-
-          input.value = "";
-          return;
-        }
-
-        if (file.size > MAX_IMAGE_SIZE) {
-          showStatus(
-            "ছবির সর্বোচ্চ সাইজ ৫ MB হতে হবে।",
-            "error"
-          );
-
-          input.value = "";
-          return;
-        }
-
-        const oldUrl = preview.dataset.objectUrl;
-
-        if (oldUrl) {
-          URL.revokeObjectURL(oldUrl);
-        }
-
-        const objectUrl = URL.createObjectURL(file);
-
-        preview.src = objectUrl;
-        preview.dataset.objectUrl = objectUrl;
-
-        if (previewId === "coverPreview") {
-          preview.style.display = "block";
-        }
-
-        showStatus(
-          "ছবির Preview দেখা যাচ্ছে। স্থায়ীভাবে সংরক্ষণ করতে Media Storage সংযোগ প্রয়োজন।",
-          "info"
-        );
-      });
-    }
-
-
-    previewImage(
-      "profilePhotoInput",
-      "profilePhotoPreview"
-    );
-
-    previewImage(
-      "coverPhotoInput",
-      "coverPreview"
-    );
-
-
-    // =====================================================
-    // 8. REFRESH PROFILE
-    // =====================================================
-
-    $("reloadProfileButton").addEventListener("click", async () => {
-      if (!currentUser) return;
-
-      try {
-        await currentUser.reload();
-        await loadProfile(currentUser);
-
-        showStatus(
-          "Profile Refresh সম্পন্ন হয়েছে।",
-          "success"
-        );
-
-      } catch (error) {
-        showStatus(
-          "Profile Refresh করা যায়নি।",
-          "error"
-        );
-      }
-    });
-
-
-    // =====================================================
-    // 9. PASSWORD RESET
-    // =====================================================
-
-    $("passwordResetButton").addEventListener("click", () => {
-      window.location.href = "./forgot-password.html";
-    });
-
-
-    // =====================================================
-    // 10. EMAIL VERIFICATION PAGE
-    // =====================================================
-
-    $("verificationPageButton").addEventListener("click", () => {
-      window.location.href = "./verify-email.html";
-    });
-
-
-    // =====================================================
-    // 11. HOME PAGE
-    // =====================================================
-
-    $("homeButton").addEventListener("click", () => {
-      window.location.href = "./index.html";
-    });
-
-
-    // =====================================================
-    // 12. LOGOUT
-    // =====================================================
-
-    async function performLogout() {
-      const confirmation = window.confirm(
-        "আপনি কি AYNA BOOK থেকে Logout করতে চান?"
-      );
-
-      if (!confirmation) return;
-
-      try {
-        await signOut(auth);
-
-        window.location.replace("./login.html");
-
-      } catch (error) {
-        showStatus(
-          error.message || "Logout করা যায়নি।",
-          "error"
+          "প্রোফাইল লোড করতে সমস্যা হয়েছে। Firebase Rules পরীক্ষা করুন।"
         );
       }
     }
 
+    $("copyProfile").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(profileURL);
+        showStatus("প্রোফাইল লিংক কপি হয়েছে।");
+      } catch (error) {
+        showStatus("লিংক কপি করা যায়নি।");
+      }
+    });
 
-    $("logoutButton").addEventListener(
-      "click",
-      performLogout
-    );
+    $("shareProfile").addEventListener("click", async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "AYNA BOOK Profile",
+            text: "আমার AYNA BOOK প্রোফাইল দেখুন",
+            url: profileURL
+          });
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            showStatus("শেয়ার করা যায়নি।");
+          }
+        }
+      } else {
+        try {
+          await navigator.clipboard.writeText(profileURL);
+          showStatus("প্রোফাইল লিংক কপি হয়েছে।");
+        } catch (error) {
+          showStatus("শেয়ার সুবিধা পাওয়া যাচ্ছে না।");
+        }
+      }
+    });
 
-    $("logoutBottomButton").addEventListener(
-      "click",
-      performLogout
-    );
-
-
-    // =====================================================
-    // 13. PAGE INITIALIZATION
-    // =====================================================
-
-    $("currentYear").textContent =
-      new Date().getFullYear();
-
-    console.info(
-      "AYNA BOOK ★ Profile Page Initialized."
-    );
-
+    loadPublicProfile();
   </script>
 
 </body>
