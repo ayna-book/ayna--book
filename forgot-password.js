@@ -1,174 +1,165 @@
-// =========================================================
-// AYNA BOOK
-// FORGOT PASSWORD CONTROLLER
-// File: forgot-password.js
-// =========================================================
 
-import { resetPassword } from "./auth.js";
+/* ============================================================
+   AYNA BOOK ★
+   FILE: forgot-password.js
+   FIREBASE PASSWORD RESET SYSTEM
 
+   Firebase SDK: 10.12.2
 
-// =========================================================
-// ELEMENTS
-// =========================================================
+   কাজ:
+   1. Email validation
+   2. Firebase password reset email
+   3. বাংলা error messages
+   4. Loading and success status
+   ============================================================ */
 
-const forgotPasswordForm =
-  document.getElementById("forgotPasswordForm");
+import {
+  auth,
+  authPersistenceReady
+} from "./firebase.js";
 
-const emailInput =
-  document.getElementById("email");
+import {
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const resetButton =
-  document.getElementById("resetButton");
+/* ------------------------------------------------------------
+   1. HTML ELEMENTS
+------------------------------------------------------------ */
 
-const messageBox =
-  document.getElementById("message");
+const resetForm = document.getElementById("resetForm");
+const emailInput = document.getElementById("email");
+const resetButton = document.getElementById("resetButton");
+const resetMessage = document.getElementById("resetMessage");
 
+/* ------------------------------------------------------------
+   2. MESSAGE HELPER
+------------------------------------------------------------ */
 
-// =========================================================
-// MESSAGE FUNCTION
-// =========================================================
+function showMessage(message, type = "info") {
+  resetMessage.textContent = message;
 
-function showMessage(text, type = "error") {
+  const colors = {
+    success: "#32d583",
+    error: "#ff6464",
+    info: "#ffd700"
+  };
 
-  if (!messageBox) return;
-
-  messageBox.textContent = text;
-
-  messageBox.className =
-    "message show " + type;
+  resetMessage.style.color = colors[type] || colors.info;
 }
 
+/* ------------------------------------------------------------
+   3. LOADING STATUS
+------------------------------------------------------------ */
 
-// =========================================================
-// FORM SUBMIT
-// =========================================================
+function setLoading(loading) {
+  resetButton.disabled = loading;
 
-if (forgotPasswordForm) {
+  resetButton.textContent = loading
+    ? "ইমেইল পাঠানো হচ্ছে..."
+    : "★ Reset Password Link পাঠান";
+}
 
-  forgotPasswordForm.addEventListener(
-    "submit",
-    async function (event) {
+/* ------------------------------------------------------------
+   4. ERROR HANDLER
+------------------------------------------------------------ */
 
-      event.preventDefault();
+function getErrorMessage(error) {
+  const messages = {
+    "auth/invalid-email":
+      "সঠিক ইমেইল ঠিকানা লিখুন।",
 
+    "auth/user-not-found":
+      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
 
-      // ---------------------------------------------------
-      // GET EMAIL
-      // ---------------------------------------------------
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
 
-      const email =
-        emailInput.value.trim();
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
 
+    "auth/operation-not-allowed":
+      "Firebase Console-এ Email/Password Authentication চালু করুন।"
+  };
 
-      // ---------------------------------------------------
-      // VALIDATE EMAIL
-      // ---------------------------------------------------
+  return messages[error.code] ||
+    "Reset Email পাঠানো যায়নি। আবার চেষ্টা করুন।";
+}
 
-      if (!email) {
+/* ------------------------------------------------------------
+   5. PASSWORD RESET FORM
+------------------------------------------------------------ */
 
-        showMessage(
-          "Please enter your email address.",
-          "error"
-        );
+resetForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-        emailInput.focus();
+  if (resetButton.disabled) return;
 
-        return;
-      }
+  try {
+    setLoading(true);
 
+    showMessage(
+      "Firebase সংযোগ প্রস্তুত হচ্ছে...",
+      "info"
+    );
 
-      // ---------------------------------------------------
-      // BASIC EMAIL CHECK
-      // ---------------------------------------------------
+    await authPersistenceReady;
 
-      if (
-        !email.includes("@") ||
-        !email.includes(".")
-      ) {
+    const email = emailInput.value.trim().toLowerCase();
 
-        showMessage(
-          "Please enter a valid email address.",
-          "error"
-        );
-
-        emailInput.focus();
-
-        return;
-      }
-
-
-      // ---------------------------------------------------
-      // DISABLE BUTTON
-      // ---------------------------------------------------
-
-      resetButton.disabled = true;
-
-      resetButton.textContent =
-        "Sending...";
-
-
-      // ---------------------------------------------------
-      // SEND RESET EMAIL
-      // ---------------------------------------------------
-
-      try {
-
-        const result =
-          await resetPassword(email);
-
-
-        // -------------------------------------------------
-        // SUCCESS
-        // -------------------------------------------------
-
-        if (result.success) {
-
-          showMessage(
-            "Password reset email sent successfully. Please check your inbox and Spam/Junk folder.",
-            "success"
-          );
-
-          emailInput.value = "";
-
-          return;
-        }
-
-
-        // -------------------------------------------------
-        // FAILED
-        // -------------------------------------------------
-
-        showMessage(
-          result.message ||
-          "Unable to send password reset email. Please try again.",
-          "error"
-        );
-
-
-      } catch (error) {
-
-        console.error(
-          "AYNA BOOK Password Reset Error:",
-          error
-        );
-
-
-        showMessage(
-          "An unexpected error occurred. Please try again.",
-          "error"
-        );
-
-
-      } finally {
-
-        resetButton.disabled = false;
-
-        resetButton.textContent =
-          "Send Reset Email";
-
-      }
-
+    if (!email) {
+      throw new Error("আপনার ইমেইল ঠিকানা লিখুন।");
     }
-  );
 
-}
+    /* --------------------------------------------------------
+       SEND PASSWORD RESET EMAIL
+    -------------------------------------------------------- */
+
+    showMessage(
+      "পাসওয়ার্ড পরিবর্তনের লিংক পাঠানো হচ্ছে...",
+      "info"
+    );
+
+    await sendPasswordResetEmail(auth, email);
+
+    showMessage(
+      "অনুরোধ সফল হয়েছে। আপনার ইমেইল Inbox ও Spam ফোল্ডার পরীক্ষা করুন।",
+      "success"
+    );
+
+    resetForm.reset();
+
+  } catch (error) {
+    console.error(
+      "AYNA BOOK Password Reset Error:",
+      error
+    );
+
+    showMessage(
+      getErrorMessage(error),
+      "error"
+    );
+
+  } finally {
+    setLoading(false);
+  }
+});
+
+/* ------------------------------------------------------------
+   6. INITIALIZATION
+------------------------------------------------------------ */
+
+authPersistenceReady
+  .then(() => {
+    console.log("AYNA BOOK Password Reset Ready.");
+  })
+  .catch((error) => {
+    console.error(
+      "AYNA BOOK Firebase Auth Error:",
+      error
+    );
+
+    showMessage(
+      "Firebase Authentication প্রস্তুত হয়নি।",
+      "error"
+    );
+  });
