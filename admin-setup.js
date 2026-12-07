@@ -1,129 +1,69 @@
 
-/* ============================================================
-   AYNA BOOK ★
-   FILE #36: admin-setup.js
+/* =========================================================
+   AYNA BOOK — ADMIN SETUP
+   FILE: admin-setup.js
 
-   FIRST ADMIN SETUP
-   Firebase Admin SDK
-   Custom Claims
-   Secure Server-side Authorization
+   কাজ:
+   1. Firebase Admin SDK চালু করা
+   2. Admin Gmail দিয়ে Firebase user খোঁজা
+   3. admin: true Custom Claim সেট করা
 
-   Firebase Project: ayna-book
-   Node.js: 20+
-   ============================================================ */
+   এটি শুধু একবার চালাবেন।
+   ========================================================= */
 
-import {
-  initializeApp,
-  applicationDefault
-} from "firebase-admin/app";
+const admin = require("firebase-admin");
+const serviceAccount = require("./serviceAccountKey.json");
 
-import {
-  getAuth
-} from "firebase-admin/auth";
+// ১. এখানে আপনার Admin Gmail বসান
+const ADMIN_EMAIL = "YOUR_ADMIN_GMAIL@gmail.com";
 
-// ============================================================
-// CONFIGURATION
-// ============================================================
+// ২. সঠিক Firebase Project যাচাই করুন
+const EXPECTED_PROJECT_ID = "ayna-c4ed8";
 
-const PROJECT_ID = "ayna-book";
-
-const ADMIN_UID = process.env.AYNA_ADMIN_UID;
-
-const CONFIRMATION =
-  process.env.CONFIRM_ADMIN_SETUP;
-
-// ============================================================
-// SAFETY CHECKS
-// ============================================================
-
-if (!ADMIN_UID) {
-  throw new Error(
-    "Missing AYNA_ADMIN_UID environment variable."
-  );
+// ৩. Firebase Admin চালু
+if (serviceAccount.project_id !== EXPECTED_PROJECT_ID) {
+  console.error("❌ ভুল Firebase Project!");
+  console.error("Service Account Project:", serviceAccount.project_id);
+  console.error("Expected Project:", EXPECTED_PROJECT_ID);
+  process.exit(1);
 }
 
-if (CONFIRMATION !== "YES") {
-  throw new Error(
-    "Set CONFIRM_ADMIN_SETUP=YES to confirm."
-  );
-}
-
-if (ADMIN_UID.length < 10) {
-  throw new Error(
-    "The supplied Firebase UID looks invalid."
-  );
-}
-
-// ============================================================
-// FIREBASE ADMIN INITIALIZATION
-// ============================================================
-
-initializeApp({
-  credential: applicationDefault(),
-  projectId: PROJECT_ID
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount)
 });
 
-const adminAuth = getAuth();
-
-// ============================================================
-// CREATE FIRST ADMIN
-// ============================================================
-
-async function setupFirstAdmin() {
-
+// ৪. Admin Claim সেট
+async function setupAdmin() {
   try {
-
-    // Find the existing Firebase Auth user
-    const user = await adminAuth.getUser(ADMIN_UID);
-
-    if (!user.emailVerified) {
-      throw new Error(
-        "The selected account email is not verified."
-      );
+    if (
+      !ADMIN_EMAIL ||
+      ADMIN_EMAIL === "YOUR_ADMIN_GMAIL@gmail.com"
+    ) {
+      throw new Error("প্রথমে ADMIN_EMAIL-এ আপনার Gmail বসান।");
     }
 
-    // Preserve existing custom claims
+    const user = await admin.auth().getUserByEmail(ADMIN_EMAIL);
+
+    // আগের Custom Claims অক্ষত রেখে admin যোগ
     const existingClaims = user.customClaims || {};
 
-    // Assign admin claim
-    const updatedClaims = {
+    await admin.auth().setCustomUserClaims(user.uid, {
       ...existingClaims,
       admin: true
-    };
+    });
 
-    await adminAuth.setCustomUserClaims(
-      ADMIN_UID,
-      updatedClaims
-    );
-
-    // Force the account to obtain a fresh ID token
-    await adminAuth.revokeRefreshTokens(ADMIN_UID);
-
-    console.log("----------------------------------");
-    console.log("AYNA BOOK ADMIN SETUP SUCCESSFUL");
-    console.log("----------------------------------");
-    console.log("Project:", PROJECT_ID);
-    console.log("UID:", ADMIN_UID);
-    console.log("Admin Claim:", true);
-    console.log("Email Verified:", user.emailVerified);
-    console.log("----------------------------------");
-    console.log(
-      "Sign in again to refresh the ID token."
-    );
+    console.log("✅ AYNA BOOK Admin সফলভাবে সেট হয়েছে!");
+    console.log("Email:", user.email);
+    console.log("UID:", user.uid);
+    console.log("Admin Claim: true");
+    console.log("এখন নতুন করে Login করুন বা ID Token Refresh করুন।");
 
   } catch (error) {
-
-    console.error(
-      "AYNA BOOK ADMIN SETUP FAILED:",
-      error.message
-    );
-
+    console.error("❌ Admin Setup ব্যর্থ:", error.message);
     process.exitCode = 1;
+  } finally {
+    await admin.app().delete();
   }
 }
 
-// ============================================================
-// RUN
-// ============================================================
-
-await setupFirstAdmin();
+setupAdmin();
