@@ -5,20 +5,40 @@
    FIREBASE EMAIL / PASSWORD LOGIN
    Firebase SDK: 10.12.2
 
-   IMPROVEMENTS:
-   1. Actual Firebase Error Code
-   2. Better Error Diagnosis
+   DATABASE: CLOUD FIRESTORE ONLY
+
+   FEATURES:
+   1. Firebase Email / Password Login
+   2. Remember Me
    3. Email Verification
-   4. Account Status Check
+   4. Firestore Account Status Check
    5. Login Activity
-   6. Safe Authentication Handling
+   6. Last Login Time
+   7. Safe Authentication Handling
+   8. Existing Login Check
+   ============================================================ */
+
+
+/* ============================================================
+   1. FIREBASE IMPORTS
    ============================================================ */
 
 import {
   auth,
   db,
-  authPersistenceReady
+  authPersistenceReady,
+  doc,
+  getDoc,
+  updateDoc,
+  collection,
+  addDoc,
+  serverTimestamp
 } from "./firebase.js";
+
+
+/* ============================================================
+   2. AUTH IMPORTS
+   ============================================================ */
 
 import {
   signInWithEmailAndPassword,
@@ -29,30 +49,26 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import {
-  ref,
-  get,
-  update,
-  push,
-  set,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
 
 /* ============================================================
-   1. HTML ELEMENTS
+   3. HTML ELEMENTS
    ============================================================ */
 
 const loginForm = document.getElementById("loginForm");
+
 const emailInput = document.getElementById("loginEmail");
+
 const passwordInput = document.getElementById("loginPassword");
+
 const rememberMe = document.getElementById("rememberMe");
+
 const loginButton = document.getElementById("loginButton");
+
 const messageBox = document.getElementById("loginMessage");
 
 
 /* ============================================================
-   2. MESSAGE SYSTEM
+   4. MESSAGE SYSTEM
    ============================================================ */
 
 function showMessage(message, type = "error") {
@@ -63,24 +79,29 @@ function showMessage(message, type = "error") {
   }
 
   messageBox.textContent = message;
+
   messageBox.className = "message " + type;
+
   messageBox.style.display = "block";
 
 }
+
 
 function clearMessage() {
 
   if (!messageBox) return;
 
   messageBox.textContent = "";
+
   messageBox.className = "message";
+
   messageBox.style.display = "none";
 
 }
 
 
 /* ============================================================
-   3. BUTTON LOADING
+   5. BUTTON LOADING
    ============================================================ */
 
 function setLoading(loading) {
@@ -97,15 +118,17 @@ function setLoading(loading) {
 
 
 /* ============================================================
-   4. ACTUAL FIREBASE ERROR DIAGNOSIS
+   6. FIREBASE ERROR DIAGNOSIS
    ============================================================ */
 
 function getLoginError(error) {
 
   const code = error?.code || "unknown";
+
   const message = error?.message || "";
 
   console.error("Firebase Error Code:", code);
+
   console.error("Firebase Error Message:", message);
 
   switch (code) {
@@ -119,7 +142,7 @@ function getLoginError(error) {
       return "Email অথবা Password সঠিক নয়।";
 
     case "auth/user-disabled":
-      return "এই অ্যাকাউন্টটি Firebase থেকে নিষ্ক্রিয় করা হয়েছে।";
+      return "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।";
 
     case "auth/too-many-requests":
       return "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
@@ -128,28 +151,25 @@ function getLoginError(error) {
       return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
 
     case "auth/api-key-not-valid":
-      return "Firebase API Key ভুল। firebase.js-এর Configuration পরীক্ষা করুন।";
+    case "auth/invalid-api-key":
+      return "Firebase API Key ভুল। firebase.js পরীক্ষা করুন।";
 
     case "auth/operation-not-allowed":
       return "Firebase Console-এ Email/Password Authentication চালু করুন।";
 
     case "auth/unauthorized-domain":
-      return "Firebase Authentication-এর Authorized Domains-এ ayna-book.github.io যোগ করুন।";
-
-    case "auth/invalid-api-key":
-      return "Firebase API Key সঠিক নয়।";
+      return "Firebase Authorized Domains-এ ayna-book.github.io যোগ করুন।";
 
     case "auth/app-not-authorized":
       return "এই ওয়েব অ্যাপ Firebase ব্যবহারের অনুমতি পাচ্ছে না।";
 
-    case "auth/operation-not-supported-in-this-environment":
-      return "এই Browser-এ Authentication সমর্থিত নয়।";
+    case "permission-denied":
+    case "firestore/permission-denied":
+      return "Firestore Rules অনুমতি দিচ্ছে না।";
 
-    case "auth/invalid-app-credential":
-      return "Firebase App Configuration যাচাই করুন।";
-
-    case "database/permission-denied":
-      return "Realtime Database Rules অনুমতি দিচ্ছে না।";
+    case "unavailable":
+    case "firestore/unavailable":
+      return "Firestore সার্ভার পাওয়া যাচ্ছে না। ইন্টারনেট পরীক্ষা করুন।";
 
     default:
       return "Login ব্যর্থ হয়েছে। Error Code: " + code +
@@ -161,33 +181,87 @@ function getLoginError(error) {
 
 
 /* ============================================================
-   5. LOGIN ACTIVITY
+   7. ACCOUNT STATUS CHECK
+   CLOUD FIRESTORE
+   ============================================================ */
+
+async function checkAccountStatus(user) {
+
+  const userRef = doc(db, "users", user.uid);
+
+  const snapshot = await getDoc(userRef);
+
+  // Profile document does not exist yet.
+  if (!snapshot.exists()) {
+
+    return {
+      allowed: true,
+      profileMissing: true,
+      profile: null
+    };
+
+  }
+
+  const profile = snapshot.data();
+
+  const status = String(profile.status || "active").toLowerCase();
+
+  if (
+    status === "suspended" ||
+    status === "blocked" ||
+    status === "disabled" ||
+    profile.disabled === true
+  ) {
+
+    return {
+      allowed: false,
+      reason: "এই অ্যাকাউন্টটি সাময়িকভাবে বন্ধ রয়েছে। AYNA BOOK Support-এর সঙ্গে যোগাযোগ করুন।"
+    };
+
+  }
+
+  return {
+    allowed: true,
+    profileMissing: false,
+    profile
+  };
+
+}
+
+
+/* ============================================================
+   8. LOGIN ACTIVITY
+   CLOUD FIRESTORE SUBCOLLECTION
+
+   Path:
+   users/{uid}/loginActivity/{activityId}
    ============================================================ */
 
 async function recordLoginActivity(user) {
 
+  // Save login activity
   try {
 
-    const activityRef = push(
-      ref(db, `loginActivity/${user.uid}`)
+    const activityCollection = collection(
+      db,
+      "users",
+      user.uid,
+      "loginActivity"
     );
 
-    await set(activityRef, {
+    await addDoc(activityCollection, {
 
       uid: user.uid,
+
       email: user.email || "",
+
       event: "login",
+
       createdAt: serverTimestamp(),
+
       userAgent: navigator.userAgent.slice(0, 250)
 
     });
-
-    await update(
-      ref(db, `users/${user.uid}`),
-      {
-        lastLoginAt: serverTimestamp()
-      }
-    );
 
   } catch (error) {
 
@@ -198,80 +272,101 @@ async function recordLoginActivity(user) {
 
   }
 
-}
 
+  // Update last login time in user profile
+  try {
 
-/* ============================================================
-   6. ACCOUNT STATUS CHECK
-   ============================================================ */
+    const userRef = doc(db, "users", user.uid);
 
-async function checkAccountStatus(user) {
+    await updateDoc(userRef, {
 
-  const userRef = ref(db, `users/${user.uid}`);
-  const snapshot = await get(userRef);
+      lastLoginAt: serverTimestamp()
 
-  if (!snapshot.exists()) {
+    });
 
-    return {
-      allowed: true,
-      profileMissing: true
-    };
+  } catch (error) {
 
-  }
-
-  const profile = snapshot.val();
-
-  if (
-    profile.status === "suspended" ||
-    profile.status === "blocked" ||
-    profile.disabled === true
-  ) {
-
-    return {
-      allowed: false,
-      reason: "এই অ্যাকাউন্টটি সাময়িকভাবে বন্ধ রয়েছে।"
-    };
+    console.warn(
+      "Last login time could not be updated:",
+      error
+    );
 
   }
-
-  return {
-    allowed: true,
-    profileMissing: false
-  };
 
 }
 
 
 /* ============================================================
-   7. LOGIN FORM SUBMIT
+   9. EMAIL VERIFICATION
    ============================================================ */
 
-loginForm?.addEventListener("submit", async event => {
+async function verifyUserEmail(user) {
+
+  await user.reload();
+
+  if (user.emailVerified) {
+
+    return true;
+
+  }
+
+  try {
+
+    await sendEmailVerification(user);
+
+  } catch (error) {
+
+    console.warn(
+      "Verification email sending failed:",
+      error
+    );
+
+  }
+
+  return false;
+
+}
+
+
+/* ============================================================
+   10. LOGIN FORM SUBMIT
+   ============================================================ */
+
+loginForm?.addEventListener("submit", async (event) => {
 
   event.preventDefault();
 
   clearMessage();
 
   const email = emailInput?.value.trim().toLowerCase() || "";
+
   const password = passwordInput?.value || "";
 
+
+  // Validate input
   if (!email || !password) {
 
     showMessage("Email এবং Password দুটোই লিখুন।");
+
     return;
 
   }
 
+
+  // Check internet
   if (!navigator.onLine) {
 
     showMessage("ইন্টারনেট সংযোগ নেই।");
+
     return;
 
   }
+
 
   setLoading(true);
 
   let loginUser = null;
+
 
   try {
 
@@ -280,11 +375,15 @@ loginForm?.addEventListener("submit", async event => {
     await authPersistenceReady;
 
     if (!auth || !db) {
-      throw new Error("Firebase Auth অথবা Database পাওয়া যায়নি।");
+
+      throw new Error(
+        "Firebase Authentication অথবা Firestore পাওয়া যায়নি।"
+      );
+
     }
 
 
-    /* B. PERSISTENCE */
+    /* B. REMEMBER ME PERSISTENCE */
 
     await setPersistence(
       auth,
@@ -294,7 +393,7 @@ loginForm?.addEventListener("submit", async event => {
     );
 
 
-    /* C. SIGN IN */
+    /* C. FIREBASE LOGIN */
 
     const credential = await signInWithEmailAndPassword(
       auth,
@@ -307,28 +406,16 @@ loginForm?.addEventListener("submit", async event => {
 
     /* D. EMAIL VERIFICATION */
 
-    await loginUser.reload();
+    const isVerified = await verifyUserEmail(loginUser);
 
-    if (!loginUser.emailVerified) {
-
-      try {
-
-        await sendEmailVerification(loginUser);
-
-      } catch (verificationError) {
-
-        console.warn(
-          "Verification email could not be sent:",
-          verificationError
-        );
-
-      }
+    if (!isVerified) {
 
       await signOut(auth);
+
       loginUser = null;
 
       showMessage(
-        "আপনার Email এখনো Verify হয়নি। Gmail Inbox অথবা Spam Folder দেখুন। প্রয়োজন হলে নতুন Verification Link পাঠান।"
+        "আপনার Email এখনো Verify হয়নি। Gmail Inbox অথবা Spam Folder দেখুন। নতুন Verification Link পাঠানোর চেষ্টা করা হয়েছে।"
       );
 
       return;
@@ -336,16 +423,18 @@ loginForm?.addEventListener("submit", async event => {
     }
 
 
-    /* E. ACCOUNT STATUS */
+    /* E. FIRESTORE ACCOUNT STATUS */
 
     const account = await checkAccountStatus(loginUser);
 
     if (!account.allowed) {
 
       await signOut(auth);
+
       loginUser = null;
 
       showMessage(account.reason);
+
       return;
 
     }
@@ -356,12 +445,15 @@ loginForm?.addEventListener("submit", async event => {
     await recordLoginActivity(loginUser);
 
 
-    /* G. SUCCESS */
+    /* G. LOGIN SUCCESS */
 
     showMessage(
       "স্বাগতম! AYNA BOOK-এ Login সফল হয়েছে।",
       "success"
     );
+
+
+    /* H. REDIRECT */
 
     window.setTimeout(() => {
 
@@ -372,22 +464,26 @@ loginForm?.addEventListener("submit", async event => {
 
   } catch (error) {
 
-    console.error("AYNA BOOK LOGIN ERROR:", error);
+    console.error(
+      "AYNA BOOK LOGIN ERROR:",
+      error
+    );
 
-    /*
-      Do not leave a partially authenticated session
-      when an account check fails.
-    */
 
-    if (
-      loginUser &&
-      !loginUser.emailVerified
-    ) {
+    // Clear session if a post-login check failed
+    if (loginUser) {
 
       try {
+
         await signOut(auth);
+
       } catch (signOutError) {
-        console.warn(signOutError);
+
+        console.warn(
+          "Sign out error:",
+          signOutError
+        );
+
       }
 
     }
@@ -404,7 +500,7 @@ loginForm?.addEventListener("submit", async event => {
 
 
 /* ============================================================
-   8. EXISTING LOGIN CHECK
+   11. EXISTING LOGIN CHECK
    ============================================================ */
 
 async function checkExistingLogin() {
@@ -419,32 +515,60 @@ async function checkExistingLogin() {
 
     await user.reload();
 
-    if (user.emailVerified) {
 
-      window.location.replace("./index.html");
-
-    } else {
+    // Unverified account cannot enter dashboard
+    if (!user.emailVerified) {
 
       await signOut(auth);
 
+      return;
+
     }
+
+
+    // Check account status before redirect
+    const account = await checkAccountStatus(user);
+
+    if (!account.allowed) {
+
+      await signOut(auth);
+
+      showMessage(account.reason);
+
+      return;
+
+    }
+
+
+    // Existing valid login
+    window.location.replace("./index.html");
+
 
   } catch (error) {
 
     console.warn(
-      "Existing login check:",
+      "Existing login check failed:",
       error
     );
+
+    if (
+      error?.code === "permission-denied" ||
+      error?.code === "firestore/permission-denied"
+    ) {
+
+      showMessage(
+        "অ্যাকাউন্ট যাচাই করা যাচ্ছে না। Firestore Rules পরীক্ষা করুন।"
+      );
+
+    }
 
   }
 
 }
 
-checkExistingLogin();
-
 
 /* ============================================================
-   9. NETWORK STATUS
+   12. NETWORK STATUS
    ============================================================ */
 
 window.addEventListener("offline", () => {
@@ -452,6 +576,7 @@ window.addEventListener("offline", () => {
   showMessage("ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে।");
 
 });
+
 
 window.addEventListener("online", () => {
 
@@ -461,5 +586,13 @@ window.addEventListener("online", () => {
 
 
 /* ============================================================
+   13. START EXISTING LOGIN CHECK
+   ============================================================ */
+
+checkExistingLogin();
+
+
+/* ============================================================
    END OF AYNA BOOK LOGIN.JS
+   CLOUD FIRESTORE VERSION
    ============================================================ */
