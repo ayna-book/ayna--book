@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090d">
+
+  <title>My Profile QR | AYNA BOOK ★</title>
+
+  <style>
+    :root {
+      --gold: #ffd700;
+      --blue: #075fe8;
+      --white: #ffffff;
+      --muted: #b9c1d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 12px;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at top, #17264b, transparent 55%),
+        #050609;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: auto;
+    }
+
+    header {
+      padding: 18px 0 25px;
+      text-align: center;
+      color: var(--gold);
+      font-size: 27px;
+      font-weight: 900;
+    }
+
+    .card {
+      padding: 24px 17px;
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #151b2b, #080b13);
+      box-shadow: 0 0 25px #ffd70030;
+      text-align: center;
+    }
+
+    h1 {
+      color: var(--gold);
+      font-size: 23px;
+    }
+
+    .description {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .profile-name {
+      margin: 20px 0 12px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .qr-frame {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: min(100%, 310px);
+      min-height: 310px;
+      margin: 15px auto;
+      padding: 14px;
+      border: 3px solid var(--gold);
+      border-radius: 15px;
+      background: white;
+    }
+
+    #profileQrCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .button {
+      width: 100%;
+      min-height: 51px;
+      margin-top: 13px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(135deg, #0867ff, #003b9e);
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .secondary {
+      background: #202b43;
+    }
+
+    .message {
+      min-height: 28px;
+      margin-top: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header>🌐 AYNA BOOK ★</header>
+
+    <section class="card">
+
+      <h1>My AYNA BOOK QR</h1>
+
+      <p class="description">
+        আপনার QR Code স্ক্যান করে অন্যরা আপনার
+        অনুমোদিত Public Profile দেখতে পারবে।
+      </p>
+
+      <div id="profileName" class="profile-name">
+        Profile Loading...
+      </div>
+
+      <div class="qr-frame">
+        <canvas id="profileQrCanvas"></canvas>
+      </div>
+
+      <button
+        type="button"
+        id="generateQrButton"
+        class="button"
+      >
+        🔄 QR Code তৈরি করুন
+      </button>
+
+      <button
+        type="button"
+        id="downloadQrButton"
+        class="button"
+      >
+        ⬇ QR Code Download
+      </button>
+
+      <button
+        type="button"
+        id="shareQrButton"
+        class="button"
+      >
+        ↗ QR Code Share
+      </button>
+
+      <button
+        type="button"
+        class="button secondary"
+        onclick="window.location.href='./profile-settings.html'"
+      >
+        🔐 Privacy Settings
+      </button>
+
+      <button
+        type="button"
+        class="button secondary"
+        onclick="window.location.href='./profile.html'"
+      >
+        ← My Profile
+      </button>
+
+      <div
+        id="qrMessage"
+        class="message"
+        role="status"
+        aria-live="polite"
+      >
+        QR Code প্রস্তুত হচ্ছে...
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      AYNA BOOK ★ — Connect • Share • Create
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script type="module" src="./profile-qr.js"></script>
+
+</body>
+</html>
