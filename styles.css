@@ -1,26 +1,41 @@
 
-/* =====================================================
-   AYNA BOOK ★
+/* ============================================================
+   AYNA BOOK ★ MASTER EDITION
    FILE: style.css
-   DESIGN: 24K GOLD + DARK NAVY
-   TOTAL PAGES: 10
-   ===================================================== */
+   DESIGN: 24K GOLD + BLACK + WHITE
+   LAYOUT: 10 RESPONSIVE PAGES
+   ============================================================ */
+
+/* 1. GLOBAL VARIABLES */
 
 :root {
-  --gold: #ffd700;
-  --gold-light: #ffe978;
-  --gold-dark: #9b7200;
-  --navy: #10264a;
-  --blue: #174b91;
-  --black: #08090d;
-  --panel: #141722;
-  --white: #ffffff;
-  --muted: #b9bdc8;
-  --border: #80651b;
+  --gold: #FFD700;
+  --gold-light: #FFF1A8;
+  --gold-dark: #B8860B;
+  --gold-border: #80651B;
+
+  --black: #050505;
+  --black-soft: #0B0B0D;
+  --panel: #111116;
+  --panel-light: #181820;
+
+  --white: #FFFFFF;
+  --gray: #B8B8B8;
+
+  --blue: #123D75;
+  --blue-light: #1D5AA0;
+
+  --radius: 13px;
+  --shadow: 0 5px 20px rgba(0,0,0,.45);
 }
+
+
+/* 2. RESET */
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
@@ -28,182 +43,245 @@ html {
 }
 
 body {
-  margin: 0;
+  min-height: 100vh;
   background: var(--black);
   color: var(--white);
-  font-family: Arial, "Noto Sans Bengali", sans-serif;
+  font-family:
+    "Noto Sans Bengali",
+    "Segoe UI",
+    Arial,
+    sans-serif;
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.65;
+  overflow-x: hidden;
 }
 
-/* HEADER */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+
+/* 3. GLOBAL HEADER */
 
 .app-header {
   position: sticky;
   top: 0;
   z-index: 1000;
+
   display: grid;
-  grid-template-columns: 52px 1fr 52px;
+  grid-template-columns: 48px 1fr 48px;
   align-items: center;
+
+  width: 100%;
   min-height: 65px;
-  padding: 7px 12px;
-  background: #08090d;
-  border-bottom: 2px solid var(--gold-dark);
-  box-shadow: 0 3px 15px #0008;
+  padding: 8px 12px;
+
+  background: rgba(5,5,5,.97);
+  border-bottom: 1px solid var(--gold-border);
+  box-shadow: var(--shadow);
 }
 
 .app-header h1 {
-  margin: 0;
   text-align: center;
   color: var(--gold);
-  font-size: 21px;
+  font-size: clamp(19px, 4vw, 25px);
   font-weight: 900;
-  letter-spacing: 1px;
+  letter-spacing: .5px;
 }
 
 .header-button {
-  min-width: 42px;
-  min-height: 42px;
-  border: 1px solid var(--gold);
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--gold-border);
   border-radius: 10px;
-  background: var(--navy);
-  color: white;
+  background: var(--blue);
+  color: var(--white);
   font-size: 22px;
-  cursor: pointer;
 }
 
-/* SEARCH */
 
-#globalSearchPanel {
-  margin: 10px;
-}
-
-#globalSearchPanel[hidden] {
-  display: none !important;
-}
-
-/* IMPORTANT: SHOW ONLY ONE PAGE */
+/* 4. PAGE SYSTEM — ONLY ONE PAGE VISIBLE */
 
 #pageViewport {
   width: 100%;
-  min-height: 65vh;
+  min-height: 70vh;
+  overflow: hidden;
 }
 
 .app-page {
   display: none !important;
+
   width: 100%;
-  min-height: 65vh;
+  min-height: 72vh;
+
   padding: 18px;
-  animation: pageFade 0.25s ease;
+
+  background: var(--black);
+  color: var(--white);
 }
 
 .app-page.active {
   display: block !important;
+  animation: pageFade .25s ease;
 }
 
 @keyframes pageFade {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(7px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* GOLD FIRST PAGE */
+
+/* 5. GOLDEN WELCOME PAGE */
 
 .gold-cover {
-  min-height: 78vh;
+  position: relative;
   margin: 12px;
-  padding: 30px 15px;
-  text-align: center;
-  color: #171000;
-  border: 3px solid #fff0a0;
+
+  min-height: 78vh;
+
+  border: 2px solid var(--gold-light);
   border-radius: 18px;
+
+  color: #211700;
 
   background:
     radial-gradient(
-      circle at 50% 20%,
-      #fff9c4 0%,
-      transparent 25%
+      circle at 50% 15%,
+      #FFF8C4 0%,
+      transparent 35%
     ),
     linear-gradient(
       135deg,
-      #8a6500,
-      #ffd700,
-      #bd8a00,
-      #fff0a0,
-      #a87900,
-      #ffd700
+      #805900,
+      #FFD700,
+      #B8860B,
+      #FFF0A0,
+      #A87500
     );
 
   box-shadow:
-    0 0 18px #ffd70088,
-    inset 0 0 25px #fff5b4;
+    inset 0 0 25px rgba(255,255,190,.55),
+    0 0 22px rgba(255,215,0,.25);
+}
+
+.gold-cover-content {
+  width: 100%;
+  max-width: 750px;
+  margin: auto;
+  padding: 55px 18px 35px;
+  text-align: center;
 }
 
 .gold-cover h2 {
-  color: #211800;
-  font-size: clamp(28px, 7vw, 42px);
-  font-weight: 900;
-  text-shadow: 0 2px 3px #fff7b0;
+  color: #211700;
+  font-size: clamp(32px, 8vw, 52px);
+  font-weight: 1000;
+  text-shadow: 0 2px 4px #FFF3A0;
+}
+
+.gold-cover h3 {
+  margin: 12px 0;
+  color: #302000;
+  font-size: clamp(17px, 4vw, 25px);
 }
 
 .gold-cover p {
-  color: #211800;
-  font-weight: 800;
+  margin: 12px 0;
+  color: #211700;
+  font-weight: 700;
 }
 
 .gold-cover a,
 .gold-cover button {
   display: inline-block;
-  margin: 7px 3px;
-  padding: 13px 18px;
-  color: white;
-  background: #102b55;
-  border: 2px solid #fff0a0;
+  margin: 7px 4px;
+  padding: 13px 20px;
+
+  border: 1px solid #FFF4B0;
   border-radius: 10px;
-  text-decoration: none;
-  font-weight: bold;
-  font-size: 16px;
+
+  background: #102C55;
+  color: white;
+
+  font-weight: 800;
+  box-shadow: 0 4px 10px #0003;
 }
 
-/* PAGE TITLES */
+.gold-cover a:hover,
+.gold-cover button:hover {
+  background: #174C8C;
+  transform: translateY(-2px);
+}
+
+
+/* 6. PAGE TITLES */
 
 .page-title {
+  margin: 8px 0 22px;
+  padding-bottom: 12px;
+
   text-align: center;
   color: var(--gold);
-  font-size: 25px;
+
+  font-size: clamp(21px, 5vw, 29px);
   font-weight: 900;
-  margin: 12px 0 22px;
+
+  border-bottom: 1px solid var(--gold-border);
 }
 
-/* CARDS */
 
-.app-card,
-.feed-post {
+/* 7. CARDS */
+
+.app-card {
   width: 100%;
-  margin: 13px 0;
-  padding: 16px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  box-shadow: 0 4px 14px #0005;
+  margin: 14px 0;
+  padding: 17px;
+
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius);
+
+  background:
+    linear-gradient(
+      145deg,
+      #151515,
+      #0B0B0D
+    );
+
+  color: var(--white);
+  box-shadow: var(--shadow);
 }
 
-.app-card h3,
-.feed-post h3 {
+.app-card h3 {
+  margin-bottom: 10px;
   color: var(--gold);
-  margin-top: 0;
+  font-size: 19px;
 }
 
-.muted {
-  color: var(--muted);
+.app-card p {
+  margin: 7px 0;
 }
 
-/* INPUTS */
+
+/* 8. INPUTS */
 
 .app-input,
 .app-textarea,
@@ -212,19 +290,22 @@ select {
   width: 100%;
   margin: 9px 0;
   padding: 13px;
-  color: white;
-  background: #090d18;
-  border: 1px solid var(--gold-dark);
-  border-radius: 10px;
-  outline: none;
+
+  border: 1px solid var(--gold-border);
+  border-radius: 9px;
+
+  background: #080808;
+  color: var(--white);
+
   font-size: 16px;
+  outline: none;
 }
 
 .app-input:focus,
 .app-textarea:focus,
 select:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 8px #ffd70055;
+  box-shadow: 0 0 0 2px rgba(255,215,0,.13);
 }
 
 .app-textarea {
@@ -233,48 +314,58 @@ select:focus {
 }
 
 input[type="file"] {
-  max-width: 100%;
-  color: white;
+  padding: 10px;
+  cursor: pointer;
 }
 
 input[type="file"]::file-selector-button {
-  padding: 9px 12px;
   margin-right: 10px;
-  border: 0;
-  border-radius: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 7px;
   background: var(--blue);
   color: white;
 }
 
-/* BUTTONS */
+
+/* 9. BUTTONS */
 
 .app-button {
-  display: inline-block;
-  margin: 5px 3px;
-  padding: 12px 17px;
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 43px;
+  margin: 6px 3px;
+  padding: 11px 17px;
+
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+
   background: var(--blue);
-  border: 1px solid var(--gold-dark);
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  text-decoration: none;
-  transition: 0.2s;
+  color: var(--white);
+
+  font-size: 15px;
+  font-weight: 800;
+
+  transition:
+    background .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
 }
 
-.app-button:hover,
-.header-button:hover {
-  background: #2364b8;
-  border-color: var(--gold);
-  transform: translateY(-1px);
+.app-button:hover {
+  background: var(--blue-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px #0008;
 }
 
 .app-button:active {
-  transform: scale(0.97);
+  transform: scale(.97);
 }
 
-/* MEDIA PREVIEW */
+
+/* 10. MEDIA PREVIEW */
 
 .media-preview {
   display: flex;
@@ -287,154 +378,290 @@ input[type="file"]::file-selector-button {
 .media-preview video {
   display: block;
   width: 100%;
-  max-width: 320px;
-  max-height: 240px;
+  max-width: 300px;
+  max-height: 260px;
   object-fit: contain;
+
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
   background: #000;
-  border: 1px solid var(--gold-dark);
-  border-radius: 12px;
 }
 
 .media-preview audio {
   width: 100%;
-  max-width: 350px;
+  max-width: 400px;
 }
 
-/* FEED */
+
+/* 11. SOCIAL FEED */
 
 #newsFeed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feed-post {
   width: 100%;
+  padding: 15px;
+
+  border: 1px solid var(--gold-border);
+  border-radius: 12px;
+
+  background: var(--panel);
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+.feed-post h3 {
+  color: var(--gold);
 }
 
 .feed-post img,
 .feed-post video {
-  max-width: 100%;
-  border-radius: 12px;
+  display: block;
+  width: 100%;
+  max-height: 450px;
+  margin: 12px 0;
+  object-fit: contain;
+  border-radius: 10px;
 }
 
-/* PAGE CONTROLS */
+
+/* 12. PROFILE */
+
+#profileName {
+  color: var(--gold);
+  text-align: center;
+  font-size: 23px;
+}
+
+#profileEmail {
+  text-align: center;
+  color: var(--gray);
+  overflow-wrap: anywhere;
+}
+
+#profileQrCanvas {
+  display: block;
+  max-width: 100%;
+  margin: 15px auto;
+  background: white;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+#profilePhotoArea img {
+  display: block;
+  width: 125px;
+  height: 125px;
+  margin: 15px auto;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+}
+
+
+/* 13. SEARCH */
+
+#globalSearchPanel {
+  position: relative;
+  z-index: 800;
+  margin: 10px;
+}
+
+
+/* 14. PAGE NAVIGATION */
 
 .page-navigation {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+
   padding: 10px;
-  background: #0c101b;
-  border-top: 1px solid var(--border);
+
+  border-top: 1px solid var(--gold-border);
+  background: #090909;
 }
 
 .page-indicator {
   flex: 1;
   text-align: center;
   color: var(--gold);
-  font-weight: bold;
+  font-weight: 800;
 }
 
-/* BOTTOM NAVIGATION */
+
+/* 15. BOTTOM NAVIGATION */
 
 .bottom-navigation {
   position: sticky;
   bottom: 0;
   z-index: 900;
+
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 5px;
-  padding: 8px 5px;
-  background: #08090d;
-  border-top: 1px solid var(--border);
+
+  padding: 8px;
+
+  background: #080808;
+  border-top: 1px solid var(--gold-border);
 }
 
 .bottom-navigation button {
   min-width: 0;
-  padding: 10px 2px;
+  min-height: 43px;
+  padding: 7px 2px;
+
+  border: 1px solid var(--gold-border);
+  border-radius: 8px;
+
+  background: #14213A;
   color: white;
-  background: var(--navy);
-  border: 1px solid #705719;
-  border-radius: 9px;
-  font-size: 12px;
-  cursor: pointer;
+
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .bottom-navigation button.active {
-  color: #171000;
   background: var(--gold);
-  font-weight: bold;
+  color: #080808;
+  border-color: var(--gold-light);
 }
 
-/* FOOTER */
+
+/* 16. MEMBERSHIP */
+
+.membership-price {
+  margin: 5px 0 12px;
+  color: var(--gold);
+  font-size: 25px;
+  font-weight: 900;
+}
+
+
+/* 17. FOOTER */
 
 .app-footer {
-  padding: 18px 10px;
+  padding: 22px 12px;
   text-align: center;
-  color: var(--muted);
-  border-top: 1px solid #252a35;
+
+  background: #050505;
+  border-top: 1px solid var(--gold-border);
+
+  color: var(--gray);
 }
 
-/* LINKS */
-
-a {
-  color: var(--gold-light);
+.app-footer strong {
+  color: var(--gold);
+  font-size: 20px;
 }
+
+
+/* 18. ACCESSIBILITY */
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--gold-light);
   outline-offset: 3px;
 }
 
-/* MOBILE */
+.muted {
+  color: var(--gray);
+}
 
-@media (max-width: 480px) {
-  body {
-    font-size: 16px;
+
+/* 19. TABLET */
+
+@media (min-width: 600px) {
+  .app-page {
+    padding: 25px;
+  }
+
+  .app-card {
+    padding: 22px;
+  }
+
+  .bottom-navigation button {
+    font-size: 14px;
+  }
+}
+
+
+/* 20. DESKTOP */
+
+@media (min-width: 900px) {
+  .app-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 30px;
+  }
+
+  .gold-cover {
+    max-width: 1100px;
+    margin: 18px auto;
   }
 
   .app-header {
-    grid-template-columns: 44px 1fr 44px;
-    min-height: 60px;
-    padding: 6px;
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  .app-button {
+    min-height: 46px;
+    padding: 12px 20px;
+  }
+
+  .bottom-navigation {
+    justify-content: center;
+  }
+
+  .bottom-navigation button {
+    max-width: 180px;
+  }
+}
+
+
+/* 21. SMALL MOBILE */
+
+@media (max-width: 380px) {
+  body {
+    font-size: 15px;
+  }
+
+  .app-page {
+    padding: 12px;
+  }
+
+  .app-card {
+    padding: 12px;
   }
 
   .app-header h1 {
     font-size: 18px;
   }
 
-  .app-page {
-    padding: 12px;
-  }
-
-  .page-title {
-    font-size: 22px;
-  }
-
-  .app-card {
-    padding: 13px;
-  }
-
-  .app-button {
-    padding: 12px;
-    font-size: 15px;
-  }
-
   .bottom-navigation button {
-    font-size: 11px;
+    font-size: 10px;
   }
 }
 
-/* DESKTOP */
 
-@media (min-width: 768px) {
-  .app-page {
-    max-width: 950px;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 25px;
-  }
+/* 22. REDUCED MOTION */
 
-  .gold-cover {
-    margin: 20px auto;
-    max-width: 900px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }
+
+/* ============================================================
+   END OF AYNA BOOK MASTER STYLE
+   ============================================================ */
