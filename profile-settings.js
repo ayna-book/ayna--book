@@ -1,19 +1,25 @@
 
 /* ============================================================
    AYNA BOOK ★
-   PROFILE SETTINGS MANAGER
-   File: profile-settings.js
+   FILE: profile-settings.js
+   PUBLIC PROFILE PRIVACY MANAGER
+
    Firebase SDK: 10.12.2
 
-   FEATURES:
-   1. Login verification
-   2. Load profile information
-   3. Edit name and country
-   4. Edit public bio
-   5. HTTPS profile photo preview
-   6. Save profile to Firebase
-   7. Update status messages
+   কাজ:
+   1. Auth verification
+   2. Public Profile settings load
+   3. Public Profile ON/OFF
+   4. Public Email permission
+   5. Public Bio save
+   6. Private information protection
    ============================================================ */
+
+import {
+  auth,
+  db,
+  authPersistenceReady
+} from "./firebase.js";
 
 import {
   onAuthStateChanged
@@ -21,395 +27,261 @@ import {
 
 import {
   ref,
-  get
+  get,
+  update
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-import {
-  auth,
-  database,
-  authPersistenceReady
-} from "./firebase.js";
+// ============================================================
+// 1. HTML ELEMENTS
+// ============================================================
 
-import {
-  updatePublicProfile,
-  getMyPublicProfile
-} from "./profile.js";
+const form = document.getElementById("privacySettingsForm");
 
+const publicProfileInput =
+  document.getElementById("publicProfile");
 
-const SETTINGS_CONFIG = Object.freeze({
-  MAX_NAME: 80,
-  MAX_COUNTRY: 80,
-  MAX_BIO: 500,
-  MAX_PHOTO_URL: 2048,
-  DEFAULT_PHOTO: "icon-192.png",
-  LOGIN_PAGE: "login.html",
-  DASHBOARD_PAGE: "dashboard.html"
-});
+const showPublicEmailInput =
+  document.getElementById("showPublicEmail");
 
+const publicEmailInput =
+  document.getElementById("publicEmail");
 
-const elements = {
-  form: null,
-  name: null,
-  country: null,
-  bio: null,
-  photoURL: null,
-  preview: null,
-  saveButton: null,
-  status: null
-};
+const publicBioInput =
+  document.getElementById("publicBio");
 
+const saveButton =
+  document.getElementById("savePrivacyButton");
+
+const messageBox =
+  document.getElementById("settingsMessage");
+
+// ============================================================
+// 2. STATE
+// ============================================================
 
 let currentUser = null;
-let authObserver = null;
-let isSaving = false;
+let originalEmail = "";
 
+// ============================================================
+// 3. MESSAGE
+// ============================================================
 
-/* ------------------------------------------------------------
-   ১. HTML ELEMENTS
-   ------------------------------------------------------------ */
+function showMessage(message, color = "#b9c1d0") {
+  if (!messageBox) return;
 
-function getElements() {
-  elements.form = document.getElementById("profileEditForm");
-  elements.name = document.getElementById("editFullName");
-  elements.country = document.getElementById("editCountry");
-  elements.bio = document.getElementById("editBio");
-  elements.photoURL = document.getElementById("editPhotoURL");
-  elements.preview = document.getElementById("profilePreview");
-  elements.saveButton = document.getElementById("saveProfile");
-  elements.status = document.getElementById("profileEditStatus");
-
-  return Boolean(
-    elements.form &&
-    elements.name &&
-    elements.country &&
-    elements.bio &&
-    elements.photoURL &&
-    elements.preview &&
-    elements.saveButton &&
-    elements.status
-  );
+  messageBox.textContent = message;
+  messageBox.style.color = color;
 }
 
+// ============================================================
+// 4. ENABLE / DISABLE EMAIL INPUT
+// ============================================================
 
-/* ------------------------------------------------------------
-   ২. STATUS MESSAGE
-   ------------------------------------------------------------ */
+function updateEmailField() {
+  const enabled = showPublicEmailInput.checked;
 
-function showStatus(message, type = "info") {
-  if (!elements.status) return;
+  publicEmailInput.disabled = !enabled;
 
-  elements.status.textContent = message;
-
-  const colors = {
-    success: "#ffd700",
-    error: "#ff7777",
-    info: "#cccccc"
-  };
-
-  elements.status.style.color =
-    colors[type] || colors.info;
+  if (!enabled) {
+    publicEmailInput.value = "";
+  }
 }
 
+// ============================================================
+// 5. LOAD PRIVACY SETTINGS
+// ============================================================
 
-/* ------------------------------------------------------------
-   ৩. INPUT VALIDATION
-   ------------------------------------------------------------ */
+async function loadPrivacySettings(user) {
+  try {
+    showMessage("আপনার Settings লোড হচ্ছে...");
 
-function validateForm() {
-  const fullName = elements.name.value.trim();
-  const country = elements.country.value.trim();
-  const bio = elements.bio.value.trim();
-  const photoURL = elements.photoURL.value.trim();
+    const snapshot = await get(
+      ref(db, `users/${user.uid}`)
+    );
 
-  if (!fullName) {
-    throw new Error("আপনার সম্পূর্ণ নাম লিখুন।");
-  }
-
-  if (fullName.length > SETTINGS_CONFIG.MAX_NAME) {
-    throw new Error("নামের দৈর্ঘ্য বেশি হয়েছে।");
-  }
-
-  if (country.length > SETTINGS_CONFIG.MAX_COUNTRY) {
-    throw new Error("দেশের নাম অনেক বড় হয়েছে।");
-  }
-
-  if (bio.length > SETTINGS_CONFIG.MAX_BIO) {
-    throw new Error("পরিচিতি ৫০০ অক্ষরের মধ্যে লিখুন।");
-  }
-
-  if (photoURL) {
-    if (photoURL.length > SETTINGS_CONFIG.MAX_PHOTO_URL) {
-      throw new Error("ছবির URL অনেক বড় হয়েছে।");
-    }
-
-    let parsedURL;
-
-    try {
-      parsedURL = new URL(photoURL);
-    } catch (error) {
-      throw new Error("সঠিক ছবির URL লিখুন।");
-    }
-
-    if (parsedURL.protocol !== "https:") {
-      throw new Error("শুধু HTTPS ছবির URL গ্রহণযোগ্য।");
-    }
-  }
-
-  return {
-    fullName,
-    country,
-    bio,
-    profilePhoto: photoURL
-  };
-}
-
-
-/* ------------------------------------------------------------
-   ৪. LOAD PROFILE
-   ------------------------------------------------------------ */
-
-async function loadSettingsProfile(user) {
-  const [userSnapshot, publicProfile] = await Promise.all([
-    get(ref(database, "users/" + user.uid)),
-    getMyPublicProfile()
-  ]);
-
-  const userData = userSnapshot.exists()
-    ? userSnapshot.val()
-    : {};
-
-  elements.name.value =
-    publicProfile?.fullName ||
-    userData.fullName ||
-    user.displayName ||
-    "";
-
-  elements.country.value =
-    publicProfile?.country ||
-    userData.country ||
-    "";
-
-  elements.bio.value =
-    publicProfile?.bio || "";
-
-  elements.photoURL.value =
-    publicProfile?.profilePhoto ||
-    "";
-
-  const photo =
-    publicProfile?.profilePhoto ||
-    userData.profilePhoto ||
-    "";
-
-  elements.preview.src =
-    photo || SETTINGS_CONFIG.DEFAULT_PHOTO;
-
-  showStatus("আপনার প্রোফাইল লোড হয়েছে।", "success");
-}
-
-
-/* ------------------------------------------------------------
-   ৫. PROFILE PHOTO PREVIEW
-   ------------------------------------------------------------ */
-
-function connectPhotoPreview() {
-  elements.photoURL.addEventListener("input", () => {
-    const value = elements.photoURL.value.trim();
-
-    if (!value) {
-      elements.preview.src = SETTINGS_CONFIG.DEFAULT_PHOTO;
+    if (!snapshot.exists()) {
+      showMessage(
+        "আপনার প্রোফাইল ডেটা পাওয়া যায়নি।",
+        "#ff7777"
+      );
       return;
     }
 
-    try {
-      const url = new URL(value);
+    const data = snapshot.val();
 
-      if (url.protocol === "https:") {
-        elements.preview.src = url.href;
-      }
-    } catch (error) {
-      // অসম্পূর্ণ URL হলে আগের ছবি থাকবে।
-    }
-  });
+    publicProfileInput.checked =
+      data.publicProfile === true;
 
-  elements.preview.addEventListener("error", () => {
-    elements.preview.src = SETTINGS_CONFIG.DEFAULT_PHOTO;
-  });
-}
+    showPublicEmailInput.checked =
+      data.showPublicEmail === true;
 
+    originalEmail =
+      typeof data.publicEmail === "string"
+        ? data.publicEmail
+        : "";
 
-/* ------------------------------------------------------------
-   ৬. SAVE PROFILE
-   ------------------------------------------------------------ */
+    publicEmailInput.value =
+      showPublicEmailInput.checked
+        ? originalEmail
+        : "";
 
-async function saveSettingsProfile(event) {
-  event.preventDefault();
+    publicBioInput.value =
+      typeof data.publicBio === "string"
+        ? data.publicBio
+        : "";
 
-  if (isSaving) return;
+    updateEmailField();
 
-  if (!currentUser) {
-    showStatus("প্রথমে লগইন করুন।", "error");
-    return;
-  }
-
-  isSaving = true;
-
-  elements.saveButton.disabled = true;
-  elements.saveButton.textContent = "SAVING...";
-
-  try {
-    const profileData = validateForm();
-
-    await updatePublicProfile(profileData);
-
-    showStatus(
-      "আপনার প্রোফাইল সফলভাবে সংরক্ষণ হয়েছে।",
-      "success"
+    showMessage(
+      "Privacy Settings লোড হয়েছে।",
+      "#32d583"
     );
 
   } catch (error) {
-    console.error("Profile save error:", error);
+    console.error("Settings Load Error:", error);
 
-    showStatus(
-      error.message || "প্রোফাইল সংরক্ষণ করা যায়নি।",
-      "error"
+    showMessage(
+      "Settings লোড হয়নি। Firebase Rules পরীক্ষা করুন।",
+      "#ff7777"
     );
-
-  } finally {
-    isSaving = false;
-    elements.saveButton.disabled = false;
-    elements.saveButton.textContent = "SAVE PROFILE";
   }
 }
 
+// ============================================================
+// 6. EMAIL VALIDATION
+// ============================================================
 
-/* ------------------------------------------------------------
-   ৭. AUTHENTICATION
-   ------------------------------------------------------------ */
-
-async function initializeAuthentication() {
-  await authPersistenceReady;
-
-  return new Promise((resolve) => {
-    let firstCheck = true;
-
-    authObserver = onAuthStateChanged(
-      auth,
-      async (user) => {
-        currentUser = user;
-
-        if (!user) {
-          window.location.replace(SETTINGS_CONFIG.LOGIN_PAGE);
-          resolve(false);
-          return;
-        }
-
-        try {
-          await loadSettingsProfile(user);
-
-          if (firstCheck) {
-            firstCheck = false;
-            resolve(true);
-          }
-
-        } catch (error) {
-          console.error(error);
-
-          showStatus(
-            "প্রোফাইল লোড করা যায়নি। Firebase Rules পরীক্ষা করুন।",
-            "error"
-          );
-
-          if (firstCheck) {
-            firstCheck = false;
-            resolve(false);
-          }
-        }
-      },
-      (error) => {
-        console.error(error);
-
-        showStatus(
-          "অ্যাকাউন্ট যাচাই করা যায়নি।",
-          "error"
-        );
-
-        if (firstCheck) {
-          firstCheck = false;
-          resolve(false);
-        }
-      }
-    );
-  });
+function validEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// ============================================================
+// 7. SAVE PRIVACY SETTINGS
+// ============================================================
 
-/* ------------------------------------------------------------
-   ৮. EVENT LISTENERS
-   ------------------------------------------------------------ */
+async function savePrivacySettings(event) {
+  event.preventDefault();
 
-function connectEvents() {
-  elements.form.addEventListener(
-    "submit",
-    saveSettingsProfile
-  );
-
-  connectPhotoPreview();
-}
-
-
-/* ------------------------------------------------------------
-   ৯. PUBLIC SETTINGS API
-   ------------------------------------------------------------ */
-
-export const AYNA_PROFILE_SETTINGS = Object.freeze({
-  load: () => {
-    if (!currentUser) {
-      throw new Error("লগইন করা নেই।");
-    }
-
-    return loadSettingsProfile(currentUser);
-  },
-
-  save: async () => {
-    const data = validateForm();
-
-    if (!currentUser) {
-      throw new Error("লগইন করা নেই।");
-    }
-
-    return updatePublicProfile(data);
-  },
-
-  getCurrentUser: () => currentUser,
-
-  destroy: () => {
-    if (authObserver) {
-      authObserver();
-      authObserver = null;
-    }
-  }
-});
-
-
-window.AYNA_PROFILE_SETTINGS = AYNA_PROFILE_SETTINGS;
-
-
-/* ------------------------------------------------------------
-   ১০. START
-   ------------------------------------------------------------ */
-
-async function startProfileSettings() {
-  if (!getElements()) {
-    console.error(
-      "Profile Settings HTML elements are missing."
+  if (!currentUser) {
+    showMessage(
+      "প্রথমে Login করুন।",
+      "#ff7777"
     );
     return;
   }
 
-  connectEvents();
+  const publicProfile =
+    publicProfileInput.checked;
 
-  await initializeAuthentication();
+  const showPublicEmail =
+    showPublicEmailInput.checked;
+
+  const publicEmail =
+    publicEmailInput.value.trim();
+
+  const publicBio =
+    publicBioInput.value.trim();
+
+  if (publicBio.length > 300) {
+    showMessage(
+      "পরিচিতি সর্বোচ্চ ৩০০ অক্ষরের হতে পারবে।",
+      "#ff7777"
+    );
+    return;
+  }
+
+  if (showPublicEmail) {
+    if (!publicEmail || !validEmail(publicEmail)) {
+      showMessage(
+        "সঠিক Public Email লিখুন।",
+        "#ff7777"
+      );
+      publicEmailInput.focus();
+      return;
+    }
+  }
+
+  saveButton.disabled = true;
+  saveButton.textContent = "সংরক্ষণ হচ্ছে...";
+
+  try {
+    const updates = {
+      publicProfile,
+      showPublicEmail,
+      publicEmail: showPublicEmail ? publicEmail : "",
+      publicBio,
+      privacyUpdatedAt: Date.now()
+    };
+
+    await update(
+      ref(db, `users/${currentUser.uid}`),
+      updates
+    );
+
+    showMessage(
+      "আপনার Privacy Settings সফলভাবে সংরক্ষণ হয়েছে।",
+      "#32d583"
+    );
+
+  } catch (error) {
+    console.error("Settings Save Error:", error);
+
+    showMessage(
+      "Settings সংরক্ষণ করা যায়নি। Database Rules পরীক্ষা করুন।",
+      "#ff7777"
+    );
+
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "💾 Settings সংরক্ষণ করুন";
+  }
 }
 
-startProfileSettings();
+// ============================================================
+// 8. AUTHENTICATION
+// ============================================================
+
+async function startSettings() {
+  try {
+    await authPersistenceReady;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("./login.html");
+        return;
+      }
+
+      currentUser = user;
+
+      await loadPrivacySettings(user);
+    });
+
+  } catch (error) {
+    console.error("Auth Error:", error);
+
+    showMessage(
+      "Login যাচাই করা যায়নি। আবার চেষ্টা করুন।",
+      "#ff7777"
+    );
+  }
+}
+
+// ============================================================
+// 9. EVENTS
+// ============================================================
+
+showPublicEmailInput.addEventListener(
+  "change",
+  updateEmailField
+);
+
+form.addEventListener(
+  "submit",
+  savePrivacySettings
+);
+
+// ============================================================
+// 10. START
+// ============================================================
+
+startSettings();
