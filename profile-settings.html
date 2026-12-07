@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050507">
+  <title>Profile Settings | AYNA BOOK</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      min-height: 100vh;
+      background: #050507;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 22px 10px;
+      text-align: center;
+      border-bottom: 2px solid #d4af37;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 29px;
+      color: #ffffff;
+    }
+
+    header p {
+      color: #d4af37;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .card {
+      margin-top: 22px;
+      padding: 22px 17px;
+      background: #101014;
+      border: 2px solid #d4af37;
+      border-radius: 15px;
+    }
+
+    h2 {
+      color: #ffd700;
+      font-size: 21px;
+      margin-top: 0;
+    }
+
+    .photo-area {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .photo {
+      width: 125px;
+      height: 125px;
+      object-fit: cover;
+      border: 3px solid #d4af37;
+      border-radius: 12px;
+      background: #222;
+    }
+
+    label {
+      display: block;
+      margin: 17px 0 8px;
+      color: #ffd700;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    input,
+    textarea {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #08090d;
+      color: #ffffff;
+      border: 1px solid #9b812e;
+      border-radius: 9px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #ffd700;
+      box-shadow: 0 0 7px #d4af3760;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 16px;
+      border: 2px solid #d4af37;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      color: #080808;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .secondary {
+      background: #101d35;
+      color: #ffffff;
+    }
+
+    .status {
+      min-height: 25px;
+      margin-top: 15px;
+      color: #ffd700;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .note {
+      color: #aaaaaa;
+      font-size: 12px;
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+
+    a {
+      color: #ffd700;
+      text-decoration: none;
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #888888;
+      font-size: 12px;
+      margin: 25px 0 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header>
+      <h1>AYNA BOOK</h1>
+      <p>PROFILE & APP SETTINGS</p>
+    </header>
+
+    <section class="card">
+
+      <h2>👤 Profile Settings</h2>
+
+      <div class="photo-area">
+        <img
+          id="profilePreview"
+          class="photo"
+          src="icon-192.png"
+          alt="Profile Photo"
+        >
+      </div>
+
+      <form id="profileEditForm">
+
+        <label for="editFullName">সম্পূর্ণ নাম</label>
+        <input
+          id="editFullName"
+          type="text"
+          maxlength="80"
+          placeholder="আপনার সম্পূর্ণ নাম"
+          required
+        >
+
+        <label for="editCountry">দেশ</label>
+        <input
+          id="editCountry"
+          type="text"
+          maxlength="80"
+          placeholder="আপনার দেশ"
+        >
+
+        <label for="editBio">নিজের পরিচিতি (Bio)</label>
+        <textarea
+          id="editBio"
+          maxlength="500"
+          placeholder="নিজের সম্পর্কে লিখুন..."
+        ></textarea>
+
+        <label for="editPhotoURL">প্রোফাইল ছবির HTTPS লিংক</label>
+        <input
+          id="editPhotoURL"
+          type="url"
+          placeholder="https://example.com/photo.jpg"
+        >
+
+        <p class="note">
+          এই সংস্করণে ছবির URL সংরক্ষণ হয়। সরাসরি ছবি আপলোডের সুবিধা
+          পরবর্তী Storage মডিউলে যুক্ত করতে হবে।
+        </p>
+
+        <button class="button" type="submit" id="saveProfile">
+          SAVE PROFILE
+        </button>
+
+        <div id="profileEditStatus" class="status"></div>
+
+      </form>
+
+    </section>
+
+    <section class="card">
+
+      <h2>⚙️ Account & App Settings</h2>
+
+      <p>আপনার অ্যাকাউন্ট পরিচালনার জন্য নিচের সুবিধাগুলো ব্যবহার করুন।</p>
+
+      <button
+        class="button secondary"
+        type="button"
+        onclick="location.href='qr-code.html'"
+      >
+        MY ACCOUNT QR CODE
+      </button>
+
+      <button
+        class="button secondary"
+        type="button"
+        onclick="location.href='forgot-password.html'"
+      >
+        RESET PASSWORD
+      </button>
+
+      <button
+        class="button secondary"
+        type="button"
+        onclick="location.href='dashboard.html'"
+      >
+        BACK TO DASHBOARD
+      </button>
+
+    </section>
+
+    <nav class="links">
+      <a href="profile.html">Public Profile</a>
+      <a href="index.html">AYNA BOOK Home</a>
+    </nav>
+
+    <div class="footer">
+      AYNA BOOK ★ Connect • Share • Create
+    </div>
+
+  </main>
+
+  <script type="module">
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+      ref,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    import {
+      auth,
+      database,
+      authPersistenceReady
+    } from "./firebase.js";
+
+    import {
+      updatePublicProfile
+    } from "./profile.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    const form = $("profileEditForm");
+    const status = $("profileEditStatus");
+    const preview = $("profilePreview");
+    const photoInput = $("editPhotoURL");
+
+    function message(text) {
+      status.textContent = text;
+    }
+
+    photoInput.addEventListener("input", () => {
+      const value = photoInput.value.trim();
+
+      if (!value) {
+        preview.src = "icon-192.png";
+        return;
+      }
+
+      try {
+        const url = new URL(value);
+
+        if (url.protocol === "https:") {
+          preview.src = url.href;
+        }
+      } catch (error) {
+        // অসম্পূর্ণ URL হলে preview পরিবর্তন করা হবে না।
+      }
+    });
+
+    async function loadProfile(user) {
+      const snapshot = await get(
+        ref(database, "users/" + user.uid)
+      );
+
+      const userData = snapshot.exists()
+        ? snapshot.val()
+        : {};
+
+      const publicSnapshot = await get(
+        ref(database, "publicProfiles/" + user.uid)
+      );
+
+      const publicData = publicSnapshot.exists()
+        ? publicSnapshot.val()
+        : {};
+
+      $("editFullName").value =
+        publicData.fullName ||
+        userData.fullName ||
+        user.displayName ||
+        "";
+
+      $("editCountry").value =
+        publicData.country ||
+        userData.country ||
+        "";
+
+      $("editBio").value =
+        publicData.bio || "";
+
+      $("editPhotoURL").value =
+        publicData.profilePhoto || "";
+
+      if (publicData.profilePhoto) {
+        preview.src = publicData.profilePhoto;
+      } else if (userData.profilePhoto) {
+        preview.src = userData.profilePhoto;
+      }
+    }
+
+    await authPersistenceReady;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      try {
+        await loadProfile(user);
+      } catch (error) {
+        console.error(error);
+        message("প্রোফাইল তথ্য লোড করা যায়নি।");
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = $("saveProfile");
+      button.disabled = true;
+      button.textContent = "SAVING...";
+
+      try {
+        await updatePublicProfile({
+          fullName: $("editFullName").value,
+          country: $("editCountry").value,
+          bio: $("editBio").value,
+          profilePhoto: $("editPhotoURL").value
+        });
+
+        message("প্রোফাইল সফলভাবে আপডেট হয়েছে।");
+
+      } catch (error) {
+        console.error(error);
+        message(error.message || "প্রোফাইল আপডেট করা যায়নি।");
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "SAVE PROFILE";
+      }
+    });
+  </script>
+
+</body>
+</html>
