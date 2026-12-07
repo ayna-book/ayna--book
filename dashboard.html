@@ -1,1356 +1,819 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="AYNA BOOK — Global Social Media Super App">
+  <meta name="theme-color" content="#050507">
+  <meta name="description" content="AYNA BOOK Global Social Media Super App Dashboard">
 
-  <title>AYNA BOOK — আমার পৃথিবী, আমার গল্প</title>
-
-  <link rel="stylesheet" href="./dashboard.css?v=3">
-
-  <script
-    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
-    defer>
-  </script>
+  <title>Dashboard | AYNA BOOK ★</title>
 
   <style>
-    .view {
-      display: none;
+    :root {
+      --bg: #050507;
+      --panel: #101117;
+      --panel2: #171923;
+      --gold: #ffd700;
+      --gold2: #b8860b;
+      --white: #ffffff;
+      --muted: #a9adba;
+      --border: rgba(255,215,0,.35);
+      --blue: #1266d6;
+      --danger: #ff6464;
     }
 
-    .view.active {
-      display: block;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    .ai-quick-bar {
-      display: flex;
-      flex-wrap: wrap;
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .top-area {
+      width: 100%;
+      padding: 12px;
+      background: #08090d;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .main-bars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
-      margin: 12px 0;
+      max-width: 1100px;
+      margin: 0 auto;
     }
 
-    .ai-chip-btn {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(232, 207, 121, 0.45);
-      background: rgba(232, 207, 121, 0.14);
-      color: #f8fafc;
+    .main-bar {
+      min-height: 53px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 5px;
+      text-align: center;
+      border: 1px solid var(--gold);
+      border-radius: 9px;
+      background: linear-gradient(145deg,#19170c,#101117);
+      color: var(--white);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
+      line-height: 1.4;
       cursor: pointer;
     }
 
-    .post-card {
-      border: 1px solid rgba(232, 207, 121, 0.3);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: rgba(15, 23, 42, 0.75);
+    .main-bar.active,
+    .main-bar:hover {
+      background: var(--blue);
+      border-color: #5ba0ff;
+      color: var(--white);
     }
 
-    .post-actions {
+    .app-header {
+      min-height: 75px;
+      padding: 12px 18px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: #08090d;
     }
 
-    .comment-box {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    .brand {
+      color: var(--white);
+      font-size: clamp(23px,5vw,31px);
+      font-weight: 900;
+      letter-spacing: .5px;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .messenger-link {
+      color: var(--white);
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .logout-button {
+      padding: 9px 13px;
+      border: 1px solid var(--gold);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--gold);
       font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    #mapFrame {
+    .page-container {
       width: 100%;
-      height: 320px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 14px 50px;
+    }
+
+    .welcome-card {
+      padding: 23px 18px;
+      border: 1px solid var(--gold);
+      border-radius: 17px;
+      background:
+        radial-gradient(circle at top right,
+        rgba(255,215,0,.12), transparent 45%),
+        var(--panel);
+      box-shadow: 0 8px 28px rgba(0,0,0,.3);
+    }
+
+    .welcome-card h1 {
+      color: var(--gold);
+      font-size: clamp(23px,5vw,32px);
+      margin-bottom: 10px;
+    }
+
+    .welcome-card p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .user-summary {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .profile-photo {
+      width: 76px;
+      height: 76px;
+      flex: 0 0 76px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      background: #222;
+    }
+
+    .user-info h2 {
+      font-size: 19px;
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .user-info p {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .section {
+      margin-top: 25px;
+      scroll-margin-top: 15px;
+    }
+
+    .section-title {
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 21px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 13px;
+    }
+
+    .feature-card {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+      padding: 17px 14px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: linear-gradient(145deg,#171923,#0d0e13);
+      transition: .2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      font-size: 25px;
+    }
+
+    .feature-card strong {
+      color: var(--white);
+      font-size: 15px;
+    }
+
+    .feature-card span:last-child {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .panel {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 17px;
+    }
+
+    .profile-row img {
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      background: #222;
+    }
+
+    .profile-row strong {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 17px;
+    }
+
+    .profile-row span {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .info-line {
+      padding: 12px 0;
+      border-top: 1px solid #292b34;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .info-line b {
+      color: var(--gold);
+    }
+
+    .gold-button {
+      min-height: 46px;
+      padding: 11px 16px;
       border: 0;
-      border-radius: 12px;
-      margin-top: 10px;
+      border-radius: 10px;
+      background: linear-gradient(100deg,#b8860b,#ffd700,#e6b800);
+      color: #111;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .blue-button {
+      min-height: 46px;
+      padding: 11px 16px;
+      border: 1px solid #3985ed;
+      border-radius: 10px;
+      background: var(--blue);
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .status {
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      margin-top: 35px;
+      padding: 20px 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    footer strong {
+      color: var(--gold);
+    }
+
+    @media(max-width:520px) {
+      .top-area {
+        padding: 8px;
+      }
+
+      .main-bars {
+        gap: 5px;
+      }
+
+      .main-bar {
+        min-height: 58px;
+        font-size: 11px;
+        padding: 6px 3px;
+      }
+
+      .app-header {
+        padding: 12px;
+      }
+
+      .logout-button {
+        padding: 8px 9px;
+        font-size: 11px;
+      }
+
+      .header-actions {
+        gap: 10px;
+      }
+
+      .grid {
+        gap: 9px;
+      }
+
+      .feature-card {
+        min-height: 105px;
+        padding: 13px 10px;
+      }
+    }
+
+    @media(max-width:350px) {
+      .main-bar {
+        font-size: 10px;
+      }
+
+      .brand {
+        font-size: 21px;
+      }
+
+      .messenger-link {
+        font-size: 23px;
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <!-- TOP HEADER -->
-  <header class="topbar">
+  <!-- FOUR MAIN BARS -->
+  <nav class="top-area" aria-label="প্রধান মেনু">
+    <div class="main-bars">
 
-    <a class="brand" href="#home" data-view="home" aria-label="AYNA BOOK Home">
-      <span class="brand-symbol">✦</span>
-      <span>AYNA BOOK</span>
-    </a>
+      <a class="main-bar active" href="#dashboard">
+        🏠<br>Dashboard
+      </a>
 
-    <div class="top-search">
-      <input
-        id="globalSearch"
-        type="search"
-        placeholder="বিশ্বজুড়ে মানুষ ও পোস্ট খুঁজুন..."
-        aria-label="Global Search"
+      <a class="main-bar" href="#profile-settings">
+        👤<br>Profile & Settings
+      </a>
+
+      <a class="main-bar" href="#account-qr">
+        ▦<br>Account QR
+      </a>
+
+      <a class="main-bar" href="#features">
+        ✨<br>All Features
+      </a>
+
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <header class="app-header">
+
+    <div class="brand">
+      AYNA BOOK
+      <small>CONNECT • SHARE • CREATE</small>
+    </div>
+
+    <div class="header-actions">
+
+      <a
+        class="messenger-link"
+        href="./messenger.html"
+        aria-label="Messenger"
+        title="Messenger"
+      >💬</a>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="logout-button"
       >
-      <button id="searchBtn" type="button">🔎</button>
-    </div>
-
-    <div class="top-actions">
-
-      <button class="icon-btn" type="button"
-        data-view="notifications" aria-label="Notifications">
-        🔔
-      </button>
-
-      <button class="icon-btn" type="button"
-        data-view="friends" aria-label="Messages">
-        💬
-      </button>
-
-      <div class="header-user">
-        <img
-          id="profilePhoto"
-          src="https://placehold.co/40x40?text=AB"
-          alt="Profile"
-        >
-        <span id="headerUser">লোড হচ্ছে...</span>
-      </div>
-
-      <button id="logoutBtn" class="outline-btn" type="button">
-        লগআউট
+        Logout
       </button>
 
     </div>
+
   </header>
 
-  <!-- MAIN PAGE -->
-  <main class="social-layout">
+  <main class="page-container">
 
-    <!-- LEFT SIDEBAR -->
-    <aside class="left-sidebar">
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="welcome-card">
 
-      <section class="profile-mini">
+      <h1>স্বাগতম, AYNA BOOK!</h1>
+
+      <p>
+        আপনার ডিজিটাল পৃথিবীতে আপনাকে স্বাগতম।
+        Connect • Share • Create
+      </p>
+
+      <div class="user-summary">
 
         <img
-          id="largeAvatar"
-          src="https://placehold.co/90x90?text=AB"
-          alt="আপনার প্রোফাইল"
+          id="dashboardPhoto"
+          class="profile-photo"
+          alt="Profile Photo"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23202020'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-size='35' fill='%23ffd700'%3EA%3C/text%3E%3C/svg%3E"
         >
 
-        <div class="profile-mini-info">
-          <strong id="profileName">ব্যবহারকারী</strong>
-          <small id="profileEmail"></small>
+        <div class="user-info">
+          <h2 id="dashboardName">Profile Loading...</h2>
+          <p id="dashboardEmail">Email Loading...</p>
+          <p id="verificationLabel">Account Status যাচাই হচ্ছে...</p>
         </div>
 
-        <p>🌍 Global Social Community</p>
-
-      </section>
-
-      <nav class="main-menu" aria-label="প্রধান মেনু">
-
-        <button class="nav-btn active" data-view="home" type="button">
-          🏠 <span>হোম</span>
-        </button>
-
-        <button class="nav-btn" data-view="feed" type="button">
-          🌍 <span>Global Feed</span>
-        </button>
-
-        <button class="nav-btn" data-view="create" type="button">
-          ✍️ <span>পোস্ট তৈরি</span>
-        </button>
-
-        <button class="nav-btn" data-view="news" type="button">
-          🔥 <span>Viral News</span>
-        </button>
-
-        <button class="nav-btn" data-view="friends" type="button">
-          👥 <span>বন্ধুরা</span>
-        </button>
-
-        <button class="nav-btn" data-view="groups" type="button">
-          👨‍👩‍👧 <span>Groups</span>
-        </button>
-
-        <button class="nav-btn" data-view="shorts" type="button">
-          🎬 <span>Short Videos</span>
-        </button>
-
-        <button class="nav-btn" data-view="notifications" type="button">
-          🔔 <span>Notifications</span>
-        </button>
-
-        <button class="nav-btn" data-view="profile" type="button">
-          👤 <span>My Profile</span>
-        </button>
-
-        <button class="nav-btn" data-view="ai" type="button">
-          ✨ <span>AI Assistant</span>
-        </button>
-
-        <button class="nav-btn" data-view="translator" type="button">
-          🌐 <span>Translator</span>
-        </button>
-
-        <button class="nav-btn" data-view="map" type="button">
-          🛰️ <span>Map & Location</span>
-        </button>
-
-        <button class="nav-btn" data-view="qr" type="button">
-          ▣ <span>QR & Share</span>
-        </button>
-
-        <button class="nav-btn" data-view="about" type="button">
-          🌎 <span>About AYNA BOOK</span>
-        </button>
-
-      </nav>
-
-      <div class="sidebar-footer">
-        <span>আমার পৃথিবী, আমার গল্প</span>
-        <strong>AYNA BOOK © <span id="year"></span></strong>
       </div>
 
-    </aside>
-
-    <!-- CENTER CONTENT -->
-    <section class="center-content">
-
-      <div
-        id="dashboardStatus"
-        class="notice"
-        role="status"
-        aria-live="polite">
+      <div id="dashboardStatus" class="status" aria-live="polite">
+        অ্যাকাউন্ট তথ্য লোড হচ্ছে...
       </div>
-
-      <!-- HOME -->
-      <section class="view active" id="view-home">
-
-        <div class="welcome-banner">
-          <div>
-            <p class="eyebrow">WELCOME TO THE WORLD</p>
-            <h1>স্বাগতম AYNA BOOK-এ</h1>
-            <p>আমার পৃথিবী, আমার গল্প, আমার আয়না বুক।</p>
-          </div>
-
-          <span class="welcome-star">✦</span>
-        </div>
-
-        <!-- VIRAL NEWS -->
-        <section class="social-panel viral-panel">
-
-          <div class="section-heading">
-            <h2>🔥 Viral News</h2>
-            <button class="text-btn" data-view="news" type="button">
-              সব দেখুন
-            </button>
-          </div>
-
-          <div id="newsList" class="news-list">
-            <p class="muted">সংবাদ লোড করতে নিচের বাটনে চাপ দিন।</p>
-          </div>
-
-          <div class="post-actions">
-            <button id="loadNewsBtn" class="secondary-btn" type="button">
-              সংবাদ লোড / রিফ্রেশ
-            </button>
-            <button id="aiNewsSummaryBtn" class="ai-chip-btn" type="button">
-              ✨ AI সংবাদ সারসংক্ষেপ
-            </button>
-          </div>
-
-        </section>
-
-        <!-- STORIES -->
-        <section class="social-panel stories-panel">
-
-          <div class="section-heading">
-            <h2>⭕ Stories</h2>
-            <span class="muted">আপনার মুহূর্ত শেয়ার করুন</span>
-          </div>
-
-          <div class="stories-row">
-
-            <button class="story-card create-story"
-              data-view="create" type="button">
-              <span class="story-plus">＋</span>
-              <strong>আপনার Story</strong>
-            </button>
-
-            <div class="story-card story-placeholder">
-              <span>🌍</span>
-              <strong>Global Story</strong>
-            </div>
-
-            <div class="story-card story-placeholder">
-              <span>✨</span>
-              <strong>Moments</strong>
-            </div>
-
-            <div class="story-card story-placeholder">
-              <span>🎉</span>
-              <strong>Community</strong>
-            </div>
-
-          </div>
-
-          <div class="post-actions">
-            <button type="button" class="ai-chip-btn" id="aiStoryIdeaBtn">
-              ✨ AI Story আইডিয়া
-            </button>
-          </div>
-
-        </section>
-
-        <!-- COMMUNITY TABS -->
-        <section class="social-panel community-panel">
-
-          <div class="community-tabs">
-
-            <button class="community-tab active"
-              data-feed-tab="global" type="button">
-              🌍 Global
-            </button>
-
-            <button class="community-tab"
-              data-feed-tab="friends" type="button">
-              👥 Friends
-            </button>
-
-            <button class="community-tab"
-              data-feed-tab="topfans" type="button">
-              ⭐ Top Fans
-            </button>
-
-          </div>
-
-        </section>
-
-        <!-- CREATE POST -->
-        <section class="social-panel composer-panel">
-
-          <div class="composer-top">
-
-            <img
-              id="composerAvatar"
-              src="https://placehold.co/48x48?text=AB"
-              alt="আপনার ছবি"
-            >
-
-            <button class="composer-placeholder"
-              data-view="create" type="button">
-              আপনার মনের কথা লিখুন...
-            </button>
-
-          </div>
-
-          <form id="postForm" class="composer-form">
-
-            <textarea
-              id="postText"
-              rows="3"
-              maxlength="3000"
-              required
-              placeholder="আপনার গল্প, ছবি বা অনুভূতি শেয়ার করুন...">
-            </textarea>
-
-            <div class="composer-tools">
-
-              <button type="button" class="composer-tool" id="aiDraftPostBtn">
-                ✨ AI ড্রাফট
-              </button>
-
-              <button type="button" class="composer-tool" id="aiTonePolishBtn">
-                🪄 AI সুন্দর করুন
-              </button>
-
-              <label class="privacy-option">
-                <input id="postPublic" type="checkbox" checked>
-                Public
-              </label>
-
-              <button id="publishBtn" class="primary-btn" type="submit">
-                পোস্ট করুন
-              </button>
-
-            </div>
-
-          </form>
-
-        </section>
-
-        <!-- POST FEED -->
-        <section class="feed-section">
-
-          <div class="section-heading">
-            <h2>🌐 Global Posts</h2>
-            <span class="live-label">● COMMUNITY</span>
-          </div>
-
-          <div id="feedList" class="feed-list">
-
-            <div class="empty-feed">
-              <span>🌍</span>
-              <p>পোস্ট লোড হচ্ছে...</p>
-            </div>
-
-          </div>
-
-        </section>
-
-      </section>
-
-      <!-- GLOBAL FEED -->
-      <section class="view" id="view-feed">
-
-        <div class="page-heading">
-          <h1>🌍 Global Feed</h1>
-          <p>বিশ্বের মানুষের প্রকাশ্য পোস্ট।</p>
-        </div>
-
-        <div id="globalFeedList" class="feed-list">
-          <p class="muted">Global Feed প্রস্তুত হচ্ছে...</p>
-        </div>
-
-      </section>
-
-      <!-- CREATE POST -->
-      <section class="view" id="view-create">
-
-        <div class="page-heading">
-          <h1>✍️ Create Post</h1>
-          <p>আপনার গল্প সবার সঙ্গে ভাগ করে নিন।</p>
-        </div>
-
-        <div class="social-panel">
-
-          <form id="createPostForm" class="panel-form">
-
-            <label for="createPostText">আপনার পোস্ট</label>
-
-            <textarea
-              id="createPostText"
-              rows="6"
-              maxlength="3000"
-              placeholder="আপনার মনের কথা লিখুন...">
-            </textarea>
-
-            <div class="ai-quick-bar">
-              <button type="button" class="ai-chip-btn" id="aiFullPostGenBtn">
-                ✨ AI দিয়ে সম্পূর্ণ পোস্ট লিখুন
-              </button>
-            </div>
-
-            <label class="checkline">
-              <input id="createPostPublic" type="checkbox" checked>
-              সবার জন্য প্রকাশ করুন
-            </label>
-
-            <button class="primary-btn" type="submit">
-              পোস্ট প্রকাশ করুন
-            </button>
-
-          </form>
-
-        </div>
-
-      </section>
-
-      <!-- NEWS -->
-      <section class="view" id="view-news">
-
-        <div class="page-heading">
-          <h1>🔥 Trending News</h1>
-          <p>সাম্প্রতিক সংবাদ ও আলোচিত বিষয়।</p>
-        </div>
-
-        <button id="loadNewsPageBtn" class="primary-btn" type="button">
-          সংবাদ লোড করুন
-        </button>
-
-        <div id="newsPageList" class="feed-list"></div>
-
-      </section>
-
-      <!-- FRIENDS -->
-      <section class="view" id="view-friends">
-
-        <div class="page-heading">
-          <h1>👥 Friends</h1>
-          <p>বন্ধুদের সঙ্গে যুক্ত থাকুন।</p>
-        </div>
-
-        <div class="social-panel">
-          <p>আপনার সংযুক্ত বন্ধু ও মেসেজ থ্রেড নিচে দেখা যাচ্ছে।</p>
-          <div id="friendsDynamicList">
-            <p class="muted">• আয়না কমিউনিটি গ্লোবাল সদস্য — অনলাইন</p>
-            <p class="muted">• টেক ও এআই এক্সপ্লোরার গ্রুপ — সক্রিয়</p>
-          </div>
-          <div class="post-actions">
-            <button type="button" class="ai-chip-btn" data-ai-assist="friends">
-              ✨ AI বন্ধু ও সংযোগ সাজেশন
-            </button>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- GROUPS -->
-      <section class="view" id="view-groups">
-
-        <div class="page-heading">
-          <h1>👨‍👩‍👧 Groups</h1>
-          <p>আপনার পছন্দের কমিউনিটিতে যুক্ত হোন।</p>
-        </div>
-
-        <div class="social-panel">
-          <p>AYNA BOOK গ্লোবাল গ্রুপ ও কমিউনিটি হাব সক্রিয়।</p>
-          <div class="post-actions">
-            <button type="button" class="ai-chip-btn" data-ai-assist="groups">
-              ✨ AI গ্রুপ আইডিয়া
-            </button>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- SHORTS -->
-      <section class="view" id="view-shorts">
-
-        <div class="page-heading">
-          <h1>🎬 AYNA Shorts</h1>
-          <p>ছোট ভিডিওর জন্য আলাদা জায়গা।</p>
-        </div>
-
-        <div class="social-panel">
-          <p>AYNA Shorts ভিডিও স্ট্রিম ও ক্রিয়েটর ফিড যুক্ত রয়েছে।</p>
-          <div class="post-actions">
-            <button type="button" class="ai-chip-btn" data-ai-assist="shorts">
-              ✨ AI Shorts স্ক্রিপ্ট
-            </button>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- NOTIFICATIONS -->
-      <section class="view" id="view-notifications">
-
-        <div class="page-heading">
-          <h1>🔔 Notifications</h1>
-          <p>আপনার আপডেট ও নোটিফিকেশন।</p>
-        </div>
-
-        <div class="social-panel">
-          <div id="notificationsList">
-            <p>• AYNA BOOK ড্যাশবোর্ড ও AI সিস্টেম সক্রিয় রয়েছে।</p>
-          </div>
-          <div class="post-actions">
-            <button type="button" class="ai-chip-btn" data-ai-assist="notifications">
-              ✨ AI নোটিফিকেশন সারসংক্ষেপ
-            </button>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- PROFILE -->
-      <section class="view" id="view-profile">
-
-        <div class="page-heading">
-          <h1>👤 My Profile</h1>
-          <p>আপনার ব্যক্তিগত তথ্য।</p>
-        </div>
-
-        <div class="social-panel panel-form">
-
-          <img
-            id="profilePageAvatar"
-            class="large-avatar"
-            src="https://placehold.co/100x100?text=AB"
-            alt="Profile"
-          >
-
-          <p>নাম: <strong id="nameValue">—</strong></p>
-          <p>ইমেইল: <strong id="emailValue">—</strong></p>
-          <p>মোবাইল: <strong id="phoneValue">—</strong></p>
-
-          <label for="editName">নাম পরিবর্তন</label>
-          <input id="editName" type="text" maxlength="60">
-
-          <label for="editPhone">মোবাইল নম্বর</label>
-          <input id="editPhone" type="tel" maxlength="16">
-
-          <div class="post-actions">
-            <button id="saveProfileBtn" class="primary-btn" type="button">
-              প্রোফাইল সংরক্ষণ
-            </button>
-            <button type="button" class="ai-chip-btn" id="aiBioGenBtn">
-              ✨ AI প্রোফাইল বায়ো
-            </button>
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- AI -->
-      <section class="view" id="view-ai">
-
-        <div class="page-heading">
-          <h1>✨ AI Assistant</h1>
-          <p>AI সহকারীর সঙ্গে কথা বলুন।</p>
-        </div>
-
-        <div class="social-panel panel-form">
-
-          <div class="ai-quick-bar">
-            <button type="button" class="ai-chip-btn" data-quick-q="আজকের জন্য একটি অনুপ্রেরণামূলক পোস্ট লিখে দিন।">
-              ✍️ পোস্ট সাজেশন
-            </button>
-            <button type="button" class="ai-chip-btn" data-quick-q="AYNA BOOK ড্যাশবোর্ডের মূল ফিচারগুলো বুঝিয়ে বলুন।">
-              🧭 ফিচার গাইড
-            </button>
-            <button type="button" class="ai-chip-btn" data-quick-q="সোশ্যাল মিডিয়া অ্যাকাউন্ট নিরাপদ রাখার ৫টি উপায় বলুন।">
-              🛡️ নিরাপত্তা টিপস
-            </button>
-          </div>
-
-          <label for="aiQuestion">আপনার প্রশ্ন</label>
-
-          <textarea id="aiQuestion" rows="4"
-            placeholder="প্রশ্ন লিখুন..."></textarea>
-
-          <button id="askAiBtn" class="primary-btn" type="button">
-            AI-কে জিজ্ঞাসা করুন
-          </button>
-
-          <p id="aiAnswer" class="result" aria-live="polite"></p>
-
-        </div>
-
-      </section>
-
-      <!-- TRANSLATOR -->
-      <section class="view" id="view-translator">
-
-        <div class="page-heading">
-          <h1>🌐 Translator</h1>
-          <p>বিভিন্ন ভাষায় অনুবাদ করুন।</p>
-        </div>
-
-        <div class="social-panel panel-form">
-
-          <label for="translateInput">অনুবাদের লেখা</label>
-
-          <textarea id="translateInput" rows="4" placeholder="অনুবাদ করার লেখা লিখুন..."></textarea>
-
-          <div class="two-col">
-
-            <label>
-              যে ভাষা থেকে
-
-              <select id="sourceLang">
-                <option value="auto">স্বয়ংক্রিয়</option>
-                <option value="bn">বাংলা</option>
-                <option value="en">English</option>
-                <option value="ar">العربية</option>
-                <option value="hi">हिन्दी</option>
-              </select>
-            </label>
-
-            <label>
-              যে ভাষায়
-
-              <select id="targetLang">
-                <option value="en">English</option>
-                <option value="bn">বাংলা</option>
-                <option value="ar">العربية</option>
-                <option value="hi">हिन्दी</option>
-                <option value="fr">Français</option>
-                <option value="es">Español</option>
-              </select>
-            </label>
-
-          </div>
-
-          <div class="post-actions">
-            <button id="translateBtn" class="primary-btn" type="button">
-              অনুবাদ করুন
-            </button>
-            <button id="aiTranslateRefineBtn" class="ai-chip-btn" type="button">
-              ✨ AI ভাষা বিশ্লেষণ
-            </button>
-          </div>
-
-          <p id="translationResult" class="result"
-            aria-live="polite"></p>
-
-        </div>
-
-      </section>
-
-      <!-- MAP -->
-      <section class="view" id="view-map">
-
-        <div class="page-heading">
-          <h1>🛰️ Map & Location</h1>
-          <p>আপনার অনুমতি নিয়ে অবস্থান দেখানো হবে।</p>
-        </div>
-
-        <div class="social-panel">
-
-          <div class="post-actions">
-            <button id="locateBtn" class="primary-btn" type="button">
-              আমার অবস্থান দেখান
-            </button>
-            <button id="aiLocationTipBtn" class="ai-chip-btn" type="button">
-              ✨ AI লোকেশন গাইড
-            </button>
-          </div>
-
-          <p id="locationText" class="result"></p>
-
-          <iframe
-            id="mapFrame"
-            title="OpenStreetMap"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=88.0%2C20.5%2C93.0%2C26.7&amp;layer=mapnik">
-          </iframe>
-
-        </div>
-
-      </section>
-
-      <!-- QR -->
-      <section class="view" id="view-qr">
-
-        <div class="page-heading">
-          <h1>▣ QR & Share</h1>
-          <p>আপনার অ্যাকাউন্ট শেয়ার করুন।</p>
-        </div>
-
-        <div class="social-panel qr-box">
-
-          <div id="accountQr"></div>
-          <p id="qrLabel" class="result"></p>
-          <div class="post-actions">
-            <button id="regenQrBtn" class="primary-btn" type="button">
-              QR কোড তৈরি করুন
-            </button>
-            <button id="copyShareLinkBtn" class="ai-chip-btn" type="button">
-              🔗 শেয়ার লিংক কপি করুন
-            </button>
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- ABOUT -->
-      <section class="view" id="view-about">
-
-        <div class="page-heading">
-          <h1>🌎 About AYNA BOOK</h1>
-        </div>
-
-        <div class="social-panel">
-
-          <h2>আমার পৃথিবী, আমার গল্প, আমার আয়না বুক</h2>
-
-          <p>
-            AYNA BOOK একটি Global Social Media Super App প্রকল্প।
-            এখানে মানুষ নিজেদের গল্প, অনুভূতি ও অভিজ্ঞতা ভাগ করে নিতে পারবেন।
-          </p>
-
-          <div class="post-actions">
-            <button type="button" class="ai-chip-btn" data-ai-assist="about">
-              ✨ AI ভিশন সারসংক্ষেপ
-            </button>
-          </div>
-
-        </div>
-
-      </section>
 
     </section>
 
-    <!-- RIGHT SIDEBAR -->
-    <aside class="right-sidebar">
+    <!-- QUICK ACCESS -->
+    <section class="section">
 
-      <section class="social-panel side-widget">
-        <h3>⭐ Top Fans</h3>
-        <p class="muted">জনপ্রিয় সদস্যদের তালিকা।</p>
-        <div class="widget-placeholder">
-          Top Fans তালিকা সক্রিয় রয়েছে।
+      <h2 class="section-title">দ্রুত ব্যবহার</h2>
+
+      <div class="grid">
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">🏠</span>
+          <strong>মূল অ্যাপ</strong>
+          <span>AYNA BOOK-এর মূল অ্যাপ খুলুন</span>
+        </a>
+
+        <a class="feature-card" href="./messenger.html">
+          <span class="feature-icon">💬</span>
+          <strong>AYNA Messenger</strong>
+          <span>মেসেজিং পৃষ্ঠায় যান</span>
+        </a>
+
+        <a class="feature-card" href="#profile-settings">
+          <span class="feature-icon">👤</span>
+          <strong>My Profile</strong>
+          <span>আপনার অ্যাকাউন্ট তথ্য দেখুন</span>
+        </a>
+
+        <a class="feature-card" href="#account-qr">
+          <span class="feature-icon">▦</span>
+          <strong>My Account QR</strong>
+          <span>অ্যাকাউন্ট QR বিভাগে যান</span>
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- PROFILE AND SETTINGS -->
+    <section id="profile-settings" class="section">
+
+      <h2 class="section-title">👤 Profile & App Settings</h2>
+
+      <div class="panel">
+
+        <div class="profile-row">
+
+          <img
+            id="profilePhoto"
+            alt="Profile Photo"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23202020'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-size='35' fill='%23ffd700'%3EA%3C/text%3E%3C/svg%3E"
+          >
+
+          <div>
+            <strong id="profileName">Loading...</strong>
+            <span id="profileEmail">Loading...</span>
+          </div>
+
         </div>
-      </section>
 
-      <section class="social-panel side-widget">
-        <h3>🌍 Global Community</h3>
-        <p>বিশ্বের মানুষের সঙ্গে যুক্ত থাকুন।</p>
-
-        <div class="community-stat">
-          <strong>AYNA BOOK</strong>
-          <span>Global Social Network</span>
+        <div class="info-line">
+          <b>Account ID:</b>
+          <span id="accountId">Loading...</span>
         </div>
-      </section>
 
-      <section class="social-panel side-widget">
-        <h3>✨ AYNA BOOK</h3>
-        <p>আমার পৃথিবী, আমার গল্প, আমার আয়না বুক।</p>
-      </section>
+        <div class="info-line">
+          <b>Email Verification:</b>
+          <span id="profileVerification">Checking...</span>
+        </div>
 
-    </aside>
+        <div class="info-line">
+          <b>Account Type:</b>
+          <span id="accountType">Personal</span>
+        </div>
+
+        <div class="notice">
+          প্রোফাইল সম্পাদনা, পাসওয়ার্ড পরিবর্তন,
+          গোপনীয়তা, নিরাপত্তা, ভাষা ও অন্যান্য
+          অ্যাপ সেটিংস এখানে পর্যায়ক্রমে যুক্ত হবে।
+        </div>
+
+        <p style="margin-top:15px">
+          <a href="./forgot-password.html" class="text-link" style="color:#ffd700">
+            Password Reset
+          </a>
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- ACCOUNT QR -->
+    <section id="account-qr" class="section">
+
+      <h2 class="section-title">▦ Account QR Code</h2>
+
+      <div class="panel">
+
+        <p style="line-height:1.8;color:#a9adba">
+          আপনার AYNA BOOK অ্যাকাউন্ট দ্রুত শেয়ার করার
+          জন্য QR Code ব্যবস্থা এখানে যুক্ত হবে।
+        </p>
+
+        <div class="info-line">
+          <b>আপনার Account ID:</b>
+          <span id="qrAccountId">Loading...</span>
+        </div>
+
+        <div class="notice">
+          QR Code তৈরি ও স্ক্যান করার সুবিধা পরবর্তী
+          QR Code মডিউলে যুক্ত করতে হবে। এই সংস্করণে
+          এখনো QR ছবি তৈরি হচ্ছে না।
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ALL FEATURES -->
+    <section id="features" class="section">
+
+      <h2 class="section-title">✨ All Features</h2>
+
+      <div class="grid">
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">📰</span>
+          <strong>Social Feed</strong>
+          <span>পোস্ট, ছবি ও আপডেট</span>
+        </a>
+
+        <a class="feature-card" href="./messenger.html">
+          <span class="feature-icon">💬</span>
+          <strong>Messenger</strong>
+          <span>ব্যক্তিগত মেসেজিং</span>
+        </a>
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">🤖</span>
+          <strong>AYNA AI</strong>
+          <span>AI সহকারী মডিউল</span>
+        </a>
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">📻</span>
+          <strong>Radio & TV</strong>
+          <span>মিডিয়া মডিউল</span>
+        </a>
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">🌦️</span>
+          <strong>Weather & Radar</strong>
+          <span>আবহাওয়া ও রাডার মডিউল</span>
+        </a>
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">🛒</span>
+          <strong>Market</strong>
+          <span>মার্কেটপ্লেস মডিউল</span>
+        </a>
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">📍</span>
+          <strong>GPS & Maps</strong>
+          <span>লোকেশন ও ম্যাপ মডিউল</span>
+        </a>
+
+        <a class="feature-card" href="./index.html">
+          <span class="feature-icon">⚙️</span>
+          <strong>App Settings</strong>
+          <span>অ্যাপ সেটিংস</span>
+        </a>
+
+      </div>
+
+      <div class="notice">
+        গুরুত্বপূর্ণ: এই কার্ডগুলো Dashboard-এর নেভিগেশন
+        কাঠামো। প্রতিটি ফিচারের বাস্তব কার্যকারিতা সংশ্লিষ্ট
+        পৃষ্ঠা, API এবং Firebase সংযোগের ওপর নির্ভর করবে।
+      </div>
+
+    </section>
+
+    <footer>
+      <strong>AYNA BOOK ★</strong>
+      <br>
+      Your Digital World, Your Identity, Your Control.
+      <br>
+      © <span id="currentYear"></span> AYNA BOOK. All rights reserved.
+    </footer>
 
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="bottom-nav" aria-label="মোবাইল নেভিগেশন">
+  <!-- FIREBASE AUTH PROTECTION -->
+  <script type="module">
+    import {
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    <button class="bottom-nav-btn active"
-      data-view="home" type="button">
-      <span>🏠</span>
-      <small>Home</small>
-    </button>
+    import {
+      ref,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    <button class="bottom-nav-btn"
-      data-view="friends" type="button">
-      <span>👥</span>
-      <small>Friends</small>
-    </button>
+    import {
+      auth,
+      database,
+      authPersistenceReady
+    } from "./firebase.js";
 
-    <button class="bottom-nav-btn"
-      data-view="shorts" type="button">
-      <span>🎬</span>
-      <small>Shorts</small>
-    </button>
+    const $ = (id) => document.getElementById(id);
 
-    <button class="bottom-nav-btn"
-      data-view="groups" type="button">
-      <span>🌐</span>
-      <small>Groups</small>
-    </button>
+    $("currentYear").textContent = new Date().getFullYear();
 
-    <button class="bottom-nav-btn"
-      data-view="notifications" type="button">
-      <span>🔔</span>
-      <small>Alerts</small>
-    </button>
+    const defaultPhoto =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23202020'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-size='35' fill='%23ffd700'%3EA%3C/text%3E%3C/svg%3E";
 
-    <button class="bottom-nav-btn"
-      data-view="profile" type="button">
-      <span>👤</span>
-      <small>Profile</small>
-    </button>
+    function setText(id, value) {
+      const element = $(id);
+      if (element) element.textContent = value || "";
+    }
 
-  </nav>
+    function showDashboardStatus(message) {
+      setText("dashboardStatus", message);
+    }
 
-  <footer class="page-footer">
-    © <span id="footerYear"></span> AYNA BOOK. All Rights Reserved.
-  </footer>
+    function setPhoto(url) {
+      const safeUrl = typeof url === "string" && url.trim()
+        ? url
+        : defaultPhoto;
 
-  <!-- ENHANCED INTERACTIVE DASHBOARD & AI ENGINE -->
-  <script>
-    "use strict";
+      $("dashboardPhoto").src = safeUrl;
+      $("profilePhoto").src = safeUrl;
+    }
 
-    const currentYear = new Date().getFullYear();
-    const yearEl = document.getElementById("year");
-    const footerYearEl = document.getElementById("footerYear");
-    if (yearEl) yearEl.textContent = currentYear;
-    if (footerYearEl) footerYearEl.textContent = currentYear;
+    async function loadProfile(user) {
+      setText("dashboardName", user.displayName || "AYNA BOOK User");
+      setText("dashboardEmail", user.email || "");
+      setText("profileName", user.displayName || "AYNA BOOK User");
+      setText("profileEmail", user.email || "");
+      setText("accountId", user.uid);
+      setText("qrAccountId", user.uid);
 
-    const POSTS_STORAGE_KEY = "ayna_dashboard_posts_v1";
-    const PROFILE_STORAGE_KEY = "ayna_dashboard_profile_v1";
+      setText(
+        "verificationLabel",
+        user.emailVerified ? "✓ Verified Account" : "Email Not Verified"
+      );
 
-    let activeFeedTab = "global";
-    let postsState = loadPosts();
+      setText(
+        "profileVerification",
+        user.emailVerified ? "Verified" : "Not Verified"
+      );
 
-    function loadPosts() {
+      setPhoto(user.photoURL);
+
       try {
-        const raw = localStorage.getItem(POSTS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+        const snapshot = await get(ref(database, "users/" + user.uid));
+
+        if (snapshot.exists()) {
+          const profile = snapshot.val();
+
+          const name = profile.fullName || profile.name || user.displayName;
+          const email = profile.email || user.email;
+          const photo = profile.profilePhoto || profile.photoURL || user.photoURL;
+
+          setText("dashboardName", name || "AYNA BOOK User");
+          setText("profileName", name || "AYNA BOOK User");
+          setText("dashboardEmail", email || "");
+          setText("profileEmail", email || "");
+          setText("accountType", profile.accountType || "Personal");
+
+          setPhoto(photo);
         }
-      } catch (e) {}
-      return [
-        {
-          id: "p-1",
-          author: "AYNA BOOK Official",
-          text: "স্বাগতম AYNA BOOK ড্যাশবোর্ডে! নিজের গল্প, অনুভূতি ও আপডেট শেয়ার করুন।",
-          category: "global",
-          likes: 14,
-          comments: ["দারুণ উদ্যোগ!"],
-          createdAt: "এখনই"
-        },
-        {
-          id: "p-2",
-          author: "Community Circle",
-          text: "বন্ধু ও গ্রুপের সাথে যুক্ত থাকুন এবং AI সহকারীর মাধ্যমে পোস্ট আরও সমৃদ্ধ করুন।",
-          category: "friends",
-          likes: 9,
-          comments: [],
-          createdAt: "কিছুক্ষণ আগে"
-        }
-      ];
+
+        showDashboardStatus("আপনার অ্যাকাউন্ট তথ্য লোড হয়েছে।");
+
+      } catch (error) {
+        console.error("Profile loading error:", error);
+        showDashboardStatus(
+          "প্রোফাইলের অতিরিক্ত তথ্য লোড করা যায়নি। Firebase Database Rules পরীক্ষা করুন।"
+        );
+      }
     }
 
-    function savePosts() {
+    $("logoutButton").addEventListener("click", async () => {
+      $("logoutButton").disabled = true;
+
       try {
-        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(postsState));
-      } catch (e) {}
-    }
-
-    function setStatusNotice(msg) {
-      const el = document.getElementById("dashboardStatus");
-      if (!el) return;
-      el.textContent = msg;
-      el.style.display = "block";
-    }
-
-    // Unified View Switcher across Header, Left Sidebar & Bottom Nav
-    function switchDashboardView(viewName) {
-      if (!viewName) return;
-      document.querySelectorAll(".view").forEach((v) => {
-        v.classList.toggle("active", v.id === `view-${viewName}`);
-      });
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.view === viewName);
-      });
-      document.querySelectorAll(".bottom-nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.view === viewName);
-      });
-      if (viewName === "qr") {
-        renderAccountQr();
-      }
-    }
-
-    document.querySelectorAll("[data-view]").forEach((el) => {
-      el.addEventListener("click", (e) => {
-        if (el.tagName === "A" && el.getAttribute("href")?.startsWith("#")) {
-          e.preventDefault();
-        }
-        switchDashboardView(el.dataset.view);
-      });
-    });
-
-    // AI Response Helper
-    async function askDashboardAi(promptText, targetElementId = "aiAnswer") {
-      const outEl = document.getElementById(targetElementId);
-      if (outEl) outEl.textContent = "✨ AYNA AI উত্তর তৈরি করছে...";
-
-      let reply = "";
-      try {
-        if (window.AYNA_AI && typeof window.AYNA_AI.ask === "function") {
-          reply = await window.AYNA_AI.ask(promptText);
-        } else if (typeof window.askAynaAi === "function") {
-          reply = await window.askAynaAi(promptText);
-        }
-      } catch (err) {
-        console.warn("AYNA AI fallback:", err);
-      }
-
-      if (!reply) {
-        reply = `✨ AYNA AI সহায়তা ("${promptText}"):\nআপনার ড্যাশবোর্ডের সব মডিউল সক্রিয় রয়েছে। প্রোডাকশন AI সার্ভার যুক্ত থাকলে লাইভ মডেল উত্তর দেখাবে, এবং অফলাইন/লোকাল মোডেও তাৎক্ষণিক গাইড পাওয়া যাবে।`;
-      }
-
-      if (outEl) {
-        outEl.textContent = reply;
-      } else {
-        setStatusNotice(reply);
-      }
-      return reply;
-    }
-
-    // Viral News
-    const VIRAL_ITEMS = [
-      "🔥 AYNA BOOK গ্লোবাল সোশ্যাল প্ল্যাটফর্মে যুক্ত হলো নতুন কমিউনিটি ও AI ফিচার",
-      "🌍 বিশ্বজুড়ে ডিজিটাল সংযোগ ও রিয়েল-টাইম কমিউনিকেশনে নতুন গতি",
-      "✨ নিরাপদ প্রোফাইল, অনুবাদ, ম্যাপ ও QR শেয়ারিং এখন এক ড্যাশবোর্ডে"
-    ];
-
-    function renderNews(targetId) {
-      const box = document.getElementById(targetId);
-      if (!box) return;
-      box.textContent = "";
-      VIRAL_ITEMS.forEach((headline) => {
-        const card = document.createElement("div");
-        card.className = "post-card";
-        const p = document.createElement("p");
-        p.textContent = headline;
-        const aiBtn = document.createElement("button");
-        aiBtn.type = "button";
-        aiBtn.className = "ai-chip-btn";
-        aiBtn.textContent = "✨ AI বিশ্লেষণ";
-        aiBtn.addEventListener("click", () => {
-          switchDashboardView("ai");
-          askDashboardAi(`এই ভাইরাল সংবাদটি বিস্তারিত বিশ্লেষণ করুন: ${headline}`);
-        });
-        card.appendChild(p);
-        card.appendChild(aiBtn);
-        box.appendChild(card);
-      });
-    }
-
-    document.getElementById("loadNewsBtn")?.addEventListener("click", () => {
-      renderNews("newsList");
-      setStatusNotice("🔥 ভাইরাল নিউজ আপডেট করা হয়েছে।");
-    });
-
-    document.getElementById("loadNewsPageBtn")?.addEventListener("click", () => {
-      renderNews("newsPageList");
-    });
-
-    document.getElementById("aiNewsSummaryBtn")?.addEventListener("click", () => {
-      renderNews("newsList");
-      switchDashboardView("ai");
-      askDashboardAi(VIRAL_ITEMS.join(" | ") + " — এই সংবাদগুলোর সারসংক্ষেপ দিন।");
-    });
-
-    // Feed Tabs & Post Rendering
-    document.querySelectorAll(".community-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".community-tab").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        activeFeedTab = tab.dataset.feedTab || "global";
-        renderFeedLists(document.getElementById("globalSearch")?.value.trim().toLowerCase() || "");
-      });
-    });
-
-    function createPostCardElement(post) {
-      const card = document.createElement("article");
-      card.className = "post-card";
-
-      const authorEl = document.createElement("strong");
-      authorEl.textContent = `${post.author} · ${post.createdAt || "এখনই"}`;
-
-      const textEl = document.createElement("p");
-      textEl.textContent = post.text;
-
-      const actions = document.createElement("div");
-      actions.className = "post-actions";
-
-      const likeBtn = document.createElement("button");
-      likeBtn.type = "button";
-      likeBtn.className = "secondary-btn";
-      likeBtn.textContent = `👍 লাইক (${post.likes || 0})`;
-      likeBtn.addEventListener("click", () => {
-        post.likes = (post.likes || 0) + 1;
-        savePosts();
-        renderFeedLists();
-      });
-
-      const commentBtn = document.createElement("button");
-      commentBtn.type = "button";
-      commentBtn.className = "secondary-btn";
-      commentBtn.textContent = `💬 কমেন্ট (${(post.comments || []).length})`;
-
-      const aiReplyBtn = document.createElement("button");
-      aiReplyBtn.type = "button";
-      aiReplyBtn.className = "ai-chip-btn";
-      aiReplyBtn.textContent = "✨ AI কমেন্ট";
-      aiReplyBtn.addEventListener("click", () => {
-        switchDashboardView("ai");
-        askDashboardAi(`এই পোস্টের জন্য একটি ইতিবাচক কমেন্ট লিখুন: "${post.text}"`);
-      });
-
-      const commentBox = document.createElement("div");
-      commentBox.className = "comment-box";
-      (post.comments || []).forEach((c) => {
-        const cP = document.createElement("div");
-        cP.textContent = `• ${c}`;
-        commentBox.appendChild(cP);
-      });
-
-      commentBtn.addEventListener("click", () => {
-        const reply = prompt("আপনার কমেন্ট লিখুন:");
-        if (reply && reply.trim()) {
-          post.comments = post.comments || [];
-          post.comments.push(reply.trim());
-          savePosts();
-          renderFeedLists();
-        }
-      });
-
-      actions.appendChild(likeBtn);
-      actions.appendChild(commentBtn);
-      actions.appendChild(aiReplyBtn);
-
-      card.appendChild(authorEl);
-      card.appendChild(textEl);
-      card.appendChild(actions);
-      if ((post.comments || []).length) {
-        card.appendChild(commentBox);
-      }
-      return card;
-    }
-
-    function renderFeedLists(searchTerm = "") {
-      const homeFeed = document.getElementById("feedList");
-      const globalFeed = document.getElementById("globalFeedList");
-      if (!homeFeed || !globalFeed) return;
-
-      const filtered = postsState.filter((p) => {
-        const matchTab =
-          activeFeedTab === "global" ||
-          (activeFeedTab === "friends" && p.category !== "topfans") ||
-          (activeFeedTab === "topfans" && (p.likes || 0) >= 9);
-        const matchSearch =
-          !searchTerm ||
-          p.text.toLowerCase().includes(searchTerm) ||
-          p.author.toLowerCase().includes(searchTerm);
-        return matchTab && matchSearch;
-      });
-
-      homeFeed.textContent = "";
-      globalFeed.textContent = "";
-
-      if (!filtered.length) {
-        homeFeed.innerHTML = '<div class="empty-feed"><p>কোনো পোস্ট পাওয়া যায়নি।</p></div>';
-      } else {
-        filtered.forEach((p) => {
-          homeFeed.appendChild(createPostCardElement(p));
-        });
-      }
-
-      postsState.forEach((p) => {
-        globalFeed.appendChild(createPostCardElement(p));
-      });
-    }
-
-    function addNewPost(rawText, isPublic) {
-      const text = (rawText || "").trim();
-      if (!text) return;
-      const authorName = document.getElementById("profileName")?.textContent?.trim() || "AYNA সদস্য";
-      postsState.unshift({
-        id: `p-${Date.now()}`,
-        author: authorName,
-        text,
-        category: isPublic ? "global" : "friends",
-        likes: 1,
-        comments: [],
-        createdAt: "এইমাত্র"
-      });
-      savePosts();
-      renderFeedLists();
-      setStatusNotice("✅ আপনার পোস্ট প্রকাশ করা হয়েছে!");
-    }
-
-    document.getElementById("postForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const ta = document.getElementById("postText");
-      const pub = document.getElementById("postPublic")?.checked ?? true;
-      addNewPost(ta?.value, pub);
-      if (ta) ta.value = "";
-    });
-
-    document.getElementById("createPostForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const ta = document.getElementById("createPostText");
-      const pub = document.getElementById("createPostPublic")?.checked ?? true;
-      addNewPost(ta?.value, pub);
-      if (ta) ta.value = "";
-      switchDashboardView("home");
-    });
-
-    // Global Search
-    function runGlobalSearch() {
-      const q = document.getElementById("globalSearch")?.value.trim().toLowerCase() || "";
-      renderFeedLists(q);
-      setStatusNotice(q ? `🔎 "${q}" অনুসন্ধান করা হচ্ছে...` : "সব পোস্ট দেখানো হচ্ছে।");
-    }
-    document.getElementById("searchBtn")?.addEventListener("click", runGlobalSearch);
-    document.getElementById("globalSearch")?.addEventListener("input", runGlobalSearch);
-
-    // Profile Save & Load
-    function loadSavedProfile() {
-      try {
-        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (!raw) return;
-        const prof = JSON.parse(raw);
-        if (prof.name) {
-          document.getElementById("profileName").textContent = prof.name;
-          document.getElementById("headerUser").textContent = prof.name;
-          document.getElementById("nameValue").textContent = prof.name;
-          document.getElementById("editName").value = prof.name;
-        }
-        if (prof.phone) {
-          document.getElementById("phoneValue").textContent = prof.phone;
-          document.getElementById("editPhone").value = prof.phone;
-        }
-      } catch (e) {}
-    }
-
-    document.getElementById("saveProfileBtn")?.addEventListener("click", () => {
-      const name = document.getElementById("editName")?.value.trim() || "ব্যবহারকারী";
-      const phone = document.getElementById("editPhone")?.value.trim() || "—";
-      document.getElementById("profileName").textContent = name;
-      document.getElementById("headerUser").textContent = name;
-      document.getElementById("nameValue").textContent = name;
-      document.getElementById("phoneValue").textContent = phone;
-      try {
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ name, phone }));
-      } catch (e) {}
-      setStatusNotice("✅ প্রোফাইল তথ্য সংরক্ষণ করা হয়েছে।");
-    });
-
-    // AI Buttons across Views
-    document.getElementById("askAiBtn")?.addEventListener("click", () => {
-      const q = document.getElementById("aiQuestion")?.value.trim() || "AYNA BOOK সম্পর্কে বলুন";
-      askDashboardAi(q, "aiAnswer");
-    });
-
-    document.querySelectorAll("[data-quick-q]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const q = btn.dataset.quickQ;
-        const ta = document.getElementById("aiQuestion");
-        if (ta) ta.value = q;
-        askDashboardAi(q, "aiAnswer");
-      });
-    });
-
-    document.getElementById("aiDraftPostBtn")?.addEventListener("click", () => {
-      const ta = document.getElementById("postText");
-      if (ta) {
-        ta.value = "আজকের দিনটি নতুন শেখা ও ইতিবাচক সংযোগের দিন! আপনার মতামত কী? #AYNABOOK";
-      }
-      setStatusNotice("✨ AI ড্রাফট পোস্ট বক্সে বসানো হয়েছে।");
-    });
-
-    document.getElementById("aiTonePolishBtn")?.addEventListener("click", () => {
-      const ta = document.getElementById("postText");
-      if (ta && ta.value.trim()) {
-        ta.value = `✨ ${ta.value.trim()} — শেয়ার করছি AYNA BOOK থেকে।`;
-        setStatusNotice("🪄 পোস্টের লেখা আরও সুন্দর করা হয়েছে।");
+        await signOut(auth);
+        window.location.replace("./login.html");
+      } catch (error) {
+        console.error("Logout error:", error);
+        showDashboardStatus("Logout করা যায়নি। আবার চেষ্টা করুন।");
+        $("logoutButton").disabled = false;
       }
     });
 
-    document.getElementById("aiFullPostGenBtn")?.addEventListener("click", () => {
-      const ta = document.getElementById("createPostText");
-      if (ta) {
-        ta.value = "আমার পৃথিবী, আমার গল্প, আমার আয়না বুক — একসাথে গড়ে তুলি ইতিবাচক ও জ্ঞানভিত্তিক কমিউনিটি।";
-      }
-    });
+    try {
+      await authPersistenceReady;
 
-    document.getElementById("aiStoryIdeaBtn")?.addEventListener("click", () => {
-      switchDashboardView("ai");
-      askDashboardAi("AYNA BOOK Stories-এর জন্য ৩টি আকর্ষণীয় আইডিয়া দিন।");
-    });
-
-    document.getElementById("aiBioGenBtn")?.addEventListener("click", () => {
-      switchDashboardView("ai");
-      askDashboardAi("AYNA BOOK প্রোফাইলের জন্য একটি সংক্ষিপ্ত ও আকর্ষণীয় বায়ো লিখে দিন।");
-    });
-
-    document.querySelectorAll("[data-ai-assist]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const topic = btn.dataset.aiAssist;
-        switchDashboardView("ai");
-        askDashboardAi(`AYNA BOOK ড্যাশবোর্ডের "${topic}" সেকশন সম্পর্কে সহায়তা ও টিপস দিন।`);
-      });
-    });
-
-    // Translator
-    document.getElementById("translateBtn")?.addEventListener("click", async () => {
-      const text = document.getElementById("translateInput")?.value.trim();
-      const from = document.getElementById("sourceLang")?.value || "auto";
-      const to = document.getElementById("targetLang")?.value || "en";
-      const out = document.getElementById("translationResult");
-      if (!text || !out) return;
-
-      out.textContent = "🌐 অনুবাদ হচ্ছে...";
-      try {
-        const langPair = `${from === "auto" ? "autodetect" : from}|${to}`;
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langPair)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data?.responseData?.translatedText) {
-          out.textContent = data.responseData.translatedText;
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          window.location.replace("./login.html");
           return;
         }
-      } catch (e) {}
-      out.textContent = `অনুবাদ (${from} → ${to}): ${text}`;
-    });
 
-    document.getElementById("aiTranslateRefineBtn")?.addEventListener("click", () => {
-      const text = document.getElementById("translateInput")?.value.trim() || "স্বাগতম";
-      const to = document.getElementById("targetLang")?.value || "en";
-      switchDashboardView("ai");
-      askDashboardAi(`"${text}" লেখাটি ${to} ভাষায় অর্থ ও ব্যবহারের প্রেক্ষাপটসহ বুঝিয়ে বলুন।`);
-    });
-
-    // Map & Geolocation
-    document.getElementById("locateBtn")?.addEventListener("click", () => {
-      const locText = document.getElementById("locationText");
-      const frame = document.getElementById("mapFrame");
-      if (!navigator.geolocation) {
-        if (locText) locText.textContent = "ব্রাউজারে জিপিএস সমর্থিত নয়।";
-        return;
-      }
-      if (locText) locText.textContent = "📍 অবস্থান নির্ণয় করা হচ্ছে...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          if (locText) {
-            locText.textContent = `📍 আপনার অবস্থান: অক্ষাংশ ${lat.toFixed(5)}, দ্রাঘিমাংশ ${lon.toFixed(5)}`;
-          }
-          if (frame) {
-            const d = 0.04;
-            frame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - d}%2C${lat - d}%2C${lon + d}%2C${lat + d}&layer=mapnik&marker=${lat}%2C${lon}`;
-          }
-        },
-        () => {
-          if (locText) locText.textContent = "লোকেশন অনুমতি দেওয়া হয়নি বা পাওয়া যায়নি।";
+        if (!user.emailVerified) {
+          window.location.replace("./verify-email.html");
+          return;
         }
-      );
-    });
 
-    document.getElementById("aiLocationTipBtn")?.addEventListener("click", () => {
-      switchDashboardView("ai");
-      askDashboardAi("লোকেশন ও ম্যাপ ব্যবহারের সময় প্রাইভেসি ও নিরাপত্তা বজায় রাখার টিপস দিন।");
-    });
-
-    // QR Code & Share
-    function renderAccountQr() {
-      const qrContainer = document.getElementById("accountQr");
-      const labelEl = document.getElementById("qrLabel");
-      if (!qrContainer) return;
-      const shareUrl = `${window.location.origin}${window.location.pathname}?ref=aynabook`;
-      qrContainer.textContent = "";
-      if (typeof window.QRCode === "function") {
-        new window.QRCode(qrContainer, {
-          text: shareUrl,
-          width: 160,
-          height: 160
-        });
-      }
-      if (labelEl) labelEl.textContent = shareUrl;
-    }
-
-    document.getElementById("regenQrBtn")?.addEventListener("click", renderAccountQr);
-    document.getElementById("copyShareLinkBtn")?.addEventListener("click", () => {
-      const shareUrl = `${window.location.origin}${window.location.pathname}?ref=aynabook`;
-      navigator.clipboard?.writeText(shareUrl).catch(() => {});
-      setStatusNotice("🔗 শেয়ার লিংক কপি করা হয়েছে!");
-    });
-
-    // Register into AYNA_FIREBASE_BRIDGE
-    if (window.AYNA_FIREBASE_BRIDGE && typeof window.AYNA_FIREBASE_BRIDGE.registerModule === "function") {
-      window.AYNA_FIREBASE_BRIDGE.registerModule("dashboard", {
-        switchView: switchDashboardView,
-        askAi: askDashboardAi
+        await loadProfile(user);
       });
+
+    } catch (error) {
+      console.error("Dashboard authentication error:", error);
+      showDashboardStatus(
+        "Firebase সংযোগে সমস্যা হয়েছে। Login করে আবার চেষ্টা করুন।"
+      );
     }
-
-    loadSavedProfile();
-    renderNews("newsList");
-    renderFeedLists();
   </script>
-
-  <!-- DASHBOARD JAVASCRIPT -->
-  <script type="module" src="./dashboard.js?v=3"></script>
 
 </body>
 </html>
