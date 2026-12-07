@@ -4,18 +4,7 @@
    FILE: firebase.js
    CENTRAL FIREBASE CONFIGURATION
    Firebase SDK: 10.12.2
-
-   Services:
-   1. Firebase App
-   2. Authentication
-   3. Realtime Database
-   4. Cloud Firestore
-   5. Firebase Storage
    ============================================================ */
-
-// ============================================================
-// 1. FIREBASE APP
-// ============================================================
 
 import {
   initializeApp,
@@ -23,20 +12,12 @@ import {
   getApp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-// ============================================================
-// 2. AUTHENTICATION
-// ============================================================
-
 import {
   getAuth,
   setPersistence,
   browserLocalPersistence,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-// ============================================================
-// 3. REALTIME DATABASE
-// ============================================================
 
 import {
   getDatabase,
@@ -49,31 +30,23 @@ import {
   onValue,
   query,
   orderByChild,
-  limitToLast
+  limitToLast,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-// ============================================================
-// 4. FIRESTORE
-// ============================================================
 
 import {
   getFirestore
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ============================================================
-// 5. STORAGE
-// ============================================================
-
 import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-// ============================================================
-// 6. FIREBASE CONFIGURATION
-// ============================================================
+
+/* 1. FIREBASE CONFIG */
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  apiKey: "YOUR_EXISTING_FIREBASE_API_KEY",
   authDomain: "ayna-book.firebaseapp.com",
   databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
@@ -83,66 +56,41 @@ export const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// ============================================================
-// 7. INITIALIZE FIREBASE APP
-// ============================================================
 
-let firebaseApp;
+/* 2. INITIALIZE APP */
 
-try {
-  firebaseApp = getApps().length
-    ? getApp()
-    : initializeApp(firebaseConfig);
+export const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
 
-  console.info("AYNA BOOK: Firebase App initialized.");
 
-} catch (error) {
-  console.error("Firebase App Error:", error);
-  throw error;
-}
-
-export const app = firebaseApp;
-
-// ============================================================
-// 8. AUTHENTICATION INITIALIZATION
-// ============================================================
+/* 3. AUTHENTICATION */
 
 export const auth = getAuth(app);
 
 export const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
-).then(() => {
-  console.info("AYNA BOOK: Auth persistence ready.");
-  return true;
-}).catch((error) => {
-  console.error("AYNA BOOK: Auth persistence error:", error);
-  throw error;
-});
+);
 
-// ============================================================
-// 9. REALTIME DATABASE
-// ============================================================
+
+/* 4. REALTIME DATABASE */
 
 export const database = getDatabase(app);
-
 export const db = database;
 
-// ============================================================
-// 10. FIRESTORE
-// ============================================================
+
+/* 5. FIRESTORE */
 
 export const firestore = getFirestore(app);
 
-// ============================================================
-// 11. STORAGE
-// ============================================================
+
+/* 6. STORAGE */
 
 export const storage = getStorage(app);
 
-// ============================================================
-// 12. SERVICES
-// ============================================================
+
+/* 7. SERVICE STATUS */
 
 export const firebaseReady = true;
 
@@ -154,16 +102,20 @@ export const firebaseServices = Object.freeze({
   storage: true
 });
 
-// ============================================================
-// 13. WAIT FOR FIREBASE AUTH READY
-// ============================================================
+
+/* 8. WAIT FOR AUTH STATE */
 
 export const firebaseInitializationReady =
   authPersistenceReady.then(() => {
-    return new Promise((resolve) => {
-      const unsubscribe = onAuthStateChanged(
+
+    return new Promise((resolve, reject) => {
+
+      let unsubscribe = () => {};
+
+      unsubscribe = onAuthStateChanged(
         auth,
-        (user) => {
+
+        user => {
           unsubscribe();
 
           resolve({
@@ -174,17 +126,19 @@ export const firebaseInitializationReady =
             user
           });
         },
-        (error) => {
+
+        error => {
           unsubscribe();
-          throw error;
+          reject(error);
         }
       );
+
     });
+
   });
 
-// ============================================================
-// 14. STATUS
-// ============================================================
+
+/* 9. FIREBASE STATUS */
 
 export function getFirebaseStatus() {
   return {
@@ -196,9 +150,8 @@ export function getFirebaseStatus() {
   };
 }
 
-// ============================================================
-// 15. DATABASE HELPERS
-// ============================================================
+
+/* 10. DATABASE HELPERS */
 
 export const databaseHelpers = Object.freeze({
   ref,
@@ -210,14 +163,15 @@ export const databaseHelpers = Object.freeze({
   onValue,
   query,
   orderByChild,
-  limitToLast
+  limitToLast,
+  serverTimestamp
 });
 
-// ============================================================
-// 16. GLOBAL FIREBASE BRIDGE
-// ============================================================
+
+/* 11. GLOBAL BRIDGE */
 
 if (typeof window !== "undefined") {
+
   window.AYNA_FIREBASE = Object.freeze({
 
     getStatus() {
@@ -257,17 +211,13 @@ if (typeof window !== "undefined") {
     }
 
   });
+
 }
 
-// ============================================================
-// 17. INITIALIZATION LOG
-// ============================================================
 
-console.info("🌐 AYNA BOOK Firebase initialized.", {
+/* 12. INITIALIZATION LOG */
+
+console.info("AYNA BOOK Firebase initialized.", {
   project: firebaseConfig.projectId,
   services: firebaseServices
 });
-
-// ============================================================
-// END OF FIREBASE.JS
-// ============================================================
