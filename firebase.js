@@ -6,11 +6,11 @@
    Firebase SDK: 10.12.2
 
    Services:
-   Firebase App
-   Authentication
-   Realtime Database
-   Cloud Firestore
-   Firebase Storage
+   1. Firebase App
+   2. Authentication
+   3. Realtime Database
+   4. Cloud Firestore
+   5. Firebase Storage
    ============================================================ */
 
 import {
@@ -26,13 +26,11 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-  getDatabase,
-  connectDatabaseEmulator
+  getDatabase
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 import {
-  getFirestore,
-  connectFirestoreEmulator
+  getFirestore
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {
@@ -40,9 +38,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 
-/* ============================================================
-   1. FIREBASE PROJECT CONFIGURATION
-   ============================================================ */
+// ============================================================
+// 1. FIREBASE PROJECT CONFIGURATION
+// ============================================================
 
 export const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
@@ -65,20 +63,20 @@ export const firebaseConfig = {
 };
 
 
-/* ============================================================
-   2. INITIALIZE FIREBASE APP
-   ============================================================ */
+// ============================================================
+// 2. INITIALIZE FIREBASE APP
+// ============================================================
 
 let firebaseApp;
 
 try {
-  firebaseApp = getApps().length
+  firebaseApp = getApps().length > 0
     ? getApp()
     : initializeApp(firebaseConfig);
 
 } catch (error) {
   console.error(
-    "AYNA BOOK Firebase initialization failed:",
+    "AYNA BOOK: Firebase App initialization failed.",
     error
   );
 
@@ -88,23 +86,27 @@ try {
 export const app = firebaseApp;
 
 
-/* ============================================================
-   3. FIREBASE AUTHENTICATION
-   ============================================================ */
+// ============================================================
+// 3. AUTHENTICATION
+// ============================================================
 
 export const auth = getAuth(app);
-
-/*
- * Keep the user signed in across browser restarts.
- * Actual login still requires Firebase Authentication.
- */
 
 export const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
-).catch(error => {
+).then(() => {
+
+  console.info(
+    "AYNA BOOK: Authentication persistence ready."
+  );
+
+  return true;
+
+}).catch((error) => {
+
   console.error(
-    "AYNA BOOK Auth persistence error:",
+    "AYNA BOOK: Authentication persistence failed.",
     error
   );
 
@@ -112,32 +114,32 @@ export const authPersistenceReady = setPersistence(
 });
 
 
-/* ============================================================
-   4. FIREBASE REALTIME DATABASE
-   ============================================================ */
+// ============================================================
+// 4. REALTIME DATABASE
+// ============================================================
 
 export const database = getDatabase(app);
 
 export const db = database;
 
 
-/* ============================================================
-   5. CLOUD FIRESTORE
-   ============================================================ */
+// ============================================================
+// 5. CLOUD FIRESTORE
+// ============================================================
 
 export const firestore = getFirestore(app);
 
 
-/* ============================================================
-   6. FIREBASE STORAGE
-   ============================================================ */
+// ============================================================
+// 6. FIREBASE STORAGE
+// ============================================================
 
 export const storage = getStorage(app);
 
 
-/* ============================================================
-   7. SERVICE STATUS
-   ============================================================ */
+// ============================================================
+// 7. FIREBASE SERVICES
+// ============================================================
 
 export const firebaseReady = true;
 
@@ -150,11 +152,12 @@ export const firebaseServices = Object.freeze({
 });
 
 
-/* ============================================================
-   8. FIREBASE CONNECTION INFORMATION
-   ============================================================ */
+// ============================================================
+// 8. FIREBASE STATUS
+// ============================================================
 
 export function getFirebaseStatus() {
+
   return {
     ready: firebaseReady,
 
@@ -164,27 +167,33 @@ export function getFirebaseStatus() {
 
     databaseURL: firebaseConfig.databaseURL,
 
-    services: firebaseServices
+    services: firebaseServices,
+
+    authenticationReady: authPersistenceReady
   };
+
 }
 
 
-/* ============================================================
-   9. AUTHENTICATION READY PROMISE
-   ============================================================ */
+// ============================================================
+// 9. FIREBASE INITIALIZATION READY
+// ============================================================
 
 export const firebaseInitializationReady =
   authPersistenceReady.then(() => {
+
     return {
       ready: true,
+      app,
       user: auth.currentUser
     };
+
   });
 
 
-/* ============================================================
-   10. GLOBAL FIREBASE BRIDGE
-   ============================================================ */
+// ============================================================
+// 10. GLOBAL FIREBASE BRIDGE
+// ============================================================
 
 if (typeof window !== "undefined") {
 
@@ -201,7 +210,27 @@ if (typeof window !== "undefined") {
     },
 
     async waitUntilReady() {
-      return firebaseInitializationReady;
+      return await firebaseInitializationReady;
+    },
+
+    getApp() {
+      return app;
+    },
+
+    getAuth() {
+      return auth;
+    },
+
+    getDatabase() {
+      return database;
+    },
+
+    getFirestore() {
+      return firestore;
+    },
+
+    getStorage() {
+      return storage;
     }
 
   });
@@ -209,12 +238,12 @@ if (typeof window !== "undefined") {
 }
 
 
-/* ============================================================
-   11. INITIALIZATION LOG
-   ============================================================ */
+// ============================================================
+// 11. INITIALIZATION LOG
+// ============================================================
 
 console.info(
-  "AYNA BOOK Firebase initialized.",
+  "🌐 AYNA BOOK ★ Firebase initialized.",
   {
     project: firebaseConfig.projectId,
     services: firebaseServices
@@ -222,4 +251,26 @@ console.info(
 );
 
 
-/* ================= END OF FIREBASE.JS ================= */
+// ============================================================
+// 12. PUBLIC EXPORTS
+// ============================================================
+
+export {
+  // Firebase App
+  // Authentication
+  // Database
+  // Firestore
+  // Storage
+  // Configuration
+  // Readiness
+  // Status
+  app,
+  auth,
+  database,
+  db,
+  firestore,
+  storage
+};
+
+
+// ================= END OF FIREBASE.JS =================
