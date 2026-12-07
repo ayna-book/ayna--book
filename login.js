@@ -2,18 +2,16 @@
 /* ============================================================
    AYNA BOOK ★ MASTER EDITION
    FILE: login.js
-
    FIREBASE EMAIL / PASSWORD LOGIN
    Firebase SDK: 10.12.2
 
-   FEATURES:
-   1. Email and Password Login
-   2. Authentication Persistence
-   3. Email Verification Check
-   4. User Profile Check
-   5. Suspended Account Check
-   6. Login Activity Record
-   7. Safe Error Messages
+   IMPROVEMENTS:
+   1. Actual Firebase Error Code
+   2. Better Error Diagnosis
+   3. Email Verification
+   4. Account Status Check
+   5. Login Activity
+   6. Safe Authentication Handling
    ============================================================ */
 
 import {
@@ -27,7 +25,8 @@ import {
   setPersistence,
   browserLocalPersistence,
   browserSessionPersistence,
-  sendEmailVerification
+  sendEmailVerification,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
@@ -44,23 +43,12 @@ import {
    1. HTML ELEMENTS
    ============================================================ */
 
-const loginForm =
-  document.getElementById("loginForm");
-
-const emailInput =
-  document.getElementById("loginEmail");
-
-const passwordInput =
-  document.getElementById("loginPassword");
-
-const rememberMe =
-  document.getElementById("rememberMe");
-
-const loginButton =
-  document.getElementById("loginButton");
-
-const messageBox =
-  document.getElementById("loginMessage");
+const loginForm = document.getElementById("loginForm");
+const emailInput = document.getElementById("loginEmail");
+const passwordInput = document.getElementById("loginPassword");
+const rememberMe = document.getElementById("rememberMe");
+const loginButton = document.getElementById("loginButton");
+const messageBox = document.getElementById("loginMessage");
 
 
 /* ============================================================
@@ -69,13 +57,13 @@ const messageBox =
 
 function showMessage(message, type = "error") {
 
-  if (!messageBox) return;
+  if (!messageBox) {
+    alert(message);
+    return;
+  }
 
   messageBox.textContent = message;
-
-  messageBox.className =
-    "message " + type;
-
+  messageBox.className = "message " + type;
   messageBox.style.display = "block";
 
 }
@@ -85,9 +73,7 @@ function clearMessage() {
   if (!messageBox) return;
 
   messageBox.textContent = "";
-
   messageBox.className = "message";
-
   messageBox.style.display = "none";
 
 }
@@ -111,12 +97,16 @@ function setLoading(loading) {
 
 
 /* ============================================================
-   4. SAFE ERROR MESSAGES
+   4. ACTUAL FIREBASE ERROR DIAGNOSIS
    ============================================================ */
 
 function getLoginError(error) {
 
-  const code = error?.code || "";
+  const code = error?.code || "unknown";
+  const message = error?.message || "";
+
+  console.error("Firebase Error Code:", code);
+  console.error("Firebase Error Message:", message);
 
   switch (code) {
 
@@ -129,7 +119,7 @@ function getLoginError(error) {
       return "Email অথবা Password সঠিক নয়।";
 
     case "auth/user-disabled":
-      return "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।";
+      return "এই অ্যাকাউন্টটি Firebase থেকে নিষ্ক্রিয় করা হয়েছে।";
 
     case "auth/too-many-requests":
       return "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
@@ -138,13 +128,32 @@ function getLoginError(error) {
       return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
 
     case "auth/api-key-not-valid":
-      return "Firebase API Key সঠিক নয়। Firebase Configuration পরীক্ষা করুন।";
+      return "Firebase API Key ভুল। firebase.js-এর Configuration পরীক্ষা করুন।";
 
     case "auth/operation-not-allowed":
-      return "Firebase Console-এ Email/Password Login চালু করুন।";
+      return "Firebase Console-এ Email/Password Authentication চালু করুন।";
+
+    case "auth/unauthorized-domain":
+      return "Firebase Authentication-এর Authorized Domains-এ ayna-book.github.io যোগ করুন।";
+
+    case "auth/invalid-api-key":
+      return "Firebase API Key সঠিক নয়।";
+
+    case "auth/app-not-authorized":
+      return "এই ওয়েব অ্যাপ Firebase ব্যবহারের অনুমতি পাচ্ছে না।";
+
+    case "auth/operation-not-supported-in-this-environment":
+      return "এই Browser-এ Authentication সমর্থিত নয়।";
+
+    case "auth/invalid-app-credential":
+      return "Firebase App Configuration যাচাই করুন।";
+
+    case "database/permission-denied":
+      return "Realtime Database Rules অনুমতি দিচ্ছে না।";
 
     default:
-      return "Login ব্যর্থ হয়েছে। Firebase Configuration পরীক্ষা করুন।";
+      return "Login ব্যর্থ হয়েছে। Error Code: " + code +
+        (message ? " | " + message : "");
 
   }
 
@@ -166,13 +175,9 @@ async function recordLoginActivity(user) {
     await set(activityRef, {
 
       uid: user.uid,
-
       email: user.email || "",
-
       event: "login",
-
       createdAt: serverTimestamp(),
-
       userAgent: navigator.userAgent.slice(0, 250)
 
     });
@@ -185,11 +190,6 @@ async function recordLoginActivity(user) {
     );
 
   } catch (error) {
-
-    /*
-      Activity logging failure should not
-      cancel a valid login.
-    */
 
     console.warn(
       "Login activity could not be recorded:",
@@ -207,20 +207,10 @@ async function recordLoginActivity(user) {
 
 async function checkAccountStatus(user) {
 
-  const userRef = ref(
-    db,
-    `users/${user.uid}`
-  );
-
+  const userRef = ref(db, `users/${user.uid}`);
   const snapshot = await get(userRef);
 
   if (!snapshot.exists()) {
-
-    /*
-      The authentication account exists,
-      but the profile record may not have
-      been created yet.
-    */
 
     return {
       allowed: true,
@@ -262,46 +252,39 @@ loginForm?.addEventListener("submit", async event => {
 
   clearMessage();
 
-  const email =
-    emailInput.value.trim().toLowerCase();
-
-  const password =
-    passwordInput.value;
+  const email = emailInput?.value.trim().toLowerCase() || "";
+  const password = passwordInput?.value || "";
 
   if (!email || !password) {
 
-    showMessage(
-      "Email এবং Password দুটোই লিখুন।"
-    );
-
+    showMessage("Email এবং Password দুটোই লিখুন।");
     return;
 
   }
 
   if (!navigator.onLine) {
 
-    showMessage(
-      "ইন্টারনেট সংযোগ নেই।"
-    );
-
+    showMessage("ইন্টারনেট সংযোগ নেই।");
     return;
 
   }
 
   setLoading(true);
 
+  let loginUser = null;
+
   try {
 
-    /* -----------------------------------------
-       A. WAIT FOR FIREBASE
-       ----------------------------------------- */
+    /* A. FIREBASE READY */
 
     await authPersistenceReady;
 
+    if (!auth || !db) {
+      throw new Error("Firebase Auth অথবা Database পাওয়া যায়নি।");
+    }
 
-    /* -----------------------------------------
-       B. SELECT LOGIN PERSISTENCE
-       ----------------------------------------- */
+
+    /* B. PERSISTENCE */
 
     await setPersistence(
       auth,
@@ -311,120 +294,105 @@ loginForm?.addEventListener("submit", async event => {
     );
 
 
-    /* -----------------------------------------
-       C. SIGN IN
-       ----------------------------------------- */
+    /* C. SIGN IN */
 
-    const credential =
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
-    const user = credential.user;
+    loginUser = credential.user;
 
 
-    /* -----------------------------------------
-       D. EMAIL VERIFICATION
-       ----------------------------------------- */
+    /* D. EMAIL VERIFICATION */
 
-    await user.reload();
+    await loginUser.reload();
 
-    if (!user.emailVerified) {
-
-      showMessage(
-        "আপনার Email এখনো Verify হয়নি। " +
-        "Verification Link পাঠানো হচ্ছে...",
-        "error"
-      );
+    if (!loginUser.emailVerified) {
 
       try {
 
-        await sendEmailVerification(user);
-
-        showMessage(
-          "আপনার Email Verify করুন। " +
-          "Gmail-এর Inbox অথবা Spam Folder দেখুন।",
-          "error"
-        );
+        await sendEmailVerification(loginUser);
 
       } catch (verificationError) {
 
-        console.error(
-          "Verification email error:",
+        console.warn(
+          "Verification email could not be sent:",
           verificationError
-        );
-
-        showMessage(
-          "Email Verify হয়নি। আবার চেষ্টা করুন অথবা Support-এ যোগাযোগ করুন।"
         );
 
       }
 
-      /*
-        Sign out unverified users so they
-        cannot continue into protected pages.
-      */
+      await signOut(auth);
+      loginUser = null;
 
-      await auth.signOut();
+      showMessage(
+        "আপনার Email এখনো Verify হয়নি। Gmail Inbox অথবা Spam Folder দেখুন। প্রয়োজন হলে নতুন Verification Link পাঠান।"
+      );
 
       return;
 
     }
 
 
-    /* -----------------------------------------
-       E. CHECK ACCOUNT STATUS
-       ----------------------------------------- */
+    /* E. ACCOUNT STATUS */
 
-    const account =
-      await checkAccountStatus(user);
+    const account = await checkAccountStatus(loginUser);
 
     if (!account.allowed) {
 
-      await auth.signOut();
+      await signOut(auth);
+      loginUser = null;
 
       showMessage(account.reason);
-
       return;
 
     }
 
 
-    /* -----------------------------------------
-       F. RECORD LOGIN ACTIVITY
-       ----------------------------------------- */
+    /* F. LOGIN ACTIVITY */
 
-    await recordLoginActivity(user);
+    await recordLoginActivity(loginUser);
 
 
-    /* -----------------------------------------
-       G. SUCCESS
-       ----------------------------------------- */
+    /* G. SUCCESS */
 
     showMessage(
       "স্বাগতম! AYNA BOOK-এ Login সফল হয়েছে।",
       "success"
     );
 
-    setTimeout(() => {
+    window.setTimeout(() => {
 
-      window.location.href = "./index.html";
+      window.location.replace("./index.html");
 
-    }, 900);
+    }, 1000);
 
 
   } catch (error) {
 
-    console.error(
-      "AYNA BOOK Login Error:",
-      error
-    );
+    console.error("AYNA BOOK LOGIN ERROR:", error);
 
-    showMessage(
-      getLoginError(error)
-    );
+    /*
+      Do not leave a partially authenticated session
+      when an account check fails.
+    */
+
+    if (
+      loginUser &&
+      !loginUser.emailVerified
+    ) {
+
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.warn(signOutError);
+      }
+
+    }
+
+    showMessage(getLoginError(error));
 
   } finally {
 
@@ -436,7 +404,7 @@ loginForm?.addEventListener("submit", async event => {
 
 
 /* ============================================================
-   8. CHECK EXISTING LOGIN
+   8. EXISTING LOGIN CHECK
    ============================================================ */
 
 async function checkExistingLogin() {
@@ -457,7 +425,7 @@ async function checkExistingLogin() {
 
     } else {
 
-      await auth.signOut();
+      await signOut(auth);
 
     }
 
@@ -481,9 +449,7 @@ checkExistingLogin();
 
 window.addEventListener("offline", () => {
 
-  showMessage(
-    "ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে।"
-  );
+  showMessage("ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে।");
 
 });
 
