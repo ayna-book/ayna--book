@@ -1,21 +1,9 @@
 
-/* =========================================================
-   AYNA BOOK
-   FILE: upload.js
-   FIREBASE SDK: 10.12.2
-
-   MEDIA UPLOAD SYSTEM
-   1. Profile Photo
-   2. Post Image
-   3. Post Video
-   4. Upload Progress
-   5. Delete Own Media
-
-   STORAGE PATHS:
-   profilePhotos/{uid}/{filename}
-   postMedia/{uid}/images/{filename}
-   postMedia/{uid}/videos/{filename}
-   ========================================================= */
+import {
+  auth,
+  authPersistenceReady,
+  storage
+} from "./firebase.js";
 
 import {
   ref,
@@ -24,41 +12,27 @@ import {
   deleteObject
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-import {
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// =====================================================
+// AYNA BOOK — MEDIA UPLOAD SYSTEM
+// Firebase SDK 10.12.2
+// =====================================================
 
-import {
-  auth,
-  storage,
-  authPersistenceReady
-} from "./firebase.js";
+const MAX_PROFILE_SIZE = 5 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
-// =========================================================
-// 1. FILE LIMITS
-// =========================================================
-
-const LIMITS = Object.freeze({
-  profileImage: 5 * 1024 * 1024,
-  postImage: 10 * 1024 * 1024,
-  postVideo: 50 * 1024 * 1024
-});
-
-const IMAGE_TYPES = Object.freeze([
+const IMAGE_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp"
-]);
+];
 
-const VIDEO_TYPES = Object.freeze([
+const VIDEO_TYPES = [
   "video/mp4",
   "video/webm"
-]);
+];
 
-// =========================================================
-// 2. AUTHENTICATION CHECK
-// =========================================================
-
+// GET CURRENT AUTHENTICATED USER
 async function getUser() {
   await authPersistenceReady;
 
@@ -66,79 +40,72 @@ async function getUser() {
     return auth.currentUser;
   }
 
-  const user = await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     let unsubscribe = () => {};
 
-    unsubscribe = onAuthStateChanged(
-      auth,
-      (currentUser) => {
+    unsubscribe = auth.onAuthStateChanged(
+      user => {
         unsubscribe();
-        resolve(currentUser);
+
+        if (user) {
+          resolve(user);
+        } else {
+          reject(new Error("প্রথমে Login করুন।"));
+        }
       },
-      (error) => {
+      error => {
         unsubscribe();
         reject(error);
       }
     );
   });
-
-  if (!user) {
-    throw new Error("আগে AYNA BOOK-এ লগইন করুন।");
-  }
-
-  return user;
 }
 
-// =========================================================
-// 3. FILE VALIDATION
-// =========================================================
-
+// VALIDATE FILE
 function validateFile(file, allowedTypes, maxSize) {
   if (!(file instanceof Blob)) {
     throw new Error("সঠিক ফাইল নির্বাচন করুন।");
   }
 
   if (!allowedTypes.includes(file.type)) {
-    throw new Error("অনুমোদিত ফাইলের ধরন ব্যবহার করুন।");
+    throw new Error("এই ফাইলের ধরন অনুমোদিত নয়।");
   }
 
-  // Storage Rules-এর < সীমার সঙ্গে মিল রাখা হয়েছে।
-  if (file.size <= 0 || file.size >= maxSize) {
+  if (file.size === 0 || file.size >= maxSize) {
     throw new Error(
-      `ফাইলের আকার ${Math.floor(maxSize / 1024 / 1024)} MB-এর কম হতে হবে।`
+      `ফাইলের আকার ${maxSize / (1024 * 1024)} MB-এর কম হতে হবে।`
     );
   }
 }
 
-// =========================================================
-// 4. SAFE FILE NAME
-// =========================================================
+// SAFE FILE EXTENSION
+function getExtension(file) {
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "video/webm": "webm"
+  };
 
-function safeFileName(file) {
-  const originalName = String(file.name || "file");
-
-  const extension = originalName.includes(".")
-    ? originalName.split(".").pop().toLowerCase()
-    : "file";
-
-  const safeExtension =
-    extension.replace(/[^a-z0-9]/g, "") || "file";
-
-  const uniqueId =
-    globalThis.crypto?.randomUUID
-      ? globalThis.crypto.randomUUID()
-      : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-
-  return `${uniqueId}.${safeExtension}`;
+  return extensions[file.type];
 }
 
-// =========================================================
-// 5. COMMON UPLOAD FUNCTION
-// =========================================================
+// CREATE UNIQUE FILE NAME
+function createFileName(file) {
+  const extension = getExtension(file);
 
-async function uploadMedia(
+  const randomPart =
+    globalThis.crypto?.randomUUID?.() ||
+    `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+
+  return `${randomPart}.${extension}`;
+}
+
+// UPLOAD FILE WITH PROGRESS
+async function uploadFile(
   file,
-  pathBuilder,
+  folder,
   allowedTypes,
   maxSize,
   onProgress
@@ -147,18 +114,15 @@ async function uploadMedia(
 
   validateFile(file, allowedTypes, maxSize);
 
-  const fileName = safeFileName(file);
+  const fileName = createFileName(file);
+  const fullPath = `${folder}/${user.uid}/${fileName}`;
 
-  // Rules-এর সঙ্গে সামঞ্জস্যপূর্ণ Storage path
-  const filePath = pathBuilder(user.uid, fileName);
-
-  const fileRef = ref(storage, filePath);
+  const fileRef = ref(storage, fullPath);
 
   const metadata = {
     contentType: file.type,
     customMetadata: {
-      ownerUid: user.uid,
-      appName: "AYNA BOOK"
+      ownerUid: user.uid
     }
   };
 
@@ -172,38 +136,35 @@ async function uploadMedia(
     task.on(
       "state_changed",
 
-      (snapshot) => {
-        const progress = Math.round(
-          (snapshot.bytesTransferred /
-            snapshot.totalBytes) * 100
-        );
-
+      snapshot => {
         if (typeof onProgress === "function") {
-          onProgress(progress);
+          const percent = Math.round(
+            (snapshot.bytesTransferred /
+              snapshot.totalBytes) * 100
+          );
+
+          onProgress(percent);
         }
       },
 
-      (error) => {
+      error => {
         console.error("AYNA BOOK Upload Error:", error);
         reject(error);
       },
 
       async () => {
         try {
-          const url = await getDownloadURL(
-            task.snapshot.ref
-          );
+          const url = await getDownloadURL(task.snapshot.ref);
 
           resolve({
             url,
-            fullPath: task.snapshot.ref.fullPath,
+            fullPath,
             name: fileName,
             size: file.size,
             contentType: file.type
           });
 
         } catch (error) {
-          console.error("Download URL Error:", error);
           reject(error);
         }
       }
@@ -211,88 +172,86 @@ async function uploadMedia(
   });
 }
 
-// =========================================================
-// 6. UPLOAD PROFILE PHOTO
-// =========================================================
+// =====================================================
+// PROFILE PHOTO
+// Usage: uploadProfilePhoto(file, progressCallback)
+// Returns: { url, fullPath, name, size, contentType }
+// =====================================================
 
 export async function uploadProfilePhoto(file, onProgress) {
-  return uploadMedia(
+  return uploadFile(
     file,
-    (uid, name) => `profilePhotos/${uid}/${name}`,
+    "profilePhotos",
     IMAGE_TYPES,
-    LIMITS.profileImage,
+    MAX_PROFILE_SIZE,
     onProgress
   );
 }
 
-// =========================================================
-// 7. UPLOAD POST IMAGE
-// =========================================================
+// =====================================================
+// POST IMAGE
+// =====================================================
 
 export async function uploadPostImage(file, onProgress) {
-  return uploadMedia(
+  return uploadFile(
     file,
-    (uid, name) => `postMedia/${uid}/images/${name}`,
+    "postMedia/images",
     IMAGE_TYPES,
-    LIMITS.postImage,
+    MAX_IMAGE_SIZE,
     onProgress
   );
 }
 
-// =========================================================
-// 8. UPLOAD POST VIDEO
-// =========================================================
+// =====================================================
+// POST VIDEO
+// =====================================================
 
 export async function uploadPostVideo(file, onProgress) {
-  return uploadMedia(
+  return uploadFile(
     file,
-    (uid, name) => `postMedia/${uid}/videos/${name}`,
+    "postMedia/videos",
     VIDEO_TYPES,
-    LIMITS.postVideo,
+    MAX_VIDEO_SIZE,
     onProgress
   );
 }
 
-// =========================================================
-// 9. DELETE OWN UPLOADED MEDIA
-// =========================================================
+// =====================================================
+// DELETE OWN MEDIA
+// Only files inside the current user's folders.
+// =====================================================
 
-export async function deleteOwnMedia(filePath) {
+export async function deleteOwnMedia(fullPath) {
   const user = await getUser();
 
-  if (
-    typeof filePath !== "string" ||
-    !filePath.trim() ||
-    filePath.includes("..")
-  ) {
-    throw new Error("সঠিক ফাইল পাথ পাওয়া যায়নি।");
+  if (typeof fullPath !== "string" || !fullPath) {
+    throw new Error("ফাইলের ঠিকানা সঠিক নয়।");
   }
 
-  const allowedPaths = [
+  const allowedPrefixes = [
     `profilePhotos/${user.uid}/`,
-    `postMedia/${user.uid}/images/`,
-    `postMedia/${user.uid}/videos/`
+    `postMedia/images/${user.uid}/`,
+    `postMedia/videos/${user.uid}/`
   ];
 
-  const isOwnerPath = allowedPaths.some(
-    (prefix) => filePath.startsWith(prefix)
+  const isOwnerPath = allowedPrefixes.some(
+    prefix => fullPath.startsWith(prefix)
   );
 
-  if (!isOwnerPath) {
-    throw new Error(
-      "শুধু নিজের আপলোড করা মিডিয়া মুছতে পারবেন।"
-    );
+  if (!isOwnerPath || fullPath.includes("..")) {
+    throw new Error("এই ফাইল মুছে ফেলার অনুমতি নেই।");
   }
 
-  await deleteObject(ref(storage, filePath));
+  await deleteObject(ref(storage, fullPath));
 
-  return true;
+  return { success: true };
 }
 
-// =========================================================
-// 10. EXPORT LIMITS
-// =========================================================
+// UPLOAD LIMITS
+export const uploadLimits = {
+  profilePhoto: MAX_PROFILE_SIZE,
+  postImage: MAX_IMAGE_SIZE,
+  postVideo: MAX_VIDEO_SIZE
+};
 
-export const uploadLimits = LIMITS;
-
-console.log("AYNA BOOK Upload System loaded.");
+console.log("AYNA BOOK Upload System Ready.");
