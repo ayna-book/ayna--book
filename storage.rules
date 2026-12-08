@@ -4,23 +4,98 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // ========================================
-    // AYNA BOOK — Profile Photos Security
-    // ========================================
+    // AUTHENTICATION
+    function signedIn() {
+      return request.auth != null;
+    }
 
-    match /profilePhotos/{userId}/{fileName} {
+    // OWNER CHECK
+    function isOwner(uid) {
+      return signedIn()
+        && request.auth.uid == uid;
+    }
 
-      // লগইন করা ব্যবহারকারীরা প্রোফাইল ছবি দেখতে পারবেন
-      allow read: if request.auth != null;
+    // PROFILE IMAGE VALIDATION
+    function validProfileImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp)'
+        );
+    }
 
-      // প্রত্যেকে শুধু নিজের প্রোফাইল ছবি আপলোড করতে পারবেন
-      // সর্বোচ্চ ফাইল সাইজ ৫ MB
-      // শুধু Image ফাইল গ্রহণ করা হবে
-      allow write: if request.auth != null
-                   && request.auth.uid == userId
-                   && request.resource != null
-                   && request.resource.size < 5 * 1024 * 1024
-                   && request.resource.contentType.matches('image/.*');
+    // POST IMAGE VALIDATION
+    function validPostImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp)'
+        );
+    }
+
+    // POST VIDEO VALIDATION
+    function validPostVideo() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'video/(mp4|webm)'
+        );
+    }
+
+    // ==========================================
+    // PROFILE PHOTOS
+    // profilePhotos/{uid}/{fileName}
+    // ==========================================
+
+    match /profilePhotos/{uid}/{fileName} {
+
+      allow read: if signedIn();
+
+      allow create, update: if isOwner(uid)
+        && validProfileImage();
+
+      allow delete: if isOwner(uid);
+    }
+
+    // ==========================================
+    // POST IMAGES
+    // postMedia/images/{uid}/{fileName}
+    // ==========================================
+
+    match /postMedia/images/{uid}/{fileName} {
+
+      allow read: if signedIn();
+
+      allow create, update: if isOwner(uid)
+        && validPostImage();
+
+      allow delete: if isOwner(uid);
+    }
+
+    // ==========================================
+    // POST VIDEOS
+    // postMedia/videos/{uid}/{fileName}
+    // ==========================================
+
+    match /postMedia/videos/{uid}/{fileName} {
+
+      allow read: if signedIn();
+
+      allow create, update: if isOwner(uid)
+        && validPostVideo();
+
+      allow delete: if isOwner(uid);
+    }
+
+    // ==========================================
+    // DENY EVERYTHING ELSE
+    // ==========================================
+
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
