@@ -4,423 +4,290 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090d">
-  <meta name="description" content="AYNA BOOK Secure Login">
-
-  <title>Login | AYNA BOOK ★</title>
+  <meta name="theme-color" content="#090d16">
+  <title>AYNA BOOK — Login</title>
+  <link rel="stylesheet" href="style.css">
 
   <style>
-    :root {
-      --black: #08080d;
-      --panel: #111116;
-      --gold: #ffd700;
-      --gold-dark: #b8860b;
-      --white: #ffffff;
-      --blue: #0878ff;
+    .login-wrapper {
+      max-width: 420px;
+      margin: 45px auto;
+      padding: 25px;
+      background: #111827;
+      border: 1px solid #263247;
+      border-radius: 18px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      padding: 20px 12px;
-      background: var(--black);
-      color: var(--white);
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
-    }
-
-    .login-container {
-      width: 100%;
-      max-width: 630px;
-      margin: 0 auto;
-      padding: 28px 22px;
-      background: var(--panel);
-      border-left: 2px solid var(--gold-dark);
-      border-right: 2px solid var(--gold-dark);
-      min-height: 95vh;
-    }
-
-    .brand {
+    .login-logo {
       text-align: center;
-      padding: 5px 0 28px;
+      font-size: 27px;
+      font-weight: 800;
+      margin-bottom: 8px;
     }
 
-    .brand-icon {
-      font-size: 70px;
-      margin-bottom: 12px;
-    }
-
-    .brand h1 {
-      color: var(--gold);
-      font-size: clamp(29px, 7vw, 43px);
-      letter-spacing: 1px;
-      margin-bottom: 22px;
-    }
-
-    .brand .tagline {
-      color: #dddddd;
-      font-size: 19px;
-      margin-bottom: 12px;
-    }
-
-    .brand .welcome {
-      color: #cccccc;
-      font-size: 20px;
-      line-height: 1.7;
-    }
-
-    .gold-line {
-      height: 1px;
-      margin: 25px 0 35px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        var(--gold),
-        transparent
-      );
-    }
-
-    h2 {
-      color: var(--gold);
-      font-size: 34px;
+    .login-subtitle {
       text-align: center;
-      margin-bottom: 45px;
+      color: #aab4c5;
+      margin-bottom: 28px;
     }
 
-    .form-group {
-      margin-bottom: 35px;
-    }
-
-    label {
+    .login-wrapper label {
       display: block;
-      margin-bottom: 16px;
-      font-size: 23px;
-      font-weight: bold;
+      margin: 15px 0 7px;
+      color: #e7eaf0;
+      font-size: 14px;
     }
 
-    input[type="email"],
-    input[type="password"],
-    input[type="text"] {
+    .login-wrapper input[type="email"],
+    .login-wrapper input[type="password"],
+    .login-wrapper input[type="text"] {
       width: 100%;
-      min-height: 78px;
-      padding: 15px 18px;
-      background: #08080d;
-      border: 1px solid #62626a;
-      border-radius: 17px;
+      padding: 13px;
+      border: 1px solid #263247;
+      border-radius: 10px;
+      background: #172033;
       color: white;
-      font-size: 22px;
+      font-size: 15px;
       outline: none;
     }
 
-    input:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 9px rgba(255, 215, 0, 0.18);
+    .login-wrapper input:focus {
+      border-color: #d6b65c;
     }
 
-    .password-wrapper {
-      position: relative;
+    .password-row {
+      display: flex;
+      gap: 8px;
     }
 
-    .password-wrapper input {
-      padding-right: 105px;
+    .password-row input {
+      flex: 1;
+      min-width: 0;
     }
 
     .show-password {
-      position: absolute;
-      right: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      color: var(--gold);
-      font-size: 19px;
+      border: 1px solid #263247;
+      border-radius: 9px;
+      background: #172033;
+      color: white;
+      padding: 0 12px;
       cursor: pointer;
     }
 
     .remember-row {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin: 8px 0 35px;
+      gap: 8px;
+      margin: 17px 0;
+      color: #c5cedb;
+      font-size: 13px;
     }
 
-    .remember-row input {
-      width: 34px;
-      height: 34px;
-      accent-color: var(--gold);
-      flex-shrink: 0;
-    }
-
-    .remember-row label {
-      margin: 0;
-      color: #eeeeee;
-      font-size: 20px;
-      line-height: 1.5;
-      cursor: pointer;
-    }
-
-    .login-button {
+    .login-submit {
       width: 100%;
-      min-height: 110px;
-      border: none;
-      border-radius: 20px;
-      background: var(--blue);
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      background: #2878ed;
       color: white;
-      font-size: 34px;
+      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    .login-button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    .login-links {
+      text-align: center;
+      margin-top: 20px;
+      line-height: 2.2;
+      font-size: 14px;
     }
 
-    .message {
+    .login-links a {
+      color: #d6b65c;
+      text-decoration: none;
+    }
+
+    .login-message {
       display: none;
-      margin-top: 28px;
-      padding: 20px;
-      border-radius: 15px;
-      font-size: 19px;
-      line-height: 1.8;
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 9px;
+      background: #172033;
+      color: white;
+      line-height: 1.6;
       overflow-wrap: anywhere;
     }
 
-    .message.error {
-      display: block;
-      color: #ffb8b8;
-      background: #351313;
-      border: 1px solid #a33;
-    }
-
-    .message.success {
-      display: block;
-      color: #b9ffca;
-      background: #102b19;
-      border: 1px solid #287a42;
-    }
-
-    .links {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-      margin-top: 42px;
-      text-align: center;
-    }
-
-    .links a {
-      color: var(--gold);
-      font-size: 22px;
-      text-decoration: none;
-      line-height: 1.6;
-    }
-
-    .links a:hover {
-      text-decoration: underline;
-    }
-
-    .footer {
-      margin-top: 45px;
-      padding-top: 20px;
-      border-top: 1px solid #5a4b17;
-      text-align: center;
-      color: #999999;
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    @media (max-width: 400px) {
-      .login-container {
-        padding: 22px 15px;
-      }
-
-      h2 {
-        font-size: 29px;
-      }
-
-      label {
-        font-size: 19px;
-      }
-
-      input[type="email"],
-      input[type="password"],
-      input[type="text"] {
-        font-size: 18px;
-      }
-
-      .login-button {
-        min-height: 80px;
-        font-size: 27px;
-      }
-
-      .links a {
-        font-size: 19px;
-      }
+    .login-submit:disabled {
+      opacity: .6;
+      cursor: wait;
     }
   </style>
 </head>
 
 <body>
 
-  <main class="login-container">
+  <header class="app-header">
+    <a href="index.html" style="color:white;text-decoration:none">
+      ← AYNA BOOK
+    </a>
+  </header>
 
-    <header class="brand">
+  <main class="login-wrapper">
 
-      <div class="brand-icon">🌐</div>
+    <div class="login-logo">AYNA BOOK</div>
 
-      <h1>AYNA BOOK ★</h1>
-
-      <p class="tagline">
-        Connect • Share • Create
-      </p>
-
-      <p class="welcome">
-        আপনার ডিজিটাল পৃথিবীতে স্বাগতম
-      </p>
-
-    </header>
-
-    <div class="gold-line"></div>
-
-    <h2>Login করুন</h2>
+    <p class="login-subtitle">
+      আপনার অ্যাকাউন্টে প্রবেশ করুন
+    </p>
 
     <form id="loginForm">
 
-      <div class="form-group">
+      <label for="email">Gmail Address</label>
+      <input
+        id="email"
+        type="email"
+        placeholder="example@gmail.com"
+        autocomplete="username"
+        required
+      >
 
-        <label for="loginEmail">
-          Gmail / Email Address
-        </label>
+      <label for="password">Password</label>
 
+      <div class="password-row">
         <input
-          type="email"
-          id="loginEmail"
-          name="email"
-          placeholder="আপনার Email লিখুন"
-          autocomplete="username"
+          id="password"
+          type="password"
+          placeholder="আপনার Password"
+          autocomplete="current-password"
           required
         >
 
-      </div>
-
-      <div class="form-group">
-
-        <label for="loginPassword">
-          Password
-        </label>
-
-        <div class="password-wrapper">
-
-          <input
-            type="password"
-            id="loginPassword"
-            name="password"
-            placeholder="আপনার Password লিখুন"
-            autocomplete="current-password"
-            required
-          >
-
-          <button
-            type="button"
-            id="togglePassword"
-            class="show-password"
-            aria-label="Password দেখান"
-          >
-            দেখুন
-          </button>
-
-        </div>
-
+        <button
+          class="show-password"
+          type="button"
+          id="showPassword"
+        >
+          দেখুন
+        </button>
       </div>
 
       <div class="remember-row">
-
-        <input
-          type="checkbox"
-          id="rememberMe"
-          checked
-        >
-
-        <label for="rememberMe">
-          আমাকে লগইন অবস্থায় রাখুন
+        <input type="checkbox" id="rememberMe" checked>
+        <label for="rememberMe" style="margin:0">
+          আমাকে লগইন রাখুন
         </label>
-
       </div>
 
-      <button
-        type="submit"
-        id="loginButton"
-        class="login-button"
-      >
+      <button class="login-submit" id="loginButton" type="submit">
         Login করুন
       </button>
 
-      <div
-        id="loginMessage"
-        class="message"
-        role="status"
-        aria-live="polite"
-      ></div>
+      <div id="loginMessage" class="login-message"
+           role="status" aria-live="polite"></div>
 
     </form>
 
-    <nav class="links">
-
-      <a href="./forgot-password.html">
-        Password ভুলে গেছেন?
-      </a>
-
-      <a href="./register.html">
-        নতুন অ্যাকাউন্ট তৈরি করুন
-      </a>
-
-      <a href="./index.html">
-        ← AYNA BOOK Home
-      </a>
-
-    </nav>
-
-    <footer class="footer">
-
-      <p>🔒 Secure Login System</p>
-
-      <p>AYNA BOOK ★ — Master Edition</p>
-
-      <p>Connect • Share • Create</p>
-
-    </footer>
+    <div class="login-links">
+      <a href="forgot-password.html">Password ভুলে গেছেন?</a>
+      <br>
+      নতুন ব্যবহারকারী?
+      <a href="register.html">অ্যাকাউন্ট তৈরি করুন</a>
+      <br>
+      <a href="index.html">হোম পেজে ফিরে যান</a>
+    </div>
 
   </main>
 
   <script type="module">
+    import { loginUser } from "./auth.js";
 
-    const passwordInput =
-      document.getElementById("loginPassword");
+    const form = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginButton = document.getElementById("loginButton");
+    const message = document.getElementById("loginMessage");
 
-    const toggleButton =
-      document.getElementById("togglePassword");
+    const showPassword =
+      document.getElementById("showPassword");
 
-    toggleButton.addEventListener("click", () => {
+    showPassword.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
 
-      const hidden =
-        passwordInput.type === "password";
-
-      passwordInput.type =
-        hidden ? "text" : "password";
-
-      toggleButton.textContent =
-        hidden ? "লুকান" : "দেখুন";
-
+      passwordInput.type = isHidden ? "text" : "password";
+      showPassword.textContent = isHidden ? "লুকান" : "দেখুন";
     });
 
-  </script>
+    function showMessage(text) {
+      message.textContent = text;
+      message.style.display = "block";
+    }
 
-  <!-- নতুন Login JavaScript -->
-  <script type="module" src="./login.js?v=2"></script>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      loginButton.disabled = true;
+      loginButton.textContent = "অপেক্ষা করুন...";
+      message.style.display = "none";
+
+      try {
+        const result = await loginUser(
+          emailInput.value.trim(),
+          passwordInput.value
+        );
+
+        if (!result.success) {
+          showMessage(result.error);
+
+          if (result.verificationRequired) {
+            const resend = document.createElement("button");
+
+            resend.type = "button";
+            resend.textContent = "Verification Email আবার পাঠান";
+            resend.className = "login-submit";
+            resend.style.marginTop = "12px";
+
+            resend.addEventListener("click", async () => {
+              resend.disabled = true;
+              resend.textContent = "পাঠানো হচ্ছে...";
+
+              try {
+                const { resendVerificationEmail } =
+                  await import("./auth.js");
+
+                const response = await resendVerificationEmail(
+                  emailInput.value.trim(),
+                  passwordInput.value
+                );
+
+                showMessage(response.message || response.error);
+              } catch (error) {
+                showMessage(error.message);
+              } finally {
+                resend.disabled = false;
+                resend.textContent = "Verification Email আবার পাঠান";
+              }
+            });
+
+            message.appendChild(document.createElement("br"));
+            message.appendChild(resend);
+          }
+
+          return;
+        }
+
+        showMessage("Login সফল! প্রোফাইলে যাচ্ছেন...");
+
+        window.location.href = "index.html";
+
+      } catch (error) {
+        showMessage(error.message || "Login ব্যর্থ হয়েছে।");
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login করুন";
+      }
+    });
+  </script>
 
 </body>
 </html>
