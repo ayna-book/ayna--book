@@ -48,10 +48,6 @@ import {
 
 import * as Upload from "./upload.js";
 
-/* =========================================================
-   1. CONFIGURATION
-   ========================================================= */
-
 const POSTS_COLLECTION = "posts";
 const USERS_COLLECTION = "users";
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
@@ -65,9 +61,7 @@ let isPublishing = false;
 
 const likedPostIds = new Set();
 
-/* =========================================================
-   2. DOM HELPERS
-   ========================================================= */
+/* DOM HELPERS */
 
 function getElement(id) {
   return document.getElementById(id);
@@ -105,25 +99,18 @@ function getErrorMessage(error) {
   const messages = {
     "auth/network-request-failed":
       "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
     "auth/user-not-found":
       "ব্যবহারকারীর অ্যাকাউন্ট পাওয়া যায়নি।",
-
     "auth/permission-denied":
       "আপনার এই কাজের অনুমতি নেই।",
-
     "permission-denied":
       "Firebase Rules এই কাজটি অনুমোদন করেনি।",
-
     "storage/unauthorized":
       "Storage Rules ফাইল আপলোড অনুমোদন করেনি।",
-
     "storage/canceled":
       "ফাইল আপলোড বাতিল হয়েছে।",
-
     "storage/quota-exceeded":
       "Storage সীমা অতিক্রম হয়েছে।",
-
     "unavailable":
       "সার্ভার সাময়িকভাবে পাওয়া যাচ্ছে না।"
   };
@@ -133,9 +120,7 @@ function getErrorMessage(error) {
     "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
 }
 
-/* =========================================================
-   3. NAVIGATION
-   ========================================================= */
+/* NAVIGATION */
 
 function showPage(pageId) {
   if (!pageId) return;
@@ -166,20 +151,14 @@ function showPage(pageId) {
 function setupNavigation() {
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-page]");
-
     if (!button) return;
 
     const pageId = button.dataset.page;
-
-    if (pageId) {
-      showPage(pageId);
-    }
+    if (pageId) showPage(pageId);
   });
 }
 
-/* =========================================================
-   4. AUTHENTICATION STATE
-   ========================================================= */
+/* AUTHENTICATION */
 
 function updateAuthUI(user) {
   const loginLinks = document.querySelectorAll(
@@ -197,11 +176,9 @@ function updateAuthUI(user) {
   registerLinks.forEach(link => {
     link.textContent = user ? "প্রোফাইল" : "রেজিস্ট্রেশন";
 
-    if (user) {
-      link.href = "./profile.html";
-    } else {
-      link.href = "./register.html";
-    }
+    link.href = user
+      ? "./profile.html"
+      : "./register.html";
   });
 }
 
@@ -232,10 +209,7 @@ async function loadUserProfile(user) {
     const profilePhoto = getElement("profilePhoto");
 
     if (profileName) profileName.textContent = name;
-
-    if (profileEmail) {
-      profileEmail.textContent = user.email || "";
-    }
+    if (profileEmail) profileEmail.textContent = user.email || "";
 
     if (profilePhoto && photo) {
       profilePhoto.src = photo;
@@ -262,7 +236,6 @@ async function startAuthentication() {
         }
 
         updateComposerAccess();
-
         startFeedListener();
       }
     );
@@ -300,14 +273,10 @@ function updateComposerAccess() {
   }
 }
 
-/* =========================================================
-   5. MEDIA FILE VALIDATION
-   ========================================================= */
+/* MEDIA VALIDATION */
 
 function validateMedia(file, type) {
-  if (!file) {
-    return "কোনো ফাইল নির্বাচন করা হয়নি।";
-  }
+  if (!file) return "কোনো ফাইল নির্বাচন করা হয়নি।";
 
   const limits = {
     image: MAX_IMAGE_SIZE,
@@ -322,19 +291,17 @@ function validateMedia(file, type) {
   if (file.size <= 0 || file.size > limits[type]) {
     const maxMB = limits[type] / (1024 * 1024);
 
-    return "ফাইলের সর্বোচ্চ আকার " + maxMB + " MB হতে পারবে।";
+    return "ফাইলের সর্বোচ্চ আকার " +
+      maxMB + " MB হতে পারবে।";
   }
 
   return "";
 }
 
-/* =========================================================
-   6. MEDIA PREVIEW
-   ========================================================= */
+/* MEDIA PREVIEW */
 
 function clearMediaPreview() {
   const preview = getElement("mediaPreview");
-
   if (!preview) return;
 
   preview.replaceChildren();
@@ -342,7 +309,6 @@ function clearMediaPreview() {
 
 function showMediaPreview(file, type) {
   const preview = getElement("mediaPreview");
-
   if (!preview || !file) return;
 
   clearMediaPreview();
@@ -353,23 +319,16 @@ function showMediaPreview(file, type) {
   if (type === "image") {
     media = document.createElement("img");
     media.alt = "Post image preview";
-
   } else if (type === "video") {
     media = document.createElement("video");
     media.controls = true;
     media.playsInline = true;
-
   } else {
     media = document.createElement("audio");
     media.controls = true;
   }
 
   media.src = url;
-
-  media.addEventListener("loadeddata", () => {
-    // Preview loaded.
-  }, { once: true });
-
   preview.appendChild(media);
 }
 
@@ -409,7 +368,6 @@ function setupMediaPreview() {
         return;
       }
 
-      // একসঙ্গে এক ধরনের মিডিয়া নির্বাচন
       inputs.forEach(([otherInput]) => {
         if (otherInput && otherInput !== input) {
           otherInput.value = "";
@@ -427,13 +385,10 @@ function setupMediaPreview() {
   });
 }
 
-/* =========================================================
-   7. UPLOAD PROGRESS
-   ========================================================= */
+/* UPLOAD PROGRESS */
 
 function updateUploadProgress(percent) {
   const progress = getElement("uploadProgress");
-
   if (!progress) return;
 
   progress.hidden = false;
@@ -442,16 +397,13 @@ function updateUploadProgress(percent) {
 
 function resetUploadProgress() {
   const progress = getElement("uploadProgress");
-
   if (!progress) return;
 
   progress.value = 0;
   progress.hidden = true;
 }
 
-/* =========================================================
-   8. UPLOAD MEDIA
-   ========================================================= */
+/* UPLOAD MEDIA */
 
 async function uploadSelectedMedia(file, type) {
   if (!file) {
@@ -515,9 +467,7 @@ async function uploadSelectedMedia(file, type) {
   };
 }
 
-/* =========================================================
-   9. CREATE POST
-   ========================================================= */
+/* CREATE POST */
 
 function getSelectedMedia() {
   const image = getElement("postImage")?.files?.[0];
@@ -540,7 +490,6 @@ async function publishPost() {
       "পোস্ট করতে প্রথমে লগইন করুন।",
       "error"
     );
-
     return;
   }
 
@@ -556,7 +505,6 @@ async function publishPost() {
       "লেখা অথবা ছবি/ভিডিও/অডিও যোগ করুন।",
       "error"
     );
-
     return;
   }
 
@@ -572,7 +520,6 @@ async function publishPost() {
         error,
         "error"
       );
-
       return;
     }
   }
@@ -625,27 +572,21 @@ async function publishPost() {
 
     const postData = {
       uid: user.uid,
-
       authorName:
         profile.fullName ||
         user.displayName ||
         user.email ||
         "AYNA BOOK User",
-
       authorPhoto:
         profile.photoURL ||
         user.photoURL ||
         "",
-
       text,
-
       mediaType: media.type,
       mediaUrl: media.url,
       mediaPath: media.fullPath,
-
       likesCount: 0,
       commentsCount: 0,
-
       createdAt: serverTimestamp()
     };
 
@@ -695,15 +636,12 @@ async function publishPost() {
 
 function setupPostForm() {
   const button = getElement("publishBtn");
-
   if (!button) return;
 
   button.addEventListener("click", publishPost);
 }
 
-/* =========================================================
-   10. SAFE POST MEDIA ELEMENT
-   ========================================================= */
+/* POST MEDIA ELEMENT */
 
 function createPostMedia(post) {
   if (!post.mediaUrl) return null;
@@ -714,30 +652,24 @@ function createPostMedia(post) {
     element = document.createElement("img");
     element.alt = "Post image";
     element.loading = "lazy";
-
   } else if (post.mediaType === "video") {
     element = document.createElement("video");
     element.controls = true;
     element.playsInline = true;
     element.preload = "metadata";
-
   } else if (post.mediaType === "audio") {
     element = document.createElement("audio");
     element.controls = true;
     element.preload = "metadata";
-
   } else {
     return null;
   }
 
   element.src = post.mediaUrl;
-
   return element;
 }
 
-/* =========================================================
-   11. POST CARD
-   ========================================================= */
+/* POST CARD */
 
 function createPostCard(postId, post) {
   const card = document.createElement("article");
@@ -750,7 +682,6 @@ function createPostCard(postId, post) {
   const author = document.createElement("strong");
   author.textContent =
     post.authorName || "AYNA BOOK User";
-
   author.style.color = "#ffd700";
 
   const date = document.createElement("small");
@@ -765,15 +696,10 @@ function createPostCard(postId, post) {
   text.textContent = safeText(post.text);
   text.style.whiteSpace = "pre-wrap";
 
-  if (post.text) {
-    card.appendChild(text);
-  }
+  if (post.text) card.appendChild(text);
 
   const media = createPostMedia(post);
-
-  if (media) {
-    card.appendChild(media);
-  }
+  if (media) card.appendChild(media);
 
   const actions = document.createElement("div");
   actions.className = "post-actions";
@@ -812,7 +738,6 @@ function createPostCard(postId, post) {
 
   if (currentUser && currentUser.uid === post.uid) {
     const deleteButton = document.createElement("button");
-
     deleteButton.type = "button";
     deleteButton.textContent = "🗑️ মুছুন";
 
@@ -824,7 +749,6 @@ function createPostCard(postId, post) {
   }
 
   card.appendChild(actions);
-
   return card;
 }
 
@@ -837,19 +761,15 @@ function formatPostDate(timestamp) {
       : new Date(timestamp);
 
     return date.toLocaleString("bn-BD");
-
   } catch {
     return "";
   }
 }
 
-/* =========================================================
-   12. LIVE FIRESTORE FEED
-   ========================================================= */
+/* LIVE FIRESTORE FEED */
 
 function startFeedListener() {
   const feed = getElement("feed");
-
   if (!feed) return;
 
   if (feedUnsubscribe) {
@@ -862,7 +782,6 @@ function startFeedListener() {
   const loading = document.createElement("p");
   loading.className = "notice";
   loading.textContent = "পোস্ট লোড হচ্ছে...";
-
   feed.appendChild(loading);
 
   const postsQuery = query(
@@ -880,7 +799,9 @@ function startFeedListener() {
       if (snapshot.empty) {
         const empty = document.createElement("p");
         empty.className = "notice";
-        empty.textContent = "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন।";
+        empty.textContent =
+          "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন।";
+
         feed.appendChild(empty);
         return;
       }
@@ -895,7 +816,6 @@ function startFeedListener() {
 
         feed.appendChild(card);
       });
-
     },
 
     error => {
@@ -913,9 +833,7 @@ function startFeedListener() {
   );
 }
 
-/* =========================================================
-   13. LIKE / UNLIKE
-   ========================================================= */
+/* LIKE / UNLIKE */
 
 async function toggleLike(postId, button) {
   if (!currentUser) {
@@ -950,7 +868,6 @@ async function toggleLike(postId, button) {
       await updateDoc(postRef, {
         likesCount: increment(-1)
       });
-
     } else {
       await setDoc(likeRef, {
         uid,
@@ -964,7 +881,6 @@ async function toggleLike(postId, button) {
 
   } catch (error) {
     console.error("Like error:", error);
-
     alert(getErrorMessage(error));
 
   } finally {
@@ -972,9 +888,7 @@ async function toggleLike(postId, button) {
   }
 }
 
-/* =========================================================
-   14. COMMENTS
-   ========================================================= */
+/* COMMENTS */
 
 function showCommentForm(card, postId) {
   if (!currentUser) {
@@ -1056,13 +970,10 @@ function showCommentForm(card, postId) {
   });
 
   form.append(input, sendButton, status);
-
   card.appendChild(form);
 }
 
-/* =========================================================
-   15. SHARE POST
-   ========================================================= */
+/* SHARE POST */
 
 async function sharePost(postId, post) {
   const shareUrl =
@@ -1096,9 +1007,7 @@ async function sharePost(postId, post) {
   }
 }
 
-/* =========================================================
-   16. DELETE OWN POST
-   ========================================================= */
+/* DELETE OWN POST */
 
 async function deleteOwnPost(postId, post) {
   if (!currentUser || currentUser.uid !== post.uid) {
@@ -1121,9 +1030,10 @@ async function deleteOwnPost(postId, post) {
 
     await deleteDoc(postRef);
 
-    // Storage media delete is best-effort.
-    if (post.mediaPath &&
-        typeof Upload.deleteOwnMedia === "function") {
+    if (
+      post.mediaPath &&
+      typeof Upload.deleteOwnMedia === "function"
+    ) {
       try {
         await Upload.deleteOwnMedia(post.mediaPath);
       } catch (mediaError) {
@@ -1142,9 +1052,7 @@ async function deleteOwnPost(postId, post) {
   }
 }
 
-/* =========================================================
-   17. POST DEEP LINK
-   ========================================================= */
+/* POST DEEP LINK */
 
 function checkPostLink() {
   const params = new URLSearchParams(window.location.search);
@@ -1155,7 +1063,6 @@ function checkPostLink() {
   showPage("home");
 
   const feed = getElement("feed");
-
   if (!feed) return;
 
   const observer = new MutationObserver(() => {
@@ -1170,7 +1077,6 @@ function checkPostLink() {
       });
 
       card.style.outline = "2px solid #ffd700";
-
       observer.disconnect();
     }
   });
@@ -1181,23 +1087,14 @@ function checkPostLink() {
   });
 }
 
-/* =========================================================
-   18. CLEANUP
-   ========================================================= */
+/* CLEANUP */
 
 window.addEventListener("beforeunload", () => {
-  if (feedUnsubscribe) {
-    feedUnsubscribe();
-  }
-
-  if (authUnsubscribe) {
-    authUnsubscribe();
-  }
+  if (feedUnsubscribe) feedUnsubscribe();
+  if (authUnsubscribe) authUnsubscribe();
 });
 
-/* =========================================================
-   19. APP INITIALIZATION
-   ========================================================= */
+/* APP INITIALIZATION */
 
 async function initializeAynaBook() {
   setupNavigation();
