@@ -15,14 +15,14 @@ import {
 import {
   onAuthStateChanged,
   updateProfile,
-  signOut
+  signOut,
+  reload
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -53,12 +53,21 @@ let currentUser = null;
 // =====================================================
 
 function showMessage(text) {
+  if (!message) return;
+
   message.textContent = text;
   message.style.display = "block";
 }
 
 // =====================================================
-// 3. LOAD USER PROFILE
+// 3. DEFAULT PROFILE PHOTO
+// =====================================================
+
+const DEFAULT_PHOTO =
+  "https://ui-avatars.com/api/?name=AYNA+BOOK&background=111827&color=FFD700&size=256";
+
+// =====================================================
+// 4. LOAD USER PROFILE
 // =====================================================
 
 async function loadProfile(user) {
@@ -68,46 +77,82 @@ async function loadProfile(user) {
     const userRef = doc(db, "users", user.uid);
     const snapshot = await getDoc(userRef);
 
-    if (!snapshot.exists()) {
-      showMessage("আপনার প্রোফাইলের তথ্য পাওয়া যায়নি।");
-      return;
-    }
+    let data = {};
 
-    const data = snapshot.data();
+    if (snapshot.exists()) {
+      data = snapshot.data();
+    } else {
+      data = {
+        fullName: user.displayName || "AYNA BOOK User",
+        email: user.email || "",
+        country: "",
+        phone: "",
+        photoURL: user.photoURL || "",
+        createdAt: serverTimestamp()
+      };
+
+      await setDoc(userRef, data, { merge: true });
+    }
 
     const name =
-      data.fullName || user.displayName || "AYNA BOOK User";
+      data.fullName ||
+      user.displayName ||
+      "AYNA BOOK User";
 
-    profileName.textContent = name;
-    fullNameDisplay.textContent = name;
-
-    profileEmail.textContent = user.email || "";
-
-    countryDisplay.textContent =
-      data.country || "তথ্য দেওয়া হয়নি";
-
-    phoneDisplay.textContent =
-      data.phone || "তথ্য দেওয়া হয়নি";
-
-    newName.value = name;
-
-    if (user.photoURL) {
-      profilePhoto.src = user.photoURL;
+    if (profileName) {
+      profileName.textContent = name;
     }
 
-    verificationStatus.textContent =
-      user.emailVerified
-        ? "✓ Email Verified"
-        : "Email এখনো Verified হয়নি";
+    if (fullNameDisplay) {
+      fullNameDisplay.textContent = name;
+    }
+
+    if (profileEmail) {
+      profileEmail.textContent = user.email || "";
+    }
+
+    if (countryDisplay) {
+      countryDisplay.textContent =
+        data.country || "তথ্য দেওয়া হয়নি";
+    }
+
+    if (phoneDisplay) {
+      phoneDisplay.textContent =
+        data.phone || "তথ্য দেওয়া হয়নি";
+    }
+
+    if (newName) {
+      newName.value = name;
+    }
+
+    if (profilePhoto) {
+      profilePhoto.src =
+        data.photoURL ||
+        user.photoURL ||
+        DEFAULT_PHOTO;
+
+      profilePhoto.onerror = () => {
+        profilePhoto.src = DEFAULT_PHOTO;
+      };
+    }
+
+    if (verificationStatus) {
+      verificationStatus.textContent =
+        user.emailVerified
+          ? "✓ Email Verified"
+          : "ইমেইল এখনো Verified হয়নি";
+    }
 
   } catch (error) {
     console.error("Profile loading error:", error);
-    showMessage("প্রোফাইল লোড করা যায়নি। Firebase Rules পরীক্ষা করুন।");
+    showMessage(
+      "প্রোফাইল লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।"
+    );
   }
 }
 
 // =====================================================
-// 4. AUTHENTICATION STATE
+// 5. AUTHENTICATION STATE
 // =====================================================
 
 await authPersistenceReady;
@@ -118,88 +163,102 @@ onAuthStateChanged(auth, async user => {
     return;
   }
 
+  await reload(user);
   await loadProfile(user);
 });
 
 // =====================================================
-// 5. UPDATE PROFILE NAME
+// 6. UPDATE PROFILE NAME
 // =====================================================
 
-saveButton.addEventListener("click", async () => {
-  if (!currentUser) {
-    showMessage("আগে Login করুন।");
-    return;
-  }
+if (saveButton) {
+  saveButton.addEventListener("click", async () => {
 
-  const name = newName.value.trim();
+    if (!currentUser) {
+      showMessage("আগে Login করুন।");
+      return;
+    }
 
-  if (name.length < 2) {
-    showMessage("কমপক্ষে ২ অক্ষরের নাম লিখুন।");
-    return;
-  }
+    const name = newName?.value.trim() || "";
 
-  if (name.length > 80) {
-    showMessage("নাম ৮০ অক্ষরের বেশি হতে পারবে না।");
-    return;
-  }
+    if (name.length < 2) {
+      showMessage("কমপক্ষে ২ অক্ষরের নাম লিখুন।");
+      return;
+    }
 
-  saveButton.disabled = true;
-  saveButton.textContent = "সংরক্ষণ হচ্ছে...";
+    if (name.length > 80) {
+      showMessage("নাম ৮০ অক্ষরের বেশি হতে পারবে না।");
+      return;
+    }
 
-  try {
-    await updateProfile(currentUser, {
-      displayName: name
-    });
+    saveButton.disabled = true;
+    saveButton.textContent = "সংরক্ষণ হচ্ছে...";
 
-    await setDoc(
-      doc(db, "users", currentUser.uid),
-      {
-        fullName: name,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
+    try {
+      await updateProfile(currentUser, {
+        displayName: name
+      });
+
+      await setDoc(
+        doc(db, "users", currentUser.uid),
+        {
+          fullName: name,
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+
+      if (profileName) {
+        profileName.textContent = name;
+      }
+
+      if (fullNameDisplay) {
+        fullNameDisplay.textContent = name;
+      }
+
+      showMessage("আপনার নাম সফলভাবে আপডেট হয়েছে।");
+
+    } catch (error) {
+      console.error("Profile update error:", error);
+
+      showMessage(
+        "নাম আপডেট করা যায়নি। Firebase Rules পরীক্ষা করুন।"
+      );
+
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "পরিবর্তন সংরক্ষণ";
+    }
+  });
+}
+
+// =====================================================
+// 7. LOGOUT
+// =====================================================
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+
+    const confirmed = confirm(
+      "আপনি কি AYNA BOOK থেকে Logout করতে চান?"
     );
 
-    profileName.textContent = name;
-    fullNameDisplay.textContent = name;
+    if (!confirmed) return;
 
-    showMessage("আপনার নাম সফলভাবে আপডেট হয়েছে।");
+    logoutButton.disabled = true;
 
-  } catch (error) {
-    console.error("Profile update error:", error);
+    try {
+      await signOut(auth);
+      window.location.replace("login.html");
 
-    showMessage(
-      "নাম আপডেট করা যায়নি। Firebase Rules পরীক্ষা করুন।"
-    );
+    } catch (error) {
+      console.error("Logout error:", error);
 
-  } finally {
-    saveButton.disabled = false;
-    saveButton.textContent = "পরিবর্তন সংরক্ষণ";
-  }
-});
+      showMessage("Logout করা যায়নি। আবার চেষ্টা করুন।");
 
-// =====================================================
-// 6. LOGOUT
-// =====================================================
-
-logoutButton.addEventListener("click", async () => {
-  const confirmed = confirm(
-    "আপনি কি AYNA BOOK থেকে Logout করতে চান?"
-  );
-
-  if (!confirmed) return;
-
-  logoutButton.disabled = true;
-
-  try {
-    await signOut(auth);
-    window.location.replace("login.html");
-
-  } catch (error) {
-    console.error("Logout error:", error);
-    showMessage("Logout করা যায়নি। আবার চেষ্টা করুন।");
-    logoutButton.disabled = false;
-  }
-});
+      logoutButton.disabled = false;
+    }
+  });
+}
 
 console.log("AYNA BOOK Profile module loaded.");
