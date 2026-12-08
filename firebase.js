@@ -29,38 +29,31 @@ import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-// Firebase Web App Configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyBThepTkkJ2-Pc0DpnZGM9oLNLE8BmXhIY",
-  authDomain: "ayna-c4ed8.firebaseapp.com",
-  databaseURL: "https://ayna-c4ed8-default-rtdb.firebaseio.com",
-  projectId: "ayna-c4ed8",
-  storageBucket: "ayna-c4ed8.firebasestorage.app",
-  messagingSenderId: "437974450921",
-  appId: "1:437974450921:web:714116a8471ca5e8eee678",
-  measurementId: "G-K9VV819HKS"
+  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  authDomain: "ayna-book.firebaseapp.com",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ayna-book",
+  storageBucket: "ayna-book.firebasestorage.app",
+  messagingSenderId: "805601138500",
+  appId: "1:805601138500:web:47acdc90cb0cb521626911",
+  measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase once
 export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-// Firebase services
 export const auth = getAuth(app);
 
-// Firestore database
 export const db = getFirestore(app);
 export const firestore = db;
 
-// Realtime Database
 export const rtdb = getDatabase(app);
 export const database = rtdb;
 
-// Firebase Storage
 export const storage = getStorage(app);
 
-// Local login persistence
 export const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
