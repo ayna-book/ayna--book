@@ -3,448 +3,191 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090d">
-
-  <title>My Profile | AYNA BOOK ★</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>AYNA BOOK — My Profile</title>
+  <link rel="stylesheet" href="style.css">
 
   <style>
-    :root {
-      --gold: #ffd700;
-      --gold-dark: #b8860b;
-      --navy: #080d1b;
-      --panel: #111827;
-      --blue: #075fe8;
-      --white: #ffffff;
-      --muted: #b9c1d0;
+    .profile-card {
+      max-width: 600px;
+      margin: 25px auto;
+      padding: 22px;
+      background: #111827;
+      border: 1px solid #263247;
+      border-radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 18px 12px 35px;
-      color: var(--white);
-      background:
-        radial-gradient(circle at top, #17264b, transparent 55%),
-        #050609;
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 620px;
-      margin: auto;
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 15px 0;
-      border-bottom: 1px solid #665b27;
+    .profile-heading {
+      text-align: center;
       margin-bottom: 20px;
     }
 
-    .brand {
-      color: var(--gold);
-      font-size: 23px;
-      font-weight: 900;
-    }
-
-    .back-button {
-      padding: 10px 14px;
-      border: 1px solid var(--gold);
-      border-radius: 9px;
-      background: #17233b;
-      color: white;
-      text-decoration: none;
-    }
-
-    .profile-card {
-      padding: 25px 18px;
-      border: 2px solid var(--gold);
-      border-radius: 22px;
-      background: linear-gradient(145deg, #151b2b, #080b13);
-      box-shadow: 0 0 24px #ffd70025;
-    }
-
-    .profile-top {
-      text-align: center;
-    }
-
     .profile-photo {
-      width: 125px;
-      height: 125px;
-      display: block;
-      margin: 0 auto 14px;
-      border: 3px solid var(--gold);
+      width: 115px;
+      height: 115px;
       border-radius: 50%;
       object-fit: cover;
-      background: #1b2335;
+      border: 2px solid #d6b65c;
+      background: #172033;
+      margin-bottom: 12px;
     }
 
-    h1 {
-      color: var(--gold);
-      font-size: 25px;
-      margin: 8px 0;
+    .profile-name {
+      font-size: 23px;
+      font-weight: bold;
       overflow-wrap: anywhere;
     }
 
-    .email {
-      color: var(--muted);
+    .profile-email {
+      color: #aab4c5;
+      margin-top: 7px;
       overflow-wrap: anywhere;
     }
 
     .verified {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 6px 12px;
-      border: 1px solid #32d583;
-      border-radius: 20px;
-      color: #32d583;
+      color: #62d69b;
       font-size: 13px;
+      margin-top: 8px;
     }
 
-    .unverified {
-      border-color: #ffb547;
-      color: #ffb547;
-    }
-
-    .account-type {
-      display: inline-block;
-      margin-top: 13px;
-      padding: 8px 17px;
-      border: 1px solid var(--gold);
-      border-radius: 20px;
-      color: var(--gold);
-      background: #30280b;
-      font-weight: bold;
-    }
-
-    .section {
-      margin-top: 23px;
-      padding: 17px;
-      border: 1px solid #39445a;
-      border-radius: 14px;
-      background: #0c1220;
-    }
-
-    .section h2 {
-      color: var(--gold);
-      font-size: 18px;
-      margin: 0 0 15px;
-    }
-
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 0;
-      border-bottom: 1px solid #293246;
-      line-height: 1.5;
-    }
-
-    .info-row:last-child {
-      border-bottom: none;
-    }
-
-    .info-label {
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .info-value {
-      text-align: right;
+    .profile-field {
+      margin-top: 16px;
+      padding: 13px;
+      background: #172033;
+      border-radius: 10px;
       overflow-wrap: anywhere;
     }
 
-    .edit-form {
-      display: none;
-      margin-top: 15px;
-    }
-
-    .edit-form.open {
+    .profile-field span {
       display: block;
+      color: #aab4c5;
+      font-size: 12px;
+      margin-bottom: 6px;
     }
 
-    label {
-      display: block;
-      margin: 13px 0 7px;
-      font-weight: bold;
+    .profile-field strong {
+      font-size: 15px;
     }
 
-    input {
+    .profile-input {
       width: 100%;
-      min-height: 47px;
       padding: 11px;
-      border: 1px solid #68748b;
+      margin-top: 8px;
+      background: #090d16;
+      color: white;
+      border: 1px solid #34415a;
+      border-radius: 8px;
+    }
+
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .profile-action {
+      flex: 1;
+      min-width: 130px;
+      padding: 12px;
+      border: 0;
       border-radius: 9px;
-      background: #080d18;
+      background: #2878ed;
       color: white;
-      font-size: 16px;
-    }
-
-    input:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-
-    .button {
-      width: 100%;
-      min-height: 49px;
-      margin-top: 12px;
-      padding: 11px;
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0867ff, #003b9e);
-      color: white;
-      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    .secondary-button {
-      background: #202b43;
+    .logout-action {
+      background: #a83242;
     }
 
-    .danger-button {
-      background: #801f2c;
-      border-color: #ff7b7b;
-    }
-
-    .qr-area {
-      text-align: center;
-    }
-
-    #profileQrCanvas {
-      display: block;
-      width: 210px;
-      height: 210px;
-      max-width: 100%;
-      margin: 15px auto;
-      padding: 10px;
-      border-radius: 12px;
-      background: white;
-    }
-
-    .qr-note {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .message {
-      min-height: 24px;
-      margin-top: 12px;
-      text-align: center;
-      line-height: 1.5;
-      font-size: 14px;
-    }
-
-    .footer {
-      margin-top: 22px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 13px;
-    }
-
-    @media (max-width: 380px) {
-      .info-row {
-        flex-direction: column;
-        gap: 4px;
-      }
-
-      .info-value {
-        text-align: left;
-      }
+    .profile-message {
+      display: none;
+      padding: 12px;
+      margin-top: 14px;
+      border-radius: 9px;
+      background: #172033;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
 
 <body>
 
-  <main class="container">
+  <header class="app-header">
+    <a href="index.html" style="color:white;text-decoration:none">
+      ← AYNA BOOK
+    </a>
+    <strong>আমার প্রোফাইল</strong>
+  </header>
 
-    <header class="header">
-      <div class="brand">🌐 AYNA BOOK ★</div>
-      <a class="back-button" href="./index.html">← হোম</a>
-    </header>
+  <main class="profile-card">
 
-    <section class="profile-card">
+    <div class="profile-heading">
+      <img
+        id="profilePhoto"
+        class="profile-photo"
+        alt="Profile photo"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23172033'/%3E%3Ccircle cx='60' cy='43' r='22' fill='%23aab4c5'/%3E%3Cpath d='M18 115c3-29 20-43 42-43s39 14 42 43' fill='%23aab4c5'/%3E%3C/svg%3E"
+      >
 
-      <div class="profile-top">
+      <h1 class="profile-name" id="profileName">
+        প্রোফাইল লোড হচ্ছে...
+      </h1>
 
-        <img
-          id="profilePhoto"
-          class="profile-photo"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231b2335'/%3E%3Ccircle cx='60' cy='43' r='23' fill='%23aab4c8'/%3E%3Cpath d='M15 120c3-32 19-48 45-48s42 16 45 48' fill='%23aab4c8'/%3E%3C/svg%3E"
-          alt="Profile photo"
-        >
+      <p class="profile-email" id="profileEmail"></p>
 
-        <h1 id="profileName">Profile Loading...</h1>
+      <div class="verified" id="verificationStatus"></div>
+    </div>
 
-        <div id="profileEmail" class="email">
-          Email loading...
-        </div>
+    <div class="profile-field">
+      <span>পূর্ণ নাম</span>
+      <strong id="fullNameDisplay">লোড হচ্ছে...</strong>
+    </div>
 
-        <div id="verificationStatus" class="verified">
-          Verification checking...
-        </div>
+    <div class="profile-field">
+      <span>দেশ</span>
+      <strong id="countryDisplay">—</strong>
+    </div>
 
-        <br>
+    <div class="profile-field">
+      <span>ফোন নম্বর</span>
+      <strong id="phoneDisplay">—</strong>
+    </div>
 
-        <div id="accountType" class="account-type">
-          Personal Account
-        </div>
+    <div class="profile-field">
+      <span>নাম পরিবর্তন</span>
+      <input
+        class="profile-input"
+        id="newName"
+        type="text"
+        maxlength="80"
+        placeholder="নতুন নাম লিখুন"
+      >
+    </div>
 
-      </div>
+    <div class="profile-actions">
+      <button class="profile-action" id="saveProfile">
+        পরিবর্তন সংরক্ষণ
+      </button>
 
-      <div class="section">
-        <h2>👤 ব্যক্তিগত তথ্য</h2>
+      <button class="profile-action logout-action" id="logoutBtn">
+        Logout
+      </button>
+    </div>
 
-        <div class="info-row">
-          <span class="info-label">সম্পূর্ণ নাম</span>
-          <strong class="info-value" id="infoName">—</strong>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">ইমেইল</span>
-          <strong class="info-value" id="infoEmail">—</strong>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">দেশ</span>
-          <strong class="info-value" id="infoCountry">—</strong>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">ফোন</span>
-          <strong class="info-value" id="infoPhone">—</strong>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">অ্যাকাউন্ট ধরন</span>
-          <strong class="info-value" id="infoAccountType">Personal</strong>
-        </div>
-
-        <button
-          id="editProfileButton"
-          class="button"
-          type="button"
-        >
-          ✏️ প্রোফাইল সম্পাদনা
-        </button>
-
-        <form id="editProfileForm" class="edit-form">
-
-          <label for="editName">সম্পূর্ণ নাম</label>
-          <input
-            id="editName"
-            type="text"
-            minlength="2"
-            maxlength="80"
-            required
-          >
-
-          <label for="editCountry">দেশ</label>
-          <input
-            id="editCountry"
-            type="text"
-            maxlength="80"
-            required
-          >
-
-          <label for="editPhone">ফোন নম্বর</label>
-          <input
-            id="editPhone"
-            type="tel"
-            maxlength="20"
-            required
-          >
-
-          <button
-            class="button"
-            type="submit"
-            id="saveProfileButton"
-          >
-            পরিবর্তন সংরক্ষণ করুন
-          </button>
-
-          <button
-            class="button secondary-button"
-            type="button"
-            id="cancelEditButton"
-          >
-            বাতিল
-          </button>
-
-        </form>
-
-        <div id="profileMessage" class="message"></div>
-      </div>
-
-      <div class="section qr-area">
-        <h2>🔳 আমার AYNA BOOK QR Code</h2>
-
-        <canvas id="profileQrCanvas" width="210" height="210"></canvas>
-
-        <p class="qr-note">
-          আপনার QR Code স্ক্যান করে অন্যরা আপনার
-          AYNA BOOK প্রোফাইলের লিংক পেতে পারবেন।
-        </p>
-
-        <button
-          id="generateQrButton"
-          class="button"
-          type="button"
-        >
-          QR Code তৈরি করুন
-        </button>
-
-        <button
-          id="downloadQrButton"
-          class="button secondary-button"
-          type="button"
-        >
-          QR Code ডাউনলোড
-        </button>
-      </div>
-
-      <div class="section">
-        <h2>🔐 অ্যাকাউন্ট নিরাপত্তা</h2>
-
-        <button
-          class="button secondary-button"
-          id="resetPasswordButton"
-          type="button"
-        >
-          পাসওয়ার্ড পরিবর্তনের লিংক
-        </button>
-
-        <button
-          class="button danger-button"
-          id="logoutButton"
-          type="button"
-        >
-          লগআউট
-        </button>
-      </div>
-
-    </section>
-
-    <footer class="footer">
-      AYNA BOOK ★ — Connect • Share • Create
-    </footer>
+    <div
+      class="profile-message"
+      id="profileMessage"
+      role="status"
+      aria-live="polite"
+    ></div>
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-  <script type="module" src="./profile.js"></script>
+  <script type="module" src="profile.js"></script>
 
 </body>
 </html>
