@@ -1,6 +1,23 @@
 
+/* =====================================================
+   AYNA BOOK
+   FILE: messenger.js
+   FIREBASE SDK: 10.12.2
+
+   FEATURES:
+   1. Text Message
+   2. Image / Audio Message
+   3. Seen Status
+   4. Typing Indicator
+   5. Online / Offline
+   6. Delete Own Message
+   7. Live Messages
+   8. Message History
+   ===================================================== */
+
+import { auth, rtdb, storage, authPersistenceReady } from "./firebase.js";
+
 import {
-  getDatabase,
   ref,
   push,
   set,
@@ -9,23 +26,23 @@ import {
   remove,
   onValue,
   onDisconnect,
-  serverTimestamp,
-  runTransaction
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 import {
-  getStorage,
   ref as storageRef,
   uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+  getDownloadURL,
+  deleteObject
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-import { auth } from "./firebase.js";
+// =====================================================
+// AUTHENTICATION
+// =====================================================
 
-const database = getDatabase();
-const storage = getStorage();
+async function currentUser() {
+  await authPersistenceReady;
 
-function currentUser() {
   if (!auth.currentUser) {
     throw new Error("প্রথমে লগইন করুন।");
   }
@@ -33,29 +50,54 @@ function currentUser() {
   return auth.currentUser;
 }
 
+// =====================================================
+// CHAT ID
+// =====================================================
+
 function chatId(uid1, uid2) {
   return [uid1, uid2].sort().join("_");
 }
 
-// SEND MESSAGE
+// =====================================================
+// CHECK CHAT MEMBERSHIP
+// =====================================================
+
+async function verifyChatMember(id, uid) {
+  const snapshot = await get(
+    ref(rtdb, `chats/${id}/members/${uid}`)
+  );
+
+  if (!snapshot.exists() || snapshot.val() !== true) {
+    throw new Error("এই Chat-এর সদস্য নন।");
+  }
+
+  return true;
+}
+
+// =====================================================
+// SEND TEXT MESSAGE
+// =====================================================
 
 export async function sendChatMessage(receiverId, text) {
-  const user = currentUser();
+  const user = await currentUser();
 
   text = String(text || "").trim();
 
   if (!receiverId || receiverId === user.uid || !text) {
-    throw new Error("সঠিক প্রাপকের পরিচয় ও মেসেজ দিন।");
+    throw new Error("সঠিক প্রাপক ও মেসেজ দিন।");
   }
 
   if (text.length > 5000) {
-    throw new Error("মেসেজ সর্বোচ্চ ৫০০০ অক্ষরের হতে পারবে।");
+    throw new Error("মেসেজ সর্বোচ্চ ৫০০০ অক্ষর হতে পারবে।");
   }
 
   const id = chatId(user.uid, receiverId);
 
+  await verifyChatMember(id, user.uid);
+  await verifyChatMember(id, receiverId);
+
   const messageRef = push(
-    ref(database, `chats/${id}/messages`)
+    ref(rtdb, `chats/${id}/messages`)
   );
 
   const message = {
@@ -70,7 +112,7 @@ export async function sendChatMessage(receiverId, text) {
 
   await set(messageRef, message);
 
-  await update(ref(database, `chats/${id}/info`), {
+  await update(ref(rtdb, `chats/${id}/info`), {
     lastMessage: text,
     lastSender: user.uid,
     lastMessageTime: Date.now()
@@ -79,10 +121,12 @@ export async function sendChatMessage(receiverId, text) {
   return messageRef.key;
 }
 
-// SEND MEDIA
+// =====================================================
+// SEND IMAGE / AUDIO MEDIA
+// =====================================================
 
 export async function sendChatMedia(receiverId, file) {
-  const user = currentUser();
+  const user = await currentUser();
 
   if (!receiverId || receiverId === user.uid) {
     throw new Error("সঠিক প্রাপক নির্বাচন করুন।");
@@ -103,73 +147,89 @@ export async function sendChatMedia(receiverId, file) {
   ];
 
   if (!allowedTypes.includes(file.type)) {
-    throw new Error("এই মিডিয়া ফরম্যাট সমর্থিত নয়।");
+    throw new Error("এই ফাইল ফরম্যাট সমর্থিত নয়।");
   }
 
-  if (file.size > 20 * 1024 * 1024) {
-    throw new Error("ফাইল সর্বোচ্চ ২০ MB হতে পারবে।");
+  if (file.size <= 0 || file.size >= 20 * 1024 * 1024) {
+    throw new Error("ফাইল ২০ MB-এর কম হতে হবে।");
   }
 
   const id = chatId(user.uid, receiverId);
 
+  await verifyChatMember(id, user.uid);
+  await verifyChatMember(id, receiverId);
+
   const messageRef = push(
-    ref(database, `chats/${id}/messages`)
+    ref(rtdb, `chats/${id}/messages`)
   );
 
   const type = file.type.startsWith("image/")
     ? "image"
     : "audio";
 
+  // IMPORTANT: Matches storage.rules
   const path =
-    `chatMedia/${id}/${messageRef.key}`;
+    `chatMedia/${user.uid}/${id}/${messageRef.key}`;
 
   const fileRef = storageRef(storage, path);
 
-  await uploadBytes(fileRef, file, {
-    contentType: file.type
-  });
-
-  const mediaURL = await getDownloadURL(fileRef);
-
-  const message = {
-    id: messageRef.key,
-    senderId: user.uid,
-    receiverId,
-    type,
-    mediaURL,
-    storagePath: path,
-    fileName: file.name,
-    createdAt: Date.now(),
-    seen: false
-  };
+  let uploaded = false;
 
   try {
+    await uploadBytes(fileRef, file, {
+      contentType: file.type
+    });
+
+    uploaded = true;
+
+    const mediaURL = await getDownloadURL(fileRef);
+
+    const message = {
+      id: messageRef.key,
+      senderId: user.uid,
+      receiverId,
+      type,
+      mediaURL,
+      storagePath: path,
+      fileName: file.name || "media",
+      createdAt: Date.now(),
+      seen: false
+    };
+
     await set(messageRef, message);
 
-    await update(ref(database, `chats/${id}/info`), {
+    await update(ref(rtdb, `chats/${id}/info`), {
       lastMessage: type === "image"
         ? "ছবি পাঠানো হয়েছে"
-        : "ভয়েস মেসেজ পাঠানো হয়েছে",
+        : "অডিও পাঠানো হয়েছে",
       lastSender: user.uid,
       lastMessageTime: Date.now()
     });
 
+    return messageRef.key;
+
   } catch (error) {
+    if (uploaded) {
+      await deleteObject(fileRef).catch(console.error);
+    }
+
     throw error;
   }
-
-  return messageRef.key;
 }
 
-// MARK AS SEEN
+// =====================================================
+// MARK MESSAGE AS SEEN
+// =====================================================
 
 export async function markMessageSeen(otherUserId, messageId) {
-  const user = currentUser();
+  const user = await currentUser();
 
   const id = chatId(user.uid, otherUserId);
 
+  await verifyChatMember(id, user.uid);
+
   const messageRef = ref(
-    database,
+    rtdb,
     `chats/${id}/messages/${messageId}`
   );
 
@@ -183,6 +243,8 @@ export async function markMessageSeen(otherUserId, messageId) {
     throw new Error("এই মেসেজ পরিবর্তনের অনুমতি নেই।");
   }
 
+  if (message.seen) return true;
+
   await update(messageRef, {
     seen: true,
     seenAt: Date.now()
@@ -191,15 +253,19 @@ export async function markMessageSeen(otherUserId, messageId) {
   return true;
 }
 
+// =====================================================
 // TYPING INDICATOR
+// =====================================================
 
 export async function setTyping(otherUserId, typing) {
-  const user = currentUser();
+  const user = await currentUser();
 
   const id = chatId(user.uid, otherUserId);
 
+  await verifyChatMember(id, user.uid);
+
   const typingRef = ref(
-    database,
+    rtdb,
     `chats/${id}/typing/${user.uid}`
   );
 
@@ -210,53 +276,62 @@ export async function setTyping(otherUserId, typing) {
   }
 }
 
-export function listenTyping(otherUserId, callback) {
-  const user = currentUser();
+export async function listenTyping(otherUserId, callback) {
+  const user = await currentUser();
 
   const id = chatId(user.uid, otherUserId);
 
+  await verifyChatMember(id, user.uid);
+
   return onValue(
-    ref(database, `chats/${id}/typing`),
+    ref(rtdb, `chats/${id}/typing`),
     (snapshot) => {
       const typingUsers = snapshot.val() || {};
-
       callback(Boolean(typingUsers[otherUserId]));
     }
   );
 }
 
+// =====================================================
 // ONLINE / OFFLINE STATUS
+// =====================================================
 
 export async function setOnlineStatus() {
-  const user = currentUser();
+  const user = await currentUser();
 
   const statusRef = ref(
-    database,
+    rtdb,
     `presence/${user.uid}`
   );
 
-  const connectedRef = ref(database, ".info/connected");
+  const connectedRef = ref(
+    rtdb,
+    ".info/connected"
+  );
 
   return onValue(connectedRef, async (snapshot) => {
     if (snapshot.val() !== true) return;
 
-    const offlineStatus = {
-      online: false,
-      lastSeen: serverTimestamp()
-    };
+    try {
+      await onDisconnect(statusRef).set({
+        online: false,
+        lastSeen: serverTimestamp()
+      });
 
-    await onDisconnect(statusRef).set(offlineStatus);
+      await set(statusRef, {
+        online: true,
+        lastSeen: serverTimestamp()
+      });
 
-    await set(statusRef, {
-      online: true,
-      lastSeen: serverTimestamp()
-    });
+    } catch (error) {
+      console.error("Presence error:", error);
+    }
   });
 }
 
 export function listenUserStatus(userId, callback) {
   return onValue(
-    ref(database, `presence/${userId}`),
+    ref(rtdb, `presence/${userId}`),
     (snapshot) => {
       callback(snapshot.val() || {
         online: false,
@@ -266,15 +341,19 @@ export function listenUserStatus(userId, callback) {
   );
 }
 
+// =====================================================
 // DELETE OWN MESSAGE
+// =====================================================
 
 export async function deleteChatMessage(otherUserId, messageId) {
-  const user = currentUser();
+  const user = await currentUser();
 
   const id = chatId(user.uid, otherUserId);
 
+  await verifyChatMember(id, user.uid);
+
   const messageRef = ref(
-    database,
+    rtdb,
     `chats/${id}/messages/${messageId}`
   );
 
@@ -291,27 +370,29 @@ export async function deleteChatMessage(otherUserId, messageId) {
   await remove(messageRef);
 
   if (message.storagePath) {
-    const fileRef = storageRef(storage, message.storagePath);
-
-    await import(
-      "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js"
-    ).then(({ deleteObject }) => {
-      return deleteObject(fileRef);
-    }).catch(console.error);
+    await deleteObject(
+      storageRef(storage, message.storagePath)
+    ).catch((error) => {
+      console.error("Media delete error:", error);
+    });
   }
 
   return true;
 }
 
-// GET MESSAGES
+// =====================================================
+// GET CHAT MESSAGES
+// =====================================================
 
 export async function getChatMessages(otherUserId) {
-  const user = currentUser();
+  const user = await currentUser();
 
   const id = chatId(user.uid, otherUserId);
 
+  await verifyChatMember(id, user.uid);
+
   const snapshot = await get(
-    ref(database, `chats/${id}/messages`)
+    ref(rtdb, `chats/${id}/messages`)
   );
 
   if (!snapshot.exists()) return [];
@@ -321,15 +402,19 @@ export async function getChatMessages(otherUserId) {
   );
 }
 
-// LISTEN MESSAGES
+// =====================================================
+// LISTEN CHAT MESSAGES
+// =====================================================
 
-export function listenChatMessages(otherUserId, callback) {
-  const user = currentUser();
+export async function listenChatMessages(otherUserId, callback) {
+  const user = await currentUser();
 
   const id = chatId(user.uid, otherUserId);
 
+  await verifyChatMember(id, user.uid);
+
   return onValue(
-    ref(database, `chats/${id}/messages`),
+    ref(rtdb, `chats/${id}/messages`),
     (snapshot) => {
       const messages = snapshot.exists()
         ? Object.values(snapshot.val())
@@ -344,9 +429,11 @@ export function listenChatMessages(otherUserId, callback) {
   );
 }
 
+// =====================================================
 // DISPLAY MESSAGES
+// =====================================================
 
-export function displayMessenger(
+export async function displayMessenger(
   otherUserId,
   containerId = "messengerMessages"
 ) {
@@ -356,7 +443,7 @@ export function displayMessenger(
     throw new Error("Messenger container পাওয়া যায়নি।");
   }
 
-  const user = currentUser();
+  const user = await currentUser();
 
   return listenChatMessages(otherUserId, (messages) => {
     container.replaceChildren();
@@ -411,12 +498,6 @@ export function displayMessenger(
 
         item.appendChild(status);
 
-      } else if (!message.seen) {
-        markMessageSeen(otherUserId, message.id)
-          .catch(console.error);
-      }
-
-      if (message.senderId === user.uid) {
         const deleteButton = document.createElement("button");
 
         deleteButton.textContent = "Delete";
@@ -433,6 +514,10 @@ export function displayMessenger(
         });
 
         item.appendChild(deleteButton);
+
+      } else if (!message.seen) {
+        markMessageSeen(otherUserId, message.id)
+          .catch(console.error);
       }
 
       container.appendChild(item);
@@ -442,7 +527,9 @@ export function displayMessenger(
   });
 }
 
+// =====================================================
 // GLOBAL ACCESS
+// =====================================================
 
 window.AYNA_MESSENGER = {
   sendChatMessage,
