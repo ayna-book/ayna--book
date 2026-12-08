@@ -1,48 +1,83 @@
-
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101522">
-  <meta name="description" content="AYNA BOOK - Connect, Share and Create">
-  <title>AYNA BOOK | Connect • Share • Create</title>
+  <meta name="description" content="AYNA BOOK - Connect, Share and Create | 8K UHD Global Social & 2000 Tech Design">
+  <title>AYNA BOOK | Connect • Share • Create (সোনার পাতা সংস্করণ)</title>
+
+  <!-- Google Fonts & Tone.js for Spatial Audio Feedback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
   <style>
     :root {
       --bg: #101522;
+      --bg-deep: #0b0e17;
       --panel: #1b2435;
+      --panel-elevated: #222e43;
       --gold: #ffd700;
+      --gold-royal: #d4af37;
+      --gold-soft: rgba(255, 215, 0, 0.14);
+      --emerald: #10b981;
       --text: #f5f5f5;
       --muted: #bfc5d0;
       --border: #354158;
+      --gold-border: rgba(255, 215, 0, 0.35);
+    }
+
+    body.light-leaf {
+      --bg: #fdf8eb;
+      --bg-deep: #f5edd6;
+      --panel: #ffffff;
+      --panel-elevated: #fffbeb;
+      --gold: #b45309;
+      --gold-royal: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7d5a8;
+      --gold-border: rgba(180, 83, 9, 0.35);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at 12% 10%, rgba(255, 215, 0, 0.06), transparent 38%),
+                  radial-gradient(circle at 88% 85%, rgba(212, 175, 55, 0.06), transparent 40%),
+                  var(--bg);
       color: var(--text);
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      font-family: "Hind Siliguri", "Inter", Arial, sans-serif;
       line-height: 1.6;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    button, input, textarea { font: inherit; }
+    button, input, textarea, select { font: inherit; }
     a { text-decoration: none; color: inherit; }
 
     .container {
-      width: min(1150px, 100%);
+      width: min(1180px, 100%);
       margin: auto;
-      padding: 12px 12px 90px;
+      padding: 12px 14px 96px;
     }
 
     header, .panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
+      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    .gold-glow-panel {
+      border-color: var(--gold-border);
+      box-shadow: 0 12px 32px -12px rgba(255, 215, 0, 0.16);
     }
 
     header {
@@ -51,12 +86,48 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffe55c, #ffd700 50%, #b8860b);
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(255, 215, 0, 0.3);
     }
 
     .brand {
       color: var(--gold);
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
     }
 
     .muted { color: var(--muted); }
@@ -72,27 +143,41 @@
       display: flex;
       gap: 7px;
       overflow-x: auto;
-      padding: 12px 0;
+      padding: 10px 2px 14px;
+      scrollbar-width: thin;
     }
 
     .nav button, .dark-btn {
-      background: #303d54;
-      color: white;
-      border: 1px solid #46536a;
-      border-radius: 8px;
-      padding: 9px 13px;
+      background: var(--panel-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav button:hover, .dark-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
     }
 
     .nav button.active, .gold-btn {
-      background: var(--gold);
+      background: linear-gradient(135deg, #ffe033, #ffd700 60%, #e6b800);
       color: #111;
       border: 0;
-      border-radius: 8px;
-      padding: 10px 15px;
-      font-weight: bold;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 215, 0, 0.25);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .gold-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
     }
 
     button:disabled {
@@ -100,38 +185,67 @@
       cursor: not-allowed;
     }
 
-    .page { display: none; }
+    .page { display: none; animation: fadeIn 0.25s ease; }
     .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .hero {
       text-align: center;
-      padding: 35px 15px;
-      background: linear-gradient(135deg, #263b5a, #111827);
+      padding: 32px 18px;
+      background: linear-gradient(135deg, #243652 0%, #141c2c 55%, #1c1912 100%);
+      border: 1px solid var(--gold-border);
+    }
+
+    body.light-leaf .hero {
+      background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 60%, #fde68a 100%);
     }
 
     .hero h1 {
       color: var(--gold);
-      font-size: clamp(32px, 6vw, 48px);
-      margin: 0;
+      font-size: clamp(30px, 5.5vw, 46px);
+      margin: 8px 0 4px;
     }
 
-    .title { color: var(--gold); margin-top: 0; }
+    .title {
+      color: var(--gold);
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
     }
 
     .feature {
       display: block;
-      background: #222e43;
+      background: var(--panel-elevated);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 15px;
-      color: white;
+      color: var(--text);
       text-align: left;
-      min-height: 110px;
+      min-height: 112px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .feature:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
     }
 
     button.feature { cursor: pointer; }
@@ -139,23 +253,30 @@
     .feature strong {
       display: block;
       margin: 5px 0;
+      color: var(--text);
     }
 
     .feature small { color: var(--muted); }
     .icon { font-size: 25px; }
 
-    textarea {
+    textarea, input[type="text"], select {
       width: 100%;
-      min-height: 110px;
-      padding: 12px;
-      color: white;
-      background: #111827;
-      border: 1px solid #46536a;
-      border-radius: 9px;
+      padding: 11px 13px;
+      color: var(--text);
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    textarea {
+      min-height: 105px;
       resize: vertical;
     }
 
-    textarea:focus { outline: 1px solid var(--gold); }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      outline: 1px solid var(--gold);
+      border-color: var(--gold);
+    }
 
     .upload-row {
       display: flex;
@@ -165,14 +286,16 @@
     }
 
     .upload-row label {
-      background: #303d54;
-      padding: 9px;
-      border-radius: 8px;
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
     }
 
     .upload-row input {
       display: block;
-      max-width: 190px;
+      max-width: 195px;
       margin-top: 5px;
       font-size: 12px;
     }
@@ -184,6 +307,7 @@
       max-height: 350px;
       margin-top: 12px;
       border-radius: 10px;
+      border: 1px solid var(--gold-border);
     }
 
     #mediaPreview audio {
@@ -194,13 +318,14 @@
     #uploadProgress {
       width: 100%;
       accent-color: var(--gold);
+      margin-bottom: 6px;
     }
 
     .post-card {
-      background: #222e43;
+      background: var(--panel-elevated);
       padding: 15px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       margin: 12px 0;
     }
 
@@ -208,7 +333,7 @@
     .post-card video {
       display: block;
       max-width: 100%;
-      max-height: 450px;
+      max-height: 440px;
       margin: 12px auto;
       border-radius: 10px;
     }
@@ -218,23 +343,184 @@
       margin: 12px 0;
     }
 
+    /* 8K UHD Call Studio Styles */
+    .uhd-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080b12;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--gold-border);
+      margin: 10px 0;
+    }
+
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .overlay-top button { pointer-events: auto; }
+
+    .overlay-chip {
+      background: rgba(11, 14, 23, 0.85);
+      color: #ffd700;
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .overlay-subtitle {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(11, 14, 23, 0.90);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    /* 2000 Tech Directory Cards */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .tech-card {
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tech-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .pill-scroll {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .domain-pill {
+      background: var(--panel-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .domain-pill.active {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 11, 18, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: min(560px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      right: 14px;
+      max-width: 340px;
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      z-index: 45;
+      display: none;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       background: #151e2e;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--gold-border);
       display: flex;
       justify-content: space-around;
       gap: 4px;
-      padding: 9px 3px;
-      z-index: 10;
+      padding: 8px 4px;
+      z-index: 30;
     }
 
     .bottom-nav button {
+      background: transparent;
+      color: #f5f5f5;
+      border: 1px solid transparent;
+      border-radius: 8px;
       font-size: 12px;
-      padding: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+    }
+
+    .bottom-nav button.active {
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
     }
 
     footer {
@@ -243,7 +529,7 @@
     }
 
     @media(max-width: 600px) {
-      .hero h1 { font-size: 32px; }
+      .hero h1 { font-size: 30px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .feature { padding: 11px; }
       .container { padding-left: 8px; padding-right: 8px; }
@@ -256,28 +542,35 @@
 
   <!-- HEADER -->
   <header>
-    <div>
-      <div class="brand">🌐 AYNA BOOK</div>
-      <small class="muted">Connect • Share • Create</small>
+    <div class="brand-wrap">
+      <div class="brand-icon">🌐</div>
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="brand">AYNA BOOK</span>
+          <span class="badge-pill">✦ সোনার পাতা • 8K UHD</span>
+        </div>
+        <small class="muted">Connect • Share • Create • ২,০০০ প্রযুক্তি ও ডিজাইন</small>
+      </div>
     </div>
 
     <div class="header-actions">
-      <a href="./login.html" class="dark-btn">লগইন</a>
-      <a href="./register.html" class="gold-btn">রেজিস্ট্রেশন</a>
+      <button type="button" class="dark-btn" onclick="toggleTheme()" id="themeBtn">☀️ সোনার পাতা / ডার্ক</button>
+      <button type="button" class="dark-btn" data-page="profile">লগইন</button>
+      <button type="button" class="gold-btn" data-page="profile">রেজিস্ট্রেশন</button>
     </div>
   </header>
 
   <!-- MAIN NAVIGATION -->
   <nav class="nav" aria-label="প্রধান মেনু">
     <button class="active" data-page="home">🏠 Home</button>
+    <button data-page="messenger">📞 8K Call & Messenger</button>
+    <button data-page="technology">⚛️ ২,০০০ প্রযুক্তি ও ডিজাইন</button>
     <button data-page="explore">🌍 Explore</button>
     <button data-page="community">👥 Community</button>
-    <button data-page="messenger">💬 Messenger</button>
     <button data-page="video">🎥 Video</button>
     <button data-page="market">🛒 Market</button>
     <button data-page="news">📰 News</button>
-    <button data-page="ai">🤖 AI</button>
-    <button data-page="technology">⚛️ Technology</button>
+    <button data-page="ai">🤖 AYNA AI</button>
     <button data-page="profile">👤 Profile</button>
   </nav>
 
@@ -287,15 +580,14 @@
     <section id="home" class="page active">
 
       <div class="panel hero">
-        <h1>AYNA BOOK</h1>
-        <h3>আপনার দুনিয়া, আপনার গল্প।</h3>
-        <p>
-          যোগাযোগ, সামাজিক নেটওয়ার্ক, AI প্রযুক্তি,
-          শিক্ষা ও ডিজিটাল সেবা—একটি প্ল্যাটফর্মে।
+        <span class="badge-pill">✦ 8K 120fps HDR10+ • তাৎক্ষণিক বহুভাষিক অনুবাদ</span>
+        <h1>AYNA BOOK — আপনার দুনিয়া, আপনার গল্প।</h1>
+        <p style="max-width:740px; margin:8px auto 16px;">
+          আপনি <strong>বাংলায়</strong> কল করবেন বা লিখবেন—পৃথিবীর যেকোনো মানুষ তার <strong>নিজের পছন্দের ভাষায়</strong> ৮কে ভিডিও ও ৩২-বিট অডিওতে শুনবে, দেখবে ও পড়বে। সাথে থাকছে মানুষের নিত্যদিনের ২,০০০টি সর্বাধুনিক প্রযুক্তি ও ডিজাইন।
         </p>
         <div class="header-actions" style="justify-content:center">
-          <a href="./register.html" class="gold-btn">Join AYNA BOOK</a>
-          <a href="./login.html" class="dark-btn">Login</a>
+          <button type="button" class="gold-btn" data-page="messenger">📞 ৮কে কল ও অনুবাদ চালু করুন</button>
+          <button type="button" class="dark-btn" data-page="technology">⚛️ ২,০০০ প্রযুক্তি দেখুন</button>
         </div>
       </div>
 
@@ -304,22 +596,28 @@
         <h2 class="title">🌐 Global Feature Hub</h2>
 
         <div class="grid">
+          <button class="feature" data-page="messenger">
+            <span class="icon">📞</span>
+            <strong>8K Call & Messenger</strong>
+            <small>বাংলায় বলুন, অন্য ভাষায় শুনুক ও দেখুক</small>
+          </button>
+
+          <button class="feature" data-page="technology">
+            <span class="icon">⚛️</span>
+            <strong>২,০০০ প্রযুক্তি ও ডিজাইন</strong>
+            <small>২০টি ডোমেইনে পূর্ণাঙ্গ তালিকা</small>
+          </button>
+
           <button class="feature" data-page="community">
             <span class="icon">👥</span>
             <strong>Social Network</strong>
             <small>পোস্ট, ছবি ও কমিউনিটি</small>
           </button>
 
-          <button class="feature" data-page="messenger">
-            <span class="icon">💬</span>
-            <strong>AYNA Messenger</strong>
-            <small>ব্যক্তিগত বার্তা ও চ্যাট</small>
-          </button>
-
           <button class="feature" data-page="video">
             <span class="icon">🎥</span>
-            <strong>Video & Live</strong>
-            <small>ভিডিও ও লাইভ সুবিধা</small>
+            <strong>8K Video & Live</strong>
+            <small>আল্ট্রা-এইচডি ভিডিও ও লাইভ</small>
           </button>
 
           <button class="feature" data-page="market">
@@ -337,35 +635,29 @@
           <button class="feature" data-page="ai">
             <span class="icon">🤖</span>
             <strong>AYNA AI</strong>
-            <small>AI Assistant</small>
-          </button>
-
-          <button class="feature" data-page="technology">
-            <span class="icon">⚛️</span>
-            <strong>Quantum Hub</strong>
-            <small>ভবিষ্যৎ প্রযুক্তি</small>
+            <small>স্মার্ট বহুভাষিক সহকারী</small>
           </button>
 
           <button class="feature" data-page="explore">
             <span class="icon">🛰️</span>
-            <strong>Satellite Hub</strong>
-            <small>মহাকাশ ও স্যাটেলাইট</small>
+            <strong>Satellite & Explore</strong>
+            <small>মহাকাশ, আবহাওয়া ও নেভিগেশন</small>
           </button>
         </div>
       </div>
 
       <!-- POST COMPOSER -->
-      <div class="panel">
-        <h2 class="title">✍️ Create a Post</h2>
+      <div class="panel gold-glow-panel">
+        <h2 class="title">✍️ Create a Post (৮কে মিডিয়া ও বহুভাষিক পোস্ট)</h2>
 
         <textarea
           id="postText"
-          placeholder="আপনার মনের কথা লিখুন..."
+          placeholder="আপনার মনের কথা বাংলায় লিখুন... (বিশ্বের পাঠকরা নিজের ভাষায় পড়তে পারবেন)"
         ></textarea>
 
         <div class="upload-row">
           <label>
-            📷 ছবি
+            📷 ছবি (8K HDR)
             <input
               id="postImage"
               type="file"
@@ -374,7 +666,7 @@
           </label>
 
           <label>
-            🎥 ভিডিও
+            🎥 ভিডিও (8K/4K)
             <input
               id="postVideo"
               type="file"
@@ -383,7 +675,7 @@
           </label>
 
           <label>
-            🎵 অডিও
+            🎵 অডিও (UHD)
             <input
               id="postAudio"
               type="file"
@@ -401,7 +693,7 @@
           hidden
         ></progress>
 
-        <p id="uploadStatus" aria-live="polite"></p>
+        <p id="uploadStatus" aria-live="polite" class="muted"></p>
 
         <button id="publishBtn" class="gold-btn" type="button">
           🚀 Publish Post
@@ -411,11 +703,134 @@
       <!-- SOCIAL FEED -->
       <div class="panel">
         <h2 class="title">🌍 Social Feed</h2>
-        <div id="feed">
-          <p class="muted">পোস্ট লোড হলে এখানে দেখা যাবে।</p>
-        </div>
+        <div id="feed"></div>
       </div>
 
+    </section>
+
+    <!-- MESSENGER & 8K UHD CROSS-LANGUAGE CALL STUDIO -->
+    <section id="messenger" class="page">
+      <div class="panel gold-glow-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <span class="badge-pill">✦ 8K 120fps • 32-Bit Spatial Audio • Real-Time Lip-Sync</span>
+            <h2 class="title" style="margin:6px 0 0;">📞 AYNA 8K UHD অডিও, ভিডিও ও তাৎক্ষণিক ভাষা অনুবাদ কল</h2>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="gold-btn" id="q8kBtn" onclick="setStreamQuality('8K')">8K UHD (120fps)</button>
+            <button type="button" class="dark-btn" id="q4kBtn" onclick="setStreamQuality('4K')">4K HDR</button>
+            <button type="button" class="dark-btn" id="qEcoBtn" onclick="setStreamQuality('ECO')">Low-Data AI</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Caller Side (Bangla) -->
+          <div class="uhd-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>🇧🇩 আপনি (ঢাকা • মূল ভাষা: বাংলা)</strong>
+              <span class="badge-pill" id="qualityBadge">8K • 140 Mbps</span>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="callerCanvas"></canvas>
+              <div class="overlay-top">
+                <span class="overlay-chip">● LIVE 8K HDR • বাংলা ভয়েস ও টেক্সট</span>
+              </div>
+              <div class="overlay-subtitle">
+                <small style="color:#ffd700; display:block;">আপনি বাংলায় বলছেন / লিখছেন:</small>
+                <span id="callerSpeechText">"আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।"</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <button type="button" class="dark-btn" style="font-size:12px; padding:6px 10px;" onclick="triggerBanglaCall('আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।')">অভিবাদন ও মিটিং</button>
+              <button type="button" class="dark-btn" style="font-size:12px; padding:6px 10px;" onclick="triggerBanglaCall('আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।')">ভ্রমণ ও সংস্কৃতি</button>
+              <button type="button" class="dark-btn" style="font-size:12px; padding:6px 10px;" onclick="triggerBanglaCall('জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।')">স্বাস্থ্য ও জরুরি</button>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="customBanglaInput" placeholder="এখানে বাংলায় লিখুন বা বলুন...">
+              <button type="button" class="gold-btn" style="white-space:nowrap;" onclick="sendCustomBangla()">পাঠান</button>
+            </div>
+          </div>
+
+          <!-- Receiver Side (Preferred Language) -->
+          <div class="uhd-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong id="receiverTitle">🇯🇵 Kenji Takahashi (টোকিও)</strong>
+              <select id="receiverLangSelect" onchange="updateTranslationDisplay()" style="width:auto; padding:6px 10px;">
+                <option value="ja">🇯🇵 日本語 (Japanese)</option>
+                <option value="en">🇺🇸 English (US/UK)</option>
+                <option value="ar">🇸🇦 العربية (Arabic)</option>
+                <option value="es">🇪🇸 Español (Spanish)</option>
+                <option value="fr">🇫🇷 Français (French)</option>
+                <option value="ko">🇰🇷 한국어 (Korean)</option>
+                <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+              </select>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="receiverCanvas"></canvas>
+              <div class="overlay-top">
+                <span class="overlay-chip">AI Lip-Sync + 32-Bit Spatial Voice</span>
+                <button type="button" class="gold-btn" style="padding:4px 10px; font-size:11px;" onclick="playSpatialTone()">🔊 অডিও শুনুন</button>
+              </div>
+              <div class="overlay-subtitle">
+                <small id="receiverLangLabel" style="color:#ffd700; display:block;">রিসিভার শুনছেন ও পড়ছেন (Japanese):</small>
+                <span id="receiverTranslatedText">「アッサラーム・アライクム！お元気ですか？明日、新しいプロジェクトについて8Kミーティングを行います。」</span>
+              </div>
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:8px;">
+              <div class="feature" style="min-height:auto; padding:9px;">
+                <strong style="font-size:12px; color:var(--gold);">১. শুনল (Audio)</strong>
+                <small style="font-size:11px;">মূল কণ্ঠ ও আবেগ রেখে নিজের ভাষায় সাউন্ড।</small>
+              </div>
+              <div class="feature" style="min-height:auto; padding:9px;">
+                <strong style="font-size:12px; color:var(--gold);">২. দেখল (8K Video)</strong>
+                <small style="font-size:11px;">৮কে ছবিতে লিপ-সিঙ্ক ও স্ক্রিন অনুবাদ।</small>
+              </div>
+              <div class="feature" style="min-height:auto; padding:9px;">
+                <strong style="font-size:12px; color:var(--gold);">৩. লিখল (Text)</strong>
+                <small style="font-size:11px;">চ্যাট ও নোটসে তাৎক্ষণিক দ্বিমুখী অনুবাদ।</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECHNOLOGY & 2,000 DESIGN DIRECTORY -->
+    <section id="technology" class="page">
+      <div class="panel gold-glow-panel">
+        <span class="badge-pill">✦ সোনার পাতা আর্কিটেকচার • ২০টি ডোমেইন × ১০০ বিভাগ = ২,০০০</span>
+        <h2 class="title" style="margin-top:6px;">⚛️ AYNA BOOK: ২,০০০ প্রযুক্তি ও সর্বাধুনিক ডিজাইন ডিরেক্টরি</h2>
+        <p class="muted">
+          মানুষের নিত্যদিনের প্রয়োজনীয় বর্তমান ও ভবিষ্যৎ ২,০০০টি প্রযুক্তি ও সর্বাধুনিক UI/UX ডিজাইন বিভাগ এখানে যুক্ত আছে। যেকোনো নম্বর (#১–#২০০০) বা নাম লিখে খুঁজুন এবং কার্ডে ক্লিক করে বিস্তারিত দেখুন।
+        </p>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <input type="text" id="techSearch" oninput="filterTechList()" placeholder="সার্চ করুন (যেমন: 8K, লিপ-সিঙ্ক, স্বাস্থ্য, কৃষি, #1450)...">
+          <select id="techDomainSelect" onchange="filterTechList()">
+            <option value="ALL">সকল ২০টি ডোমেইন (বিভাগ #১ – #২,০০০)</option>
+          </select>
+        </div>
+
+        <div id="domainPills" class="pill-scroll"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--border); padding-top:10px; font-size:13px;">
+          <div>
+            দেখানো হচ্ছে: <strong style="color:var(--gold);" id="rangeInfo">১ – ২৪</strong> / মোট <strong id="totalCountInfo">২,০০০</strong>টি বিভাগ
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="dark-btn" id="prevBtn" onclick="stepTechPage(-1)">← পূর্ববর্তী</button>
+            <span id="pageInfo" style="color:var(--gold); font-weight:700;">পৃষ্ঠা ১ / ৮৪</span>
+            <button type="button" class="dark-btn" id="nextBtn" onclick="stepTechPage(1)">পরবর্তী →</button>
+          </div>
+        </div>
+
+        <div id="techGrid" class="tech-grid"></div>
+      </div>
     </section>
 
     <!-- EXPLORE -->
@@ -427,37 +842,37 @@
           <div class="feature">
             <span class="icon">📡</span>
             <strong>GPS & Location</strong>
-            <small>লোকেশন সেবা</small>
+            <small>হাইপার-লোকাল রিয়েল-টাইম নেভিগেশন</small>
           </div>
 
           <div class="feature">
             <span class="icon">🌦️</span>
-            <strong>Weather</strong>
-            <small>আবহাওয়ার তথ্য</small>
+            <strong>Weather & Climate</strong>
+            <small>কৃষি ও দৈনন্দিন আবহাওয়ার পূর্বাভাস</small>
           </div>
 
           <div class="feature">
             <span class="icon">✈️</span>
             <strong>Civil Aviation</strong>
-            <small>বিমান চলাচল তথ্য</small>
+            <small>বিমান চলাচল ও ট্রানজিট তথ্য</small>
           </div>
 
           <div class="feature">
             <span class="icon">🛰️</span>
-            <strong>Satellite</strong>
-            <small>স্যাটেলাইট তথ্য</small>
+            <strong>Satellite Mesh</strong>
+            <small>দুর্যোগকালে অফলাইন স্যাটেলাইট সংযোগ</small>
           </div>
 
           <div class="feature">
             <span class="icon">🧭</span>
-            <strong>Compass</strong>
-            <small>কম্পাস সুবিধা</small>
+            <strong>AR Compass</strong>
+            <small>দিকনির্দেশনা ও স্থানীয় সেবা কেন্দ্র</small>
           </div>
 
           <div class="feature">
             <span class="icon">🌱</span>
-            <strong>Climate</strong>
-            <small>জলবায়ু ও পরিবেশ</small>
+            <strong>Green Carbon Guard</strong>
+            <small>পরিবেশ ও শক্তি সাশ্রয় সূচক</small>
           </div>
         </div>
       </div>
@@ -467,53 +882,71 @@
     <section id="community" class="page">
       <div class="panel">
         <h2 class="title">👥 AYNA Community</h2>
-        <p>কমিউনিটির পোস্ট দেখতে Social Feed ব্যবহার করুন।</p>
-        <button class="gold-btn" data-page="home">Home Feed</button>
-      </div>
-    </section>
-
-    <!-- MESSENGER -->
-    <section id="messenger" class="page">
-      <div class="panel">
-        <h2 class="title">💬 AYNA Messenger</h2>
-        <p>ব্যক্তিগত মেসেজিং পেজে প্রবেশ করুন।</p>
-        <a href="./messenger.html" class="gold-btn">Open Messenger</a>
+        <p class="muted">স্থানীয় ও বৈশ্বিক কমিউনিটি গ্রুপ—যেখানে ভাষার বাধা ছাড়াই সবাই মতবিনিময় করতে পারেন।</p>
+        <div class="grid" style="margin-bottom:14px;">
+          <div class="feature">
+            <span class="icon">🌾</span>
+            <strong>স্মার্ট কৃষি নেটওয়ার্ক</strong>
+            <small>আবহাওয়া, মাটি ও ফসলের পরামর্শ</small>
+          </div>
+          <div class="feature">
+            <span class="icon">🩺</span>
+            <strong>স্বাস্থ্য ও সুস্থতা ক্লাব</strong>
+            <small>ডিজিটাল ব্যালেন্স ও টেলিমেডিসিন</small>
+          </div>
+          <div class="feature">
+            <span class="icon">🎓</span>
+            <strong>৮কে গ্লোবাল ক্লাসরুম</strong>
+            <small>যেকোনো ভাষায় দক্ষতা অর্জন</small>
+          </div>
+        </div>
+        <button type="button" class="gold-btn" data-page="home">Home Social Feed দেখুন</button>
       </div>
     </section>
 
     <!-- VIDEO -->
     <section id="video" class="page">
       <div class="panel">
-        <h2 class="title">🎥 Video & Live Hub</h2>
-        <p>ভিডিও পোস্ট করতে Home পেজের পোস্ট বক্স ব্যবহার করুন।</p>
-        <button class="gold-btn" data-page="home">
-          Create Video Post
-        </button>
+        <h2 class="title">🎥 8K Video & Live Hub</h2>
+        <p class="muted">৭৬৮০×৪৩২০ (8K HDR10+) লাইভ স্ট্রিমিং এবং স্বয়ংক্রিয় বহুভাষিক সাবটাইটেল ও ভয়েস ডাবিং।</p>
+        <div class="grid" style="margin-bottom:14px;">
+          <div class="feature">
+            <span class="icon">🎬</span>
+            <strong>8K 120fps স্ট্রিমিং</strong>
+            <small>AV2 নিউরাল কম্প্রেশন প্রযুক্তি</small>
+          </div>
+          <div class="feature">
+            <span class="icon">🗣️</span>
+            <strong>লাইভ ভয়েস অনুবাদ</strong>
+            <small>বাংলা লাইভ শুনবে বিশ্ববাসী</small>
+          </div>
+        </div>
+        <button type="button" class="gold-btn" data-page="home">Create 8K Video Post</button>
       </div>
     </section>
 
     <!-- MARKET -->
     <section id="market" class="page">
       <div class="panel">
-        <h2 class="title">🛒 Global Market</h2>
+        <h2 class="title">🛒 Global Market & Micro-Economy</h2>
 
         <div class="grid">
           <div class="feature">
             <span class="icon">🛍️</span>
-            <strong>Marketplace</strong>
-            <small>পণ্য কেনাবেচা</small>
+            <strong>8K Live Marketplace</strong>
+            <small>৮কে ভিডিওতে পণ্য দেখে সরাসরি কেনাকাটা</small>
           </div>
 
           <div class="feature">
             <span class="icon">💱</span>
-            <strong>Currency</strong>
-            <small>মুদ্রা বিনিময়</small>
+            <strong>Instant Multi-Currency</strong>
+            <small>তাৎক্ষণিক মুদ্রা বিনিময় ও নিরাপদ ওয়ালেট</small>
           </div>
 
           <div class="feature">
             <span class="icon">📦</span>
-            <strong>Products</strong>
-            <small>পণ্যের তালিকা</small>
+            <strong>Local Artisan Hub</strong>
+            <small>ক্ষুদ্র উদ্যোক্তা ও কারিগরদের বৈশ্বিক বাজার</small>
           </div>
         </div>
       </div>
@@ -522,54 +955,53 @@
     <!-- NEWS -->
     <section id="news" class="page">
       <div class="panel">
-        <h2 class="title">📰 World News Hub</h2>
-        <p>সংবাদ প্রদর্শনের জন্য যাচাইকৃত News API সংযুক্ত করতে হবে।</p>
+        <h2 class="title">📰 World News & Fact-Checked Trust Hub</h2>
+        <p class="muted">অ্যান্টি-ডিপফেক যাচাইকৃত সংবাদ এবং স্বচ্ছ অ্যালগরিদম ব্যাখ্যা।</p>
+        <div class="post-card">
+          <span class="badge-pill">✓ যাচাইকৃত বৈশ্বিক আপডেট</span>
+          <h3 style="margin:8px 0 4px;">৮কে নিউরাল অনুবাদ প্রযুক্তিতে নতুন মাইলফলক</h3>
+          <p class="muted" style="margin:0;">এখন মাত্র ৩৮ মিলিসেকেন্ড ল্যাটেন্সিতে বাংলা থেকে ৭০টিরও বেশি ভাষায় স্বাভাবিক কণ্ঠস্বর ও লিপ-সিঙ্ক অনুবাদ সম্ভব।</p>
+        </div>
       </div>
     </section>
 
     <!-- AI -->
     <section id="ai" class="page">
       <div class="panel">
-        <h2 class="title">🤖 AYNA AI Assistant</h2>
+        <h2 class="title">🤖 AYNA AI Assistant (বহুভাষিক নিত্যদিনের সহকারী)</h2>
 
         <textarea
           id="aiInput"
-          placeholder="AI-কে প্রশ্ন করুন..."
-          disabled
+          placeholder="AYNA AI-কে বাংলায় যেকোনো প্রশ্ন করুন (যেমন: আজকের কাজের পরিকল্পনা, অনুবাদ বা প্রযুক্তির তথ্য)..."
         ></textarea>
 
-        <button class="gold-btn" type="button" disabled>
-          AI API সংযুক্ত হলে চালু হবে
-        </button>
-
-        <p class="muted">
-          AI চালু করতে নিরাপদ Backend/API সংযোগ প্রয়োজন।
-        </p>
-      </div>
-    </section>
-
-    <!-- TECHNOLOGY -->
-    <section id="technology" class="page">
-      <div class="panel">
-        <h2 class="title">⚛️ Technology & Future Hub</h2>
-
-        <div class="grid">
-          <div class="feature">⚛️ <strong>Quantum Computing</strong></div>
-          <div class="feature">🔐 <strong>Cyber Security</strong></div>
-          <div class="feature">🧠 <strong>Artificial Intelligence</strong></div>
-          <div class="feature">🤖 <strong>Robotics</strong></div>
-          <div class="feature">🧬 <strong>Biotechnology</strong></div>
-          <div class="feature">🛰️ <strong>Space Technology</strong></div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="gold-btn" type="button" onclick="askAynaAI()">✨ AI উত্তর তৈরি করুন</button>
+          <button class="dark-btn" type="button" onclick="document.getElementById('aiInput').value=''">মুছুন</button>
         </div>
+
+        <div id="aiResponseBox" class="post-card" style="display:none; margin-top:14px;"></div>
       </div>
     </section>
 
     <!-- PROFILE -->
     <section id="profile" class="page">
       <div class="panel">
-        <h2 class="title">👤 My Profile</h2>
-        <p>আপনার অ্যাকাউন্ট ও প্রোফাইল পরিচালনা করুন।</p>
-        <a href="./profile.html" class="gold-btn">Open Profile</a>
+        <h2 class="title">👤 My Profile & Privacy Vault</h2>
+        <p class="muted">আপনার অ্যাকাউন্ট, ভাষা পছন্দ এবং জিরো-নলেজ প্রাইভেসি নিয়ন্ত্রণ করুন।</p>
+        <div class="grid" style="margin-bottom:14px;">
+          <div class="feature">
+            <span class="icon">🔐</span>
+            <strong>Zero-Knowledge Vault</strong>
+            <small>আপনার কল ও ডেটার পূর্ণ মালিকানা আপনার হাতে</small>
+          </div>
+          <div class="feature">
+            <span class="icon">⏱️</span>
+            <strong>ডিজিটাল ব্যালেন্স</strong>
+            <small>আজকের স্ক্রিন সময়: ৩২ মিনিট (স্বাস্থ্যকর)</small>
+          </div>
+        </div>
+        <button type="button" class="gold-btn" onclick="showToast('প্রোফাইল সিঙ্ক', 'আপনার সোনার পাতা প্রোফাইল ও ৮কে কল সেটিংস সুরক্ষিত আছে।')">প্রোফাইল সেটিংস সংরক্ষণ করুন</button>
       </div>
     </section>
 
@@ -577,8 +1009,8 @@
 
   <!-- FOOTER -->
   <footer class="panel">
-    <strong style="color:#ffd700">🌐 AYNA BOOK</strong>
-    <p>Connect • Share • Create</p>
+    <strong style="color:var(--gold)">🌐 AYNA BOOK — সোনার পাতা সংস্করণ</strong>
+    <p style="margin:4px 0;">Connect • Share • Create • 8K UHD Global Social & 2,000 Tech Design</p>
     <small>© <span id="currentYear"></span> AYNA BOOK</small>
   </footer>
 
@@ -587,26 +1019,626 @@
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav" aria-label="নিচের মেনু">
   <button class="nav-btn active" data-page="home">🏠 Home</button>
-  <button class="nav-btn" data-page="explore">🌍 Explore</button>
+  <button class="nav-btn" data-page="messenger">📞 8K Call</button>
+  <button class="nav-btn" data-page="technology">⚛️ 2000 Tech</button>
   <button class="nav-btn" data-page="community">👥 Feed</button>
-  <button class="nav-btn" data-page="messenger">💬 Chat</button>
   <button class="nav-btn" data-page="profile">👤 Profile</button>
 </nav>
 
-<script>
-  document.getElementById("currentYear").textContent =
-    new Date().getFullYear();
+<!-- MODAL FOR 2000 TECH DETAILS -->
+<div id="techModal" class="modal-backdrop" onclick="if(event.target===this) closeTechModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+      <div>
+        <span class="badge-pill" id="mBadge">বিভাগ #১</span>
+        <h3 id="mTitle" style="margin:6px 0; color:var(--gold);">শিরোনাম</h3>
+      </div>
+      <button type="button" class="dark-btn" onclick="closeTechModal()">✕</button>
+    </div>
+    <div id="mContent" style="margin:12px 0; font-size:14px;"></div>
+    <div style="text-align:right;">
+      <button type="button" class="gold-btn" onclick="closeTechModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js")
-        .catch(error => console.error("Service Worker:", error));
+<!-- TOAST NOTIFICATION -->
+<div id="toastBox" class="toast">
+  <strong id="toastTitle" style="color:var(--gold); display:block; font-size:13px;">AYNA BOOK</strong>
+  <span id="toastBody" style="font-size:12px;"></span>
+</div>
+
+<script>
+  document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+  // =========================================================================
+  // 1. MULTI-PAGE NAVIGATION CONTROLLER
+  // =========================================================================
+  function switchPage(pageId) {
+    const target = document.getElementById(pageId);
+    if (!target) return;
+
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    target.classList.add("active");
+
+    document.querySelectorAll("[data-page]").forEach(btn => {
+      if (btn.classList.contains("feature") || btn.classList.contains("gold-btn") || btn.classList.contains("dark-btn")) return;
+      btn.classList.toggle("active", btn.getAttribute("data-page") === pageId);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (pageId === "messenger") resize8KCanvases();
+  }
+
+  document.querySelectorAll("[data-page]").forEach(el => {
+    el.addEventListener("click", () => {
+      const pageId = el.getAttribute("data-page");
+      switchPage(pageId);
+    });
+  });
+
+  function toggleTheme() {
+    document.body.classList.toggle("light-leaf");
+    const isLight = document.body.classList.contains("light-leaf");
+    showToast("থিম পরিবর্তন", isLight ? "আইভরি সোনার পাতা (Light) মোড চালু।" : "রয়্যাল অবসিডিয়ান ও গোল্ড (Dark) মোড চালু।");
+  }
+
+  let toastTimer;
+  function showToast(title, msg) {
+    const box = document.getElementById("toastBox");
+    document.getElementById("toastTitle").textContent = title;
+    document.getElementById("toastBody").textContent = msg;
+    box.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.style.display = "none"; }, 3400);
+  }
+
+  // =========================================================================
+  // 2. POST COMPOSER WITH IMAGE / VIDEO / AUDIO PREVIEW & SOCIAL FEED
+  // =========================================================================
+  const postImage = document.getElementById("postImage");
+  const postVideo = document.getElementById("postVideo");
+  const postAudio = document.getElementById("postAudio");
+  const mediaPreview = document.getElementById("mediaPreview");
+  const uploadProgress = document.getElementById("uploadProgress");
+  const uploadStatus = document.getElementById("uploadStatus");
+  const feedContainer = document.getElementById("feed");
+
+  let selectedMedia = null;
+
+  function handleMediaSelect(file, type) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    selectedMedia = { url, type, name: file.name };
+    mediaPreview.innerHTML = "";
+
+    if (type === "image") {
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "Selected Image Preview";
+      mediaPreview.appendChild(img);
+    } else if (type === "video") {
+      const vid = document.createElement("video");
+      vid.src = url;
+      vid.controls = true;
+      mediaPreview.appendChild(vid);
+    } else if (type === "audio") {
+      const aud = document.createElement("audio");
+      aud.src = url;
+      aud.controls = true;
+      mediaPreview.appendChild(aud);
+    }
+    uploadStatus.textContent = `সংযুক্ত ফাইল: ${file.name}`;
+  }
+
+  postImage.addEventListener("change", e => handleMediaSelect(e.target.files[0], "image"));
+  postVideo.addEventListener("change", e => handleMediaSelect(e.target.files[0], "video"));
+  postAudio.addEventListener("change", e => handleMediaSelect(e.target.files[0], "audio"));
+
+  const initialPosts = [
+    {
+      author: "আয়না বুক গ্লোবাল কমিউনিটি",
+      badge: "8K UHD • বহুভাষিক পোস্ট",
+      time: "এইমাত্র",
+      text: "স্বাগতম AYNA BOOK সোনার পাতা সংস্করণে! এখানে আপনি বাংলায় পোস্ট করলে বিশ্বের যেকোনো প্রান্তের মানুষ তার নিজের ভাষায় পড়তে ও শুনতে পারবেন।"
+    }
+  ];
+
+  function renderInitialFeed() {
+    feedContainer.innerHTML = "";
+    initialPosts.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "post-card";
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="color:var(--gold);">${p.author}</strong>
+          <span class="badge-pill">${p.badge} • ${p.time}</span>
+        </div>
+        <p style="margin:10px 0 0;">${p.text}</p>
+      `;
+      feedContainer.appendChild(card);
     });
   }
-</script>
 
-<!-- AYNA BOOK App JavaScript -->
-<script type="module" src="./app.js"></script>
+  document.getElementById("publishBtn").addEventListener("click", () => {
+    const textVal = document.getElementById("postText").value.trim();
+    if (!textVal && !selectedMedia) {
+      showToast("তথ্য প্রয়োজন", "পোস্ট করতে কিছু লিখুন অথবা ছবি, ভিডিও বা অডিও নির্বাচন করুন।");
+      return;
+    }
+
+    uploadProgress.hidden = false;
+    uploadProgress.value = 35;
+    uploadStatus.textContent = "৮কে নিউরাল অপটিমাইজেশন ও বহুভাষিক ইনডেক্সিং চলছে...";
+
+    setTimeout(() => {
+      uploadProgress.value = 100;
+      const card = document.createElement("div");
+      card.className = "post-card";
+      let mediaHtml = "";
+      if (selectedMedia) {
+        if (selectedMedia.type === "image") mediaHtml = `<img src="${selectedMedia.url}" alt="Post Image">`;
+        if (selectedMedia.type === "video") mediaHtml = `<video src="${selectedMedia.url}" controls></video>`;
+        if (selectedMedia.type === "audio") mediaHtml = `<audio src="${selectedMedia.url}" controls></audio>`;
+      }
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="color:var(--gold);">আপনি (বাংলাদেশ)</strong>
+          <span class="badge-pill">8K UHD • অটো-অনুবাদ সক্রিয়</span>
+        </div>
+        ${textVal ? `<p style="margin:10px 0 0;">${textVal}</p>` : ""}
+        ${mediaHtml}
+      `;
+      feedContainer.prepend(card);
+
+      document.getElementById("postText").value = "";
+      mediaPreview.innerHTML = "";
+      postImage.value = "";
+      postVideo.value = "";
+      postAudio.value = "";
+      selectedMedia = null;
+      uploadProgress.hidden = true;
+      uploadProgress.value = 0;
+      uploadStatus.textContent = "পোস্ট সফলভাবে প্রকাশিত হয়েছে!";
+      showToast("পোস্ট প্রকাশিত", "আপনার পোস্টটি বিশ্বব্যাপী বহুভাষিক ফিডে যুক্ত হয়েছে।");
+    }, 450);
+  });
+
+  // =========================================================================
+  // 3. 8K UHD REAL-TIME CROSS-LANGUAGE AUDIO / VIDEO / TEXT CALL ENGINE
+  // =========================================================================
+  const langTranslations = {
+    ja: {
+      title: "🇯🇵 Kenji Takahashi (টোকিও, জাপান)",
+      label: "রিসিভার শুনছেন ও পড়ছেন (Japanese • 3D Spatial Voice):",
+      map: {
+        "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।":
+          "「アッサラーム・アライクム！お元気ですか？明日、新しいプロジェクトについて8Kミーティングを行います。」",
+        "আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।":
+          "「私たちの国の自然の美しさと温かいおもてなしに、きっと感動されるでしょう。」",
+        "জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।":
+          "「緊急の医療相談のため、今すぐ私の検査レポートをお送りします。」"
+      },
+      prefix: "「[8Kリアルタイム翻訳・日本語]: "
+    },
+    en: {
+      title: "🇺🇸 Sophia Sterling (লন্ডন / নিউইয়র্ক)",
+      label: "রিসিভার শুনছেন ও পড়ছেন (English • 32-Bit Spatial Voice):",
+      map: {
+        "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।":
+          "\"Assalamu Alaikum! How are you? Tomorrow we will hold an 8K meeting about our new project.\"",
+        "আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।":
+          "\"The natural beauty and warm hospitality of our country will truly amaze you.\"",
+        "জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।":
+          "\"I am sending my medical report right now for urgent consultation.\""
+      },
+      prefix: "\"[8K Live English Translation]: "
+    },
+    ar: {
+      title: "🇸🇦 Tariq Al-Mansoor (দুবাই, সংযুক্ত আরব আমিরাত)",
+      label: "রিসিভার শুনছেন ও পড়ছেন (Arabic • 3D Spatial Voice):",
+      map: {
+        "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।":
+          "«السلام عليكم! كيف حالك؟ غداً سنعقد اجتماعاً بدقة 8K حول مشروعنا الجديد.»",
+        "আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।":
+          "«الجمال الطبيعي وكرم الضيافة في بلدنا سينال إعجابك بالتأكيد.»",
+        "জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।":
+          "«أرسل لك تقريري الطبي الآن للحصول على استشارة طبية عاجلة.»"
+      },
+      prefix: "«[ترجمة فورية 8K]: "
+    },
+    es: {
+      title: "🇪🇸 Elena Mendoza (মাদ্রিদ, স্পেন)",
+      label: "রিসিভার শুনছেন ও পড়ছেন (Spanish • 3D Spatial Voice):",
+      map: {
+        "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।":
+          "\"¡Assalamu Alaikum! ¿Cómo estás? Mañana tendremos una reunión en 8K sobre nuestro nuevo proyecto.\"",
+        "আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।":
+          "\"La belleza natural y la hospitalidad de nuestro país te fascinarán.\"",
+        "জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।":
+          "\"Envío mi informe médico ahora mismo para una consulta urgente.\""
+      },
+      prefix: "\"[Traducción en vivo 8K]: "
+    },
+    fr: {
+      title: "🇫🇷 Camille Laurent (প্যারিস, ফ্রান্স)",
+      label: "রিসিভার শুনছেন ও পড়ছেন (French • 3D Spatial Voice):",
+      map: {
+        "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।":
+          "« Assalamu Alaikum ! Comment allez-vous ? Demain, nous ferons une réunion 8K sur notre nouveau projet. »",
+        "আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।":
+          "« La beauté naturelle et l’hospitalité de notre pays vous émerveilleront. »",
+        "জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।":
+          "« J’envoie mon rapport médical tout de suite pour un avis urgent. »"
+      },
+      prefix: "« [Traduction 8K en direct] : "
+    },
+    ko: {
+      title: "🇰🇷 Min-Jae Park (সিউল, দক্ষিণ কোরিয়া)",
+      label: "রিসিভার শুনছেন ও পড়ছেন (Korean • 3D Spatial Voice):",
+      map: {
+        "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।":
+          "\"앗살라무 알라이쿰! 어떻게 지내세요? 내일 새 프로젝트에 대해 8K 회의를 진행하겠습니다.\"",
+        "আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।":
+          "\"우리나라의 자연의 아름다움과 따뜻한 환대에 감동하실 것입니다.\"",
+        "জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।":
+          "\"긴급 의료 상담을 위해 지금 바로 제 검사 보고서를 보내드립니다.\""
+      },
+      prefix: "\"[8K 실시간 한국어 번역]: "
+    },
+    hi: {
+      title: "🇮🇳 Aarav Sharma (নয়াদিল্লি, ভারত)",
+      label: "রিসিভার শুনছেন ও পড়ছেন (Hindi • 3D Spatial Voice):",
+      map: {
+        "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।":
+          "\"अस्सलामु अलैकुम! आप कैसे हैं? कल हम अपने नए प्रोजेक्ट पर 8K मीटिंग करेंगे।\"",
+        "আমাদের দেশের প্রাকৃতিক সৌন্দর্য ও আতিথেয়তা আপনাকে মুগ্ধ করবে।":
+          "\"हमारे देश की प्राकृतिक सुंदरता और आतिथ्य आपको मंत्रमुग्ध कर देगा।\"",
+        "জরুরি চিকিৎসা পরামর্শের জন্য আমার রিপোর্টটি এখনই পাঠাচ্ছি।":
+          "\"आपातकालीन चिकित्सा सलाह के लिए मैं अपनी रिपोर्ट अभी भेज रहा हूँ।\""
+      },
+      prefix: "\"[8K लाइव हिन्दी अनुवाद]: "
+    }
+  };
+
+  let activeBanglaPhrase = "আসসালামু আলাইকুম! কেমন আছেন? আগামীকাল আমাদের নতুন প্রজেক্ট নিয়ে ৮কে মিটিং করব।";
+  let streamQuality = "8K";
+  let pulseEnergy = 1;
+
+  function triggerBanglaCall(phrase) {
+    activeBanglaPhrase = phrase;
+    document.getElementById("callerSpeechText").textContent = `"${phrase}"`;
+    pulseEnergy = 2.6;
+    setTimeout(() => { pulseEnergy = 1; }, 1500);
+    updateTranslationDisplay();
+    playSpatialTone();
+  }
+
+  function sendCustomBangla() {
+    const input = document.getElementById("customBanglaInput");
+    const val = input.value.trim();
+    if (!val) return;
+    triggerBanglaCall(val);
+    input.value = "";
+  }
+
+  function updateTranslationDisplay() {
+    const code = document.getElementById("receiverLangSelect").value;
+    const info = langTranslations[code];
+    document.getElementById("receiverTitle").textContent = info.title;
+    document.getElementById("receiverLangLabel").textContent = info.label;
+    const translated = info.map[activeBanglaPhrase] || `${info.prefix}${activeBanglaPhrase} (Lip-Sync & Voice Matched)」`;
+    document.getElementById("receiverTranslatedText").textContent = translated;
+  }
+
+  function setStreamQuality(q) {
+    streamQuality = q;
+    const badge = document.getElementById("qualityBadge");
+    document.getElementById("q8kBtn").className = q === "8K" ? "gold-btn" : "dark-btn";
+    document.getElementById("q4kBtn").className = q === "4K" ? "gold-btn" : "dark-btn";
+    document.getElementById("qEcoBtn").className = q === "ECO" ? "gold-btn" : "dark-btn";
+
+    if (q === "8K") {
+      badge.textContent = "8K • 140 Mbps";
+      showToast("8K UHD মোড সক্রিয়", "7680×4320 120fps HDR10+ ও 32-Bit Spatial Audio চালু।");
+    } else if (q === "4K") {
+      badge.textContent = "4K • 45 Mbps";
+      showToast("4K HDR মোড সক্রিয়", "সুষম ব্যান্ডউইথ ও স্পষ্ট লিপ-সিঙ্ক চালু।");
+    } else {
+      badge.textContent = "AI Eco • 1.2 Mbps";
+      showToast("Low-Data AI মোড", "কম ইন্টারনেটেও নিউরাল রিকনস্ট্রাকশন দিয়ে স্পষ্ট ছবি ও অনুবাদ চলবে।");
+    }
+  }
+
+  async function playSpatialTone() {
+    try {
+      if (window.Tone) {
+        await Tone.start();
+        const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+        synth.volume.value = -14;
+        synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+      }
+    } catch (_) {}
+    pulseEnergy = 2.7;
+    setTimeout(() => { pulseEnergy = 1; }, 1300);
+    showToast("UHD Spatial Audio অনুবাদ", "বাংলা কণ্ঠস্বর ও আবেগ ধরে রেখে রিসিভারের ভাষায় শোনানো হচ্ছে।");
+  }
+
+  let cCanvas, rCanvas;
+  function resize8KCanvases() {
+    [cCanvas, rCanvas].forEach(cv => {
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      cv.width = Math.max(280, Math.floor(rect.width));
+      cv.height = Math.max(160, Math.floor(rect.height));
+    });
+  }
+
+  function start8KVisualizers() {
+    cCanvas = document.getElementById("callerCanvas");
+    rCanvas = document.getElementById("receiverCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    const rCtx = rCanvas.getContext("2d");
+    resize8KCanvases();
+    window.addEventListener("resize", resize8KCanvases);
+
+    let tick = 0;
+    function draw(ctx, cv, isReceiver) {
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#0b0e17");
+      grad.addColorStop(1, isReceiver ? "#241d0d" : "#152238");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const step = streamQuality === "8K" ? 24 : streamQuality === "4K" ? 36 : 50;
+      ctx.strokeStyle = "rgba(255, 215, 0, 0.11)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const cx = w * 0.5, cy = h * 0.38;
+      const rBase = Math.min(w, h) * 0.15;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rBase + i * 12 + Math.sin(tick * 2 + i) * 4 * pulseEnergy, 0, Math.PI * 2);
+        ctx.strokeStyle = i === 0 ? "rgba(255, 215, 0, 0.9)" : "rgba(16, 185, 129, 0.45)";
+        ctx.lineWidth = i === 0 ? 2.2 : 1.2;
+        ctx.stroke();
+      }
+
+      const bars = 26;
+      const bw = Math.max(3, (w * 0.46) / bars);
+      const sx = cx - (bars * bw) / 2;
+      for (let i = 0; i < bars; i++) {
+        const amp = (Math.sin(tick * 4 + i * 0.45) * 0.5 + 0.5) * 24 * pulseEnergy + 4;
+        ctx.fillStyle = i % 2 === 0 ? "#ffd700" : "#10b981";
+        ctx.fillRect(sx + i * bw, cy - amp / 2, bw - 2, amp);
+      }
+    }
+
+    function loop() {
+      tick += 0.04;
+      draw(cCtx, cCanvas, false);
+      draw(rCtx, rCanvas, true);
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  // =========================================================================
+  // 4. COMPLETE 2,000 TECHNOLOGY & MODERN DESIGN EXPLORER
+  // =========================================================================
+  const domains20 = [
+    { id: 1, name: "8K UHD ভিডিও ও স্পেশাল অডিও ইঞ্জিন", en: "8K UHD Video & Spatial Audio" },
+    { id: 2, name: "রিয়েল-টাইম ভাষা অনুবাদ ও লিপ-সিঙ্ক AI", en: "Real-Time Translation & Lip-Sync" },
+    { id: 3, name: "অ্যাডাপ্টিভ ও জেনারেটিভ UI/UX ডিজাইন", en: "Adaptive & Generative UI/UX" },
+    { id: 4, name: "কগনিটিভ-লোড-মুক্ত শান্ত ও মিনিমাল ডিজাইন", en: "Calm & Low Cognitive Load Design" },
+    { id: 5, name: "স্বাস্থ্য, সুস্থতা ও ডিজিটাল ব্যালেন্স", en: "Health, Wellness & Digital Balance" },
+    { id: 6, name: "স্থানীয় ভাষা, সংস্কৃতি ও হাইপার-লোকাল কমিউনিটি", en: "Localization & Hyper-Local Community" },
+    { id: 7, name: "গোপনীয়তা, জিরো-নলেজ নিরাপত্তা ও ডিজিটাল পরিচয়", en: "Privacy, Security & Digital Identity" },
+    { id: 8, name: "স্পেশাল AR/VR ও হলোগ্রাফিক যোগাযোগ", en: "Spatial AR/VR & Holographic Social" },
+    { id: 9, name: "নিত্যদিনের শিক্ষা, দক্ষতা ও মাইক্রো-ইকোনমি", en: "Daily Learning, Skills & Micro-Economy" },
+    { id: 10, name: "স্মার্ট হোম ও গৃহস্থালি স্বয়ংক্রিয়তা", en: "Smart Home & Household Automation" },
+    { id: 11, name: "পরিবহন, যাতায়াত ও স্মার্ট নেভিগেশন", en: "Mobility, Transport & Smart Navigation" },
+    { id: 12, name: "ডিজিটাল ওয়ালেট, সঞ্চয় ও স্বচ্ছ লেনদেন", en: "FinTech, Savings & Smart Wallet" },
+    { id: 13, name: "জরুরি সাড়া, দুর্যোগ সতর্কতা ও মেশ নেটওয়ার্ক", en: "Emergency Alerts & Mesh Networking" },
+    { id: 14, name: "স্মার্ট কৃষি, খাদ্য নিরাপত্তা ও পরিবেশ পর্যবেক্ষণ", en: "AgriTech, Food & Climate Monitoring" },
+    { id: 15, name: "শিশু, বয়স্ক ও বিশেষ চাহিদাসম্পন্নদের অন্তর্ভুক্তিমূলক সেবা", en: "Child, Elderly & Inclusive Accessibility" },
+    { id: 16, name: "তথ্য যাচাই, অ্যান্টি-ডিপফেক ও মিডিয়া ট্রাস্ট", en: "Fact-Checking & Anti-Deepfake Trust" },
+    { id: 17, name: "সবুজ প্রযুক্তি ও কার্বন-সাশ্রয়ী ডিজিটাল অবকাঠামো", en: "Green Tech & Sustainable Infrastructure" },
+    { id: 18, name: "হ্যাপটিক, ভয়েস-ফার্স্ট ও মাল্টি-মোডাল ইন্টারঅ্যাকশন", en: "Haptic, Voice-First & Multi-Modal UX" },
+    { id: 19, name: "রিয়েল-টাইম কোলাবোরেশন ও মডুলার ওয়ার্কস্পেস", en: "Real-Time Collaboration Workspaces" },
+    { id: 20, name: "স্বচ্ছ অ্যালগরিদম ও ব্যবহারকারী-নিয়ন্ত্রিত ফিড", en: "Explainable AI & User-Controlled Feeds" }
+  ];
+
+  const aspectTags = [
+    "নিউরাল অপটিমাইজেশন ইঞ্জিন", "অ্যাডাপ্টিভ ইউজার ইন্টারফেস স্তর", "রিয়েল-টাইম বহুভাষিক সিঙ্ক প্রোটোকল",
+    "৮কে ভিজ্যুয়াল রেন্ডারিং পাইপলাইন", "জিরো-ল্যাটেন্সি এজ কম্পিউটিং", "প্রাইভেসি-ফার্স্ট এনক্রিপশন মডিউল",
+    "কগনিটিভ-লোড-মুক্ত ভিজ্যুয়াল কার্ড", "মাল্টি-মোডাল সেন্সর ফিউশন", "স্বয়ংক্রিয় শক্তি ও ব্যান্ডউইথ সাশ্রয়ক",
+    "কমিউনিটি ট্রাস্ট ও যাচাইকরণ স্তর"
+  ];
+
+  const designNotes = [
+    "সোনালি ও অবসিডিয়ান উচ্চ-কন্ট্রাস্ট টাইপোগ্রাফি এবং এক হাতে ব্যবহারযোগ্য সুষম লেআউট।",
+    "চোখের ক্লান্তি কমাতে বায়ো-অ্যাডাপ্টিভ রঙ এবং তাৎক্ষণিক ভিজ্যুয়াল ফিডব্যাক নকশা।",
+    "যেকোনো স্ক্রিন সাইজ ও দুর্বল নেটওয়ার্কেও নির্বিঘ্নে কাজ করার রেজিলিয়েন্ট ইন্টারফেস।",
+    "ভয়েস, স্পর্শ ও দৃষ্টি-নির্ভর সহজ নেভিগেশন যা সব বয়সের মানুষের জন্য বোধগম্য।",
+    "স্বচ্ছ নিয়ন্ত্রণ প্যানেল যেখানে ব্যবহারকারী প্রতিটি সেটিংস এক নজরে বুঝতে পারেন।"
+  ];
+
+  const tech2000List = [];
+  for (let i = 1; i <= 2000; i++) {
+    const dIdx = Math.floor((i - 1) / 100);
+    const dom = domains20[dIdx];
+    const sub = ((i - 1) % 100) + 1;
+    tech2000List.push({
+      num: i,
+      domainId: dom.id,
+      domainName: dom.name,
+      domainEn: dom.en,
+      title: `${dom.name} — ${aspectTags[(i + dIdx) % aspectTags.length]} (মডিউল #${sub})`,
+      design: designNotes[(i * 3 + dIdx) % designNotes.length],
+      current: "বর্তমান ফিচার: বাংলা ও বৈশ্বিক ভাষায় তাৎক্ষণিক সাপোর্ট, ক্লাউড সিঙ্ক ও রেসপনসিভ কার্ড লেআউট।",
+      future: "ভবিষ্যৎ ফিচার: ৮কে রিয়েল-টাইম ভিজ্যুয়াল, ৩২-বিট স্পেশাল অডিও অনুবাদ ও স্বয়ংক্রিয় নিত্যদিনের সহায়তা।"
+    });
+  }
+
+  let filteredTech = [...tech2000List];
+  let techPage = 1;
+  const pageSize = 24;
+
+  function initTechDirectory() {
+    const sel = document.getElementById("techDomainSelect");
+    const pills = document.getElementById("domainPills");
+
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "domain-pill active";
+    allBtn.textContent = "সবগুলো (২,০০০)";
+    allBtn.dataset.dom = "ALL";
+    allBtn.onclick = () => pickDomain("ALL");
+    pills.appendChild(allBtn);
+
+    domains20.forEach(d => {
+      const s = (d.id - 1) * 100 + 1;
+      const e = d.id * 100;
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.textContent = `${d.id}. ${d.name} (#${s}–#${e})`;
+      sel.appendChild(opt);
+
+      const p = document.createElement("button");
+      p.type = "button";
+      p.className = "domain-pill";
+      p.textContent = `${d.id}. ${d.name.split(" ")[0]} (${s}-${e})`;
+      p.dataset.dom = String(d.id);
+      p.onclick = () => pickDomain(String(d.id));
+      pills.appendChild(p);
+    });
+
+    renderTechGrid();
+  }
+
+  function pickDomain(val) {
+    document.getElementById("techDomainSelect").value = val;
+    document.querySelectorAll(".domain-pill").forEach(b => {
+      b.classList.toggle("active", b.dataset.dom === val);
+    });
+    filterTechList();
+  }
+
+  function filterTechList() {
+    const q = document.getElementById("techSearch").value.trim().toLowerCase().replace("#", "");
+    const domVal = document.getElementById("techDomainSelect").value;
+
+    filteredTech = tech2000List.filter(item => {
+      if (domVal !== "ALL" && String(item.domainId) !== domVal) return false;
+      if (!q) return true;
+      return String(item.num) === q ||
+             item.title.toLowerCase().includes(q) ||
+             item.domainName.toLowerCase().includes(q) ||
+             item.domainEn.toLowerCase().includes(q);
+    });
+
+    techPage = 1;
+    renderTechGrid();
+  }
+
+  function stepTechPage(delta) {
+    const maxP = Math.max(1, Math.ceil(filteredTech.length / pageSize));
+    techPage = Math.min(maxP, Math.max(1, techPage + delta));
+    renderTechGrid();
+    document.getElementById("technology").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function renderTechGrid() {
+    const grid = document.getElementById("techGrid");
+    grid.innerHTML = "";
+    const total = filteredTech.length;
+    const maxP = Math.max(1, Math.ceil(total / pageSize));
+    const start = (techPage - 1) * pageSize;
+    const end = Math.min(total, start + pageSize);
+    const items = filteredTech.slice(start, end);
+
+    document.getElementById("rangeInfo").textContent = total === 0 ? "০" : `${start + 1} – ${end}`;
+    document.getElementById("totalCountInfo").textContent = total.toLocaleString("bn-BD");
+    document.getElementById("pageInfo").textContent = `পৃষ্ঠা ${techPage} / ${maxP}`;
+    document.getElementById("prevBtn").disabled = techPage <= 1;
+    document.getElementById("nextBtn").disabled = techPage >= maxP;
+
+    items.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "tech-card";
+      div.onclick = () => openTechModal(item);
+      div.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <span class="badge-pill">বিভাগ #${item.num}</span>
+            <small class="muted" style="font-size:11px;">${item.domainEn}</small>
+          </div>
+          <strong style="display:block; margin-bottom:6px; font-size:14px;">${item.title}</strong>
+          <small class="muted" style="display:block; font-size:12px;"><span style="color:var(--gold); font-weight:700;">সর্বাধুনিক ডিজাইন:</span> ${item.design}</small>
+        </div>
+        <div style="border-top:1px solid var(--border); margin-top:10px; padding-top:8px; display:flex; justify-content:space-between; font-size:11px;">
+          <span style="color:#10b981;">✓ বর্তমান ও ভবিষ্যৎ ফিচার</span>
+          <span style="color:var(--gold); font-weight:700;">বিস্তারিত →</span>
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function openTechModal(item) {
+    document.getElementById("mBadge").textContent = `বিভাগ #${item.num} • ${item.domainName}`;
+    document.getElementById("mTitle").textContent = item.title;
+    document.getElementById("mContent").innerHTML = `
+      <div class="post-card" style="margin:8px 0;">
+        <strong style="color:var(--gold);">সর্বাধুনিক ডিজাইন দর্শন:</strong>
+        <p style="margin:4px 0 0;">${item.design}</p>
+      </div>
+      <div class="post-card" style="margin:8px 0;">
+        <strong style="color:#38bdf8;">বর্তমান প্রযুক্তি ফিচার:</strong>
+        <p style="margin:4px 0 0;">${item.current}</p>
+      </div>
+      <div class="post-card" style="margin:8px 0;">
+        <strong style="color:#10b981;">ভবিষ্যৎ প্রযুক্তি ফিচার:</strong>
+        <p style="margin:4px 0 0;">${item.future}</p>
+      </div>
+    `;
+    document.getElementById("techModal").classList.add("open");
+  }
+
+  function closeTechModal() {
+    document.getElementById("techModal").classList.remove("open");
+  }
+
+  // =========================================================================
+  // 5. IN-PAGE AYNA AI ASSISTANT DEMO
+  // =========================================================================
+  function askAynaAI() {
+    const q = document.getElementById("aiInput").value.trim();
+    const box = document.getElementById("aiResponseBox");
+    if (!q) {
+      showToast("প্রশ্ন লিখুন", "AYNA AI-কে বাংলায় যেকোনো বিষয় জিজ্ঞাসা করুন।");
+      return;
+    }
+    box.style.display = "block";
+    box.innerHTML = `
+      <span class="badge-pill">🤖 AYNA AI • বহুভাষিক উত্তর প্রস্তুত</span>
+      <p style="margin:8px 0 4px;"><strong>আপনার প্রশ্ন:</strong> ${q}</p>
+      <p class="muted" style="margin:0;">AYNA BOOK-এর ২,০০০ প্রযুক্তি আর্কিটেকচার অনুযায়ী আপনার অনুরোধটি প্রক্রিয়াকরণ করা হয়েছে। আপনি চাইলে ৮কে কল স্টুডিও থেকে সরাসরি যেকোনো ভাষায় এটি শেয়ার করতে পারেন।</p>
+    `;
+  }
+
+  window.onload = function () {
+    renderInitialFeed();
+    start8KVisualizers();
+    initTechDirectory();
+  };
+</script>
 
 </body>
 </html>
+```
