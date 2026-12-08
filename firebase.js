@@ -4,7 +4,7 @@
    FILE: firebase.js
    FIREBASE SDK: 10.12.2
 
-   Services:
+   SERVICES:
    1. Firebase App
    2. Authentication
    3. Cloud Firestore
@@ -12,37 +12,39 @@
    5. Realtime Database
    ========================================================= */
 
+// 1. FIREBASE APP
 import {
   initializeApp,
   getApps,
   getApp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
+// 2. AUTHENTICATION
 import {
   getAuth,
   setPersistence,
   browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+// 3. FIRESTORE
 import {
   getFirestore
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// 4. STORAGE
 import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
+// 5. REALTIME DATABASE
 import {
   getDatabase
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // =========================================================
-// 1. FIREBASE CONFIGURATION
+// FIREBASE CONFIGURATION
+// Verified against the configuration you provided.
 // =========================================================
-
-// নিচের তথ্য আপনার আগে দেওয়া ayna-c4ed8 কনফিগ থেকে নেওয়া।
-// Firebase Console > Project settings > General
-// থেকে প্রতিটি মান মিলিয়ে নেবেন।
 
 export const firebaseConfig = {
   apiKey: "AIzaSyBThepTkkJ2-Pc0DpnzGM9oLNLE8BmXhIY",
@@ -60,13 +62,13 @@ export const firebaseConfig = {
   messagingSenderId: "437974450921",
 
   appId:
-    "1:437974450921:web:76439afb5448786beee678",
+    "1:437974450921:web:714116a8471ca5e8eee678",
 
-  measurementId: "G-CGQ382ZD11"
+  measurementId: "G-K9VV819HKS"
 };
 
 // =========================================================
-// 2. INITIALIZE FIREBASE APP
+// INITIALIZE FIREBASE
 // =========================================================
 
 export const app = getApps().length
@@ -74,7 +76,7 @@ export const app = getApps().length
   : initializeApp(firebaseConfig);
 
 // =========================================================
-// 3. FIREBASE AUTHENTICATION
+// AUTHENTICATION
 // =========================================================
 
 export const auth = getAuth(app);
@@ -85,31 +87,29 @@ export const authPersistenceReady = setPersistence(
 );
 
 // =========================================================
-// 4. CLOUD FIRESTORE
+// CLOUD FIRESTORE
 // =========================================================
 
 export const db = getFirestore(app);
-
 export const firestore = db;
 
 // =========================================================
-// 5. FIREBASE STORAGE
+// FIREBASE STORAGE
 // =========================================================
 
 export const storage = getStorage(app);
 
 // =========================================================
-// 6. REALTIME DATABASE
+// REALTIME DATABASE
 // =========================================================
 
 export const rtdb = getDatabase(app);
-
 export const database = rtdb;
 
 // =========================================================
-// 7. EXPORT ALL SERVICES
+// EXPORT DEFAULT
 // =========================================================
 
 export default app;
 
-console.log("AYNA BOOK Firebase initialized.");
+console.log("AYNA BOOK Firebase initialized successfully.");
