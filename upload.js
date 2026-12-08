@@ -20,6 +20,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
   auth,
   storage,
   authPersistenceReady
@@ -53,7 +57,19 @@ const VIDEO_TYPES = [
 async function getUser() {
   await authPersistenceReady;
 
-  const user = auth.currentUser;
+  if (auth.currentUser) {
+    return auth.currentUser;
+  }
+
+  const user = await new Promise((resolve) => {
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (currentUser) => {
+        unsubscribe();
+        resolve(currentUser);
+      }
+    );
+  });
 
   if (!user) {
     throw new Error("আগে AYNA BOOK-এ লগইন করুন।");
@@ -72,7 +88,7 @@ function validateFile(file, allowedTypes, maxSize) {
   }
 
   if (!allowedTypes.includes(file.type)) {
-    throw new Error("এই ফাইলের ধরন অনুমোদিত নয়।");
+    throw new Error("শুধু অনুমোদিত JPG, PNG, WebP, MP4 বা WebM ফাইল ব্যবহার করুন।");
   }
 
   if (file.size <= 0 || file.size > maxSize) {
@@ -92,15 +108,15 @@ function safeFileName(file) {
   const safeExtension = extension.replace(
     /[^a-z0-9]/g,
     ""
+  ) || "file";
+
+  const uniqueId = (
+    globalThis.crypto?.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}_${Math.random().toString(36).slice(2)}`
   );
 
-  return (
-    Date.now() +
-    "_" +
-    crypto.randomUUID() +
-    "." +
-    safeExtension
-  );
+  return `${uniqueId}.${safeExtension}`;
 }
 
 // =========================================================
@@ -120,8 +136,7 @@ async function uploadMedia(
 
   const fileName = safeFileName(file);
 
-  const filePath =
-    `${folder}/${user.uid}/${fileName}`;
+  const filePath = `${folder}/${user.uid}/${fileName}`;
 
   const fileRef = ref(storage, filePath);
 
@@ -145,10 +160,8 @@ async function uploadMedia(
 
       (snapshot) => {
         const progress = Math.round(
-          (
-            snapshot.bytesTransferred /
-            snapshot.totalBytes
-          ) * 100
+          (snapshot.bytesTransferred /
+            snapshot.totalBytes) * 100
         );
 
         if (typeof onProgress === "function") {
@@ -186,10 +199,7 @@ async function uploadMedia(
 // 6. UPLOAD PROFILE PHOTO
 // =========================================================
 
-export async function uploadProfilePhoto(
-  file,
-  onProgress
-) {
+export async function uploadProfilePhoto(file, onProgress) {
   return uploadMedia(
     file,
     "profilePhotos",
@@ -203,10 +213,7 @@ export async function uploadProfilePhoto(
 // 7. UPLOAD POST IMAGE
 // =========================================================
 
-export async function uploadPostImage(
-  file,
-  onProgress
-) {
+export async function uploadPostImage(file, onProgress) {
   return uploadMedia(
     file,
     "postMedia/images",
@@ -220,10 +227,7 @@ export async function uploadPostImage(
 // 8. UPLOAD POST VIDEO
 // =========================================================
 
-export async function uploadPostVideo(
-  file,
-  onProgress
-) {
+export async function uploadPostVideo(file, onProgress) {
   return uploadMedia(
     file,
     "postMedia/videos",
@@ -240,32 +244,33 @@ export async function uploadPostVideo(
 export async function deleteOwnMedia(filePath) {
   const user = await getUser();
 
-  if (
-    typeof filePath !== "string" ||
-    !filePath.startsWith(
-      `profilePhotos/${user.uid}/`
-    ) &&
-    !filePath.startsWith(
-      `postMedia/${user.uid}/images/`
-    ) &&
-    !filePath.startsWith(
-      `postMedia/${user.uid}/videos/`
-    )
-  ) {
+  if (typeof filePath !== "string") {
+    throw new Error("সঠিক ফাইল পাথ পাওয়া যায়নি।");
+  }
+
+  const allowedPaths = [
+    `profilePhotos/${user.uid}/`,
+    `postMedia/images/${user.uid}/`,
+    `postMedia/videos/${user.uid}/`
+  ];
+
+  const isOwnerPath = allowedPaths.some(
+    (prefix) => filePath.startsWith(prefix)
+  );
+
+  if (!isOwnerPath) {
     throw new Error(
       "এই ফাইলটি আপনার নিজের আপলোড করা ফাইল নয়।"
     );
   }
 
-  const fileRef = ref(storage, filePath);
-
-  await deleteObject(fileRef);
+  await deleteObject(ref(storage, filePath));
 
   return true;
 }
 
 // =========================================================
-// 10. EXPORT
+// 10. EXPORT LIMITS
 // =========================================================
 
 export const uploadLimits = LIMITS;
