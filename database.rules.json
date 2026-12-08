@@ -21,25 +21,33 @@
     "chats": {
       "$chatId": {
         "members": {
+          ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
+
           "$uid": {
-            ".read": "auth != null && auth.uid === $uid",
             ".write": false
           }
+        },
+
+        "info": {
+          ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
+          ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true && newData.child('lastSender').val() === auth.uid",
+          ".validate": "newData.hasChildren(['lastMessage', 'lastSender', 'lastMessageTime']) && newData.child('lastMessage').isString() && newData.child('lastMessage').val().length <= 5000 && newData.child('lastSender').isString() && newData.child('lastMessageTime').isNumber()"
         },
 
         "messages": {
           ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
 
           "$messageId": {
-            ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true && (!data.exists() || data.child('senderId').val() === auth.uid)",
+            ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true && ((!data.exists() && newData.child('senderId').val() === auth.uid && root.child('chats').child($chatId).child('members').child(newData.child('receiverId').val()).val() === true) || (data.exists() && data.child('senderId').val() === auth.uid && !newData.exists()) || (data.exists() && data.child('receiverId').val() === auth.uid && newData.exists() && newData.child('senderId').val() === data.child('senderId').val() && newData.child('receiverId').val() === data.child('receiverId').val() && newData.child('type').val() === data.child('type').val() && newData.child('text').val() === data.child('text').val() && newData.child('mediaURL').val() === data.child('mediaURL').val() && newData.child('storagePath').val() === data.child('storagePath').val() && newData.child('fileName').val() === data.child('fileName').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('seen').val() === true && newData.child('seenAt').isNumber()))",
 
-            ".validate": "newData.hasChildren(['senderId', 'text', 'createdAt']) && newData.child('senderId').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 10000 && newData.child('createdAt').isNumber()"
+            ".validate": "newData.hasChildren(['senderId', 'receiverId', 'type', 'createdAt', 'seen']) && newData.child('senderId').val() === auth.uid && newData.child('receiverId').isString() && newData.child('type').isString() && newData.child('createdAt').isNumber() && newData.child('seen').isBoolean() && ((newData.child('type').val() === 'text' && newData.child('text').isString() && newData.child('text').val().length <= 5000) || ((newData.child('type').val() === 'image' || newData.child('type').val() === 'audio') && newData.child('mediaURL').isString() && newData.child('storagePath').isString()))"
           }
         },
 
         "typing": {
+          ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
+
           "$uid": {
-            ".read": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true",
             ".write": "auth != null && auth.uid === $uid && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true"
           }
         }
