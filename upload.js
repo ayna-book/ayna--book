@@ -10,6 +10,11 @@
    3. Post Video
    4. Upload Progress
    5. Delete Own Media
+
+   STORAGE PATHS:
+   profilePhotos/{uid}/{filename}
+   postMedia/{uid}/images/{filename}
+   postMedia/{uid}/videos/{filename}
    ========================================================= */
 
 import {
@@ -33,22 +38,22 @@ import {
 // 1. FILE LIMITS
 // =========================================================
 
-const LIMITS = {
+const LIMITS = Object.freeze({
   profileImage: 5 * 1024 * 1024,
   postImage: 10 * 1024 * 1024,
   postVideo: 50 * 1024 * 1024
-};
+});
 
-const IMAGE_TYPES = [
+const IMAGE_TYPES = Object.freeze([
   "image/jpeg",
   "image/png",
   "image/webp"
-];
+]);
 
-const VIDEO_TYPES = [
+const VIDEO_TYPES = Object.freeze([
   "video/mp4",
   "video/webm"
-];
+]);
 
 // =========================================================
 // 2. AUTHENTICATION CHECK
@@ -61,12 +66,18 @@ async function getUser() {
     return auth.currentUser;
   }
 
-  const user = await new Promise((resolve) => {
-    const unsubscribe = onAuthStateChanged(
+  const user = await new Promise((resolve, reject) => {
+    let unsubscribe = () => {};
+
+    unsubscribe = onAuthStateChanged(
       auth,
       (currentUser) => {
         unsubscribe();
         resolve(currentUser);
+      },
+      (error) => {
+        unsubscribe();
+        reject(error);
       }
     );
   });
@@ -83,16 +94,19 @@ async function getUser() {
 // =========================================================
 
 function validateFile(file, allowedTypes, maxSize) {
-  if (!file) {
-    throw new Error("কোনো ফাইল নির্বাচন করা হয়নি।");
+  if (!(file instanceof Blob)) {
+    throw new Error("সঠিক ফাইল নির্বাচন করুন।");
   }
 
   if (!allowedTypes.includes(file.type)) {
-    throw new Error("শুধু অনুমোদিত JPG, PNG, WebP, MP4 বা WebM ফাইল ব্যবহার করুন।");
+    throw new Error("অনুমোদিত ফাইলের ধরন ব্যবহার করুন।");
   }
 
-  if (file.size <= 0 || file.size > maxSize) {
-    throw new Error("ফাইলের আকার নির্ধারিত সীমার বাইরে।");
+  // Storage Rules-এর < সীমার সঙ্গে মিল রাখা হয়েছে।
+  if (file.size <= 0 || file.size >= maxSize) {
+    throw new Error(
+      `ফাইলের আকার ${Math.floor(maxSize / 1024 / 1024)} MB-এর কম হতে হবে।`
+    );
   }
 }
 
@@ -101,20 +115,19 @@ function validateFile(file, allowedTypes, maxSize) {
 // =========================================================
 
 function safeFileName(file) {
-  const extension = file.name.includes(".")
-    ? file.name.split(".").pop().toLowerCase()
+  const originalName = String(file.name || "file");
+
+  const extension = originalName.includes(".")
+    ? originalName.split(".").pop().toLowerCase()
     : "file";
 
-  const safeExtension = extension.replace(
-    /[^a-z0-9]/g,
-    ""
-  ) || "file";
+  const safeExtension =
+    extension.replace(/[^a-z0-9]/g, "") || "file";
 
-  const uniqueId = (
+  const uniqueId =
     globalThis.crypto?.randomUUID
-      ? crypto.randomUUID()
-      : `${Date.now()}_${Math.random().toString(36).slice(2)}`
-  );
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
   return `${uniqueId}.${safeExtension}`;
 }
@@ -125,7 +138,7 @@ function safeFileName(file) {
 
 async function uploadMedia(
   file,
-  folder,
+  pathBuilder,
   allowedTypes,
   maxSize,
   onProgress
@@ -136,7 +149,8 @@ async function uploadMedia(
 
   const fileName = safeFileName(file);
 
-  const filePath = `${folder}/${user.uid}/${fileName}`;
+  // Rules-এর সঙ্গে সামঞ্জস্যপূর্ণ Storage path
+  const filePath = pathBuilder(user.uid, fileName);
 
   const fileRef = ref(storage, filePath);
 
@@ -170,6 +184,7 @@ async function uploadMedia(
       },
 
       (error) => {
+        console.error("AYNA BOOK Upload Error:", error);
         reject(error);
       },
 
@@ -188,6 +203,7 @@ async function uploadMedia(
           });
 
         } catch (error) {
+          console.error("Download URL Error:", error);
           reject(error);
         }
       }
@@ -202,7 +218,7 @@ async function uploadMedia(
 export async function uploadProfilePhoto(file, onProgress) {
   return uploadMedia(
     file,
-    "profilePhotos",
+    (uid, name) => `profilePhotos/${uid}/${name}`,
     IMAGE_TYPES,
     LIMITS.profileImage,
     onProgress
@@ -216,7 +232,7 @@ export async function uploadProfilePhoto(file, onProgress) {
 export async function uploadPostImage(file, onProgress) {
   return uploadMedia(
     file,
-    "postMedia/images",
+    (uid, name) => `postMedia/${uid}/images/${name}`,
     IMAGE_TYPES,
     LIMITS.postImage,
     onProgress
@@ -230,7 +246,7 @@ export async function uploadPostImage(file, onProgress) {
 export async function uploadPostVideo(file, onProgress) {
   return uploadMedia(
     file,
-    "postMedia/videos",
+    (uid, name) => `postMedia/${uid}/videos/${name}`,
     VIDEO_TYPES,
     LIMITS.postVideo,
     onProgress
@@ -244,14 +260,18 @@ export async function uploadPostVideo(file, onProgress) {
 export async function deleteOwnMedia(filePath) {
   const user = await getUser();
 
-  if (typeof filePath !== "string") {
+  if (
+    typeof filePath !== "string" ||
+    !filePath.trim() ||
+    filePath.includes("..")
+  ) {
     throw new Error("সঠিক ফাইল পাথ পাওয়া যায়নি।");
   }
 
   const allowedPaths = [
     `profilePhotos/${user.uid}/`,
-    `postMedia/images/${user.uid}/`,
-    `postMedia/videos/${user.uid}/`
+    `postMedia/${user.uid}/images/`,
+    `postMedia/${user.uid}/videos/`
   ];
 
   const isOwnerPath = allowedPaths.some(
@@ -260,7 +280,7 @@ export async function deleteOwnMedia(filePath) {
 
   if (!isOwnerPath) {
     throw new Error(
-      "এই ফাইলটি আপনার নিজের আপলোড করা ফাইল নয়।"
+      "শুধু নিজের আপলোড করা মিডিয়া মুছতে পারবেন।"
     );
   }
 
