@@ -2,132 +2,149 @@
 /* =====================================================
    AYNA BOOK
    FILE: login.js
-   SAFE LOGIN HANDLER
+   FIX: Cannot read properties of undefined (reading 'trim')
    FIREBASE SDK: 10.12.2
    ===================================================== */
 
 import { loginUser } from "./auth.js";
 import { authPersistenceReady } from "./firebase.js";
 
-const form = document.getElementById("loginForm");
+const $ = (id) => document.getElementById(id);
 
-const emailInput =
-  document.getElementById("email") ||
-  document.getElementById("loginEmail");
+// Never call trim() on undefined or null.
+function safeTrim(value) {
+  return String(value ?? "").trim();
+}
 
-const passwordInput =
-  document.getElementById("password") ||
-  document.getElementById("loginPassword");
+function getInputValue(...ids) {
+  for (const id of ids) {
+    const element = $(id);
+    if (element && "value" in element) {
+      return element.value ?? "";
+    }
+  }
+  return "";
+}
 
-const loginButton =
-  document.getElementById("loginButton");
-
-const messageBox =
-  document.getElementById("loginMessage");
-
-const rememberMe =
-  document.getElementById("rememberMe");
-
-// SAFE MESSAGE
 function showMessage(message, type = "error") {
-  if (!messageBox) {
-    alert(message);
+  const box = $("loginMessage");
+
+  if (!box) {
+    console.log(message);
     return;
   }
 
-  messageBox.textContent = message;
-  messageBox.hidden = false;
-  messageBox.style.display = "block";
-
-  messageBox.style.color =
-    type === "success" ? "#22c55e" : "#ff7777";
+  box.textContent = message;
+  box.style.display = "block";
+  box.style.color = type === "success" ? "#00d68f" : "#ff7777";
 }
 
-// SAFE INPUT VALUE
-function safeValue(input) {
-  return typeof input?.value === "string"
-    ? input.value
-    : "";
+function setLoading(loading) {
+  const button = $("loginButton");
+
+  if (!button) return;
+
+  button.disabled = loading;
+  button.textContent = loading ? "Login হচ্ছে..." : "Login";
 }
 
-// LOGIN FORM
-if (form) {
+const form = $("loginForm");
+
+if (!form) {
+  console.error("AYNA BOOK: loginForm পাওয়া যায়নি।");
+  showMessage("Login Form পাওয়া যায়নি। login.html পরীক্ষা করুন।");
+} else {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    if (loginButton) {
-      loginButton.disabled = true;
-      loginButton.textContent = "লগইন হচ্ছে...";
-    }
+    if (form.dataset.submitting === "true") return;
+    form.dataset.submitting = "true";
+
+    setLoading(true);
+    showMessage("");
 
     try {
       await authPersistenceReady;
 
-      // Email safely read and trimmed
-      const email = safeValue(emailInput).trim();
+      // Read values safely. Password is NOT trimmed.
+      const email = safeTrim(
+        getInputValue("email", "loginEmail")
+      );
 
-      // Password is not trimmed
-      const password = safeValue(passwordInput);
+      const password = String(
+        getInputValue("password", "loginPassword") ?? ""
+      );
 
       if (!email) {
-        throw new Error("আপনার Gmail Address লিখুন।");
+        showMessage("আপনার Email লিখুন।");
+        return;
       }
 
       if (!password) {
-        throw new Error("আপনার Password লিখুন।");
+        showMessage("আপনার Password লিখুন।");
+        return;
       }
 
-      if (!emailInput || !passwordInput) {
-        throw new Error(
-          "Login form-এর Email অথবা Password field পাওয়া যায়নি।"
-        );
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showMessage("সঠিক Email Address লিখুন।");
+        return;
       }
 
-      if (!email.includes("@")) {
-        throw new Error("সঠিক Email Address লিখুন।");
-      }
-
+      // Send only validated values to Firebase authentication.
       const result = await loginUser({
-        email,
-        password
+        email: email,
+        password: password
       });
 
-      if (!result || result.success !== true) {
-        if (result?.verificationRequired) {
-          showMessage(
-            "আপনার Email Verify করা হয়নি। আগে Email Verification সম্পন্ন করুন।"
-          );
-          return;
-        }
+      if (!result || typeof result !== "object") {
+        showMessage("Login Response পাওয়া যায়নি।");
+        return;
+      }
 
-        throw new Error(
-          result?.error?.message ||
-          result?.message ||
-          "Login করা যায়নি। আবার চেষ্টা করুন।"
+      if (result.verificationRequired) {
+        showMessage(
+          "আপনার Email এখনো Verify হয়নি। Email Verify করে আবার Login করুন।"
+        );
+        return;
+      }
+
+      if (!result.success) {
+        showMessage(
+          result.message ||
+          result.error?.message ||
+          "Login ব্যর্থ হয়েছে। Email ও Password পরীক্ষা করুন।"
+        );
+        return;
+      }
+
+      showMessage("Login সফল হয়েছে। Dashboard খুলছে...", "success");
+
+      window.location.replace("./index.html");
+
+    } catch (error) {
+      console.error("AYNA BOOK Login Error:", error);
+
+      const code = error?.code || "";
+
+      if (code === "auth/invalid-credential" ||
+          code === "auth/wrong-password" ||
+          code === "auth/user-not-found") {
+        showMessage("Email অথবা Password সঠিক নয়।");
+      } else if (code === "auth/invalid-email") {
+        showMessage("সঠিক Email Address লিখুন।");
+      } else if (code === "auth/too-many-requests") {
+        showMessage("অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।");
+      } else if (code === "auth/api-key-not-valid") {
+        showMessage("Firebase API Key সঠিক নয়। Firebase Configuration পরীক্ষা করুন।");
+      } else {
+        showMessage(
+          error?.message || "Login করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।"
         );
       }
 
-      showMessage("লগইন সফল হয়েছে।", "success");
-
-      // Successful login
-      window.location.href = "./index.html";
-
-    } catch (error) {
-      console.error("AYNA Login Error:", error);
-
-      showMessage(
-        error?.message ||
-        "লগইন করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।"
-      );
-
     } finally {
-      if (loginButton) {
-        loginButton.disabled = false;
-        loginButton.textContent = "Login করুন";
-      }
+      setLoading(false);
+      form.dataset.submitting = "false";
     }
   });
-
-} else {
-  console.error("Login form পাওয়া যায়নি: loginForm");
 }
