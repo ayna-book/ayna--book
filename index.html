@@ -4,258 +4,191 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#d4af37">
-  <meta name="description" content="AYNA BOOK — Connect, Share, Create. AI powered global social platform.">
-  <title>AYNA BOOK — Global Super App</title>
-
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="AYNA BOOK - Connect, Share and Create">
+  <title>AYNA BOOK | Connect • Share • Create</title>
 
   <style>
     :root {
+      --bg: #101522;
+      --panel: #1b2435;
       --gold: #ffd700;
-      --gold-dark: #9b7415;
-      --gold-light: #fff1a6;
-      --navy: #080d18;
-      --panel: #101827;
-      --white: #fff;
-      --muted: #c8c8c8;
+      --text: #f5f5f5;
+      --muted: #bfc5d0;
+      --border: #354158;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      color: var(--white);
+      background: var(--bg);
+      color: var(--text);
       font-family: Arial, "Noto Sans Bengali", sans-serif;
-      background:
-        radial-gradient(ellipse at 15% 10%, #fff3a0 0%, transparent 22%),
-        radial-gradient(ellipse at 85% 25%, #fff0a0 0%, transparent 20%),
-        radial-gradient(ellipse at 40% 90%, #a8790d 0%, transparent 28%),
-        repeating-linear-gradient(115deg,
-          #b88a19 0px, #f9e28a 3px, #c69a2b 7px,
-          #fff0a0 10px, #a87913 14px),
-        linear-gradient(135deg, #e8c65c, #9c7212);
-      background-attachment: fixed;
-      min-height: 100vh;
+      line-height: 1.6;
     }
 
-    button, input, textarea, select { font: inherit; }
+    button, input, textarea { font: inherit; }
+    a { text-decoration: none; color: inherit; }
 
-    button, a { -webkit-tap-highlight-color: transparent; }
-
-    .app-shell {
-      width: min(100%, 1050px);
+    .container {
+      width: min(1150px, 100%);
       margin: auto;
-      min-height: 100vh;
-      padding: 12px;
+      padding: 12px 12px 90px;
     }
 
-    .gold-panel {
-      background: rgba(5, 10, 20, .94);
-      border: 1px solid rgba(255, 215, 0, .65);
-      border-radius: 16px;
-      box-shadow: 0 5px 22px rgba(0,0,0,.3);
+    header, .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
 
-    .top-header {
+    header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
     }
 
     .brand {
       color: var(--gold);
       font-size: 25px;
-      font-weight: 900;
-      letter-spacing: .5px;
+      font-weight: 800;
     }
 
-    .brand-subtitle {
-      color: #eee;
-      font-size: 12px;
-      margin-top: 4px;
-    }
+    .muted { color: var(--muted); }
 
     .header-actions {
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .gold-button {
-      border: 1px solid #ffe77a;
-      border-radius: 10px;
-      padding: 10px 13px;
-      background: linear-gradient(135deg, #fff0a3, #d5a91e, #9b7415);
-      color: #171000;
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .dark-button {
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      padding: 10px 13px;
-      background: #121c2d;
-      color: var(--gold);
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .main-nav {
-      display: flex;
       gap: 8px;
-      overflow-x: auto;
-      padding: 10px;
-      margin-bottom: 12px;
-      scrollbar-width: thin;
+      align-items: center;
     }
 
-    .nav-btn {
-      flex: 0 0 auto;
-      background: #172238;
-      border: 1px solid #9c7a22;
-      border-radius: 10px;
-      padding: 11px 14px;
+    .nav {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+
+    .nav button, .dark-btn {
+      background: #303d54;
       color: white;
-      font-weight: 700;
+      border: 1px solid #46536a;
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav button.active, .gold-btn {
+      background: var(--gold);
+      color: #111;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font-weight: bold;
       cursor: pointer;
     }
 
-    .nav-btn.active,
-    .nav-btn:hover {
-      background: linear-gradient(135deg, #ffe995, #c99a1c);
-      color: #171000;
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
 
     .page { display: none; }
     .page.active { display: block; }
 
-    .section-panel {
-      background: rgba(7, 13, 25, .96);
-      border: 1px solid rgba(255,215,0,.55);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 13px;
-    }
-
-    .section-title {
-      color: var(--gold);
-      font-size: 21px;
-      font-weight: 900;
-      margin: 0 0 12px;
-    }
-
     .hero {
-      padding: 25px 18px;
       text-align: center;
-      background:
-        linear-gradient(135deg, rgba(5,10,20,.97), rgba(25,31,45,.94));
+      padding: 35px 15px;
+      background: linear-gradient(135deg, #263b5a, #111827);
     }
 
     .hero h1 {
       color: var(--gold);
-      font-size: clamp(27px, 6vw, 42px);
-      margin: 0 0 10px;
+      font-size: clamp(32px, 6vw, 48px);
+      margin: 0;
     }
 
-    .hero p {
-      color: #f0f0f0;
-      line-height: 1.7;
-      margin: 8px 0;
-    }
+    .title { color: var(--gold); margin-top: 0; }
 
-    .feature-grid {
+    .grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
     }
 
-    .feature-card {
-      min-height: 112px;
-      padding: 15px 10px;
-      text-align: center;
-      border-radius: 13px;
-      border: 1px solid #b28a26;
-      background: linear-gradient(145deg, #18243a, #080d18);
+    .feature {
+      display: block;
+      background: #222e43;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
       color: white;
-      cursor: pointer;
+      text-align: left;
+      min-height: 110px;
     }
 
-    .feature-card .feature-icon {
+    button.feature { cursor: pointer; }
+
+    .feature strong {
       display: block;
-      font-size: 29px;
-      margin-bottom: 8px;
+      margin: 5px 0;
     }
 
-    .feature-card strong {
-      display: block;
-      color: var(--gold);
-      font-size: 15px;
-    }
+    .feature small { color: var(--muted); }
+    .icon { font-size: 25px; }
 
-    .feature-card small {
-      display: block;
-      color: #ccc;
-      margin-top: 5px;
-      line-height: 1.4;
-    }
-
-    .form-control {
+    textarea {
       width: 100%;
-      padding: 13px;
-      margin: 7px 0;
-      border-radius: 10px;
-      border: 1px solid #8d762e;
-      background: #101827;
+      min-height: 110px;
+      padding: 12px;
       color: white;
-      outline: none;
+      background: #111827;
+      border: 1px solid #46536a;
+      border-radius: 9px;
+      resize: vertical;
     }
 
-    .form-control:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(255,215,0,.15);
-    }
+    textarea:focus { outline: 1px solid var(--gold); }
 
-    textarea.form-control { min-height: 95px; resize: vertical; }
-
-    .composer-actions {
+    .upload-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 12px;
+      margin: 12px 0;
     }
 
-    .composer-actions label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 9px 11px;
-      border: 1px solid #8d762e;
-      border-radius: 9px;
-      background: #172238;
-      color: white;
-      cursor: pointer;
+    .upload-row label {
+      background: #303d54;
+      padding: 9px;
+      border-radius: 8px;
     }
 
-    .composer-actions input[type="file"] {
-      max-width: 150px;
-      color: #ddd;
+    .upload-row input {
+      display: block;
+      max-width: 190px;
+      margin-top: 5px;
       font-size: 12px;
     }
 
     #mediaPreview img,
     #mediaPreview video {
+      display: block;
       max-width: 100%;
       max-height: 350px;
-      border-radius: 12px;
-      margin-top: 10px;
+      margin-top: 12px;
+      border-radius: 10px;
+    }
+
+    #mediaPreview audio {
+      width: 100%;
+      margin-top: 12px;
     }
 
     #uploadProgress {
@@ -263,98 +196,89 @@
       accent-color: var(--gold);
     }
 
-    #uploadStatus, #loginStatus, #aiStatus {
-      color: #ffe58a;
-      font-size: 14px;
-      margin-top: 8px;
+    .post-card {
+      background: #222e43;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 12px 0;
     }
 
-    .post-card {
-      background: #111b2c;
-      border: 1px solid #6e5b24;
-      border-radius: 13px;
-      padding: 13px;
+    .post-card img,
+    .post-card video {
+      display: block;
+      max-width: 100%;
+      max-height: 450px;
+      margin: 12px auto;
+      border-radius: 10px;
+    }
+
+    .post-card audio {
+      width: 100%;
       margin: 12px 0;
     }
 
     .bottom-nav {
-      position: sticky;
+      position: fixed;
       bottom: 0;
+      left: 0;
+      right: 0;
+      background: #151e2e;
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      gap: 5px;
-      margin-top: 14px;
-      padding: 9px 4px;
-      background: rgba(5,10,20,.97);
-      border: 1px solid #b28a26;
-      border-radius: 14px;
+      gap: 4px;
+      padding: 9px 3px;
       z-index: 10;
     }
 
-    .bottom-nav .nav-btn {
-      padding: 9px 7px;
+    .bottom-nav button {
       font-size: 12px;
+      padding: 8px;
     }
 
-    .notice {
-      color: #ddd;
-      font-size: 13px;
-      line-height: 1.6;
+    footer {
+      text-align: center;
+      color: var(--muted);
     }
 
-    .coming-soon {
-      display: inline-block;
-      color: #ffe58a;
-      border: 1px solid #80651d;
-      border-radius: 20px;
-      padding: 3px 8px;
-      font-size: 11px;
-      margin-top: 7px;
-    }
-
-    @media (min-width: 650px) {
-      .feature-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 420px) {
-      .app-shell { padding: 7px; }
-      .brand { font-size: 21px; }
-      .top-header { padding: 10px; }
-      .header-actions .gold-button,
-      .header-actions .dark-button { padding: 8px; font-size: 12px; }
-      .feature-grid { gap: 7px; }
-      .feature-card { padding: 12px 7px; }
+    @media(max-width: 600px) {
+      .hero h1 { font-size: 32px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .feature { padding: 11px; }
+      .container { padding-left: 8px; padding-right: 8px; }
     }
   </style>
 </head>
 
 <body>
-<div class="app-shell">
+<div class="container">
 
   <!-- HEADER -->
-  <header class="top-header gold-panel">
+  <header>
     <div>
       <div class="brand">🌐 AYNA BOOK</div>
-      <div class="brand-subtitle">Connect • Share • Create</div>
+      <small class="muted">Connect • Share • Create</small>
     </div>
+
     <div class="header-actions">
-      <a class="gold-button" href="./login.html">লগইন</a>
-      <a class="dark-button" href="./register.html">রেজিস্ট্রেশন</a>
+      <a href="./login.html" class="dark-btn">লগইন</a>
+      <a href="./register.html" class="gold-btn">রেজিস্ট্রেশন</a>
     </div>
   </header>
 
-  <!-- TOP NAVIGATION -->
-  <nav class="main-nav gold-panel" aria-label="প্রধান মেনু">
-    <button class="nav-btn active" data-page="home">🏠 হোম</button>
-    <button class="nav-btn" data-page="explore">🌍 এক্সপ্লোর</button>
-    <button class="nav-btn" data-page="community">👥 কমিউনিটি</button>
-    <button class="nav-btn" data-page="messenger">💬 মেসেঞ্জার</button>
-    <button class="nav-btn" data-page="video">🎥 ভিডিও</button>
-    <button class="nav-btn" data-page="market">🛒 মার্কেট</button>
-    <button class="nav-btn" data-page="news">📰 নিউজ</button>
-    <button class="nav-btn" data-page="ai">🤖 AI</button>
-    <button class="nav-btn" data-page="technology">⚛️ প্রযুক্তি</button>
-    <button class="nav-btn" data-page="profile">👤 প্রোফাইল</button>
+  <!-- MAIN NAVIGATION -->
+  <nav class="nav" aria-label="প্রধান মেনু">
+    <button class="active" data-page="home">🏠 Home</button>
+    <button data-page="explore">🌍 Explore</button>
+    <button data-page="community">👥 Community</button>
+    <button data-page="messenger">💬 Messenger</button>
+    <button data-page="video">🎥 Video</button>
+    <button data-page="market">🛒 Market</button>
+    <button data-page="news">📰 News</button>
+    <button data-page="ai">🤖 AI</button>
+    <button data-page="technology">⚛️ Technology</button>
+    <button data-page="profile">👤 Profile</button>
   </nav>
 
   <main>
@@ -362,186 +286,178 @@
     <!-- HOME PAGE -->
     <section id="home" class="page active">
 
-      <div class="section-panel hero">
+      <div class="panel hero">
         <h1>AYNA BOOK</h1>
-        <p><strong>আপনার দুনিয়া, আপনার গল্প।</strong></p>
+        <h3>আপনার দুনিয়া, আপনার গল্প।</h3>
         <p>
-          যোগাযোগ, সামাজিক নেটওয়ার্ক, AI প্রযুক্তি, বিশ্ব সংবাদ,
+          যোগাযোগ, সামাজিক নেটওয়ার্ক, AI প্রযুক্তি,
           শিক্ষা ও ডিজিটাল সেবা—একটি প্ল্যাটফর্মে।
         </p>
-        <div class="header-actions" style="justify-content:center;margin-top:16px">
-          <a href="./register.html" class="gold-button">নতুন অ্যাকাউন্ট খুলুন</a>
-          <a href="./login.html" class="dark-button">অ্যাকাউন্টে প্রবেশ</a>
+        <div class="header-actions" style="justify-content:center">
+          <a href="./register.html" class="gold-btn">Join AYNA BOOK</a>
+          <a href="./login.html" class="dark-btn">Login</a>
         </div>
       </div>
 
-      <div class="section-panel">
-        <h2 class="section-title">🌐 Global Feature Hub</h2>
-        <div class="feature-grid">
+      <!-- FEATURE HUB -->
+      <div class="panel">
+        <h2 class="title">🌐 Global Feature Hub</h2>
 
-          <button class="feature-card" data-page="community">
-            <span class="feature-icon">👥</span>
+        <div class="grid">
+          <button class="feature" data-page="community">
+            <span class="icon">👥</span>
             <strong>Social Network</strong>
-            <small>পোস্ট, ছবি, ভিডিও ও কমিউনিটি</small>
+            <small>পোস্ট, ছবি ও কমিউনিটি</small>
           </button>
 
-          <button class="feature-card" data-page="messenger">
-            <span class="feature-icon">💬</span>
+          <button class="feature" data-page="messenger">
+            <span class="icon">💬</span>
             <strong>AYNA Messenger</strong>
             <small>ব্যক্তিগত বার্তা ও চ্যাট</small>
           </button>
 
-          <button class="feature-card" data-page="video">
-            <span class="feature-icon">🎥</span>
+          <button class="feature" data-page="video">
+            <span class="icon">🎥</span>
             <strong>Video & Live</strong>
             <small>ভিডিও ও লাইভ সুবিধা</small>
           </button>
 
-          <button class="feature-card" data-page="ai">
-            <span class="feature-icon">🤖</span>
-            <strong>AYNA AI</strong>
-            <small>AI সহকারী ও স্মার্ট টুল</small>
+          <button class="feature" data-page="market">
+            <span class="icon">🛒</span>
+            <strong>Global Market</strong>
+            <small>পণ্য ও বাণিজ্য</small>
           </button>
 
-          <button class="feature-card" data-page="technology">
-            <span class="feature-icon">⚛️</span>
-            <strong>Quantum Hub</strong>
-            <small>কোয়ান্টাম প্রযুক্তি ও শিক্ষা</small>
-          </button>
-
-          <button class="feature-card" data-page="explore">
-            <span class="feature-icon">🛰️</span>
-            <strong>World Hub</strong>
-            <small>বিশ্ব ও মহাকাশ প্রযুক্তি</small>
-          </button>
-
-          <button class="feature-card" data-page="explore">
-            <span class="feature-icon">📡</span>
-            <strong>Radar & GPS</strong>
-            <small>লোকেশন ও রাডার সেবা</small>
-          </button>
-
-          <button class="feature-card" data-page="news">
-            <span class="feature-icon">📰</span>
+          <button class="feature" data-page="news">
+            <span class="icon">📰</span>
             <strong>World News</strong>
             <small>বিশ্ব সংবাদ ও আপডেট</small>
           </button>
 
-          <button class="feature-card" data-page="market">
-            <span class="feature-icon">🛒</span>
-            <strong>Global Market</strong>
-            <small>বাণিজ্য ও মার্কেটপ্লেস</small>
+          <button class="feature" data-page="ai">
+            <span class="icon">🤖</span>
+            <strong>AYNA AI</strong>
+            <small>AI Assistant</small>
           </button>
 
-          <button class="feature-card" data-page="explore">
-            <span class="feature-icon">🌦️</span>
-            <strong>Weather & Climate</strong>
-            <small>আবহাওয়া ও জলবায়ু তথ্য</small>
+          <button class="feature" data-page="technology">
+            <span class="icon">⚛️</span>
+            <strong>Quantum Hub</strong>
+            <small>ভবিষ্যৎ প্রযুক্তি</small>
           </button>
 
-          <button class="feature-card" data-page="explore">
-            <span class="feature-icon">🌍</span>
-            <strong>Earth Observation</strong>
-            <small>পৃথিবী ও পরিবেশ পর্যবেক্ষণ</small>
+          <button class="feature" data-page="explore">
+            <span class="icon">🛰️</span>
+            <strong>Satellite Hub</strong>
+            <small>মহাকাশ ও স্যাটেলাইট</small>
           </button>
-
-          <button class="feature-card" data-page="explore">
-            <span class="feature-icon">✈️</span>
-            <strong>Civil Aviation</strong>
-            <small>বিমান চলাচল তথ্য</small>
-          </button>
-
         </div>
       </div>
 
-      <!-- SOCIAL COMPOSER -->
-      <div class="section-panel" id="socialComposer">
-        <h2 class="section-title">✍️ নতুন পোস্ট তৈরি করুন</h2>
+      <!-- POST COMPOSER -->
+      <div class="panel">
+        <h2 class="title">✍️ Create a Post</h2>
 
         <textarea
           id="postText"
-          class="form-control"
           placeholder="আপনার মনের কথা লিখুন..."
         ></textarea>
 
-        <div class="composer-actions">
+        <div class="upload-row">
           <label>
             📷 ছবি
-            <input id="postImage" type="file" accept="image/*">
+            <input
+              id="postImage"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            >
           </label>
 
           <label>
             🎥 ভিডিও
-            <input id="postVideo" type="file" accept="video/*">
+            <input
+              id="postVideo"
+              type="file"
+              accept="video/mp4,video/webm"
+            >
           </label>
 
           <label>
             🎵 অডিও
-            <input id="postAudio" type="file" accept="audio/*">
+            <input
+              id="postAudio"
+              type="file"
+              accept="audio/*"
+            >
           </label>
         </div>
 
         <div id="mediaPreview"></div>
 
-        <div style="margin-top:12px">
-          <progress id="uploadProgress" value="0" max="100" hidden></progress>
-          <div id="uploadStatus" aria-live="polite"></div>
-        </div>
+        <progress
+          id="uploadProgress"
+          value="0"
+          max="100"
+          hidden
+        ></progress>
 
-        <button id="publishBtn" class="gold-button" type="button" style="margin-top:12px;width:100%">
-          🚀 পোস্ট প্রকাশ করুন
+        <p id="uploadStatus" aria-live="polite"></p>
+
+        <button id="publishBtn" class="gold-btn" type="button">
+          🚀 Publish Post
         </button>
       </div>
 
       <!-- SOCIAL FEED -->
-      <div class="section-panel">
-        <h2 class="section-title">🌍 Social Feed</h2>
+      <div class="panel">
+        <h2 class="title">🌍 Social Feed</h2>
         <div id="feed">
-          <p class="notice">পোস্ট লোড হলে এখানে দেখা যাবে।</p>
+          <p class="muted">পোস্ট লোড হলে এখানে দেখা যাবে।</p>
         </div>
       </div>
+
     </section>
 
     <!-- EXPLORE -->
     <section id="explore" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">🌍 Explore World Hub</h2>
-        <div class="feature-grid">
-          <div class="feature-card">
-            <span class="feature-icon">📡</span>
+      <div class="panel">
+        <h2 class="title">🌍 Explore World Hub</h2>
+
+        <div class="grid">
+          <div class="feature">
+            <span class="icon">📡</span>
             <strong>GPS & Location</strong>
-            <small>লোকেশন সুবিধার জন্য GPS অনুমতি ও ম্যাপ সেবা প্রয়োজন।</small>
-            <span class="coming-soon">সেবা সংযোগ প্রয়োজন</span>
+            <small>লোকেশন সেবা</small>
           </div>
-          <div class="feature-card">
-            <span class="feature-icon">🌦️</span>
+
+          <div class="feature">
+            <span class="icon">🌦️</span>
             <strong>Weather</strong>
-            <small>লাইভ আবহাওয়ার জন্য আবহাওয়া API প্রয়োজন।</small>
-            <span class="coming-soon">API সংযোগ প্রয়োজন</span>
+            <small>আবহাওয়ার তথ্য</small>
           </div>
-          <div class="feature-card">
-            <span class="feature-icon">✈️</span>
+
+          <div class="feature">
+            <span class="icon">✈️</span>
             <strong>Civil Aviation</strong>
-            <small>বিমান তথ্যের জন্য নির্ভরযোগ্য ডেটা প্রদানকারী প্রয়োজন।</small>
-            <span class="coming-soon">ডেটা সংযোগ প্রয়োজন</span>
+            <small>বিমান চলাচল তথ্য</small>
           </div>
-          <div class="feature-card">
-            <span class="feature-icon">🛰️</span>
-            <strong>Satellite & Space</strong>
-            <small>স্যাটেলাইট ও মহাকাশবিষয়ক তথ্য।</small>
-            <span class="coming-soon">সেবা সংযোগ প্রয়োজন</span>
+
+          <div class="feature">
+            <span class="icon">🛰️</span>
+            <strong>Satellite</strong>
+            <small>স্যাটেলাইট তথ্য</small>
           </div>
-          <div class="feature-card">
-            <span class="feature-icon">🧭</span>
+
+          <div class="feature">
+            <span class="icon">🧭</span>
             <strong>Compass</strong>
-            <small>সমর্থিত ডিভাইসে কম্পাস সেন্সর ব্যবহার।</small>
-            <span class="coming-soon">ডিভাইস সমর্থন প্রয়োজন</span>
+            <small>কম্পাস সুবিধা</small>
           </div>
-          <div class="feature-card">
-            <span class="feature-icon">🌱</span>
-            <strong>Climate & Environment</strong>
-            <small>পরিবেশ ও জলবায়ুর তথ্যভিত্তিক সেবা।</small>
-            <span class="coming-soon">ডেটা সংযোগ প্রয়োজন</span>
+
+          <div class="feature">
+            <span class="icon">🌱</span>
+            <strong>Climate</strong>
+            <small>জলবায়ু ও পরিবেশ</small>
           </div>
         </div>
       </div>
@@ -549,63 +465,55 @@
 
     <!-- COMMUNITY -->
     <section id="community" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">👥 AYNA Community</h2>
-        <p>কমিউনিটি পোস্ট ও আলোচনার জন্য Social Feed ব্যবহার করুন।</p>
-        <button class="gold-button" type="button" data-page="home">পোস্ট তৈরি করতে যান</button>
+      <div class="panel">
+        <h2 class="title">👥 AYNA Community</h2>
+        <p>কমিউনিটির পোস্ট দেখতে Social Feed ব্যবহার করুন।</p>
+        <button class="gold-btn" data-page="home">Home Feed</button>
       </div>
     </section>
 
     <!-- MESSENGER -->
     <section id="messenger" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">💬 AYNA Messenger</h2>
-        <p>আপনার মেসেজিং পেজ খুলুন।</p>
-        <a class="gold-button" href="./messenger.html">Messenger খুলুন</a>
-        <p class="notice">
-          মেসেজ, ছবি, অডিও, ভিডিও কল ও ফাইল পাঠানোর সুবিধা চালু করতে
-          Messenger JavaScript, Firebase RTDB, Storage Rules এবং
-          প্রয়োজনীয় অনুমতি সঠিকভাবে সংযুক্ত থাকতে হবে।
-        </p>
+      <div class="panel">
+        <h2 class="title">💬 AYNA Messenger</h2>
+        <p>ব্যক্তিগত মেসেজিং পেজে প্রবেশ করুন।</p>
+        <a href="./messenger.html" class="gold-btn">Open Messenger</a>
       </div>
     </section>
 
     <!-- VIDEO -->
     <section id="video" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">🎥 Video & Live Hub</h2>
-        <p>ভিডিও পোস্ট তৈরি করতে Home পেজের পোস্ট বক্স ব্যবহার করুন।</p>
-        <button class="gold-button" type="button" data-page="home">ভিডিও পোস্ট তৈরি করুন</button>
-        <p class="notice">
-          লাইভ ভিডিও ও ভিডিও কলের জন্য WebRTC, সিগন্যালিং ব্যবস্থা,
-          ব্যবহারকারীর ক্যামেরা-মাইক্রোফোন অনুমতি এবং প্রয়োজনীয় সার্ভার
-          কনফিগারেশন দরকার।
-        </p>
+      <div class="panel">
+        <h2 class="title">🎥 Video & Live Hub</h2>
+        <p>ভিডিও পোস্ট করতে Home পেজের পোস্ট বক্স ব্যবহার করুন।</p>
+        <button class="gold-btn" data-page="home">
+          Create Video Post
+        </button>
       </div>
     </section>
 
     <!-- MARKET -->
     <section id="market" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">🛒 Global Market</h2>
-        <div class="feature-grid">
-          <div class="feature-card">
-            <span class="feature-icon">🛍️</span>
+      <div class="panel">
+        <h2 class="title">🛒 Global Market</h2>
+
+        <div class="grid">
+          <div class="feature">
+            <span class="icon">🛍️</span>
             <strong>Marketplace</strong>
-            <small>পণ্য কেনাবেচার প্ল্যাটফর্ম</small>
-            <span class="coming-soon">মার্কেট মডিউল প্রয়োজন</span>
+            <small>পণ্য কেনাবেচা</small>
           </div>
-          <div class="feature-card">
-            <span class="feature-icon">🥇</span>
-            <strong>Gold & Price</strong>
-            <small>স্বর্ণের দাম ও বাজার তথ্য</small>
-            <span class="coming-soon">লাইভ ডেটা প্রয়োজন</span>
-          </div>
-          <div class="feature-card">
-            <span class="feature-icon">💱</span>
+
+          <div class="feature">
+            <span class="icon">💱</span>
             <strong>Currency</strong>
-            <small>মুদ্রা বিনিময় তথ্য</small>
-            <span class="coming-soon">রেট API প্রয়োজন</span>
+            <small>মুদ্রা বিনিময়</small>
+          </div>
+
+          <div class="feature">
+            <span class="icon">📦</span>
+            <strong>Products</strong>
+            <small>পণ্যের তালিকা</small>
           </div>
         </div>
       </div>
@@ -613,118 +521,82 @@
 
     <!-- NEWS -->
     <section id="news" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">📰 World News Hub</h2>
-        <p>বাংলাদেশ ও বিশ্বের সংবাদ দেখানোর জন্য যাচাইকৃত সংবাদ API বা সংবাদ উৎস সংযুক্ত করতে হবে।</p>
-        <p class="notice">এই পৃষ্ঠা এখনো লাইভ সংবাদ দেখায় না।</p>
+      <div class="panel">
+        <h2 class="title">📰 World News Hub</h2>
+        <p>সংবাদ প্রদর্শনের জন্য যাচাইকৃত News API সংযুক্ত করতে হবে।</p>
       </div>
     </section>
 
     <!-- AI -->
     <section id="ai" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">🤖 AYNA AI Assistant</h2>
-        <p>AI সহকারী, অনুবাদ, লেখা তৈরি, ছবি ও তথ্য বিশ্লেষণের জন্য AI সার্ভিস সংযুক্ত করতে হবে।</p>
+      <div class="panel">
+        <h2 class="title">🤖 AYNA AI Assistant</h2>
 
         <textarea
           id="aiInput"
-          class="form-control"
-          placeholder="আপনি AI-কে কী জিজ্ঞাসা করতে চান?"
+          placeholder="AI-কে প্রশ্ন করুন..."
           disabled
         ></textarea>
 
-        <button class="gold-button" type="button" disabled>
-          AI সেবা সংযুক্ত হলে চালু হবে
+        <button class="gold-btn" type="button" disabled>
+          AI API সংযুক্ত হলে চালু হবে
         </button>
 
-        <div id="aiStatus" aria-live="polite">
-          AI ব্যাকএন্ড/API এখনো এই পৃষ্ঠায় সংযুক্ত করা হয়নি।
-        </div>
+        <p class="muted">
+          AI চালু করতে নিরাপদ Backend/API সংযোগ প্রয়োজন।
+        </p>
       </div>
     </section>
 
-    <!-- TECHNOLOGY / QUANTUM -->
+    <!-- TECHNOLOGY -->
     <section id="technology" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">⚛️ Quantum & Future Technology Hub</h2>
+      <div class="panel">
+        <h2 class="title">⚛️ Technology & Future Hub</h2>
 
-        <div class="feature-grid">
-          <div class="feature-card">
-            <span class="feature-icon">⚛️</span>
-            <strong>Quantum Computing</strong>
-            <small>কোয়ান্টাম কম্পিউটিংয়ের ধারণা ও শিক্ষা</small>
-          </div>
-          <div class="feature-card">
-            <span class="feature-icon">🔐</span>
-            <strong>Quantum Security</strong>
-            <small>কোয়ান্টাম নিরাপত্তা ও ক্রিপ্টোগ্রাফি শিক্ষা</small>
-          </div>
-          <div class="feature-card">
-            <span class="feature-icon">🧠</span>
-            <strong>Artificial Intelligence</strong>
-            <small>AI ও মেশিন লার্নিং</small>
-          </div>
-          <div class="feature-card">
-            <span class="feature-icon">🤖</span>
-            <strong>Robotics</strong>
-            <small>রোবটিক্স ও অটোমেশন</small>
-          </div>
-          <div class="feature-card">
-            <span class="feature-icon">🧬</span>
-            <strong>Biotechnology</strong>
-            <small>জীবপ্রযুক্তি বিষয়ক তথ্য</small>
-          </div>
-          <div class="feature-card">
-            <span class="feature-icon">🛰️</span>
-            <strong>Space Technology</strong>
-            <small>মহাকাশ ও স্যাটেলাইট প্রযুক্তি</small>
-          </div>
+        <div class="grid">
+          <div class="feature">⚛️ <strong>Quantum Computing</strong></div>
+          <div class="feature">🔐 <strong>Cyber Security</strong></div>
+          <div class="feature">🧠 <strong>Artificial Intelligence</strong></div>
+          <div class="feature">🤖 <strong>Robotics</strong></div>
+          <div class="feature">🧬 <strong>Biotechnology</strong></div>
+          <div class="feature">🛰️ <strong>Space Technology</strong></div>
         </div>
-
-        <p class="notice">
-          গুরুত্বপূর্ণ: এই Hub-এ প্রযুক্তি সম্পর্কে তথ্য ও শিক্ষা দেওয়া যেতে পারে।
-          বাস্তব Quantum Computing চালাতে প্রকৃত Quantum Hardware বা
-          অনুমোদিত Quantum Cloud Service-এর সংযোগ প্রয়োজন।
-        </p>
       </div>
     </section>
 
     <!-- PROFILE -->
     <section id="profile" class="page">
-      <div class="section-panel">
-        <h2 class="section-title">👤 My Profile</h2>
+      <div class="panel">
+        <h2 class="title">👤 My Profile</h2>
         <p>আপনার অ্যাকাউন্ট ও প্রোফাইল পরিচালনা করুন।</p>
-        <a class="gold-button" href="./profile.html">আমার প্রোফাইল খুলুন</a>
-        <a class="dark-button" href="./login.html">লগইন</a>
-        <a class="dark-button" href="./register.html">রেজিস্ট্রেশন</a>
+        <a href="./profile.html" class="gold-btn">Open Profile</a>
       </div>
     </section>
 
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-nav" aria-label="নিচের মেনু">
-    <button class="nav-btn active" data-page="home">🏠 হোম</button>
-    <button class="nav-btn" data-page="explore">🌍 বিশ্ব</button>
-    <button class="nav-btn" data-page="community">👥 Feed</button>
-    <button class="nav-btn" data-page="messenger">💬 Chat</button>
-    <button class="nav-btn" data-page="profile">👤 Profile</button>
-  </nav>
-
-  <footer class="section-panel" style="text-align:center;margin-top:12px">
-    <strong style="color:#ffd700">AYNA BOOK</strong>
-    <p class="notice">Connect • Share • Create</p>
-    <p class="notice">© <span id="currentYear"></span> AYNA BOOK</p>
+  <!-- FOOTER -->
+  <footer class="panel">
+    <strong style="color:#ffd700">🌐 AYNA BOOK</strong>
+    <p>Connect • Share • Create</p>
+    <small>© <span id="currentYear"></span> AYNA BOOK</small>
   </footer>
 
 </div>
 
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav" aria-label="নিচের মেনু">
+  <button class="nav-btn active" data-page="home">🏠 Home</button>
+  <button class="nav-btn" data-page="explore">🌍 Explore</button>
+  <button class="nav-btn" data-page="community">👥 Feed</button>
+  <button class="nav-btn" data-page="messenger">💬 Chat</button>
+  <button class="nav-btn" data-page="profile">👤 Profile</button>
+</nav>
+
 <script>
-  // বর্তমান বছর
   document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
-  // Service Worker নিবন্ধন
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js")
@@ -733,7 +605,7 @@
   }
 </script>
 
-<!-- মূল Firebase অ্যাপ -->
+<!-- AYNA BOOK App JavaScript -->
 <script type="module" src="./app.js"></script>
 
 </body>
