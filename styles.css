@@ -1,36 +1,19 @@
 
-/* ============================================================
-   AYNA BOOK ★ MASTER EDITION
+/* ==================================================
+   AYNA BOOK — RESPONSIVE DESIGN
    FILE: style.css
-   DESIGN: 24K GOLD + BLACK + WHITE
-   LAYOUT: 10 RESPONSIVE PAGES
-   ============================================================ */
-
-/* 1. GLOBAL VARIABLES */
+   ================================================== */
 
 :root {
-  --gold: #FFD700;
-  --gold-light: #FFF1A8;
-  --gold-dark: #B8860B;
-  --gold-border: #80651B;
-
-  --black: #050505;
-  --black-soft: #0B0B0D;
-  --panel: #111116;
-  --panel-light: #181820;
-
-  --white: #FFFFFF;
-  --gray: #B8B8B8;
-
-  --blue: #123D75;
-  --blue-light: #1D5AA0;
-
-  --radius: 13px;
-  --shadow: 0 5px 20px rgba(0,0,0,.45);
+  --bg: #090d16;
+  --panel: #111827;
+  --panel2: #172033;
+  --text: #ffffff;
+  --muted: #aab4c5;
+  --gold: #d6b65c;
+  --border: #263247;
+  --blue: #2878ed;
 }
-
-
-/* 2. RESET */
 
 * {
   box-sizing: border-box;
@@ -43,625 +26,345 @@ html {
 }
 
 body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
   min-height: 100vh;
-  background: var(--black);
-  color: var(--white);
-  font-family:
-    "Noto Sans Bengali",
-    "Segoe UI",
-    Arial,
-    sans-serif;
-  font-size: 16px;
-  line-height: 1.65;
-  overflow-x: hidden;
+  padding-bottom: 85px;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  color: var(--gold);
-  text-decoration: none;
-}
-
-
-/* 3. GLOBAL HEADER */
+/* HEADER */
 
 .app-header {
+  height: 58px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0d1421;
+  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
-  z-index: 1000;
-
-  display: grid;
-  grid-template-columns: 48px 1fr 48px;
-  align-items: center;
-
-  width: 100%;
-  min-height: 65px;
-  padding: 8px 12px;
-
-  background: rgba(5,5,5,.97);
-  border-bottom: 1px solid var(--gold-border);
-  box-shadow: var(--shadow);
+  z-index: 100;
 }
 
-.app-header h1 {
-  text-align: center;
-  color: var(--gold);
-  font-size: clamp(19px, 4vw, 25px);
-  font-weight: 900;
+.brand {
+  font-size: 21px;
+  font-weight: 800;
   letter-spacing: .5px;
+  color: var(--text);
 }
 
-.header-button {
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--gold-border);
-  border-radius: 10px;
-  background: var(--blue);
-  color: var(--white);
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* MAIN CONTENT */
+
+.app-content {
+  width: 100%;
+  max-width: 850px;
+  margin: auto;
+  padding: 16px;
+}
+
+.page {
+  display: none;
+  animation: pageShow .2s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+.page h2 {
   font-size: 22px;
+  margin-bottom: 16px;
 }
 
-
-/* 4. PAGE SYSTEM — ONLY ONE PAGE VISIBLE */
-
-#pageViewport {
-  width: 100%;
-  min-height: 70vh;
-  overflow: hidden;
+.page p {
+  color: var(--muted);
+  line-height: 1.7;
 }
 
-.app-page {
-  display: none !important;
-
-  width: 100%;
-  min-height: 72vh;
-
-  padding: 18px;
-
-  background: var(--black);
-  color: var(--white);
-}
-
-.app-page.active {
-  display: block !important;
-  animation: pageFade .25s ease;
-}
-
-@keyframes pageFade {
+@keyframes pageShow {
   from {
     opacity: 0;
-    transform: translateY(7px);
+    transform: translateY(5px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
+/* POST COMPOSER */
 
-/* 5. GOLDEN WELCOME PAGE */
-
-.gold-cover {
-  position: relative;
-  margin: 12px;
-
-  min-height: 78vh;
-
-  border: 2px solid var(--gold-light);
-  border-radius: 18px;
-
-  color: #211700;
-
-  background:
-    radial-gradient(
-      circle at 50% 15%,
-      #FFF8C4 0%,
-      transparent 35%
-    ),
-    linear-gradient(
-      135deg,
-      #805900,
-      #FFD700,
-      #B8860B,
-      #FFF0A0,
-      #A87500
-    );
-
-  box-shadow:
-    inset 0 0 25px rgba(255,255,190,.55),
-    0 0 22px rgba(255,215,0,.25);
-}
-
-.gold-cover-content {
-  width: 100%;
-  max-width: 750px;
-  margin: auto;
-  padding: 55px 18px 35px;
-  text-align: center;
-}
-
-.gold-cover h2 {
-  color: #211700;
-  font-size: clamp(32px, 8vw, 52px);
-  font-weight: 1000;
-  text-shadow: 0 2px 4px #FFF3A0;
-}
-
-.gold-cover h3 {
-  margin: 12px 0;
-  color: #302000;
-  font-size: clamp(17px, 4vw, 25px);
-}
-
-.gold-cover p {
-  margin: 12px 0;
-  color: #211700;
-  font-weight: 700;
-}
-
-.gold-cover a,
-.gold-cover button {
-  display: inline-block;
-  margin: 7px 4px;
-  padding: 13px 20px;
-
-  border: 1px solid #FFF4B0;
-  border-radius: 10px;
-
-  background: #102C55;
-  color: white;
-
-  font-weight: 800;
-  box-shadow: 0 4px 10px #0003;
-}
-
-.gold-cover a:hover,
-.gold-cover button:hover {
-  background: #174C8C;
-  transform: translateY(-2px);
-}
-
-
-/* 6. PAGE TITLES */
-
-.page-title {
-  margin: 8px 0 22px;
-  padding-bottom: 12px;
-
-  text-align: center;
-  color: var(--gold);
-
-  font-size: clamp(21px, 5vw, 29px);
-  font-weight: 900;
-
-  border-bottom: 1px solid var(--gold-border);
-}
-
-
-/* 7. CARDS */
-
-.app-card {
-  width: 100%;
-  margin: 14px 0;
-  padding: 17px;
-
-  border: 1px solid var(--gold-border);
-  border-radius: var(--radius);
-
-  background:
-    linear-gradient(
-      145deg,
-      #151515,
-      #0B0B0D
-    );
-
-  color: var(--white);
-  box-shadow: var(--shadow);
-}
-
-.app-card h3 {
-  margin-bottom: 10px;
-  color: var(--gold);
-  font-size: 19px;
-}
-
-.app-card p {
-  margin: 7px 0;
-}
-
-
-/* 8. INPUTS */
-
-.app-input,
-.app-textarea,
-select {
-  display: block;
-  width: 100%;
-  margin: 9px 0;
-  padding: 13px;
-
-  border: 1px solid var(--gold-border);
-  border-radius: 9px;
-
-  background: #080808;
-  color: var(--white);
-
-  font-size: 16px;
-  outline: none;
-}
-
-.app-input:focus,
-.app-textarea:focus,
-select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(255,215,0,.13);
-}
-
-.app-textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-
-input[type="file"] {
-  padding: 10px;
-  cursor: pointer;
-}
-
-input[type="file"]::file-selector-button {
-  margin-right: 10px;
-  padding: 9px 12px;
-  border: 1px solid var(--gold);
-  border-radius: 7px;
-  background: var(--blue);
-  color: white;
-}
-
-
-/* 9. BUTTONS */
-
-.app-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  min-height: 43px;
-  margin: 6px 3px;
-  padding: 11px 17px;
-
-  border: 1px solid var(--gold);
-  border-radius: 9px;
-
-  background: var(--blue);
-  color: var(--white);
-
-  font-size: 15px;
-  font-weight: 800;
-
-  transition:
-    background .2s ease,
-    transform .2s ease,
-    box-shadow .2s ease;
-}
-
-.app-button:hover {
-  background: var(--blue-light);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px #0008;
-}
-
-.app-button:active {
-  transform: scale(.97);
-}
-
-
-/* 10. MEDIA PREVIEW */
-
-.media-preview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.media-preview img,
-.media-preview video {
-  display: block;
-  width: 100%;
-  max-width: 300px;
-  max-height: 260px;
-  object-fit: contain;
-
-  border: 1px solid var(--gold-border);
-  border-radius: 10px;
-  background: #000;
-}
-
-.media-preview audio {
-  width: 100%;
-  max-width: 400px;
-}
-
-
-/* 11. SOCIAL FEED */
-
-#newsFeed {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.feed-post {
-  width: 100%;
-  padding: 15px;
-
-  border: 1px solid var(--gold-border);
-  border-radius: 12px;
-
+.composer {
   background: var(--panel);
-  color: var(--white);
-  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 13px;
+  margin-bottom: 18px;
 }
 
-.feed-post h3 {
-  color: var(--gold);
-}
-
-.feed-post img,
-.feed-post video {
-  display: block;
-  width: 100%;
-  max-height: 450px;
-  margin: 12px 0;
-  object-fit: contain;
-  border-radius: 10px;
-}
-
-
-/* 12. PROFILE */
-
-#profileName {
-  color: var(--gold);
-  text-align: center;
-  font-size: 23px;
-}
-
-#profileEmail {
-  text-align: center;
-  color: var(--gray);
-  overflow-wrap: anywhere;
-}
-
-#profileQrCanvas {
-  display: block;
-  max-width: 100%;
-  margin: 15px auto;
-  background: white;
-  padding: 8px;
-  border-radius: 8px;
-}
-
-#profilePhotoArea img {
-  display: block;
-  width: 125px;
-  height: 125px;
-  margin: 15px auto;
-  object-fit: cover;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-}
-
-
-/* 13. SEARCH */
-
-#globalSearchPanel {
-  position: relative;
-  z-index: 800;
-  margin: 10px;
-}
-
-
-/* 14. PAGE NAVIGATION */
-
-.page-navigation {
+.composer-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-
-  padding: 10px;
-
-  border-top: 1px solid var(--gold-border);
-  background: #090909;
+  gap: 11px;
+  align-items: flex-start;
 }
 
-.page-indicator {
-  flex: 1;
-  text-align: center;
-  color: var(--gold);
-  font-weight: 800;
-}
-
-
-/* 15. BOTTOM NAVIGATION */
-
-.bottom-navigation {
-  position: sticky;
-  bottom: 0;
-  z-index: 900;
-
+.avatar,
+.profile-avatar {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  border-radius: 50%;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-
-  padding: 8px;
-
-  background: #080808;
-  border-top: 1px solid var(--gold-border);
-}
-
-.bottom-navigation button {
-  min-width: 0;
-  min-height: 43px;
-  padding: 7px 2px;
-
-  border: 1px solid var(--gold-border);
-  border-radius: 8px;
-
-  background: #14213A;
-  color: white;
-
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.bottom-navigation button.active {
-  background: var(--gold);
-  color: #080808;
-  border-color: var(--gold-light);
-}
-
-
-/* 16. MEMBERSHIP */
-
-.membership-price {
-  margin: 5px 0 12px;
-  color: var(--gold);
-  font-size: 25px;
-  font-weight: 900;
-}
-
-
-/* 17. FOOTER */
-
-.app-footer {
-  padding: 22px 12px;
-  text-align: center;
-
-  background: #050505;
-  border-top: 1px solid var(--gold-border);
-
-  color: var(--gray);
-}
-
-.app-footer strong {
-  color: var(--gold);
+  place-items: center;
+  background: linear-gradient(135deg, #d6b65c, #80652c);
+  color: #111;
+  font-weight: bold;
   font-size: 20px;
 }
 
-
-/* 18. ACCESSIBILITY */
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--gold-light);
-  outline-offset: 3px;
+.composer textarea,
+.page textarea {
+  width: 100%;
+  min-height: 75px;
+  resize: vertical;
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
 }
 
-.muted {
-  color: var(--gray);
+textarea::placeholder {
+  color: #9aa5b5;
 }
 
-
-/* 19. TABLET */
-
-@media (min-width: 600px) {
-  .app-page {
-    padding: 25px;
-  }
-
-  .app-card {
-    padding: 22px;
-  }
-
-  .bottom-navigation button {
-    font-size: 14px;
-  }
+textarea:focus {
+  border-color: var(--gold);
 }
 
+.composer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 13px;
+}
 
-/* 20. DESKTOP */
+.media-option {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--panel2);
+  cursor: pointer;
+}
 
-@media (min-width: 900px) {
-  .app-page {
-    max-width: 1050px;
-    margin: 0 auto;
-    padding: 30px;
-  }
+.publish-btn {
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 19px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: auto;
+}
 
-  .gold-cover {
-    max-width: 1100px;
-    margin: 18px auto;
-  }
+.publish-btn:active,
+.nav-btn:active {
+  transform: scale(.95);
+}
 
+/* FEED */
+
+.empty-feed {
+  padding: 35px 15px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+/* PROFILE */
+
+.profile-avatar {
+  width: 85px;
+  height: 85px;
+  font-size: 35px;
+  margin: 20px auto;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 65px;
+  padding: 5px 7px calc(5px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: rgba(13, 20, 33, .97);
+  border-top: 1px solid var(--border);
+  z-index: 200;
+}
+
+.nav-btn {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #aab4c5;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.nav-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.nav-label {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.nav-btn.active {
+  color: var(--gold);
+}
+
+.create-btn .nav-icon {
+  font-size: 26px;
+  color: var(--gold);
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 360px) {
   .app-header {
-    padding-left: 25px;
-    padding-right: 25px;
+    height: 52px;
+    padding: 0 9px;
   }
 
-  .app-button {
-    min-height: 46px;
-    padding: 12px 20px;
-  }
-
-  .bottom-navigation {
-    justify-content: center;
-  }
-
-  .bottom-navigation button {
-    max-width: 180px;
-  }
-}
-
-
-/* 21. SMALL MOBILE */
-
-@media (max-width: 380px) {
-  body {
-    font-size: 15px;
-  }
-
-  .app-page {
-    padding: 12px;
-  }
-
-  .app-card {
-    padding: 12px;
-  }
-
-  .app-header h1 {
+  .brand {
     font-size: 18px;
   }
 
-  .bottom-navigation button {
-    font-size: 10px;
+  .app-content {
+    padding: 11px;
+  }
+
+  .bottom-nav {
+    min-height: 57px;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .nav-btn {
+    height: 46px;
+    gap: 2px;
+  }
+
+  .nav-icon {
+    font-size: 18px;
+  }
+
+  .nav-label {
+    font-size: 9px;
+  }
+
+  .create-btn .nav-icon {
+    font-size: 22px;
   }
 }
 
+/* TABLET */
 
-/* 22. REDUCED MOTION */
+@media (min-width: 600px) {
+  .app-header {
+    height: 66px;
+    padding: 0 25px;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+  .brand {
+    font-size: 24px;
+  }
+
+  .app-content {
+    padding: 22px;
+  }
+
+  .bottom-nav {
+    min-height: 72px;
+  }
+
+  .nav-btn {
+    height: 60px;
+  }
+
+  .nav-icon {
+    font-size: 24px;
+  }
+
+  .nav-label {
+    font-size: 12px;
   }
 }
 
-/* ============================================================
-   END OF AYNA BOOK MASTER STYLE
-   ============================================================ */
+/* DESKTOP */
+
+@media (min-width: 1000px) {
+  body {
+    padding-bottom: 95px;
+  }
+
+  .app-content {
+    max-width: 900px;
+    padding-top: 28px;
+  }
+
+  .bottom-nav {
+    min-height: 78px;
+  }
+
+  .nav-btn {
+    max-width: 130px;
+  }
+
+  .nav-icon {
+    font-size: 27px;
+  }
+
+  .nav-label {
+    font-size: 13px;
+  }
+}
