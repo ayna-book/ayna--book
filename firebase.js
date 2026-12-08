@@ -2,6 +2,7 @@
 /* =========================================================
    AYNA BOOK
    FILE: firebase.js
+   FIREBASE PROJECT: ayna-c4ed8
    FIREBASE SDK: 10.12.2
 
    SERVICES:
@@ -43,7 +44,7 @@ import {
 
 // =========================================================
 // FIREBASE CONFIGURATION
-// Verified against the configuration you provided.
+// FINAL PROJECT: ayna-c4ed8
 // =========================================================
 
 export const firebaseConfig = {
@@ -68,15 +69,17 @@ export const firebaseConfig = {
 };
 
 // =========================================================
-// INITIALIZE FIREBASE
+// 6. INITIALIZE FIREBASE APP
 // =========================================================
 
-export const app = getApps().length
+const existingApps = getApps();
+
+export const app = existingApps.length > 0
   ? getApp()
   : initializeApp(firebaseConfig);
 
 // =========================================================
-// AUTHENTICATION
+// 7. AUTHENTICATION
 // =========================================================
 
 export const auth = getAuth(app);
@@ -87,29 +90,40 @@ export const authPersistenceReady = setPersistence(
 );
 
 // =========================================================
-// CLOUD FIRESTORE
+// 8. CLOUD FIRESTORE
 // =========================================================
 
 export const db = getFirestore(app);
+
 export const firestore = db;
 
 // =========================================================
-// FIREBASE STORAGE
+// 9. FIREBASE STORAGE
 // =========================================================
 
 export const storage = getStorage(app);
 
 // =========================================================
-// REALTIME DATABASE
+// 10. REALTIME DATABASE
 // =========================================================
 
 export const rtdb = getDatabase(app);
+
 export const database = rtdb;
 
 // =========================================================
-// EXPORT DEFAULT
+// 11. PROJECT INFORMATION
+// =========================================================
+
+export const PROJECT_ID = "ayna-c4ed8";
+
+// =========================================================
+// 12. DEFAULT EXPORT
 // =========================================================
 
 export default app;
 
-console.log("AYNA BOOK Firebase initialized successfully.");
+console.log(
+  "AYNA BOOK Firebase App initialized:",
+  PROJECT_ID
+);
