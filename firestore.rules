@@ -4,88 +4,86 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /* =========================================
-       USER PROFILE SECURITY
-       ========================================= */
+    function signedIn() {
+      return request.auth != null;
+    }
 
+    // USER PROFILES
     match /users/{userId} {
+      allow read, create, update, delete:
+        if signedIn()
+        && request.auth.uid == userId;
 
-      // ব্যবহারকারী শুধু নিজের প্রোফাইল পড়তে পারবেন
-      allow read: if request.auth != null
-                  && request.auth.uid == userId;
+      // LOGIN ACTIVITY
+      match /loginActivity/{activityId} {
+        allow read, create:
+          if signedIn()
+          && request.auth.uid == userId;
 
-      // নিজের প্রোফাইল তৈরি
-      allow create: if request.auth != null
-                    && request.auth.uid == userId
-                    && request.resource.data.uid == userId;
-
-      // নিজের প্রোফাইল আপডেট
-      allow update: if request.auth != null
-                    && request.auth.uid == userId
-                    && request.resource.data.uid == userId;
-
-      // প্রোফাইল ডিলিট আপাতত বন্ধ
-      allow delete: if false;
+        allow update, delete: if false;
+      }
     }
 
+    // PUBLIC PROFILES
+    match /publicProfiles/{userId} {
+      allow read: if signedIn();
 
-    /* =========================================
-       SOCIAL POSTS SECURITY
-       ========================================= */
+      allow create, update, delete:
+        if signedIn()
+        && request.auth.uid == userId;
+    }
 
+    // POSTS
     match /posts/{postId} {
+      allow read: if signedIn();
 
-      // Public পোস্ট সবাই পড়তে পারবেন।
-      // Private পোস্ট শুধু পোস্টের মালিক পড়তে পারবেন।
-      allow read: if
-        resource.data.isPublic == true
-        ||
-        (
-          request.auth != null
-          && resource.data.uid == request.auth.uid
-        );
+      allow create:
+        if signedIn()
+        && request.resource.data.uid == request.auth.uid;
 
-
-      // লগইন করা ব্যবহারকারী নিজের পোস্ট তৈরি করতে পারবেন
-      allow create: if
-        request.auth != null
-
-        && request.resource.data.uid == request.auth.uid
-
-        && request.resource.data.text is string
-
-        && request.resource.data.text.size() > 0
-
-        && request.resource.data.text.size() <= 3000
-
-        && request.resource.data.authorName is string
-
-        && request.resource.data.isPublic is bool
-
-        && request.resource.data.createdAt is timestamp;
-
-
-      // পোস্টের মালিক নিজের পোস্ট আপডেট করতে পারবেন
-      allow update: if
-        request.auth != null
-
-        && resource.data.uid == request.auth.uid
-
-        && request.resource.data.uid == resource.data.uid;
-
-
-      // পোস্টের মালিক নিজের পোস্ট মুছতে পারবেন
-      allow delete: if
-        request.auth != null
+      allow update, delete:
+        if signedIn()
         && resource.data.uid == request.auth.uid;
+
+      // COMMENTS
+      match /comments/{commentId} {
+        allow read: if signedIn();
+
+        allow create:
+          if signedIn()
+          && request.resource.data.uid == request.auth.uid;
+
+        allow update, delete:
+          if signedIn()
+          && resource.data.uid == request.auth.uid;
+      }
+
+      // LIKES
+      match /likes/{userId} {
+        allow read: if signedIn();
+
+        allow create, delete:
+          if signedIn()
+          && request.auth.uid == userId;
+
+        allow update: if false;
+      }
     }
 
+    // FOLLOW SYSTEM
+    match /follows/{userId}/following/{targetUid} {
+      allow read: if signedIn();
 
-    /* =========================================
-       DEFAULT SECURITY
-       ========================================= */
+      allow create, delete:
+        if signedIn()
+        && request.auth.uid == userId;
 
-    // অন্য কোনো Collection-এর অনুমতি স্বয়ংক্রিয়ভাবে দেওয়া হবে না।
+      allow update: if false;
+    }
 
+    // DENY EVERYTHING ELSE
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }
