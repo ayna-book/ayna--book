@@ -1,4 +1,10 @@
 
+/* =====================================================
+   AYNA BOOK
+   FILE: firebase.js
+   FIREBASE SDK: 10.12.2
+   ===================================================== */
+
 import {
   initializeApp,
   getApp,
@@ -23,12 +29,7 @@ import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-// =====================================================
-// AYNA BOOK — FIREBASE CONFIGURATION
-// Firebase SDK 10.12.2
-// Project: ayna-c4ed8
-// =====================================================
-
+// Firebase Web App Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyBThepTkkJ2-Pc0DpnZGM9oLNLE8BmXhIY",
   authDomain: "ayna-c4ed8.firebaseapp.com",
@@ -40,61 +41,35 @@ const firebaseConfig = {
   measurementId: "G-K9VV819HKS"
 };
 
-// =====================================================
-// INITIALIZE FIREBASE APP
-// =====================================================
-
+// Initialize Firebase once
 export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-// =====================================================
-// AUTHENTICATION
-// =====================================================
-
+// Firebase services
 export const auth = getAuth(app);
 
-// Keep users signed in across browser sessions.
-export const authPersistenceReady = setPersistence(
-  auth,
-  browserLocalPersistence
-).catch(error => {
-  console.error(
-    "AYNA BOOK Auth Persistence Error:",
-    error
-  );
-
-  // Firebase Auth can still operate with its fallback
-  // persistence if browser storage is unavailable.
-  return false;
-});
-
-// =====================================================
-// FIRESTORE DATABASE
-// =====================================================
-
+// Firestore database
 export const db = getFirestore(app);
 export const firestore = db;
 
-// =====================================================
-// REALTIME DATABASE
-// =====================================================
-
+// Realtime Database
 export const rtdb = getDatabase(app);
 export const database = rtdb;
 
-// =====================================================
-// FIREBASE STORAGE
-// =====================================================
-
+// Firebase Storage
 export const storage = getStorage(app);
 
-// =====================================================
-// DEFAULT EXPORT
-// =====================================================
+// Local login persistence
+export const authPersistenceReady = setPersistence(
+  auth,
+  browserLocalPersistence
+).then(() => {
+  console.log("AYNA BOOK: Authentication persistence ready.");
+  return true;
+}).catch((error) => {
+  console.error("AYNA BOOK persistence error:", error);
+  return false;
+});
 
 export default app;
-
-console.log(
-  "AYNA BOOK Firebase Initialized Successfully."
-);
