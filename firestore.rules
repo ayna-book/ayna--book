@@ -8,80 +8,82 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // USER PROFILES
-    match /users/{userId} {
-      allow read, create, update, delete:
-        if signedIn()
-        && request.auth.uid == userId;
-
-      // LOGIN ACTIVITY
-      match /loginActivity/{activityId} {
-        allow read, create:
-          if signedIn()
-          && request.auth.uid == userId;
-
-        allow update, delete: if false;
-      }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
     }
 
-    // PUBLIC PROFILES
-    match /publicProfiles/{userId} {
+    function validPost() {
+      return request.resource.data.keys().hasAll([
+        'uid',
+        'author',
+        'text',
+        'media',
+        'createdAt'
+      ])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.author is string
+      && request.resource.data.text is string
+      && request.resource.data.text.size() <= 10000
+      && request.resource.data.media is list
+      && request.resource.data.media.size() <= 5;
+    }
+
+    // USER PROFILES
+    match /users/{uid} {
       allow read: if signedIn();
 
-      allow create, update, delete:
-        if signedIn()
-        && request.auth.uid == userId;
+      allow create: if isOwner(uid);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid;
+
+      allow delete: if isOwner(uid);
     }
 
-    // POSTS
+    // POSTS / FEED
     match /posts/{postId} {
       allow read: if signedIn();
 
-      allow create:
-        if signedIn()
-        && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && validPost();
 
-      allow update, delete:
-        if signedIn()
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid;
+
+      allow delete: if signedIn()
         && resource.data.uid == request.auth.uid;
-
-      // COMMENTS
-      match /comments/{commentId} {
-        allow read: if signedIn();
-
-        allow create:
-          if signedIn()
-          && request.resource.data.uid == request.auth.uid;
-
-        allow update, delete:
-          if signedIn()
-          && resource.data.uid == request.auth.uid;
-      }
 
       // LIKES
       match /likes/{userId} {
         allow read: if signedIn();
 
-        allow create, delete:
-          if signedIn()
-          && request.auth.uid == userId;
+        allow create, update: if isOwner(userId)
+          && request.resource.data.uid == request.auth.uid;
 
-        allow update: if false;
+        allow delete: if isOwner(userId);
+      }
+
+      // COMMENTS
+      match /comments/{commentId} {
+        allow read: if signedIn();
+
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000;
+
+        allow update: if signedIn()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid;
+
+        allow delete: if signedIn()
+          && resource.data.uid == request.auth.uid;
       }
     }
 
-    // FOLLOW SYSTEM
-    match /follows/{userId}/following/{targetUid} {
-      allow read: if signedIn();
-
-      allow create, delete:
-        if signedIn()
-        && request.auth.uid == userId;
-
-      allow update: if false;
-    }
-
-    // DENY EVERYTHING ELSE
+    // DEFAULT DENY
     match /{document=**} {
       allow read, write: if false;
     }
