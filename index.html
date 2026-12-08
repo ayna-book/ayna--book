@@ -1,868 +1,153 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta Firebase Authentication, Firestore আর Storage এর ৩টা সমস্যা একসাথে ঠিক করো:
-
-1. Login এ auth/api-key-not-valid এরর আসছে। Firebase Project ayna-c4ed8 এর আসল apiKey দিয়ে .env আর firebase config ঠিক করো।
-
-2. Profile Setup এর সময় Firebase Storage: storage/unknown এরর আসছে। Firebase Storage চালু করো, storageBucket ঠিক করো, আর Storage Rules এ Login করা ইউজারকে read, write permission দাও। ছবি ছাড়াও যাতে Account তৈরি হয়।
-
-3. Login এর পর Firestore Rules অনুমতি দিচ্ছে না। Firestore Rules এমন করো যাতে Login করা ইউজার নিজের প্রোফাইল পড়তে আর লিখতে পারে।
-
-Email/Password Sign-in Enable রাখো। কোনো ভুল apiKey রাখবে না।
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090d">
-  <meta name="description" content="AYNA BOOK (আয়না বুক) - Your Digital World, Your Identity, Your Control. 24K Gold Global Super App.">
-  <title>AYNA BOOK (আয়না বুক) ★ Global Super App</title>
-
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
-
-  <style>
-    :root {
-      --bg-main: #08090d;
-      --bg-card: #141722;
-      --bg-input: #090d18;
-      --bg-btn: #153b70;
-      --gold: #ffd700;
-      --gold-dark: #b8860b;
-      --gold-border: #66501a;
-      --text-main: #ffffff;
-      --text-muted: #b9bdc8;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
-      line-height: 1.55;
-    }
-
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: grid;
-      grid-template-columns: 48px 1fr 48px;
-      align-items: center;
-      min-height: 62px;
-      padding: 8px 12px;
-      background: var(--bg-main);
-      border-bottom: 1px solid var(--gold-dark);
-    }
-
-    .app-header h1 {
-      margin: 0;
-      text-align: center;
-      color: var(--gold);
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .header-button {
-      border: 1px solid #d4af37;
-      border-radius: 10px;
-      background: #14284a;
-      color: #fff;
-      font-size: 20px;
-      padding: 7px;
-      cursor: pointer;
-    }
-
-    .side-drawer {
-      position: fixed;
-      top: 62px;
-      left: 0;
-      width: 285px;
-      max-width: 85vw;
-      height: calc(100vh - 62px);
-      background: #0e121c;
-      border-right: 1px solid var(--gold-dark);
-      padding: 14px;
-      overflow-y: auto;
-      z-index: 120;
-      display: none;
-    }
-
-    .side-drawer.open { display: block; }
-
-    .drawer-link {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: #141928;
-      color: #fff;
-      border: 1px solid #3c3214;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .drawer-link:hover { border-color: var(--gold); color: var(--gold); }
-
-    .app-page {
-      display: none !important;
-      min-height: 75vh;
-      padding: 16px;
-    }
-
-    .app-page.active { display: block !important; }
-
-    .page-title {
-      text-align: center;
-      color: var(--gold);
-      font-size: 24px;
-      margin: 12px 0 20px;
-    }
-
-    .app-card {
-      background: var(--bg-card);
-      border: 1px solid var(--gold-border);
-      border-radius: 15px;
-      padding: 16px;
-      margin: 12px 0;
-    }
-
-    .gold-cover {
-      min-height: 78vh;
-      color: #fff;
-      background:
-        radial-gradient(circle at 50% 25%, #fff3a1 0%, transparent 18%),
-        linear-gradient(135deg, #8b6500, #ffd700, #a87900, #fce889, #8b6500);
-      text-align: center;
-      border-radius: 16px;
-      padding: 35px 16px;
-    }
-
-    .gold-cover h2 {
-      color: #171000;
-      font-size: 32px;
-      margin-bottom: 6px;
-      text-shadow: 0 1px 2px #fff2a6;
-    }
-
-    .gold-cover p { color: #171000; font-weight: bold; margin: 6px 0; }
-    .gold-cover-content { padding-top: 28px; }
-
-    .gold-cover a, .gold-cover button {
-      display: inline-block;
-      margin: 7px;
-      padding: 13px 20px;
-      border-radius: 10px;
-      background: #102b55;
-      color: #fff;
-      border: 1px solid #fff;
-      text-decoration: none;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .app-button {
-      background: var(--bg-btn);
-      color: #fff;
-      border: 1px solid #d4af37;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 15px;
-      cursor: pointer;
-      margin: 5px 3px;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .app-input, .app-textarea, select {
-      width: 100%;
-      background: var(--bg-input);
-      color: #fff;
-      border: 1px solid var(--gold-dark);
-      border-radius: 10px;
-      padding: 12px;
-      margin: 7px 0;
-      font-size: 15px;
-    }
-
-    .app-textarea { min-height: 100px; resize: vertical; }
-
-    .media-preview {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    .media-preview img, .media-preview video {
-      max-width: 100%;
-      max-height: 220px;
-      border-radius: 10px;
-    }
-
-    .pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .pill {
-      background: #1c2235;
-      border: 1px solid #594616;
-      color: #f3dc8a;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
-    }
-
-    details.pillar-box {
-      background: #10131d;
-      border: 1px solid #473812;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin: 8px 0;
-    }
-
-    details.pillar-box summary {
-      cursor: pointer;
-      color: var(--gold);
-      font-weight: bold;
-    }
-
-    details.pillar-box ul {
-      margin: 8px 0 0;
-      padding-left: 18px;
-      color: #d7dbe6;
-      font-size: 14px;
-    }
-
-    .page-navigation {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 12px;
-      background: #0c101b;
-      border-top: 1px solid #80651b;
-    }
-
-    .page-indicator {
-      text-align: center;
-      color: var(--gold);
-      padding: 8px;
-      font-weight: bold;
-    }
-
-    .bottom-navigation {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      padding: 8px;
-      background: var(--bg-main);
-      border-top: 1px solid #80651b;
-      position: sticky;
-      bottom: 0;
-      z-index: 90;
-    }
-
-    .bottom-navigation button {
-      background: #14213a;
-      color: #fff;
-      border: 1px solid #8b7024;
-      border-radius: 9px;
-      padding: 10px 3px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .bottom-navigation button.active {
-      background: var(--gold-dark);
-      color: var(--bg-main);
-      font-weight: bold;
-    }
-
-    .feed-post {
-      background: #191e2e;
-      border: 1px solid var(--gold-border);
-      padding: 14px;
-      border-radius: 13px;
-      margin: 12px 0;
-    }
-
-    .muted { color: var(--text-muted); }
-
-    .app-footer {
-      text-align: center;
-      color: #aeb3c0;
-      padding: 18px;
-      font-size: 13px;
-    }
-
-    @media (min-width: 700px) {
-      .app-page { max-width: 920px; margin: auto; }
-    }
-  </style>
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="AYNA BOOK - Connect, Share, Create">
+  <title>AYNA BOOK</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<header class="app-header">
-  <button class="header-button" id="menuButton" aria-label="Menu" type="button">☰</button>
-  <h1>🌐 AYNA BOOK (আয়না বুক) ★</h1>
-  <button class="header-button" id="globalSearchButton" aria-label="Search" type="button">⌕</button>
-</header>
+  <!-- HEADER -->
+  <header class="app-header">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="brand">AYNA BOOK</div>
+    <div class="header-actions">
+      <button class="icon-btn" aria-label="Search">⌕</button>
+      <button class="icon-btn" aria-label="Notifications">♧</button>
+    </div>
+  </header>
 
-<aside id="sideDrawer" class="side-drawer" aria-label="All Pages">
-  <h3 style="color:var(--gold); margin-top:0;">সব বিভাগ (Pages 1–10)</h3>
-  <button class="drawer-link" type="button" data-page="welcome">1. Gold Cover & Identity</button>
-  <button class="drawer-link" type="button" data-page="home">2. Home & Social Feed</button>
-  <button class="drawer-link" type="button" data-page="explore">3. Explore & Search</button>
-  <button class="drawer-link" type="button" data-page="community">4. Friends & Community</button>
-  <button class="drawer-link" type="button" data-page="messenger">5. AYNA Messenger & Calls</button>
-  <button class="drawer-link" type="button" data-page="video">6. Video, Audio & Live</button>
-  <button class="drawer-link" type="button" data-page="market">7. Marketplace & FinTech</button>
-  <button class="drawer-link" type="button" data-page="news">8. News, Radio & TV</button>
-  <button class="drawer-link" type="button" data-page="ai">9. AYNA AI & Future Tech</button>
-  <button class="drawer-link" type="button" data-page="profile">10. Profile & Full Blueprint</button>
-</aside>
+  <!-- MAIN CONTENT -->
+  <main class="app-content">
 
-<div id="globalSearchPanel" class="app-card" hidden>
-  <input id="globalSearchInput" class="app-input"
-         type="search" placeholder="AYNA BOOK-এ খুঁজুন...">
-  <button class="app-button" id="runGlobalSearchButton" type="button">Search</button>
-  <div id="globalSearchResults" class="muted" style="margin-top:8px;"></div>
-</div>
+    <!-- 1. HOME -->
+    <section class="page active" id="home">
+      <h2>হোম</h2>
 
-<main id="pageViewport">
+      <div class="composer">
+        <div class="composer-top">
+          <div class="avatar">A</div>
+          <textarea id="postText" placeholder="আপনার মনের কথা লিখুন..."></textarea>
+        </div>
 
-  <!-- PAGE 1: GOLD COVER -->
-  <section class="app-page gold-cover active" id="welcomePage" data-page="welcome">
-    <div class="gold-cover-content">
-      <h2>🌐 AYNA BOOK (আয়না বুক)</h2>
-      <p>Your Digital World, Your Identity, Your Control.</p>
-      <p>One Platform. One Identity. Infinite Possibilities.</p>
-      <p>24K GOLD GLOBAL SUPER APP • Connect • Share • Create • আমার দুনিয়া, আমার গল্প</p>
-      <a href="./register.html">নতুন অ্যাকাউন্ট</a>
-      <a href="./login.html">Login</a>
-      <a href="./forgot-password.html">পাসওয়ার্ড ভুলে গেছেন?</a>
-      <div style="margin-top:26px">
-        <button type="button" data-page="home">প্রবেশ করুন →</button>
-        <button type="button" data-page="profile">বিস্তৃত রূপরেখা দেখুন</button>
+        <div class="composer-actions">
+          <label class="media-option">
+            📷 ছবি
+            <input type="file" accept="image/*" hidden>
+          </label>
+
+          <label class="media-option">
+            🎥 ভিডিও
+            <input type="file" accept="video/*" hidden>
+          </label>
+
+          <label class="media-option">
+            🎙️ অডিও
+            <input type="file" accept="audio/*" hidden>
+          </label>
+
+          <button class="publish-btn" id="publishBtn">পোস্ট</button>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- PAGE 2: HOME / SOCIAL FEED -->
-  <section class="app-page" id="homePage" data-page="home">
-    <h2 class="page-title">🏠 Home & Social Feed</h2>
-
-    <div class="app-card">
-      <h3>✍️ নতুন পোস্ট তৈরি করুন</h3>
-      <textarea id="postText" class="app-textarea"
-        placeholder="আপনার মনের কথা লিখুন..."></textarea>
-
-      <label for="postImages">📷 ছবি নির্বাচন করুন</label>
-      <input id="postImages" class="app-input"
-        type="file" accept="image/*" multiple>
-
-      <label for="postVideo">🎬 ভিডিও নির্বাচন করুন</label>
-      <input id="postVideo" class="app-input"
-        type="file" accept="video/*">
-
-      <label for="postAudio">🎵 অডিও নির্বাচন করুন</label>
-      <input id="postAudio" class="app-input"
-        type="file" accept="audio/*">
-
-      <div id="postMediaPreview" class="media-preview"></div>
-
-      <select id="postAudience" class="app-input">
-        <option value="public">🌍 Public</option>
-        <option value="friends">👥 Friends</option>
-        <option value="private">🔒 Only Me</option>
-      </select>
-
-      <button class="app-button" id="publishPostButton" type="button">
-        পোস্ট Publish করুন
-      </button>
-    </div>
-
-    <div class="app-card">
-      <h3>📰 News Feed</h3>
-      <button class="app-button" id="refreshFeedButton" type="button">
-        Refresh Feed
-      </button>
-      <div id="newsFeed">
-        <p class="muted">পোস্ট লোড হচ্ছে...</p>
+      <div id="feed">
+        <div class="empty-feed">
+          <p>এখানে পোস্ট দেখা যাবে।</p>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- PAGE 3: EXPLORE -->
-  <section class="app-page" id="explorePage" data-page="explore">
-    <h2 class="page-title">🌍 Explore & Search</h2>
-    <div class="app-card">
-      <input class="app-input" placeholder="মানুষ, পোস্ট, পৃষ্ঠা খুঁজুন...">
-      <button class="app-button" type="button">খুঁজুন</button>
-    </div>
-    <div class="app-card">
-      <h3>Trending</h3>
-      <p>বিশ্বের জনপ্রিয় পোস্ট ও বিষয় এখানে দেখানো হবে।</p>
-    </div>
-  </section>
+    <!-- 2. EXPLORE -->
+    <section class="page" id="explore">
+      <h2>এক্সপ্লোর</h2>
+      <p>নতুন মানুষ, বিষয় ও কনটেন্ট খুঁজুন।</p>
+    </section>
 
-  <!-- PAGE 4: COMMUNITY -->
-  <section class="app-page" id="communityPage" data-page="community">
-    <h2 class="page-title">👥 Friends & Community</h2>
-    <div class="app-card">
-      <h3>Friends</h3>
-      <p>বন্ধু খুঁজুন, Follow করুন এবং সংযুক্ত থাকুন।</p>
-      <button class="app-button" type="button">বন্ধু খুঁজুন</button>
-    </div>
-    <div class="app-card">
-      <h3>Groups</h3>
-      <p>নিজের কমিউনিটি তৈরি করুন এবং গ্রুপে যোগ দিন।</p>
-      <button class="app-button" type="button">গ্রুপ তৈরি</button>
-    </div>
-  </section>
+    <!-- 3. COMMUNITY -->
+    <section class="page" id="community">
+      <h2>কমিউনিটি</h2>
+      <p>আপনার পছন্দের গ্রুপ ও কমিউনিটি।</p>
+    </section>
 
-  <!-- PAGE 5: MESSENGER -->
-  <section class="app-page" id="messengerPage" data-page="messenger">
-    <h2 class="page-title">💬 AYNA Messenger</h2>
-    <div class="app-card">
-      <p>চ্যাট, ছবি, ভিডিও, ফাইল ও কল সুবিধা।</p>
-      <a class="app-button" href="./messenger.html">Messenger খুলুন</a>
-    </div>
-  </section>
+    <!-- 4. MESSENGER -->
+    <section class="page" id="messenger">
+      <h2>মেসেঞ্জার</h2>
+      <p>বার্তা ও কথোপকথন।</p>
+    </section>
 
-  <!-- PAGE 6: VIDEO / LIVE -->
-  <section class="app-page" id="videoPage" data-page="video">
-    <h2 class="page-title">🎬 Video & Live</h2>
-    <div class="app-card">
-      <h3>Shorts • Reels • Live</h3>
-      <p>ভিডিও দেখা ও লাইভ সম্প্রচারের বিভাগ।</p>
-      <input class="app-input" type="file" accept="video/*">
-    </div>
-  </section>
+    <!-- 5. VIDEO -->
+    <section class="page" id="video">
+      <h2>ভিডিও</h2>
+      <p>ভিডিও ও লাইভ কনটেন্ট।</p>
+    </section>
 
-  <!-- PAGE 7: MARKET -->
-  <section class="app-page" id="marketPage" data-page="market">
-    <h2 class="page-title">🛍️ Marketplace & Business</h2>
-    <div class="app-card">
-      <h3>AYNA Market</h3>
-      <p>পণ্য, সেবা ও ব্যবসায়িক প্রোফাইল।</p>
-      <button class="app-button" type="button">পণ্য যোগ করুন</button>
-    </div>
-  </section>
+    <!-- 6. MARKET -->
+    <section class="page" id="market">
+      <h2>মার্কেট</h2>
+      <p>কেনাবেচা ও পণ্য।</p>
+    </section>
 
-  <!-- PAGE 8: NEWS / RADIO / TV -->
-  <section class="app-page" id="newsPage" data-page="news">
-    <h2 class="page-title">📡 News • Radio • TV</h2>
-    <div class="app-card">
-      <h3>Global News</h3>
-      <p>বাংলাদেশ ও বিশ্বের সংবাদ বিভাগ।</p>
-    </div>
-    <div class="app-card">
-      <h3>Radio & TV</h3>
-      <p>লাইভ রেডিও ও টিভি যুক্ত করার স্থান।</p>
-    </div>
-  </section>
+    <!-- 7. NEWS -->
+    <section class="page" id="news">
+      <h2>নিউজ</h2>
+      <p>দেশ-বিদেশের খবর।</p>
+    </section>
 
-  <!-- PAGE 9: AI -->
-  <section class="app-page" id="aiPage" data-page="ai">
-    <h2 class="page-title">🤖 AYNA AI & Smart Tools</h2>
-    <div class="app-card">
-      <h3>AYNA AI Assistant</h3>
-      <form id="aiForm">
-        <textarea id="aiPrompt" class="app-textarea"
-          placeholder="AI-কে কিছু জিজ্ঞাসা করুন..."></textarea>
-        <button class="app-button" type="submit">AI-কে জিজ্ঞাসা করুন</button>
-        <button class="app-button" id="aiVoiceButton" type="button">
-          🎙️ Voice
-        </button>
-      </form>
-      <div id="aiResponse" aria-live="polite"></div>
-    </div>
-    <div class="app-card">
-      <h3>Smart Tools</h3>
-      <p>QR • Weather • GPS • Radar • World Clock</p>
-    </div>
-  </section>
+    <!-- 8. AI -->
+    <section class="page" id="ai">
+      <h2>AYNA AI</h2>
+      <textarea placeholder="আপনার প্রশ্ন লিখুন..."></textarea>
+      <button class="publish-btn">জিজ্ঞাসা করুন</button>
+    </section>
 
-  <!-- PAGE 10: PROFILE + COMBINED DESCRIPTIONS (1 & 2) -->
-  <section class="app-page" id="profilePage" data-page="profile">
-    <h2 class="page-title">👤 My Profile & Settings</h2>
+    <!-- 9. PROFILE -->
+    <section class="page" id="profile">
+      <h2>আমার প্রোফাইল</h2>
+      <div class="profile-avatar">A</div>
+      <p id="profileName">প্রোফাইল লোড হচ্ছে...</p>
+    </section>
 
-    <div class="app-card">
-      <h3 id="profileName">আপনার নাম</h3>
-      <p id="profileEmail" class="muted">আপনার ইমেইল</p>
-      <a href="./profile.html" class="app-button">সম্পূর্ণ প্রোফাইল</a>
-      <a href="./profile-settings.html" class="app-button">Privacy Settings</a>
-      <canvas id="profileQrCanvas"></canvas>
-      <button class="app-button" id="generateQrButton" type="button">
-        QR তৈরি করুন
-      </button>
-      <button class="app-button" id="logoutButton" type="button">
-        Logout
-      </button>
-      <div style="margin-top:10px;">
-        <h3>Account Types</h3>
-        <p>Personal • Business • VIP • VVIP</p>
-      </div>
-    </div>
+    <!-- 10. TECHNOLOGY HUB -->
+    <section class="page" id="technology">
+      <h2>Technology Hub</h2>
+      <p>আধুনিক প্রযুক্তি ও ভবিষ্যৎ প্রযুক্তির বিভাগ।</p>
+    </section>
 
-    <!-- ডেসক্রিপশন ১: সমন্বিত প্ল্যাটফর্ম রূপরেখা (অধ্যায় ১ – ১৫ ও চূড়ান্ত ঘোষণা) -->
-    <div class="app-card">
-      <h3>📘 AYNA BOOK (আয়না বুক) — সমন্বিত ডিজিটাল প্রযুক্তি প্ল্যাটফর্ম</h3>
-      <p><strong>মূল স্লোগান:</strong> Your Digital World, Your Identity, Your Control.</p>
-      <p class="muted">একটি সমন্বিত, বুদ্ধিমান, নিরাপদ ও বিশ্বমানের ডিজিটাল Ecosystem — One Platform. One Identity. Infinite Possibilities.</p>
+  </main>
 
-      <details class="pillar-box" open>
-        <summary>১. ডিজিটাল পরিচয়, অ্যাকাউন্ট ও ব্যক্তিগত ব্যবস্থাপনা</summary>
-        <ul>
-          <li>কেন্দ্রীয় অ্যাকাউন্ট ও ডিজিটাল পরিচয় ব্যবস্থা; Registration, Login, Logout, Password Recovery ও Gmail Email Verification।</li>
-          <li>Personal Profile, Username, Bio, Profile Picture, Cover Photo, Account Verification ও Digital Identity।</li>
-          <li>Passkey, WebAuthn, FIDO2, Multi-factor Authentication, Biometric Authentication ও Device-bound Credentials।</li>
-          <li>Active Session, Login History, Device Management, Account Recovery, Deactivation ও Deletion।</li>
-          <li>Decentralized Identity, Verifiable Credentials, Personal Data Vault, Single Sign-on, Identity Federation ও Profile Privacy।</li>
-        </ul>
-      </details>
+  <!-- RESPONSIVE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
+    <button class="nav-btn active" data-page="home">
+      <span class="nav-icon">⌂</span>
+      <span class="nav-label">হোম</span>
+    </button>
 
-      <details class="pillar-box">
-        <summary>২. সামাজিক যোগাযোগ, কনটেন্ট ও কমিউনিটি</summary>
-        <ul>
-          <li>Personal ও Public Profile; Friends, Followers, Following, Friend Request, Mutual Friends ও Suggested Connections।</li>
-          <li>Public ও Private Groups/Communities; Text, Image, Video, Album, Link, Poll ও Status Publishing।</li>
-          <li>Personalized ও Chronological News Feed; Like, Reaction, Comment, Reply, Share, Repost, Mention, Tag, Save ও Bookmark।</li>
-          <li>Audience Selection, Content Visibility, Group Admin/Moderator Management, Content Moderation, Spam Detection ও Abuse Prevention।</li>
-          <li>Block, Restrict, Report, Community Safety, AI-powered Content Recommendation ও Knowledge Sharing।</li>
-        </ul>
-      </details>
+    <button class="nav-btn" data-page="explore">
+      <span class="nav-icon">⌕</span>
+      <span class="nav-label">খুঁজুন</span>
+    </button>
 
-      <details class="pillar-box">
-        <summary>৩. যোগাযোগ, ভয়েস, ভিডিও কল ও মেসেজিং</summary>
-        <ul>
-          <li>Unified Communication System: One-to-One ও Group Chat; Text, Emoji, Voice Message ও File Sharing।</li>
-          <li>Message Reply, Edit, Delete, Search, Archive, Typing Indicator, Online Status ও Last Seen।</li>
-          <li>Voice ও Video Calling, Group Conference, Live Audio Rooms, WebSocket ও WebRTC Communication।</li>
-          <li>End-to-End Encryption, Secure Session, Low-latency Voice Transmission, Adaptive Jitter Buffer ও Network Optimization।</li>
-          <li>AI Voice Enhancement, Noise Cancellation, Real-time Speech Translation/Transcription, Speaker Diarization, VAD ও Multi-device Sync।</li>
-        </ul>
-      </details>
+    <button class="nav-btn create-btn" data-page="home">
+      <span class="nav-icon">＋</span>
+      <span class="nav-label">তৈরি</span>
+    </button>
 
-      <details class="pillar-box">
-        <summary>৪. Professional Audio, Sound Engineering ও Music Technology</summary>
-        <ul>
-          <li>High-resolution ও Lossless Audio: 24-bit ও 32-bit Floating-point, 96 kHz ও 192 kHz, FLAC, WAV, ALAC ও Opus।</li>
-          <li>Lossless Playback, High-quality Encoding, Adaptive Bitrate, Intelligent Compression ও Loudness Normalization।</li>
-          <li>3D Spatial Audio, Binaural, Object-based Audio, Virtual Surround, Head Tracking, Immersive Rendering ও Dolby Atmos Content Support।</li>
-          <li>Multi-track Recording, Mixing, Mastering, EQ, Compressor, Limiter, Reverb, Delay, Podcast/Voice-over Studio, Editing ও Sound Library।</li>
-          <li>AI Audio Intelligence: Noise Suppression, Acoustic Echo Cancellation, AGC, Voice Isolation, Source Separation, Neural TTS, ASR, Captioning, Summarization ও Semantic Audio Search।</li>
-        </ul>
-      </details>
+    <button class="nav-btn" data-page="video">
+      <span class="nav-icon">▷</span>
+      <span class="nav-label">ভিডিও</span>
+    </button>
 
-      <details class="pillar-box">
-        <summary>৫. Media, Entertainment, News ও Broadcasting</summary>
-        <ul>
-          <li>Short/Long Video, Vertical Video Feed, Creator Studio, Upload, Editing, Streaming, 4K/8K Compatibility ও HDR/AI Video Enhancement।</li>
-          <li>H.264, H.265, AV1, VVC Codec Support এবং HLS, MPEG-DASH ও Adaptive Bitrate Streaming।</li>
-          <li>Live Video ও Audio Broadcasting; News Center ও Category-based News Feed (দেশীয় ও আন্তর্জাতিক সংবাদ)।</li>
-          <li>Technology, Science, Education, Business, Sports ও Entertainment News; Online Radio, Approved Online TV Channel ও Podcast।</li>
-          <li>Watch History, Playlist, Saved Media, AI Subtitle, Scene Detection, Media Recommendation ও Copyright/Broadcasting License Management।</li>
-        </ul>
-      </details>
+    <button class="nav-btn" data-page="profile">
+      <span class="nav-icon">◉</span>
+      <span class="nav-label">প্রোফাইল</span>
+    </button>
+  </nav>
 
-      <details class="pillar-box">
-        <summary>৬. AYNA AI, Machine Learning ও Intelligent Automation</summary>
-        <ul>
-          <li>কেন্দ্রীয় বুদ্ধিমান সহকারী: LLM, SLM, Generative ও Multimodal AI, Agentic AI ও Multi-Agent Systems।</li>
-          <li>RAG, GraphRAG, Transformer, Mixture of Experts, Deep/Reinforcement/Federated/Continual Learning, Explainable ও Neuro-symbolic AI।</li>
-          <li>On-device AI, Model Quantization, AI Writing/Translation/Summarization/Research, Image/Audio/Video Understanding, STT/TTS ও AI Coding।</li>
-          <li>Autonomous AI Agents, Workflow Automation, Tool/Function Calling, Task Orchestration, Human-in-the-loop, Recommendation, Moderation, Customer Support ও Personal AI Companion।</li>
-          <li>নিরাপত্তা শর্ত: নির্দিষ্ট অনুমতি ও নিরাপত্তা সীমার মধ্যে কাজ করবে; ব্যবহারকারীর অনুমতি ছাড়া সংবেদনশীল কাজ স্বয়ংক্রিয়ভাবে করা যাবে না।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>৭. Global Search, Knowledge Graph ও Intelligent Discovery</summary>
-        <ul>
-          <li>Global ও Federated Search, Semantic ও Vector Search, Hybrid Search, Neural Ranking, Autocomplete ও Query Understanding।</li>
-          <li>Multilingual ও Context-aware Search, Knowledge Graph, Ontology Engineering, Entity Recognition/Resolution ও Intelligent Metadata।</li>
-          <li>Real-time Search Indexing, Personalized Recommendation, Collaborative/Content-based Filtering, Interest Graph, Trending Detection ও Explainability।</li>
-          <li>গোপনীয়তা শর্ত: ব্যবহারকারীর অনুমতি ছাড়া ব্যক্তিগত তথ্য অনুসন্ধানের ফলাফলে প্রকাশ করা যাবে না।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>৮. Marketplace, FinTech ও Digital Business</summary>
-        <ul>
-          <li>Product ও Service Listing, Seller/Business Profile, Search/Filter/Recommendation, Shopping Cart ও Order Management।</li>
-          <li>Payment Gateway, Digital Wallet, Secure Checkout, Tokenized Payments, Multi-currency, Subscription/Recurring Billing ও Payment Reconciliation।</li>
-          <li>Refund/Chargeback Management, Merchant Verification, Fraud Detection, Transaction Risk Scoring, Review/Rating, Customer Support, Creator Monetization, Business Analytics ও Blockchain Verification।</li>
-          <li>অনুমোদিত Payment Gateway ও প্রযোজ্য আর্থিক নীতিমালা অনুযায়ী সব আর্থিক লেনদেন পরিচালিত হবে।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>৯. Digital Tools, IoT, AR/VR ও Future Computing</summary>
-        <ul>
-          <li>Productivity ও Utility: Calculator, Currency/Unit Converter, Calendar, Notes, Reminder, QR, Document Tools, Weather, Map/Location ও File/Translation Tools।</li>
-          <li>IoT ও Edge Computing: Internet of Things, Edge AI/Analytics, MQTT, Real-time Telemetry, Smart Device/Wearable/Smart Home, BLE, Device Identity ও Remote Monitoring।</li>
-          <li>AR, VR ও Spatial Computing: AR/VR, Mixed Reality, WebXR, 3D Avatar, Virtual Meeting Room, Spatial Mapping, Hand/Eye Tracking, Gesture Recognition ও Spatial Anchors।</li>
-          <li>Next-generation Computing: Quantum Research/Simulation/Optimization, Post-Quantum Cryptography, Neuromorphic ও Photonic Computing, HPC/GPU, Parallel/Heterogeneous Processing, Digital Twin ও Autonomous Workspace।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>১০. Cybersecurity, Encryption ও Privacy Protection</summary>
-        <ul>
-          <li>Zero Trust Architecture, AES-256, Elliptic Curve Cryptography, End-to-End Encryption, Perfect Forward Secrecy, Post-Quantum Cryptography, Hybrid Key Exchange ও Key Rotation।</li>
-          <li>Zero-Knowledge Proof, Differential Privacy, Homomorphic Encryption, Secure Multi-Party Computation, Confidential Computing ও Trusted Execution Environment।</li>
-          <li>WAF, IDS/IPS, DDoS/Bot Protection, API Security Gateway, Secrets Management, HSM, Vulnerability Scanning, Supply Chain Security, SIEM, Audit Logging, Consent Management, Anonymization, Erasure ও DLP।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>১১. Cloud Infrastructure, Database ও Networking</summary>
-        <ul>
-          <li>HTML5, CSS3, JavaScript, TypeScript, Component-based Architecture, Firebase Auth/Firestore/Realtime DB/Storage/Functions/Hosting, Cloud Run, REST ও GraphQL।</li>
-          <li>Microservices, Serverless, Kubernetes, Containerization, Service Mesh, Multi/Hybrid Cloud, Auto-scaling, Load Balancing, Distributed Caching, Event-driven, Fault Tolerance/DR ও IaC।</li>
-          <li>SQL, NoSQL, Distributed SQL/NewSQL, Graph, Vector, Time-series, Sharding/Replication, Data Lakehouse/Warehouse, Real-time Pipeline, Stream/CDC, Governance/Lineage ও Automated Backup Verification।</li>
-          <li>HTTP/2, HTTP/3, QUIC, WebTransport, WebSocket, WebRTC, IPv6, DoH/DoT, CDN/Edge Networking, Wi-Fi 7 Optimization, 5G Connectivity, 6G Research ও Adaptive Low-latency Routing।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>১২. Admin Center, Analytics, DevOps ও Platform Reliability</summary>
-        <ul>
-          <li>User/Account Management, Content Moderation, Report/Verification Management, Marketplace Monitoring, RBAC, System Configuration, Security Audit ও Platform Analytics।</li>
-          <li>Git, CI/CD, Automated Build/Testing, API Versioning/Docs, Feature Flags, Blue-green/Canary Deployment, Rollback Automation, Dependency/Container Scanning, SBOM ও SAST/DAST।</li>
-          <li>OpenTelemetry, Distributed Tracing, Centralized Logging/Metrics, APM, Error/Crash Tracking, RUM, Anomaly Detection, SLO/SLI, Chaos/Fault Injection Testing, Circuit Breaker, Graceful Degradation, Multi-region Failover, Automated Incident Response ও Recovery Testing।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>১৩. PWA, Internationalization ও Accessibility</summary>
-        <ul>
-          <li>Progressive Web App, Service Worker, Offline-first Architecture, WebAssembly, WebGPU, Web Workers, Background Sync, Web Push, SSR/Edge Rendering ও Responsive/Adaptive Loading।</li>
-          <li>বাংলা, ইংরেজি ও অন্যান্য ভাষা, RTL Language Support, স্থানীয় সময়/তারিখ/মুদ্রা, Screen Reader, Keyboard Navigation, Text Scaling, Contrast Adjustment, Motion Reduction, Cross-browser Compatibility, Real-time Collaborative Editing ও Cross-platform Sync।</li>
-        </ul>
-      </details>
-
-      <details class="pillar-box">
-        <summary>১৪–১৫. Monetization, বাস্তবায়নের পর্যায় ও প্রযুক্তিগত উন্নয়নের মূলনীতি</summary>
-        <ul>
-          <li><strong>Monetization:</strong> Premium Subscription, অনুমোদিত বিজ্ঞাপন, Business Account, Marketplace Commission, Creator Monetization, Premium AI Services ও Paid Digital Services।</li>
-          <li><strong>বাস্তবায়নের পর্যায়:</strong> ১. Core Platform → ২. Social Platform → ৩. Communication → ৪. Media & Commerce → ৫. Intelligence → ৬. Advanced Technology → ৭. Global Expansion।</li>
-          <li><strong>মূলনীতি:</strong> Security First, Privacy by Design, User First, Performance First, Accessibility for Everyone, Scalable Architecture, Maintainable Codebase, Responsible AI, Transparent Data Governance ও Continuous Testing/Improvement; অভিন্ন Service/Module পুনর্ব্যবহার।</li>
-        </ul>
-      </details>
-
-      <p style="margin-top:12px;"><strong>চূড়ান্ত ঘোষণা:</strong> AYNA BOOK — One Platform. One Identity. Infinite Possibilities. লক্ষ্য শুধু ৫০০টি প্রযুক্তির নাম যুক্ত করা নয়; বরং প্রয়োজনীয় প্রযুক্তিগুলোকে বাস্তবসম্মতভাবে একীভূত করে একটি দ্রুত, নিরাপদ, নির্ভরযোগ্য, সম্প্রসারণযোগ্য ও বিশ্বমানের প্ল্যাটফর্ম তৈরি করা।</p>
-    </div>
-
-    <!-- ডেসক্রিপশন ২: প্রযুক্তি খাতের তালিকা ও ৫০০টি প্রযুক্তির পরিকল্পনা -->
-    <div class="app-card">
-      <h3>⚡ প্রযুক্তি খাতসমূহ ও ৫০০টি প্রযুক্তির পরিকল্পনা</h3>
-      <p class="muted">AYNA BOOK-এর বিস্তৃত প্রযুক্তি ক্ষেত্রসমূহ এবং ৫০০টি আলাদা উন্নত প্রযুক্তির নাম, ব্যবহার ও প্রয়োগ পরিকল্পনার কাঠামো:</p>
-      <div class="pill-list">
-        <span class="pill">Cloud ও Distributed Computing</span>
-        <span class="pill">Quantum Computing</span>
-        <span class="pill">Blockchain ও Web3</span>
-        <span class="pill">Robotics ও Automation</span>
-        <span class="pill">AR, VR ও Spatial Computing</span>
-        <span class="pill">Advanced Database ও Data Engineering</span>
-        <span class="pill">Networking ও 6G</span>
-        <span class="pill">Biometric ও Identity Technology</span>
-        <span class="pill">Voice ও Natural Language Processing</span>
-        <span class="pill">Computer Vision</span>
-        <span class="pill">Smart Search ও Recommendation</span>
-        <span class="pill">FinTech ও Digital Payments</span>
-        <span class="pill">IoT ও Edge Computing</span>
-        <span class="pill">Video ও Media Streaming</span>
-        <span class="pill">Privacy ও Encryption</span>
-        <span class="pill">Developer Tools ও DevOps</span>
-        <span class="pill">Analytics ও Observability</span>
-        <span class="pill">PWA ও Next-Generation Web</span>
-        <span class="pill">Digital Twin</span>
-        <span class="pill">Intelligent Agents</span>
-        <span class="pill">Knowledge Graph</span>
-        <span class="pill">Accessibility Technology</span>
-        <span class="pill">Future Computing Technologies</span>
-      </div>
-      <p style="margin-top:12px;">একটি বিষয় নিশ্চিত করি: আপনি কি ঠিক ৫০০টি আলাদা উন্নত প্রযুক্তির নাম, ব্যবহার ও AYNA BOOK-এ প্রয়োগের পরিকল্পনাসহ চান?</p>
-    </div>
-  </section>
-
-</main>
-
-<div class="page-navigation">
-  <button class="app-button" id="previousPageButton" type="button">
-    ← Previous
-  </button>
-  <div id="pageIndicators" class="page-indicator">Page 1 / 10</div>
-  <button class="app-button" id="nextPageButton" type="button">
-    Next →
-  </button>
-</div>
-
-<nav class="bottom-navigation" aria-label="Main navigation">
-  <button type="button" data-page="home">🏠 Home</button>
-  <button type="button" data-page="explore">🌍 Explore</button>
-  <button type="button" data-page="community">👥 Community</button>
-  <button type="button" data-page="messenger">💬 Chat</button>
-  <button type="button" data-page="profile">👤 Profile</button>
-</nav>
-
-<footer class="app-footer">
-  AYNA BOOK ★ — Connect • Share • Create • Your Digital World, Your Identity, Your Control.
-</footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script type="module" src="./app.js"></script>
-
-<script>
-  const pages = [...document.querySelectorAll(".app-page")];
-  const pageIndicator = document.getElementById("pageIndicators");
-  const bottomButtons = [...document.querySelectorAll(".bottom-navigation button")];
-  const sideDrawer = document.getElementById("sideDrawer");
-  const searchPanel = document.getElementById("globalSearchPanel");
-
-  function showPage(pageName) {
-    const idx = pages.findIndex(p => p.dataset.page === pageName);
-    if (idx === -1) return;
-
-    pages.forEach((p, i) => p.classList.toggle("active", i === idx));
-    pageIndicator.textContent = `Page ${idx + 1} / ${pages.length}`;
-    bottomButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.page === pageName));
-    sideDrawer.classList.remove("open");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  document.addEventListener("click", (e) => {
-    const targetPage = e.target.closest("[data-page]")?.dataset.page;
-    if (targetPage) showPage(targetPage);
-  });
-
-  document.getElementById("previousPageButton")?.addEventListener("click", () => {
-    const currentIdx = pages.findIndex(p => p.classList.contains("active"));
-    const prevIdx = (currentIdx - 1 + pages.length) % pages.length;
-    showPage(pages[prevIdx].dataset.page);
-  });
-
-  document.getElementById("nextPageButton")?.addEventListener("click", () => {
-    const currentIdx = pages.findIndex(p => p.classList.contains("active"));
-    const nextIdx = (currentIdx + 1) % pages.length;
-    showPage(pages[nextIdx].dataset.page);
-  });
-
-  document.getElementById("menuButton")?.addEventListener("click", () => {
-    sideDrawer.classList.toggle("open");
-  });
-
-  document.getElementById("globalSearchButton")?.addEventListener("click", () => {
-    searchPanel.hidden = !searchPanel.hidden;
-    if (!searchPanel.hidden) document.getElementById("globalSearchInput")?.focus();
-  });
-
-  document.getElementById("runGlobalSearchButton")?.addEventListener("click", () => {
-    const q = (document.getElementById("globalSearchInput")?.value || "").trim();
-    const out = document.getElementById("globalSearchResults");
-    if (!out) return;
-    out.textContent = q
-      ? `"${q}" সম্পর্কিত বিষয় AYNA BOOK-এর বিভিন্ন বিভাগ ও ব্লুপ্রিন্টে অনুসন্ধান করা হচ্ছে...`
-      : "অনুগ্রহ করে সার্চ কিওয়ার্ড লিখুন।";
-  });
-
-  // Photo/video/audio selection preview
-  const preview = document.getElementById("postMediaPreview");
-
-  ["postImages", "postVideo", "postAudio"].forEach(id => {
-    const input = document.getElementById(id);
-    input?.addEventListener("change", () => {
-      preview.innerHTML = "";
-      [...document.querySelectorAll(
-        "#postImages, #postVideo, #postAudio"
-      )].forEach(field => {
-        [...(field.files || [])].forEach(file => {
-          const url = URL.createObjectURL(file);
-          let media;
-          if (file.type.startsWith("image/")) {
-            media = document.createElement("img");
-            media.alt = file.name;
-          } else if (file.type.startsWith("video/")) {
-            media = document.createElement("video");
-            media.controls = true;
-          } else if (file.type.startsWith("audio/")) {
-            media = document.createElement("audio");
-            media.controls = true;
-          } else {
-            return;
-          }
-          media.src = url;
-          preview.appendChild(media);
-        });
-      });
-    });
-  });
-
-  // Local feed publish preview
-  document.getElementById("publishPostButton")?.addEventListener("click", () => {
-    const textEl = document.getElementById("postText");
-    const audEl = document.getElementById("postAudience");
-    const feedEl = document.getElementById("newsFeed");
-    const text = (textEl?.value || "").trim();
-    if (!text || !feedEl) return;
-
-    const post = document.createElement("div");
-    post.className = "feed-post";
-    const strong = document.createElement("strong");
-    strong.textContent = "আপনি";
-    const meta = document.createElement("span");
-    meta.className = "muted";
-    meta.textContent = ` • ${audEl?.options[audEl.selectedIndex]?.text || "Public"} • এইমাত্র`;
-    const p = document.createElement("p");
-    p.textContent = text;
-    post.append(strong, meta, p);
-    feedEl.prepend(post);
-    textEl.value = "";
-  });
-
-  // QR generator helper
-  document.getElementById("generateQrButton")?.addEventListener("click", () => {
-    const canvas = document.getElementById("profileQrCanvas");
-    if (!canvas || typeof QRCode === "undefined") return;
-    const holder = document.createElement("div");
-    new QRCode(holder, {
-      text: "AYNA-BOOK-IDENTITY",
-      width: 120,
-      height: 120
-    });
-    const img = holder.querySelector("img");
-    if (img) {
-      const ctx = canvas.getContext("2d");
-      canvas.width = 120;
-      canvas.height = 120;
-      const tempImg = new Image();
-      tempImg.onload = () => ctx.drawImage(tempImg, 0, 0, 120, 120);
-      tempImg.src = img.src;
-    }
-  });
-
-  // AI form placeholder response
-  document.getElementById("aiForm")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const prompt = (document.getElementById("aiPrompt")?.value || "").trim();
-    const res = document.getElementById("aiResponse");
-    if (res) {
-      res.textContent = prompt
-        ? `AYNA AI ("${prompt}"): আপনার অনুরোধটি গৃহীত হয়েছে। লাইভ ব্যাকএন্ড/LLM কানেক্ট হলে পূর্ণ উত্তর এখানে দেখা যাবে।`
-        : "অনুগ্রহ করে একটি প্রশ্ন বা নির্দেশ লিখুন।";
-    }
-  });
-</script>
-
+  <script type="module" src="app.js"></script>
 </body>
 </html>
