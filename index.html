@@ -7,123 +7,83 @@
 
   <title>AYNA BOOK — Connect • Share • Create</title>
 
-  <meta name="description" content="AYNA BOOK — Connect, Share, Create. A global digital social platform.">
-
+  <meta name="description" content="AYNA BOOK — Global Digital Social Platform">
   <meta name="theme-color" content="#080c15">
 
   <link rel="stylesheet" href="./style.css">
   <link rel="manifest" href="./manifest.webmanifest">
 
-  <style>
-    .media-preview {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .media-preview img,
-    .media-preview video {
-      max-width: 100%;
-      width: 180px;
-      max-height: 220px;
-      object-fit: cover;
-      border-radius: 12px;
-    }
-
-    .upload-status {
-      font-size: 13px;
-      margin-top: 8px;
-    }
-
-    .upload-status progress {
-      width: 100%;
-      accent-color: #d4af37;
-    }
-
-    .empty-feed {
-      padding: 24px;
-      text-align: center;
-      color: #aab3c2;
-    }
-
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .media-option {
-      cursor: pointer;
-    }
-
-    .media-option input {
-      display: none;
-    }
-
-    .post-card video,
-    .post-card img {
-      max-width: 100%;
-      border-radius: 12px;
-    }
-
-    .nav-btn {
-      cursor: pointer;
-    }
-
-    button {
-      cursor: pointer;
-    }
-  </style>
 </head>
 
 <body>
 
-  <!-- APP HEADER -->
+  <!-- HEADER -->
   <header class="app-header">
 
-    <button
-      id="menuBtn"
-      class="menu-btn"
-      type="button"
-      aria-label="Menu"
-    >☰</button>
+    <button id="menuBtn" class="icon-btn" type="button"
+      aria-label="Menu">☰</button>
 
-    <div class="brand">
+    <a href="./index.html" class="brand">
       <span class="brand-icon">🌐</span>
       <span>AYNA BOOK</span>
-    </div>
+    </a>
 
     <div class="header-actions">
-      <button type="button" id="notificationBtn" aria-label="Notifications">
-        ♡
-      </button>
+      <button id="notificationBtn" class="icon-btn"
+        type="button" aria-label="Notifications">♡</button>
 
-      <button type="button" id="headerProfileBtn" aria-label="Profile">
-        👤
-      </button>
+      <button id="headerProfileBtn" class="icon-btn"
+        type="button" aria-label="Profile">👤</button>
     </div>
 
   </header>
 
 
-  <!-- MAIN CONTENT -->
+  <!-- MAIN APP -->
   <main class="app-content">
 
-    <!-- HOME PAGE -->
+    <!-- HOME -->
     <section id="home" class="page active">
 
       <div class="welcome-section">
-        <h2>স্বাগতম AYNA BOOK-এ</h2>
+        <h1>স্বাগতম AYNA BOOK-এ</h1>
         <p>Connect • Share • Create</p>
       </div>
 
+
+      <!-- ACCOUNT ACCESS -->
+      <section class="account-access" id="accountAccess">
+
+        <h2>AYNA BOOK Account</h2>
+
+        <p>আপনার অ্যাকাউন্ট তৈরি করুন অথবা লগইন করুন।</p>
+
+        <div class="account-buttons">
+
+          <a href="./register.html" class="account-btn register-btn">
+            📝 Registration
+          </a>
+
+          <a href="./login.html" class="account-btn login-btn">
+            🔐 Login
+          </a>
+
+          <a href="./forgot-password.html" class="account-btn forgot-btn">
+            🔑 Forgot Password?
+          </a>
+
+        </div>
+
+      </section>
+
+
       <!-- POST COMPOSER -->
-      <div class="composer">
+      <section class="composer">
+
+        <h2>নতুন পোস্ট তৈরি করুন</h2>
 
         <div class="composer-header">
+
           <div class="avatar">👤</div>
 
           <textarea
@@ -132,13 +92,10 @@
             maxlength="10000"
             rows="3"
           ></textarea>
+
         </div>
 
-        <div
-          id="mediaPreview"
-          class="media-preview"
-          aria-live="polite"
-        ></div>
+        <div id="mediaPreview" class="media-preview"></div>
 
         <div class="composer-actions">
 
@@ -169,20 +126,14 @@
             >
           </label>
 
-          <button
-            id="publishBtn"
-            type="button"
-          >
+          <button id="publishBtn" class="publish-btn" type="button">
             পোস্ট করুন
           </button>
 
         </div>
 
-        <div
-          id="uploadStatus"
-          class="upload-status"
-          aria-live="polite"
-        ></div>
+        <div id="uploadStatus" class="upload-status"
+          aria-live="polite"></div>
 
         <progress
           id="uploadProgress"
@@ -191,96 +142,65 @@
           hidden
         ></progress>
 
-      </div>
+      </section>
+
 
       <!-- FEED -->
-      <div class="feed-heading">
-        <h3>সবার পোস্ট</h3>
+      <section class="feed-section">
 
-        <button
-          id="refreshFeedBtn"
-          type="button"
-          aria-label="Refresh feed"
-        >
-          ↻
-        </button>
-      </div>
+        <div class="feed-heading">
+          <h2>সবার পোস্ট</h2>
 
-      <div id="feed">
-
-        <div class="empty-feed">
-          পোস্ট লোড হচ্ছে...
+          <button id="refreshFeedBtn" class="icon-btn"
+            type="button" aria-label="Refresh">↻</button>
         </div>
 
-      </div>
+        <div id="feed">
+          <div class="empty-feed">পোস্ট লোড হচ্ছে...</div>
+        </div>
+
+      </section>
 
     </section>
 
 
-    <!-- EXPLORE PAGE -->
+    <!-- EXPLORE -->
     <section id="explore" class="page">
 
       <h2>Explore</h2>
       <p>নতুন মানুষ, পোস্ট ও কমিউনিটি আবিষ্কার করুন।</p>
 
       <div class="feature-grid">
-
-        <button type="button" class="feature-card">
-          🌍 Global Feed
-        </button>
-
-        <button type="button" class="feature-card">
-          🔥 Trending
-        </button>
-
-        <button type="button" class="feature-card">
-          👥 People
-        </button>
-
-        <button type="button" class="feature-card">
-          # Hashtags
-        </button>
-
+        <div class="feature-card">🌍 Global Feed</div>
+        <div class="feature-card">🔥 Trending</div>
+        <div class="feature-card">👥 People</div>
+        <div class="feature-card"># Hashtags</div>
       </div>
 
     </section>
 
 
-    <!-- COMMUNITY PAGE -->
+    <!-- COMMUNITY -->
     <section id="community" class="page">
 
       <h2>Community</h2>
       <p>আপনার পছন্দের মানুষের সঙ্গে যুক্ত থাকুন।</p>
 
       <div class="feature-grid">
-
-        <button type="button" class="feature-card">
-          👥 Groups
-        </button>
-
-        <button type="button" class="feature-card">
-          🤝 Friends
-        </button>
-
-        <button type="button" class="feature-card">
-          ⭐ Followers
-        </button>
-
-        <button type="button" class="feature-card">
-          ➕ Create Group
-        </button>
-
+        <div class="feature-card">👥 Groups</div>
+        <div class="feature-card">🤝 Friends</div>
+        <div class="feature-card">⭐ Followers</div>
+        <div class="feature-card">➕ Create Group</div>
       </div>
 
     </section>
 
 
-    <!-- MESSENGER PAGE -->
+    <!-- MESSENGER -->
     <section id="messenger" class="page">
 
       <h2>AYNA Messenger</h2>
-
-      <p>ব্যক্তিগত যোগাযোগের জন্য Messenger।</p>
+      <p>বন্ধু ও পরিচিতদের সঙ্গে যোগাযোগ করুন।</p>
 
       <a href="./messenger.html" class="feature-card">
         💬 Messenger খুলুন
@@ -289,89 +209,55 @@
     </section>
 
 
-    <!-- VIDEO PAGE -->
+    <!-- VIDEO -->
     <section id="video" class="page">
 
       <h2>Video Hub</h2>
-
-      <p>ভিডিও, লাইভ ও বিনোদনের কেন্দ্র।</p>
+      <p>ভিডিও ও লাইভ সম্প্রচারের কেন্দ্র।</p>
 
       <div class="feature-grid">
-
-        <button type="button" class="feature-card">
-          🎬 Videos
-        </button>
-
-        <button type="button" class="feature-card">
-          🔴 Live Video
-        </button>
-
-        <button type="button" class="feature-card">
-          📺 Watch
-        </button>
-
+        <div class="feature-card">🎬 Videos</div>
+        <div class="feature-card">🔴 Live Video</div>
+        <div class="feature-card">📺 Watch</div>
       </div>
 
     </section>
 
 
-    <!-- MARKET PAGE -->
+    <!-- MARKET -->
     <section id="market" class="page">
 
       <h2>AYNA Market</h2>
-
       <p>পণ্য, ব্যবসা ও মার্কেটপ্লেস।</p>
 
       <div class="feature-grid">
-
-        <button type="button" class="feature-card">
-          🛍️ Marketplace
-        </button>
-
-        <button type="button" class="feature-card">
-          🏪 Business
-        </button>
-
-        <button type="button" class="feature-card">
-          💰 Gold & Market
-        </button>
-
+        <div class="feature-card">🛍️ Marketplace</div>
+        <div class="feature-card">🏪 Business</div>
+        <div class="feature-card">💰 Gold & Market</div>
       </div>
 
     </section>
 
 
-    <!-- NEWS PAGE -->
+    <!-- NEWS -->
     <section id="news" class="page">
 
       <h2>World News</h2>
-
       <p>বাংলাদেশ ও বিশ্বের সংবাদ।</p>
 
       <div class="feature-grid">
-
-        <button type="button" class="feature-card">
-          🇧🇩 Bangladesh
-        </button>
-
-        <button type="button" class="feature-card">
-          🌐 World
-        </button>
-
-        <button type="button" class="feature-card">
-          📰 Latest News
-        </button>
-
+        <div class="feature-card">🇧🇩 Bangladesh</div>
+        <div class="feature-card">🌐 World</div>
+        <div class="feature-card">📰 Latest News</div>
       </div>
 
     </section>
 
 
-    <!-- AI PAGE -->
+    <!-- AI -->
     <section id="ai" class="page">
 
       <h2>AYNA AI</h2>
-
       <p>আপনার ডিজিটাল AI সহকারী।</p>
 
       <div class="ai-box">
@@ -379,10 +265,10 @@
         <textarea
           id="aiPrompt"
           placeholder="আপনার প্রশ্ন লিখুন..."
-          rows="3"
+          rows="4"
         ></textarea>
 
-        <button id="aiSendBtn" type="button">
+        <button id="aiSendBtn" class="publish-btn" type="button">
           AI-কে জিজ্ঞাসা করুন
         </button>
 
@@ -393,7 +279,7 @@
     </section>
 
 
-    <!-- PROFILE PAGE -->
+    <!-- PROFILE -->
     <section id="profile" class="page">
 
       <h2>My Profile</h2>
@@ -403,21 +289,24 @@
         <div class="profile-avatar">👤</div>
 
         <h3 id="profileName">অতিথি</h3>
-
         <p id="profileEmail">লগইন করা হয়নি</p>
 
         <div class="profile-actions">
 
-          <a href="./login.html" class="feature-card">
-            লগইন
+          <a href="./login.html" class="account-btn login-btn">
+            Login
           </a>
 
-          <a href="./register.html" class="feature-card">
-            নিবন্ধন
+          <a href="./register.html" class="account-btn register-btn">
+            Registration
           </a>
 
-          <a href="./profile.html" class="feature-card">
-            প্রোফাইল সম্পাদনা
+          <a href="./profile.html" class="account-btn forgot-btn">
+            Edit Profile
+          </a>
+
+          <a href="./forgot-password.html" class="account-btn forgot-btn">
+            Forgot Password
           </a>
 
         </div>
@@ -427,47 +316,21 @@
     </section>
 
 
-    <!-- TECHNOLOGY PAGE -->
+    <!-- TECHNOLOGY -->
     <section id="technology" class="page">
 
       <h2>Technology Hub</h2>
-
       <p>বর্তমান ও ভবিষ্যতের প্রযুক্তি।</p>
 
       <div class="feature-grid">
-
-        <button type="button" class="feature-card">
-          🤖 Artificial Intelligence
-        </button>
-
-        <button type="button" class="feature-card">
-          ⚛️ Quantum Technology
-        </button>
-
-        <button type="button" class="feature-card">
-          🛰️ Satellite & Radar
-        </button>
-
-        <button type="button" class="feature-card">
-          🌦️ Weather Technology
-        </button>
-
-        <button type="button" class="feature-card">
-          🧬 Biotechnology
-        </button>
-
-        <button type="button" class="feature-card">
-          🚀 Space Technology
-        </button>
-
-        <button type="button" class="feature-card">
-          🔐 Cybersecurity
-        </button>
-
-        <button type="button" class="feature-card">
-          🌐 Web3 Technology
-        </button>
-
+        <div class="feature-card">🤖 Artificial Intelligence</div>
+        <div class="feature-card">⚛️ Quantum Technology</div>
+        <div class="feature-card">🛰️ Satellite & Radar</div>
+        <div class="feature-card">🌦️ Weather Technology</div>
+        <div class="feature-card">🧬 Biotechnology</div>
+        <div class="feature-card">🚀 Space Technology</div>
+        <div class="feature-card">🔐 Cybersecurity</div>
+        <div class="feature-card">🌐 Web3 Technology</div>
       </div>
 
     </section>
@@ -478,47 +341,27 @@
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav" aria-label="Main navigation">
 
-    <button
-      class="nav-btn active"
-      data-page="home"
-      type="button"
-    >
+    <button class="nav-btn active" data-page="home" type="button">
       <span>⌂</span>
       <small>Home</small>
     </button>
 
-    <button
-      class="nav-btn"
-      data-page="explore"
-      type="button"
-    >
+    <button class="nav-btn" data-page="explore" type="button">
       <span>⌕</span>
       <small>Explore</small>
     </button>
 
-    <button
-      class="nav-btn"
-      data-page="community"
-      type="button"
-    >
+    <button class="nav-btn" data-page="community" type="button">
       <span>♧</span>
       <small>Community</small>
     </button>
 
-    <button
-      class="nav-btn"
-      data-page="messenger"
-      type="button"
-    >
+    <button class="nav-btn" data-page="messenger" type="button">
       <span>✉</span>
       <small>Message</small>
     </button>
 
-    <button
-      class="nav-btn"
-      data-page="profile"
-      type="button"
-    >
+    <button class="nav-btn" data-page="profile" type="button">
       <span>♙</span>
       <small>Profile</small>
     </button>
@@ -526,7 +369,7 @@
   </nav>
 
 
-  <!-- APP JAVASCRIPT -->
+  <!-- JAVASCRIPT -->
   <script type="module" src="./app.js"></script>
 
 </body>
