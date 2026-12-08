@@ -1,491 +1,245 @@
 
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090d16">
-  <title>AYNA BOOK — Registration</title>
-  <link rel="stylesheet" href="style.css">
+import { registerUser } from "./auth.js";
 
-  <style>
-    .register-wrapper {
-      max-width: 470px;
-      margin: 25px auto;
-      padding: 22px;
-      background: #111827;
-      border: 1px solid #263247;
-      border-radius: 18px;
-    }
+import {
+  auth,
+  db
+} from "./firebase.js";
 
-    .register-title {
-      text-align: center;
-      font-size: 25px;
-      font-weight: 800;
-      margin-bottom: 7px;
-    }
+import {
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    .register-subtitle {
-      text-align: center;
-      color: #aab4c5;
-      margin-bottom: 22px;
-    }
+import {
+  doc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    .photo-area {
-      text-align: center;
-      margin-bottom: 20px;
-    }
+import {
+  uploadProfilePhoto
+} from "./upload.js";
 
-    .photo-preview {
-      width: 105px;
-      height: 105px;
-      border-radius: 50%;
-      border: 2px solid #d6b65c;
-      object-fit: cover;
-      background: #172033;
-      display: block;
-      margin: 0 auto 12px;
-    }
+// =====================================================
+// AYNA BOOK REGISTRATION + PROFILE PHOTO UPLOAD
+// =====================================================
 
-    .photo-label {
-      display: inline-block;
-      background: #172033;
-      color: #d6b65c;
-      padding: 9px 15px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 13px;
-    }
+const form = document.getElementById("registerForm");
+const photoInput = document.getElementById("profilePhoto");
+const photoPreview = document.getElementById("photoPreview");
+const registerButton = document.getElementById("registerButton");
+const message = document.getElementById("registerMessage");
 
-    .register-wrapper label {
-      display: block;
-      color: #e7eaf0;
-      margin: 14px 0 7px;
-      font-size: 14px;
-    }
+let selectedPhoto = null;
+let previewURL = null;
+let accountCreated = false;
 
-    .register-wrapper input:not([type="checkbox"]) {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #263247;
-      border-radius: 9px;
-      background: #172033;
-      color: white;
-      font-size: 15px;
-      outline: none;
-    }
+// MESSAGE
+function showMessage(text, color = "#ffffff") {
+  message.textContent = text;
+  message.style.color = color;
+  message.style.display = "block";
+}
 
-    .register-wrapper input:focus {
-      border-color: #d6b65c;
-    }
+// PHOTO PREVIEW
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files?.[0];
 
-    .password-line {
-      display: flex;
-      gap: 7px;
-    }
+  if (!file) return;
 
-    .password-line input {
-      flex: 1;
-      min-width: 0;
-    }
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
 
-    .password-toggle {
-      padding: 0 10px;
-      color: white;
-      background: #263247;
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .terms {
-      display: flex;
-      gap: 9px;
-      align-items: flex-start;
-      margin: 18px 0;
-      color: #c5cedb;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .terms input {
-      margin-top: 4px;
-    }
-
-    .register-submit {
-      width: 100%;
-      padding: 13px;
-      border: 0;
-      border-radius: 10px;
-      background: #2878ed;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .register-submit:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-
-    .register-message {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 9px;
-      background: #172033;
-      color: white;
-      overflow-wrap: anywhere;
-      line-height: 1.6;
-    }
-
-    .register-links {
-      text-align: center;
-      margin-top: 18px;
-      font-size: 14px;
-    }
-
-    .register-links a {
-      color: #d6b65c;
-      text-decoration: none;
-    }
-  </style>
-</head>
-
-<body>
-
-<header class="app-header">
-  <a href="index.html" style="color:white;text-decoration:none">
-    ← AYNA BOOK
-  </a>
-</header>
-
-<main class="register-wrapper">
-
-  <h1 class="register-title">AYNA BOOK</h1>
-
-  <p class="register-subtitle">
-    নতুন অ্যাকাউন্ট তৈরি করুন
-  </p>
-
-  <form id="registerForm">
-
-    <!-- PROFILE PHOTO -->
-    <div class="photo-area">
-
-      <img
-        id="photoPreview"
-        class="photo-preview"
-        alt="Profile photo preview"
-        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23172033'/%3E%3Ccircle cx='60' cy='43' r='22' fill='%23aab4c5'/%3E%3Cpath d='M18 115c3-29 20-43 42-43s39 14 42 43' fill='%23aab4c5'/%3E%3C/svg%3E"
-      >
-
-      <label class="photo-label" for="profilePhoto">
-        📷 প্রোফাইল ছবি নির্বাচন
-      </label>
-
-      <input
-        id="profilePhoto"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        hidden
-      >
-
-      <p style="color:#aab4c5;font-size:12px;margin-top:9px">
-        JPG, PNG অথবা WebP · সর্বোচ্চ ৫ MB
-      </p>
-    </div>
-
-    <!-- FULL NAME -->
-    <label for="fullName">পূর্ণ নাম *</label>
-    <input
-      id="fullName"
-      type="text"
-      placeholder="আপনার সম্পূর্ণ নাম"
-      maxlength="80"
-      autocomplete="name"
-      required
-    >
-
-    <!-- EMAIL -->
-    <label for="email">Gmail Address *</label>
-    <input
-      id="email"
-      type="email"
-      placeholder="example@gmail.com"
-      autocomplete="email"
-      required
-    >
-
-    <!-- COUNTRY -->
-    <label for="country">দেশ *</label>
-    <input
-      id="country"
-      type="text"
-      value="Bangladesh"
-      autocomplete="country-name"
-      required
-    >
-
-    <!-- PHONE -->
-    <label for="phone">ফোন নম্বর *</label>
-    <input
-      id="phone"
-      type="tel"
-      placeholder="+8801XXXXXXXXX"
-      autocomplete="tel"
-      required
-    >
-
-    <!-- PASSWORD -->
-    <label for="password">Password *</label>
-
-    <div class="password-line">
-      <input
-        id="password"
-        type="password"
-        placeholder="কমপক্ষে ৮ অক্ষর"
-        minlength="8"
-        maxlength="50"
-        autocomplete="new-password"
-        required
-      >
-
-      <button
-        type="button"
-        class="password-toggle"
-        data-toggle="password"
-      >
-        দেখুন
-      </button>
-    </div>
-
-    <!-- CONFIRM PASSWORD -->
-    <label for="confirmPassword">Confirm Password *</label>
-
-    <div class="password-line">
-      <input
-        id="confirmPassword"
-        type="password"
-        placeholder="আবার Password লিখুন"
-        minlength="8"
-        maxlength="50"
-        autocomplete="new-password"
-        required
-      >
-
-      <button
-        type="button"
-        class="password-toggle"
-        data-toggle="confirmPassword"
-      >
-        দেখুন
-      </button>
-    </div>
-
-    <!-- TERMS -->
-    <div class="terms">
-      <input id="terms" type="checkbox" required>
-
-      <label for="terms" style="margin:0">
-        আমি AYNA BOOK-এর নিয়মনীতি ও Privacy Policy
-        মেনে নিচ্ছি।
-      </label>
-    </div>
-
-    <button
-      id="registerButton"
-      class="register-submit"
-      type="submit"
-    >
-      অ্যাকাউন্ট তৈরি করুন
-    </button>
-
-    <div
-      id="registerMessage"
-      class="register-message"
-      role="status"
-      aria-live="polite"
-    ></div>
-
-  </form>
-
-  <div class="register-links">
-    আগে থেকেই অ্যাকাউন্ট আছে?
-    <a href="login.html">Login করুন</a>
-  </div>
-
-</main>
-
-<script type="module">
-  import { registerUser } from "./auth.js";
-
-  const form = document.getElementById("registerForm");
-  const photoInput = document.getElementById("profilePhoto");
-  const photoPreview = document.getElementById("photoPreview");
-  const registerButton = document.getElementById("registerButton");
-  const message = document.getElementById("registerMessage");
-
-  let selectedPhoto = null;
-  let previewURL = null;
-
-  function showMessage(text) {
-    message.textContent = text;
-    message.style.display = "block";
+  if (!allowedTypes.includes(file.type)) {
+    showMessage("JPG, PNG অথবা WebP ছবি নির্বাচন করুন।");
+    photoInput.value = "";
+    selectedPhoto = null;
+    return;
   }
 
-  // PHOTO PREVIEW
+  if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+    showMessage("ছবির আকার সর্বোচ্চ ৫ MB হতে পারবে।");
+    photoInput.value = "";
+    selectedPhoto = null;
+    return;
+  }
 
-  photoInput.addEventListener("change", () => {
-    const file = photoInput.files?.[0];
+  selectedPhoto = file;
 
-    if (!file) return;
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+  }
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
+  previewURL = URL.createObjectURL(file);
+  photoPreview.src = previewURL;
 
-    if (!allowedTypes.includes(file.type)) {
-      showMessage("JPG, PNG অথবা WebP ছবি নির্বাচন করুন।");
-      photoInput.value = "";
-      selectedPhoto = null;
-      return;
+  message.style.display = "none";
+});
+
+// PASSWORD SHOW / HIDE
+document.querySelectorAll("[data-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(
+      button.dataset.toggle
+    );
+
+    const show = input.type === "password";
+
+    input.type = show ? "text" : "password";
+    button.textContent = show ? "লুকান" : "দেখুন";
+  });
+});
+
+// REGISTRATION
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (accountCreated) {
+    showMessage(
+      "অ্যাকাউন্ট তৈরি হয়েছে। Login পেজে গিয়ে প্রবেশ করুন।"
+    );
+    return;
+  }
+
+  const fullName =
+    document.getElementById("fullName").value.trim();
+
+  const email =
+    document.getElementById("email").value.trim().toLowerCase();
+
+  const country =
+    document.getElementById("country").value.trim();
+
+  const phone =
+    document.getElementById("phone").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+  if (!fullName || !email || !country || !phone) {
+    showMessage("সব প্রয়োজনীয় তথ্য পূরণ করুন।");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("দুটি Password এক নয়।");
+    return;
+  }
+
+  if (password.length < 8 || password.length > 50) {
+    showMessage("Password ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।");
+    return;
+  }
+
+  if (!document.getElementById("terms").checked) {
+    showMessage("নিয়মনীতি গ্রহণ করুন।");
+    return;
+  }
+
+  registerButton.disabled = true;
+
+  try {
+    registerButton.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
+
+    // STEP 1: CREATE FIREBASE ACCOUNT
+    const result = await registerUser({
+      fullName,
+      email,
+      password
+    });
+
+    if (!result || !result.success || !result.user) {
+      throw new Error(
+        result?.error || "অ্যাকাউন্ট তৈরি করা যায়নি।"
+      );
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      showMessage("ছবির সাইজ ৫ MB-এর বেশি হতে পারবে না।");
-      photoInput.value = "";
-      selectedPhoto = null;
-      return;
+    const user = result.user;
+    accountCreated = true;
+
+    let photoURL = "";
+
+    // STEP 2: UPLOAD PROFILE PHOTO
+    if (selectedPhoto) {
+      registerButton.textContent = "প্রোফাইল ছবি আপলোড হচ্ছে...";
+
+      const uploadResult = await uploadProfilePhoto(
+        selectedPhoto,
+        percent => {
+          registerButton.textContent =
+            `ছবি আপলোড হচ্ছে ${percent}%`;
+        }
+      );
+
+      photoURL = uploadResult.url;
+
+      // STEP 3: UPDATE AUTH PROFILE
+      await updateProfile(user, {
+        displayName: fullName,
+        photoURL: photoURL
+      });
+
+    } else {
+      await updateProfile(user, {
+        displayName: fullName
+      });
     }
 
-    selectedPhoto = file;
+    // STEP 4: SAVE PROFILE DATA IN FIRESTORE
+    registerButton.textContent = "তথ্য সংরক্ষণ হচ্ছে...";
+
+    await updateDoc(doc(db, "users", user.uid), {
+      fullName,
+      email,
+      country,
+      phone,
+      photoURL,
+      updatedAt: new Date().toISOString()
+    });
+
+    // STEP 5: SUCCESS
+    showMessage(
+      "অ্যাকাউন্ট তৈরি সফল হয়েছে! আপনার Gmail Inbox অথবা Spam ফোল্ডার থেকে Verification সম্পন্ন করুন।",
+      "#70e5a0"
+    );
+
+    form.reset();
+    selectedPhoto = null;
 
     if (previewURL) {
       URL.revokeObjectURL(previewURL);
+      previewURL = null;
     }
 
-    previewURL = URL.createObjectURL(file);
-    photoPreview.src = previewURL;
-    message.style.display = "none";
-  });
+    photoPreview.src =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23172033'/%3E%3Ccircle cx='60' cy='43' r='22' fill='%23aab4c5'/%3E%3Cpath d='M18 115c3-29 20-43 42-43s39 14 42 43' fill='%23aab4c5'/%3E%3C/svg%3E";
 
-  // SHOW / HIDE PASSWORD
+  } catch (error) {
+    console.error("AYNA BOOK Registration Error:", error);
 
-  document.querySelectorAll("[data-toggle]").forEach(button => {
-    button.addEventListener("click", () => {
-      const input = document.getElementById(
-        button.dataset.toggle
-      );
-
-      const hidden = input.type === "password";
-
-      input.type = hidden ? "text" : "password";
-      button.textContent = hidden ? "লুকান" : "দেখুন";
-    });
-  });
-
-  // REGISTRATION
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const fullName =
-      document.getElementById("fullName").value.trim();
-
-    const email =
-      document.getElementById("email").value.trim();
-
-    const country =
-      document.getElementById("country").value.trim();
-
-    const phone =
-      document.getElementById("phone").value.trim();
-
-    const password =
-      document.getElementById("password").value;
-
-    const confirmPassword =
-      document.getElementById("confirmPassword").value;
-
-    if (password !== confirmPassword) {
-      showMessage("দুটি Password এক নয়।");
-      return;
-    }
-
-    if (!document.getElementById("terms").checked) {
-      showMessage("নিয়মনীতি গ্রহণ করুন।");
-      return;
-    }
-
-    registerButton.disabled = true;
-    registerButton.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
-
-    try {
-      const result = await registerUser({
-        fullName,
-        email,
-        password
-      });
-
-      if (!result.success) {
-        showMessage(result.error);
-        return;
-      }
-
-      // Extra profile information is saved only after
-      // the Firebase account has been created.
-
-      try {
-        const { db } = await import("./firebase.js");
-
-        const { doc, updateDoc } = await import(
-          "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
-        );
-
-        await updateDoc(doc(db, "users", result.user.uid), {
-          country,
-          phone
-        });
-
-      } catch (profileError) {
-        console.error(
-          "Additional profile data error:",
-          profileError
-        );
-
-        showMessage(
-          "অ্যাকাউন্ট তৈরি হয়েছে, তবে অতিরিক্ত প্রোফাইল তথ্য সংরক্ষণ হয়নি।"
-        );
-        return;
-      }
-
+    if (accountCreated) {
       showMessage(
-        "অ্যাকাউন্ট তৈরি হয়েছে! আপনার Gmail-এর Inbox বা Spam ফোল্ডার থেকে Verification সম্পন্ন করুন।"
+        "Firebase অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু ছবি অথবা অতিরিক্ত প্রোফাইল তথ্য সংরক্ষণে সমস্যা হয়েছে। একই ইমেইল দিয়ে আবার Registration করবেন না। Login করে প্রোফাইল আপডেট করতে হবে।",
+        "#ffb86b"
       );
-
-      form.reset();
-      selectedPhoto = null;
-
-      if (previewURL) {
-        URL.revokeObjectURL(previewURL);
-        previewURL = null;
-      }
-
-      photoInput.value = "";
-
-    } catch (error) {
-      showMessage(error.message || "Registration ব্যর্থ হয়েছে।");
-
-    } finally {
-      registerButton.disabled = false;
-      registerButton.textContent = "অ্যাকাউন্ট তৈরি করুন";
+    } else {
+      showMessage(
+        error.message || "Registration ব্যর্থ হয়েছে।",
+        "#ff7777"
+      );
     }
-  });
-</script>
 
-</body>
-</html>
+  } finally {
+    registerButton.disabled = accountCreated;
+    registerButton.textContent = accountCreated
+      ? "অ্যাকাউন্ট তৈরি হয়েছে"
+      : "অ্যাকাউন্ট তৈরি করুন";
+  }
+});
+
+console.log("AYNA BOOK Registration System Ready.");
