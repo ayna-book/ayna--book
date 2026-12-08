@@ -4,19 +4,16 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // AUTHENTICATION
     function signedIn() {
       return request.auth != null;
     }
 
-    // OWNER CHECK
     function isOwner(uid) {
       return signedIn()
         && request.auth.uid == uid;
     }
 
-    // PROFILE IMAGE VALIDATION
-    function validProfileImage() {
+    function validImage() {
       return request.resource != null
         && request.resource.size > 0
         && request.resource.size < 5 * 1024 * 1024
@@ -25,7 +22,6 @@ service firebase.storage {
         );
     }
 
-    // POST IMAGE VALIDATION
     function validPostImage() {
       return request.resource != null
         && request.resource.size > 0
@@ -35,8 +31,7 @@ service firebase.storage {
         );
     }
 
-    // POST VIDEO VALIDATION
-    function validPostVideo() {
+    function validVideo() {
       return request.resource != null
         && request.resource.size > 0
         && request.resource.size < 50 * 1024 * 1024
@@ -45,28 +40,20 @@ service firebase.storage {
         );
     }
 
-    // ==========================================
     // PROFILE PHOTOS
     // profilePhotos/{uid}/{fileName}
-    // ==========================================
-
     match /profilePhotos/{uid}/{fileName} {
-
       allow read: if signedIn();
 
       allow create, update: if isOwner(uid)
-        && validProfileImage();
+        && validImage();
 
       allow delete: if isOwner(uid);
     }
 
-    // ==========================================
     // POST IMAGES
     // postMedia/images/{uid}/{fileName}
-    // ==========================================
-
     match /postMedia/images/{uid}/{fileName} {
-
       allow read: if signedIn();
 
       allow create, update: if isOwner(uid)
@@ -75,25 +62,18 @@ service firebase.storage {
       allow delete: if isOwner(uid);
     }
 
-    // ==========================================
     // POST VIDEOS
     // postMedia/videos/{uid}/{fileName}
-    // ==========================================
-
     match /postMedia/videos/{uid}/{fileName} {
-
       allow read: if signedIn();
 
       allow create, update: if isOwner(uid)
-        && validPostVideo();
+        && validVideo();
 
       allow delete: if isOwner(uid);
     }
 
-    // ==========================================
-    // DENY EVERYTHING ELSE
-    // ==========================================
-
+    // DENY ALL OTHER FILES
     match /{allPaths=**} {
       allow read, write: if false;
     }
