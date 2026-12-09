@@ -1,146 +1,281 @@
 
+/* AYNA BOOK - Golden Login Page */
+
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
+html,
 body {
-  font-family: Arial, sans-serif;
-  font-size: 20px;
-  color: #ffffff;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 20% 20%, #fff0a0 0%, transparent 35%),
-    radial-gradient(ellipse at 80% 70%, #f4d36b 0%, transparent 40%),
-    linear-gradient(135deg, #8c6410, #e2bd45, #9b7016, #f4d878);
-  background-attachment: fixed;
+  min-height: 100%;
 }
 
-.login-page {
+.auth-body {
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  margin: 0;
   padding: 20px;
+
+  display: grid;
+  place-items: center;
+
+  color: #ffffff;
+
+  /* Metallic gold background */
+  background:
+    radial-gradient(
+      ellipse at 15% 15%,
+      rgba(255, 245, 190, .85),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(255, 225, 120, .65),
+      transparent 40%
+    ),
+    repeating-linear-gradient(
+      115deg,
+      rgba(255,255,255,.08) 0px,
+      rgba(255,255,255,.02) 3px,
+      transparent 7px,
+      transparent 13px
+    ),
+    linear-gradient(
+      135deg,
+      #805b0b,
+      #d5ad32,
+      #f3dc83,
+      #a87912,
+      #e7c653,
+      #805b0b
+    );
+
+  background-attachment: fixed;
+  font: 400 20px/1.55 Arial, "Noto Sans Bengali", sans-serif;
 }
 
-.login-card {
-  width: 100%;
-  max-width: 480px;
-  padding: 30px 24px;
-  text-align: center;
+/* Login card */
+
+.auth-card {
+  width: min(100%, 520px);
+  padding: 28px 24px;
+
+  color: #ffffff;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 224, 116, .95),
+      rgba(176, 126, 19, .97),
+      rgba(225, 187, 65, .96)
+    );
+
   border: 2px solid #fff1a6;
-  background: linear-gradient(
-    145deg,
-    rgba(218, 177, 55, 0.94),
-    rgba(139, 96, 12, 0.96),
-    rgba(221, 183, 65, 0.94)
-  );
-  box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  border-radius: 0;
+
+  box-shadow:
+    0 15px 40px rgba(0,0,0,.35),
+    inset 0 2px 5px rgba(255,255,255,.5);
 }
 
-h1 {
-  font-size: 60px;
+/* Brand */
+
+.auth-card .brand {
   color: #ffffff;
-  font-weight: 800;
+  font-size: clamp(38px, 10vw, 60px);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
   overflow-wrap: anywhere;
+  margin-bottom: 15px;
 }
 
-h2 {
-  font-size: 20px;
+/* Headings and text */
+
+.auth-card h1,
+.auth-card h2,
+.auth-card p,
+.auth-card .muted,
+.auth-card .separator {
   color: #ffffff;
-  margin: 15px 0 25px;
 }
 
-label {
+.auth-card h1 {
+  font-size: 25px;
+  text-align: center;
+}
+
+.auth-card p {
+  font-size: 20px;
+}
+
+.auth-card .tiny {
+  font-size: 16px;
+}
+
+/* Labels */
+
+.auth-card label {
   display: block;
-  text-align: left;
-  font-size: 20px;
+  margin: 16px 0;
   color: #ffffff;
-  margin: 18px 0 8px;
+  font-size: 20px;
+  text-align: left;
 }
 
-input {
+/* White input boxes with black text */
+
+.auth-card input,
+.auth-card input[type="email"],
+.auth-card input[type="password"],
+.auth-card input[type="text"] {
+  display: block;
   width: 100%;
-  min-width: 0;
-  height: 50px;
-  padding: 10px;
+  min-height: 50px;
+  margin-top: 7px;
+  padding: 11px 13px;
+
   background: #ffffff;
   color: #111111;
+
   border: 2px solid #ffffff;
   border-radius: 0;
+
   font-size: 20px;
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-input::placeholder {
+.auth-card input::placeholder {
   color: #333333;
   opacity: 1;
 }
 
+/* Password visibility control, if added to HTML */
+
 .password-box {
   display: flex;
+  width: 100%;
   background: #ffffff;
 }
 
 .password-box input {
   flex: 1;
+  min-width: 0;
 }
 
 .password-box button {
   width: 50px;
+  min-width: 50px;
   height: 50px;
-  border: 2px solid #ffffff;
-  background: #ffffff;
+  padding: 0;
+
   color: #111111;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.forgot-btn {
-  display: block;
-  margin: 14px 0 20px auto;
-  padding: 5px;
-  background: transparent;
-  color: #ffffff;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.gold-button {
-  display: block;
-  width: 100%;
-  min-height: 50px;
-  margin-top: 14px;
-  padding: 10px;
-  background: linear-gradient(135deg, #a77913, #e1b943);
+  background: #ffffff;
   border: 2px solid #ffffff;
   border-radius: 0;
+
+  font-size: 22px;
+}
+
+/* Buttons */
+
+.auth-card button,
+.auth-card .gold-btn,
+.auth-card .secondary {
+  min-height: 50px;
+  padding: 10px 14px;
+
   color: #ffffff;
+
+  background:
+    linear-gradient(
+      135deg,
+      #8a610d,
+      #d4af37,
+      #f0d77b,
+      #a87912
+    );
+
+  border: 2px solid #ffffff;
+  border-radius: 0;
+
   font-size: 20px;
-  font-weight: bold;
+  font-weight: 700;
+
   cursor: pointer;
 }
 
-.gold-button:hover {
-  background: #8e6410;
+.auth-card .full {
+  display: block;
+  width: 100%;
+  margin-top: 13px;
 }
 
-#message {
-  margin-top: 15px;
+.auth-card button:hover {
+  filter: brightness(1.12);
+}
+
+.auth-card button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Forgot password */
+
+.auth-card .forgot-btn {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 5px;
+
   color: #ffffff;
+  background: transparent;
+  border: 0;
+
+  text-align: right;
+  text-decoration: underline;
   font-size: 20px;
 }
 
-@media (max-width: 420px) {
-  h1 {
-    font-size: clamp(36px, 12vw, 60px);
+/* Separator */
+
+.auth-card .separator {
+  margin: 20px 0;
+  text-align: center;
+  font-size: 20px;
+}
+
+/* Status */
+
+.auth-card .status {
+  color: #ffffff;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* Keyboard focus */
+
+.auth-card input:focus,
+.auth-card button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Mobile */
+
+@media (max-width: 550px) {
+  .auth-body {
+    padding: 12px;
   }
 
-  .login-card {
-    padding: 24px 16px;
+  .auth-card {
+    padding: 22px 16px;
+  }
+
+  .auth-card .brand {
+    font-size: clamp(36px, 11vw, 60px);
+  }
+
+  .auth-card input {
+    font-size: 20px;
   }
 }
