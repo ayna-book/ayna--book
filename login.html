@@ -4,248 +4,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090d16">
   <title>AYNA BOOK — Login</title>
-  <link rel="stylesheet" href="./style.css">
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #090d16;
-      color: #f5f5f5;
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .login-wrapper {
-      width: 100%;
-      max-width: 480px;
-    }
-
-    .login-card {
-      background: #111827;
-      border: 1px solid #293449;
-      border-radius: 24px;
-      padding: 32px 25px;
-      box-shadow: 0 15px 45px rgba(0,0,0,.35);
-    }
-
-    .login-title {
-      text-align: center;
-      font-size: 34px;
-      color: #d4af37;
-      margin: 5px 0 12px;
-    }
-
-    .login-subtitle {
-      text-align: center;
-      font-size: 19px;
-      color: #cbd5e1;
-      margin-bottom: 35px;
-    }
-
-    .form-group { margin-bottom: 22px; }
-
-    .form-group label {
-      display: block;
-      font-size: 18px;
-      margin-bottom: 10px;
-      color: #f1f5f9;
-    }
-
-    .form-group input {
-      width: 100%;
-      min-width: 0;
-      padding: 16px;
-      border-radius: 14px;
-      border: 1px solid #334155;
-      background: #192337;
-      color: white;
-      font-size: 17px;
-      outline: none;
-    }
-
-    .form-group input:focus {
-      border-color: #d4af37;
-      box-shadow: 0 0 0 2px rgba(212,175,55,.15);
-    }
-
-    .password-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .password-row input { flex: 1; }
-
-    .show-password {
-      padding: 0 14px;
-      border: 1px solid #334155;
-      background: #192337;
-      color: white;
-      border-radius: 12px;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .remember-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 20px 0 25px;
-      font-size: 17px;
-      color: #e2e8f0;
-    }
-
-    .remember-row input {
-      width: 20px;
-      height: 20px;
-      accent-color: #2878ed;
-    }
-
-    .login-button {
-      width: 100%;
-      min-height: 58px;
-      border: none;
-      border-radius: 14px;
-      background: #2878ed;
-      color: white;
-      font-size: 20px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .login-button:disabled {
-      opacity: .65;
-      cursor: not-allowed;
-    }
-
-    #loginMessage {
-      display: none;
-      margin-top: 20px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #192337;
-      color: #ffb4b4;
-      overflow-wrap: anywhere;
-      line-height: 1.6;
-      font-size: 15px;
-    }
-
-    .login-links {
-      margin-top: 30px;
-      text-align: center;
-      line-height: 2.5;
-    }
-
-    .login-links a {
-      color: #d4af37;
-      text-decoration: none;
-      font-size: 17px;
-    }
-
-    .login-links a:hover { text-decoration: underline; }
-
-    @media (max-width: 380px) {
-      .login-card { padding: 25px 16px; }
-      .login-title { font-size: 28px; }
-      .password-row { flex-wrap: wrap; }
-      .show-password { min-height: 48px; }
-    }
-  </style>
+  <link rel="stylesheet" href="login.css">
 </head>
-
 <body>
-  <main class="login-wrapper">
+
+  <main class="login-page">
     <section class="login-card">
-      <h1 class="login-title">AYNA BOOK</h1>
 
-      <p class="login-subtitle">
-        আপনার অ্যাকাউন্টে প্রবেশ করুন
-      </p>
+      <h1>AYNA BOOK</h1>
+      <h2>আমার পৃথিবী, আমার গল্প।</h2>
 
-      <form id="loginForm" autocomplete="on">
-        <div class="form-group">
-          <label for="email">Gmail Address</label>
+      <form id="loginForm">
+
+        <label for="email">ইমেইল ঠিকানা</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="আপনার ইমেইল লিখুন"
+          required
+        >
+
+        <label for="password">পাসওয়ার্ড</label>
+
+        <div class="password-box">
           <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="আপনার Gmail লিখুন"
-            autocomplete="username"
-            maxlength="254"
+            type="password"
+            id="password"
+            placeholder="আপনার পাসওয়ার্ড লিখুন"
             required
           >
+          <button type="button" id="togglePassword"
+            aria-label="পাসওয়ার্ড দেখুন">◉</button>
         </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-
-          <div class="password-row">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="আপনার Password লিখুন"
-              autocomplete="current-password"
-              required
-            >
-
-            <button
-              type="button"
-              class="show-password"
-              id="togglePassword"
-            >
-              দেখুন
-            </button>
-          </div>
-        </div>
-
-        <label class="remember-row">
-          <input
-            type="checkbox"
-            id="rememberMe"
-            name="rememberMe"
-          >
-          <span>আমাকে লগইন রাখুন</span>
-        </label>
-
-        <button
-          type="submit"
-          id="loginButton"
-          class="login-button"
-        >
-          Login করুন
+        <button type="button" id="forgotPassword"
+          class="forgot-btn">
+          পাসওয়ার্ড ভুলে গেছেন?
         </button>
 
-        <div
-          id="loginMessage"
-          role="alert"
-          aria-live="polite"
-        ></div>
+        <button type="submit" class="gold-button">
+          লগইন
+        </button>
+
+        <button type="button" class="gold-button"
+          id="registerButton">
+          রেজিস্ট্রেশন
+        </button>
+
+        <button type="button" class="gold-button"
+          id="resetButton">
+          পাসওয়ার্ড রিসেট
+        </button>
+
+        <p id="message" role="status"></p>
+
       </form>
-
-      <div class="login-links">
-        <div>
-          <a href="./forgot-password.html">
-            Password ভুলে গেছেন?
-          </a>
-        </div>
-
-        <div>
-          নতুন ব্যবহারকারী?
-          <a href="./register.html">অ্যাকাউন্ট তৈরি করুন</a>
-        </div>
-
-        <div>
-          <a href="./index.html">হোম পেজে ফিরে যান</a>
-        </div>
-      </div>
     </section>
   </main>
 
