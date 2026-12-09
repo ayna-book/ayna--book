@@ -4,21 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050507">
+  <meta name="theme-color" content="#080d18">
   <meta name="description" content="AYNA BOOK Global Social Media Super App Dashboard">
-
-  <title>Dashboard | AYNA BOOK ★</title>
+  <title>Dashboard | AYNA BOOK</title>
 
   <style>
     :root {
-      --bg: #050507;
-      --panel: #101117;
-      --panel2: #171923;
+      --bg: #080d18;
+      --panel: #101827;
+      --panel2: #172238;
       --gold: #ffd700;
       --gold2: #b8860b;
       --white: #ffffff;
-      --muted: #a9adba;
-      --border: rgba(255,215,0,.35);
+      --border: rgba(255,215,0,.55);
       --blue: #1266d6;
       --danger: #ff6464;
     }
@@ -29,15 +27,17 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       min-height: 100vh;
       background: var(--bg);
       color: var(--white);
       font-family: Arial, "Noto Sans Bengali", sans-serif;
-    }
-
-    button, input {
-      font: inherit;
+      font-size: 20px;
+      line-height: 1.6;
     }
 
     a {
@@ -45,11 +45,20 @@
       text-decoration: none;
     }
 
+    button {
+      font: inherit;
+      color: var(--white);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    /* FOUR MAIN BARS */
+
     .top-area {
       width: 100%;
       padding: 12px;
-      background: #08090d;
-      border-bottom: 1px solid var(--border);
+      background: #080d18;
+      border-bottom: 2px solid var(--gold);
     }
 
     .main-bars {
@@ -61,17 +70,17 @@
     }
 
     .main-bar {
-      min-height: 53px;
+      min-height: 58px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 8px 5px;
       text-align: center;
       border: 1px solid var(--gold);
-      border-radius: 9px;
-      background: linear-gradient(145deg,#19170c,#101117);
+      border-radius: 0;
+      background: linear-gradient(145deg, #19170c, #101827);
       color: var(--white);
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 800;
       line-height: 1.4;
       cursor: pointer;
@@ -80,59 +89,71 @@
     .main-bar.active,
     .main-bar:hover {
       background: var(--blue);
-      border-color: #5ba0ff;
+      border-color: #ffffff;
       color: var(--white);
     }
 
+    /* HEADER */
+
     .app-header {
-      min-height: 75px;
+      min-height: 90px;
       padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       border-bottom: 1px solid var(--border);
-      background: #08090d;
+      background: #080d18;
     }
 
     .brand {
       color: var(--white);
-      font-size: clamp(23px,5vw,31px);
+      font-size: clamp(38px, 7vw, 60px);
       font-weight: 900;
       letter-spacing: .5px;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
     }
 
     .brand small {
       display: block;
       margin-top: 5px;
-      color: var(--muted);
-      font-size: 11px;
+      color: var(--white);
+      font-size: 14px;
       font-weight: 500;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
     }
 
     .messenger-link {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
       color: var(--white);
-      font-size: 28px;
-      line-height: 1;
+      font-size: 25px;
+      border: 1px solid var(--gold);
+      background: var(--panel);
     }
 
     .logout-button {
-      padding: 9px 13px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 7px 12px;
       border: 1px solid var(--gold);
-      border-radius: 9px;
-      background: transparent;
-      color: var(--gold);
-      font-size: 13px;
+      border-radius: 0;
+      background: var(--panel);
+      color: var(--white);
+      font-size: 16px;
       font-weight: 800;
-      cursor: pointer;
     }
+
+    /* PAGE */
 
     .page-container {
       width: 100%;
@@ -144,7 +165,7 @@
     .welcome-card {
       padding: 23px 18px;
       border: 1px solid var(--gold);
-      border-radius: 17px;
+      border-radius: 0;
       background:
         radial-gradient(circle at top right,
         rgba(255,215,0,.12), transparent 45%),
@@ -153,14 +174,14 @@
     }
 
     .welcome-card h1 {
-      color: var(--gold);
-      font-size: clamp(23px,5vw,32px);
+      color: var(--white);
+      font-size: 30px;
       margin-bottom: 10px;
     }
 
     .welcome-card p {
-      color: var(--muted);
-      font-size: 15px;
+      color: var(--white);
+      font-size: 20px;
       line-height: 1.8;
     }
 
@@ -177,21 +198,24 @@
       flex: 0 0 76px;
       object-fit: cover;
       border: 2px solid var(--gold);
-      border-radius: 10px;
+      border-radius: 0;
       background: #222;
     }
 
     .user-info h2 {
-      font-size: 19px;
+      color: var(--white);
+      font-size: 20px;
       margin-bottom: 6px;
       overflow-wrap: anywhere;
     }
 
     .user-info p {
-      color: var(--muted);
-      font-size: 13px;
+      color: var(--white);
+      font-size: 16px;
       overflow-wrap: anywhere;
     }
+
+    /* SECTIONS */
 
     .section {
       margin-top: 25px;
@@ -202,13 +226,13 @@
       margin-bottom: 15px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
-      color: var(--gold);
-      font-size: 21px;
+      color: var(--white);
+      font-size: 24px;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(2,minmax(0,1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 13px;
     }
 
@@ -220,8 +244,8 @@
       gap: 9px;
       padding: 17px 14px;
       border: 1px solid var(--border);
-      border-radius: 13px;
-      background: linear-gradient(145deg,#171923,#0d0e13);
+      border-radius: 0;
+      background: linear-gradient(145deg, #172238, #0d1421);
       transition: .2s;
     }
 
@@ -231,24 +255,26 @@
     }
 
     .feature-icon {
-      font-size: 25px;
+      font-size: 28px;
     }
 
     .feature-card strong {
       color: var(--white);
-      font-size: 15px;
+      font-size: 20px;
     }
 
     .feature-card span:last-child {
-      color: var(--muted);
-      font-size: 12px;
+      color: var(--white);
+      font-size: 16px;
       line-height: 1.5;
     }
+
+    /* PANELS */
 
     .panel {
       padding: 18px;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 0;
       background: var(--panel);
     }
 
@@ -264,72 +290,72 @@
       height: 82px;
       object-fit: cover;
       border: 2px solid var(--gold);
-      border-radius: 10px;
+      border-radius: 0;
       background: #222;
     }
 
     .profile-row strong {
       display: block;
       margin-bottom: 7px;
-      font-size: 17px;
+      font-size: 20px;
+      color: var(--white);
     }
 
     .profile-row span {
-      color: var(--muted);
-      font-size: 13px;
+      color: var(--white);
+      font-size: 16px;
       overflow-wrap: anywhere;
     }
 
     .info-line {
       padding: 12px 0;
       border-top: 1px solid #292b34;
-      font-size: 14px;
+      font-size: 20px;
       line-height: 1.7;
       overflow-wrap: anywhere;
+      color: var(--white);
     }
 
     .info-line b {
-      color: var(--gold);
+      color: var(--white);
+    }
+
+    /* BUTTONS */
+
+    .gold-button,
+    .blue-button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 0;
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 800;
     }
 
     .gold-button {
-      min-height: 46px;
-      padding: 11px 16px;
-      border: 0;
-      border-radius: 10px;
-      background: linear-gradient(100deg,#b8860b,#ffd700,#e6b800);
-      color: #111;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, #8d6815, #d4af37, #b8860b);
     }
 
     .blue-button {
-      min-height: 46px;
-      padding: 11px 16px;
       border: 1px solid #3985ed;
-      border-radius: 10px;
       background: var(--blue);
-      color: white;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     .notice {
       margin-top: 14px;
       padding: 13px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      font-size: 13px;
+      border-radius: 0;
+      color: var(--white);
+      font-size: 18px;
       line-height: 1.8;
     }
 
     .status {
       margin-top: 15px;
-      color: var(--muted);
-      font-size: 13px;
+      color: var(--white);
+      font-size: 18px;
       line-height: 1.7;
       overflow-wrap: anywhere;
     }
@@ -338,21 +364,25 @@
       display: none !important;
     }
 
+    /* FOOTER */
+
     footer {
       margin-top: 35px;
       padding: 20px 10px;
       border-top: 1px solid var(--border);
-      color: var(--muted);
+      color: var(--white);
       text-align: center;
-      font-size: 13px;
+      font-size: 18px;
       line-height: 1.9;
     }
 
     footer strong {
-      color: var(--gold);
+      color: var(--white);
     }
 
-    @media(max-width:520px) {
+    /* RESPONSIVE */
+
+    @media(max-width: 520px) {
       .top-area {
         padding: 8px;
       }
@@ -363,7 +393,7 @@
 
       .main-bar {
         min-height: 58px;
-        font-size: 11px;
+        font-size: 12px;
         padding: 6px 3px;
       }
 
@@ -371,13 +401,21 @@
         padding: 12px;
       }
 
+      .brand {
+        font-size: clamp(34px, 9vw, 48px);
+      }
+
+      .brand small {
+        font-size: 10px;
+      }
+
       .logout-button {
-        padding: 8px 9px;
-        font-size: 11px;
+        padding: 7px 8px;
+        font-size: 12px;
       }
 
       .header-actions {
-        gap: 10px;
+        gap: 7px;
       }
 
       .grid {
@@ -388,19 +426,37 @@
         min-height: 105px;
         padding: 13px 10px;
       }
+
+      .feature-card strong {
+        font-size: 17px;
+      }
+
+      .feature-card span:last-child {
+        font-size: 14px;
+      }
+
+      .welcome-card p {
+        font-size: 17px;
+      }
+
+      .info-line {
+        font-size: 17px;
+      }
     }
 
-    @media(max-width:350px) {
+    @media(max-width: 350px) {
       .main-bar {
         font-size: 10px;
       }
 
       .brand {
-        font-size: 21px;
+        font-size: 30px;
       }
 
       .messenger-link {
-        font-size: 23px;
+        width: 36px;
+        height: 36px;
+        font-size: 21px;
       }
     }
   </style>
@@ -467,10 +523,7 @@
 
       <h1>স্বাগতম, AYNA BOOK!</h1>
 
-      <p>
-        আপনার ডিজিটাল পৃথিবীতে আপনাকে স্বাগতম।
-        Connect • Share • Create
-      </p>
+      <p>আপনার পৃথিবী, আপনার গল্প।</p>
 
       <div class="user-summary">
 
@@ -482,9 +535,9 @@
         >
 
         <div class="user-info">
-          <h2 id="dashboardName">Profile Loading...</h2>
-          <p id="dashboardEmail">Email Loading...</p>
-          <p id="verificationLabel">Account Status যাচাই হচ্ছে...</p>
+          <h2 id="dashboardName">প্রোফাইল লোড হচ্ছে...</h2>
+          <p id="dashboardEmail">ইমেইল লোড হচ্ছে...</p>
+          <p id="verificationLabel">অ্যাকাউন্ট যাচাই হচ্ছে...</p>
         </div>
 
       </div>
@@ -546,20 +599,20 @@
           >
 
           <div>
-            <strong id="profileName">Loading...</strong>
-            <span id="profileEmail">Loading...</span>
+            <strong id="profileName">লোড হচ্ছে...</strong>
+            <span id="profileEmail">লোড হচ্ছে...</span>
           </div>
 
         </div>
 
         <div class="info-line">
           <b>Account ID:</b>
-          <span id="accountId">Loading...</span>
+          <span id="accountId">লোড হচ্ছে...</span>
         </div>
 
         <div class="info-line">
           <b>Email Verification:</b>
-          <span id="profileVerification">Checking...</span>
+          <span id="profileVerification">যাচাই হচ্ছে...</span>
         </div>
 
         <div class="info-line">
@@ -574,7 +627,7 @@
         </div>
 
         <p style="margin-top:15px">
-          <a href="./forgot-password.html" class="text-link" style="color:#ffd700">
+          <a href="./forgot-password.html" style="color:#ffffff;text-decoration:underline">
             Password Reset
           </a>
         </p>
@@ -590,20 +643,19 @@
 
       <div class="panel">
 
-        <p style="line-height:1.8;color:#a9adba">
+        <p style="line-height:1.8;color:#ffffff">
           আপনার AYNA BOOK অ্যাকাউন্ট দ্রুত শেয়ার করার
           জন্য QR Code ব্যবস্থা এখানে যুক্ত হবে।
         </p>
 
         <div class="info-line">
           <b>আপনার Account ID:</b>
-          <span id="qrAccountId">Loading...</span>
+          <span id="qrAccountId">লোড হচ্ছে...</span>
         </div>
 
         <div class="notice">
-          QR Code তৈরি ও স্ক্যান করার সুবিধা পরবর্তী
-          QR Code মডিউলে যুক্ত করতে হবে। এই সংস্করণে
-          এখনো QR ছবি তৈরি হচ্ছে না।
+          QR Code তৈরি ও স্ক্যান করার সুবিধা এখনো
+          এই পৃষ্ঠায় যুক্ত করা হয়নি।
         </div>
 
       </div>
@@ -659,7 +711,7 @@
           <span>লোকেশন ও ম্যাপ মডিউল</span>
         </a>
 
-        <a class="feature-card" href="./index.html">
+        <a class="feature-card" href="#profile-settings">
           <span class="feature-icon">⚙️</span>
           <strong>App Settings</strong>
           <span>অ্যাপ সেটিংস</span>
@@ -685,7 +737,7 @@
 
   </main>
 
-  <!-- FIREBASE AUTH PROTECTION -->
+  <!-- FIREBASE AUTHENTICATION -->
   <script type="module">
     import {
       onAuthStateChanged,
@@ -697,10 +749,14 @@
       get
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+    /*
+      আপনার বিদ্যমান firebase.js ফাইলে
+      auth এবং db export আছে।
+      database নামে আলাদা export নেই।
+    */
     import {
       auth,
-      database,
-      authPersistenceReady
+      db as database
     } from "./firebase.js";
 
     const $ = (id) => document.getElementById(id);
@@ -712,7 +768,9 @@
 
     function setText(id, value) {
       const element = $(id);
-      if (element) element.textContent = value || "";
+      if (element) {
+        element.textContent = value || "";
+      }
     }
 
     function showDashboardStatus(message) {
@@ -720,99 +778,155 @@
     }
 
     function setPhoto(url) {
-      const safeUrl = typeof url === "string" && url.trim()
-        ? url
-        : defaultPhoto;
+      const safeUrl =
+        typeof url === "string" &&
+        /^https?:\/\//i.test(url)
+          ? url
+          : defaultPhoto;
 
       $("dashboardPhoto").src = safeUrl;
       $("profilePhoto").src = safeUrl;
     }
 
     async function loadProfile(user) {
-      setText("dashboardName", user.displayName || "AYNA BOOK User");
-      setText("dashboardEmail", user.email || "");
-      setText("profileName", user.displayName || "AYNA BOOK User");
-      setText("profileEmail", user.email || "");
+
+      const defaultName =
+        user.displayName ||
+        (user.email ? user.email.split("@")[0] : "AYNA BOOK User");
+
+      setText("dashboardName", defaultName);
+      setText("dashboardEmail", user.email);
+      setText("profileName", defaultName);
+      setText("profileEmail", user.email);
       setText("accountId", user.uid);
       setText("qrAccountId", user.uid);
 
       setText(
         "verificationLabel",
-        user.emailVerified ? "✓ Verified Account" : "Email Not Verified"
+        user.emailVerified
+          ? "✓ Verified Account"
+          : "Email Not Verified"
       );
 
       setText(
         "profileVerification",
-        user.emailVerified ? "Verified" : "Not Verified"
+        user.emailVerified
+          ? "Verified"
+          : "Not Verified"
       );
 
       setPhoto(user.photoURL);
 
       try {
-        const snapshot = await get(ref(database, "users/" + user.uid));
+
+        const snapshot = await get(
+          ref(database, "users/" + user.uid)
+        );
 
         if (snapshot.exists()) {
-          const profile = snapshot.val();
 
-          const name = profile.fullName || profile.name || user.displayName;
-          const email = profile.email || user.email;
-          const photo = profile.profilePhoto || profile.photoURL || user.photoURL;
+          const profile = snapshot.val() || {};
 
-          setText("dashboardName", name || "AYNA BOOK User");
-          setText("profileName", name || "AYNA BOOK User");
-          setText("dashboardEmail", email || "");
-          setText("profileEmail", email || "");
-          setText("accountType", profile.accountType || "Personal");
+          const name =
+            profile.fullName ||
+            profile.name ||
+            user.displayName ||
+            defaultName;
+
+          const email =
+            profile.email ||
+            user.email;
+
+          const photo =
+            profile.profilePhoto ||
+            profile.photoURL ||
+            user.photoURL;
+
+          setText("dashboardName", name);
+          setText("profileName", name);
+          setText("dashboardEmail", email);
+          setText("profileEmail", email);
+
+          setText(
+            "accountType",
+            profile.accountType || "Personal"
+          );
 
           setPhoto(photo);
         }
 
-        showDashboardStatus("আপনার অ্যাকাউন্ট তথ্য লোড হয়েছে।");
+        showDashboardStatus(
+          "আপনার অ্যাকাউন্ট তথ্য লোড হয়েছে।"
+        );
 
       } catch (error) {
+
         console.error("Profile loading error:", error);
+
         showDashboardStatus(
           "প্রোফাইলের অতিরিক্ত তথ্য লোড করা যায়নি। Firebase Database Rules পরীক্ষা করুন।"
         );
       }
     }
 
+    /* LOGOUT */
+
     $("logoutButton").addEventListener("click", async () => {
-      $("logoutButton").disabled = true;
+
+      const button = $("logoutButton");
+      button.disabled = true;
 
       try {
+
         await signOut(auth);
+
         window.location.replace("./login.html");
+
       } catch (error) {
+
         console.error("Logout error:", error);
-        showDashboardStatus("Logout করা যায়নি। আবার চেষ্টা করুন।");
-        $("logoutButton").disabled = false;
+
+        showDashboardStatus(
+          "Logout করা যায়নি। আবার চেষ্টা করুন।"
+        );
+
+        button.disabled = false;
       }
     });
 
-    try {
-      await authPersistenceReady;
+    /* AUTHENTICATION CHECK */
 
-      onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-          window.location.replace("./login.html");
-          return;
-        }
+    onAuthStateChanged(auth, async (user) => {
 
-        if (!user.emailVerified) {
-          window.location.replace("./verify-email.html");
-          return;
-        }
+      if (!user) {
 
-        await loadProfile(user);
+        window.location.replace("./login.html");
+        return;
+      }
+
+      if (!user.emailVerified) {
+
+        window.location.replace("./verify-email.html");
+        return;
+      }
+
+      await loadProfile(user);
+    });
+
+    /* ACTIVE MENU */
+
+    document.querySelectorAll(".main-bar").forEach(link => {
+
+      link.addEventListener("click", () => {
+
+        document.querySelectorAll(".main-bar")
+          .forEach(item => item.classList.remove("active"));
+
+        link.classList.add("active");
       });
 
-    } catch (error) {
-      console.error("Dashboard authentication error:", error);
-      showDashboardStatus(
-        "Firebase সংযোগে সমস্যা হয়েছে। Login করে আবার চেষ্টা করুন।"
-      );
-    }
+    });
+
   </script>
 
 </body>
