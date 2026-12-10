@@ -1,12 +1,21 @@
+/* =========================================================
+   AYNA BOOK — MULTI-PAGE, SWIPE, AI & 2500 TECH CONTROLLER
+   COMPATIBLE WITH FIREBASE SDK 13.5.0 & AYNA BOOK UI
+   ========================================================= */
+
 document.addEventListener("DOMContentLoaded", () => {
   const pages = Array.from(document.querySelectorAll(".page"));
   const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
   const pageIndicator = document.getElementById("pageIndicator");
   const swipeArea = document.getElementById("swipeArea");
 
-  const postInput = document.getElementById("postInput");
+  const postInput =
+    document.getElementById("postInput") ||
+    document.getElementById("postText");
   const publishBtn = document.getElementById("publishBtn");
-  const feedList = document.getElementById("feedList");
+  const feedList =
+    document.getElementById("feedList") ||
+    document.getElementById("feed");
 
   const aiInput = document.getElementById("aiInput");
   const askAiBtn = document.getElementById("askAiBtn");
@@ -14,99 +23,175 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const techLinksContainer = document.getElementById("techLinksContainer");
 
-  const STORAGE_KEY = "ayna_book_posts_v1";
+  const STORAGE_KEY = "ayna_book_local_drafts_v1";
   let currentPage = 0;
 
-  function goToPage(index) {
+  function resolvePageIndex(target) {
+    if (typeof target === "number" && !Number.isNaN(target)) {
+      return target;
+    }
+
+    if (typeof target === "string" && target.trim() !== "") {
+      const numeric = Number(target);
+      if (!Number.isNaN(numeric)) {
+        return numeric;
+      }
+
+      const byIdIndex = pages.findIndex((p) => p.id === target);
+      if (byIdIndex !== -1) return byIdIndex;
+
+      const byDataIndex = pages.findIndex((p) => p.dataset.page === target);
+      if (byDataIndex !== -1) return byDataIndex;
+    }
+
+    return 0;
+  }
+
+  function goToPage(target) {
     if (!pages.length) return;
-    currentPage = (index + pages.length) % pages.length;
+
+    const rawIndex = resolvePageIndex(target);
+    currentPage = ((rawIndex % pages.length) + pages.length) % pages.length;
 
     pages.forEach((page, i) => {
       page.classList.toggle("active", i === currentPage);
     });
 
     navBtns.forEach((btn, i) => {
-      btn.classList.toggle("active", i === currentPage);
+      const btnTarget = btn.dataset.page;
+      const isMatch =
+        Number(btnTarget) === currentPage ||
+        btnTarget === pages[currentPage]?.id ||
+        (Number.isNaN(Number(btnTarget)) && i === currentPage);
+
+      btn.classList.toggle("active", Boolean(isMatch));
     });
 
     if (pageIndicator) {
-      const title = pages[currentPage].dataset.title || `Page ${currentPage + 1}`;
+      const activePage = pages[currentPage];
+      const title =
+        activePage?.dataset?.title ||
+        activePage?.id ||
+        `Page ${currentPage + 1}`;
       pageIndicator.textContent = `পাতা ${currentPage + 1} / ${pages.length} • ${title}`;
     }
   }
 
+  window.aynaGoToPage = goToPage;
+
   navBtns.forEach((btn, idx) => {
     btn.addEventListener("click", () => {
-      const targetIndex = Number(btn.dataset.page);
-      goToPage(Number.isNaN(targetIndex) ? idx : targetIndex);
+      const targetAttr = btn.dataset.page;
+      goToPage(targetAttr !== undefined && targetAttr !== "" ? targetAttr : idx);
     });
   });
 
+  // টাচ সোয়াইপ নেভিগেশন
   let touchStartX = 0;
   if (swipeArea) {
-    swipeArea.addEventListener("touchstart", (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
+    swipeArea.addEventListener(
+      "touchstart",
+      (e) => {
+        touchStartX = e.changedTouches[0]?.screenX || 0;
+      },
+      { passive: true }
+    );
 
-    swipeArea.addEventListener("touchend", (e) => {
-      const touchEndX = e.changedTouches[0].screenX;
-      const diff = touchStartX - touchEndX;
-      if (Math.abs(diff) > 60) {
-        if (diff > 0) goToPage(currentPage + 1);
-        else goToPage(currentPage - 1);
-      }
-    }, { passive: true });
+    swipeArea.addEventListener(
+      "touchend",
+      (e) => {
+        const touchEndX = e.changedTouches[0]?.screenX || 0;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 60) {
+          if (diff > 0) goToPage(currentPage + 1);
+          else goToPage(currentPage - 1);
+        }
+      },
+      { passive: true }
+    );
   }
 
-  function getPosts() {
+  function getLocalPosts() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
   }
 
-  function savePosts(posts) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  function saveLocalPosts(posts) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    } catch (err) {
+      console.warn("LocalStorage save warning:", err);
+    }
   }
 
-  function renderPosts() {
+  function renderLocalPosts() {
     if (!feedList) return;
-    const posts = getPosts();
-    feedList.innerHTML = "";
+    // Firestore লাইভ ফিড সক্রিয় থাকলে লোকাল ড্রাফট দিয়ে ওভাররাইট করা হবে না
+    if (feedList.dataset.liveFeedActive === "true") return;
+
+    const posts = getLocalPosts();
+    if (!posts.length) return;
+
+    const fragment = document.createDocumentFragment();
     posts.forEach((item) => {
       const card = document.createElement("div");
-      card.className = "panel";
-      card.textContent = item.text;
-      feedList.appendChild(card);
+      card.className = "panel local-draft-card";
+      card.style.color = "#FFFFFF";
+
+      const badge = document.createElement("small");
+      badge.textContent = "অফলাইন / লোকাল নোট";
+      badge.style.display = "block";
+      badge.style.color = "#FFD700";
+
+      const body = document.createElement("p");
+      body.textContent = String(item?.text || "");
+      body.style.color = "#FFFFFF";
+      body.style.whiteSpace = "pre-wrap";
+
+      card.append(badge, body);
+      fragment.appendChild(card);
     });
+
+    feedList.appendChild(fragment);
   }
 
-  if (publishBtn && postInput) {
+  // শুধু তখনই লোকাল পোস্ট লিসেনার যুক্ত হবে যখন postInput-এর id "postInput" হয় (Firestore-এর "postText" নয়)
+  if (publishBtn && postInput && postInput.id === "postInput") {
     publishBtn.addEventListener("click", () => {
       const text = postInput.value.trim();
       if (!text) return;
-      const posts = getPosts();
+      const posts = getLocalPosts();
       posts.unshift({ text, time: Date.now() });
-      savePosts(posts);
+      saveLocalPosts(posts);
       postInput.value = "";
-      renderPosts();
+      renderLocalPosts();
     });
   }
 
-  if (askAiBtn && aiInput && aiOutput) {
+  function triggerAiFeature(promptText) {
+    if (!aiOutput) return;
+    const cleanPrompt = String(promptText || "").trim();
+    if (!cleanPrompt) {
+      aiOutput.textContent = "আগে বক্সে কিছু লিখুন, তারপর AI বাটনে চাপ দিন।";
+      return;
+    }
+    aiOutput.textContent = `AYNA AI উত্তর: "${cleanPrompt}" বিষয়টি নিয়ে দ্রুত কাজ শুরু করা হয়েছে এবং সংশ্লিষ্ট পাতা/টুল প্রস্তুত আছে।`;
+  }
+
+  if (askAiBtn && aiInput) {
     askAiBtn.addEventListener("click", () => {
-      const promptText = aiInput.value.trim();
-      if (!promptText) {
-        aiOutput.textContent = "আগে বক্সে কিছু লিখুন, তারপর AI বাটনে চাপ দিন।";
-        return;
-      }
-      aiOutput.textContent = `AYNA AI উত্তর: "${promptText}" বিষয়টি নিয়ে দ্রুত কাজ শুরু করা হয়েছে এবং সংশ্লিষ্ট পাতা/টুল প্রস্তুত আছে।`;
+      triggerAiFeature(aiInput.value);
     });
   }
 
   function build2500TechFeatures() {
     if (!techLinksContainer) return;
+    if (techLinksContainer.dataset.built === "true") return;
+
     const categories = [
       { name: "AI Engine", page: 8 },
       { name: "Call System", page: 1 },
@@ -124,21 +209,24 @@ document.addEventListener("DOMContentLoaded", () => {
       const cat = categories[(i - 1) % categories.length];
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "tech-item-btn";
+      btn.className = "tech-item-btn square-ai-btn";
       btn.textContent = `#${i} ${cat.name}`;
       btn.addEventListener("click", () => {
         goToPage(cat.page);
-        if (cat.page === 8 && aiInput && aiOutput) {
-          aiInput.value = `ফিচার #${i} (${cat.name}) চালু করা হয়েছে।`;
-          aiOutput.textContent = `AYNA AI সক্রিয়: ফিচার #${i} (${cat.name}) থেকে সরাসরি সাড়া দেওয়া হচ্ছে।`;
+        if (cat.page === 8) {
+          const msg = `ফিচার #${i} (${cat.name}) চালু করা হয়েছে।`;
+          if (aiInput) aiInput.value = msg;
+          triggerAiFeature(msg);
         }
       });
       fragment.appendChild(btn);
     }
-    techLinksContainer.appendChild(fragment);
+
+    techLinksContainer.replaceChildren(fragment);
+    techLinksContainer.dataset.built = "true";
   }
 
   build2500TechFeatures();
-  renderPosts();
+  renderLocalPosts();
   goToPage(0);
 });
