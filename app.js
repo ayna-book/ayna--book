@@ -1,22 +1,17 @@
 /* =========================================================
-   AYNA BOOK — SOCIAL APP ENGINE (ENHANCED)
+   AYNA BOOK — SOCIAL APP ENGINE
    FILE: app.js
-   FIREBASE SDK: 10.12.2
+   FIREBASE SDK: 13.5.0
 
-   EXISTING FEATURES:
-   1. Firebase Authentication
-   2. Firestore Live Social Feed
-   3. Text, Image, Video & Audio Upload + Progress
-   4. Like / Unlike
-   5. Comments (Live Load + Add)
-   6. Share & Copy Link
-   7. Delete Own Posts
-   8. User Profile Display
-   9. Responsive Page Navigation
-
-   NEW ADDED IDEAS:
-   10. Auto Welcome / Congratulation on New Account
-   11. Auto Special-Day Greetings to All Members
+   FEATURES:
+   1. Firebase Authentication & Profile Loading
+   2. Auto Welcome / Congratulation on New Account
+   3. Auto Special-Day Greetings to All Members
+   4. Firestore Live Social Feed (Text, Image, Video, Audio)
+   5. Upload Progress & File Validation
+   6. Like / Unlike, Live Comments, Share & Copy Link
+   7. Delete Own Posts & Media Cleanup
+   8. Responsive Page Navigation & Deep Links
    ========================================================= */
 
 import {
@@ -26,7 +21,7 @@ import {
 } from "./firebase.js";
 
 import * as AuthSDK from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
   collection,
@@ -44,7 +39,7 @@ import {
   increment,
   getDocs,
   writeBatch
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 import * as Upload from "./upload.js";
 
@@ -189,9 +184,6 @@ function updateAuthUI(user) {
   });
 }
 
-/**
- * নতুন অ্যাকাউন্ট খুললে AYNA BOOK পেজ থেকে অটো অভিনন্দন বার্তা
- */
 async function ensureWelcomeMessage(user, profileData = {}) {
   if (!user) return;
 
@@ -431,9 +423,6 @@ function getOccasionTemplate(occasionKey, customTitle = "", customMessage = "") 
   return templates[occasionKey] || templates.custom;
 }
 
-/**
- * বিশেষ দিনে সব সদস্যদের কাছে অটো শুভেচ্ছা ও অভিনন্দন বার্তা পাঠানো
- */
 async function sendAutoGreetingToAllMembers({
   occasionKey = "custom",
   customTitle = "",
@@ -460,7 +449,6 @@ async function sendAutoGreetingToAllMembers({
     throw new Error("কোনো সদস্যের তথ্য পাওয়া যায়নি।");
   }
 
-  // Firestore batch সীমা (সর্বোচ্চ ৫০০ অপারেশন প্রতি ব্যাচ)
   const CHUNK_SIZE = 400;
   for (let i = 0; i < members.length; i += CHUNK_SIZE) {
     const batch = writeBatch(db);
