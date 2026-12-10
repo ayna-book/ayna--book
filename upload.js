@@ -1,4 +1,3 @@
-
 import {
   auth,
   authPersistenceReady,
@@ -10,16 +9,17 @@ import {
   uploadBytesResumable,
   getDownloadURL,
   deleteObject
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
 // =====================================================
 // AYNA BOOK — MEDIA UPLOAD SYSTEM
-// Firebase SDK 10.12.2
+// Firebase SDK 13.5.0
 // =====================================================
 
 const MAX_PROFILE_SIZE = 5 * 1024 * 1024;
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
+const MAX_AUDIO_SIZE = 20 * 1024 * 1024;
 
 const IMAGE_TYPES = [
   "image/jpeg",
@@ -30,6 +30,15 @@ const IMAGE_TYPES = [
 const VIDEO_TYPES = [
   "video/mp4",
   "video/webm"
+];
+
+const AUDIO_TYPES = [
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/ogg",
+  "audio/webm",
+  "audio/mp4"
 ];
 
 // GET CURRENT AUTHENTICATED USER
@@ -85,10 +94,16 @@ function getExtension(file) {
     "image/png": "png",
     "image/webp": "webp",
     "video/mp4": "mp4",
-    "video/webm": "webm"
+    "video/webm": "webm",
+    "audio/mpeg": "mp3",
+    "audio/mp3": "mp3",
+    "audio/wav": "wav",
+    "audio/ogg": "ogg",
+    "audio/webm": "weba",
+    "audio/mp4": "m4a"
   };
 
-  return extensions[file.type];
+  return extensions[file.type] || "bin";
 }
 
 // CREATE UNIQUE FILE NAME
@@ -217,6 +232,20 @@ export async function uploadPostVideo(file, onProgress) {
 }
 
 // =====================================================
+// POST AUDIO
+// =====================================================
+
+export async function uploadPostAudio(file, onProgress) {
+  return uploadFile(
+    file,
+    "postMedia/audios",
+    AUDIO_TYPES,
+    MAX_AUDIO_SIZE,
+    onProgress
+  );
+}
+
+// =====================================================
 // DELETE OWN MEDIA
 // Only files inside the current user's folders.
 // =====================================================
@@ -231,7 +260,8 @@ export async function deleteOwnMedia(fullPath) {
   const allowedPrefixes = [
     `profilePhotos/${user.uid}/`,
     `postMedia/images/${user.uid}/`,
-    `postMedia/videos/${user.uid}/`
+    `postMedia/videos/${user.uid}/`,
+    `postMedia/audios/${user.uid}/`
   ];
 
   const isOwnerPath = allowedPrefixes.some(
@@ -251,7 +281,8 @@ export async function deleteOwnMedia(fullPath) {
 export const uploadLimits = {
   profilePhoto: MAX_PROFILE_SIZE,
   postImage: MAX_IMAGE_SIZE,
-  postVideo: MAX_VIDEO_SIZE
+  postVideo: MAX_VIDEO_SIZE,
+  postAudio: MAX_AUDIO_SIZE
 };
 
 console.log("AYNA BOOK Upload System Ready.");
