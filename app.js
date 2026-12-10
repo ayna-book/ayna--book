@@ -1,23 +1,22 @@
-
 /* =========================================================
-   AYNA BOOK — SOCIAL APP ENGINE
+   AYNA BOOK — SOCIAL APP ENGINE (ENHANCED)
    FILE: app.js
    FIREBASE SDK: 10.12.2
 
-   FEATURES:
+   EXISTING FEATURES:
    1. Firebase Authentication
    2. Firestore Live Social Feed
-   3. Text Posts
-   4. Image Upload
-   5. Video Upload
-   6. Audio Upload (when upload.js supports it)
-   7. Upload Progress
-   8. Like / Unlike
-   9. Comments
-   10. Share Posts
-   11. Delete Own Posts
-   12. User Profile Display
-   13. Responsive Page Navigation
+   3. Text, Image, Video & Audio Upload + Progress
+   4. Like / Unlike
+   5. Comments (Live Load + Add)
+   6. Share & Copy Link
+   7. Delete Own Posts
+   8. User Profile Display
+   9. Responsive Page Navigation
+
+   NEW ADDED IDEAS:
+   10. Auto Welcome / Congratulation on New Account
+   11. Auto Special-Day Greetings to All Members
    ========================================================= */
 
 import {
@@ -43,23 +42,31 @@ import {
   deleteDoc,
   updateDoc,
   increment,
-  getDocs
+  getDocs,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import * as Upload from "./upload.js";
 
 const POSTS_COLLECTION = "posts";
 const USERS_COLLECTION = "users";
+const NOTIFICATIONS_COLLECTION = "notifications";
+const GREETINGS_LOG_COLLECTION = "greetings_log";
+
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 const MAX_AUDIO_SIZE = 20 * 1024 * 1024;
 
+const OFFICIAL_SENDER = {
+  uid: "ayna_book_official",
+  name: "AYNA BOOK Official Page"
+};
+
 let currentUser = null;
 let feedUnsubscribe = null;
+let notificationsUnsubscribe = null;
 let authUnsubscribe = null;
 let isPublishing = false;
-
-const likedPostIds = new Set();
 
 /* DOM HELPERS */
 
@@ -158,7 +165,7 @@ function setupNavigation() {
   });
 }
 
-/* AUTHENTICATION */
+/* AUTHENTICATION & AUTO WELCOME */
 
 function updateAuthUI(user) {
   const loginLinks = document.querySelectorAll(
@@ -182,6 +189,48 @@ function updateAuthUI(user) {
   });
 }
 
+/**
+ * নতুন অ্যাকাউন্ট খুললে AYNA BOOK পেজ থেকে অটো অভিনন্দন বার্তা
+ */
+async function ensureWelcomeMessage(user, profileData = {}) {
+  if (!user) return;
+
+  const userRef = doc(db, USERS_COLLECTION, user.uid);
+  const memberName =
+    profileData.fullName ||
+    user.displayName ||
+    user.email ||
+    "নতুন সদস্য";
+
+  const alreadyWelcomed = Boolean(profileData.welcomeSent);
+
+  if (!alreadyWelcomed) {
+    await setDoc(
+      userRef,
+      {
+        uid: user.uid,
+        fullName: memberName,
+        email: user.email || "",
+        photoURL: profileData.photoURL || user.photoURL || "",
+        welcomeSent: true,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    await addDoc(collection(db, NOTIFICATIONS_COLLECTION), {
+      recipientUid: user.uid,
+      senderName: OFFICIAL_SENDER.name,
+      type: "welcome",
+      title: "🎉 AYNA BOOK-এ আপনাকে আন্তরিক অভিনন্দন!",
+      message:
+        `প্রিয় ${memberName}, "আমার পৃথিবী, আমার গল্প" — AYNA BOOK পরিবারে আপনাকে স্বাগতম। আপনার মনের কথা, সৃজনশীলতা ও গল্প সবার সাথে ভাগ করে নিন।`,
+      isRead: false,
+      createdAt: serverTimestamp()
+    });
+  }
+}
+
 async function loadUserProfile(user) {
   if (!user) return;
 
@@ -192,6 +241,8 @@ async function loadUserProfile(user) {
     const profile = snapshot.exists()
       ? snapshot.data()
       : {};
+
+    await ensureWelcomeMessage(user, profile);
 
     const name =
       profile.fullName ||
@@ -220,6 +271,69 @@ async function loadUserProfile(user) {
   }
 }
 
+function startNotificationsListener(userId) {
+  const box = getElement("notificationsList");
+  if (!box || !userId) return;
+
+  if (notificationsUnsubscribe) {
+    notificationsUnsubscribe();
+    notificationsUnsubscribe = null;
+  }
+
+  const q = query(
+    collection(db, NOTIFICATIONS_COLLECTION),
+    orderBy("createdAt", "desc"),
+    limit(20)
+  );
+
+  notificationsUnsubscribe = onSnapshot(q, snapshot => {
+    box.replaceChildren();
+
+    const items = [];
+    snapshot.forEach(d => {
+      const data = d.data();
+      if (data.recipientUid === userId || data.recipientUid === "ALL_MEMBERS") {
+        items.push({ id: d.id, ...data });
+      }
+    });
+
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.className = "notice";
+      p.textContent = "কোনো নতুন বার্তা বা শুভেচ্ছা নেই।";
+      box.appendChild(p);
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "notification-card";
+      card.style.padding = "12px";
+      card.style.marginBottom = "10px";
+      card.style.border = "1px solid #ffd700";
+      card.style.borderRadius = "10px";
+
+      const title = document.createElement("strong");
+      title.textContent = safeText(item.title || "AYNA BOOK বার্তা");
+      title.style.display = "block";
+      title.style.color = "#ffffff";
+
+      const sender = document.createElement("small");
+      sender.textContent = "প্রেরক: " + safeText(item.senderName || OFFICIAL_SENDER.name);
+      sender.style.display = "block";
+      sender.style.color = "#ffd700";
+
+      const msg = document.createElement("p");
+      msg.textContent = safeText(item.message);
+      msg.style.color = "#ffffff";
+      msg.style.marginTop = "6px";
+
+      card.append(sender, title, msg);
+      box.appendChild(card);
+    });
+  });
+}
+
 async function startAuthentication() {
   try {
     await authPersistenceReady;
@@ -233,6 +347,10 @@ async function startAuthentication() {
 
         if (currentUser) {
           await loadUserProfile(currentUser);
+          startNotificationsListener(currentUser.uid);
+        } else if (notificationsUnsubscribe) {
+          notificationsUnsubscribe();
+          notificationsUnsubscribe = null;
         }
 
         updateComposerAccess();
@@ -271,6 +389,171 @@ function updateComposerAccess() {
   if (postText) {
     postText.placeholder = "আপনার মনের কথা লিখুন...";
   }
+}
+
+/* SPECIAL OCCASION AUTO GREETINGS TO ALL MEMBERS */
+
+function getOccasionTemplate(occasionKey, customTitle = "", customMessage = "") {
+  const templates = {
+    eid: {
+      title: "🌙 ঈদ মোবারক! — AYNA BOOK পরিবার",
+      message:
+        "সব সদস্যকে জানাই পবিত্র ঈদের আন্তরিক শুভেচ্ছা ও অভিনন্দন। আনন্দ, শান্তি ও ভালোবাসায় ভরে উঠুক সবার জীবন।"
+    },
+    pohela_boishakh: {
+      title: "🌸 শুভ নববর্ষ! — AYNA BOOK পরিবার",
+      message:
+        "নতুন বছরের আগমনে সব সদস্যকে জানাই প্রাণঢালা শুভেচ্ছা ও অভিনন্দন। মুছে যাক পুরনো দিনের সব গ্লানি।"
+    },
+    language_day: {
+      title: "🇧🇩 আন্তর্জাতিক মাতৃভাষা দিবসের শুভেচ্ছা",
+      message:
+        "বাংলা ভাষার মর্যাদা ও ভালোবাসায় সব সদস্যকে জানাই আন্তরিক শুভেচ্ছা ও শ্রদ্ধা।"
+    },
+    victory_independence: {
+      title: "✨ জাতীয় দিবসের শুভেচ্ছা ও অভিনন্দন",
+      message:
+        "সব সদস্যকে জানাই বিশেষ দিবসের আন্তরিক শুভেচ্ছা, শান্তি ও সমৃদ্ধির কামনা।"
+    },
+    birthday: {
+      title: "🎂 জন্মদিনের শুভেচ্ছা ও অভিনন্দন!",
+      message:
+        "AYNA BOOK পরিবারের পক্ষ থেকে জানাই জন্মদিনের আন্তরিক শুভেচ্ছা ও শুভকামনা।"
+    },
+    custom: {
+      title: customTitle.trim() || "🎉 বিশেষ শুভেচ্ছা — AYNA BOOK",
+      message:
+        customMessage.trim() ||
+        "AYNA BOOK পরিবারের সব সদস্যকে জানাই আন্তরিক শুভেচ্ছা ও অভিনন্দন।"
+    }
+  };
+
+  return templates[occasionKey] || templates.custom;
+}
+
+/**
+ * বিশেষ দিনে সব সদস্যদের কাছে অটো শুভেচ্ছা ও অভিনন্দন বার্তা পাঠানো
+ */
+async function sendAutoGreetingToAllMembers({
+  occasionKey = "custom",
+  customTitle = "",
+  customMessage = "",
+  alsoPostToFeed = true
+}) {
+  if (!currentUser) {
+    throw new Error("শুভেচ্ছা পাঠাতে প্রথমে লগইন করুন।");
+  }
+
+  const template = getOccasionTemplate(
+    occasionKey,
+    customTitle,
+    customMessage
+  );
+
+  const usersSnapshot = await getDocs(collection(db, USERS_COLLECTION));
+  const members = [];
+  usersSnapshot.forEach(docSnap => {
+    members.push({ uid: docSnap.id, ...docSnap.data() });
+  });
+
+  if (!members.length) {
+    throw new Error("কোনো সদস্যের তথ্য পাওয়া যায়নি।");
+  }
+
+  // Firestore batch সীমা (সর্বোচ্চ ৫০০ অপারেশন প্রতি ব্যাচ)
+  const CHUNK_SIZE = 400;
+  for (let i = 0; i < members.length; i += CHUNK_SIZE) {
+    const batch = writeBatch(db);
+    const chunk = members.slice(i, i + CHUNK_SIZE);
+
+    chunk.forEach(member => {
+      const notifRef = doc(collection(db, NOTIFICATIONS_COLLECTION));
+      batch.set(notifRef, {
+        recipientUid: member.uid,
+        senderName: OFFICIAL_SENDER.name,
+        type: "occasion_greeting",
+        occasion: occasionKey,
+        title: template.title,
+        message: template.message,
+        isRead: false,
+        createdAt: serverTimestamp()
+      });
+    });
+
+    await batch.commit();
+  }
+
+  if (alsoPostToFeed) {
+    await addDoc(collection(db, POSTS_COLLECTION), {
+      uid: currentUser.uid,
+      authorName: OFFICIAL_SENDER.name,
+      authorPhoto: "",
+      text: `${template.title}\n\n${template.message}`,
+      mediaType: "text",
+      mediaUrl: "",
+      mediaPath: "",
+      likesCount: 0,
+      commentsCount: 0,
+      createdAt: serverTimestamp()
+    });
+  }
+
+  await addDoc(collection(db, GREETINGS_LOG_COLLECTION), {
+    sentByUid: currentUser.uid,
+    occasion: occasionKey,
+    title: template.title,
+    recipientsCount: members.length,
+    sentAt: serverTimestamp()
+  });
+
+  return {
+    recipientsCount: members.length,
+    title: template.title
+  };
+}
+
+function setupAutoGreetingsForm() {
+  const sendBtn = getElement("sendAutoGreetingBtn");
+  if (!sendBtn) return;
+
+  sendBtn.addEventListener("click", async () => {
+    const occasionSelect = getElement("occasionSelect");
+    const customTitleInput = getElement("greetingTitleInput");
+    const customMsgInput = getElement("greetingMessageInput");
+    const postToFeedCheckbox = getElement("greetingPostToFeed");
+    const statusEl = getElement("greetingStatus");
+
+    const occasionKey = occasionSelect?.value || "eid";
+    const customTitle = customTitleInput?.value || "";
+    const customMessage = customMsgInput?.value || "";
+    const alsoPostToFeed = postToFeedCheckbox ? postToFeedCheckbox.checked : true;
+
+    setButtonLoading(sendBtn, true, "🎉 সব সদস্যকে শুভেচ্ছা পাঠান");
+    showMessage(statusEl, "সব সদস্যের কাছে শুভেচ্ছা পাঠানো হচ্ছে...", "info");
+
+    try {
+      const result = await sendAutoGreetingToAllMembers({
+        occasionKey,
+        customTitle,
+        customMessage,
+        alsoPostToFeed
+      });
+
+      showMessage(
+        statusEl,
+        `সফল! ${result.recipientsCount} জন সদস্যের কাছে "${result.title}" পৌঁছে গেছে।`,
+        "success"
+      );
+
+      if (customTitleInput) customTitleInput.value = "";
+      if (customMsgInput) customMsgInput.value = "";
+    } catch (error) {
+      console.error("Auto greeting error:", error);
+      showMessage(statusEl, getErrorMessage(error), "error");
+    } finally {
+      setButtonLoading(sendBtn, false, "🎉 সব সদস্যকে শুভেচ্ছা পাঠান");
+    }
+  });
 }
 
 /* MEDIA VALIDATION */
@@ -730,10 +1013,19 @@ function createPostCard(postId, post) {
     sharePost(postId, post);
   });
 
+  const copyButton = document.createElement("button");
+  copyButton.type = "button";
+  copyButton.textContent = "📋 কপি লিংক";
+
+  copyButton.addEventListener("click", () => {
+    copyPostLink(postId);
+  });
+
   actions.append(
     likeButton,
     commentButton,
-    shareButton
+    shareButton,
+    copyButton
   );
 
   if (currentUser && currentUser.uid === post.uid) {
@@ -890,12 +1182,51 @@ async function toggleLike(postId, button) {
 
 /* COMMENTS */
 
-function showCommentForm(card, postId) {
-  if (!currentUser) {
-    alert("কমেন্ট করতে লগইন করুন।");
-    return;
-  }
+async function loadComments(postId, container) {
+  if (!container) return;
+  container.replaceChildren();
 
+  try {
+    const q = query(
+      collection(db, POSTS_COLLECTION, postId, "comments"),
+      orderBy("createdAt", "desc"),
+      limit(25)
+    );
+    const snap = await getDocs(q);
+
+    if (snap.empty) {
+      const empty = document.createElement("p");
+      empty.className = "notice";
+      empty.textContent = "এখনো কোনো কমেন্ট নেই।";
+      container.appendChild(empty);
+      return;
+    }
+
+    snap.forEach(cDoc => {
+      const c = cDoc.data();
+      const item = document.createElement("div");
+      item.style.padding = "8px";
+      item.style.marginTop = "6px";
+      item.style.borderLeft = "2px solid #ffd700";
+
+      const who = document.createElement("strong");
+      who.textContent = safeText(c.authorName || "AYNA BOOK User");
+      who.style.color = "#ffd700";
+      who.style.display = "block";
+
+      const body = document.createElement("p");
+      body.textContent = safeText(c.text);
+      body.style.color = "#ffffff";
+
+      item.append(who, body);
+      container.appendChild(item);
+    });
+  } catch (err) {
+    console.error("Load comments error:", err);
+  }
+}
+
+function showCommentForm(card, postId) {
   const existing = card.querySelector(".comment-form");
 
   if (existing) {
@@ -905,6 +1236,10 @@ function showCommentForm(card, postId) {
 
   const form = document.createElement("div");
   form.className = "comment-form";
+
+  const commentsList = document.createElement("div");
+  commentsList.className = "comments-list";
+  loadComments(postId, commentsList);
 
   const input = document.createElement("textarea");
   input.className = "form-control";
@@ -920,6 +1255,11 @@ function showCommentForm(card, postId) {
   status.className = "notice";
 
   sendButton.addEventListener("click", async () => {
+    if (!currentUser) {
+      status.textContent = "কমেন্ট করতে লগইন করুন।";
+      return;
+    }
+
     const commentText = input.value.trim();
 
     if (!commentText) {
@@ -959,6 +1299,7 @@ function showCommentForm(card, postId) {
 
       input.value = "";
       status.textContent = "কমেন্ট প্রকাশ হয়েছে।";
+      await loadComments(postId, commentsList);
 
     } catch (error) {
       console.error("Comment error:", error);
@@ -969,18 +1310,37 @@ function showCommentForm(card, postId) {
     }
   });
 
-  form.append(input, sendButton, status);
+  form.append(input, sendButton, status, commentsList);
   card.appendChild(form);
 }
 
-/* SHARE POST */
+/* SHARE & COPY POST */
 
-async function sharePost(postId, post) {
-  const shareUrl =
+function buildPostUrl(postId) {
+  return (
     window.location.origin +
     window.location.pathname +
     "?post=" +
-    encodeURIComponent(postId);
+    encodeURIComponent(postId)
+  );
+}
+
+async function copyPostLink(postId) {
+  const shareUrl = buildPostUrl(postId);
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      alert("পোস্টের লিংক কপি হয়েছে।");
+    } else {
+      window.prompt("পোস্ট লিংক কপি করুন:", shareUrl);
+    }
+  } catch (error) {
+    console.error("Copy error:", error);
+  }
+}
+
+async function sharePost(postId, post) {
+  const shareUrl = buildPostUrl(postId);
 
   const shareData = {
     title: "AYNA BOOK",
@@ -991,15 +1351,9 @@ async function sharePost(postId, post) {
   try {
     if (navigator.share) {
       await navigator.share(shareData);
-
-    } else if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(shareUrl);
-      alert("পোস্টের লিংক কপি হয়েছে।");
-
     } else {
-      window.prompt("পোস্ট লিংক কপি করুন:", shareUrl);
+      await copyPostLink(postId);
     }
-
   } catch (error) {
     if (error?.name !== "AbortError") {
       console.error("Share error:", error);
@@ -1091,6 +1445,7 @@ function checkPostLink() {
 
 window.addEventListener("beforeunload", () => {
   if (feedUnsubscribe) feedUnsubscribe();
+  if (notificationsUnsubscribe) notificationsUnsubscribe();
   if (authUnsubscribe) authUnsubscribe();
 });
 
@@ -1100,6 +1455,7 @@ async function initializeAynaBook() {
   setupNavigation();
   setupMediaPreview();
   setupPostForm();
+  setupAutoGreetingsForm();
 
   await startAuthentication();
 
