@@ -1,33 +1,32 @@
-
 /* =====================================================
    AYNA BOOK
    FILE: firebase.js
-   FIREBASE SDK: 10.12.2
+   FIREBASE SDK: 13.5.0
    ===================================================== */
 
 import {
   initializeApp,
   getApp,
   getApps
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
 import {
   getAuth,
   setPersistence,
   browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
   getFirestore
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 import {
   getDatabase
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 import {
   getStorage
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
