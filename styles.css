@@ -1,232 +1,205 @@
-/* =========================================================
-   AYNA BOOK — MULTI-PAGE, SWIPE, AI & 2500 TECH CONTROLLER
-   COMPATIBLE WITH FIREBASE SDK 13.5.0 & AYNA BOOK UI
-   ========================================================= */
+* {
+  box-sizing: border-box;
+}
 
-document.addEventListener("DOMContentLoaded", () => {
-  const pages = Array.from(document.querySelectorAll(".page"));
-  const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
-  const pageIndicator = document.getElementById("pageIndicator");
-  const swipeArea = document.getElementById("swipeArea");
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #09090b;
+  color: #ffffff;
+  font-family: sans-serif;
+  font-size: 20px;
+  overflow: hidden;
+}
 
-  const postInput =
-    document.getElementById("postInput") ||
-    document.getElementById("postText");
-  const publishBtn = document.getElementById("publishBtn");
-  const feedList =
-    document.getElementById("feedList") ||
-    document.getElementById("feed");
+.swipe-box {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
 
-  const aiInput = document.getElementById("aiInput");
-  const askAiBtn = document.getElementById("askAiBtn");
-  const aiOutput = document.getElementById("aiOutput");
+/* ওপরের ডান কর্নারে পোস্ট বাটন */
+.post-btn-top-right {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 40;
+  padding: 14px 24px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #181100;
+  background: linear-gradient(180deg, #f7d568, #c79218);
+  border: 1px solid #ffe799;
+  border-radius: 12px;
+  cursor: pointer;
+}
 
-  const techLinksContainer = document.getElementById("techLinksContainer");
+/* সোয়াইপ বক্সের ভেতরের পোস্ট প্যানেল */
+.create-post-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  width: 100%;
+  height: 100%;
+  padding: 76px 16px 24px;
+  background: rgba(10, 10, 12, 0.97);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-  const STORAGE_KEY = "ayna_book_local_drafts_v1";
-  let currentPage = 0;
+.create-post-panel[hidden] {
+  display: none;
+}
 
-  function resolvePageIndex(target) {
-    if (typeof target === "number" && !Number.isNaN(target)) {
-      return target;
-    }
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-    if (typeof target === "string" && target.trim() !== "") {
-      const numeric = Number(target);
-      if (!Number.isNaN(numeric)) {
-        return numeric;
-      }
+.panel-header h3 {
+  margin: 0;
+  font-size: 24px;
+}
 
-      const byIdIndex = pages.findIndex((p) => p.id === target);
-      if (byIdIndex !== -1) return byIdIndex;
+.close-panel-btn {
+  padding: 10px 16px;
+  font-size: 18px;
+  color: #ffffff;
+  background: #27272a;
+  border: 1px solid #52525b;
+  border-radius: 10px;
+  cursor: pointer;
+}
 
-      const byDataIndex = pages.findIndex((p) => p.dataset.page === target);
-      if (byDataIndex !== -1) return byDataIndex;
-    }
+.post-textarea {
+  width: 100%;
+  min-height: 130px;
+  padding: 14px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: #ffffff;
+  background: #141417;
+  border: 1px solid #3f3f46;
+  border-radius: 12px;
+  resize: vertical;
+}
 
-    return 0;
-  }
+.media-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
-  function goToPage(target) {
-    if (!pages.length) return;
+.media-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  font-size: 19px;
+  background: #141417;
+  border: 1px solid #3f3f46;
+  border-radius: 12px;
+}
 
-    const rawIndex = resolvePageIndex(target);
-    currentPage = ((rawIndex % pages.length) + pages.length) % pages.length;
+.media-box input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  font-size: 17px;
+  color: #e4e4e7;
+}
 
-    pages.forEach((page, i) => {
-      page.classList.toggle("active", i === currentPage);
-    });
+.status-msg {
+  margin: 0;
+  font-size: 19px;
+  color: #facc15;
+  word-break: break-word;
+}
 
-    navBtns.forEach((btn, i) => {
-      const btnTarget = btn.dataset.page;
-      const isMatch =
-        Number(btnTarget) === currentPage ||
-        btnTarget === pages[currentPage]?.id ||
-        (Number.isNaN(Number(btnTarget)) && i === currentPage);
+.submit-post-btn {
+  width: 100%;
+  padding: 16px 20px;
+  font-size: 22px;
+  font-weight: bold;
+  color: #181100;
+  background: linear-gradient(180deg, #f7d568, #c79218);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
 
-      btn.classList.toggle("active", Boolean(isMatch));
-    });
+/* প্রতিটি ফুল-স্ক্রিন সোয়াইপ পাতা */
+.swipe-page {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  padding: 76px 18px 24px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  overflow-y: auto;
+}
 
-    if (pageIndicator) {
-      const activePage = pages[currentPage];
-      const title =
-        activePage?.dataset?.title ||
-        activePage?.id ||
-        `Page ${currentPage + 1}`;
-      pageIndicator.textContent = `পাতা ${currentPage + 1} / ${pages.length} • ${title}`;
-    }
-  }
+.page-badge {
+  align-self: flex-start;
+  padding: 6px 14px;
+  font-size: 17px;
+  font-weight: bold;
+  color: #facc15;
+  background: #1c1917;
+  border: 1px solid #a16207;
+  border-radius: 999px;
+}
 
-  window.aynaGoToPage = goToPage;
+.swipe-page h2 {
+  margin: 0;
+  font-size: 28px;
+}
 
-  navBtns.forEach((btn, idx) => {
-    btn.addEventListener("click", () => {
-      const targetAttr = btn.dataset.page;
-      goToPage(targetAttr !== undefined && targetAttr !== "" ? targetAttr : idx);
-    });
-  });
+.swipe-page p {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.5;
+  word-break: break-word;
+}
 
-  // টাচ সোয়াইপ নেভিগেশন
-  let touchStartX = 0;
-  if (swipeArea) {
-    swipeArea.addEventListener(
-      "touchstart",
-      (e) => {
-        touchStartX = e.changedTouches[0]?.screenX || 0;
-      },
-      { passive: true }
-    );
+.swipe-page audio,
+.swipe-page video,
+.live-box {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 12px;
+  background: #141417;
+}
 
-    swipeArea.addEventListener(
-      "touchend",
-      (e) => {
-        const touchEndX = e.changedTouches[0]?.screenX || 0;
-        const diff = touchStartX - touchEndX;
-        if (Math.abs(diff) > 60) {
-          if (diff > 0) goToPage(currentPage + 1);
-          else goToPage(currentPage - 1);
-        }
-      },
-      { passive: true }
-    );
-  }
+.swipe-page video,
+.live-box video {
+  max-height: 62vh;
+  object-fit: cover;
+}
 
-  function getLocalPosts() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveLocalPosts(posts) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-    } catch (err) {
-      console.warn("LocalStorage save warning:", err);
-    }
-  }
-
-  function renderLocalPosts() {
-    if (!feedList) return;
-    // Firestore লাইভ ফিড সক্রিয় থাকলে লোকাল ড্রাফট দিয়ে ওভাররাইট করা হবে না
-    if (feedList.dataset.liveFeedActive === "true") return;
-
-    const posts = getLocalPosts();
-    if (!posts.length) return;
-
-    const fragment = document.createDocumentFragment();
-    posts.forEach((item) => {
-      const card = document.createElement("div");
-      card.className = "panel local-draft-card";
-      card.style.color = "#FFFFFF";
-
-      const badge = document.createElement("small");
-      badge.textContent = "অফলাইন / লোকাল নোট";
-      badge.style.display = "block";
-      badge.style.color = "#FFD700";
-
-      const body = document.createElement("p");
-      body.textContent = String(item?.text || "");
-      body.style.color = "#FFFFFF";
-      body.style.whiteSpace = "pre-wrap";
-
-      card.append(badge, body);
-      fragment.appendChild(card);
-    });
-
-    feedList.appendChild(fragment);
-  }
-
-  // শুধু তখনই লোকাল পোস্ট লিসেনার যুক্ত হবে যখন postInput-এর id "postInput" হয় (Firestore-এর "postText" নয়)
-  if (publishBtn && postInput && postInput.id === "postInput") {
-    publishBtn.addEventListener("click", () => {
-      const text = postInput.value.trim();
-      if (!text) return;
-      const posts = getLocalPosts();
-      posts.unshift({ text, time: Date.now() });
-      saveLocalPosts(posts);
-      postInput.value = "";
-      renderLocalPosts();
-    });
-  }
-
-  function triggerAiFeature(promptText) {
-    if (!aiOutput) return;
-    const cleanPrompt = String(promptText || "").trim();
-    if (!cleanPrompt) {
-      aiOutput.textContent = "আগে বক্সে কিছু লিখুন, তারপর AI বাটনে চাপ দিন।";
-      return;
-    }
-    aiOutput.textContent = `AYNA AI উত্তর: "${cleanPrompt}" বিষয়টি নিয়ে দ্রুত কাজ শুরু করা হয়েছে এবং সংশ্লিষ্ট পাতা/টুল প্রস্তুত আছে।`;
-  }
-
-  if (askAiBtn && aiInput) {
-    askAiBtn.addEventListener("click", () => {
-      triggerAiFeature(aiInput.value);
-    });
-  }
-
-  function build2500TechFeatures() {
-    if (!techLinksContainer) return;
-    if (techLinksContainer.dataset.built === "true") return;
-
-    const categories = [
-      { name: "AI Engine", page: 8 },
-      { name: "Call System", page: 1 },
-      { name: "Explore Hub", page: 3 },
-      { name: "Community Lab", page: 4 },
-      { name: "Video Studio", page: 5 },
-      { name: "Market Core", page: 6 },
-      { name: "News Feed", page: 7 },
-      { name: "Profile Vault", page: 9 },
-      { name: "Home Stream", page: 0 }
-    ];
-
-    const fragment = document.createDocumentFragment();
-    for (let i = 1; i <= 2500; i++) {
-      const cat = categories[(i - 1) % categories.length];
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tech-item-btn square-ai-btn";
-      btn.textContent = `#${i} ${cat.name}`;
-      btn.addEventListener("click", () => {
-        goToPage(cat.page);
-        if (cat.page === 8) {
-          const msg = `ফিচার #${i} (${cat.name}) চালু করা হয়েছে।`;
-          if (aiInput) aiInput.value = msg;
-          triggerAiFeature(msg);
-        }
-      });
-      fragment.appendChild(btn);
-    }
-
-    techLinksContainer.replaceChildren(fragment);
-    techLinksContainer.dataset.built = "true";
-  }
-
-  build2500TechFeatures();
-  renderLocalPosts();
-  goToPage(0);
-});
+.live-box {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid #27272a;
+}
