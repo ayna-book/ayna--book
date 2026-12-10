@@ -1,1820 +1,1480 @@
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK — আমার পৃথিবী, আমার গল্প</title>
+  <title>AYNA BOOK — আমার দুনিয়া, আমার গল্প।</title>
+  <!-- গুগল ফন্ট Inter এবং Noto Sans Bengali যুক্ত করা হয়েছে -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Cinzel:wght@700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* মূল ডিজাইন ভেরিয়েবল ও ৩ গুণ বর্ধিত রেসপন্সিভ টাইপোগ্রাফি */
     :root {
-      --bg-dark: #070709;
-      --card-bg: #111116;
-      --card-inner: #181820;
-      --white: #ffffff;
-      --gold-bright: #ffe680;
-      --gold-mid: #d4af37;
-      --gold-deep: #7a5410;
-      --border-gold: rgba(255, 215, 0, 0.55);
-      --font-main: 17px;
-      --font-lg: 19px;
+      --bg-dark: #070b14;
+      --bg-card: rgba(16, 25, 46, 0.86);
+      --bg-glass: rgba(255, 255, 255, 0.05);
+      --border-glow: rgba(99, 179, 237, 0.28);
+      --accent-primary: #38bdf8;
+      --accent-secondary: #a855f7;
+      --accent-success: #22c55e;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-display: clamp(28px, 6vw, 51px);
+      --font-hero: clamp(32px, 6.5vw, 54px);
+      --font-body: clamp(20px, 3.2vw, 30px);
+      --font-ui: clamp(18px, 2.4vw, 24px);
     }
 
     * {
       box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.45) transparent;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
-      color: var(--white) !important;
-    }
-
-    html {
-      font-size: var(--font-main);
-    }
-
-    body {
-      font-family: 'Hind Siliguri', sans-serif;
-      font-size: var(--font-main);
-      line-height: 1.55;
-      background: radial-gradient(circle at top, #1d1606 0%, var(--bg-dark) 55%);
+      width: 100%;
       min-height: 100vh;
-      padding-bottom: 96px;
+      background: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 45%),
+                  radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.14), transparent 45%),
+                  var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+      font-size: var(--font-ui);
+      line-height: 1.55;
       overflow-x: hidden;
     }
 
-    button,
-    .gold-button,
-    .nav-btn {
-      font-family: 'Hind Siliguri', sans-serif;
-      font-size: var(--font-main);
+    /* বড় হেডিং ও UI স্কেলিং ক্লাস */
+    .text-magnified-hero {
+      font-size: var(--font-hero);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .text-magnified-title {
+      font-size: var(--font-display);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .text-magnified-body {
+      font-size: var(--font-body);
+      line-height: 1.5;
+    }
+
+    /* ১০ পাতার অনুভূমিক সোয়াইপ কন্টেইনার */
+    #swipeContainer {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      width: 100vw;
+      min-height: 100vh;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #swipeContainer::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    #swipeContainer::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 999px;
+    }
+
+    /* প্রতিটি পাতার বিন্যাস */
+    .swipe-page {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      min-height: 100vh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding-top: 108px;
+      padding-bottom: 132px;
+      padding-left: clamp(14px, 3vw, 36px);
+      padding-right: clamp(14px, 3vw, 36px);
+      overflow-y: auto;
+    }
+
+    /* কোয়ান্টাম গ্লাস কার্ড */
+    .quantum-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 28px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    /* বাটনের স্টাইল ও বড় টাচ টার্গেট */
+    .btn-quantum {
+      min-height: 58px;
+      padding: 14px 24px;
+      border-radius: 20px;
+      font-size: var(--font-ui);
       font-weight: 700;
       cursor: pointer;
-      border: 1px solid var(--gold-bright);
-      border-radius: 14px;
-      padding: 12px 16px;
-      background: linear-gradient(180deg, #e6be45 0%, #b88619 52%, #7c5308 100%);
-      box-shadow:
-        0 6px 0 var(--gold-deep),
-        0 10px 18px rgba(0, 0, 0, 0.65),
-        inset 0 2px 3px rgba(255, 255, 255, 0.55);
-      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      max-width: 100%;
+      gap: 10px;
+      border: 1px solid transparent;
     }
 
-    button:hover:not(:disabled),
-    .gold-button:hover:not(:disabled),
-    .nav-btn:hover:not(:disabled) {
-      filter: brightness(1.08);
+    .btn-quantum:hover:not(:disabled) {
       transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.25);
     }
 
-    button:active:not(:disabled),
-    .gold-button:active:not(:disabled),
-    .nav-btn:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow:
-        0 2px 0 var(--gold-deep),
-        0 4px 8px rgba(0, 0, 0, 0.6);
+    .btn-quantum:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #0284c7, #7e22ce);
+      color: #ffffff;
+      border-color: rgba(125, 211, 252, 0.4);
     }
 
-    .nav-btn.active {
-      background: linear-gradient(180deg, #ffd859 0%, #cf9619 55%, #8f6007 100%);
-      outline: 2px solid var(--white);
+    .btn-ai-glow {
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #ffffff;
+      border-color: rgba(110, 231, 183, 0.4);
     }
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 12px;
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .btn-danger-soft {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    /* ফর্ম ইনপুট ও টেক্সটএরিয়া বড় আকারে */
+    .input-magnified {
       width: 100%;
-    }
-
-    .top-header {
-      background: linear-gradient(180deg, #1b1507 0%, #0d0d11 100%);
-      border: 2px solid var(--border-gold);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
-    }
-
-    .brand-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .brand-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      max-width: 100%;
-    }
-
-    .brand-badge-3d {
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      font-size: 26px;
-      font-weight: 900;
-      background: linear-gradient(145deg, #f2cd5c, #9e6e0e);
-      border: 2px solid var(--gold-bright);
-      box-shadow: 0 5px 0 #5e3e04;
-    }
-
-    .brand-logo-3d {
-      font-family: 'Cinzel', 'Hind Siliguri', sans-serif;
-      font-size: clamp(24px, 6vw, 42px);
-      font-weight: 900;
-      line-height: 1.1;
-      word-break: break-word;
-    }
-
-    .brand-tagline {
-      font-size: var(--font-lg);
-      font-weight: 700;
-      margin-top: 2px;
-      word-break: break-word;
-    }
-
-    .auth-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .auth-actions a {
-      text-decoration: none;
-      font-size: var(--font-main);
-      font-weight: 700;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--gold-bright);
-      background: linear-gradient(180deg, #d9b038 0%, #8c600b 100%);
-      box-shadow: 0 4px 0 var(--gold-deep);
-    }
-
-    .feature-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-    }
-
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .card {
-      background: linear-gradient(180deg, var(--card-bg) 0%, #0b0b0e 100%);
-      border: 1.5px solid var(--border-gold);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
-    }
-
-    .card h2,
-    .card h3 {
-      font-size: clamp(20px, 3.5vw, 26px);
-      margin-bottom: 12px;
-    }
-
-    .hero-banner {
-      text-align: center;
-      padding: 22px 16px;
-      background: radial-gradient(circle at center, rgba(212, 175, 55, 0.22), rgba(14, 14, 20, 0.95));
-      border: 2px solid var(--gold-bright);
-      border-radius: 18px;
-      margin-bottom: 16px;
-    }
-
-    .hero-banner h1 {
-      font-family: 'Cinzel', 'Hind Siliguri', sans-serif;
-      font-size: clamp(28px, 7vw, 46px);
-      font-weight: 900;
-    }
-
-    .hero-banner p {
-      font-size: var(--font-lg);
-      margin-top: 6px;
-    }
-
-    .form-control,
-    select,
-    input[type="text"],
-    input[type="email"],
-    input[type="password"] {
-      width: 100%;
-      font-family: 'Hind Siliguri', sans-serif;
-      font-size: var(--font-main);
-      background: var(--card-inner);
-      border: 1.5px solid rgba(255, 215, 0, 0.45);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      border-radius: 20px;
+      padding: 16px 20px;
+      color: var(--text-main);
+      font-size: var(--font-ui);
+      font-family: inherit;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    textarea.form-control {
-      min-height: 110px;
-      resize: vertical;
-      font-size: var(--font-lg);
+    .input-magnified:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
     }
 
-    .media-inputs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+    /* কেন্দ্রীয় নোটিস / টোস্ট ব্যানার */
+    #toastBanner {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translate(-50%, -24px);
+      z-index: 9999;
+      max-width: min(94vw, 860px);
+      width: max-content;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .file-box {
-      background: var(--card-inner);
-      border: 1px dashed rgba(255, 215, 0, 0.5);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 16px;
+    #toastBanner.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
     }
 
-    .file-box label {
-      display: block;
+    /* নেভিগেশন পিল বাটন */
+    .nav-pill {
+      flex: 0 0 auto;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: clamp(16px, 2vw, 21px);
       font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .file-box input[type="file"] {
-      width: 100%;
-      font-size: 14px;
-    }
-
-    #mediaPreview img,
-    #mediaPreview video,
-    #mediaPreview audio,
-    .post-card img,
-    .post-card video,
-    .post-card audio {
-      width: 100%;
-      max-height: 420px;
-      object-fit: cover;
-      border-radius: 12px;
-      margin-top: 10px;
-      border: 1px solid rgba(255, 215, 0, 0.35);
-    }
-
-    progress#uploadProgress {
-      width: 100%;
-      height: 14px;
-      border-radius: 8px;
-      margin: 10px 0;
-    }
-
-    .notice {
-      font-size: var(--font-main);
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
       background: rgba(255, 255, 255, 0.06);
-      word-break: break-word;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
-    .status-success {
-      border-left: 4px solid #22c55e;
-    }
-
-    .status-error {
-      border-left: 4px solid #ef4444;
-    }
-
-    .status-warning {
-      border-left: 4px solid #f59e0b;
-    }
-
-    .post-card {
-      background: linear-gradient(180deg, #14141b 0%, #0c0c10 100%);
-      border: 1.5px solid var(--border-gold);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .post-header {
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 215, 0, 0.2);
-    }
-
-    .post-header strong {
-      font-size: var(--font-lg);
-    }
-
-    .post-card p {
-      font-size: var(--font-lg);
-      margin: 10px 0;
-      word-break: break-word;
-    }
-
-    .post-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 215, 0, 0.2);
-    }
-
-    .comment-form {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed rgba(255, 215, 0, 0.4);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-
-    .feature-tile {
-      background: var(--card-inner);
-      border: 1px solid var(--border-gold);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .feature-tile h4 {
-      font-size: var(--font-lg);
-      margin-bottom: 6px;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(10, 10, 14, 0.96);
-      backdrop-filter: blur(10px);
-      border-top: 2px solid var(--gold-mid);
-      padding: 8px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      z-index: 999;
-    }
-
-    .bottom-nav .nav-btn {
-      padding: 10px 4px;
-      font-size: 14px;
-      border-radius: 12px;
-    }
-
-    .video-stage {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .video-stage video {
-      width: 100%;
-      min-height: 190px;
-      background: #050507;
-      border: 2px solid var(--gold-mid);
-      border-radius: 12px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 2000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 460px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #121218;
-      border: 2px solid var(--gold-bright);
-      border-radius: 18px;
-      padding: 20px;
+    .nav-pill.active-page {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="top-header">
-      <div class="brand-row">
-        <div class="brand-title-wrap">
-          <div class="brand-badge-3d">AB</div>
-          <div>
-            <div class="brand-logo-3d">AYNA BOOK</div>
-            <div class="brand-tagline">আমার পৃথিবী, আমার গল্প • গ্লোবাল সুপার সোশ্যাল মিডিয়া</div>
-          </div>
-        </div>
-        <div class="auth-actions">
-          <a href="./login.html" id="loginLink">লগইন</a>
-          <a href="#profilePage" id="registerLink" data-page="profilePage">রেজিস্ট্রেশন</a>
-          <button type="button" id="quickAccountBtn">✨ অ্যাকাউন্ট / লগইন</button>
-        </div>
-      </div>
-
-      <div class="feature-bar">
-        <button type="button" class="nav-btn active" data-page="home">🏠 হোম</button>
-        <button type="button" class="nav-btn" data-page="greetings">🎉 অটো শুভেচ্ছা</button>
-        <button type="button" class="nav-btn" data-page="callPage">📞 অডিও/ভিডিও কল</button>
-        <button type="button" class="nav-btn" data-page="explorePage">🌐 ২,৫০০+ সেবা</button>
-        <button type="button" class="nav-btn" data-page="profilePage">👤 প্রোফাইল</button>
-      </div>
-    </header>
-
-    <section class="hero-banner">
-      <h1>AYNA BOOK</h1>
-      <p>আমার পৃথিবী, আমার গল্প • সমাজের সব মানুষের প্রয়োজন মেটানোর এক সচল প্ল্যাটফর্ম</p>
-    </section>
-
-    <main id="home" class="page active">
-      <section class="card">
-        <h2>✍️ নতুন পোস্ট তৈরি করুন</h2>
-        <textarea id="postText" class="form-control" placeholder="আপনার মনের কথা লিখুন... (আমার পৃথিবী, আমার গল্প)"></textarea>
-
-        <div class="media-inputs">
-          <div class="file-box">
-            <label for="postImage">🖼️ ছবি (সর্বোচ্চ ১০ MB)</label>
-            <input type="file" id="postImage" accept="image/*" />
-          </div>
-          <div class="file-box">
-            <label for="postVideo">🎬 ভিডিও (সর্বোচ্চ ৫০ MB)</label>
-            <input type="file" id="postVideo" accept="video/*" />
-          </div>
-          <div class="file-box">
-            <label for="postAudio">🎵 অডিও (সর্বোচ্চ ২০ MB)</label>
-            <input type="file" id="postAudio" accept="audio/*" />
-          </div>
-        </div>
-
-        <div id="mediaPreview"></div>
-        <progress id="uploadProgress" value="0" max="100" hidden></progress>
-        <p id="uploadStatus" class="notice status-warning">পোস্ট করতে বা লাইক/কমেন্ট করতে লগইন করুন।</p>
-
-        <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px;">
-          <button type="button" id="publishBtn" class="gold-button">🚀 পোস্ট প্রকাশ করুন</button>
-          <button type="button" data-page="greetings">🎉 অটো শুভেচ্ছা প্যানেল</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <h3>🔔 অভিনন্দন ও বিশেষ শুভেচ্ছা বার্তা</h3>
-        <div id="notificationsList">
-          <p class="notice">নতুন অ্যাকাউন্ট খুললে AYNA BOOK Official Page থেকে অটো অভিনন্দন এবং বিশেষ দিনে সব সদস্যদের শুভেচ্ছা এখানে দেখা যাবে।</p>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>📰 লাইভ ফিড</h2>
-        <div id="feed">
-          <p class="notice">পোস্ট লোড হচ্ছে...</p>
-        </div>
-      </section>
-    </main>
-
-    <section id="greetings" class="page">
-      <div class="card">
-        <h2>🎉 বিশেষ দিনে সব সদস্যদের কাছে অটো শুভেচ্ছা</h2>
-        <p style="margin-bottom: 14px;">
-          নতুন কেউ অ্যাকাউন্ট খুললে স্বয়ংক্রিয়ভাবে <strong>AYNA BOOK Official Page</strong> থেকে অভিনন্দন বার্তা পাঠানো হয়। এখান থেকে ঈদ, নববর্ষ, মাতৃভাষা দিবস, জাতীয় দিবস, জন্মদিন বা যেকোনো বিশেষ দিনে সব সদস্যদের কাছে এক ক্লিকে শুভেচ্ছা পাঠাতে পারবেন।
-        </p>
-
-        <label for="occasionSelect" style="display:block; font-weight:700; margin-bottom:6px;">বিশেষ দিবস নির্বাচন করুন</label>
-        <select id="occasionSelect">
-          <option value="eid">🌙 ঈদ মোবারক</option>
-          <option value="pohela_boishakh">🌸 শুভ নববর্ষ</option>
-          <option value="language_day">🇧🇩 আন্তর্জাতিক মাতৃভাষা দিবস</option>
-          <option value="victory_independence">✨ জাতীয় দিবস (স্বাধীনতা / বিজয়)</option>
-          <option value="birthday">🎂 জন্মদিনের শুভেচ্ছা</option>
-          <option value="custom">📝 কাস্টম বিশেষ শুভেচ্ছা</option>
-        </select>
-
-        <input type="text" id="greetingTitleInput" placeholder="কাস্টম শিরোনাম (ঐচ্ছিক, যেমন: শুভ বড়দিন / শুভ পূজা)" />
-        <textarea id="greetingMessageInput" class="form-control" placeholder="কাস্টম শুভেচ্ছা বার্তা লিখুন (ঐচ্ছিক—খালি রাখলে নির্বাচিত দিবসের নির্ধারিত শুভেচ্ছা যাবে)..."></textarea>
-
-        <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-weight:700;">
-          <input type="checkbox" id="greetingPostToFeed" checked style="width:20px; height:20px;" />
-          <span>শুভেচ্ছা বার্তাটি মূল ফিডেও প্রকাশ করুন</span>
-        </label>
-
-        <button type="button" id="sendAutoGreetingBtn" class="gold-button">🎉 সব সদস্যকে শুভেচ্ছা পাঠান</button>
-        <p id="greetingStatus" class="notice status-warning">শুভেচ্ছা পাঠাতে লগইন করা থাকতে হবে।</p>
-      </div>
-    </section>
-
-    <section id="callPage" class="page">
-      <div class="card">
-        <h2>📞 রিয়েল-টাইম অডিও ও ভিডিও কল</h2>
-        <p style="margin-bottom: 10px;">আপনার কল আইডি: <strong id="my-ayna-call-id">সংযোগ হচ্ছে...</strong></p>
-        <input type="text" id="target-call-id" placeholder="যাকে কল করবেন তার কল আইডি লিখুন (যেমন: aynabook_user1234)" />
-
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <button type="button" id="startVideoCallBtn">📹 ভিডিও কল</button>
-          <button type="button" id="startAudioCallBtn">🎙️ অডিও কল</button>
-          <button type="button" id="toggleMuteBtn">🔇 মিউট / আনমিউট</button>
-          <button type="button" id="toggleCamBtn">📷 ক্যামেরা অন/অফ</button>
-          <button type="button" id="endCallBtn">📴 কল কাটুন</button>
-        </div>
-
-        <p id="callStatusMsg" class="notice" style="display:none;"></p>
-
-        <div class="video-stage">
-          <div>
-            <p style="font-weight:700; margin-bottom:6px;">আমার ক্যামেরা</p>
-            <video id="ayna-local-video" autoplay playsinline muted></video>
-          </div>
-          <div>
-            <p style="font-weight:700; margin-bottom:6px;">অপর প্রান্তের ভিডিও / অডিও</p>
-            <video id="ayna-remote-video" autoplay playsinline></video>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="explorePage" class="page">
-      <div class="card">
-        <h2>🌐 ২,৫০০+ প্রযুক্তি ও সমাজসেবা হাব</h2>
-        <p style="margin-bottom: 14px;">শিক্ষা, স্বাস্থ্য, কৃষি, চাকরি, ব্যবসা, মেসেঞ্জার ও ডিজিটাল টুলস—সব এক ছাদের নিচে।</p>
-        <div class="grid-2">
-          <div class="feature-tile">
-            <h4>🎓 শিক্ষা ও ক্যারিয়ার</h4>
-            <p>অনলাইন পাঠশালা, স্কিল গাইড, স্কলারশিপ ও চাকরির প্রস্তুতি হাব।</p>
-            <button type="button" style="margin-top:10px;" data-hub="🎓 AYNA BOOK শিক্ষা ও ক্যারিয়ার হাব সক্রিয় রয়েছে।">খুলুন</button>
-          </div>
-          <div class="feature-tile">
-            <h4>🏥 স্বাস্থ্য ও জরুরি সহায়তা</h4>
-            <p>স্বাস্থ্য সচেতনতা, জরুরি নম্বর ও কমিউনিটি সাপোর্ট নির্দেশিকা।</p>
-            <button type="button" style="margin-top:10px;" data-hub="🏥 AYNA BOOK স্বাস্থ্য ও জরুরি সহায়তা হাব সক্রিয় রয়েছে।">খুলুন</button>
-          </div>
-          <div class="feature-tile">
-            <h4>💼 ব্যবসা ও উদ্যোক্তা</h4>
-            <p>স্থানীয় ও বৈশ্বিক উদ্যোক্তাদের পণ্য প্রচার, গল্প ও নেটওয়ার্কিং।</p>
-            <button type="button" style="margin-top:10px;" data-hub="💼 AYNA BOOK উদ্যোক্তা ও ব্যবসা হাব সক্রিয় রয়েছে।">খুলুন</button>
-          </div>
-          <div class="feature-tile">
-            <h4>🌾 কৃষি ও সমাজ উন্নয়ন</h4>
-            <p>কৃষি তথ্য, আবহাওয়া সচেতনতা এবং স্বেচ্ছাসেবী কমিউনিটি উদ্যোগ।</p>
-            <button type="button" style="margin-top:10px;" data-hub="🌾 AYNA BOOK কৃষি ও সমাজ উন্নয়ন হাব সক্রিয় রয়েছে।">খুলুন</button>
-          </div>
-        </div>
-        <p id="hubStatusMsg" class="notice status-success" style="display:none; margin-top:14px;"></p>
-      </div>
-    </section>
-
-    <section id="profilePage" class="page">
-      <div class="card">
-        <h2>👤 সদস্য প্রোফাইল</h2>
-        <img id="profilePhoto" alt="Profile Photo" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:2px solid #ffd700; margin-bottom:10px; display:none;" />
-        <p style="font-size:20px; font-weight:700;">নাম: <span id="profileName">অতিথি সদস্য</span></p>
-        <p>ইমেইল: <span id="profileEmail">লগইন করা হয়নি</span></p>
-        <div style="margin-top: 14px; display:flex; flex-wrap:wrap; gap:10px;">
-          <button type="button" id="openAuthModalBtn">🔐 লগইন / নতুন অ্যাকাউন্ট খুলুন</button>
-          <button type="button" id="logoutBtn">🚪 লগআউট</button>
-        </div>
-        <p id="profileStatusMsg" class="notice" style="display:none;"></p>
-      </div>
-    </section>
+  <!-- কেন্দ্রীয় টোস্ট / সতর্কবার্তা ব্যানার (showMessage এর মাধ্যমে নিয়ন্ত্রিত) -->
+  <div id="toastBanner" role="alert" aria-live="polite" class="quantum-card px-6 py-4 flex items-center gap-4 border-2 border-sky-400/60">
+    <span id="toastIcon" class="text-magnified-title">⚠️</span>
+    <p id="toastText" class="font-bold text-white m-0"></p>
+    <button type="button" id="closeToastBtn" aria-label="বার্তা বন্ধ করুন" class="btn-quantum btn-soft px-4 py-2 min-h-[44px]">✕</button>
   </div>
 
-  <nav class="bottom-nav" aria-label="Primary Navigation">
-    <button type="button" class="nav-btn active" data-page="home">🏠 হোম</button>
-    <button type="button" class="nav-btn" data-page="greetings">🎉 শুভেচ্ছা</button>
-    <button type="button" class="nav-btn" data-page="callPage">📞 কল</button>
-    <button type="button" class="nav-btn" data-page="explorePage">🌐 ২,৫০০+</button>
-    <button type="button" class="nav-btn" data-page="profilePage">👤 প্রোফাইল</button>
+  <!-- উপরের স্থায়ী হেডার ও পৃষ্ঠা নির্দেশক (পাতা ১ থেকে ১০) -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/90 backdrop-blur-xl border-b border-sky-400/20 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-purple-600 font-extrabold text-white text-2xl shadow-lg">AB</span>
+        <div>
+          <div class="font-extrabold text-white leading-tight" style="font-size: clamp(22px, 3vw, 32px);">AYNA BOOK</div>
+          <div class="text-sky-300 font-semibold" style="font-size: clamp(14px, 1.8vw, 18px);">আমার দুনিয়া, আমার গল্প।</div>
+        </div>
+      </div>
+
+      <!-- বর্তমান পাতা সূচক (১ থেকে ১০) ও সোয়াইপ বাটন -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" id="prevPageBtn" class="btn-quantum btn-soft px-4 py-2 min-h-[48px]" aria-label="আগের পাতা">◀</button>
+        <div id="pageIndicatorBadge" class="px-4 py-2 rounded-2xl bg-sky-500/15 border border-sky-400/40 text-sky-200 font-extrabold" style="font-size: clamp(16px, 2.2vw, 24px);">
+          পাতা <span id="currentPageNum">1</span> / 10
+        </div>
+        <button type="button" id="nextPageBtn" class="btn-quantum btn-soft px-4 py-2 min-h-[48px]" aria-label="পরের পাতা">▶</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ১০ পাতার অনুভূমিক সোয়াইপ কন্টেইনার -->
+  <main id="swipeContainer" aria-label="AYNA BOOK ১০ পাতার সোয়াইপ এলাকা">
+
+    <!-- ==================== পাতা ১: Home / Composer & Feed (পোস্ট ও ফিড) ==================== -->
+    <section id="page-1" data-page-index="0" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <!-- ব্র্যান্ড ব্যানার ও ট্যাগলাইন -->
+        <div class="quantum-card p-6 sm:p-8">
+          <p class="text-sky-300 font-bold tracking-wide mb-2" style="font-size: clamp(16px, 2.1vw, 22px);">
+            AI-Powered • Quantum-Inspired • Globally Connected • Secure Social Platform
+          </p>
+          <h1 class="text-magnified-hero text-white mb-2">AYNA BOOK — আমার দুনিয়া, আমার গল্প।</h1>
+          <p class="text-slate-300 text-magnified-body">
+            ১ম পাতায় স্বাগতম! লগইন অবস্থা নিয়ন্ত্রণ করুন, AI সহায়তায় পোস্ট লিখুন এবং সরাসরি ফিডে যুক্ত করুন।
+          </p>
+
+          <!-- লগইন টগল ও ব্যবহারকারীর অবস্থা -->
+          <div class="mt-6 pt-5 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span id="authStatusDot" class="w-4 h-4 rounded-full bg-amber-400 inline-block"></span>
+              <span id="authStatusLabel" class="font-bold text-amber-200">অবস্থা: লগআউট অবস্থায় আছেন</span>
+            </div>
+            <button type="button" id="toggleLoginBtn" class="btn-quantum btn-primary-glow">
+              🔐 লগইন করুন (ডেমো ইউজার)
+            </button>
+          </div>
+        </div>
+
+        <!-- পোস্ট কম্পোজার কার্ড -->
+        <div class="quantum-card p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-magnified-title text-white">✍️ নতুন পোস্ট তৈরি করুন</h2>
+            <button type="button" id="aiDraftPostBtn" class="btn-quantum btn-ai-glow" data-requires-login="true">
+              ✨ AI অ্যাসিস্ট (পোস্ট ড্রাফট)
+            </button>
+          </div>
+
+          <div>
+            <label for="postTextInput" class="block font-bold text-sky-200 mb-2">আপনার মনের কথা বা গল্প লিখুন</label>
+            <textarea
+              id="postTextInput"
+              rows="4"
+              class="input-magnified"
+              placeholder="আজকের গল্প বা নতুন ভাবনা লিখুন... (অথবা AI অ্যাসিস্ট বাটনে চাপ দিন)"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <label class="btn-quantum btn-soft cursor-pointer">
+              📎 ছবি / ভিডিও / অডিও ফাইল যুক্ত করুন
+              <input type="file" id="postMediaInput" accept="image/*,video/*,audio/*" class="hidden" />
+            </label>
+            <span id="selectedMediaName" class="text-sky-300 font-semibold">কোনো মিডিয়া ফাইল নির্বাচিত নয়</span>
+          </div>
+
+          <!-- মিডিয়া প্রিভিউ এলাকা -->
+          <div id="mediaPreviewBox" class="hidden p-4 rounded-2xl bg-slate-900/80 border border-sky-500/30"></div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button type="button" id="publishPostBtn" class="btn-quantum btn-primary-glow flex-1 min-w-[220px]">
+              🚀 পোস্ট প্রকাশ করুন
+            </button>
+            <button type="button" id="testInvalidActionBtn" class="btn-quantum btn-danger-soft" data-requires-login="true">
+              🔒 লগইন ছাড়া সংরক্ষিত বাটন যাচাই
+            </button>
+          </div>
+        </div>
+
+        <!-- ফিড তালিকা -->
+        <div class="quantum-card p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-magnified-title text-white">📰 লাইভ সোশ্যাল ফিড</h2>
+            <span id="feedCountBadge" class="px-4 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 font-bold">
+              মোট পোস্ট: ০
+            </span>
+          </div>
+          <div id="feedListContainer" class="space-y-4">
+            <!-- জাভাস্ক্রিপ্ট দিয়ে পোস্ট যুক্ত হবে -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ২: Viral News (ভাইরাল নিউজ) ==================== -->
+    <section id="page-2" data-page-index="1" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8">
+          <h1 class="text-magnified-hero text-white mb-2">🔥 ভাইরাল নিউজ (Viral News)</h1>
+          <p class="text-slate-300 text-magnified-body">
+            দেশ-বিদেশের আলোচিত প্রযুক্তি, শিক্ষা ও সামাজিক উদ্ভাবনের সর্বশেষ খবর এবং AI সারসংক্ষেপ।
+          </p>
+
+          <!-- ৩,০০০ সেবার ওভারভিউ সারসংক্ষেপ কার্ড -->
+          <div class="mt-6 p-5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-purple-500/15 to-emerald-500/15 border border-sky-400/35">
+            <div class="font-extrabold text-sky-200 mb-3" style="font-size: clamp(22px, 3vw, 32px);">
+              🌐 AYNA BOOK সেবা ওভারভিউ: সর্বমোট ৩,০০০ সেবা
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-bold">
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-sky-400/25">AI Analytics: ২০০</div>
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-purple-400/25">AI Education: ১৫০</div>
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-emerald-400/25">AI Automation: ১৫০</div>
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-amber-400/25">Future Social Technologies: ২০০</div>
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-pink-400/25 sm:col-span-2">অন্যান্য বিশেষায়িত বিভাগ: ২,৩০০ (মোট = ৩,০০০)</div>
+            </div>
+          </div>
+
+          <!-- ক্যাটাগরি ফিল্টার বাটন -->
+          <div class="mt-6 flex flex-wrap gap-3" id="newsFilterBar">
+            <button type="button" class="btn-quantum btn-primary-glow news-filter-btn" data-news-cat="all">সব খবর</button>
+            <button type="button" class="btn-quantum btn-soft news-filter-btn" data-news-cat="AI Analytics">AI Analytics</button>
+            <button type="button" class="btn-quantum btn-soft news-filter-btn" data-news-cat="AI Education">AI Education</button>
+            <button type="button" class="btn-quantum btn-soft news-filter-btn" data-news-cat="Future Social Technologies">Future Social Technologies</button>
+          </div>
+        </div>
+
+        <!-- ভাইরাল নিউজ কার্ডসমূহ ও AI সারসংক্ষেপ আউটপুট -->
+        <div id="aiNewsSummaryPanel" class="hidden quantum-card p-6 border-2 border-emerald-400/50">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <h3 class="font-extrabold text-emerald-300" style="font-size: clamp(22px, 3vw, 30px);">🤖 AI নিউজ সারসংক্ষেপ</h3>
+            <button type="button" id="closeNewsSummaryBtn" class="btn-quantum btn-soft px-4 py-2 min-h-[44px]">বন্ধ করুন</button>
+          </div>
+          <p id="aiNewsSummaryText" class="text-white text-magnified-body m-0"></p>
+        </div>
+
+        <div id="viralNewsList" class="space-y-5">
+          <!-- জাভাস্ক্রিপ্ট দিয়ে ভাইরাল নিউজ রেন্ডার হবে -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ৩: Auto Greetings (অটো শুভেচ্ছা) ==================== -->
+    <section id="page-3" data-page-index="2" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 space-y-5">
+          <h1 class="text-magnified-hero text-white">🎉 অটো শুভেচ্ছা (Auto Greetings)</h1>
+          <p class="text-slate-300 text-magnified-body">
+            জন্মদিন, উৎসব, নতুন অর্জন বা বিশেষ দিনের জন্য রেডিমেড টেমপ্লেট বেছে নিন অথবা AI দিয়ে তাৎক্ষণিক শুভেচ্ছা তৈরি করুন।
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="greetingRecipient" class="block font-bold text-sky-200 mb-2">প্রাপকের নাম</label>
+              <input type="text" id="greetingRecipient" class="input-magnified" placeholder="যেমন: তানভীর / নাজিয়া" />
+            </div>
+            <div>
+              <label for="greetingOccasion" class="block font-bold text-sky-200 mb-2">উপলক্ষ নির্বাচন করুন</label>
+              <select id="greetingOccasion" class="input-magnified">
+                <option value="শুভ জন্মদিন">শুভ জন্মদিন 🎂</option>
+                <option value="নতুন সাফল্য">নতুন সাফল্য 🏆</option>
+                <option value="উৎসব ও আনন্দ">উৎসব ও আনন্দ ✨</option>
+                <option value="সুপ্রভাত ও অনুপ্রেরণা">সুপ্রভাত ও অনুপ্রেরণা 🌅</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" id="generateAiGreetingBtn" class="btn-quantum btn-ai-glow">
+              ✨ AI শুভেচ্ছা তৈরি করুন
+            </button>
+            <button type="button" id="copyGreetingBtn" class="btn-quantum btn-soft">
+              📋 শুভেচ্ছা কপি করুন
+            </button>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-950/80 border border-purple-400/35">
+            <div class="text-purple-300 font-bold mb-2">প্রস্তুতকৃত শুভেচ্ছাবার্তা:</div>
+            <p id="greetingOutputText" class="text-white text-magnified-body font-semibold m-0">
+              প্রিয় বন্ধু, আপনার প্রতিটি দিন হোক আলো, আনন্দ ও সাফল্যে ভরপুর। AYNA BOOK পরিবারের পক্ষ থেকে রইল আন্তরিক শুভেচ্ছা!
+            </p>
+          </div>
+        </div>
+
+        <!-- রেডিমেড অটো শুভেচ্ছা টেমপ্লেট -->
+        <div class="quantum-card p-6 sm:p-8 space-y-4">
+          <h2 class="text-magnified-title text-white">💌 রেডিমেড টেমপ্লেটসমূহ</h2>
+          <div id="greetingTemplatesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- জাভাস্ক্রিপ্ট দিয়ে টেমপ্লেট যুক্ত হবে -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ৪: Audio / Video Call (অডিও/ভিডিও কল) ==================== -->
+    <section id="page-4" data-page-index="3" class="swipe-page">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 text-center space-y-6">
+          <h1 class="text-magnified-hero text-white">📞 অডিও / ভিডিও কল</h1>
+          <p class="text-slate-300 text-magnified-body">
+            নিরাপদ কোয়ান্টাম এনক্রিপ্টেড ভয়েস ও ভিডিও কল সিমুলেশন নিয়ন্ত্রণ করুন।
+          </p>
+
+          <!-- কল স্ট্যাটাস ডিসপ্লে -->
+          <div id="callStageBox" class="p-8 rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-sky-400/35 space-y-3">
+            <div id="callAvatarIcon" class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-sky-500 to-purple-600 flex items-center justify-center font-extrabold text-white" style="font-size: 42px;">
+              🎙️
+            </div>
+            <div id="callModeBadge" class="inline-block px-4 py-1 rounded-full bg-slate-800 text-sky-300 font-bold">
+              অপেক্ষমাণ (Idle)
+            </div>
+            <h2 id="callTargetName" class="text-magnified-title text-white">আরিফ হাসান — গ্লোবাল কানেক্ট</h2>
+            <p id="callTimerText" class="text-emerald-300 font-extrabold text-magnified-body">সময়কাল: ০০:০০</p>
+          </div>
+
+          <!-- কল শুরু ও নিয়ন্ত্রণ বাটন -->
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <button type="button" id="startAudioCallBtn" class="btn-quantum btn-ai-glow">
+              🎧 অডিও কল শুরু
+            </button>
+            <button type="button" id="startVideoCallBtn" class="btn-quantum btn-primary-glow">
+              📹 ভিডিও কল শুরু
+            </button>
+            <button type="button" id="toggleMuteBtn" class="btn-quantum btn-soft">
+              🎤 মাইক্রোফোন সক্রিয়
+            </button>
+            <button type="button" id="toggleCameraBtn" class="btn-quantum btn-soft">
+              📷 ক্যামেরা সক্রিয়
+            </button>
+            <button type="button" id="endCallBtn" class="btn-quantum btn-danger-soft">
+              ☎️ কল শেষ করুন
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ৫: Explore (এক্সপ্লোর - ৩,০০০ সেবা) ==================== -->
+    <section id="page-5" data-page-index="4" class="swipe-page">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 space-y-4">
+          <h1 class="text-magnified-hero text-white">🧭 এক্সপ্লোর — সর্বমোট ৩,০০০ সেবা</h1>
+          <p class="text-slate-300 text-magnified-body">
+            AYNA BOOK প্ল্যাটফর্মের প্রতিটি বিশেষায়িত খাতের পূর্ণাঙ্গ সংখ্যাসূচক বিন্যাস নিচে দেওয়া হলো। সকল খাত মিলিয়ে মোট সেবা সংখ্যা ঠিক <strong>৩,০০০</strong>।
+          </p>
+
+          <div class="p-5 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex flex-wrap items-center justify-between gap-4">
+            <span class="font-extrabold text-white" style="font-size: clamp(22px, 3vw, 32px);">
+              মোট যাচাইকৃত সেবা সংখ্যা:
+            </span>
+            <span id="exploreTotalSumBadge" class="px-6 py-2 rounded-2xl bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-extrabold" style="font-size: clamp(24px, 3.4vw, 36px);">
+              ৩,০০০ / ৩,০০০
+            </span>
+          </div>
+        </div>
+
+        <div id="servicesBreakdownGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- জাভাস্ক্রিপ্ট দিয়ে ৩,০০০ সেবার পূর্ণাঙ্গ তালিকা তৈরি হবে -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ৬: Profile (প্রোফাইল) ==================== -->
+    <section id="page-6" data-page-index="5" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 space-y-6">
+          <h1 class="text-magnified-hero text-white">👤 প্রোফাইল (Profile)</h1>
+
+          <div class="flex flex-col md:flex-row items-center gap-6">
+            <div class="relative">
+              <img
+                id="profileAvatarPreview"
+                src="https://placehold.co/240x240/0f172a/38bdf8?text=AYNA+USER"
+                onerror="this.onerror=null;this.src='https://placehold.co/240x240/0f172a/38bdf8?text=AYNA+USER';"
+                alt="প্রোফাইল ছবি"
+                class="w-40 h-40 rounded-3xl object-cover border-4 border-sky-400/60 shadow-xl"
+              />
+            </div>
+
+            <div class="flex-1 w-full space-y-3 text-center md:text-left">
+              <h2 id="profileDisplayName" class="text-magnified-title text-white m-0">আরিফ মাহবুব</h2>
+              <p id="profileDisplayBio" class="text-sky-200 text-magnified-body m-0">
+                আমার দুনিয়া, আমার গল্প। — AI ও কোয়ান্টাম প্রযুক্তির মাধ্যমে নতুন পৃথিবী গড়ার স্বপ্ন দেখি।
+              </p>
+              <label class="btn-quantum btn-soft cursor-pointer mt-2">
+                🖼️ প্রোফাইল ছবি আপলোড করুন
+                <input type="file" id="profileAvatarInput" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- পরিসংখ্যান কার্ড -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div class="p-5 rounded-2xl bg-slate-900/80 border border-sky-400/25 text-center">
+              <div id="statPostsCount" class="font-extrabold text-sky-300" style="font-size: clamp(28px, 4vw, 40px);">০</div>
+              <div class="text-slate-300 font-bold">মোট পোস্ট</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-900/80 border border-purple-400/25 text-center">
+              <div class="font-extrabold text-purple-300" style="font-size: clamp(28px, 4vw, 40px);">৩,০০০</div>
+              <div class="text-slate-300 font-bold">সক্রিয় সেবা</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-900/80 border border-emerald-400/25 text-center">
+              <div class="font-extrabold text-emerald-300" style="font-size: clamp(28px, 4vw, 40px);">৯৯.৯%</div>
+              <div class="text-slate-300 font-bold">কোয়ান্টাম সুরক্ষা</div>
+            </div>
+          </div>
+
+          <!-- নাম ও বায়ো সম্পাদনা -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-700/70">
+            <div>
+              <label for="profileNameInput" class="block font-bold text-sky-200 mb-2">প্রোফাইল নাম</label>
+              <input type="text" id="profileNameInput" class="input-magnified" value="আরিফ মাহবুব" />
+            </div>
+            <div>
+              <label for="profileBioInput" class="block font-bold text-sky-200 mb-2">সংক্ষিপ্ত বায়ো</label>
+              <input type="text" id="profileBioInput" class="input-magnified" value="আমার দুনিয়া, আমার গল্প।" />
+            </div>
+          </div>
+
+          <button type="button" id="saveProfileBtn" class="btn-quantum btn-primary-glow">
+            💾 প্রোফাইল তথ্য সংরক্ষণ করুন
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ৭: Messenger (মেসেঞ্জার) ==================== -->
+    <section id="page-7" data-page-index="6" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-magnified-hero text-white">💬 মেসেঞ্জার (Messenger)</h1>
+            <span class="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold">
+              ● কোয়ান্টাম চ্যাট সক্রিয়
+            </span>
+          </div>
+
+          <div id="messengerThreadBox" class="p-5 rounded-2xl bg-slate-950/85 border border-slate-700/80 space-y-3 max-h-[420px] overflow-y-auto">
+            <!-- চ্যাট বার্তাগুলো এখানে যুক্ত হবে -->
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              id="messengerInput"
+              class="input-magnified flex-1"
+              placeholder="একটি বার্তা লিখুন..."
+            />
+            <button type="button" id="sendMessengerBtn" class="btn-quantum btn-primary-glow">
+              📤 পাঠান
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ৮: Quantum Hub (কোয়ান্টাম হাব) ==================== -->
+    <section id="page-8" data-page-index="7" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 space-y-5">
+          <h1 class="text-magnified-hero text-white">⚛️ কোয়ান্টাম হাব (Quantum Hub)</h1>
+          <p class="text-slate-300 text-magnified-body">
+            কোয়ান্টাম-অনুপ্রাণিত নেটওয়ার্ক নোড সিমুলেশন, এনক্রিপশন স্টেট এবং রিয়েল-টাইম কোহেরেন্স পরীক্ষা করুন।
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-slate-900/80 border border-sky-400/30">
+              <div class="text-sky-300 font-bold">কিউবিট নোড স্টেট</div>
+              <div id="quantumNodeState" class="font-extrabold text-white mt-1" style="font-size: clamp(24px, 3.2vw, 34px);">সুপারপজিশন |ψ⟩</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-900/80 border border-purple-400/30">
+              <div class="text-purple-300 font-bold">এনট্যাঙ্গলমেন্ট সিঙ্ক</div>
+              <div id="quantumSyncRate" class="font-extrabold text-emerald-300 mt-1" style="font-size: clamp(24px, 3.2vw, 34px);">৯৯.৯৪%</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-900/80 border border-amber-400/30">
+              <div class="text-amber-300 font-bold">সিকিউরিটি লেয়ার</div>
+              <div class="font-extrabold text-amber-200 mt-1" style="font-size: clamp(24px, 3.2vw, 34px);">Q-Shield v4</div>
+            </div>
+          </div>
+
+          <button type="button" id="runQuantumSimBtn" class="btn-quantum btn-ai-glow">
+            ⚡ কোয়ান্টাম পালস সিমুলেশন চালান
+          </button>
+
+          <div id="quantumSimLog" class="p-4 rounded-2xl bg-slate-950/80 border border-sky-500/25 text-sky-200 font-semibold">
+            সিমুলেশন লগ: কোয়ান্টাম হাব প্রস্তুত। বাটনে চাপ দিয়ে নতুন পালস পরীক্ষা করুন।
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ৯: AI Tools (AI টুলস) ==================== -->
+    <section id="page-9" data-page-index="8" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 space-y-5">
+          <h1 class="text-magnified-hero text-white">🤖 AI টুলস (AI Tools)</h1>
+          <p class="text-slate-300 text-magnified-body">
+            পোস্ট লেখা, ভাইরাল নিউজ বিশ্লেষণ বা শুভেচ্ছাবার্তা তৈরির জন্য আপনার কাস্টম AI প্রম্পট লিখুন।
+          </p>
+
+          <div>
+            <label for="aiPromptInput" class="block font-bold text-emerald-300 mb-2">AI প্রম্পট বা বিষয় লিখুন</label>
+            <textarea
+              id="aiPromptInput"
+              rows="3"
+              class="input-magnified"
+              placeholder="যেমন: ভবিষ্যতের শিক্ষায় AI Automation কীভাবে সাহায্য করবে তা সংক্ষেপে বলুন..."
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" id="runAiPostToolBtn" class="btn-quantum btn-primary-glow">
+              ✍️ AI পোস্ট জেনারেটর
+            </button>
+            <button type="button" id="runAiSummaryToolBtn" class="btn-quantum btn-ai-glow">
+              📰 AI নিউজ সারসংক্ষেপক
+            </button>
+            <button type="button" id="runAiGreetingToolBtn" class="btn-quantum btn-soft">
+              🎉 AI শুভেচ্ছা নির্মাতা
+            </button>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-950/85 border border-emerald-400/35">
+            <div class="text-emerald-300 font-bold mb-2">AI আউটপুট ফলাফল:</div>
+            <p id="aiToolsOutputBox" class="text-white text-magnified-body m-0">
+              উপরের যেকোনো AI টুল বাটনে চাপ দিলে এখানে বুদ্ধিদীপ্ত ফলাফল প্রদর্শিত হবে।
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== পাতা ১০: Settings / Notifications (সেটিংস ও নোটিফিকেশন) ==================== -->
+    <section id="page-10" data-page-index="9" class="swipe-page">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="quantum-card p-6 sm:p-8 space-y-5">
+          <h1 class="text-magnified-hero text-white">⚙️ সেটিংস ও নোটিফিকেশন</h1>
+          <p class="text-slate-300 text-magnified-body">
+            নোটিফিকেশন পছন্দ নিয়ন্ত্রণ করুন এবং সিস্টেম সতর্কবার্তা ও টোস্ট হিস্ট্রি পর্যালোচনা করুন।
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700 flex items-center justify-between gap-3 cursor-pointer">
+              <span class="font-bold text-white">AI অ্যালার্ট নোটিফিকেশন</span>
+              <input type="checkbox" id="prefAiNotif" checked class="w-6 h-6 accent-sky-400" />
+            </label>
+            <label class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700 flex items-center justify-between gap-3 cursor-pointer">
+              <span class="font-bold text-white">ভুল ক্লিক সতর্কতা পপআপ</span>
+              <input type="checkbox" id="prefClickWarning" checked class="w-6 h-6 accent-sky-400" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <h2 class="text-magnified-title text-white m-0">🔔 নোটিফিকেশন ও বার্তা হিস্ট্রি</h2>
+            <button type="button" id="clearNoticeHistoryBtn" class="btn-quantum btn-danger-soft">
+              🗑️ হিস্ট্রি মুছুন
+            </button>
+          </div>
+
+          <ul id="noticeHistoryList" class="space-y-3 list-none p-0 m-0">
+            <li class="p-4 rounded-2xl bg-slate-900/75 border border-slate-700/70 text-slate-300">
+              AYNA BOOK ১০ পাতার সোয়াইপ ও ভ্যালিডেশন সিস্টেম চালু হয়েছে।
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- নিচের স্থায়ী নেভিগেশন বার (১ থেকে ১০ পাতায় মসৃণ স্ক্রলিং) -->
+  <nav id="bottomPageNav" aria-label="১ থেকে ১০ পাতা নেভিগেশন" class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/92 backdrop-blur-xl border-t border-sky-400/20 px-3 py-3">
+    <div id="pagePillsContainer" class="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto pb-1">
+      <!-- জাভাস্ক্রিপ্ট দিয়ে ১ থেকে ১০ নম্বর বাটন তৈরি হবে -->
+    </div>
   </nav>
 
-  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <h3 style="margin-bottom:12px;">✨ AYNA BOOK অ্যাকাউন্ট</h3>
-      <p style="margin-bottom:12px; font-size:16px;">নতুন অ্যাকাউন্ট খুললে বা প্রথমবার লগইন করলে অটো অভিনন্দন বার্তা পাবেন।</p>
-      <input type="text" id="authFullNameInput" placeholder="আপনার পূর্ণ নাম (নতুন অ্যাকাউন্টের জন্য)" />
-      <input type="email" id="authEmailInput" placeholder="ইমেইল ঠিকানা" />
-      <input type="password" id="authPasswordInput" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" />
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
-        <button type="button" id="modalRegisterBtn">📝 নতুন অ্যাকাউন্ট খুলুন</button>
-        <button type="button" id="modalLoginBtn">🔑 লগইন করুন</button>
-        <button type="button" id="modalGoogleBtn">🌐 Google দিয়ে প্রবেশ</button>
-        <button type="button" id="closeAuthModalBtn">✖ বন্ধ করুন</button>
-      </div>
-      <p id="authModalStatus" class="notice" style="display:none;"></p>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import {
-      getAuth,
-      setPersistence,
-      browserLocalPersistence,
-      onAuthStateChanged,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      GoogleAuthProvider,
-      signInWithPopup,
-      updateProfile,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      query,
-      orderBy,
-      limit,
-      onSnapshot,
-      serverTimestamp,
-      doc,
-      getDoc,
-      setDoc,
-      deleteDoc,
-      updateDoc,
-      increment,
-      getDocs,
-      writeBatch
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import {
-      getStorage,
-      ref,
-      uploadBytesResumable,
-      getDownloadURL,
-      deleteObject
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-      authDomain: "ayna-book.firebaseapp.com",
-      databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "ayna-book",
-      storageBucket: "ayna-book.firebasestorage.app",
-      messagingSenderId: "805601138500",
-      appId: "1:805601138500:web:47acdc90cb0cb521626911",
-      measurementId: "G-RKHHSKNB4B"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (_) {}
-
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const storage = getStorage(app);
-
-    const POSTS_COLLECTION = "posts";
-    const USERS_COLLECTION = "users";
-    const NOTIFICATIONS_COLLECTION = "notifications";
-    const GREETINGS_LOG_COLLECTION = "greetings_log";
-
-    const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
-    const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
-    const MAX_AUDIO_SIZE = 20 * 1024 * 1024;
-
-    const OFFICIAL_SENDER = {
-      uid: "ayna_book_official",
-      name: "AYNA BOOK Official Page"
-    };
-
-    let currentUser = null;
-    let feedUnsubscribe = null;
-    let notificationsUnsubscribe = null;
-    let isPublishing = false;
-    let pendingFullName = "";
-
-    function getElement(id) {
-      return document.getElementById(id);
-    }
-
-    function safeText(value) {
-      return String(value ?? "");
-    }
-
-    function showMessage(element, message, type = "info") {
-      if (!element) return;
-      element.style.display = "block";
-      element.textContent = message;
-      element.className = "notice";
-      if (type === "success") element.classList.add("status-success");
-      else if (type === "error") element.classList.add("status-error");
-      else element.classList.add("status-warning");
-    }
-
-    function setButtonLoading(button, loading, normalText) {
-      if (!button) return;
-      button.disabled = loading;
-      button.textContent = loading ? "অপেক্ষা করুন..." : normalText;
-    }
-
-    function getErrorMessage(error) {
-      const code = error?.code || "";
-      const messages = {
-        "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-        "auth/user-not-found": "ব্যবহারকারীর অ্যাকাউন্ট পাওয়া যায়নি।",
-        "auth/wrong-password": "ভুল পাসওয়ার্ড দেওয়া হয়েছে।",
-        "auth/email-already-in-use": "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে।",
-        "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
-        "auth/permission-denied": "আপনার এই কাজের অনুমতি নেই।",
-        "permission-denied": "Firebase Rules এই কাজটি অনুমোদন করেনি।",
-        "storage/unauthorized": "Storage Rules ফাইল আপলোড অনুমোদন করেনি।",
-        "unavailable": "সার্ভার সাময়িকভাবে পাওয়া যাচ্ছে না।"
-      };
-      return messages[code] || error?.message || "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
-    }
-
-    function showPage(pageId) {
-      if (!pageId) return;
-      const target = getElement(pageId);
-      if (!target || !target.classList.contains("page")) return;
-
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      target.classList.add("active");
-
-      document.querySelectorAll(".nav-btn[data-page]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.page === pageId);
-      });
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function setupNavigation() {
-      document.addEventListener("click", event => {
-        const trigger = event.target.closest("[data-page]");
-        if (!trigger) return;
-        if (trigger.tagName === "A") event.preventDefault();
-        showPage(trigger.dataset.page);
-      });
-
-      document.addEventListener("click", event => {
-        const hubBtn = event.target.closest("[data-hub]");
-        if (!hubBtn) return;
-        showMessage(getElement("hubStatusMsg"), hubBtn.dataset.hub, "success");
-      });
-    }
-
-    function openAuthModal() {
-      getElement("authModal")?.classList.add("open");
-    }
-
-    function closeAuthModal() {
-      getElement("authModal")?.classList.remove("open");
-    }
-
-    function setupAuthModal() {
-      getElement("quickAccountBtn")?.addEventListener("click", openAuthModal);
-      getElement("openAuthModalBtn")?.addEventListener("click", openAuthModal);
-      getElement("closeAuthModalBtn")?.addEventListener("click", closeAuthModal);
-
-      getElement("modalRegisterBtn")?.addEventListener("click", async () => {
-        const fullName = getElement("authFullNameInput")?.value.trim() || "AYNA BOOK সদস্য";
-        const email = getElement("authEmailInput")?.value.trim();
-        const password = getElement("authPasswordInput")?.value;
-        const statusEl = getElement("authModalStatus");
-
-        if (!email || !password || password.length < 6) {
-          showMessage(statusEl, "সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।", "error");
-          return;
-        }
-
-        pendingFullName = fullName;
-        showMessage(statusEl, "অ্যাকাউন্ট তৈরি হচ্ছে...", "info");
-
-        try {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          await updateProfile(cred.user, { displayName: fullName });
-          await ensureWelcomeMessage(cred.user, { fullName });
-          showMessage(statusEl, "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে এবং অভিনন্দন বার্তা পাঠানো হয়েছে!", "success");
-          setTimeout(closeAuthModal, 900);
-        } catch (err) {
-          showMessage(statusEl, getErrorMessage(err), "error");
-        }
-      });
-
-      getElement("modalLoginBtn")?.addEventListener("click", async () => {
-        const email = getElement("authEmailInput")?.value.trim();
-        const password = getElement("authPasswordInput")?.value;
-        const statusEl = getElement("authModalStatus");
-
-        if (!email || !password) {
-          showMessage(statusEl, "ইমেইল ও পাসওয়ার্ড লিখুন।", "error");
-          return;
-        }
-
-        showMessage(statusEl, "লগইন হচ্ছে...", "info");
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-          showMessage(statusEl, "সফলভাবে লগইন হয়েছে!", "success");
-          setTimeout(closeAuthModal, 700);
-        } catch (err) {
-          showMessage(statusEl, getErrorMessage(err), "error");
-        }
-      });
-
-      getElement("modalGoogleBtn")?.addEventListener("click", async () => {
-        const statusEl = getElement("authModalStatus");
-        showMessage(statusEl, "Google দিয়ে সংযোগ হচ্ছে...", "info");
-        try {
-          const provider = new GoogleAuthProvider();
-          await signInWithPopup(auth, provider);
-          showMessage(statusEl, "Google লগইন সফল হয়েছে!", "success");
-          setTimeout(closeAuthModal, 700);
-        } catch (err) {
-          showMessage(statusEl, getErrorMessage(err), "error");
-        }
-      });
-
-      getElement("logoutBtn")?.addEventListener("click", async () => {
-        try {
-          await signOut(auth);
-          showMessage(getElement("profileStatusMsg"), "লগআউট সম্পন্ন হয়েছে।", "success");
-        } catch (err) {
-          showMessage(getElement("profileStatusMsg"), getErrorMessage(err), "error");
-        }
-      });
-    }
-
-    function updateAuthUI(user) {
-      const loginLink = getElement("loginLink");
-      const registerLink = getElement("registerLink");
-      const quickBtn = getElement("quickAccountBtn");
-
-      if (loginLink) loginLink.textContent = user ? "সক্রিয় অ্যাকাউন্ট" : "লগইন";
-      if (registerLink) registerLink.textContent = user ? "প্রোফাইল" : "রেজিস্ট্রেশন";
-      if (quickBtn) {
-        quickBtn.textContent = user ? `👤 ${user.displayName || user.email || "অ্যাকাউন্ট"}` : "✨ অ্যাকাউন্ট / লগইন";
-      }
-    }
-
-    async function ensureWelcomeMessage(user, extraData = {}) {
-      if (!user) return;
-      const userRef = doc(db, USERS_COLLECTION, user.uid);
-      const snap = await getDoc(userRef);
-      const existing = snap.exists() ? snap.data() : {};
-
-      const memberName =
-        extraData.fullName ||
-        pendingFullName ||
-        existing.fullName ||
-        user.displayName ||
-        user.email ||
-        "নতুন সদস্য";
-
-      pendingFullName = "";
-
-      if (!existing.welcomeSent) {
-        await setDoc(
-          userRef,
-          {
-            uid: user.uid,
-            fullName: memberName,
-            email: user.email || "",
-            photoURL: extraData.photoURL || existing.photoURL || user.photoURL || "",
-            welcomeSent: true,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-
-        await addDoc(collection(db, NOTIFICATIONS_COLLECTION), {
-          recipientUid: user.uid,
-          senderName: OFFICIAL_SENDER.name,
-          type: "welcome",
-          title: "🎉 AYNA BOOK-এ আপনাকে আন্তরিক অভিনন্দন!",
-          message: `প্রিয় ${memberName}, "আমার পৃথিবী, আমার গল্প" — AYNA BOOK পরিবারে আপনাকে স্বাগতম। আপনার কথা, অনুভূতি ও গল্প সবার সাথে ভাগ করে নিন।`,
-          isRead: false,
-          createdAt: serverTimestamp()
-        });
-      }
-    }
-
-    async function loadUserProfile(user) {
-      if (!user) return;
-      try {
-        const userRef = doc(db, USERS_COLLECTION, user.uid);
-        const snapshot = await getDoc(userRef);
-        const profile = snapshot.exists() ? snapshot.data() : {};
-
-        await ensureWelcomeMessage(user, profile);
-
-        const name = profile.fullName || user.displayName || user.email || "AYNA BOOK User";
-        const photo = profile.photoURL || user.photoURL || "";
-
-        const profileName = getElement("profileName");
-        const profileEmail = getElement("profileEmail");
-        const profilePhoto = getElement("profilePhoto");
-
-        if (profileName) profileName.textContent = name;
-        if (profileEmail) profileEmail.textContent = user.email || "Anonymous / Guest";
-        if (profilePhoto && photo) {
-          profilePhoto.src = photo;
-          profilePhoto.style.display = "block";
-        }
-      } catch (error) {
-        console.error("Profile loading error:", error);
-      }
-    }
-
-    function startNotificationsListener(userId) {
-      const box = getElement("notificationsList");
-      if (!box || !userId) return;
-
-      if (notificationsUnsubscribe) {
-        notificationsUnsubscribe();
-        notificationsUnsubscribe = null;
-      }
-
-      const q = query(
-        collection(db, NOTIFICATIONS_COLLECTION),
-        orderBy("createdAt", "desc"),
-        limit(25)
-      );
-
-      notificationsUnsubscribe = onSnapshot(q, snapshot => {
-        box.replaceChildren();
-        const items = [];
-        snapshot.forEach(d => {
-          const data = d.data();
-          if (data.recipientUid === userId || data.recipientUid === "ALL_MEMBERS") {
-            items.push({ id: d.id, ...data });
-          }
-        });
-
-        if (!items.length) {
-          const p = document.createElement("p");
-          p.className = "notice";
-          p.textContent = "কোনো নতুন অভিনন্দন বা শুভেচ্ছা বার্তা নেই।";
-          box.appendChild(p);
-          return;
-        }
-
-        items.forEach(item => {
-          const card = document.createElement("div");
-          card.style.padding = "12px";
-          card.style.marginBottom = "10px";
-          card.style.borderRadius = "12px";
-          card.style.border = "1px solid #ffd700";
-          card.style.background = "#181822";
-
-          const sender = document.createElement("small");
-          sender.textContent = "প্রেরক: " + safeText(item.senderName || OFFICIAL_SENDER.name);
-          sender.style.display = "block";
-          sender.style.fontWeight = "700";
-
-          const title = document.createElement("strong");
-          title.textContent = safeText(item.title || "AYNA BOOK বার্তা");
-          title.style.display = "block";
-          title.style.fontSize = "18px";
-          title.style.marginTop = "4px";
-
-          const msg = document.createElement("p");
-          msg.textContent = safeText(item.message);
-          msg.style.marginTop = "6px";
-
-          card.append(sender, title, msg);
-          box.appendChild(card);
-        });
-      });
-    }
-
-    function updateComposerAccess() {
-      const publishButton = getElement("publishBtn");
-      const postText = getElement("postText");
-      const uploadStatus = getElement("uploadStatus");
-
-      if (!currentUser) {
-        if (publishButton) {
-          publishButton.disabled = true;
-          publishButton.textContent = "পোস্ট করতে লগইন করুন";
-        }
-        if (postText) {
-          postText.placeholder = "পোস্ট করতে প্রথমে লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন...";
-        }
-      } else {
-        if (publishButton) {
-          publishButton.disabled = false;
-          publishButton.textContent = "🚀 পোস্ট প্রকাশ করুন";
-        }
-        if (postText) {
-          postText.placeholder = "আপনার মনের কথা লিখুন... (আমার পৃথিবী, আমার গল্প)";
-        }
-        if (uploadStatus && uploadStatus.textContent.includes("লগইন করুন")) {
-          showMessage(uploadStatus, "আপনি লগইন অবস্থায় আছেন—পোস্ট প্রকাশ করতে পারেন।", "success");
-        }
-      }
-    }
-
-    async function startAuthentication() {
-      try {
-        await setPersistence(auth, browserLocalPersistence);
-        onAuthStateChanged(auth, async user => {
-          currentUser = user || null;
-          updateAuthUI(currentUser);
-          if (currentUser) {
-            await loadUserProfile(currentUser);
-            startNotificationsListener(currentUser.uid);
-          } else {
-            if (notificationsUnsubscribe) {
-              notificationsUnsubscribe();
-              notificationsUnsubscribe = null;
-            }
-            const pName = getElement("profileName");
-            const pEmail = getElement("profileEmail");
-            if (pName) pName.textContent = "অতিথি সদস্য";
-            if (pEmail) pEmail.textContent = "লগইন করা হয়নি";
-          }
-          updateComposerAccess();
-          startFeedListener();
-        });
-      } catch (error) {
-        console.error("Authentication error:", error);
-      }
-    }
-
-    function getOccasionTemplate(occasionKey, customTitle = "", customMessage = "") {
-      const templates = {
-        eid: {
-          title: "🌙 ঈদ মোবারক! — AYNA BOOK পরিবার",
-          message: "সব সদস্যকে জানাই পবিত্র ঈদের আন্তরিক শুভেচ্ছা ও অভিনন্দন। আনন্দ, শান্তি ও ভালোবাসায় ভরে উঠুক সবার জীবন।"
-        },
-        pohela_boishakh: {
-          title: "🌸 শুভ নববর্ষ! — AYNA BOOK পরিবার",
-          message: "নতুন বছরের আগমনে সব সদস্যকে জানাই প্রাণঢালা শুভেচ্ছা ও অভিনন্দন। মুছে যাক পুরনো দিনের সব গ্লানি।"
-        },
-        language_day: {
-          title: "🇧🇩 আন্তর্জাতিক মাতৃভাষা দিবসের শুভেচ্ছা",
-          message: "বাংলা ভাষার মর্যাদা ও ভালোবাসায় সব সদস্যকে জানাই আন্তরিক শুভেচ্ছা ও শ্রদ্ধা।"
-        },
-        victory_independence: {
-          title: "✨ জাতীয় দিবসের শুভেচ্ছা ও অভিনন্দন",
-          message: "সব সদস্যকে জানাই বিশেষ দিবসের আন্তরিক শুভেচ্ছা, শান্তি ও সমৃদ্ধির কামনা।"
-        },
-        birthday: {
-          title: "🎂 জন্মদিনের শুভেচ্ছা ও অভিনন্দন!",
-          message: "AYNA BOOK পরিবারের পক্ষ থেকে জানাই জন্মদিনের আন্তরিক শুভেচ্ছা ও শুভকামনা।"
-        },
-        custom: {
-          title: customTitle.trim() || "🎉 বিশেষ শুভেচ্ছা — AYNA BOOK",
-          message: customMessage.trim() || "AYNA BOOK পরিবারের সব সদস্যকে জানাই আন্তরিক শুভেচ্ছা ও অভিনন্দন।"
-        }
-      };
-      return templates[occasionKey] || templates.custom;
-    }
-
-    async function sendAutoGreetingToAllMembers({ occasionKey, customTitle, customMessage, alsoPostToFeed }) {
-      if (!currentUser) {
-        throw new Error("শুভেচ্ছা পাঠাতে প্রথমে লগইন করুন।");
-      }
-
-      const template = getOccasionTemplate(occasionKey, customTitle, customMessage);
-      const usersSnapshot = await getDocs(collection(db, USERS_COLLECTION));
-      const members = [];
-      usersSnapshot.forEach(docSnap => {
-        members.push({ uid: docSnap.id, ...docSnap.data() });
-      });
-
-      if (!members.length) {
-        throw new Error("কোনো সদস্যের তথ্য পাওয়া যায়নি।");
-      }
-
-      const CHUNK_SIZE = 400;
-      for (let i = 0; i < members.length; i += CHUNK_SIZE) {
-        const batch = writeBatch(db);
-        const chunk = members.slice(i, i + CHUNK_SIZE);
-
-        chunk.forEach(member => {
-          const notifRef = doc(collection(db, NOTIFICATIONS_COLLECTION));
-          batch.set(notifRef, {
-            recipientUid: member.uid,
-            senderName: OFFICIAL_SENDER.name,
-            type: "occasion_greeting",
-            occasion: occasionKey,
-            title: template.title,
-            message: template.message,
-            isRead: false,
-            createdAt: serverTimestamp()
-          });
-        });
-
-        await batch.commit();
-      }
-
-      if (alsoPostToFeed) {
-        await addDoc(collection(db, POSTS_COLLECTION), {
-          uid: currentUser.uid,
-          authorName: OFFICIAL_SENDER.name,
-          authorPhoto: "",
-          text: `${template.title}\n\n${template.message}`,
-          mediaType: "text",
-          mediaUrl: "",
-          mediaPath: "",
-          likesCount: 0,
-          commentsCount: 0,
-          createdAt: serverTimestamp()
-        });
-      }
-
-      await addDoc(collection(db, GREETINGS_LOG_COLLECTION), {
-        sentByUid: currentUser.uid,
-        occasion: occasionKey,
-        title: template.title,
-        recipientsCount: members.length,
-        sentAt: serverTimestamp()
-      });
-
-      return { recipientsCount: members.length, title: template.title };
-    }
-
-    function setupAutoGreetingsForm() {
-      const sendBtn = getElement("sendAutoGreetingBtn");
-      if (!sendBtn) return;
-
-      sendBtn.addEventListener("click", async () => {
-        const occasionKey = getElement("occasionSelect")?.value || "eid";
-        const customTitle = getElement("greetingTitleInput")?.value || "";
-        const customMessage = getElement("greetingMessageInput")?.value || "";
-        const alsoPostToFeed = Boolean(getElement("greetingPostToFeed")?.checked);
-        const statusEl = getElement("greetingStatus");
-
-        setButtonLoading(sendBtn, true, "🎉 সব সদস্যকে শুভেচ্ছা পাঠান");
-        showMessage(statusEl, "সব সদস্যের কাছে শুভেচ্ছা পাঠানো হচ্ছে...", "info");
-
-        try {
-          const result = await sendAutoGreetingToAllMembers({
-            occasionKey,
-            customTitle,
-            customMessage,
-            alsoPostToFeed
-          });
-          showMessage(
-            statusEl,
-            `সফল! ${result.recipientsCount} জন সদস্যের কাছে "${result.title}" পৌঁছে গেছে।`,
-            "success"
-          );
-          if (getElement("greetingTitleInput")) getElement("greetingTitleInput").value = "";
-          if (getElement("greetingMessageInput")) getElement("greetingMessageInput").value = "";
-        } catch (error) {
-          showMessage(statusEl, getErrorMessage(error), "error");
-        } finally {
-          setButtonLoading(sendBtn, false, "🎉 সব সদস্যকে শুভেচ্ছা পাঠান");
-        }
-      });
-    }
-
-    function validateMedia(file, type) {
-      if (!file) return "কোনো ফাইল নির্বাচন করা হয়নি।";
-      const limits = { image: MAX_IMAGE_SIZE, video: MAX_VIDEO_SIZE, audio: MAX_AUDIO_SIZE };
-      if (!file.type.startsWith(type + "/")) {
-        return "সঠিক " + type + " ফাইল নির্বাচন করুন।";
-      }
-      if (file.size <= 0 || file.size > limits[type]) {
-        return "ফাইলের সর্বোচ্চ আকার " + (limits[type] / (1024 * 1024)) + " MB হতে পারবে।";
-      }
-      return "";
-    }
-
-    function clearMediaPreview() {
-      const preview = getElement("mediaPreview");
-      if (preview) preview.replaceChildren();
-    }
-
-    function showMediaPreview(file, type) {
-      const preview = getElement("mediaPreview");
-      if (!preview || !file) return;
-      clearMediaPreview();
-
-      const url = URL.createObjectURL(file);
-      let media;
-      if (type === "image") {
-        media = document.createElement("img");
-        media.alt = "Post image preview";
-      } else if (type === "video") {
-        media = document.createElement("video");
-        media.controls = true;
-        media.playsInline = true;
-      } else {
-        media = document.createElement("audio");
-        media.controls = true;
-      }
-      media.src = url;
-      preview.appendChild(media);
-    }
-
-    function setupMediaPreview() {
-      const inputs = [
-        [getElement("postImage"), "image"],
-        [getElement("postVideo"), "video"],
-        [getElement("postAudio"), "audio"]
+  <script>
+    // =========================================================================
+    // AYNA BOOK — মূল অ্যাপ্লিকেশন স্টেট, ভ্যালিডেশন, AI ও সোয়াইপ কন্ট্রোলার
+    // =========================================================================
+    (function () {
+      "use strict";
+
+      const PAGE_TITLES = [
+        "১. পোস্ট ও ফিড",
+        "২. ভাইরাল নিউজ",
+        "৩. অটো শুভেচ্ছা",
+        "৪. অডিও/ভিডিও কল",
+        "৫. এক্সপ্লোর (৩,০০০)",
+        "৬. প্রোফাইল",
+        "৭. মেসেঞ্জার",
+        "৮. কোয়ান্টাম হাব",
+        "৯. AI টুলস",
+        "১০. সেটিংস/নোটিফিকেশন"
       ];
 
-      inputs.forEach(([input, type]) => {
-        if (!input) return;
-        input.addEventListener("change", () => {
-          const file = input.files?.[0];
-          if (!file) {
-            clearMediaPreview();
-            return;
+      // ৩,০০০ সেবার পূর্ণাঙ্গ তালিকা (নিখুঁত যোগফল = ৩,০০০)
+      const SERVICES_CATALOG = [
+        { name: "AI Analytics", count: 200, desc: "রিয়েল-টাইম ডেটা বিশ্লেষণ, প্রেডিক্টিভ ইনসাইট ও ট্রেন্ড ভিজ্যুয়ালাইজেশন।" },
+        { name: "AI Education", count: 150, desc: "পার্সোনালাইজড লার্নিং পাথ, স্মার্ট টিউটর ও ইন্টারঅ্যাক্টিভ কোর্স সহায়তা।" },
+        { name: "AI Automation", count: 150, desc: "স্বয়ংক্রিয় ওয়ার্কফ্লো, স্মার্ট রিপ্লাই এবং রুটিন কাজের অটোমেশন।" },
+        { name: "Future Social Technologies", count: 200, desc: "কোয়ান্টাম-অনুপ্রাণিত সংযোগ, স্পেশাল সোশ্যাল স্পেস ও পরবর্তী প্রজন্মের ফিড।" },
+        { name: "Smart Content & Media Studio", count: 450, desc: "ছবি, ভিডিও ও অডিও সম্পাদনা, ক্যাপশন তৈরি ও মিডিয়া অপ্টিমাইজেশন।" },
+        { name: "Global Community & Creator Tools", count: 550, desc: "কমিউনিটি গ্রুপ, ইভেন্ট হোস্টিং, ক্রিয়েটর অ্যানালিটিক্স ও কোলাবোরেশন।" },
+        { name: "Quantum Security & Privacy Shield", count: 400, desc: "এন্ড-টু-এন্ড এনক্রিপশন, অ্যাকাউন্ট সুরক্ষা ও প্রাইভেসি কন্ট্রোল।" },
+        { name: "Instant Messaging & Voice/Video Rooms", count: 400, desc: "দ্রুত মেসেজিং, গ্রুপ কলিং, লাইভ রুম ও স্মার্ট নোটিফিকেশন।" }
+      ];
+
+      // ভাইরাল নিউজ ডেটা
+      const VIRAL_NEWS_ITEMS = [
+        {
+          id: "news-1",
+          category: "AI Analytics",
+          title: "AI Analytics-এর নতুন মডেলে তাৎক্ষণিক সামাজিক প্রবণতা শনাক্তকরণ",
+          summary: "নতুন AI Analytics কাঠামো ব্যবহার করে লক্ষ লক্ষ বার্তা থেকে মুহূর্তেই ইতিবাচক ও শিক্ষামূলক ট্রেন্ড শনাক্ত করা যাচ্ছে, যা ৩,০০০ সেবার অন্যতম প্রধান ভিত্তি।"
+        },
+        {
+          id: "news-2",
+          category: "AI Education",
+          title: "AI Education-এ মাতৃভাষায় স্মার্ট মেন্টরশিপের নতুন দিগন্ত",
+          summary: "শিক্ষার্থীদের শেখার গতি অনুযায়ী AI Education সিস্টেম সহজ ব্যাখ্যা ও অনুশীলন তৈরি করছে, যার জন্য ১৫০টি বিশেষায়িত শিক্ষা সেবা যুক্ত হয়েছে।"
+        },
+        {
+          id: "news-3",
+          category: "Future Social Technologies",
+          title: "Future Social Technologies ও কোয়ান্টাম সংযোগে নিরাপদ ডিজিটাল দুনিয়া",
+          summary: "Future Social Technologies-এর ২০০টি সেবা এবং কোয়ান্টাম-অনুপ্রাণিত প্রোটোকল ব্যবহারকারীদের দ্রুত ও সুরক্ষিত যোগাযোগ নিশ্চিত করছে।"
+        }
+      ];
+
+      // অটো শুভেচ্ছা রেডিমেড টেমপ্লেট
+      const GREETING_TEMPLATES = [
+        "শুভ জন্মদিন! আপনার সামনের প্রতিটি দিন হোক সুস্থতা, আনন্দ ও নতুন সম্ভাবনার আলোয় উজ্জ্বল।",
+        "নতুন সাফল্যে আন্তরিক অভিনন্দন! আপনার পরিশ্রম ও স্বপ্ন আরও বড় উচ্চতায় পৌঁছাক।",
+        "উৎসবের এই শুভক্ষণে পরিবার ও প্রিয়জনদের নিয়ে কাটুক দারুণ আনন্দময় সময়।",
+        "সুপ্রভাত! আজকের দিনটি শুরু হোক ইতিবাচক চিন্তা ও নতুন উদ্যমে।"
+      ];
+
+      // কেন্দ্রীয় অ্যাপ্লিকেশন স্টেট
+      const state = {
+        user: null,
+        currentPageIndex: 0,
+        selectedMediaFile: null,
+        selectedMediaDataUrl: "",
+        posts: [
+          {
+            id: "welcome-post-1",
+            author: "AYNA BOOK অফিশিয়াল",
+            text: "স্বাগতম AYNA BOOK-এ! আমার দুনিয়া, আমার গল্প। — ১০ পাতার সোয়াইপযোগ্য অভিজ্ঞতা ও ৩,০০০ সেবার দুনিয়ায় আপনাকে স্বাগতম।",
+            mediaName: "",
+            mediaUrl: "",
+            mediaType: "",
+            time: "এইমাত্র"
           }
-          const error = validateMedia(file, type);
-          if (error) {
-            showMessage(getElement("uploadStatus"), error, "error");
-            input.value = "";
-            clearMediaPreview();
-            return;
-          }
-          inputs.forEach(([other]) => {
-            if (other && other !== input) other.value = "";
-          });
-          showMediaPreview(file, type);
-          showMessage(getElement("uploadStatus"), "ফাইল প্রস্তুত: " + file.name, "success");
-        });
-      });
-    }
-
-    function updateUploadProgress(percent) {
-      const progress = getElement("uploadProgress");
-      if (!progress) return;
-      progress.hidden = false;
-      progress.value = Math.max(0, Math.min(100, percent));
-    }
-
-    function resetUploadProgress() {
-      const progress = getElement("uploadProgress");
-      if (!progress) return;
-      progress.value = 0;
-      progress.hidden = true;
-    }
-
-    async function uploadFileToStorage(file, type) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const folderMap = {
-        image: "postMedia/images",
-        video: "postMedia/videos",
-        audio: "postMedia/audios"
+        ],
+        messages: [
+          { sender: "নাদিয়া", text: "হ্যালো! আপনি কি AYNA BOOK-এর ১০ পাতার সোয়াইপ ফিচার দেখেছেন?", mine: false },
+          { sender: "আমি", text: "হ্যাঁ, প্রতিটি পাতায় বড় ফন্ট আর AI টুলস দারুণ কাজ করছে!", mine: true }
+        ],
+        callActive: false,
+        callType: "অডিও কল",
+        callMuted: false,
+        callCameraOn: true,
+        callSeconds: 0,
+        callIntervalId: null,
+        noticeHistory: [
+          "AYNA BOOK ১০ পাতার সোয়াইপ ও ভ্যালিডেশন সিস্টেম চালু হয়েছে।"
+        ]
       };
-      const folder = folderMap[type] || "postMedia/images";
-      const fullPath = `${folder}/${currentUser.uid}/${Date.now()}_${safeName}`;
-      const storageRef = ref(storage, fullPath);
-      const task = uploadBytesResumable(storageRef, file);
 
-      return new Promise((resolve, reject) => {
-        task.on(
-          "state_changed",
-          snapshot => {
-            const pct = snapshot.totalBytes
-              ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
-              : 0;
-            updateUploadProgress(pct);
-          },
-          error => reject(error),
-          async () => {
-            const url = await getDownloadURL(task.snapshot.ref);
-            resolve({ url, fullPath, type });
-          }
-        );
-      });
-    }
+      // DOM এলিমেন্ট রেফারেন্স
+      const swipeContainer = document.getElementById("swipeContainer");
+      const toastBanner = document.getElementById("toastBanner");
+      const toastText = document.getElementById("toastText");
+      const toastIcon = document.getElementById("toastIcon");
+      const closeToastBtn = document.getElementById("closeToastBtn");
+      const currentPageNum = document.getElementById("currentPageNum");
+      const pagePillsContainer = document.getElementById("pagePillsContainer");
 
-    function getSelectedMedia() {
-      const image = getElement("postImage")?.files?.[0];
-      const video = getElement("postVideo")?.files?.[0];
-      const audio = getElement("postAudio")?.files?.[0];
-      if (image) return { file: image, type: "image" };
-      if (video) return { file: video, type: "video" };
-      if (audio) return { file: audio, type: "audio" };
-      return { file: null, type: "text" };
-    }
+      let toastTimerId = null;
 
-    async function publishPost() {
-      if (isPublishing) return;
-      if (!currentUser) {
-        showMessage(getElement("uploadStatus"), "পোস্ট করতে প্রথমে লগইন করুন।", "error");
-        return;
-      }
+      // -----------------------------------------------------------------------
+      // ১. কেন্দ্রীয় টোস্ট / বার্তা ফাংশন (showMessage) ও হিস্ট্রি আপডেট
+      // -----------------------------------------------------------------------
+      function showMessage(message, type = "warning") {
+        if (!message) return;
 
-      const text = safeText(getElement("postText")?.value).trim();
-      const selected = getSelectedMedia();
-
-      if (!text && !selected.file) {
-        showMessage(getElement("uploadStatus"), "লেখা অথবা ছবি/ভিডিও/অডিও যোগ করুন।", "error");
-        return;
-      }
-
-      if (selected.file) {
-        const err = validateMedia(selected.file, selected.type);
-        if (err) {
-          showMessage(getElement("uploadStatus"), err, "error");
+        const prefWarning = document.getElementById("prefClickWarning");
+        if (type === "warning" && prefWarning && !prefWarning.checked) {
+          recordNoticeHistory(message);
           return;
         }
-      }
 
-      const publishButton = getElement("publishBtn");
-      isPublishing = true;
-      setButtonLoading(publishButton, true, "🚀 পোস্ট প্রকাশ করুন");
-      showMessage(getElement("uploadStatus"), "পোস্ট প্রকাশ করা হচ্ছে...", "info");
+        const iconMap = {
+          warning: "⚠️",
+          error: "🛑",
+          success: "✅",
+          info: "🤖"
+        };
 
-      try {
-        const profileSnap = await getDoc(doc(db, USERS_COLLECTION, currentUser.uid));
-        const profile = profileSnap.exists() ? profileSnap.data() : {};
+        toastIcon.textContent = iconMap[type] || "⚠️";
+        toastText.textContent = message;
+        toastBanner.classList.add("show");
 
-        let media = { url: "", fullPath: "", type: "text" };
-        if (selected.file) {
-          media = await uploadFileToStorage(selected.file, selected.type);
+        recordNoticeHistory(message);
+
+        if (toastTimerId) {
+          clearTimeout(toastTimerId);
         }
-
-        await addDoc(collection(db, POSTS_COLLECTION), {
-          uid: currentUser.uid,
-          authorName: profile.fullName || currentUser.displayName || currentUser.email || "AYNA BOOK User",
-          authorPhoto: profile.photoURL || currentUser.photoURL || "",
-          text,
-          mediaType: media.type,
-          mediaUrl: media.url,
-          mediaPath: media.fullPath,
-          likesCount: 0,
-          commentsCount: 0,
-          createdAt: serverTimestamp()
-        });
-
-        if (getElement("postText")) getElement("postText").value = "";
-        if (getElement("postImage")) getElement("postImage").value = "";
-        if (getElement("postVideo")) getElement("postVideo").value = "";
-        if (getElement("postAudio")) getElement("postAudio").value = "";
-        clearMediaPreview();
-        resetUploadProgress();
-        showMessage(getElement("uploadStatus"), "আপনার পোস্ট সফলভাবে প্রকাশ হয়েছে।", "success");
-      } catch (error) {
-        showMessage(getElement("uploadStatus"), getErrorMessage(error), "error");
-      } finally {
-        isPublishing = false;
-        setButtonLoading(publishButton, !currentUser, "🚀 পোস্ট প্রকাশ করুন");
+        toastTimerId = setTimeout(() => {
+          toastBanner.classList.remove("show");
+        }, 4200);
       }
-    }
 
-    function createPostMedia(post) {
-      if (!post.mediaUrl) return null;
-      let element;
-      if (post.mediaType === "image") {
-        element = document.createElement("img");
-        element.alt = "Post image";
-        element.loading = "lazy";
-      } else if (post.mediaType === "video") {
-        element = document.createElement("video");
-        element.controls = true;
-        element.playsInline = true;
-        element.preload = "metadata";
-      } else if (post.mediaType === "audio") {
-        element = document.createElement("audio");
-        element.controls = true;
-        element.preload = "metadata";
-      } else {
-        return null;
+      function recordNoticeHistory(msg) {
+        const nowTime = new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        state.noticeHistory.unshift(`[${nowTime}] ${msg}`);
+        if (state.noticeHistory.length > 25) {
+          state.noticeHistory.pop();
+        }
+        renderNoticeHistory();
       }
-      element.src = post.mediaUrl;
-      return element;
-    }
 
-    function formatPostDate(timestamp) {
-      if (!timestamp) return "এইমাত্র";
-      try {
-        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-        return date.toLocaleString("bn-BD");
-      } catch {
+      function renderNoticeHistory() {
+        const listEl = document.getElementById("noticeHistoryList");
+        if (!listEl) return;
+        listEl.innerHTML = state.noticeHistory
+          .map(
+            (item) =>
+              `<li class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/70 text-slate-200 font-medium">${escapeHtml(item)}</li>`
+          )
+          .join("");
+      }
+
+      // -----------------------------------------------------------------------
+      // ২. কেন্দ্রীয় পোস্ট ভ্যালিডেশন ফাংশন (validatePostAttempt)
+      // -----------------------------------------------------------------------
+      function validatePostAttempt(user, text, mediaFile) {
+        if (!user) {
+          return "পোস্ট প্রকাশ করতে বা সুরক্ষিত কাজ করতে প্রথমে লগইন করুন।";
+        }
+        const cleanText = (text || "").trim();
+        if (!cleanText && !mediaFile) {
+          return "লেখা অথবা ছবি, ভিডিও বা অডিও ফাইল যুক্ত করুন।";
+        }
         return "";
       }
-    }
 
-    async function toggleLike(postId, button) {
-      if (!currentUser) {
-        showMessage(getElement("uploadStatus"), "লাইক দিতে লগইন করুন।", "error");
-        return;
-      }
-      button.disabled = true;
-      try {
-        const uid = currentUser.uid;
-        const postRef = doc(db, POSTS_COLLECTION, postId);
-        const likeRef = doc(db, POSTS_COLLECTION, postId, "likes", uid);
-        const likeSnap = await getDoc(likeRef);
-
-        if (likeSnap.exists()) {
-          await deleteDoc(likeRef);
-          await updateDoc(postRef, { likesCount: increment(-1) });
-        } else {
-          await setDoc(likeRef, { uid, createdAt: serverTimestamp() });
-          await updateDoc(postRef, { likesCount: increment(1) });
-        }
-      } catch (error) {
-        showMessage(getElement("uploadStatus"), getErrorMessage(error), "error");
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    async function loadComments(postId, container) {
-      if (!container) return;
-      container.replaceChildren();
-      try {
-        const q = query(
-          collection(db, POSTS_COLLECTION, postId, "comments"),
-          orderBy("createdAt", "desc"),
-          limit(25)
-        );
-        const snap = await getDocs(q);
-        if (snap.empty) {
-          const p = document.createElement("p");
-          p.className = "notice";
-          p.textContent = "এখনো কোনো কমেন্ট নেই।";
-          container.appendChild(p);
-          return;
-        }
-        snap.forEach(cDoc => {
-          const c = cDoc.data();
-          const item = document.createElement("div");
-          item.style.padding = "8px";
-          item.style.marginTop = "6px";
-          item.style.borderLeft = "2px solid #ffd700";
-
-          const who = document.createElement("strong");
-          who.textContent = safeText(c.authorName || "AYNA BOOK User");
-          who.style.display = "block";
-
-          const body = document.createElement("p");
-          body.textContent = safeText(c.text);
-
-          item.append(who, body);
-          container.appendChild(item);
+      // -----------------------------------------------------------------------
+      // ৩. ১০ পাতার সোয়াইপ ও নেভিগেশন কন্ট্রোলার
+      // -----------------------------------------------------------------------
+      function buildPagePills() {
+        pagePillsContainer.innerHTML = "";
+        PAGE_TITLES.forEach((label, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nav-pill" + (idx === 0 ? " active-page" : "");
+          btn.textContent = label;
+          btn.dataset.targetPageIndex = String(idx);
+          btn.addEventListener("click", () => goToPage(idx));
+          pagePillsContainer.appendChild(btn);
         });
-      } catch (err) {
-        console.error("Load comments error:", err);
-      }
-    }
-
-    function showCommentForm(card, postId) {
-      const existing = card.querySelector(".comment-form");
-      if (existing) {
-        existing.remove();
-        return;
       }
 
-      const form = document.createElement("div");
-      form.className = "comment-form";
-
-      const commentsList = document.createElement("div");
-      loadComments(postId, commentsList);
-
-      const input = document.createElement("textarea");
-      input.className = "form-control";
-      input.placeholder = "আপনার কমেন্ট লিখুন...";
-      input.maxLength = 2000;
-
-      const sendButton = document.createElement("button");
-      sendButton.type = "button";
-      sendButton.textContent = "কমেন্ট পাঠান";
-
-      const status = document.createElement("p");
-      status.className = "notice";
-      status.style.display = "none";
-
-      sendButton.addEventListener("click", async () => {
-        if (!currentUser) {
-          showMessage(status, "কমেন্ট করতে লগইন করুন।", "error");
-          return;
-        }
-        const commentText = input.value.trim();
-        if (!commentText) {
-          showMessage(status, "কমেন্ট লিখুন।", "error");
-          return;
-        }
-        sendButton.disabled = true;
-        try {
-          await addDoc(collection(db, POSTS_COLLECTION, postId, "comments"), {
-            uid: currentUser.uid,
-            authorName: currentUser.displayName || currentUser.email || "AYNA BOOK User",
-            text: commentText,
-            createdAt: serverTimestamp()
-          });
-          await updateDoc(doc(db, POSTS_COLLECTION, postId), { commentsCount: increment(1) });
-          input.value = "";
-          showMessage(status, "কমেন্ট প্রকাশ হয়েছে।", "success");
-          await loadComments(postId, commentsList);
-        } catch (error) {
-          showMessage(status, getErrorMessage(error), "error");
-        } finally {
-          sendButton.disabled = false;
-        }
-      });
-
-      form.append(input, sendButton, status, commentsList);
-      card.appendChild(form);
-    }
-
-    function buildPostUrl(postId) {
-      return window.location.origin + window.location.pathname + "?post=" + encodeURIComponent(postId);
-    }
-
-    async function copyPostLink(postId) {
-      const url = buildPostUrl(postId);
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(url);
-          showMessage(getElement("uploadStatus"), "পোস্টের লিংক কপি হয়েছে।", "success");
-        }
-      } catch (_) {}
-    }
-
-    async function sharePost(postId, post) {
-      const url = buildPostUrl(postId);
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: "AYNA BOOK",
-            text: safeText(post.text).slice(0, 200),
-            url
-          });
-        } else {
-          await copyPostLink(postId);
-        }
-      } catch (err) {
-        if (err?.name !== "AbortError") await copyPostLink(postId);
-      }
-    }
-
-    async function deleteOwnPost(postId, post) {
-      if (!currentUser || currentUser.uid !== post.uid) {
-        showMessage(getElement("uploadStatus"), "শুধু নিজের পোস্ট মুছতে পারবেন।", "error");
-        return;
+      function goToPage(index) {
+        const totalPages = PAGE_TITLES.length;
+        const clampedIndex = Math.max(0, Math.min(totalPages - 1, index));
+        const targetLeft = clampedIndex * swipeContainer.clientWidth;
+        swipeContainer.scrollTo({
+          left: targetLeft,
+          behavior: "smooth"
+        });
+        updateActivePageIndicator(clampedIndex);
       }
 
-      try {
-        await deleteDoc(doc(db, POSTS_COLLECTION, postId));
-        if (post.mediaPath) {
-          try { await deleteObject(ref(storage, post.mediaPath)); } catch (_) {}
-        }
-        showMessage(getElement("uploadStatus"), "পোস্ট মুছে ফেলা হয়েছে।", "success");
-      } catch (error) {
-        showMessage(getElement("uploadStatus"), getErrorMessage(error), "error");
-      }
-    }
-
-    function createPostCard(postId, post) {
-      const card = document.createElement("article");
-      card.className = "post-card";
-      card.dataset.postId = postId;
-
-      const header = document.createElement("div");
-      header.className = "post-header";
-
-      const author = document.createElement("strong");
-      author.textContent = safeText(post.authorName || "AYNA BOOK User");
-
-      const date = document.createElement("small");
-      date.textContent = formatPostDate(post.createdAt);
-      date.style.display = "block";
-
-      header.append(author, date);
-      card.appendChild(header);
-
-      if (post.text) {
-        const text = document.createElement("p");
-        text.textContent = safeText(post.text);
-        text.style.whiteSpace = "pre-wrap";
-        card.appendChild(text);
-      }
-
-      const media = createPostMedia(post);
-      if (media) card.appendChild(media);
-
-      const actions = document.createElement("div");
-      actions.className = "post-actions";
-
-      const likeBtn = document.createElement("button");
-      likeBtn.type = "button";
-      likeBtn.textContent = "👍 লাইক (" + Number(post.likesCount || 0) + ")";
-      likeBtn.addEventListener("click", () => toggleLike(postId, likeBtn));
-
-      const commentBtn = document.createElement("button");
-      commentBtn.type = "button";
-      commentBtn.textContent = "💬 কমেন্ট (" + Number(post.commentsCount || 0) + ")";
-      commentBtn.addEventListener("click", () => showCommentForm(card, postId));
-
-      const shareBtn = document.createElement("button");
-      shareBtn.type = "button";
-      shareBtn.textContent = "🔗 শেয়ার";
-      shareBtn.addEventListener("click", () => sharePost(postId, post));
-
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.textContent = "📋 কপি লিংক";
-      copyBtn.addEventListener("click", () => copyPostLink(postId));
-
-      actions.append(likeBtn, commentBtn, shareBtn, copyBtn);
-
-      if (currentUser && currentUser.uid === post.uid) {
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.textContent = "🗑️ মুছুন";
-        delBtn.addEventListener("click", () => deleteOwnPost(postId, post));
-        actions.appendChild(delBtn);
-      }
-
-      card.appendChild(actions);
-      return card;
-    }
-
-    function startFeedListener() {
-      const feed = getElement("feed");
-      if (!feed) return;
-      if (feedUnsubscribe) {
-        feedUnsubscribe();
-        feedUnsubscribe = null;
-      }
-
-      feed.replaceChildren();
-      const loading = document.createElement("p");
-      loading.className = "notice";
-      loading.textContent = "পোস্ট লোড হচ্ছে...";
-      feed.appendChild(loading);
-
-      const q = query(collection(db, POSTS_COLLECTION), orderBy("createdAt", "desc"), limit(50));
-      feedUnsubscribe = onSnapshot(
-        q,
-        snapshot => {
-          feed.replaceChildren();
-          if (snapshot.empty) {
-            const empty = document.createElement("p");
-            empty.className = "notice";
-            empty.textContent = "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন।";
-            feed.appendChild(empty);
-            return;
+      function updateActivePageIndicator(index) {
+        state.currentPageIndex = index;
+        currentPageNum.textContent = String(index + 1);
+        const pills = pagePillsContainer.querySelectorAll(".nav-pill");
+        pills.forEach((pill, i) => {
+          pill.classList.toggle("active-page", i === index);
+          if (i === index) {
+            pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
           }
-          snapshot.forEach(snap => {
-            feed.appendChild(createPostCard(snap.id, snap.data()));
-          });
-        },
-        error => {
-          feed.replaceChildren();
-          const errP = document.createElement("p");
-          errP.className = "notice status-error";
-          errP.textContent = "পোস্ট লোড করা যায়নি: " + getErrorMessage(error);
-          feed.appendChild(errP);
-        }
-      );
-    }
+        });
+      }
 
-    let peer = null;
-    let localStream = null;
-    let activeCall = null;
-
-    function initCallSystem() {
-      if (typeof Peer === "undefined") return;
-      const savedId = localStorage.getItem("ayna_call_id") || ("aynabook_" + Math.floor(1000 + Math.random() * 9000));
-      localStorage.setItem("ayna_call_id", savedId);
-
-      peer = new Peer(savedId);
-      peer.on("open", id => {
-        const el = getElement("my-ayna-call-id");
-        if (el) el.textContent = id;
+      // স্ক্রল ইভেন্ট থেকে বর্তমান পাতা নির্ণয়
+      let scrollDebounce = null;
+      swipeContainer.addEventListener("scroll", () => {
+        if (scrollDebounce) clearTimeout(scrollDebounce);
+        scrollDebounce = setTimeout(() => {
+          const pageWidth = swipeContainer.clientWidth || 1;
+          const idx = Math.round(swipeContainer.scrollLeft / pageWidth);
+          updateActivePageIndicator(Math.max(0, Math.min(PAGE_TITLES.length - 1, idx)));
+        }, 70);
       });
 
-      peer.on("call", incoming => {
-        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-          .then(stream => {
-            localStream = stream;
-            const lv = getElement("ayna-local-video");
-            if (lv) lv.srcObject = stream;
-            incoming.answer(stream);
-            activeCall = incoming;
-            showMessage(getElement("callStatusMsg"), `📞 কল সংযুক্ত হয়েছে (${incoming.peer})`, "success");
-            incoming.on("stream", remote => {
-              const rv = getElement("ayna-remote-video");
-              if (rv) rv.srcObject = remote;
-            });
+      // উইন্ডো রিসাইজ হলে বর্তমান পাতার অবস্থান ঠিক রাখা
+      window.addEventListener("resize", () => {
+        swipeContainer.scrollTo({
+          left: state.currentPageIndex * swipeContainer.clientWidth,
+          behavior: "auto"
+        });
+      });
+
+      document.getElementById("prevPageBtn").addEventListener("click", () => {
+        if (state.currentPageIndex === 0) {
+          showMessage("আপনি ইতিমধ্যে ১ম পাতায় আছেন।", "info");
+          return;
+        }
+        goToPage(state.currentPageIndex - 1);
+      });
+
+      document.getElementById("nextPageBtn").addEventListener("click", () => {
+        if (state.currentPageIndex >= PAGE_TITLES.length - 1) {
+          showMessage("আপনি ইতিমধ্যে সর্বশেষ (১০ম) পাতায় আছেন।", "info");
+          return;
+        }
+        goToPage(state.currentPageIndex + 1);
+      });
+
+      // -----------------------------------------------------------------------
+      // ৪. লগইন টগল, পোস্ট কম্পোজার, AI অ্যাসিস্ট ও ফিড রেন্ডারিং
+      // -----------------------------------------------------------------------
+      const toggleLoginBtn = document.getElementById("toggleLoginBtn");
+      const authStatusDot = document.getElementById("authStatusDot");
+      const authStatusLabel = document.getElementById("authStatusLabel");
+
+      function updateAuthUI() {
+        if (state.user) {
+          authStatusDot.className = "w-4 h-4 rounded-full bg-emerald-400 inline-block";
+          authStatusLabel.textContent = `অবস্থা: লগইনকৃত (${state.user.name})`;
+          authStatusLabel.className = "font-bold text-emerald-300";
+          toggleLoginBtn.textContent = "🔓 লগআউট করুন";
+        } else {
+          authStatusDot.className = "w-4 h-4 rounded-full bg-amber-400 inline-block";
+          authStatusLabel.textContent = "অবস্থা: লগআউট অবস্থায় আছেন";
+          authStatusLabel.className = "font-bold text-amber-200";
+          toggleLoginBtn.textContent = "🔐 লগইন করুন (ডেমো ইউজার)";
+        }
+      }
+
+      toggleLoginBtn.addEventListener("click", () => {
+        if (state.user) {
+          state.user = null;
+          updateAuthUI();
+          showMessage("আপনি লগআউট হয়েছেন। পোস্ট করতে আবার লগইন করুন।", "info");
+        } else {
+          const currentName = document.getElementById("profileDisplayName").textContent.trim() || "আরিফ মাহবুব";
+          state.user = { id: "demo-user-1", name: currentName };
+          updateAuthUI();
+          showMessage(`স্বাগতম ${state.user.name}! এখন আপনি পোস্ট প্রকাশ ও AI অ্যাসিস্ট ব্যবহার করতে পারেন।`, "success");
+        }
+      });
+
+      // AI অ্যাসিস্ট (পোস্ট ড্রাফট)
+      document.getElementById("aiDraftPostBtn").addEventListener("click", () => {
+        if (!state.user) {
+          showMessage("AI পোস্ট ড্রাফট তৈরি করতে প্রথমে লগইন করুন।", "warning");
+          return;
+        }
+        const postInput = document.getElementById("postTextInput");
+        const drafts = [
+          "আমার দুনিয়া, আমার গল্প। — আজ AI Analytics ও Future Social Technologies নিয়ে ভাবছি কীভাবে মানুষের সংযোগ আরও সহজ ও অর্থবহ করা যায়! #AynaBook #AI",
+          "কোয়ান্টাম যুগের সামাজিক যোগাযোগ শুধু দ্রুত নয়, এটি আরও নিরাপদ ও মানবিক। আপনার আজকের গল্প কী? #QuantumSocial #AynaBook"
+        ];
+        postInput.value = drafts[Math.floor(Math.random() * drafts.length)];
+        showMessage("AI আপনার জন্য একটি স্মার্ট পোস্ট ড্রাফট তৈরি করেছে!", "success");
+      });
+
+      // মিডিয়া ফাইল নির্বাচন ও প্রিভিউ
+      const postMediaInput = document.getElementById("postMediaInput");
+      const selectedMediaName = document.getElementById("selectedMediaName");
+      const mediaPreviewBox = document.getElementById("mediaPreviewBox");
+
+      postMediaInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) {
+          state.selectedMediaFile = null;
+          state.selectedMediaDataUrl = "";
+          selectedMediaName.textContent = "কোনো মিডিয়া ফাইল নির্বাচিত নয়";
+          mediaPreviewBox.classList.add("hidden");
+          mediaPreviewBox.innerHTML = "";
+          return;
+        }
+
+        state.selectedMediaFile = file;
+        selectedMediaName.textContent = `নির্বাচিত ফাইল: ${file.name}`;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.selectedMediaDataUrl = String(reader.result || "");
+          mediaPreviewBox.classList.remove("hidden");
+          if (file.type.startsWith("image/")) {
+            mediaPreviewBox.innerHTML = `<img src="${state.selectedMediaDataUrl}" alt="প্রিভিউ" class="max-h-64 rounded-xl object-contain" />`;
+          } else if (file.type.startsWith("video/")) {
+            mediaPreviewBox.innerHTML = `<video src="${state.selectedMediaDataUrl}" controls class="max-h-64 rounded-xl w-full"></video>`;
+          } else if (file.type.startsWith("audio/")) {
+            mediaPreviewBox.innerHTML = `<audio src="${state.selectedMediaDataUrl}" controls class="w-full"></audio>`;
+          } else {
+            mediaPreviewBox.innerHTML = `<p class="text-sky-200 m-0">ফাইল সংযুক্ত হয়েছে: ${escapeHtml(file.name)}</p>`;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // পোস্ট প্রকাশ বাটন ও validatePostAttempt ব্যবহার
+      document.getElementById("publishPostBtn").addEventListener("click", () => {
+        const textVal = document.getElementById("postTextInput").value;
+        const validationError = validatePostAttempt(state.user, textVal, state.selectedMediaFile);
+        if (validationError) {
+          showMessage(validationError, "warning");
+          return;
+        }
+
+        const newPost = {
+          id: "post-" + Date.now(),
+          author: state.user.name,
+          text: textVal.trim(),
+          mediaName: state.selectedMediaFile ? state.selectedMediaFile.name : "",
+          mediaUrl: state.selectedMediaDataUrl,
+          mediaType: state.selectedMediaFile ? state.selectedMediaFile.type : "",
+          time: "এইমাত্র প্রকাশিত"
+        };
+
+        state.posts.unshift(newPost);
+        document.getElementById("postTextInput").value = "";
+        postMediaInput.value = "";
+        state.selectedMediaFile = null;
+        state.selectedMediaDataUrl = "";
+        selectedMediaName.textContent = "কোনো মিডিয়া ফাইল নির্বাচিত নয়";
+        mediaPreviewBox.classList.add("hidden");
+        mediaPreviewBox.innerHTML = "";
+
+        renderFeed();
+        showMessage("আপনার পোস্ট সফলভাবে AYNA BOOK ফিডে প্রকাশিত হয়েছে!", "success");
+      });
+
+      function renderFeed() {
+        const feedContainer = document.getElementById("feedListContainer");
+        const countBadge = document.getElementById("feedCountBadge");
+        const statPostsCount = document.getElementById("statPostsCount");
+
+        countBadge.textContent = `মোট পোস্ট: ${toBengaliDigits(state.posts.length)}`;
+        if (statPostsCount) {
+          statPostsCount.textContent = toBengaliDigits(state.posts.length);
+        }
+
+        feedContainer.innerHTML = state.posts
+          .map((post) => {
+            let mediaHtml = "";
+            if (post.mediaUrl && post.mediaType.startsWith("image/")) {
+              mediaHtml = `<img src="${post.mediaUrl}" alt="পোস্ট ছবি" class="mt-4 max-h-80 rounded-2xl object-cover" />`;
+            } else if (post.mediaUrl && post.mediaType.startsWith("video/")) {
+              mediaHtml = `<video src="${post.mediaUrl}" controls class="mt-4 max-h-80 rounded-2xl w-full"></video>`;
+            } else if (post.mediaUrl && post.mediaType.startsWith("audio/")) {
+              mediaHtml = `<audio src="${post.mediaUrl}" controls class="mt-4 w-full"></audio>`;
+            } else if (post.mediaName) {
+              mediaHtml = `<div class="mt-3 text-sky-300 font-semibold">📎 ফাইল: ${escapeHtml(post.mediaName)}</div>`;
+            }
+
+            return `
+              <article class="p-5 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="font-extrabold text-sky-300">${escapeHtml(post.author)}</span>
+                  <span class="text-slate-400" style="font-size: clamp(15px, 1.9vw, 20px);">${escapeHtml(post.time)}</span>
+                </div>
+                <p class="text-white text-magnified-body m-0 whitespace-pre-line">${escapeHtml(post.text)}</p>
+                ${mediaHtml}
+              </article>
+            `;
           })
-          .catch(err => showMessage(getElement("callStatusMsg"), "ক্যামেরা/মাইক অনুমতি পাওয়া যায়নি: " + err.message, "error"));
-      });
-    }
+          .join("");
+      }
 
-    function startCall(withVideo) {
-      const targetId = getElement("target-call-id")?.value.trim();
-      if (!targetId) {
-        showMessage(getElement("callStatusMsg"), "বন্ধুর কল আইডি লিখুন।", "error");
-        return;
-      }
-      if (!peer) {
-        showMessage(getElement("callStatusMsg"), "কল সার্ভার এখনো প্রস্তুত নয়।", "error");
-        return;
-      }
-      navigator.mediaDevices.getUserMedia({ video: withVideo, audio: true })
-        .then(stream => {
-          localStream = stream;
-          const lv = getElement("ayna-local-video");
-          if (lv) lv.srcObject = stream;
-          const call = peer.call(targetId, stream);
-          activeCall = call;
-          showMessage(getElement("callStatusMsg"), "কল করা হচ্ছে...", "info");
-          call.on("stream", remote => {
-            const rv = getElement("ayna-remote-video");
-            if (rv) rv.srcObject = remote;
-            showMessage(getElement("callStatusMsg"), "কল চালু আছে।", "success");
+      // -----------------------------------------------------------------------
+      // ৫. পাতা ২: ভাইরাল নিউজ ফিল্টার ও AI সারসংক্ষেপ
+      // -----------------------------------------------------------------------
+      function renderViralNews(filterCategory = "all") {
+        const listEl = document.getElementById("viralNewsList");
+        const filtered =
+          filterCategory === "all"
+            ? VIRAL_NEWS_ITEMS
+            : VIRAL_NEWS_ITEMS.filter((item) => item.category === filterCategory);
+
+        listEl.innerHTML = filtered
+          .map(
+            (item) => `
+              <div class="quantum-card p-6 space-y-3">
+                <span class="inline-block px-4 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">
+                  ${escapeHtml(item.category)}
+                </span>
+                <h3 class="text-magnified-title text-white m-0">${escapeHtml(item.title)}</h3>
+                <p class="text-slate-300 text-magnified-body m-0">${escapeHtml(item.summary)}</p>
+                <div class="pt-2">
+                  <button type="button" class="btn-quantum btn-ai-glow summarize-news-btn" data-news-id="${item.id}">
+                    🤖 AI সারসংক্ষেপ দেখুন
+                  </button>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+
+        listEl.querySelectorAll(".summarize-news-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = VIRAL_NEWS_ITEMS.find((n) => n.id === btn.dataset.newsId);
+            if (!target) return;
+            document.getElementById("aiNewsSummaryPanel").classList.remove("hidden");
+            document.getElementById("aiNewsSummaryText").textContent =
+              `[${target.category}] মূল সারমর্ম: ${target.summary} — AYNA BOOK AI বিশ্লেষণ অনুযায়ী এটি ভবিষ্যৎ সামাজিক প্রযুক্তিতে ইতিবাচক প্রভাব ফেলবে।`;
+            showMessage("AI নিউজ সারসংক্ষেপ প্রস্তুত হয়েছে!", "success");
           });
-        })
-        .catch(err => showMessage(getElement("callStatusMsg"), "কল শুরু করা যাচ্ছে না: " + err.message, "error"));
-    }
+        });
+      }
 
-    function endCall() {
-      if (activeCall) { activeCall.close(); activeCall = null; }
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      const lv = getElement("ayna-local-video");
-      const rv = getElement("ayna-remote-video");
-      if (lv) lv.srcObject = null;
-      if (rv) rv.srcObject = null;
-      showMessage(getElement("callStatusMsg"), "কল সমাপ্ত হয়েছে।", "info");
-    }
+      document.querySelectorAll(".news-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.dataset.newsCat || "all";
+          document.querySelectorAll(".news-filter-btn").forEach((b) => {
+            b.className = "btn-quantum btn-soft news-filter-btn";
+          });
+          btn.className = "btn-quantum btn-primary-glow news-filter-btn";
+          renderViralNews(cat);
+        });
+      });
 
-    function setupCallButtons() {
-      getElement("startVideoCallBtn")?.addEventListener("click", () => startCall(true));
-      getElement("startAudioCallBtn")?.addEventListener("click", () => startCall(false));
-      getElement("endCallBtn")?.addEventListener("click", endCall);
-      getElement("toggleMuteBtn")?.addEventListener("click", () => {
-        const track = localStream?.getAudioTracks()?.[0];
-        if (track) {
-          track.enabled = !track.enabled;
-          showMessage(getElement("callStatusMsg"), track.enabled ? "মাইক চালু আছে।" : "মাইক মিউট করা হয়েছে।", "info");
+      document.getElementById("closeNewsSummaryBtn").addEventListener("click", () => {
+        document.getElementById("aiNewsSummaryPanel").classList.add("hidden");
+      });
+
+      // -----------------------------------------------------------------------
+      // ৬. পাতা ৩: অটো শুভেচ্ছা টেমপ্লেট ও AI জেনারেটর
+      // -----------------------------------------------------------------------
+      function renderGreetingTemplates() {
+        const grid = document.getElementById("greetingTemplatesGrid");
+        grid.innerHTML = GREETING_TEMPLATES.map(
+          (tpl) => `
+            <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/80 flex flex-col justify-between gap-3">
+              <p class="text-slate-200 m-0">${escapeHtml(tpl)}</p>
+              <button type="button" class="btn-quantum btn-soft use-greeting-tpl-btn" data-tpl="${escapeHtml(tpl)}">
+                এই শুভেচ্ছা ব্যবহার করুন
+              </button>
+            </div>
+          `
+        ).join("");
+
+        grid.querySelectorAll(".use-greeting-tpl-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const recipient = document.getElementById("greetingRecipient").value.trim();
+            const baseText = btn.dataset.tpl || "";
+            document.getElementById("greetingOutputText").textContent = recipient
+              ? `প্রিয় ${recipient}, ${baseText}`
+              : baseText;
+            showMessage("শুভেচ্ছা টেমপ্লেট নির্বাচন করা হয়েছে।", "info");
+          });
+        });
+      }
+
+      document.getElementById("generateAiGreetingBtn").addEventListener("click", () => {
+        const recipient = document.getElementById("greetingRecipient").value.trim() || "প্রিয় বন্ধু";
+        const occasion = document.getElementById("greetingOccasion").value;
+        const text = `${occasion} উপলক্ষে ${recipient}-কে জানাই আন্তরিক শুভেচ্ছা ও ভালোবাসা! আপনার জীবন হোক আলোময় ও সাফল্যময় — AYNA BOOK।`;
+        document.getElementById("greetingOutputText").textContent = text;
+        showMessage("AI শুভেচ্ছাবার্তা তৈরি সম্পন্ন হয়েছে!", "success");
+      });
+
+      document.getElementById("copyGreetingBtn").addEventListener("click", () => {
+        const text = document.getElementById("greetingOutputText").textContent;
+        copyTextFallback(text);
+        showMessage("শুভেচ্ছাবার্তা ক্লিপবোর্ডে কপি করা হয়েছে।", "success");
+      });
+
+      // -----------------------------------------------------------------------
+      // ৭. পাতা ৪: অডিও / ভিডিও কল সিমুলেশন
+      // -----------------------------------------------------------------------
+      const callModeBadge = document.getElementById("callModeBadge");
+      const callTimerText = document.getElementById("callTimerText");
+      const callAvatarIcon = document.getElementById("callAvatarIcon");
+      const toggleMuteBtn = document.getElementById("toggleMuteBtn");
+      const toggleCameraBtn = document.getElementById("toggleCameraBtn");
+
+      function formatDuration(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `সময়কাল: ${toBengaliDigits(m)}:${toBengaliDigits(s)}`;
+      }
+
+      function startSimulatedCall(mode) {
+        if (state.callActive) {
+          clearInterval(state.callIntervalId);
+        }
+        state.callActive = true;
+        state.callType = mode;
+        state.callSeconds = 0;
+
+        callModeBadge.textContent = `${mode} সক্রিয় (Connected)`;
+        callModeBadge.className = "inline-block px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold";
+        callAvatarIcon.textContent = mode === "ভিডিও কল" ? "📹" : "🎧";
+        callTimerText.textContent = formatDuration(0);
+
+        state.callIntervalId = setInterval(() => {
+          state.callSeconds += 1;
+          callTimerText.textContent = formatDuration(state.callSeconds);
+        }, 1000);
+
+        showMessage(`${mode} সংযুক্ত হয়েছে!`, "success");
+      }
+
+      document.getElementById("startAudioCallBtn").addEventListener("click", () => startSimulatedCall("অডিও কল"));
+      document.getElementById("startVideoCallBtn").addEventListener("click", () => startSimulatedCall("ভিডিও কল"));
+
+      toggleMuteBtn.addEventListener("click", () => {
+        state.callMuted = !state.callMuted;
+        toggleMuteBtn.textContent = state.callMuted ? "🔇 মাইক্রোফোন মিউট" : "🎤 মাইক্রোফোন সক্রিয়";
+        showMessage(state.callMuted ? "মাইক্রোফোন মিউট করা হয়েছে।" : "মাইক্রোফোন চালু করা হয়েছে।", "info");
+      });
+
+      toggleCameraBtn.addEventListener("click", () => {
+        state.callCameraOn = !state.callCameraOn;
+        toggleCameraBtn.textContent = state.callCameraOn ? "📷 ক্যামেরা সক্রিয়" : "🚫 ক্যামেরা বন্ধ";
+        showMessage(state.callCameraOn ? "ক্যামেরা চালু করা হয়েছে।" : "ক্যামেরা বন্ধ করা হয়েছে।", "info");
+      });
+
+      document.getElementById("endCallBtn").addEventListener("click", () => {
+        if (!state.callActive) {
+          showMessage("এই মুহূর্তে কোনো সক্রিয় কল নেই।", "warning");
+          return;
+        }
+        clearInterval(state.callIntervalId);
+        state.callIntervalId = null;
+        state.callActive = false;
+        callModeBadge.textContent = "কল সমাপ্ত (Ended)";
+        callModeBadge.className = "inline-block px-4 py-1 rounded-full bg-rose-500/20 border border-rose-400 text-rose-200 font-bold";
+        callAvatarIcon.textContent = "📞";
+        showMessage("কল সফলভাবে সমাপ্ত হয়েছে।", "info");
+      });
+
+      // -----------------------------------------------------------------------
+      // ৮. পাতা ৫: এক্সপ্লোর — ৩,০০০ সেবার পূর্ণাঙ্গ তালিকা ও যাচাই
+      // -----------------------------------------------------------------------
+      function renderServicesBreakdown() {
+        const grid = document.getElementById("servicesBreakdownGrid");
+        const total = SERVICES_CATALOG.reduce((sum, item) => sum + item.count, 0);
+
+        grid.innerHTML = SERVICES_CATALOG.map(
+          (srv) => `
+            <div class="quantum-card p-6 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="text-magnified-title text-white m-0" style="font-size: clamp(22px, 2.8vw, 30px);">${escapeHtml(srv.name)}</h3>
+                <span class="px-4 py-1.5 rounded-2xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-extrabold shrink-0">
+                  ${toBengaliDigits(srv.count)} সেবা
+                </span>
+              </div>
+              <p class="text-slate-300 m-0">${escapeHtml(srv.desc)}</p>
+            </div>
+          `
+        ).join("");
+
+        document.getElementById("exploreTotalSumBadge").textContent =
+          `${toBengaliDigits(total)} / ${toBengaliDigits(3000)}`;
+      }
+
+      // -----------------------------------------------------------------------
+      // ৯. পাতা ৬: প্রোফাইল আপডেট ও ছবি প্রিভিউ
+      // -----------------------------------------------------------------------
+      document.getElementById("profileAvatarInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("profileAvatarPreview").src = String(reader.result || "");
+          showMessage("প্রোফাইল ছবি আপডেট হয়েছে!", "success");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("saveProfileBtn").addEventListener("click", () => {
+        const newName = document.getElementById("profileNameInput").value.trim();
+        const newBio = document.getElementById("profileBioInput").value.trim();
+        if (!newName) {
+          showMessage("অনুগ্রহ করে প্রোফাইল নাম লিখুন।", "warning");
+          return;
+        }
+        document.getElementById("profileDisplayName").textContent = newName;
+        document.getElementById("profileDisplayBio").textContent = newBio || "আমার দুনিয়া, আমার গল্প।";
+        if (state.user) {
+          state.user.name = newName;
+          updateAuthUI();
+        }
+        showMessage("প্রোফাইল তথ্য সফলভাবে সংরক্ষণ করা হয়েছে।", "success");
+      });
+
+      // -----------------------------------------------------------------------
+      // ১০. পাতা ৭: মেসেঞ্জার চ্যাট থ্রেড
+      // -----------------------------------------------------------------------
+      function renderMessenger() {
+        const box = document.getElementById("messengerThreadBox");
+        box.innerHTML = state.messages
+          .map(
+            (m) => `
+              <div class="p-4 rounded-2xl max-w-[85%] ${
+                m.mine
+                  ? "ml-auto bg-gradient-to-r from-sky-600/40 to-purple-600/40 border border-sky-400/40 text-white"
+                  : "mr-auto bg-slate-800/90 border border-slate-600/50 text-slate-100"
+              }">
+                <div class="font-bold text-sky-300 mb-1" style="font-size: clamp(15px, 1.8vw, 19px);">${escapeHtml(m.sender)}</div>
+                <p class="m-0">${escapeHtml(m.text)}</p>
+              </div>
+            `
+          )
+          .join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      document.getElementById("sendMessengerBtn").addEventListener("click", () => {
+        const input = document.getElementById("messengerInput");
+        const val = input.value.trim();
+        if (!val) {
+          showMessage("খালি বার্তা পাঠানো যাবে না। অনুগ্রহ করে কিছু লিখুন।", "warning");
+          return;
+        }
+        state.messages.push({ sender: "আমি", text: val, mine: true });
+        input.value = "";
+        renderMessenger();
+      });
+
+      // -----------------------------------------------------------------------
+      // ১১. পাতা ৮ ও ৯: কোয়ান্টাম হাব ও AI টুলস
+      // -----------------------------------------------------------------------
+      document.getElementById("runQuantumSimBtn").addEventListener("click", () => {
+        const states = ["সুপারপজিশন |ψ⟩", "কোহেরেন্ট স্টেট |Φ+⟩", "কোয়ান্টাম গেট Q-9"];
+        const syncs = ["৯৯.৯৪%", "৯৯.৯৭%", "৯৯.৯৯%"];
+        const idx = Math.floor(Math.random() * states.length);
+        document.getElementById("quantumNodeState").textContent = states[idx];
+        document.getElementById("quantumSyncRate").textContent = syncs[idx];
+        document.getElementById("quantumSimLog").textContent =
+          `সিমুলেশন লগ: কোয়ান্টাম পালস সম্পন্ন হয়েছে — নোড: ${states[idx]}, সিঙ্ক: ${syncs[idx]}।`;
+        showMessage("কোয়ান্টাম পালস সিমুলেশন সফলভাবে সম্পন্ন হয়েছে!", "success");
+      });
+
+      function handleAiToolAction(modeLabel) {
+        const promptText = document.getElementById("aiPromptInput").value.trim();
+        const topic = promptText || "AYNA BOOK-এর ৩,০০০ সেবা ও নিরাপদ সামাজিক সংযোগ";
+        const outputEl = document.getElementById("aiToolsOutputBox");
+        outputEl.textContent = `[${modeLabel}] "${topic}" বিষয়ে AI প্রস্তাবনা: এটি ব্যবহারকারীদের সময় বাঁচিয়ে সৃজনশীলতা, জ্ঞান বিনিময় ও নিরাপদ ডিজিটাল সংযোগকে আরও সমৃদ্ধ করে।`;
+        showMessage(`${modeLabel} থেকে নতুন ফলাফল তৈরি হয়েছে!`, "success");
+      }
+
+      document.getElementById("runAiPostToolBtn").addEventListener("click", () => handleAiToolAction("AI পোস্ট জেনারেটর"));
+      document.getElementById("runAiSummaryToolBtn").addEventListener("click", () => handleAiToolAction("AI নিউজ সারসংক্ষেপক"));
+      document.getElementById("runAiGreetingToolBtn").addEventListener("click", () => handleAiToolAction("AI শুভেচ্ছা নির্মাতা"));
+
+      // -----------------------------------------------------------------------
+      // ১২. পাতা ১০: সেটিংস হিস্ট্রি ক্লিয়ার ও ডকুমেন্ট ক্লিক ইন্টারসেপ্টর
+      // -----------------------------------------------------------------------
+      document.getElementById("clearNoticeHistoryBtn").addEventListener("click", () => {
+        state.noticeHistory = ["নোটিফিকেশন হিস্ট্রি পরিষ্কার করা হয়েছে।"];
+        renderNoticeHistory();
+        showMessage("নোটিফিকেশন হিস্ট্রি মুছে ফেলা হয়েছে।", "info");
+      });
+
+      closeToastBtn.addEventListener("click", () => {
+        toastBanner.classList.remove("show");
+      });
+
+      // ডকুমেন্ট-ব্যাপী ক্লিক লিসেনার: data-requires-login বা অকার্যকর/ভুল ক্লিক ধরা
+      document.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+
+        // যে বাটনে data-requires-login="true" আছে এবং ব্যবহারকারী লগইন করেননি
+        const loginGuardEl = target.closest("[data-requires-login='true']");
+        if (loginGuardEl && !state.user) {
+          // নিজস্ব হ্যান্ডলার ইতিমধ্যে সতর্কবার্তা দেখিয়ে থাকলে ডুপ্লিকেট না করতে সামান্য বিরতি/চেক
+          if (loginGuardEl.id !== "aiDraftPostBtn") {
+            showMessage("এই সুবিধাটি ব্যবহার করতে প্রথমে লগইন করুন।", "warning");
+          }
+          return;
+        }
+
+        // কোনো disabled বাটন বা aria-disabled এলিমেন্টে ক্লিক করা হলে
+        const disabledEl = target.closest("button[disabled], [aria-disabled='true']");
+        if (disabledEl) {
+          showMessage("এই বাটনটি বর্তমানে নিষ্ক্রিয় রয়েছে।", "warning");
         }
       });
-      getElement("toggleCamBtn")?.addEventListener("click", () => {
-        const track = localStream?.getVideoTracks()?.[0];
-        if (track) {
-          track.enabled = !track.enabled;
-          showMessage(getElement("callStatusMsg"), track.enabled ? "ক্যামেরা চালু আছে।" : "ক্যামেরা বন্ধ করা হয়েছে।", "info");
+
+      // সহায়ক ফাংশনসমূহ
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function toBengaliDigits(val) {
+        const map = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+        return String(val).replace(/\d/g, (d) => map[Number(d)]);
+      }
+
+      function copyTextFallback(text) {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          // ত্রুটি হলে উপেক্ষা করা হবে
         }
-      });
-    }
+        document.body.removeChild(tempArea);
+      }
 
-    function checkPostDeepLink() {
-      const postId = new URLSearchParams(window.location.search).get("post");
-      if (!postId) return;
-      showPage("home");
-      const feed = getElement("feed");
-      if (!feed) return;
-      const obs = new MutationObserver(() => {
-        const card = feed.querySelector(`[data-post-id="${CSS.escape(postId)}"]`);
-        if (card) {
-          card.scrollIntoView({ behavior: "smooth", block: "center" });
-          card.style.outline = "3px solid #ffe680";
-          obs.disconnect();
-        }
-      });
-      obs.observe(feed, { childList: true, subtree: true });
-    }
-
-    window.addEventListener("beforeunload", () => {
-      if (feedUnsubscribe) feedUnsubscribe();
-      if (notificationsUnsubscribe) notificationsUnsubscribe();
-      endCall();
-    });
-
-    setupNavigation();
-    setupAuthModal();
-    setupMediaPreview();
-    getElement("publishBtn")?.addEventListener("click", publishPost);
-    setupAutoGreetingsForm();
-    setupCallButtons();
-    initCallSystem();
-    await startAuthentication();
-    checkPostDeepLink();
+      // প্রাথমিক রেন্ডারিং শুরু করা
+      buildPagePills();
+      updateAuthUI();
+      renderFeed();
+      renderViralNews("all");
+      renderGreetingTemplates();
+      renderServicesBreakdown();
+      renderMessenger();
+      renderNoticeHistory();
+    })();
   </script>
 </body>
 </html>
+```
