@@ -1,280 +1,215 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07152f">
-<title>AYNA BOOK | World TV 300</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#030914;color:white;
- font-family:Arial,sans-serif
-}
-header{
- background:linear-gradient(90deg,#153d7d,#08162f);
- padding:18px;text-align:center;
- border-bottom:2px solid #d4af37
-}
-h1{color:#ffd84a;margin:0}
-header p{margin:8px 0 0}
-.container{max-width:1100px;margin:auto;padding:14px}
-.player{
- background:#000;border:2px solid #d4af37;
- border-radius:14px;overflow:hidden
-}
-video{width:100%;aspect-ratio:16/9;background:#000;display:block}
-.now{
- padding:12px;background:#101d35;
- color:#ffd84a;font-weight:bold
-}
-.controls{
- display:flex;gap:8px;flex-wrap:wrap;margin:12px 0
-}
-button,select,input{
- padding:12px;border-radius:8px;
- border:1px solid #d4af37;
- background:#102344;color:white;font-size:15px
-}
-button{cursor:pointer}
-button:active{background:#795d16}
-input{flex:1;min-width:150px}
-#status{color:#ffd84a;min-height:24px;margin:10px 0}
-.grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px
-}
-.channel{
- text-align:left;width:100%;min-height:58px;
- background:#0b1930;border:1px solid #806b2c;
- color:white;border-radius:9px;padding:10px
-}
-.channel strong{color:#ffd84a}
-.channel.active{background:#25416a;border:2px solid #ffd84a}
-.small{font-size:12px;color:#c8d4e8;margin-top:5px}
-footer{text-align:center;padding:20px;color:#aaa}
-@media(min-width:700px){
- .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK TV | অটো-লিংক গ্লোবাল টিভি</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg: #04060b;
+      --panel: #080c16;
+      --card: #0c1220;
+      --gold: #ffd700;
+      --gold-bright: #fff380;
+      --gold-foil: linear-gradient(125deg, #c68b00 0%, #fff176 25%, #ffd700 50%, #ffffff 60%, #b87d00 100%);
+      --text: #ffffff;
+    }
+    * { box-sizing: border-box; color: var(--text); }
+    body { margin: 0; background: var(--bg); font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; padding-bottom: 40px; }
+    .container { width: min(1260px, 100%); margin: auto; padding: 14px; }
+    .panel { background: var(--panel); border: 1.5px solid var(--gold); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sq-btn-50 {
+      width: 50px; height: 50px; min-width: 50px; min-height: 50px;
+      border-radius: 10px; border: 1.5px solid var(--gold-bright);
+      background: var(--gold-foil); background-size: 220% 220%;
+      color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      font-size: 18px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .video-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--gold); }
+    video { width: 100%; height: 100%; display: block; }
+    .tv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .tv-card {
+      background: var(--card); border: 1.5px solid rgba(255, 215, 0, 0.75); border-radius: 12px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .tv-card.playing { border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(255, 215, 0, 0.4); }
+    .tv-name { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-sub { font-size: 12px; opacity: 0.85; }
+  </style>
 </head>
-
 <body>
-<header>
-<h1>★ AYNA BOOK</h1>
-<p>WORLD TV • 300 CHANNELS • ONE TOUCH</p>
-</header>
+  <div class="container">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h1 style="margin:0; font-size:26px;">📺 AYNA BOOK TV — অটো-লিংক ওয়ান-ক্লিক প্লেয়ার</h1>
+          <div id="tvStatus" style="font-size:13px; color:#fff380;">মহাদেশভিত্তিক অটো-লিংক লোড হচ্ছে...</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="sq-btn-50" id="reloadTvBtn" title="অটো-লিংক রিফ্রেশ">🔄</button>
+          <button type="button" class="sq-btn-50" id="stopTvBtn" title="বন্ধ">⏹</button>
+        </div>
+      </div>
 
-<main class="container">
-<div class="player">
-<video id="video" controls playsinline></video>
-<div class="now" id="now">চ্যানেল নির্বাচন করুন</div>
-</div>
+      <div class="video-box" style="margin-top:12px;">
+        <video id="tvVideo" controls playsinline autoplay></video>
+      </div>
+      <div id="tvNowPlaying" style="margin-top:10px; font-weight:800; font-size:17px;">একটি চ্যানেলে ক্লিক করুন</div>
+    </div>
 
-<div class="controls">
-<button id="previous">◀ Previous</button>
-<button id="next">Next ▶</button>
-<button id="fullscreen">⛶ Full Screen</button>
-</div>
+    <div id="tvContinents"></div>
+  </div>
 
-<div class="controls">
-<input id="search" placeholder="চ্যানেলের নাম খুঁজুন...">
-<select id="country">
-<option value="">সব দেশ</option>
-</select>
-</div>
+  <script>
+    // এশিয়া সবার উপরে রেখে ক্রমানুসারে ৬ মহাদেশের দেশভিত্তিক অটো-লিংক উৎস
+    const tvSources = [
+      { continent: "এশিয়া মহাদেশ (Asia)", countries: ["bd", "in", "jp", "kr", "sg", "ae"] },
+      { continent: "ইউরোপ মহাদেশ (Europe)", countries: ["gb", "de", "fr", "it", "es"] },
+      { continent: "উত্তর আমেরিকা মহাদেশ (North America)", countries: ["us", "ca", "mx"] },
+      { continent: "দক্ষিণ আমেরিকা মহাদেশ (South America)", countries: ["br", "ar", "pe"] },
+      { continent: "আফ্রিকা মহাদেশ (Africa)", countries: ["za", "ke", "ng", "eg"] },
+      { continent: "ওশেনিয়া মহাদেশ (Oceania)", countries: ["au", "nz"] }
+    ];
 
-<div id="status">চ্যানেল তালিকা লোড হচ্ছে...</div>
-<div id="count"></div>
-<div class="grid" id="channels"></div>
-</main>
+    const videoEl = document.getElementById("tvVideo");
+    const tvStatus = document.getElementById("tvStatus");
+    const tvNowPlaying = document.getElementById("tvNowPlaying");
+    const tvContinentsEl = document.getElementById("tvContinents");
 
-<footer>AYNA BOOK ★ World TV</footer>
+    let hls = null;
+    let currentList = [];
+    let currentIdx = -1;
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-<script>
-const PLAYLISTS = [
- "https://iptv-org.github.io/iptv/index.m3u",
- "https://nexonic-technologies.github.io/nexonic-iptv/playlists/verified.m3u"
-];
+    function parseM3U(text, countryCode, maxPerCountry = 6) {
+      const lines = text.split(/\r?\n/);
+      const items = [];
+      let pendingName = "";
 
-const video = document.getElementById("video");
-const list = document.getElementById("channels");
-const statusBox = document.getElementById("status");
-const now = document.getElementById("now");
-const search = document.getElementById("search");
-const country = document.getElementById("country");
-const count = document.getElementById("count");
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith("#EXTINF:")) {
+          const commaIdx = line.lastIndexOf(",");
+          pendingName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "Live Channel";
+        } else if (line && !line.startsWith("#") && /^https?:\/\//i.test(line)) {
+          items.push({
+            name: pendingName || `${countryCode.toUpperCase()} TV`,
+            region: countryCode.toUpperCase(),
+            url: line
+          });
+          pendingName = "";
+          if (items.length >= maxPerCountry) break;
+        }
+      }
+      return items;
+    }
 
-let allChannels = [];
-let visibleChannels = [];
-let currentIndex = -1;
-let hls = null;
+    function playByGlobalIndex(idx) {
+      if (idx < 0 || idx >= currentList.length) return;
+      currentIdx = idx;
+      const ch = currentList[idx];
 
-function parseM3U(text){
- const lines = text.split(/\r?\n/);
- const result = [];
- let info = "";
+      document.querySelectorAll(".tv-card").forEach((el, i) => {
+        el.classList.toggle("playing", i === idx);
+      });
 
- for(const line of lines){
-   const s = line.trim();
-   if(s.startsWith("#EXTINF")){
-     info = s;
-   }else if(s && !s.startsWith("#") && info){
-     const name = info.split(",").pop().trim() || "Unknown Channel";
-     const countryMatch = info.match(/tvg-country="([^"]+)"/i);
-     const logoMatch = info.match(/tvg-logo="([^"]+)"/i);
-     result.push({
-       name,
-       country: countryMatch ? countryMatch[1] : "Other",
-       logo: logoMatch ? logoMatch[1] : "",
-       url: s
-     });
-     info = "";
-   }
- }
- return result;
-}
+      tvNowPlaying.textContent = `#${ch.localNum} ${ch.name} (${ch.region})`;
+      tvStatus.textContent = "সরাসরি স্ট্রিম চালু হচ্ছে...";
 
-async function loadPlaylist(url){
- const response = await fetch(url);
- if(!response.ok) throw new Error("Playlist unavailable");
- return parseM3U(await response.text());
-}
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
 
-async function loadChannels(){
- statusBox.textContent = "প্লেলিস্ট লোড হচ্ছে...";
- let combined = [];
+      if (ch.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+        hls = new window.Hls();
+        hls.loadSource(ch.url);
+        hls.attachMedia(videoEl);
+        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          videoEl.play().catch(() => {});
+          tvStatus.textContent = `লাইভ চলছে • ${ch.name}`;
+        });
+        hls.on(window.Hls.Events.ERROR, (_, data) => {
+          if (data.fatal && idx + 1 < currentList.length) {
+            playByGlobalIndex(idx + 1);
+          }
+        });
+      } else {
+        videoEl.src = ch.url;
+        videoEl.play().then(() => {
+          tvStatus.textContent = `লাইভ চলছে • ${ch.name}`;
+        }).catch(() => {
+          if (idx + 1 < currentList.length) {
+            playByGlobalIndex(idx + 1);
+          }
+        });
+      }
+    }
 
- for(const url of PLAYLISTS){
-   try{
-     const channels = await loadPlaylist(url);
-     combined.push(...channels);
-   }catch(error){
-     console.warn("Playlist failed:",url,error);
-   }
- }
+    videoEl.addEventListener("error", () => {
+      if (currentIdx + 1 < currentList.length) {
+        playByGlobalIndex(currentIdx + 1);
+      }
+    });
 
- const seen = new Set();
- allChannels = combined.filter(ch=>{
-   const key = ch.name.toLowerCase()+"|"+ch.url;
-   if(seen.has(key)) return false;
-   seen.add(key);
-   return true;
- }).slice(0,300);
+    async function loadAllAutoTvLinks() {
+      tvStatus.textContent = "অটো-লিংক সংগ্রহ করা হচ্ছে...";
+      currentList = [];
+      let globalCounter = 0;
+      let html = "";
 
- if(!allChannels.length){
-   statusBox.textContent =
-   "চ্যানেল তালিকা লোড হয়নি। ইন্টারনেট বা প্লেলিস্ট সংযোগ পরীক্ষা করুন।";
-   return;
- }
+      for (const block of tvSources) {
+        let blockChannels = [];
+        for (const cc of block.countries) {
+          try {
+            const res = await fetch(`https://iptv-org.github.io/iptv/countries/${cc}.m3u`);
+            if (res.ok) {
+              const txt = await res.text();
+              const parsed = parseM3U(txt, cc, 4);
+              blockChannels.push(...parsed);
+            }
+          } catch (_) {}
+        }
 
- const countries = [...new Set(allChannels.map(x=>x.country))].sort();
- countries.forEach(c=>{
-   const option = document.createElement("option");
-   option.value = c;
-   option.textContent = c;
-   country.appendChild(option);
- });
+        const cardsHtml = blockChannels.map((ch, idx) => {
+          const gIdx = globalCounter++;
+          ch.localNum = idx + 1;
+          currentList.push(ch);
+          return `
+            <div class="tv-card" onclick="playByGlobalIndex(${gIdx})">
+              <div style="min-width:0;">
+                <div class="tv-name">${ch.localNum}. ${ch.name}</div>
+                <div class="tv-sub">${ch.region} • অটো-লিংক</div>
+              </div>
+              <button type="button" class="sq-btn-50" onclick="event.stopPropagation(); playByGlobalIndex(${gIdx})">▶</button>
+            </div>
+          `;
+        }).join("");
 
- statusBox.textContent = "চ্যানেল তালিকা প্রস্তুত।";
- renderChannels();
-}
+        html += `
+          <section class="panel">
+            <h2 style="margin:0 0 12px;">${block.continent} (${blockChannels.length})</h2>
+            <div class="tv-grid">${cardsHtml || "<div>লিংক লোড হচ্ছে...</div>"}</div>
+          </section>
+        `;
+      }
 
-function renderChannels(){
- const q = search.value.toLowerCase();
- const c = country.value;
+      tvContinentsEl.innerHTML = html;
+      tvStatus.textContent = `মোট ${currentList.length}টি অটো-লিংক চ্যানেল প্রস্তুত • এক ক্লিকে চালু করুন`;
+    }
 
- visibleChannels = allChannels.filter(ch=>
-   ch.name.toLowerCase().includes(q) &&
-   (!c || ch.country === c)
- );
+    document.getElementById("reloadTvBtn").addEventListener("click", loadAllAutoTvLinks);
+    document.getElementById("stopTvBtn").addEventListener("click", () => {
+      if (hls) { hls.destroy(); hls = null; }
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      tvStatus.textContent = "বন্ধ করা হয়েছে";
+    });
 
- list.innerHTML = "";
- count.textContent =
- "মোট প্রদর্শিত চ্যানেল: "+visibleChannels.length+" / 300";
-
- visibleChannels.forEach((ch,i)=>{
-   const button = document.createElement("button");
-   button.className = "channel";
-   if(ch.url === (allChannels[currentIndex]||{}).url)
-     button.classList.add("active");
-
-   const title = document.createElement("strong");
-   title.textContent = (i+1)+". "+ch.name;
-
-   const details = document.createElement("div");
-   details.className = "small";
-   details.textContent = ch.country;
-
-   button.append(title,details);
-   button.addEventListener("click",()=>playChannel(ch));
-   list.appendChild(button);
- });
-}
-
-function playChannel(ch){
- const index = allChannels.findIndex(x=>x.url===ch.url);
- currentIndex = index;
-
- if(hls){
-   hls.destroy();
-   hls = null;
- }
- video.pause();
- video.removeAttribute("src");
- video.load();
-
- now.textContent = "▶ "+ch.name+" | "+ch.country;
- statusBox.textContent = "চ্যানেল সংযোগ করা হচ্ছে...";
-
- if(ch.url.includes(".m3u8") && Hls.isSupported()){
-   hls = new Hls();
-   hls.loadSource(ch.url);
-   hls.attachMedia(video);
-   hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-     video.play().then(()=>{
-       statusBox.textContent = "চ্যানেল চালু হয়েছে।";
-     }).catch(()=>{
-       statusBox.textContent = "Play বাটনে চাপ দিন।";
-     });
-   });
-   hls.on(Hls.Events.ERROR,(event,data)=>{
-     if(data.fatal)
-       statusBox.textContent = "এই চ্যানেলের স্ট্রিম পাওয়া যাচ্ছে না। অন্য চ্যানেল চেষ্টা করুন।";
-   });
- }else{
-   video.src = ch.url;
-   video.play().then(()=>{
-     statusBox.textContent = "চ্যানেল চালু হয়েছে।";
-   }).catch(()=>{
-     statusBox.textContent = "এই চ্যানেল ব্রাউজারে চালু নাও হতে পারে। Play চাপুন বা অন্য চ্যানেল চেষ্টা করুন।";
-   });
- }
-
- renderChannels();
-}
-
-document.getElementById("previous").onclick=()=>{
- if(currentIndex>0) playChannel(allChannels[currentIndex-1]);
-};
-
-document.getElementById("next").onclick=()=>{
- if(currentIndex<allChannels.length-1 && currentIndex>=0)
-   playChannel(allChannels[currentIndex+1]);
-};
-
-document.getElementById("fullscreen").onclick=()=>{
- if(video.requestFullscreen) video.requestFullscreen();
- else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-};
-
-search.addEventListener("input",renderChannels);
-country.addEventListener("change",renderChannels);
-
-loadChannels();
-</script>
+    loadAllAutoTvLinks();
+  </script>
 </body>
 </html>
