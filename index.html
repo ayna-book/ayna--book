@@ -2,689 +2,399 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080D18">
-<title>AYNA BOOK — Global Super App</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
 
-<style>
-:root {
-  --black: #080D18;
-  --gold: #D4AF37;
-  --gold-light: #FFF1A6;
-  --white: #FFFFFF;
-}
+  <title>AYNA BOOK — Global Super App</title>
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  <meta name="description"
+    content="AYNA BOOK — Connect, Share, Create, Innovate.">
 
-body {
-  background: var(--black);
-  color: var(--white);
-  font-family: Arial, sans-serif;
-  overflow-x: hidden;
-}
-
-/* MAIN HEADER */
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: #080D18;
-  border-bottom: 1px solid var(--gold);
-}
-
-.brand {
-  color: white;
-  font-size: clamp(28px, 8vw, 400px);
-  font-weight: 900;
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-}
-
-.menu-button {
-  flex: 0 0 80px;
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(
-    145deg, #FFF1A6, #D4AF37, #8D6810
-  );
-  border: 2px solid #FFF1A6;
-  border-radius: 8px;
-  color: white;
-  font-size: 32px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow:
-    0 8px 0 #76530D,
-    0 12px 20px #000;
-  text-shadow: 1px 2px 3px #654500;
-  transition: 0.15s;
-}
-
-.menu-button:active,
-.gold-button:active {
-  transform: translateY(6px);
-  box-shadow: 0 2px 0 #76530D;
-}
-
-/* MENU */
-
-.menu-panel {
-  display: none;
-  position: fixed;
-  top: 105px;
-  right: 12px;
-  z-index: 200;
-  width: min(310px, 90vw);
-  max-height: 75vh;
-  overflow-y: auto;
-  background: #101827;
-  border: 2px solid var(--gold);
-  border-radius: 12px;
-  padding: 12px;
-}
-
-.menu-panel.open {
-  display: block;
-}
-
-.menu-panel h2 {
-  margin: 10px;
-  color: white;
-}
-
-.menu-panel button {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0;
-  background: var(--gold);
-  color: white;
-  font-weight: bold;
-  border: 1px solid var(--gold-light);
-  border-radius: 5px;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* GOLD BUTTONS */
-
-.gold-button {
-  background: linear-gradient(
-    145deg, #FFF1A6, #D4AF37 45%, #98700F
-  );
-  color: white;
-  border: 2px solid var(--gold-light);
-  border-radius: 8px;
-  box-shadow:
-    0 7px 0 #76530D,
-    0 10px 15px #000;
-  text-shadow: 1px 2px 3px #654500;
-  font-weight: 900;
-  cursor: pointer;
-  transition: 0.15s;
-}
-
-.square-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  padding: 15px;
-}
-
-.square-button {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  font-size: clamp(10px, 2.5vw, 16px);
-  overflow-wrap: anywhere;
-}
-
-/* MAIN CONTENT */
-
-.app-title {
-  text-align: center;
-  padding: 25px 8px;
-}
-
-.app-title h2 {
-  font-size: clamp(25px, 7vw, 70px);
-  font-weight: 900;
-}
-
-.app-title p {
-  color: white;
-  margin-top: 10px;
-}
-
-.section-title {
-  color: white;
-  text-align: center;
-  padding: 18px 8px;
-  font-size: 23px;
-}
-
-.post-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 15px;
-  padding: 15px;
-}
-
-.post-option {
-  width: 100%;
-  min-height: 80px;
-  padding: 15px;
-  font-size: 20px;
-}
-
-/* POST AREA */
-
-.post-area {
-  padding: 15px;
-}
-
-textarea {
-  width: 100%;
-  min-height: 150px;
-  resize: vertical;
-  padding: 15px;
-  background: #101827;
-  color: white;
-  border: 2px solid var(--gold);
-  border-radius: 8px;
-  font-size: 18px;
-}
-
-.media-input {
-  display: block;
-  width: 100%;
-  margin: 12px 0;
-  color: white;
-}
-
-.post-status {
-  padding: 12px;
-  color: white;
-}
-
-/* TEN SWIPE PAGES */
-
-.pages {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gold) #101827;
-}
-
-.page {
-  flex: 0 0 100%;
-  min-height: 55vh;
-  scroll-snap-align: start;
-  padding: 20px 14px;
-  border-top: 1px solid #8D6810;
-}
-
-.page h2 {
-  text-align: center;
-  font-size: 25px;
-  margin: 15px;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.feature {
-  min-height: 90px;
-  padding: 12px;
-  text-align: center;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 15px;
-}
-
-.page-controls {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px;
-}
-
-.page-controls button {
-  min-height: 55px;
-  padding: 12px 20px;
-}
-
-/* VOICE */
-
-.voice-control {
-  position: fixed;
-  bottom: 15px;
-  right: 15px;
-  z-index: 150;
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  font-size: 24px;
-}
-
-/* FOOTER */
-
-footer {
-  text-align: center;
-  padding: 30px 10px 100px;
-  color: white;
-  border-top: 1px solid var(--gold);
-}
-
-@media (max-width: 450px) {
-  .square-grid {
-    gap: 7px;
-    padding: 10px;
-  }
-  .square-button {
-    font-size: 11px;
-  }
-}
-</style>
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
-<!-- HEADER -->
+  <!-- HEADER -->
+  <header class="main-header">
 
-<header>
-  <h1 class="brand">AYNA BOOK</h1>
+    <div class="brand-area">
 
-  <button class="menu-button"
-    id="menuButton"
-    aria-label="Open settings"
-    aria-expanded="false">
-    ☰
-  </button>
-</header>
+      <div class="brand-dots" aria-label="AYNA BOOK menu">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
 
-<!-- ALL SETTINGS -->
+      <h1 class="brand-name">AYNA BOOK</h1>
 
-<nav class="menu-panel" id="menuPanel">
-  <h2>⚙ ALL SETTINGS</h2>
-
-  <button onclick="say('Account and Profile Settings')">
-    Account & Profile
-  </button>
-  <button onclick="say('Privacy and Security')">
-    Privacy & Security
-  </button>
-  <button onclick="say('AI and Voice Settings')">
-    AI & Voice Settings
-  </button>
-  <button onclick="say('Language Settings')">
-    Language Settings
-  </button>
-  <button onclick="say('Notification Settings')">
-    Notifications
-  </button>
-  <button onclick="say('Appearance Settings')">
-    Appearance & 3D Design
-  </button>
-  <button onclick="say('Messenger and Video Settings')">
-    Messenger & Video
-  </button>
-  <button onclick="say('Technology Hub')">
-    Technology Hub
-  </button>
-  <button onclick="say('Help and Support')">
-    Help & Support
-  </button>
-</nav>
-
-<!-- FOUR MAIN BUTTONS -->
-
-<div class="square-grid">
-  <button class="gold-button square-button"
-    onclick="goPage(0);say('Home')">HOME</button>
-
-  <button class="gold-button square-button"
-    onclick="goPage(1);say('Explore')">EXPLORE</button>
-
-  <button class="gold-button square-button"
-    onclick="goPage(3);say('Messenger')">MESSENGER</button>
-
-  <button class="gold-button square-button"
-    onclick="goPage(9);say('Profile')">PROFILE</button>
-</div>
-
-<!-- APP TITLE -->
-
-<section class="app-title">
-  <h2>GLOBAL SUPER APP</h2>
-  <p>CONNECT • SHARE • CREATE • INNOVATE</p>
-</section>
-
-<!-- POST OPTIONS -->
-
-<h2 class="section-title">CREATE YOUR POST</h2>
-
-<div class="post-grid">
-
-  <button class="gold-button post-option"
-    onclick="showPost('text');say('লেখা পোস্ট')">
-    ✍️ লেখা পোস্ট
-  </button>
-
-  <button class="gold-button post-option"
-    onclick="showPost('audio');say('অডিও পোস্ট')">
-    🎤 অডিও পোস্ট
-  </button>
-
-  <button class="gold-button post-option"
-    onclick="showPost('video');say('ভিডিও পোস্ট')">
-    🎬 ভিডিও পোস্ট
-  </button>
-
-  <button class="gold-button post-option"
-    onclick="showPost('live');say('লাইভ ভিডিও')">
-    🔴 লাইভ ভিডিও
-  </button>
-
-</div>
-
-<!-- POST CREATOR -->
-
-<section class="post-area" id="postArea">
-  <textarea id="postText"
-    placeholder="আপনার মনের কথা লিখুন..."></textarea>
-
-  <input class="media-input"
-    type="file" id="mediaFile"
-    accept="image/*,video/*,audio/*">
-
-  <button class="gold-button post-option"
-    onclick="publishPost()">
-    🚀 পোস্ট প্রকাশ করুন
-  </button>
-
-  <p class="post-status" id="postStatus">
-    পোস্ট তৈরি করতে প্রস্তুত।
-  </p>
-</section>
-
-<!-- TEN SWIPE PAGES -->
-
-<div class="pages" id="pages">
-
-  <section class="page">
-    <h2>01 • HOME</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">Social Network</button>
-      <button class="gold-button feature">Create Post</button>
-      <button class="gold-button feature">News Feed</button>
-      <button class="gold-button feature">Community</button>
     </div>
-  </section>
 
-  <section class="page">
-    <h2>02 • EXPLORE</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">Discover</button>
-      <button class="gold-button feature">Trending</button>
-      <button class="gold-button feature">People</button>
-      <button class="gold-button feature">Places</button>
+    <button
+      class="menu-button gold-button"
+      id="menuButton"
+      aria-label="Open menu"
+      type="button">
+      ☰
+    </button>
+
+  </header>
+
+  <div class="tagline">
+    CONNECT • SHARE • CREATE • INNOVATE
+  </div>
+
+  <!-- MAIN NAVIGATION -->
+  <nav class="main-navigation">
+
+    <button class="nav-button active" data-page="0">
+      🏠 <span>HOME</span>
+    </button>
+
+    <button class="nav-button" data-page="1">
+      🌍 <span>EXPLORE</span>
+    </button>
+
+    <button class="nav-button" data-page="4">
+      💬 <span>MESSENGER</span>
+    </button>
+
+    <button class="nav-button" data-page="14">
+      👤 <span>PROFILE</span>
+    </button>
+
+  </nav>
+
+  <!-- MENU PANEL -->
+  <aside class="menu-panel" id="menuPanel" hidden>
+    <button data-page="0">Home</button>
+    <button data-page="1">Viral News</button>
+    <button data-page="2">Video World</button>
+    <button data-page="3">Radio & TV</button>
+    <button data-page="4">Messenger</button>
+    <button data-page="5">Community</button>
+    <button data-page="6">AYNA AI</button>
+    <button data-page="7">Technology</button>
+    <button data-page="8">Quantum Hub</button>
+    <button data-page="9">Global Market</button>
+    <button data-page="10">Education</button>
+    <button data-page="11">Weather & Earth</button>
+    <button data-page="12">Radar & GPS</button>
+    <button data-page="13">Aviation & Space</button>
+    <button data-page="14">Profile & Settings</button>
+  </aside>
+
+  <!-- APP CONTENT -->
+  <main class="app-main">
+
+    <div class="app-heading">
+      <h2>GLOBAL SUPER APP</h2>
+      <p>আমার পৃথিবী, আমার গল্প ✨</p>
     </div>
-  </section>
 
-  <section class="page">
-    <h2>03 • COMMUNITY</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">Groups</button>
-      <button class="gold-button feature">Events</button>
-      <button class="gold-button feature">Forums</button>
-      <button class="gold-button feature">Members</button>
+    <!-- SWIPE CONTAINER -->
+    <div class="page-viewport" id="pageViewport">
+
+      <div class="page-track" id="pageTrack">
+
+        <!-- PAGE 01 HOME -->
+        <section class="app-page" data-page-index="0">
+
+          <h2>01 • HOME</h2>
+          <p>আপনার দুনিয়া, আপনার গল্প।</p>
+
+          <h3>CREATE YOUR POST</h3>
+
+          <div class="post-type-grid">
+
+            <button class="gold-button post-type"
+              data-post-type="text">✍️<span>লেখা পোস্ট</span></button>
+
+            <button class="gold-button post-type"
+              data-post-type="audio">🎤<span>অডিও পোস্ট</span></button>
+
+            <button class="gold-button post-type"
+              data-post-type="video">🎬<span>ভিডিও পোস্ট</span></button>
+
+            <button class="gold-button post-type"
+              data-post-type="live">🔴<span>লাইভ ভিডিও</span></button>
+
+          </div>
+
+          <form id="postForm">
+
+            <textarea
+              id="postText"
+              placeholder="আপনার মনের কথা লিখুন..."
+              rows="5"></textarea>
+
+            <label for="postImage">📸 ছবি নির্বাচন</label>
+            <input id="postImage" type="file" accept="image/*">
+
+            <label for="postAudio">🎤 অডিও নির্বাচন</label>
+            <input id="postAudio" type="file" accept="audio/*">
+
+            <label for="postVideo">🎬 ভিডিও নির্বাচন</label>
+            <input id="postVideo" type="file" accept="video/*">
+
+            <div id="mediaPreview"></div>
+
+            <progress id="uploadProgress"
+              value="0" max="100"></progress>
+
+            <p id="uploadStatus" aria-live="polite"></p>
+
+            <button
+              type="submit"
+              id="publishBtn"
+              class="gold-button publish-button">
+              🚀 পোস্ট প্রকাশ করুন
+            </button>
+
+          </form>
+
+          <h3>NEWS FEED & SOCIAL POSTS</h3>
+
+          <div id="feed">
+            পোস্ট লোড হলে এখানে দেখা যাবে।
+          </div>
+
+        </section>
+
+        <!-- PAGE 02 VIRAL NEWS -->
+        <section class="app-page" data-page-index="1">
+          <h2>02 • VIRAL NEWS</h2>
+          <p>বিশ্বের জনপ্রিয় ও গুরুত্বপূর্ণ সংবাদ।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">🌍 বিশ্ব সংবাদ</button>
+            <button class="gold-button">🇧🇩 বাংলাদেশ</button>
+            <button class="gold-button">🔥 ট্রেন্ডিং নিউজ</button>
+            <button class="gold-button">📈 অর্থনীতি</button>
+            <button class="gold-button">🔬 বিজ্ঞান</button>
+            <button class="gold-button">⚽ খেলাধুলা</button>
+          </div>
+
+          <div id="newsFeed">সংবাদ লোড করার জন্য News API সংযোগ প্রয়োজন।</div>
+        </section>
+
+        <!-- PAGE 03 VIDEO WORLD -->
+        <section class="app-page" data-page-index="2">
+          <h2>03 • VIDEO WORLD</h2>
+          <p>ভিডিও দেখুন, শেয়ার করুন ও প্রকাশ করুন।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">▶️ ভিডিও ফিড</button>
+            <button class="gold-button">📤 ভিডিও আপলোড</button>
+            <button class="gold-button">🔥 জনপ্রিয় ভিডিও</button>
+            <button class="gold-button">🎞️ আমার ভিডিও</button>
+          </div>
+
+          <div id="videoFeed">ভিডিও ফিডের জন্য অপেক্ষা করুন।</div>
+        </section>
+
+        <!-- PAGE 04 RADIO TV -->
+        <section class="app-page" data-page-index="3">
+          <h2>04 • RADIO & TV</h2>
+          <p>অনলাইন রেডিও, টিভি ও লাইভ সম্প্রচার।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">📻 World Radio</button>
+            <button class="gold-button">📺 World TV</button>
+            <button class="gold-button">🎙️ Live Radio</button>
+            <button class="gold-button">🔴 Live TV</button>
+          </div>
+
+          <div id="radioTvPlayer">
+            সম্প্রচারের জন্য অনুমোদিত Stream URL প্রয়োজন।
+          </div>
+        </section>
+
+        <!-- PAGE 05 MESSENGER -->
+        <section class="app-page" data-page-index="4">
+          <h2>05 • MESSENGER</h2>
+          <p>ব্যক্তিগত ও গ্রুপ যোগাযোগ।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">💬 Private Chat</button>
+            <button class="gold-button">👥 Group Chat</button>
+            <button class="gold-button">📞 Voice Call</button>
+            <button class="gold-button">🎥 Video Call</button>
+          </div>
+
+          <div id="messengerContent">
+            Messenger চালু করতে Login ও Chat Service প্রয়োজন।
+          </div>
+        </section>
+
+        <!-- PAGE 06 COMMUNITY -->
+        <section class="app-page" data-page-index="5">
+          <h2>06 • COMMUNITY</h2>
+          <p>মানুষ, গ্রুপ ও কমিউনিটির মিলনস্থল।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">👥 Groups</button>
+            <button class="gold-button">🌐 Public Pages</button>
+            <button class="gold-button">🗣️ Discussions</button>
+            <button class="gold-button">🤝 Friends</button>
+          </div>
+
+          <div id="communityContent"></div>
+        </section>
+
+        <!-- PAGE 07 AI -->
+        <section class="app-page" data-page-index="6">
+          <h2>07 • AYNA AI</h2>
+          <p>কৃত্রিম বুদ্ধিমত্তার ডিজিটাল সহকারী।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">🤖 AI Assistant</button>
+            <button class="gold-button">🎤 AI Voice</button>
+            <button class="gold-button">🖼️ AI Image</button>
+            <button class="gold-button">✍️ AI Writing</button>
+          </div>
+
+          <div id="aiContent">
+            AI ব্যবহারের জন্য AI API সংযোগ প্রয়োজন।
+          </div>
+        </section>
+
+        <!-- PAGE 08 TECHNOLOGY -->
+        <section class="app-page" data-page-index="7">
+          <h2>08 • TECHNOLOGY</h2>
+          <p>প্রযুক্তি, বিজ্ঞান ও উদ্ভাবন।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">💻 Computing</button>
+            <button class="gold-button">🧬 Biotechnology</button>
+            <button class="gold-button">🛰️ Satellite</button>
+            <button class="gold-button">⚡ Future Energy</button>
+          </div>
+
+          <div id="technologyContent"></div>
+        </section>
+
+        <!-- PAGE 09 QUANTUM -->
+        <section class="app-page" data-page-index="8">
+          <h2>09 • QUANTUM HUB</h2>
+          <p>কোয়ান্টাম বিজ্ঞান ও শিক্ষার জগৎ।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">⚛️ Quantum Science</button>
+            <button class="gold-button">🧪 Research</button>
+            <button class="gold-button">📚 Learning</button>
+            <button class="gold-button">🔬 Experiments</button>
+          </div>
+        </section>
+
+        <!-- PAGE 10 MARKET -->
+        <section class="app-page" data-page-index="9">
+          <h2>10 • GLOBAL MARKET</h2>
+          <p>বিশ্বব্যাপী ডিজিটাল মার্কেটপ্লেস।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">🛍️ Products</button>
+            <button class="gold-button">🏪 Shops</button>
+            <button class="gold-button">📦 Orders</button>
+            <button class="gold-button">💳 Payments</button>
+          </div>
+        </section>
+
+        <!-- PAGE 11 EDUCATION -->
+        <section class="app-page" data-page-index="10">
+          <h2>11 • EDUCATION</h2>
+          <p>শিক্ষা, দক্ষতা ও জ্ঞান অর্জন।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">📚 Online Courses</button>
+            <button class="gold-button">🎓 Learning</button>
+            <button class="gold-button">📝 Exams</button>
+            <button class="gold-button">🏆 Certificates</button>
+          </div>
+        </section>
+
+        <!-- PAGE 12 WEATHER -->
+        <section class="app-page" data-page-index="11">
+          <h2>12 • WEATHER & EARTH</h2>
+          <p>আবহাওয়া, জলবায়ু ও পৃথিবী পর্যবেক্ষণ।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">🌦️ Weather</button>
+            <button class="gold-button">🌡️ Climate</button>
+            <button class="gold-button">🌎 Earth Watch</button>
+            <button class="gold-button">🌊 Ocean</button>
+          </div>
+        </section>
+
+        <!-- PAGE 13 RADAR -->
+        <section class="app-page" data-page-index="12">
+          <h2>13 • RADAR & GPS</h2>
+          <p>মানচিত্র ও নেভিগেশন সেবা।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">🗺️ Maps</button>
+            <button class="gold-button">📍 GPS</button>
+            <button class="gold-button">📡 Radar</button>
+            <button class="gold-button">🧭 Navigation</button>
+          </div>
+        </section>
+
+        <!-- PAGE 14 AVIATION -->
+        <section class="app-page" data-page-index="13">
+          <h2>14 • AVIATION & SPACE</h2>
+          <p>বিমান চলাচল ও মহাকাশ প্রযুক্তি।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">✈️ Aviation</button>
+            <button class="gold-button">🚀 Space</button>
+            <button class="gold-button">🛰️ Satellites</button>
+            <button class="gold-button">🌌 Astronomy</button>
+          </div>
+        </section>
+
+        <!-- PAGE 15 PROFILE -->
+        <section class="app-page" data-page-index="14">
+          <h2>15 • PROFILE & SETTINGS</h2>
+          <p>আপনার অ্যাকাউন্ট ও অ্যাপ নিয়ন্ত্রণ।</p>
+
+          <div class="feature-grid">
+            <button class="gold-button">👤 My Profile</button>
+            <button class="gold-button">🔔 Notifications</button>
+            <button class="gold-button">🔐 Security</button>
+            <button class="gold-button">⚙️ Settings</button>
+            <button class="gold-button">🌐 Language</button>
+            <button class="gold-button">🚪 Logout</button>
+          </div>
+
+          <div id="profileContent"></div>
+        </section>
+
+      </div>
     </div>
-  </section>
 
-  <section class="page">
-    <h2>04 • MESSENGER</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">Private Chat</button>
-      <button class="gold-button feature">Group Chat</button>
-      <button class="gold-button feature">Voice Call</button>
-      <button class="gold-button feature">Video Call</button>
+    <!-- PAGE CONTROLS -->
+    <div class="page-controls">
+
+      <button id="previousPage" class="gold-button"
+        type="button">❮ PREVIOUS</button>
+
+      <span id="pageIndicator">01 / 15</span>
+
+      <button id="nextPage" class="gold-button"
+        type="button">NEXT ❯</button>
+
     </div>
-  </section>
 
-  <section class="page">
-    <h2>05 • VIDEO & LIVE</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">Video</button>
-      <button class="gold-button feature">Live Stream</button>
-      <button class="gold-button feature">Audio</button>
-      <button class="gold-button feature">Media Library</button>
-    </div>
-  </section>
+  </main>
 
-  <section class="page">
-    <h2>06 • AI ASSISTANT</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">AI Assistant</button>
-      <button class="gold-button feature">AI Writing</button>
-      <button class="gold-button feature">AI Image</button>
-      <button class="gold-button feature">AI Voice</button>
-    </div>
-  </section>
+  <footer>
+    © 2026 AYNA BOOK. All Rights Reserved.
+  </footer>
 
-  <section class="page">
-    <h2>07 • GLOBAL MARKET</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">Products</button>
-      <button class="gold-button feature">Services</button>
-      <button class="gold-button feature">Shopping</button>
-      <button class="gold-button feature">Business</button>
-    </div>
-  </section>
-
-  <section class="page">
-    <h2>08 • WORLD HUB</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">World News</button>
-      <button class="gold-button feature">Education</button>
-      <button class="gold-button feature">Weather</button>
-      <button class="gold-button feature">Environment</button>
-    </div>
-  </section>
-
-  <section class="page">
-    <h2>09 • TECHNOLOGY HUB</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">Quantum Tech</button>
-      <button class="gold-button feature">Robotics</button>
-      <button class="gold-button feature">Cybersecurity</button>
-      <button class="gold-button feature">Space Science</button>
-      <button class="gold-button feature">GPS & Radar</button>
-      <button class="gold-button feature">Earth Observation</button>
-    </div>
-  </section>
-
-  <section class="page">
-    <h2>10 • PROFILE & SETTINGS</h2>
-    <div class="feature-grid">
-      <button class="gold-button feature">My Profile</button>
-      <button class="gold-button feature">My Account</button>
-      <button class="gold-button feature">Privacy</button>
-      <button class="gold-button feature">Settings</button>
-    </div>
-  </section>
-
-</div>
-
-<!-- PAGE NAVIGATION -->
-
-<div class="page-controls">
-  <button class="gold-button" onclick="movePage(-1)">
-    ◀ PREVIOUS
-  </button>
-
-  <button class="gold-button" onclick="movePage(1)">
-    NEXT ▶
-  </button>
-</div>
-
-<footer>
-  <p>AYNA BOOK — GLOBAL SUPER APP</p>
-  <p>Connect • Share • Create</p>
-  <p>© 2026 AYNA BOOK. All Rights Reserved.</p>
-</footer>
-
-<!-- AI VOICE BUTTON -->
-
-<button class="gold-button voice-control"
-  onclick="toggleVoice()"
-  id="voiceButton"
-  aria-label="Toggle voice">
-  🔊
-</button>
-
-<script>
-const menuButton = document.getElementById("menuButton");
-const menuPanel = document.getElementById("menuPanel");
-const pages = document.getElementById("pages");
-
-menuButton.addEventListener("click", () => {
-  const opened = menuPanel.classList.toggle("open");
-  menuButton.setAttribute("aria-expanded", opened);
-});
-
-document.addEventListener("click", (event) => {
-  if (!menuPanel.contains(event.target) &&
-      !menuButton.contains(event.target)) {
-    menuPanel.classList.remove("open");
-    menuButton.setAttribute("aria-expanded", "false");
-  }
-});
-
-// VOICE SUPPORT
-
-let voiceEnabled = true;
-
-function say(message) {
-  if (!voiceEnabled ||
-      !("speechSynthesis" in window)) return;
-
-  speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(message);
-  speech.lang = "bn-BD";
-  speech.rate = 0.9;
-  speech.pitch = 1;
-
-  speechSynthesis.speak(speech);
-}
-
-function toggleVoice() {
-  voiceEnabled = !voiceEnabled;
-
-  document.getElementById("voiceButton").textContent =
-    voiceEnabled ? "🔊" : "🔇";
-
-  if (!voiceEnabled && "speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  } else {
-    say("AI ভয়েস চালু হয়েছে");
-  }
-}
-
-// PAGE SWIPE
-
-function goPage(index) {
-  const page = pages.children[index];
-  if (!page) return;
-
-  page.scrollIntoView({
-    behavior: "smooth",
-    inline: "start",
-    block: "nearest"
-  });
-}
-
-function movePage(direction) {
-  const width = pages.clientWidth;
-  const current = Math.round(pages.scrollLeft / width);
-  const next = Math.max(0, Math.min(9, current + direction));
-
-  goPage(next);
-}
-
-// POST TYPES
-
-let selectedPost = "text";
-
-function showPost(type) {
-  selectedPost = type;
-
-  const area = document.getElementById("postArea");
-  const text = document.getElementById("postText");
-  const file = document.getElementById("mediaFile");
-
-  area.scrollIntoView({ behavior: "smooth" });
-
-  text.style.display = type === "text" ? "block" : "block";
-  file.style.display = type === "text" ? "none" : "block";
-
-  const acceptTypes = {
-    audio: "audio/*",
-    video: "video/*",
-    live: ""
-  };
-
-  file.accept = acceptTypes[type] || "";
-  
-  document.getElementById("postStatus").textContent =
-    type === "live"
-      ? "লাইভ ভিডিও চালুর জন্য লাইভ স্ট্রিমিং সার্ভার প্রয়োজন।"
-      : type === "text"
-      ? "লেখা পোস্ট তৈরি করুন।"
-      : type === "audio"
-      ? "অডিও ফাইল নির্বাচন করুন।"
-      : "ভিডিও ফাইল নির্বাচন করুন।";
-}
-
-function publishPost() {
-  const content = document.getElementById("postText").value.trim();
-  const file = document.getElementById("mediaFile").files[0];
-  const status = document.getElementById("postStatus");
-
-  if (selectedPost === "text" && !content) {
-    status.textContent = "প্রথমে কিছু লিখুন।";
-    return;
-  }
-
-  if (selectedPost !== "text" && !file) {
-    status.textContent = "প্রথমে একটি মিডিয়া ফাইল নির্বাচন করুন।";
-    return;
-  }
-
-  status.textContent =
-    "পোস্ট প্রস্তুত। প্রকাশের জন্য Firebase সংযোগ প্রয়োজন।";
-
-  say("পোস্ট প্রস্তুত হয়েছে");
-}
-</script>
+  <!-- MAIN JAVASCRIPT -->
+  <script type="module" src="./main.js"></script>
 
 </body>
 </html>
