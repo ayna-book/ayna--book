@@ -4,219 +4,163 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#04060b" />
-  <meta name="description" content="AYNA BOOK | আমার পৃথিবী, আমার গল্প — ১০ পাতার সোশাল মিডিয়া, ভাইরাল নিউজ ও ৩,০০০ প্রযুক্তি" />
   <title>AYNA BOOK | আমার পৃথিবী, আমার গল্প</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- টাচ করলেই তাৎক্ষণিক অ্যাকশন ব্যানার -->
+  <div id="instantBanner" class="instant-banner" aria-live="polite">
+    <span id="instantBannerText" style="font-size:20px; font-weight:900;">⚡ সক্রিয়</span>
+    <button type="button" id="hideBannerBtn" class="btn-150" style="width:64px; height:64px; min-width:64px; min-height:64px; font-size:22px;">✕</button>
+  </div>
+
   <div class="container">
-    <!-- HEADER -->
     <header>
-      <div class="brand-wrap">
-        <button type="button" class="sq-btn-50" data-page-idx="0" data-auto-run="হোম ফিড সক্রিয়" title="Home">🌐</button>
-        <div>
-          <div class="brand">AYNA BOOK</div>
-          <small>আমার পৃথিবী, আমার গল্প • <span id="activeStatusChip" class="chip">Ready</span></small>
-        </div>
+      <div>
+        <div class="brand-mini">AYNA BOOK</div>
+        <span id="pageCounterChip" class="chip">পাতা ১ / ১০ • ১ম পাতা: পোস্ট</span>
       </div>
 
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="sq-btn-50" data-page-idx="0" data-auto-run="১ম পাতা: পোস্ট ফিড চালু" title="১ম পাতা পোস্ট">১</button>
-        <button type="button" class="sq-btn-50" data-page-idx="1" data-auto-run="২য় পাতা: বৈশ্বিক ভাইরাল নিউজ চালু" title="২য় পাতা ভাইরাল নিউজ">২</button>
-        <button type="button" class="sq-btn-50" data-page-idx="2" data-auto-run="৩,০০০ প্রযুক্তি ডিরেক্টরি চালু" title="৩,০০০ প্রযুক্তি">⚛️</button>
-        <button type="button" class="sq-btn-50" data-page-idx="8" data-auto-run="AYNA AI ইঞ্জিন সক্রিয়" title="AYNA AI">🤖</button>
-        <button type="button" class="sq-btn-50" data-page-idx="9" data-auto-run="প্রোফাইল ও ড্যাশবোর্ড চালু" title="Profile">👤</button>
+      <div class="action-row" style="margin-top:0;">
+        <button type="button" class="btn-150" id="prevPageBtn" data-run="দ্রুত বামের পাতায় যাওয়া হচ্ছে">←<span>বাম</span></button>
+        <button type="button" class="btn-150" id="nextPageBtn" data-run="দ্রুত ডানের পাতায় যাওয়া হচ্ছে">→<span>ডান</span></button>
       </div>
     </header>
 
-    <!-- ১০ পাতার নেভিগেশন (সব বাটন ৫০x৫০px) -->
-    <nav class="panel nav-row" aria-label="১০ পাতা নেভিগেশন">
-      <span class="nav-item"><button type="button" class="sq-btn-50 active" data-page-idx="0" data-auto-run="১ম পাতা: পোস্ট ফিড শুরু">🏠</button>১. পোস্ট</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="1" data-auto-run="২য় পাতা: ভাইরাল নিউজ শুরু">🔥২</button>২. ভাইরাল নিউজ</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="2" data-auto-run="৩,০০০ প্রযুক্তি ইঞ্জিন শুরু">⚛️৩</button>৩. ৩০০০ Tech</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="3" data-auto-run="8K কল ও অনুবাদ শুরু">📞৪</button>৪. 8K Call</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="4" data-auto-run="GPS ও আবহাওয়া রাডার শুরু">🌍৫</button>৫. Explore</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="5" data-auto-run="কমিউনিটি হাব শুরু">👥৬</button>৬. Community</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="6" data-auto-run="8K লাইভ ভিডিও শুরু">🎥৭</button>৭. Video</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="7" data-auto-run="গ্লোবাল মার্কেট শুরু">🛒৮</button>৮. Market</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="8" data-auto-run="AYNA AI সহকারী শুরু">🤖৯</button>৯. AI</span>
-      <span class="nav-item"><button type="button" class="sq-btn-50" data-page-idx="9" data-auto-run="অ্যাকাউন্ট ও QR শুরু">👤১০</button>১০. Profile</span>
+    <!-- ১০ পাতার দ্রুত নেভিগেশন -->
+    <nav class="panel nav-strip" aria-label="১০ পাতা নেভিগেশন">
+      <button type="button" class="btn-150 active" data-page="0" data-run="১ম পাতা পোস্ট চালু">১<span>পোস্ট</span></button>
+      <button type="button" class="btn-150" data-page="1" data-run="২য় পাতা ভাইরাল নিউজ চালু">২<span>ভাইরাল</span></button>
+      <button type="button" class="btn-150" data-page="2" data-run="৩,০০০ প্রযুক্তি চালু">৩<span>৩০০০ Tech</span></button>
+      <button type="button" class="btn-150" data-page="3" data-run="8K কল ও অনুবাদ চালু">৪<span>8K Call</span></button>
+      <button type="button" class="btn-150" data-page="4" data-run="GPS ও রাডার চালু">৫<span>Explore</span></button>
+      <button type="button" class="btn-150" data-page="5" data-run="কমিউনিটি চালু">৬<span>Community</span></button>
+      <button type="button" class="btn-150" data-page="6" data-run="8K ভিডিও চালু">৭<span>Video</span></button>
+      <button type="button" class="btn-150" data-page="7" data-run="মার্কেট চালু">৮<span>Market</span></button>
+      <button type="button" class="btn-150" data-page="8" data-run="AYNA AI চালু">৯<span>AI</span></button>
+      <button type="button" class="btn-150" data-page="9" data-run="প্রোফাইল চালু">১০<span>Profile</span></button>
     </nav>
 
-    <!-- ১০ পাতার সোয়াইপযোগ্য কন্টেইনার -->
+    <!-- ১০ পাতার দ্রুত ডানে-বামে সোয়াইপ কন্টেইনার -->
     <div class="swipe-viewport" id="swipeViewport">
       <main class="swipe-track" id="swipeTrack">
 
-        <!-- ১ম পাতা: পোস্ট (SOCIAL FEED & COMPOSER) -->
-        <section id="page-1-post" class="page" data-page-title="১. পোস্ট">
+        <!-- ১ম পাতা: পোস্ট -->
+        <section class="page" data-title="১ম পাতা: পোস্ট">
           <div class="panel hero">
-            <div class="app-title-150">AYNA BOOK</div>
-            <div class="display-text-100">আমার পৃথিবী, আমার গল্প</div>
-            <p style="font-size:18px; margin:8px 0 0;">১ম পাতা • সরাসরি পোস্ট, মিডিয়া ও টাচ-অ্যাক্টিভ ফিড</p>
+            <div class="app-title-200">AYNA BOOK</div>
+            <div class="text-100">আমার পৃথিবী, আমার গল্প</div>
           </div>
 
           <div class="panel">
-            <div class="composer-box">
-              <div class="composer-top-bar">
-                <strong style="font-size:18px;">✍️ ১ম পাতা — নতুন পোস্ট করুন</strong>
-                <button type="button" id="publishBtn" class="sq-btn-50" data-auto-run="নতুন পোস্ট প্রকাশিত হয়েছে" title="পোস্ট করুন">🚀</button>
-              </div>
-              <textarea id="postText" rows="3" placeholder="আপনার মনের কথা বা গল্প লিখুন..."></textarea>
-              <div class="composer-media-bar">
-                <span class="media-action-item">
-                  <button type="button" class="sq-btn-50" data-auto-run="ছবি আপলোড মোড চালু" onclick="document.getElementById('postImage').click()">📷</button>
-                  ছবি
-                </span>
-                <span class="media-action-item">
-                  <button type="button" class="sq-btn-50" data-auto-run="অডিও সংযুক্তি মোড চালু" onclick="document.getElementById('postAudio').click()">🎵</button>
-                  অডিও
-                </span>
-                <span class="media-action-item">
-                  <button type="button" class="sq-btn-50" data-auto-run="ভিডিও সংযুক্তি মোড চালু" onclick="document.getElementById('postVideo').click()">🎥</button>
-                  ভিডিও
-                </span>
-                <span class="media-action-item">
-                  <button type="button" class="sq-btn-50" data-auto-run="ভয়েস নোট রেকর্ডার চালু">🎙️</button>
-                  ভয়েস
-                </span>
-                <input id="postImage" type="file" accept="image/*" hidden />
-                <input id="postAudio" type="file" accept="audio/*" hidden />
-                <input id="postVideo" type="file" accept="video/*" hidden />
-              </div>
-              <div id="mediaPreview" style="margin-top:8px; font-size:14px;"></div>
+            <div class="text-100" style="font-size:48px;">১ম পাতা — পোস্ট করুন</div>
+            <textarea id="postInput" rows="3" placeholder="আপনার পোস্ট লিখুন..."></textarea>
+            <div class="action-row">
+              <button type="button" id="publishPostBtn" class="btn-150" data-run="নতুন পোস্ট প্রকাশিত হয়েছে">🚀<span>পোস্ট</span></button>
+              <button type="button" class="btn-150" data-run="ছবি যুক্ত করার অপশন চালু" onclick="document.getElementById('imgPicker').click()">📷<span>ছবি</span></button>
+              <button type="button" class="btn-150" data-run="ভিডিও যুক্ত করার অপশন চালু" onclick="document.getElementById('vidPicker').click()">🎥<span>ভিডিও</span></button>
+              <input id="imgPicker" type="file" accept="image/*" hidden />
+              <input id="vidPicker" type="file" accept="video/*" hidden />
             </div>
-          </div>
-
-          <div class="panel">
-            <h2 style="margin:0 0 10px;">📌 ১ম পাতার লাইভ পোস্ট ফিড</h2>
-            <div id="feedContainer"></div>
+            <div id="postList"></div>
           </div>
         </section>
 
         <!-- ২য় পাতা: বিশ্বের সমস্ত জনগুরুত্বপূর্ণ ভাইরাল নিউজ -->
-        <section id="page-2-viral-news" class="page" data-page-title="২. ভাইরাল নিউজ">
+        <section class="page" data-title="২য় পাতা: ভাইরাল নিউজ">
           <div class="panel">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div>
-                <span class="chip">🔥 GLOBAL VIRAL NEWS</span>
-                <h2 style="margin:8px 0 0; font-size:28px;">২য় পাতা — বিশ্বের জনগুরুত্বপূর্ণ ভাইরাল নিউজ</h2>
-              </div>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" class="sq-btn-50" id="refreshNewsBtn" data-auto-run="বৈশ্বিক ভাইরাল নিউজ রিফ্রেশ ও সিঙ্ক হয়েছে" title="রিফ্রেশ">🔄</button>
-                <button type="button" class="sq-btn-50" data-auto-run="ব্রেকিং নিউজ অ্যালার্ট সক্রিয়" title="ব্রেকিং">🚨</button>
-              </div>
+            <div class="text-100" style="font-size:48px;">২য় পাতা — বৈশ্বিক ভাইরাল নিউজ</div>
+            <div class="action-row">
+              <button type="button" class="btn-150" data-run="বিশ্বের সব ভাইরাল নিউজ রিফ্রেশ হয়েছে">🔄<span>রিফ্রেশ</span></button>
+              <button type="button" class="btn-150" data-run="ব্রেকিং নিউজ অ্যালার্ট সক্রিয়">🚨<span>ব্রেকিং</span></button>
             </div>
-
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-              <button type="button" class="sq-btn-50 news-filter-btn active" data-cat="ALL" data-auto-run="সব জনগুরুত্বপূর্ণ ভাইরাল নিউজ দেখানো হচ্ছে">🌍</button>
-              <button type="button" class="sq-btn-50 news-filter-btn" data-cat="প্রযুক্তি ও AI" data-auto-run="প্রযুক্তি ও AI ভাইরাল নিউজ ফিল্টার চালু">🤖</button>
-              <button type="button" class="sq-btn-50 news-filter-btn" data-cat="স্বাস্থ্য ও জলবায়ু" data-auto-run="স্বাস্থ্য ও জলবায়ু নিউজ ফিল্টার চালু">🩺</button>
-              <button type="button" class="sq-btn-50 news-filter-btn" data-cat="অর্থনীতি ও মহাকাশ" data-auto-run="অর্থনীতি ও মহাকাশ নিউজ ফিল্টার চালু">🚀</button>
-            </div>
-
-            <div id="viralNewsList" style="margin-top:14px;"></div>
+            <div id="viralNewsContainer"></div>
           </div>
         </section>
 
-        <!-- ৩য় পাতা: ৩,০০০ প্রযুক্তি (২,৫০০ + ৫০০ নতুন সর্বাধুনিক প্রযুক্তি) -->
-        <section id="page-3-tech" class="page" data-page-title="৩. ৩০০০ Tech">
+        <!-- ৩য় পাতা: ৩,০০০ প্রযুক্তি -->
+        <section class="page" data-title="৩য় পাতা: ৩,০০০ প্রযুক্তি">
           <div class="panel">
-            <span class="chip">মোট ৩,০০০ প্রযুক্তি (+৫০০ নতুন)</span>
-            <h2 style="margin:8px 0 12px;">৩য় পাতা — ৩,০০০ সর্বাধুনিক প্রযুক্তি</h2>
-            <div class="grid-2">
-              <input type="text" id="techSearchInput" placeholder="প্রযুক্তির নাম বা নম্বর (#১ – #৩,০০০) দিয়ে খুঁজুন..." />
-              <select id="techGroupSelect">
-                <option value="ALL">সব ক্যাটাগরি (#১ – #৩,০০০)</option>
-                <option value="NEW_500">নতুন ৫০০ সর্বাধুনিক প্রযুক্তি (#২,৫০১ – #৩,০০০)</option>
-                <option value="CORE_2500">মূল ২,৫০০ প্রযুক্তি (#১ – #২,৫০০)</option>
+            <div class="text-100" style="font-size:48px;">৩য় পাতা — ৩,০০০ প্রযুক্তি</div>
+            <div class="grid-auto">
+              <input type="text" id="techSearch" placeholder="প্রযুক্তির নাম বা নম্বর (#১ - #৩,০০০)..." />
+              <select id="techFilter">
+                <option value="ALL">সব প্রযুক্তি (#১ – #৩,০০০)</option>
+                <option value="NEW500">নতুন ৫০০ প্রযুক্তি (#২,৫০১ – #৩,০০০)</option>
               </select>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px;">
-              <span id="techRangeLabel">দেখানো হচ্ছে: ১ – ২৪ / ৩,০০০</span>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="sq-btn-50" id="techPrevBtn" data-auto-run="পূর্ববর্তী প্রযুক্তির পাতা">←</button>
-                <button type="button" class="sq-btn-50" id="techNextBtn" data-auto-run="পরবর্তী প্রযুক্তির পাতা">→</button>
-              </div>
-            </div>
-            <div id="techGridContainer" class="tech-grid"></div>
+            <div id="techListBox" class="grid-auto"></div>
           </div>
         </section>
 
         <!-- ৪র্থ থেকে ১০ম পাতা -->
-        <section id="page-4" class="page" data-page-title="৪. 8K Call">
+        <section class="page" data-title="৪র্থ পাতা: 8K Call">
           <div class="panel">
-            <h2>৪র্থ পাতা — 8K লাইভ কল ও অনুবাদ</h2>
-            <p>টাচ করে সাথে সাথে ৮K কল, ভয়েস ট্রান্সলেশন ও সাউন্ড চেক চালু করুন:</p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="sq-btn-50" data-auto-run="8K ভিডিও কল কানেক্ট হয়েছে">📞</button>
-              <button type="button" class="sq-btn-50" data-auto-run="লাইভ ভয়েস অনুবাদ চালু">🌐</button>
-              <button type="button" class="sq-btn-50" data-auto-run="8K আল্ট্রা এইচডি মোড অন">8K</button>
+            <div class="text-100" style="font-size:48px;">৪র্থ পাতা — 8K Call</div>
+            <div class="action-row">
+              <button type="button" class="btn-150" data-run="8K কল শুরু হয়েছে">📞<span>কল</span></button>
+              <button type="button" class="btn-150" data-run="লাইভ অনুবাদ চালু হয়েছে">🌐<span>অনুবাদ</span></button>
             </div>
           </div>
         </section>
 
-        <section id="page-5" class="page" data-page-title="৫. Explore">
+        <section class="page" data-title="৫ম পাতা: Explore">
           <div class="panel">
-            <h2>৫ম পাতা — GPS, রাডার ও আবহাওয়া</h2>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="sq-btn-50" data-auto-run="লাইভ GPS ট্র্যাকিং শুরু">📡</button>
-              <button type="button" class="sq-btn-50" data-auto-run="আবহাওয়া রাডার স্ক্যান শুরু">🌦️</button>
-              <button type="button" class="sq-btn-50" data-auto-run="স্যাটেলাইট ম্যাপ লোড হয়েছে">🛰️</button>
+            <div class="text-100" style="font-size:48px;">৫ম পাতা — Explore</div>
+            <div class="action-row">
+              <button type="button" class="btn-150" data-run="GPS লোকেশন সক্রিয়">📡<span>GPS</span></button>
+              <button type="button" class="btn-150" data-run="আবহাওয়া রাডার সক্রিয়">🌦️<span>রাডার</span></button>
             </div>
           </div>
         </section>
 
-        <section id="page-6" class="page" data-page-title="৬. Community">
+        <section class="page" data-title="৬ষ্ঠ পাতা: Community">
           <div class="panel">
-            <h2>৬ষ্ঠ পাতা — কমিউনিটি হাব</h2>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="sq-btn-50" data-auto-run="কৃষি পরামর্শ কেন্দ্র সক্রিয়">🌾</button>
-              <button type="button" class="sq-btn-50" data-auto-run="স্বাস্থ্য হেল্পলাইন সক্রিয়">🩺</button>
-              <button type="button" class="sq-btn-50" data-auto-run="শিক্ষা ও গবেষণা পোর্টাল সক্রিয়">🎓</button>
+            <div class="text-100" style="font-size:48px;">৬ষ্ঠ পাতা — Community</div>
+            <div class="action-row">
+              <button type="button" class="btn-150" data-run="কৃষি হাব সক্রিয়">🌾<span>কৃষি</span></button>
+              <button type="button" class="btn-150" data-run="স্বাস্থ্য হাব সক্রিয়">🩺<span>স্বাস্থ্য</span></button>
             </div>
           </div>
         </section>
 
-        <section id="page-7" class="page" data-page-title="৭. Video">
+        <section class="page" data-title="৭ম পাতা: Video">
           <div class="panel">
-            <h2>৭ম পাতা — 8K ভিডিও ও লাইভ</h2>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="sq-btn-50" data-auto-run="8K ভিডিও স্ট্রিমিং শুরু">🎬</button>
-              <button type="button" class="sq-btn-50" data-auto-run="লাইভ ব্রডকাস্ট শুরু">📡</button>
+            <div class="text-100" style="font-size:48px;">৭ম পাতা — Video</div>
+            <div class="action-row">
+              <button type="button" class="btn-150" data-run="8K ভিডিও প্লেয়ার চালু">🎬<span>8K TV</span></button>
+              <button type="button" class="btn-150" data-run="লাইভ স্ট্রিম চালু">📡<span>লাইভ</span></button>
             </div>
           </div>
         </section>
 
-        <section id="page-8" class="page" data-page-title="৮. Market">
+        <section class="page" data-title="৮ম পাতা: Market">
           <div class="panel">
-            <h2>৮ম পাতা — গ্লোবাল মার্কেট</h2>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="sq-btn-50" data-auto-run="শপ ক্যাটালগ ওপেন হয়েছে">🛍️</button>
-              <button type="button" class="sq-btn-50" data-auto-run="লাইভ কারেন্সি কনভার্টার চালু">💱</button>
+            <div class="text-100" style="font-size:48px;">৮ম পাতা — Market</div>
+            <div class="action-row">
+              <button type="button" class="btn-150" data-run="মার্কেটপ্ল্যাস চালু">🛍️<span>শপ</span></button>
+              <button type="button" class="btn-150" data-run="কারেন্সি রেট আপডেট হয়েছে">💱<span>মুদ্রা</span></button>
             </div>
           </div>
         </section>
 
-        <section id="page-9" class="page" data-page-title="৯. AI">
+        <section class="page" data-title="৯ম পাতা: AYNA AI">
           <div class="panel">
-            <h2>৯ম পাতা — AYNA AI</h2>
-            <textarea id="aiPromptInput" rows="2" placeholder="AYNA AI-কে প্রশ্ন বা নির্দেশ দিন..."></textarea>
-            <div style="display:flex; gap:10px; margin-top:10px; align-items:center;">
-              <button type="button" id="runAiBtn" class="sq-btn-50" data-auto-run="AYNA AI তাৎক্ষণিক উত্তর তৈরি করেছে">✨</button>
-              <button type="button" id="clearAiBtn" class="sq-btn-50" data-auto-run="AYNA AI ইনপুট পরিষ্কার হয়েছে">🗑️</button>
+            <div class="text-100" style="font-size:48px;">৯ম পাতা — AYNA AI</div>
+            <textarea id="aiBoxInput" rows="2" placeholder="AYNA AI-কে প্রশ্ন করুন..."></textarea>
+            <div class="action-row">
+              <button type="button" id="aiSendBtn" class="btn-150" data-run="AYNA AI উত্তর তৈরি করেছে">✨<span>AI</span></button>
             </div>
-            <div id="aiResultBox" class="post-card" style="display:none;"></div>
+            <div id="aiBoxOut" class="card-box" style="display:none; font-size:20px;"></div>
           </div>
         </section>
 
-        <section id="page-10" class="page" data-page-title="১০. Profile">
+        <section class="page" data-title="১০ম পাতা: Profile">
           <div class="panel">
-            <h2>১০ম পাতা — ড্যাশবোর্ড ও প্রোফাইল</h2>
-            <p>AYNA BOOK • আমার পৃথিবী, আমার গল্প</p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="sq-btn-50" data-auto-run="প্রোফাইল সিঙ্ক সম্পন্ন হয়েছে">👤</button>
-              <button type="button" class="sq-btn-50" data-auto-run="অ্যাকাউন্ট QR কোড প্রস্তুত">▦</button>
-              <button type="button" class="sq-btn-50" data-auto-run="সিকিউরিটি লক সক্রিয়">🔒</button>
+            <div class="text-100" style="font-size:48px;">১০ম পাতা — Profile</div>
+            <div class="action-row">
+              <button type="button" class="btn-150" data-run="প্রোফাইল সক্রিয়">👤<span>প্রোফাইল</span></button>
+              <button type="button" class="btn-150" data-run="অ্যাকাউন্ট QR প্রস্তুত">▦<span>QR</span></button>
             </div>
           </div>
         </section>
@@ -225,337 +169,175 @@
     </div>
   </div>
 
-  <!-- টাচ/ক্লিক করলেই তাৎক্ষণিক অ্যাকশন স্ট্যাটাস ব্যানার -->
-  <div id="liveActionBanner" class="live-banner" aria-live="polite">
-    <span id="liveActionText" style="font-weight:800; font-size:14px;">⚡ সক্রিয়</span>
-    <button type="button" id="closeBannerBtn" class="sq-btn-50" title="বন্ধ">✕</button>
-  </div>
-
-  <!-- নিচের ৫ বাটনের বার (সব বাটন ৫০x৫০px) -->
-  <div class="bottom-nav">
-    <button type="button" class="sq-btn-50" data-page-idx="0" data-auto-run="১ম পাতা পোস্ট চালু">🏠</button>
-    <button type="button" class="sq-btn-50" data-page-idx="1" data-auto-run="২য় পাতা ভাইরাল নিউজ চালু">🔥২</button>
-    <button type="button" class="sq-btn-50" data-page-idx="2" data-auto-run="৩,০০০ প্রযুক্তি চালু">⚛️</button>
-    <button type="button" class="sq-btn-50" data-page-idx="5" data-auto-run="কমিউনিটি চালু">👥</button>
-    <button type="button" class="sq-btn-50" data-page-idx="9" data-auto-run="প্রোফাইল চালু">👤</button>
+  <!-- নিচের বার -->
+  <div class="bottom-bar">
+    <button type="button" class="btn-150" data-page="0" data-run="১ম পাতা পোস্ট">১<span>পোস্ট</span></button>
+    <button type="button" class="btn-150" data-page="1" data-run="২য় পাতা ভাইরাল নিউজ">২<span>নিউজ</span></button>
+    <button type="button" class="btn-150" data-page="2" data-run="৩,০০০ প্রযুক্তি">৩<span>Tech</span></button>
+    <button type="button" class="btn-150" data-page="8" data-run="AYNA AI">৯<span>AI</span></button>
+    <button type="button" class="btn-150" data-page="9" data-run="প্রোফাইল">১০<span>Profile</span></button>
   </div>
 
   <script>
-    // =========================================================================
-    // ১. যেকোনো ফিচার বা বাটন টাচ/ক্লিক করলেই সাথে সাথে কার্যক্রম শুরু
-    // =========================================================================
-    const banner = document.getElementById("liveActionBanner");
-    const bannerText = document.getElementById("liveActionText");
-    const statusChip = document.getElementById("activeStatusChip");
-    let bannerTimer = null;
+    // টাচ করলেই তাৎক্ষণিক অ্যাকশন
+    const banner = document.getElementById("instantBanner");
+    const bannerText = document.getElementById("instantBannerText");
+    let bTimer = null;
 
-    function triggerInstantAction(label, detail = "") {
-      const msg = detail ? `${label} — ${detail}` : label;
-      bannerText.textContent = `⚡ ${msg}`;
-      statusChip.textContent = label;
+    function runNow(msg) {
+      bannerText.textContent = "⚡ " + msg;
       banner.style.display = "flex";
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => {
-        banner.style.display = "none";
-      }, 3200);
+      clearTimeout(bTimer);
+      bTimer = setTimeout(() => { banner.style.display = "none"; }, 2600);
     }
 
-    document.getElementById("closeBannerBtn").addEventListener("click", () => {
+    document.getElementById("hideBannerBtn").addEventListener("click", () => {
       banner.style.display = "none";
     });
 
-    // টাচ বা ক্লিকেই তাৎক্ষণিক ফিডব্যাক ও অ্যাকশন
     document.addEventListener("pointerdown", (e) => {
-      const target = e.target.closest("[data-auto-run], .sq-btn-50, .news-card, .tech-card");
-      if (!target) return;
-      const runMsg = target.getAttribute("data-auto-run");
-      if (runMsg) {
-        triggerInstantAction(runMsg, "টাচ অ্যাকশন সক্রিয়");
-      }
+      const el = e.target.closest("[data-run]");
+      if (el) runNow(el.getAttribute("data-run"));
     }, { passive: true });
 
-    // =========================================================================
-    // ২. ১০ পাতার সোয়াইপ ও নেভিগেশন
-    // =========================================================================
+    // খুব দ্রুত ডানে-বামে ১০ পাতা সোয়াইপ ইঞ্জিন
     const TOTAL_PAGES = 10;
-    let currentPage = 0;
+    let activePage = 0;
     const track = document.getElementById("swipeTrack");
     const viewport = document.getElementById("swipeViewport");
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const counterChip = document.getElementById("pageCounterChip");
 
-    function goToPage(idx) {
-      currentPage = Math.max(0, Math.min(TOTAL_PAGES - 1, Number(idx) || 0));
-      track.style.transform = `translateX(-${currentPage * 10}%)`;
-      document.querySelectorAll("[data-page-idx]").forEach(btn => {
-        const p = Number(btn.getAttribute("data-page-idx"));
-        btn.classList.toggle("active", p === currentPage);
+    function setPage(idx) {
+      activePage = Math.max(0, Math.min(TOTAL_PAGES - 1, Number(idx) || 0));
+      track.style.transform = `translate3d(-${activePage * 10}%, 0, 0)`;
+      document.querySelectorAll("[data-page]").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.getAttribute("data-page")) === activePage);
       });
+      const title = pages[activePage]?.getAttribute("data-title") || "";
+      counterChip.textContent = `পাতা ${activePage + 1} / ১০ • ${title}`;
     }
 
-    document.querySelectorAll("[data-page-idx]").forEach(btn => {
-      btn.addEventListener("click", () => goToPage(btn.getAttribute("data-page-idx")));
+    document.querySelectorAll("[data-page]").forEach(btn => {
+      btn.addEventListener("click", () => setPage(btn.getAttribute("data-page")));
     });
 
-    let sx = 0, dx = 0, dragging = false;
-    viewport.addEventListener("touchstart", e => {
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      setPage((activePage - 1 + TOTAL_PAGES) % TOTAL_PAGES);
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      setPage((activePage + 1) % TOTAL_PAGES);
+    });
+
+    let startX = 0, moveX = 0, isDrag = false;
+    viewport.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1 || e.target.closest("textarea, input, select")) return;
-      sx = e.touches[0].clientX;
-      dx = 0;
-      dragging = true;
-      track.classList.add("dragging");
+      startX = e.touches[0].clientX;
+      moveX = 0;
+      isDrag = true;
+      track.classList.add("fast-dragging");
     }, { passive: true });
 
-    viewport.addEventListener("touchmove", e => {
-      if (!dragging || e.touches.length !== 1) return;
-      dx = e.touches[0].clientX - sx;
-      const base = -(currentPage * 10);
-      const move = (dx / (viewport.clientWidth || 1)) * 10;
-      track.style.transform = `translateX(${base + move}%)`;
+    viewport.addEventListener("touchmove", (e) => {
+      if (!isDrag || e.touches.length !== 1) return;
+      moveX = e.touches[0].clientX - startX;
+      const base = -(activePage * 10);
+      const offset = (moveX / (viewport.clientWidth || 1)) * 10;
+      track.style.transform = `translate3d(${base + offset}%, 0, 0)`;
     }, { passive: true });
 
     viewport.addEventListener("touchend", () => {
-      if (!dragging) return;
-      dragging = false;
-      track.classList.remove("dragging");
-      if (Math.abs(dx) > 60) {
-        if (dx < 0 && currentPage < TOTAL_PAGES - 1) goToPage(currentPage + 1);
-        else if (dx > 0 && currentPage > 0) goToPage(currentPage - 1);
-        else goToPage(currentPage);
+      if (!isDrag) return;
+      isDrag = false;
+      track.classList.remove("fast-dragging");
+      // কম থ্রেশহোল্ড (35px) যাতে খুব দ্রুত একটার পর একটা পাতা সরে
+      if (Math.abs(moveX) > 35) {
+        if (moveX < 0 && activePage < TOTAL_PAGES - 1) setPage(activePage + 1);
+        else if (moveX > 0 && activePage > 0) setPage(activePage - 1);
+        else setPage(activePage);
       } else {
-        goToPage(currentPage);
+        setPage(activePage);
       }
     });
 
-    // =========================================================================
-    // ৩. ১ম পাতা: পোস্ট প্রকাশ ও ফিড
-    // =========================================================================
-    const feedContainer = document.getElementById("feedContainer");
-    const initialPosts = [
-      {
-        id: 1,
-        author: "AYNA BOOK Official",
-        text: "আমার পৃথিবী, আমার গল্প — ১ম পাতায় সরাসরি পোস্ট ও তাৎক্ষণিক অ্যাকশন যুক্ত হয়েছে।",
-        likes: 120
-      }
-    ];
+    // ১ম পাতা পোস্ট
+    const posts = [{ text: "আমার পৃথিবী, আমার গল্প — ১ম পাতায় সরাসরি পোস্ট শুরু।", likes: 50 }];
+    const postList = document.getElementById("postList");
 
-    function renderPosts() {
-      feedContainer.innerHTML = initialPosts.map(p => `
-        <div class="post-card" data-auto-run="পোস্ট ওপেন হয়েছে: ${p.author}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong>${p.author}</strong>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button type="button" class="sq-btn-50 like-btn" data-id="${p.id}" data-auto-run="পোস্টে লাইক দেওয়া হয়েছে">👍</button>
-              <span class="chip">${p.likes}</span>
-            </div>
+    function drawPosts() {
+      postList.innerHTML = posts.map((p, i) => `
+        <div class="card-box" data-run="পোস্ট দেখা হচ্ছে">
+          <div style="font-size:22px; font-weight:800;">${p.text}</div>
+          <div class="action-row">
+            <button type="button" class="btn-150 like-p" data-i="${i}" data-run="লাইক যুক্ত হয়েছে">👍<span>${p.likes}</span></button>
           </div>
-          <p style="margin:10px 0 0; font-size:17px;">${p.text}</p>
         </div>
       `).join("");
-
-      feedContainer.querySelectorAll(".like-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const post = initialPosts.find(item => item.id === Number(btn.dataset.id));
-          if (post) {
-            post.likes += 1;
-            renderPosts();
-            triggerInstantAction("লাইক আপডেট হয়েছে", `মোট লাইক: ${post.likes}`);
-          }
+      postList.querySelectorAll(".like-p").forEach(b => {
+        b.addEventListener("click", () => {
+          posts[Number(b.dataset.i)].likes += 1;
+          drawPosts();
         });
       });
     }
 
-    document.getElementById("publishBtn").addEventListener("click", () => {
-      const txt = document.getElementById("postText").value.trim();
-      if (!txt) {
-        triggerInstantAction("পোস্টের লেখা খালি", "প্রথমে কিছু লিখুন");
-        return;
-      }
-      initialPosts.unshift({
-        id: Date.now(),
-        author: "AYNA BOOK Member",
-        text: txt,
-        likes: 1
-      });
-      document.getElementById("postText").value = "";
-      renderPosts();
-      triggerInstantAction("নতুন পোস্ট ১ম পাতায় যুক্ত হয়েছে");
+    document.getElementById("publishPostBtn").addEventListener("click", () => {
+      const val = document.getElementById("postInput").value.trim();
+      if (!val) return;
+      posts.unshift({ text: val, likes: 1 });
+      document.getElementById("postInput").value = "";
+      drawPosts();
     });
+    drawPosts();
 
-    renderPosts();
-
-    // =========================================================================
-    // ৪. ২য় পাতা: বিশ্বের সমস্ত জনগুরুত্বপূর্ণ ভাইরাল নিউজ
-    // =========================================================================
-    const viralNewsData = [
-      {
-        cat: "প্রযুক্তি ও AI",
-        badge: "🔥 বৈশ্বিক ভাইরাল #১",
-        title: "কোয়ান্টাম এআই ও স্বয়ংক্রিয় সাইবার সুরক্ষা নেটওয়ার্কে বৈশ্বিক অগ্রগতি",
-        summary: "বিশ্বের প্রধান গবেষণা কেন্দ্রগুলো রিয়েল-টাইম অনুবাদ, নিরাপদ ডেটা সুরক্ষা ও লো-পাওয়ার এআই চিপে বড় সাফল্য ঘোষণা করেছে।"
-      },
-      {
-        cat: "স্বাস্থ্য ও জলবায়ু",
-        badge: "🌍 জনগুরুত্বপূর্ণ সতর্কতা",
-        title: "বৈশ্বিক জলবায়ু পরিবর্তন মোকাবিলায় সবুজ জ্বালানি ও জনস্বাস্থ্য জরুরি পদক্ষেপ",
-        summary: "উপকূলীয় সুরক্ষা, বায়ুদূষণ নিয়ন্ত্রণ এবং মহামারি পূর্বসতর্কতা ব্যবস্থায় আন্তর্জাতিক সহযোগিতা জোরদার করা হয়েছে।"
-      },
-      {
-        cat: "অর্থনীতি ও মহাকাশ",
-        badge: "🚀 গ্লোবাল ট্রেন্ডিং",
-        title: "মহাকাশ স্যাটেলাইট যোগাযোগ ও বৈশ্বিক ডিজিটাল অর্থনীতিতে নতুন মাইলফলক",
-        summary: "দূরবর্তী অঞ্চলে উচ্চগতির স্যাটেলাইট সংযোগ এবং বৈশ্বিক বাণিজ্য লেনদেনে নতুন অবকাঠামো চালু হচ্ছে।"
-      },
-      {
-        cat: "প্রযুক্তি ও AI",
-        badge: "⚡ ভাইরাল আপডেট",
-        title: "৮K আল্ট্রা-এইচডি লাইভ স্ট্রিমিং ও মাল্টি-ল্যাঙ্গুয়েজ ভয়েস প্রযুক্তির বিস্তার",
-        summary: "তাৎক্ষণিক বহুভাষিক যোগাযোগ বিশ্বজুড়ে শিক্ষা, চিকিৎসা ও জরুরি সেবাকে আরও সহজ করছে।"
-      }
+    // ২য় পাতা ভাইরাল নিউজ
+    const newsItems = [
+      "১. বৈশ্বিক এআই ও কোয়ান্টাম প্রযুক্তিতে নতুন গতি",
+      "২. বিশ্বজুড়ে জলবায়ু ও জনস্বাস্থ্য জরুরি আপডেট",
+      "৩. মহাকাশ স্যাটেলাইট ও বৈশ্বিক ডিজিটাল যোগাযোগের নতুন ধাপ"
     ];
+    document.getElementById("viralNewsContainer").innerHTML = newsItems.map(n => `
+      <div class="card-box" data-run="${n}" style="font-size:22px; font-weight:800;">${n}</div>
+    `).join("");
 
-    let activeNewsCat = "ALL";
-    const viralNewsList = document.getElementById("viralNewsList");
-
-    function renderViralNews() {
-      const list = activeNewsCat === "ALL"
-        ? viralNewsData
-        : viralNewsData.filter(item => item.cat === activeNewsCat);
-
-      viralNewsList.innerHTML = list.map((n, idx) => `
-        <article class="news-card" data-auto-run="ভাইরাল নিউজ পড়া শুরু: ${n.title}">
-          <div class="news-meta">
-            <span class="chip">${n.badge} • ${n.cat}</span>
-            <button type="button" class="sq-btn-50" data-auto-run="নিউজ শেয়ার লিংক কপি হয়েছে" title="শেয়ার">📤</button>
-          </div>
-          <h3 style="margin:6px 0; font-size:21px;">${idx + 1}. ${n.title}</h3>
-          <p style="margin:0; font-size:15px;">${n.summary}</p>
-        </article>
-      `).join("");
-    }
-
-    document.querySelectorAll(".news-filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".news-filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeNewsCat = btn.dataset.cat;
-        renderViralNews();
-      });
-    });
-
-    document.getElementById("refreshNewsBtn").addEventListener("click", () => {
-      renderViralNews();
-    });
-
-    renderViralNews();
-
-    // =========================================================================
-    // ৫. ৩য় পাতা: ৩,০০০ প্রযুক্তি (২,৫০০ + ৫০০ নতুন সর্বাধুনিক প্রযুক্তি)
-    // =========================================================================
-    const latest500Domains = [
-      "Quantum Photonic Computing",
-      "Autonomous Swarm Robotics",
-      "Neuromorphic Bio-Chips",
-      "Orbital Solar & Laser Relay",
-      "Spatial 8K Holographic UI",
-      "Zero-Trust Post-Quantum Crypto",
-      "Precision Agri-Drone Telemetry",
-      "Smart Grid Energy Storage",
-      "Real-Time Neural Voice Engine",
-      "Climate Carbon Capture Tech"
-    ];
-
-    const allTech3000 = [];
+    // ৩য় পাতা ৩,০০০ প্রযুক্তি
+    const techAll = [];
     for (let i = 1; i <= 3000; i++) {
-      const isNew500 = i > 2500;
-      const domain = isNew500
-        ? latest500Domains[(i - 2501) % latest500Domains.length]
-        : `AYNA Core Tech Domain ${((i - 1) % 25) + 1}`;
-      allTech3000.push({
-        id: i,
-        isNew500,
-        domain,
-        name: isNew500
-          ? `নতুন সর্বাধুনিক প্রযুক্তি #${i} (${domain})`
-          : `প্রযুক্তি মডিউল #${i} (${domain})`
-      });
+      techAll.push({ id: i, isNew: i > 2500, name: `প্রযুক্তি #${i}` });
     }
+    const techListBox = document.getElementById("techListBox");
+    const techSearch = document.getElementById("techSearch");
+    const techFilter = document.getElementById("techFilter");
 
-    let techPage = 0;
-    const TECH_PER_PAGE = 24;
-    const techGridContainer = document.getElementById("techGridContainer");
-    const techRangeLabel = document.getElementById("techRangeLabel");
-    const techSearchInput = document.getElementById("techSearchInput");
-    const techGroupSelect = document.getElementById("techGroupSelect");
-
-    function getFilteredTech() {
-      const q = techSearchInput.value.trim().toLowerCase();
-      const grp = techGroupSelect.value;
-      return allTech3000.filter(item => {
-        if (grp === "NEW_500" && !item.isNew500) return false;
-        if (grp === "CORE_2500" && item.isNew500) return false;
+    function drawTech() {
+      const q = techSearch.value.trim().toLowerCase();
+      const f = techFilter.value;
+      const list = techAll.filter(t => {
+        if (f === "NEW500" && !t.isNew) return false;
         if (!q) return true;
-        return String(item.id).includes(q) || item.name.toLowerCase().includes(q) || item.domain.toLowerCase().includes(q);
-      });
-    }
+        return String(t.id).includes(q) || t.name.toLowerCase().includes(q);
+      }).slice(0, 24);
 
-    function renderTechGrid() {
-      const filtered = getFilteredTech();
-      const totalPages = Math.max(1, Math.ceil(filtered.length / TECH_PER_PAGE));
-      if (techPage >= totalPages) techPage = 0;
-      const start = techPage * TECH_PER_PAGE;
-      const slice = filtered.slice(start, start + TECH_PER_PAGE);
-
-      techRangeLabel.textContent = filtered.length === 0
-        ? "কোনো প্রযুক্তি পাওয়া যায়নি"
-        : `দেখানো হচ্ছে: ${start + 1} – ${Math.min(filtered.length, start + TECH_PER_PAGE)} / ${filtered.length} (মোট ৩,০০০)`;
-
-      techGridContainer.innerHTML = slice.map(t => `
-        <div class="tech-card" data-auto-run="প্রযুক্তি চালু হয়েছে: ${t.name}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span class="chip">${t.isNew500 ? "✨ নতুন +৫০০" : "⚛️ #"} #${t.id}</span>
-            <button type="button" class="sq-btn-50" data-auto-run="${t.name} সরাসরি রান হয়েছে" title="চালু করুন">▶</button>
+      techListBox.innerHTML = list.map(t => `
+        <div class="card-box" data-run="${t.name} চালু হয়েছে">
+          <div style="font-size:22px; font-weight:800;">${t.name}</div>
+          <div class="action-row">
+            <button type="button" class="btn-150" data-run="${t.name} সরাসরি রান হয়েছে">▶<span>চালু</span></button>
           </div>
-          <strong style="display:block; margin-top:10px; font-size:15px;">${t.name}</strong>
-          <small style="opacity:0.85;">টাচ বা ▶ চাপলেই তাৎক্ষণিক সক্রিয় হবে</small>
         </div>
       `).join("");
     }
+    techSearch.addEventListener("input", drawTech);
+    techFilter.addEventListener("change", drawTech);
+    drawTech();
 
-    document.getElementById("techPrevBtn").addEventListener("click", () => {
-      const filtered = getFilteredTech();
-      const totalPages = Math.max(1, Math.ceil(filtered.length / TECH_PER_PAGE));
-      techPage = (techPage - 1 + totalPages) % totalPages;
-      renderTechGrid();
-    });
-
-    document.getElementById("techNextBtn").addEventListener("click", () => {
-      const filtered = getFilteredTech();
-      const totalPages = Math.max(1, Math.ceil(filtered.length / TECH_PER_PAGE));
-      techPage = (techPage + 1) % totalPages;
-      renderTechGrid();
-    });
-
-    techSearchInput.addEventListener("input", () => { techPage = 0; renderTechGrid(); });
-    techGroupSelect.addEventListener("change", () => { techPage = 0; renderTechGrid(); });
-    renderTechGrid();
-
-    // =========================================================================
-    // ৬. ৯ম পাতা: AYNA AI তাৎক্ষণিক রেসপন্স
-    // =========================================================================
-    const aiPromptInput = document.getElementById("aiPromptInput");
-    const aiResultBox = document.getElementById("aiResultBox");
-
-    document.getElementById("runAiBtn").addEventListener("click", () => {
-      const q = aiPromptInput.value.trim() || "AYNA BOOK সিস্টেম স্ট্যাটাস";
-      aiResultBox.style.display = "block";
-      aiResultBox.innerHTML = `<strong>🤖 AYNA AI:</strong> "${q}" — ১ম পাতা পোস্ট, ২য় পাতা বৈশ্বিক ভাইরাল নিউজ এবং ৩,০০০ প্রযুক্তি ইঞ্জিন সক্রিয় রয়েছে।`;
-      triggerInstantAction("AYNA AI রেসপন্স প্রস্তুত");
-    });
-
-    document.getElementById("clearAiBtn").addEventListener("click", () => {
-      aiPromptInput.value = "";
-      aiResultBox.style.display = "none";
+    // ৯ম পাতা AYNA AI
+    document.getElementById("aiSendBtn").addEventListener("click", () => {
+      const q = document.getElementById("aiBoxInput").value.trim() || "AYNA AI";
+      const out = document.getElementById("aiBoxOut");
+      out.style.display = "block";
+      out.textContent = "🤖 AYNA AI: " + q + " — সক্রিয়।";
     });
   </script>
 </body>
