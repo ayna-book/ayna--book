@@ -7,37 +7,50 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "auth != null && auth.uid === $uid",
+
+        "online": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
+        },
+
+        "lastSeen": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isNumber()"
+        },
+
+        "typing": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
+        }
       }
     },
 
-    "presence": {
-      "$uid": {
-        ".read": "auth != null",
-        ".write": "auth != null && auth.uid === $uid"
+    "chats": {
+      "$chatId": {
+        ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
+        ".write": "auth != null && newData.child('members').child(auth.uid).val() === true && (data.exists() ? data.child('members').child(auth.uid).val() === true : newData.child('members').hasChildren())",
+
+        "members": {
+          ".validate": "newData.hasChildren()"
+        },
+
+        "messages": {
+          "$messageId": {
+            ".write": "auth != null && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true && newData.child('senderId').val() === auth.uid",
+            ".validate": "newData.hasChildren(['senderId', 'text', 'createdAt']) && newData.child('senderId').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 5000 && newData.child('createdAt').isNumber()"
+          }
+        }
       }
     },
 
     "notifications": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": false
-      }
-    },
-
-    "typing": {
-      "$conversationId": {
-        "$uid": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid"
-        }
-      }
-    },
-
-    "liveRooms": {
-      "$roomId": {
-        ".read": "auth != null",
-        ".write": "auth != null && newData.child('hostId').val() === auth.uid"
+        ".write": "auth != null && auth.uid === $uid"
       }
     }
   }
