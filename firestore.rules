@@ -4,86 +4,83 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() {
+    // ব্যবহারকারী লগইন করেছেন কি না
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function isOwner(uid) {
-      return signedIn() && request.auth.uid == uid;
+    // নিজের ডেটা কি না
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
     }
 
-    function validPost() {
-      return request.resource.data.keys().hasAll([
-        'uid',
-        'author',
-        'text',
-        'media',
-        'createdAt'
-      ])
-      && request.resource.data.uid == request.auth.uid
-      && request.resource.data.author is string
-      && request.resource.data.text is string
-      && request.resource.data.text.size() <= 10000
-      && request.resource.data.media is list
-      && request.resource.data.media.size() <= 5;
+    // নিজের প্রোফাইল
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'displayName',
+          'email',
+          'bio',
+          'phone',
+          'photoURL',
+          'createdAt',
+          'updatedAt'
+        ]);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'displayName',
+          'email',
+          'bio',
+          'phone',
+          'photoURL',
+          'createdAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
     }
 
-    // USER PROFILES
-    match /users/{uid} {
-      allow read: if signedIn();
-
-      allow create: if isOwner(uid);
-
-      allow update: if isOwner(uid)
-        && request.resource.data.uid == resource.data.uid;
-
-      allow delete: if isOwner(uid);
-    }
-
-    // POSTS / FEED
+    // সামাজিক পোস্ট
     match /posts/{postId} {
-      allow read: if signedIn();
+      allow read: if isSignedIn();
 
-      allow create: if signedIn()
-        && validPost();
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
 
-      allow update: if signedIn()
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == resource.data.uid;
-
-      allow delete: if signedIn()
-        && resource.data.uid == request.auth.uid;
-
-      // LIKES
-      match /likes/{userId} {
-        allow read: if signedIn();
-
-        allow create, update: if isOwner(userId)
-          && request.resource.data.uid == request.auth.uid;
-
-        allow delete: if isOwner(userId);
-      }
-
-      // COMMENTS
-      match /comments/{commentId} {
-        allow read: if signedIn();
-
-        allow create: if signedIn()
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 2000;
-
-        allow update: if signedIn()
-          && resource.data.uid == request.auth.uid
-          && request.resource.data.uid == resource.data.uid;
-
-        allow delete: if signedIn()
-          && resource.data.uid == request.auth.uid;
-      }
+      allow update, delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
     }
 
-    // DEFAULT DENY
+    // মন্তব্য
+    match /comments/{commentId} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update, delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // ব্যক্তিগত বার্তা
+    match /messages/{messageId} {
+      allow read: if isSignedIn()
+        && (
+          resource.data.senderId == request.auth.uid ||
+          resource.data.receiverId == request.auth.uid
+        );
+
+      allow create: if isSignedIn()
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.receiverId is string;
+
+      allow update, delete: if false;
+    }
+
+    // ডিফল্ট: অন্য সব ডেটা বন্ধ
     match /{document=**} {
       allow read, write: if false;
     }
