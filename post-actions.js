@@ -1,106 +1,196 @@
 
-import {
-  doc,
-  collection,
-  addDoc,
-  getDoc,
-  getDocs,
-  query,
-  orderBy,
-  limit,
-  onSnapshot,
-  serverTimestamp,
-  deleteDoc
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { auth, firestore } from "./firebase-init.js";
 
 import {
-  ref,
-  deleteObject
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
+  collection,
+  doc,
+  setDoc,
+  deleteDoc,
+  addDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-import {
-  auth,
-  firestore,
-  storage,
-  authPersistenceReady
-} from "./firebase-init.js";
-
 const feed = document.getElementById("feed");
 
+if (!feed) {
+  console.error("AYNA BOOK: #feed element পাওয়া যায়নি।");
+}
+
 let currentUser = null;
-const activeListeners = new Map();
+const activePosts = new Map();
 
-function showStatus(message) {
-  const status = document.getElementById("postActionStatus");
-  if (status) status.textContent = message;
+
+// =====================================
+// BASIC STYLES
+// =====================================
+
+const style = document.createElement("style");
+
+style.textContent = `
+.post-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #9b7415;
 }
 
-function getPostRef(postId) {
-  return doc(firestore, "posts", postId);
+.post-action-button {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid #b58b24;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #ffe98a, #c99519, #8b6410);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-// Like ও Comment-এর UI তৈরি
-function createPostActions(postId) {
-  const section = document.createElement("section");
-  section.className = "post-actions";
-  section.dataset.postId = postId;
-
-  const likeButton = document.createElement("button");
-  likeButton.type = "button";
-  likeButton.dataset.action = "like";
-  likeButton.textContent = "♡ Like";
-
-  const likeCount = document.createElement("span");
-  likeCount.dataset.role = "like-count";
-  likeCount.textContent = "0 Likes";
-
-  const shareButton = document.createElement("button");
-  shareButton.type = "button";
-  shareButton.dataset.action = "share";
-  shareButton.textContent = "↗ Share";
-
-  const deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.dataset.action = "delete";
-  deleteButton.textContent = "Delete";
-
-  const commentForm = document.createElement("form");
-  commentForm.dataset.action = "comment-form";
-
-  const commentInput = document.createElement("input");
-  commentInput.type = "text";
-  commentInput.placeholder = "মন্তব্য লিখুন...";
-  commentInput.maxLength = 1000;
-  commentInput.required = true;
-  commentInput.dataset.role = "comment-input";
-
-  const commentButton = document.createElement("button");
-  commentButton.type = "submit";
-  commentButton.textContent = "মন্তব্য করুন";
-
-  const commentList = document.createElement("div");
-  commentList.dataset.role = "comments";
-
-  commentForm.append(commentInput, commentButton);
-
-  section.append(
-    likeButton,
-    likeCount,
-    shareButton,
-    deleteButton,
-    commentForm,
-    commentList
-  );
-
-  return section;
+.post-action-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
 
-// পোস্টের Like অবস্থা ও সংখ্যা দেখানো
-function watchLikes(postId, section) {
+.post-action-button.active {
+  background: linear-gradient(145deg, #fff1a6, #e0a900);
+  color: #171717;
+}
+
+.post-comment-area {
+  margin-top: 12px;
+  display: none;
+}
+
+.post-comment-area.open {
+  display: block;
+}
+
+.post-comment-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #b58b24;
+  background: #101827;
+  color: white;
+  box-sizing: border-box;
+}
+
+.post-comment-item {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #101827;
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.post-comment-meta {
+  font-size: 12px;
+  color: #ffd700;
+  margin-bottom: 5px;
+}
+
+.post-comment-delete {
+  margin-left: 8px;
+  color: #ffd700;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+`;
+
+document.head.appendChild(style);
+
+
+// =====================================
+// HELPERS
+// =====================================
+
+function showMessage(message) {
+  alert(message);
+}
+
+function getPostId(card) {
+  return card?.dataset?.postId || null;
+}
+
+function getPostElements(card) {
+  let actionBar = card.querySelector(".post-action-bar");
+
+  if (!actionBar) {
+    actionBar = document.createElement("div");
+    actionBar.className = "post-action-bar";
+
+    const likeButton = document.createElement("button");
+    likeButton.className = "post-action-button like-button";
+    likeButton.type = "button";
+    likeButton.textContent = "♡ Like";
+
+    const commentButton = document.createElement("button");
+    commentButton.className = "post-action-button comment-button";
+    commentButton.type = "button";
+    commentButton.textContent = "💬 Comment";
+
+    const shareButton = document.createElement("button");
+    shareButton.className = "post-action-button share-button";
+    shareButton.type = "button";
+    shareButton.textContent = "↗ Share";
+
+    actionBar.append(likeButton, commentButton, shareButton);
+
+    const commentArea = document.createElement("div");
+    commentArea.className = "post-comment-area";
+
+    const commentForm = document.createElement("form");
+    commentForm.className = "post-comment-form";
+
+    const commentInput = document.createElement("input");
+    commentInput.className = "post-comment-input";
+    commentInput.type = "text";
+    commentInput.maxLength = 1000;
+    commentInput.placeholder = "আপনার মন্তব্য লিখুন...";
+
+    const submitButton = document.createElement("button");
+    submitButton.className = "post-action-button";
+    submitButton.type = "submit";
+    submitButton.textContent = "মন্তব্য পাঠান";
+
+    const commentList = document.createElement("div");
+    commentList.className = "post-comment-list";
+
+    commentForm.append(commentInput, submitButton);
+    commentArea.append(commentForm, commentList);
+
+    card.append(actionBar, commentArea);
+  }
+
+  return {
+    actionBar,
+    likeButton: card.querySelector(".like-button"),
+    commentButton: card.querySelector(".comment-button"),
+    shareButton: card.querySelector(".share-button"),
+    commentArea: card.querySelector(".post-comment-area"),
+    commentForm: card.querySelector(".post-comment-form"),
+    commentInput: card.querySelector(".post-comment-input"),
+    commentList: card.querySelector(".post-comment-list")
+  };
+}
+
+
+// =====================================
+// REALTIME LIKES
+// =====================================
+
+function listenToLikes(postId, card, elements) {
   const likesRef = collection(
     firestore,
     "posts",
@@ -112,94 +202,40 @@ function watchLikes(postId, section) {
     likesRef,
     (snapshot) => {
       const count = snapshot.size;
-      const liked = snapshot.docs.some(
-        (item) => item.id === currentUser?.uid
+
+      const liked = currentUser
+        ? snapshot.docs.some(
+            (item) => item.id === currentUser.uid
+          )
+        : false;
+
+      elements.likeButton.textContent =
+        `${liked ? "♥" : "♡"} Like (${count})`;
+
+      elements.likeButton.classList.toggle(
+        "active",
+        liked
       );
 
-      const button = section.querySelector('[data-action="like"]');
-      const countElement = section.querySelector(
-        '[data-role="like-count"]'
-      );
-
-      if (button) {
-        button.textContent = liked ? "♥ Liked" : "♡ Like";
-      }
-
-      if (countElement) {
-        countElement.textContent = `${count} Likes`;
-      }
+      elements.likeButton.disabled = !currentUser;
     },
     (error) => {
-      console.error("Like listener error:", error);
+      console.error("Like load error:", error);
     }
   );
 
   return unsubscribe;
 }
 
-// পোস্টের মন্তব্য দেখানো
-function watchComments(postId, section) {
-  const commentsRef = collection(
-    firestore,
-    "posts",
-    postId,
-    "comments"
-  );
 
-  const commentsQuery = query(
-    commentsRef,
-    orderBy("createdAt", "desc"),
-    limit(20)
-  );
+// =====================================
+// LIKE / UNLIKE
+// =====================================
 
-  const unsubscribe = onSnapshot(
-    commentsQuery,
-    (snapshot) => {
-      const list = section.querySelector('[data-role="comments"]');
-      if (!list) return;
-
-      list.replaceChildren();
-
-      snapshot.forEach((commentDoc) => {
-        const data = commentDoc.data();
-
-        const item = document.createElement("p");
-        const author = document.createElement("strong");
-        const content = document.createElement("span");
-
-        author.textContent = `${data.displayName || "User"}: `;
-        content.textContent = data.text || "";
-
-        item.append(author, content);
-
-        if (data.userId === currentUser?.uid) {
-          const deleteCommentButton = document.createElement("button");
-          deleteCommentButton.type = "button";
-          deleteCommentButton.textContent = "মুছুন";
-          deleteCommentButton.dataset.action = "delete-comment";
-          deleteCommentButton.dataset.commentId = commentDoc.id;
-
-          item.appendChild(deleteCommentButton);
-        }
-
-        list.appendChild(item);
-      });
-    },
-    (error) => {
-      console.error("Comment listener error:", error);
-    }
-  );
-
-  return unsubscribe;
-}
-
-// Like দেওয়া বা তুলে নেওয়া
 async function toggleLike(postId) {
-  const postRef = getPostRef(postId);
-  const postSnapshot = await getDoc(postRef);
-
-  if (!postSnapshot.exists()) {
-    throw new Error("পোস্টটি আর পাওয়া যাচ্ছে না।");
+  if (!currentUser) {
+    showMessage("Like করতে প্রথমে লগইন করুন।");
+    return;
   }
 
   const likeRef = doc(
@@ -210,267 +246,317 @@ async function toggleLike(postId) {
     currentUser.uid
   );
 
-  const likeSnapshot = await getDoc(likeRef);
+  try {
+    const card = feed.querySelector(
+      `[data-post-id="${CSS.escape(postId)}"]`
+    );
 
-  if (likeSnapshot.exists()) {
-    await deleteDoc(likeRef);
-  } else {
-    await addDoc(
-      collection(firestore, "posts", postId, "likes"),
-      {
+    const button = card?.querySelector(".like-button");
+
+    if (button) button.disabled = true;
+
+    // The user's UID is the document ID.
+    // This prevents duplicate likes.
+    const existing = activePosts.get(postId)?.likedByMe;
+
+    if (existing) {
+      await deleteDoc(likeRef);
+    } else {
+      await setDoc(likeRef, {
         userId: currentUser.uid,
         createdAt: serverTimestamp()
-      }
+      });
+    }
+  } catch (error) {
+    console.error("Like error:", error);
+    showMessage("Like করা যায়নি। আবার চেষ্টা করুন।");
+  } finally {
+    const card = feed.querySelector(
+      `[data-post-id="${CSS.escape(postId)}"]`
     );
+
+    const button = card?.querySelector(".like-button");
+
+    if (button) button.disabled = !currentUser;
   }
 }
 
-// মন্তব্য প্রকাশ
-async function addComment(postId, text) {
-  const postSnapshot = await getDoc(getPostRef(postId));
 
-  if (!postSnapshot.exists()) {
-    throw new Error("পোস্টটি পাওয়া যাচ্ছে না।");
-  }
+// =====================================
+// REALTIME COMMENTS
+// =====================================
 
-  await addDoc(
-    collection(firestore, "posts", postId, "comments"),
-    {
-      userId: currentUser.uid,
-      displayName: currentUser.displayName || "AYNA BOOK User",
-      text,
-      createdAt: serverTimestamp()
-    }
-  );
-}
-
-// পোস্ট শেয়ার
-async function sharePost(postId) {
-  const shareURL = new URL(window.location.href);
-  shareURL.search = "";
-  shareURL.hash = "";
-  shareURL.searchParams.set("post", postId);
-
-  const shareData = {
-    title: "AYNA BOOK",
-    text: "এই পোস্টটি দেখুন",
-    url: shareURL.toString()
-  };
-
-  if (navigator.share) {
-    await navigator.share(shareData);
-  } else if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(shareData.url);
-    showStatus("পোস্টের লিংক কপি হয়েছে।");
-  } else {
-    window.prompt("পোস্টের লিংক কপি করুন:", shareData.url);
-  }
-}
-
-// নিজের পোস্ট ও তার মিডিয়া মুছে ফেলা
-async function deletePost(postId) {
-  const postRef = getPostRef(postId);
-  const snapshot = await getDoc(postRef);
-
-  if (!snapshot.exists()) {
-    throw new Error("পোস্টটি পাওয়া যাচ্ছে না।");
-  }
-
-  const post = snapshot.data();
-
-  if (post.userId !== currentUser.uid) {
-    throw new Error("শুধু নিজের পোস্ট মুছতে পারবেন।");
-  }
-
-  const confirmed = window.confirm(
-    "আপনি কি নিশ্চিতভাবে এই পোস্টটি মুছতে চান?"
-  );
-
-  if (!confirmed) return;
-
-  // পোস্টের মিডিয়া ফাইল মুছতে চেষ্টা
-  if (Array.isArray(post.media)) {
-    for (const media of post.media) {
-      if (!media.path) continue;
-
-      try {
-        await deleteObject(ref(storage, media.path));
-      } catch (error) {
-        console.warn("Media cleanup failed:", error);
-      }
-    }
-  }
-
-  await deleteDoc(postRef);
-  showStatus("পোস্ট মুছে ফেলা হয়েছে।");
-}
-
-// নিজের মন্তব্য মুছে ফেলা
-async function deleteComment(postId, commentId) {
-  const commentRef = doc(
+function listenToComments(postId, elements) {
+  const commentsRef = collection(
     firestore,
     "posts",
     postId,
-    "comments",
-    commentId
+    "comments"
   );
 
-  const snapshot = await getDoc(commentRef);
-
-  if (!snapshot.exists()) return;
-
-  if (snapshot.data().userId !== currentUser.uid) {
-    throw new Error("শুধু নিজের মন্তব্য মুছতে পারবেন।");
-  }
-
-  await deleteDoc(commentRef);
-}
-
-// পোস্টে action UI যোগ করা
-function attachActions() {
-  if (!feed) return;
-
-  // আগের listener বন্ধ
-  for (const unsubscribe of activeListeners.values()) {
-    unsubscribe();
-  }
-  activeListeners.clear();
-
-  const posts = feed.querySelectorAll(".post-card");
-
-  posts.forEach((postCard) => {
-    const postId = postCard.dataset.postId;
-
-    if (!postId) return;
-
-    if (postCard.querySelector(".post-actions")) return;
-
-    const section = createPostActions(postId);
-    postCard.appendChild(section);
-
-    const stopLikes = watchLikes(postId, section);
-    const stopComments = watchComments(postId, section);
-
-    activeListeners.set(postId, () => {
-      stopLikes();
-      stopComments();
-    });
-  });
-}
-
-// Button ও comment form-এর event
-feed?.addEventListener("click", async (event) => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
-
-  const section = button.closest(".post-actions");
-  const postId = section?.dataset.postId;
-
-  if (!postId || !currentUser) return;
-
-  const action = button.dataset.action;
-
-  try {
-    button.disabled = true;
-
-    if (action === "like") {
-      await toggleLike(postId);
-    }
-
-    if (action === "share") {
-      await sharePost(postId);
-    }
-
-    if (action === "delete") {
-      await deletePost(postId);
-    }
-
-    if (action === "delete-comment") {
-      const commentId = button.dataset.commentId;
-      await deleteComment(postId, commentId);
-    }
-
-  } catch (error) {
-    console.error("Post action error:", error);
-    showStatus(error.message || "কাজটি সম্পন্ন করা যায়নি।");
-
-  } finally {
-    button.disabled = false;
-  }
-});
-
-feed?.addEventListener("submit", async (event) => {
-  const form = event.target.closest(
-    'form[data-action="comment-form"]'
+  const commentsQuery = query(
+    commentsRef,
+    orderBy("createdAt", "asc")
   );
 
-  if (!form) return;
+  const unsubscribe = onSnapshot(
+    commentsQuery,
+    (snapshot) => {
+      elements.commentList.replaceChildren();
 
-  event.preventDefault();
+      snapshot.forEach((commentDoc) => {
+        const data = commentDoc.data();
 
+        const item = document.createElement("div");
+        item.className = "post-comment-item";
+
+        const meta = document.createElement("div");
+        meta.className = "post-comment-meta";
+
+        meta.textContent =
+          data.displayName || "AYNA BOOK User";
+
+        const content = document.createElement("div");
+        content.textContent = data.text || "";
+
+        item.append(meta, content);
+
+        if (
+          currentUser &&
+          data.userId === currentUser.uid
+        ) {
+          const deleteButton =
+            document.createElement("button");
+
+          deleteButton.type = "button";
+          deleteButton.className = "post-comment-delete";
+          deleteButton.textContent = "Delete";
+
+          deleteButton.addEventListener("click", async () => {
+            const confirmed = confirm(
+              "আপনি কি মন্তব্যটি মুছে ফেলতে চান?"
+            );
+
+            if (!confirmed) return;
+
+            try {
+              await deleteDoc(
+                doc(
+                  firestore,
+                  "posts",
+                  postId,
+                  "comments",
+                  commentDoc.id
+                )
+              );
+            } catch (error) {
+              console.error("Comment delete error:", error);
+              showMessage("মন্তব্য মুছতে সমস্যা হয়েছে।");
+            }
+          });
+
+          item.appendChild(deleteButton);
+        }
+
+        elements.commentList.appendChild(item);
+      });
+    },
+    (error) => {
+      console.error("Comment load error:", error);
+    }
+  );
+
+  return unsubscribe;
+}
+
+
+// =====================================
+// ADD COMMENT
+// =====================================
+
+async function addComment(postId, input, submitButton) {
   if (!currentUser) {
-    showStatus("মন্তব্য করতে লগইন করুন।");
+    showMessage("মন্তব্য করতে প্রথমে লগইন করুন।");
     return;
   }
 
-  const section = form.closest(".post-actions");
-  const postId = section?.dataset.postId;
-  const input = form.querySelector('[data-role="comment-input"]');
-  const button = form.querySelector('button[type="submit"]');
+  const text = input.value.trim();
 
-  const text = input?.value.trim();
+  if (!text) {
+    showMessage("মন্তব্য লিখুন।");
+    return;
+  }
 
-  if (!postId || !text) return;
+  if (text.length > 1000) {
+    showMessage("মন্তব্য ১০০০ অক্ষরের মধ্যে রাখুন।");
+    return;
+  }
+
+  submitButton.disabled = true;
 
   try {
-    button.disabled = true;
-
-    await addComment(postId, text);
+    await addDoc(
+      collection(
+        firestore,
+        "posts",
+        postId,
+        "comments"
+      ),
+      {
+        userId: currentUser.uid,
+        displayName:
+          currentUser.displayName || "AYNA BOOK User",
+        text,
+        createdAt: serverTimestamp()
+      }
+    );
 
     input.value = "";
-    showStatus("মন্তব্য প্রকাশ হয়েছে।");
-
   } catch (error) {
-    console.error("Comment error:", error);
-    showStatus(error.message || "মন্তব্য করা যায়নি।");
-
+    console.error("Comment submit error:", error);
+    showMessage("মন্তব্য পাঠানো যায়নি। আবার চেষ্টা করুন।");
   } finally {
-    button.disabled = false;
+    submitButton.disabled = false;
   }
+}
+
+
+// =====================================
+// SHARE POST
+// =====================================
+
+async function sharePost(postId) {
+  const url = new URL(window.location.href);
+  url.hash = `post-${postId}`;
+
+  const shareData = {
+    title: "AYNA BOOK",
+    text: "এই পোস্টটি AYNA BOOK-এ দেখুন।",
+    url: url.toString()
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareData.url);
+      showMessage("পোস্টের লিংক কপি হয়েছে।");
+    } else {
+      showMessage("এই ব্রাউজারে Share সুবিধা পাওয়া যাচ্ছে না।");
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Share error:", error);
+      showMessage("Share করা যায়নি।");
+    }
+  }
+}
+
+
+// =====================================
+// INITIALIZE A POST
+// =====================================
+
+function initializePost(card) {
+  const postId = getPostId(card);
+
+  if (!postId || card.dataset.actionsReady === "true") {
+    return;
+  }
+
+  card.dataset.actionsReady = "true";
+
+  const elements = getPostElements(card);
+
+  const state = {
+    unsubscribeLikes: null,
+    unsubscribeComments: null,
+    likedByMe: false
+  };
+
+  activePosts.set(postId, state);
+
+  elements.likeButton.addEventListener("click", async () => {
+    await toggleLike(postId);
+  });
+
+  elements.commentButton.addEventListener("click", () => {
+    const isOpen =
+      elements.commentArea.classList.toggle("open");
+
+    if (isOpen && !state.unsubscribeComments) {
+      state.unsubscribeComments =
+        listenToComments(postId, elements);
+    }
+  });
+
+  elements.shareButton.addEventListener("click", async () => {
+    await sharePost(postId);
+  });
+
+  elements.commentForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const submitButton =
+      elements.commentForm.querySelector(
+        'button[type="submit"]'
+      );
+
+    await addComment(
+      postId,
+      elements.commentInput,
+      submitButton
+    );
+  });
+
+  state.unsubscribeLikes =
+    listenToLikes(postId, card, elements);
+}
+
+
+// =====================================
+// INITIALIZE ALL POSTS
+// =====================================
+
+function initializeAllPosts() {
+  if (!feed) return;
+
+  feed.querySelectorAll("[data-post-id]").forEach(
+    initializePost
+  );
+}
+
+
+// =====================================
+// AUTHENTICATION
+// =====================================
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+
+  if (!feed) return;
+
+  initializeAllPosts();
+
+  feed.querySelectorAll(".like-button").forEach((button) => {
+    button.disabled = !user;
+  });
 });
 
-// Authentication
-async function initializePostActions() {
-  await authPersistenceReady;
 
-  onAuthStateChanged(auth, (user) => {
-    currentUser = user;
+// =====================================
+// WATCH NEW POSTS
+// =====================================
 
-    if (!user) {
-      for (const unsubscribe of activeListeners.values()) {
-        unsubscribe();
-      }
-      activeListeners.clear();
-      return;
-    }
+if (feed) {
+  const observer = new MutationObserver(() => {
+    initializeAllPosts();
+  });
 
-    attachActions();
-
-    // post-upload.js নতুন পোস্ট যোগ করলে action UI যুক্ত করা
-    if (feed) {
-      const observer = new MutationObserver(() => {
-        attachActions();
-      });
-
-      observer.observe(feed, {
-        childList: true,
-        subtree: true
-      });
-    }
+  observer.observe(feed, {
+    childList: true,
+    subtree: true
   });
 }
 
-initializePostActions().catch((error) => {
-  console.error("Post actions initialization error:", error);
-  showStatus("পোস্টের সুবিধাগুলো চালু করা যায়নি।");
-});
+console.log("AYNA BOOK Post Actions loaded.");
