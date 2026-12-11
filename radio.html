@@ -1,551 +1,204 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#041338">
-<title>One-Touch Radio AM/FM (1–500) | AYNA BOOK</title>
-
-<style>
-:root {
-  --navy: #041338;
-  --blue: #0e2863;
-  --blue-dark: #051230;
-  --gold: #ffd500;
-  --gold-soft: #ffdc4d;
-  --gold-border: #d5ad26;
-  --danger: #78232e;
-  --white: #ffffff;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  font-size: 16px;
-}
-
-body {
-  margin: 0;
-  background: var(--navy);
-  color: var(--white);
-  font-family: Arial, "Noto Sans Bengali", sans-serif;
-  overflow-x: hidden;
-  padding-bottom: 86px;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-  color: inherit;
-}
-
-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  background: var(--navy);
-  border-bottom: 3px solid var(--gold);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-#menuButton {
-  width: 44px;
-  height: 40px;
-  background: var(--blue);
-  border: 2px solid var(--gold);
-  border-radius: 6px;
-  font-size: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.brand {
-  font-size: clamp(18px, 4.3vw, 29px);
-  font-weight: 900;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gold {
-  color: var(--gold);
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.win-btn {
-  width: 34px;
-  height: 30px;
-  background: var(--blue);
-  border: 2px solid var(--gold);
-  border-radius: 5px;
-  font-size: 16px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.global-badge {
-  background: var(--blue-dark);
-  border: 2px solid var(--gold);
-  border-radius: 5px;
-  padding: 4px 8px;
-  font-size: 10px;
-  font-weight: 900;
-  color: var(--gold);
-  text-align: center;
-  line-height: 1.1;
-}
-
-main {
-  max-width: 1200px;
-  margin: auto;
-  padding: 10px;
-}
-
-.player-card {
-  background: var(--blue);
-  border: 2.5px solid var(--gold);
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.player-title {
-  margin: 0 0 6px;
-  font-size: clamp(18px, 4.2vw, 26px);
-  font-weight: 900;
-  color: var(--gold);
-}
-
-.player-sub {
-  margin: 0 0 10px;
-  font-size: clamp(13px, 3vw, 17px);
-  color: #dce6ff;
-  font-weight: bold;
-}
-
-audio {
-  width: 100%;
-  border: 2px solid var(--gold);
-  border-radius: 8px;
-  background: var(--blue-dark);
-}
-
-.custom-url-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-#customRadioUrl {
-  width: 100%;
-  padding: 10px 12px;
-  background: var(--blue-dark);
-  color: var(--white);
-  border: 2px solid var(--gold);
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-#playCustomRadioBtn {
-  padding: 10px 16px;
-  background: var(--gold);
-  color: var(--navy);
-  border: 2px solid var(--white);
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.filter-bar {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-#radioSearch,
-#radioJumpInput {
-  width: 100%;
-  padding: 10px 12px;
-  background: var(--blue-dark);
-  color: var(--white);
-  border: 2px solid var(--gold);
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: bold;
-}
-
-#radioJumpInput {
-  width: 118px;
-  text-align: center;
-}
-
-.section-banner {
-  margin: 14px 0 10px;
-  padding: 10px 14px;
-  background: var(--blue);
-  border: 2px solid var(--gold);
-  border-radius: 8px;
-  color: var(--white);
-  font-size: clamp(15px, 3.6vw, 23px);
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  text-transform: uppercase;
-}
-
-/* 2-Line Square Feature Box Grid */
-.two-line-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.two-line-box {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  min-height: 205px;
-  width: 100%;
-  background: linear-gradient(155deg, #133170 0%, #071842 100%);
-  border: 2.5px solid var(--gold);
-  border-radius: 10px;
-  padding: 18px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 8px;
-  touch-action: manipulation;
-  transition: transform 0.1s ease;
-}
-
-.two-line-box.active {
-  background: linear-gradient(155deg, #1f4aa3 0%, #0b245e 100%);
-  box-shadow: 0 0 0 2px var(--white) inset;
-}
-
-.two-line-box:active {
-  transform: scale(0.97);
-}
-
-.serial-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 8px;
-  background: var(--gold);
-  color: var(--navy);
-  border: 2px solid var(--white);
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.two-line-box .box-emoji {
-  font-size: clamp(42px, 9.5vw, 68px);
-  line-height: 1.1;
-  margin-bottom: 4px;
-}
-
-.two-line-box .line-one {
-  font-size: clamp(19px, 4.4vw, 28px);
-  font-weight: 900;
-  line-height: 1.25;
-  color: var(--white);
-  overflow-wrap: anywhere;
-}
-
-.two-line-box .line-two {
-  font-size: clamp(12px, 2.8vw, 18px);
-  font-weight: 900;
-  line-height: 1.2;
-  color: var(--gold);
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-#drawerBackdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #000b;
-  z-index: 19;
-}
-
-#drawerBackdrop.open {
-  display: block;
-}
-
-#drawer {
-  position: fixed;
-  z-index: 20;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: min(340px, 86vw);
-  overflow-y: auto;
-  padding: 14px;
-  background: var(--blue-dark);
-  border-right: 3px solid var(--gold);
-  transform: translateX(-110%);
-  transition: transform 0.22s ease;
-}
-
-#drawer.open {
-  transform: translateX(0);
-}
-
-.drawer-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--gold);
-  font-size: 24px;
-  font-weight: 900;
-  margin-bottom: 14px;
-}
-
-#closeMenu {
-  background: var(--danger);
-  border: 2px solid var(--gold);
-  border-radius: 6px;
-  padding: 4px 14px;
-  font-size: 24px;
-  font-weight: 900;
-}
-
-#drawer a,
-#logout {
-  display: block;
-  width: 100%;
-  padding: 13px 14px;
-  margin: 8px 0;
-  background: var(--blue);
-  border: 2px solid var(--gold-border);
-  border-radius: 8px;
-  text-align: left;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-#logout {
-  background: var(--danger);
-}
-
-#syncStatus {
-  text-align: center;
-  color: var(--gold-soft);
-  padding: 16px 8px 4px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.contact-line {
-  text-align: center;
-  font-size: 13px;
-  color: #cfd8f2;
-  margin: 14px 0 6px;
-}
-
-.contact-line strong {
-  color: var(--gold);
-  display: block;
-}
-
-footer {
-  text-align: center;
-  padding: 12px 8px 24px;
-  font-size: 13px;
-  color: #dce6ff;
-}
-
-#toast {
-  display: none;
-  position: fixed;
-  bottom: 86px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  background: var(--gold);
-  color: var(--navy);
-  padding: 12px 18px;
-  border-radius: 8px;
-  font-weight: 900;
-  font-size: 16px;
-  max-width: 90%;
-  text-align: center;
-}
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 9;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  background: var(--blue-dark);
-  border-top: 3px solid var(--gold);
-}
-
-.bottom-nav a {
-  padding: 8px 2px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--gold);
-}
-
-.bottom-nav span {
-  display: block;
-  font-size: 22px;
-  margin-bottom: 2px;
-}
-
-@media (min-width: 700px) {
-  .two-line-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .two-line-box {
-    min-height: 240px;
-  }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK RADIO | অটো-লিংক গ্লোবাল রেডিও</title>
+  <style>
+    :root {
+      --bg: #04060b;
+      --panel: #080c16;
+      --card: #0c1220;
+      --gold: #ffd700;
+      --gold-bright: #fff380;
+      --gold-foil: linear-gradient(125deg, #c68b00 0%, #fff176 25%, #ffd700 50%, #ffffff 60%, #b87d00 100%);
+      --text: #ffffff;
+    }
+    * { box-sizing: border-box; color: var(--text); }
+    body { margin: 0; background: var(--bg); font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; padding-bottom: 100px; }
+    .container { width: min(1260px, 100%); margin: auto; padding: 14px; }
+    .panel { background: var(--panel); border: 1.5px solid var(--gold); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sq-btn-50 {
+      width: 50px; height: 50px; min-width: 50px; min-height: 50px;
+      border-radius: 10px; border: 1.5px solid var(--gold-bright);
+      background: var(--gold-foil); background-size: 220% 220%;
+      color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      font-size: 18px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .radio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .radio-card {
+      background: var(--card); border: 1.5px solid rgba(255, 215, 0, 0.75); border-radius: 12px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .radio-card.playing { border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(255, 215, 0, 0.4); }
+    .radio-name { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radio-sub { font-size: 12px; opacity: 0.85; }
+    .player-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #050811; border-top: 2px solid var(--gold-bright);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 50;
+    }
+  </style>
 </head>
-
 <body>
-<header>
-  <div class="header-left">
-    <button id="menuButton" aria-label="Open menu">☰</button>
-    <div class="brand">1-TOUCH AM/FM (1–500) • <span class="gold">AYNA BOOK ★</span></div>
-  </div>
-  <div class="header-right">
-    <button class="win-btn" id="minBtn" title="Minimize">□</button>
-    <button class="win-btn" id="closeWinBtn" title="Close">×</button>
-    <div class="global-badge">AYNA BOOK<br>GLOBAL</div>
-  </div>
-</header>
-
-<div id="drawerBackdrop"></div>
-<nav id="drawer">
-  <div class="drawer-head">
-    <strong>AYNA BOOK</strong>
-    <button id="closeMenu">×</button>
-  </div>
-  <a href="index.html">🏠 Home</a>
-  <a href="profile.html">👤 My Profile</a>
-  <a href="post.html">✍️ Create Post</a>
-  <a href="messenger.html">💬 Messenger</a>
-  <a href="friends.html">👥 Friends</a>
-  <a href="reels.html">🎬 Reels</a>
-  <a href="stories.html">📖 Stories</a>
-  <a href="groups.html">👨‍👩‍👧 Groups</a>
-  <a href="marketplace.html">🏪 Market</a>
-  <a href="add-product.html">🛍 নতুন পণ্য</a>
-  <a href="orders.html">📦 আমার অর্ডার</a>
-  <a href="notifications.html">🔔 Alerts</a>
-  <a href="photos.html">🖼 Photos</a>
-  <a href="videos.html">🎥 Videos</a>
-  <a href="tv.html">📺 Live TV</a>
-  <a href="radio.html">📻 Live Radio</a>
-  <a href="gps.html">📍 GPS</a>
-  <a href="compass.html">🧭 Compass</a>
-  <a href="weather-radar.html">🌦 Weather Radar</a>
-  <a href="privacy.html">🔐 Privacy</a>
-  <a href="security.html">🛡 Security</a>
-  <button id="logout">↪ Logout</button>
-</nav>
-
-<main id="app">
-  <section class="player-card">
-    <h2 class="player-title" id="radioTitle">⚡ এক টাচ AM / FM রেডিও প্লেয়ার (১ – ৫০০)</h2>
-    <p class="player-sub" id="radioStatus">যেকোনো বক্সে এক টাচ করলেই সরাসরি চালু হবে — বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া সবার আগে</p>
-    <audio id="radioAudio" controls autoplay playsinline></audio>
-
-    <div class="custom-url-row">
-      <input type="url" id="customRadioUrl" placeholder="https://example.com/radio/stream.mp3">
-      <button type="button" id="playCustomRadioBtn">⚡ এক টাচে প্লে</button>
+  <div class="container">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h1 style="margin:0; font-size:26px;">📻 AYNA BOOK RADIO — অটো-লিংক ওয়ান-ক্লিক প্লেয়ার</h1>
+          <div id="radioStatus" style="font-size:13px; color:#fff380;">মহাদেশভিত্তিক অটো-লিংক লোড হচ্ছে...</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="sq-btn-50" id="reloadRadioBtn" title="অটো-লিংক রিফ্রেশ">🔄</button>
+          <button type="button" class="sq-btn-50" id="stopRadioBtn" title="বন্ধ">⏹</button>
+        </div>
+      </div>
     </div>
 
-    <div class="filter-bar">
-      <input type="search" id="radioSearch" placeholder="AM/FM চ্যানেল বা সিরিয়াল খুঁজুন (১–৫০০)...">
-      <input type="number" id="radioJumpInput" min="1" max="500" placeholder="সিরিয়াল">
+    <div id="radioContinents"></div>
+  </div>
+
+  <div class="player-bar">
+    <button type="button" class="sq-btn-50" id="playPauseBtn">▶</button>
+    <div style="min-width:0; flex:1;">
+      <div id="nowStationTitle" style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">একটি রেডিও স্টেশনে ক্লিক করুন</div>
+      <div id="nowStationSub" style="font-size:12px; color:#fff380;">অটো-লিংক রেডি</div>
     </div>
-  </section>
-
-  <!-- সবার আগে: বাংলাদেশ, ভারত, পাকিস্তান ও এশিয়া (১ - ৩০০) -->
-  <div class="section-banner">
-    <span>🇧🇩🇮🇳🇵🇰🌏 এশিয়া AM / FM (বাংলাদেশ, ভারত, পাকিস্তান)</span>
-    <span>১ – ৩০০</span>
+    <audio id="radioPlayer" preload="none"></audio>
   </div>
-  <div class="two-line-grid" id="asiaRadioGrid"></div>
 
-  <!-- নিচে: গ্লোবাল স্যাটেলাইট AM / FM (৩০১ - ৫০০) -->
-  <div class="section-banner">
-    <span>🛰 GLOBAL SATELLITE AM / FM RADIO</span>
-    <span>৩০১ – ৫০০</span>
-  </div>
-  <div class="two-line-grid" id="globalRadioGrid"></div>
+  <script>
+    // এশিয়া সবার উপরে রেখে ক্রমানুসারে ৬ মহাদেশের দেশভিত্তিক অটো-লিংক কোড
+    const radioSources = [
+      { continent: "এশিয়া মহাদেশ (Asia)", codes: ["BD", "IN", "JP", "KR", "SG", "AE"] },
+      { continent: "ইউরোপ মহাদেশ (Europe)", codes: ["GB", "DE", "FR", "IT", "ES"] },
+      { continent: "উত্তর আমেরিকা মহাদেশ (North America)", codes: ["US", "CA", "MX"] },
+      { continent: "দক্ষিণ আমেরিকা মহাদেশ (South America)", codes: ["BR", "AR", "PE"] },
+      { continent: "আফ্রিকা মহাদেশ (Africa)", codes: ["ZA", "KE", "NG", "EG"] },
+      { continent: "ওশেনিয়া মহাদেশ (Oceania)", codes: ["AU", "NZ"] }
+    ];
 
-  <div id="syncStatus">AYNA BOOK One-Touch AM/FM Radio (1–500) Ready</div>
+    const audioEl = document.getElementById("radioPlayer");
+    const radioStatus = document.getElementById("radioStatus");
+    const nowTitle = document.getElementById("nowStationTitle");
+    const nowSub = document.getElementById("nowStationSub");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const radioContinentsEl = document.getElementById("radioContinents");
 
-  <div class="contact-line">
-    <strong>AYNA BOOK ★</strong>
-    Contact: aynabookofficial@gmail.com
-  </div>
-</main>
+    let allStations = [];
+    let currentIdx = -1;
 
-<nav class="bottom-nav">
-  <a href="index.html"><span>🏠</span>Home</a>
-  <a href="reels.html"><span>🎬</span>Reels</a>
-  <a href="friends.html"><span>👥</span>Friends</a>
-  <a href="marketplace.html"><span>🏪</span>Market</a>
-  <a href="notifications.html"><span>🔔</span>Alerts</a>
-  <a href="profile.html"><span>👤</span>Profile</a>
-</nav>
+    function playStationAt(idx) {
+      if (idx < 0 || idx >= allStations.length) return;
+      currentIdx = idx;
+      const st = allStations[idx];
 
-<div id="toast"></div>
-<footer>© <span id="year"></span> AYNA BOOK · MY WORLD. MY STORY.</footer>
+      document.querySelectorAll(".radio-card").forEach((el, i) => {
+        el.classList.toggle("playing", i === idx);
+      });
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-<script type="module" src="./radio.js"></script>
+      nowTitle.textContent = `${st.localNum}. ${st.name} (${st.country})`;
+      nowSub.textContent = "সরাসরি অডিও স্ট্রিম চালু হচ্ছে...";
+      audioEl.src = st.url;
+
+      audioEl.play().then(() => {
+        nowSub.textContent = "লাইভ চলছে • ওয়ান-ক্লিক অটো-লিংক";
+        playPauseBtn.textContent = "⏸";
+      }).catch(() => {
+        if (idx + 1 < allStations.length) {
+          playStationAt(idx + 1);
+        } else {
+          nowSub.textContent = "স্ট্রিম অনুপলব্ধ — অন্য স্টেশন চেষ্টা করুন";
+        }
+      });
+    }
+
+    audioEl.addEventListener("error", () => {
+      if (currentIdx + 1 < allStations.length) {
+        playStationAt(currentIdx + 1);
+      }
+    });
+
+    async function loadAllAutoRadioLinks() {
+      radioStatus.textContent = "অটো-লিংক সংগ্রহ করা হচ্ছে...";
+      allStations = [];
+      let gCounter = 0;
+      let html = "";
+
+      for (const block of radioSources) {
+        let blockList = [];
+        for (const code of block.codes) {
+          try {
+            const res = await fetch(`https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/${code}?hidebroken=true&limit=4`);
+            if (res.ok) {
+              const data = await res.json();
+              const valid = (data || [])
+                .filter(s => s.url_resolved || s.url)
+                .slice(0, 4)
+                .map(s => ({
+                  name: (s.name || `${code} Radio`).trim(),
+                  country: code,
+                  url: s.url_resolved || s.url
+                }));
+              blockList.push(...valid);
+            }
+          } catch (_) {}
+        }
+
+        const cards = blockList.map((st, idx) => {
+          const gIdx = gCounter++;
+          st.localNum = idx + 1;
+          allStations.push(st);
+          return `
+            <div class="radio-card" onclick="playStationAt(${gIdx})">
+              <div style="min-width:0;">
+                <div class="radio-name">${st.localNum}. ${st.name}</div>
+                <div class="radio-sub">${st.country} • অটো-লিংক রেডিও</div>
+              </div>
+              <button type="button" class="sq-btn-50" onclick="event.stopPropagation(); playStationAt(${gIdx})">▶</button>
+            </div>
+          `;
+        }).join("");
+
+        html += `
+          <section class="panel">
+            <h2 style="margin:0 0 12px;">${block.continent} (${blockList.length})</h2>
+            <div class="radio-grid">${cards || "<div>লিংক লোড হচ্ছে...</div>"}</div>
+          </section>
+        `;
+      }
+
+      radioContinentsEl.innerHTML = html;
+      radioStatus.textContent = `মোট ${allStations.length}টি অটো-লিংক রেডিও প্রস্তুত • এক ক্লিকে চালু করুন`;
+    }
+
+    playPauseBtn.addEventListener("click", () => {
+      if (!audioEl.src && allStations.length > 0) {
+        playStationAt(0);
+        return;
+      }
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {});
+        playPauseBtn.textContent = "⏸";
+      } else {
+        audioEl.pause();
+        playPauseBtn.textContent = "▶";
+        nowSub.textContent = "বিরতি দেওয়া হয়েছে";
+      }
+    });
+
+    document.getElementById("stopRadioBtn").addEventListener("click", () => {
+      audioEl.pause();
+      audioEl.removeAttribute("src");
+      playPauseBtn.textContent = "▶";
+      nowSub.textContent = "বন্ধ করা হয়েছে";
+    });
+
+    document.getElementById("reloadRadioBtn").addEventListener("click", loadAllAutoRadioLinks);
+
+    loadAllAutoRadioLinks();
+  </script>
 </body>
 </html>
