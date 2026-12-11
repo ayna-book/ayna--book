@@ -4,65 +4,264 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
   <title>AYNA BOOK — Login</title>
-  <link rel="stylesheet" href="login.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #080d18;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 30px 24px;
+      background: #101827;
+      border: 1px solid #9b7415;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.65);
+      text-align: center;
+    }
+
+    .brand {
+      margin: 0 0 10px;
+      color: #fff;
+      font-size: clamp(30px, 9vw, 44px);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      color: #ddd;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      color: #ffd700;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      width: 100%;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #fff;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #80651d;
+      border-radius: 9px;
+      background: #080d18;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #ffd700;
+      box-shadow: 0 0 8px rgba(255,215,0,.25);
+    }
+
+    .gold-button {
+      width: 100%;
+      min-height: 55px;
+      margin-top: 10px;
+      border: 1px solid #fff0a0;
+      border-radius: 10px;
+      background: linear-gradient(
+        145deg,
+        #fff1a6,
+        #d4af37 35%,
+        #9b7415 75%,
+        #f5d76e
+      );
+      color: #fff;
+      font-size: 17px;
+      font-weight: bold;
+      text-shadow: 0 1px 3px #5b4300;
+      box-shadow:
+        0 6px 0 #70520d,
+        0 9px 15px rgba(0,0,0,.5);
+      cursor: pointer;
+    }
+
+    .gold-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #70520d;
+    }
+
+    .gold-button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .links {
+      margin-top: 22px;
+      line-height: 2;
+    }
+
+    a {
+      color: #ffd700;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    #status {
+      min-height: 24px;
+      margin-top: 18px;
+      color: #fff;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
+
 <body>
+  <main class="login-card">
+    <h1 class="brand">AYNA BOOK</h1>
+    <p class="subtitle">Connect • Share • Create</p>
 
-  <main class="login-page">
-    <section class="login-card">
+    <h2>অ্যাকাউন্টে লগইন করুন</h2>
 
-      <h1>AYNA BOOK</h1>
-      <h2>আমার পৃথিবী, আমার গল্প।</h2>
-
-      <form id="loginForm">
-
+    <form id="loginForm">
+      <div class="field">
         <label for="email">ইমেইল ঠিকানা</label>
         <input
           type="email"
           id="email"
+          autocomplete="email"
           placeholder="আপনার ইমেইল লিখুন"
           required
         >
+      </div>
 
-        <label for="password">পাসওয়ার্ড</label>
+      <div class="field">
+        <label for="password">পাসওয়ার্ড</label>
+        <input
+          type="password"
+          id="password"
+          autocomplete="current-password"
+          placeholder="আপনার পাসওয়ার্ড লিখুন"
+          required
+        >
+      </div>
 
-        <div class="password-box">
-          <input
-            type="password"
-            id="password"
-            placeholder="আপনার পাসওয়ার্ড লিখুন"
-            required
-          >
-          <button type="button" id="togglePassword"
-            aria-label="পাসওয়ার্ড দেখুন">◉</button>
-        </div>
+      <button class="gold-button" id="loginBtn" type="submit">
+        লগইন করুন
+      </button>
+    </form>
 
-        <button type="button" id="forgotPassword"
-          class="forgot-btn">
-          পাসওয়ার্ড ভুলে গেছেন?
-        </button>
+    <div class="links">
+      <div>
+        <a href="./forgot-password.html">পাসওয়ার্ড ভুলে গেছেন?</a>
+      </div>
+      <div>
+        নতুন অ্যাকাউন্ট?
+        <a href="./register.html">রেজিস্ট্রেশন করুন</a>
+      </div>
+      <div>
+        <a href="./index.html">হোম পেজে ফিরে যান</a>
+      </div>
+    </div>
 
-        <button type="submit" class="gold-button">
-          লগইন
-        </button>
-
-        <button type="button" class="gold-button"
-          id="registerButton">
-          রেজিস্ট্রেশন
-        </button>
-
-        <button type="button" class="gold-button"
-          id="resetButton">
-          পাসওয়ার্ড রিসেট
-        </button>
-
-        <p id="message" role="status"></p>
-
-      </form>
-    </section>
+    <p id="status" role="status" aria-live="polite"></p>
   </main>
 
-  <script type="module" src="./login.js"></script>
+  <script type="module">
+    import { auth, authPersistenceReady } from "./firebase-init.js";
+
+    import {
+      signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+    const form = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginBtn = document.getElementById("loginBtn");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        status.textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।";
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "লগইন হচ্ছে...";
+      status.textContent = "";
+
+      try {
+        await authPersistenceReady;
+
+        const result = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        const user = result.user;
+
+        if (!user.emailVerified) {
+          status.textContent =
+            "আপনার ইমেইল এখনো ভেরিফাই করা হয়নি। ভেরিফিকেশন পেজে যাচ্ছেন...";
+
+          window.location.href = "./verify-email.html";
+          return;
+        }
+
+        status.textContent = "লগইন সফল হয়েছে!";
+
+        window.location.href = "./index.html";
+
+      } catch (error) {
+        console.error("AYNA BOOK Login Error:", error);
+
+        const messages = {
+          "auth/invalid-email": "ইমেইল ঠিকানাটি সঠিক নয়।",
+          "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+          "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়।",
+          "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+          "auth/user-disabled": "এই অ্যাকাউন্টটি বন্ধ রয়েছে।",
+          "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
+          "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+        };
+
+        status.textContent =
+          messages[error.code] ||
+          "লগইন করা যায়নি। আবার চেষ্টা করুন।";
+
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "লগইন করুন";
+      }
+    });
+  </script>
 </body>
 </html>
