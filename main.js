@@ -1,5 +1,5 @@
 // =========================================================
-// AYNA BOOK — 15-Page Navigation, URL Sync & Module Loader
+// AYNA BOOK — 15-Page Navigation & Existing Module Bridge
 // =========================================================
 
 const PAGE_SLUGS = [
@@ -34,15 +34,14 @@ function switchToPage(index, updateUrl = true) {
   const total = pages.length;
   currentPageIndex = ((index % total) + total) % total;
 
-  // শুধু নির্বাচিত ১টি পেজ দেখানো (১৫টি পেজের কনটেন্ট একত্র না করা)
+  // শুধুমাত্র নির্বাচিত ১টি পেজ দেখানো (১৫টি পেজের কনটেন্ট একত্র না করা)
   pages.forEach((page, idx) => {
     page.classList.toggle("active-page", idx === currentPageIndex);
   });
 
   // পেজ নম্বর আপডেট (01 / 15)
   if (pageIndicator) {
-    const formatted = String(currentPageIndex + 1).padStart(2, "0");
-    pageIndicator.textContent = `${formatted} / ${total}`;
+    pageIndicator.textContent = `${String(currentPageIndex + 1).padStart(2, "0")} / ${total}`;
   }
 
   // Bottom Navigation সক্রিয় অবস্থা আপডেট
@@ -57,15 +56,16 @@ function switchToPage(index, updateUrl = true) {
     window.history.pushState({ pageIndex: currentPageIndex }, "", nextUrl);
   }
 
-  // Menu খোলা থাকলে বন্ধ করা এবং স্ক্রিনের উপরে নেওয়া
+  // Menu খোলা থাকলে বন্ধ করা
   if (menuPanel && !menuPanel.hidden) {
     menuPanel.hidden = true;
     menuButton?.setAttribute("aria-expanded", "false");
   }
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Menu (☰) বাটন টগল
+// Menu (☰) বাটন ক্লিক
 menuButton?.addEventListener("click", () => {
   const isHidden = menuPanel.hidden;
   menuPanel.hidden = !isHidden;
@@ -86,7 +86,7 @@ document.querySelectorAll("[data-page]").forEach((btn) => {
 prevBtn?.addEventListener("click", () => switchToPage(currentPageIndex - 1));
 nextBtn?.addEventListener("click", () => switchToPage(currentPageIndex + 1));
 
-// Post Type বাটন সিলেকশন
+// Post Type বাটন সিলেকশন (লেখা, অডিও, ভিডিও, লাইভ ভিডিও)
 document.querySelectorAll(".post-type").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".post-type").forEach((b) => {
@@ -98,7 +98,7 @@ document.querySelectorAll(".post-type").forEach((btn) => {
   });
 });
 
-// URL থেকে পেজ লোড বা ডিফল্ট Home (0) লোড
+// URL অনুযায়ী পেজ লোড বা ডিফল্ট ১ম পেজ (Home) লোড
 function initPageFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const slug = params.get("page");
@@ -109,7 +109,7 @@ function initPageFromUrl() {
 window.addEventListener("popstate", initPageFromUrl);
 initPageFromUrl();
 
-// বিদ্যমান post-upload.js মডিউল সংযোগ অক্ষত রাখা
-import("./post-upload.js").catch(() => {
-  // post-upload.js সংযুক্ত না থাকলে কোনো এরর ছাড়াই চলবে
+// আপনার বিদ্যমান post-upload.js মডিউল ডায়নামিকভাবে লোড করা
+import("./post-upload.js").catch((err) => {
+  console.warn("post-upload.js module info:", err);
 });
