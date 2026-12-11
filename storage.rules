@@ -4,76 +4,88 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    function signedIn() {
+    // লগইন করা ব্যবহারকারী
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function isOwner(uid) {
-      return signedIn()
-        && request.auth.uid == uid;
+    // ফাইলের ধরন যাচাই
+    function isImage() {
+      return request.resource.contentType.matches(
+        'image/(jpeg|png|webp)'
+      );
     }
 
-    function validImage() {
-      return request.resource != null
-        && request.resource.size > 0
-        && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches(
-          'image/(jpeg|png|webp)'
-        );
+    function isVideo() {
+      return request.resource.contentType.matches(
+        'video/(mp4|webm|quicktime)'
+      );
     }
 
-    function validPostImage() {
-      return request.resource != null
-        && request.resource.size > 0
-        && request.resource.size < 10 * 1024 * 1024
-        && request.resource.contentType.matches(
-          'image/(jpeg|png|webp)'
-        );
+    function isAudio() {
+      return request.resource.contentType.matches(
+        'audio/(mpeg|mp4|wav|ogg|webm)'
+      );
     }
 
-    function validVideo() {
-      return request.resource != null
-        && request.resource.size > 0
-        && request.resource.size < 50 * 1024 * 1024
-        && request.resource.contentType.matches(
-          'video/(mp4|webm)'
-        );
+    // ফাইলের আকার যাচাই
+    function validSize(maxSize) {
+      return request.resource.size < maxSize;
     }
 
-    // PROFILE PHOTOS
-    // profilePhotos/{uid}/{fileName}
-    match /profilePhotos/{uid}/{fileName} {
-      allow read: if signedIn();
+    // ১. প্রোফাইল ছবি
+    match /profilePhotos/{userId}/{fileName} {
+      allow read: if isSignedIn();
 
-      allow create, update: if isOwner(uid)
-        && validImage();
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && isImage()
+        && validSize(5 * 1024 * 1024);
 
-      allow delete: if isOwner(uid);
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId;
     }
 
-    // POST IMAGES
-    // postMedia/images/{uid}/{fileName}
-    match /postMedia/images/{uid}/{fileName} {
-      allow read: if signedIn();
+    // ২. পোস্টের ছবি
+    match /postImages/{userId}/{fileName} {
+      allow read: if isSignedIn();
 
-      allow create, update: if isOwner(uid)
-        && validPostImage();
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && isImage()
+        && validSize(10 * 1024 * 1024);
 
-      allow delete: if isOwner(uid);
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId;
     }
 
-    // POST VIDEOS
-    // postMedia/videos/{uid}/{fileName}
-    match /postMedia/videos/{uid}/{fileName} {
-      allow read: if signedIn();
+    // ৩. পোস্টের ভিডিও
+    match /postVideos/{userId}/{fileName} {
+      allow read: if isSignedIn();
 
-      allow create, update: if isOwner(uid)
-        && validVideo();
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && isVideo()
+        && validSize(100 * 1024 * 1024);
 
-      allow delete: if isOwner(uid);
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId;
     }
 
-    // DENY ALL OTHER FILES
+    // ৪. পোস্টের অডিও
+    match /postAudios/{userId}/{fileName} {
+      allow read: if isSignedIn();
+
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && isAudio()
+        && validSize(20 * 1024 * 1024);
+
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    // ৫. অন্য সব ফাইল বন্ধ
     match /{allPaths=**} {
       allow read, write: if false;
     }
