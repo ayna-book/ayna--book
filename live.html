@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#080d18">
+
+  <title>AYNA BOOK — Live Video</title>
+
+  <link rel="stylesheet" href="./style.css">
+
+  <style>
+    .live-container {
+      max-width: 1000px;
+      margin: auto;
+      padding: 15px;
+      color: white;
+    }
+
+    .live-heading {
+      color: #ffd700;
+      text-align: center;
+    }
+
+    .live-card {
+      background: #101827;
+      border: 1px solid #b58b24;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .live-video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .live-video-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .live-status {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #d90000;
+      color: white;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: bold;
+      display: none;
+    }
+
+    .live-status.active {
+      display: block;
+    }
+
+    .live-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .live-control {
+      min-width: 80px;
+      min-height: 80px;
+      border: 1px solid #ffe28a;
+      border-radius: 12px;
+      background: linear-gradient(
+        145deg,
+        #fff0a0,
+        #d4a52c,
+        #8b6410
+      );
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow:
+        0 5px 0 #61450b,
+        0 8px 15px #0009;
+    }
+
+    .live-control:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .live-info {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .live-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 7px 0;
+      color: white;
+      background: #080d18;
+      border: 1px solid #b58b24;
+      border-radius: 8px;
+    }
+
+    .live-message {
+      color: #ffd700;
+      padding: 10px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .live-viewer {
+      margin-top: 15px;
+    }
+
+    .live-viewer-item {
+      padding: 12px;
+      margin: 7px 0;
+      border-radius: 9px;
+      background: #080d18;
+      border: 1px solid #80600f;
+    }
+
+    .live-comments {
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 10px;
+      background: #080d18;
+      border-radius: 10px;
+    }
+
+    .live-comment {
+      padding: 8px;
+      margin-bottom: 7px;
+      background: #182438;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    @media(max-width: 550px) {
+      .live-container {
+        padding: 8px;
+      }
+
+      .live-control {
+        min-width: 70px;
+        min-height: 70px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="live-container">
+
+    <h1 class="live-heading">
+      🌐 AYNA BOOK LIVE
+    </h1>
+
+    <p style="text-align:center">
+      CONNECT • SHARE • CREATE • INNOVATE
+    </p>
+
+    <!-- CREATE LIVE -->
+
+    <section class="live-card">
+
+      <h2>🔴 নতুন লাইভ শুরু করুন</h2>
+
+      <label for="liveTitle">
+        লাইভের শিরোনাম
+      </label>
+
+      <input
+        id="liveTitle"
+        class="live-input"
+        type="text"
+        maxlength="100"
+        placeholder="আপনার লাইভের নাম লিখুন"
+      >
+
+      <label for="liveDescription">
+        লাইভের বিবরণ
+      </label>
+
+      <textarea
+        id="liveDescription"
+        class="live-input"
+        rows="3"
+        maxlength="500"
+        placeholder="লাইভ সম্পর্কে লিখুন..."
+      ></textarea>
+
+      <p>
+        দর্শক: <strong>Public</strong>
+      </p>
+
+      <div class="live-video-box">
+
+        <video
+          id="localVideo"
+          autoplay
+          muted
+          playsinline
+        ></video>
+
+        <div id="liveBadge" class="live-status">
+          ● LIVE
+        </div>
+
+      </div>
+
+      <div class="live-info">
+
+        <span id="liveStatus">
+          ক্যামেরা চালু হয়নি
+        </span>
+
+        <span>
+          দর্শক:
+          <strong id="viewerCount">0</strong>
+        </span>
+
+      </div>
+
+      <div class="live-controls">
+
+        <button
+          id="previewButton"
+          class="live-control"
+          type="button"
+        >
+          📷 ক্যামেরা
+        </button>
+
+        <button
+          id="startLiveButton"
+          class="live-control"
+          type="button"
+          disabled
+        >
+          🔴 LIVE শুরু
+        </button>
+
+        <button
+          id="stopLiveButton"
+          class="live-control"
+          type="button"
+          disabled
+        >
+          ⏹ LIVE বন্ধ
+        </button>
+
+        <button
+          id="switchCameraButton"
+          class="live-control"
+          type="button"
+          disabled
+        >
+          🔄 ক্যামেরা বদল
+        </button>
+
+        <button
+          id="muteButton"
+          class="live-control"
+          type="button"
+          disabled
+        >
+          🎤 Mute
+        </button>
+
+      </div>
+
+      <p id="liveMessage" class="live-message">
+        লাইভ শুরু করতে প্রথমে ক্যামেরা চালু করুন।
+      </p>
+
+    </section>
+
+
+    <!-- PUBLIC LIVE LIST -->
+
+    <section class="live-card">
+
+      <h2>🌍 Public Live</h2>
+
+      <div id="publicLiveList">
+        <p>লাইভ তালিকা লোড হচ্ছে...</p>
+      </div>
+
+    </section>
+
+
+    <!-- WATCH LIVE -->
+
+    <section class="live-card">
+
+      <h2>📺 লাইভ দেখুন</h2>
+
+      <div class="live-video-box">
+
+        <video
+          id="remoteVideo"
+          autoplay
+          playsinline
+          controls
+        ></video>
+
+      </div>
+
+      <div class="live-controls">
+
+        <button
+          id="watchLiveButton"
+          class="live-control"
+          type="button"
+          disabled
+        >
+          ▶ LIVE দেখুন
+        </button>
+
+        <button
+          id="leaveLiveButton"
+          class="live-control"
+          type="button"
+          disabled
+        >
+          ✖ বের হন
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- LIVE COMMENTS -->
+
+    <section class="live-card">
+
+      <h2>💬 Live Comments</h2>
+
+      <div
+        id="liveComments"
+        class="live-comments"
+      >
+        <p>লাইভ নির্বাচন করুন।</p>
+      </div>
+
+      <form id="liveCommentForm">
+
+        <input
+          id="liveCommentInput"
+          class="live-input"
+          type="text"
+          maxlength="500"
+          placeholder="মন্তব্য লিখুন..."
+          required
+        >
+
+        <button
+          class="live-control"
+          type="submit"
+        >
+          মন্তব্য পাঠান
+        </button>
+
+      </form>
+
+    </section>
+
+    <p style="text-align:center;color:#ffd700">
+      © 2026 AYNA BOOK. All Rights Reserved.
+    </p>
+
+  </main>
+
+  <script type="module" src="./live.js"></script>
+
+</body>
+</html>
