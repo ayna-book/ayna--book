@@ -3,153 +3,218 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0A0F1E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
   <title>AYNA BOOK — Registration</title>
-  <link rel="stylesheet" href="./style.css">
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      background: #090d16;
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #080d18;
       color: #fff;
       font-family: Arial, sans-serif;
-      padding: 20px;
     }
+
     .register-card {
-      max-width: 460px;
-      margin: 25px auto;
-      padding: 25px;
-      background: #111a2b;
-      border: 1px solid #b8860b;
-      border-radius: 16px;
-    }
-    h1 { text-align: center; color: #ffd700; }
-    label { display: block; margin-top: 15px; }
-    input {
-      box-sizing: border-box;
       width: 100%;
-      padding: 13px;
-      margin-top: 7px;
-      border-radius: 8px;
-      border: 1px solid #526078;
-      background: #080d18;
-      color: white;
+      max-width: 450px;
+      padding: 30px 24px;
+      background: #101827;
+      border: 1px solid #9b7415;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.65);
+      text-align: center;
     }
-    button {
-      padding: 12px;
-      border-radius: 8px;
+
+    .brand {
+      margin: 0 0 10px;
+      color: #fff;
+      font-size: clamp(30px, 9vw, 44px);
+      font-weight: 900;
+    }
+
+    .subtitle {
+      color: #ddd;
+      margin-bottom: 25px;
+    }
+
+    h2 {
+      color: #ffd700;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #fff;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #80651d;
+      border-radius: 9px;
+      background: #080d18;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #ffd700;
+      box-shadow: 0 0 8px rgba(255,215,0,.25);
+    }
+
+    .gold-button {
+      width: 100%;
+      min-height: 55px;
+      margin-top: 10px;
+      border: 1px solid #fff0a0;
+      border-radius: 10px;
+      background: linear-gradient(
+        145deg,
+        #fff1a6,
+        #d4af37 35%,
+        #9b7415 75%,
+        #f5d76e
+      );
+      color: #fff;
+      font-size: 17px;
+      font-weight: bold;
+      text-shadow: 0 1px 3px #5b4300;
+      box-shadow:
+        0 6px 0 #70520d,
+        0 9px 15px rgba(0,0,0,.5);
       cursor: pointer;
     }
-    .submit-btn {
-      width: 100%;
-      margin-top: 20px;
-      background: #ffd700;
-      color: #111;
-      font-weight: bold;
+
+    .gold-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #70520d;
     }
-    .photo-area { text-align: center; }
-    #photoPreview {
-      width: 115px;
-      height: 115px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #ffd700;
+
+    .gold-button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
-    #registerMessage {
-      display: none;
-      margin-top: 15px;
-      line-height: 1.6;
+
+    .links {
+      margin-top: 22px;
+      line-height: 2;
     }
-    .links { text-align: center; margin-top: 20px; }
-    a { color: #ffd700; }
+
+    a {
+      color: #ffd700;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    #status {
+      min-height: 24px;
+      margin-top: 18px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
   </style>
 </head>
 
 <body>
   <main class="register-card">
-    <h1>AYNA BOOK</h1>
-    <p style="text-align:center">নতুন অ্যাকাউন্ট তৈরি করুন</p>
+
+    <h1 class="brand">AYNA BOOK</h1>
+    <p class="subtitle">Connect • Share • Create</p>
+
+    <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
 
     <form id="registerForm">
 
-      <div class="photo-area">
-        <img
-          id="photoPreview"
-          alt="Profile photo preview"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23172033'/%3E%3Ccircle cx='60' cy='43' r='22' fill='%23aab4c5'/%3E%3Cpath d='M18 115c3-29 20-43 42-43s39 14 42 43' fill='%23aab4c5'/%3E%3C/svg%3E"
+      <div class="field">
+        <label for="displayName">আপনার নাম</label>
+        <input
+          type="text"
+          id="displayName"
+          autocomplete="name"
+          placeholder="আপনার পূর্ণ নাম"
+          minlength="2"
+          maxlength="60"
+          required
         >
       </div>
 
-      <label for="profilePhoto">প্রোফাইল ছবি (JPG/PNG/WebP)</label>
-      <input
-        id="profilePhoto"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-      >
-
-      <label for="fullName">সম্পূর্ণ নাম</label>
-      <input id="fullName" type="text" required maxlength="100">
-
-      <label for="email">Gmail / ইমেইল</label>
-      <input id="email" type="email" required autocomplete="email">
-
-      <label for="country">দেশ</label>
-      <input id="country" type="text" required>
-
-      <label for="phone">ফোন নম্বর</label>
-      <input id="phone" type="tel" required autocomplete="tel">
-
-      <label for="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        required
-        minlength="8"
-        maxlength="50"
-        autocomplete="new-password"
-      >
-      <button type="button" data-toggle="password">দেখুন</button>
-
-      <label for="confirmPassword">Confirm Password</label>
-      <input
-        id="confirmPassword"
-        type="password"
-        required
-        minlength="8"
-        maxlength="50"
-        autocomplete="new-password"
-      >
-      <button type="button" data-toggle="confirmPassword">দেখুন</button>
-
-      <label>
+      <div class="field">
+        <label for="email">ইমেইল ঠিকানা</label>
         <input
-          id="terms"
-          type="checkbox"
+          type="email"
+          id="email"
+          autocomplete="email"
+          placeholder="আপনার ইমেইল লিখুন"
           required
-          style="width:auto"
         >
-        আমি AYNA BOOK-এর নিয়মনীতি গ্রহণ করছি।
-      </label>
+      </div>
+
+      <div class="field">
+        <label for="password">পাসওয়ার্ড</label>
+        <input
+          type="password"
+          id="password"
+          autocomplete="new-password"
+          placeholder="কমপক্ষে ৮ অক্ষর"
+          minlength="8"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="confirmPassword">পাসওয়ার্ড আবার লিখুন</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          autocomplete="new-password"
+          placeholder="পাসওয়ার্ড নিশ্চিত করুন"
+          minlength="8"
+          required
+        >
+      </div>
 
       <button
-        id="registerButton"
-        class="submit-btn"
+        class="gold-button"
+        id="registerBtn"
         type="submit"
       >
-        অ্যাকাউন্ট তৈরি করুন
+        রেজিস্ট্রেশন করুন
       </button>
 
-      <div id="registerMessage" role="status" aria-live="polite"></div>
     </form>
 
     <div class="links">
-      আগে অ্যাকাউন্ট আছে?
-      <a href="./login.html">Login করুন</a>
-      <br><br>
-      <a href="./index.html">হোম পেজ</a>
+      আগে থেকেই অ্যাকাউন্ট আছে?
+      <a href="./login.html">লগইন করুন</a>
+      <br>
+      <a href="./index.html">হোম পেজে ফিরে যান</a>
     </div>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
   </main>
 
   <script type="module" src="./register.js"></script>
+
 </body>
 </html>
