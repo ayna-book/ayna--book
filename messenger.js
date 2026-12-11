@@ -1,548 +1,487 @@
 
-/* =====================================================
-   AYNA BOOK
-   FILE: messenger.js
-   FIREBASE SDK: 10.12.2
-
-   FEATURES:
-   1. Text Message
-   2. Image / Audio Message
-   3. Seen Status
-   4. Typing Indicator
-   5. Online / Offline
-   6. Delete Own Message
-   7. Live Messages
-   8. Message History
-   ===================================================== */
-
-import { auth, rtdb, storage, authPersistenceReady } from "./firebase.js";
+import { auth, database, authPersistenceReady } from "./firebase-init.js";
 
 import {
   ref,
-  push,
-  set,
   get,
-  update,
-  remove,
+  set,
+  push,
   onValue,
-  onDisconnect,
+  off,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 import {
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-// =====================================================
-// AUTHENTICATION
-// =====================================================
+const $ = (id) => document.getElementById(id);
 
-async function currentUser() {
-  await authPersistenceReady;
+const recipientInput = $("messengerUserId");
+const startChatButton = $("startChatBtn");
+const chatList = $("chatList");
+const chatTitle = $("chatTitle");
+const messagesList = $("messagesList");
+const messageForm = $("messageForm");
+const messageInput = $("messageInput");
+const messengerStatus = $("messengerStatus");
 
-  if (!auth.currentUser) {
-    throw new Error("প্রথমে লগইন করুন।");
+let currentUser = null;
+let currentChatId = null;
+let chatListener = null;
+let messageListener = null;
+let chatListListener = null;
+
+function status(message) {
+  if (messengerStatus) {
+    messengerStatus.textContent = message;
   }
-
-  return auth.currentUser;
 }
 
-// =====================================================
-// CHAT ID
-// =====================================================
+function escapeText(value) {
+  return String(value ?? "");
+}
 
-function chatId(uid1, uid2) {
+function makeChatId(uid1, uid2) {
   return [uid1, uid2].sort().join("_");
 }
 
-// =====================================================
-// CHECK CHAT MEMBERSHIP
-// =====================================================
-
-async function verifyChatMember(id, uid) {
-  const snapshot = await get(
-    ref(rtdb, `chats/${id}/members/${uid}`)
-  );
-
-  if (!snapshot.exists() || snapshot.val() !== true) {
-    throw new Error("এই Chat-এর সদস্য নন।");
-  }
-
-  return true;
+function stopListener(listener) {
+  if (listener) off(listener);
 }
 
-// =====================================================
-// SEND TEXT MESSAGE
-// =====================================================
+function clearCurrentChat() {
+  stopListener(messageListener);
 
-export async function sendChatMessage(receiverId, text) {
-  const user = await currentUser();
+  messageListener = null;
+  currentChatId = null;
 
-  text = String(text || "").trim();
-
-  if (!receiverId || receiverId === user.uid || !text) {
-    throw new Error("সঠিক প্রাপক ও মেসেজ দিন।");
+  if (messagesList) {
+    messagesList.replaceChildren();
   }
 
-  if (text.length > 5000) {
-    throw new Error("মেসেজ সর্বোচ্চ ৫০০০ অক্ষর হতে পারবে।");
+  if (chatTitle) {
+    chatTitle.textContent = "একটি চ্যাট নির্বাচন করুন";
   }
-
-  const id = chatId(user.uid, receiverId);
-
-  await verifyChatMember(id, user.uid);
-  await verifyChatMember(id, receiverId);
-
-  const messageRef = push(
-    ref(rtdb, `chats/${id}/messages`)
-  );
-
-  const message = {
-    id: messageRef.key,
-    senderId: user.uid,
-    receiverId,
-    text,
-    type: "text",
-    createdAt: Date.now(),
-    seen: false
-  };
-
-  await set(messageRef, message);
-
-  await update(ref(rtdb, `chats/${id}/info`), {
-    lastMessage: text,
-    lastSender: user.uid,
-    lastMessageTime: Date.now()
-  });
-
-  return messageRef.key;
 }
 
-// =====================================================
-// SEND IMAGE / AUDIO MEDIA
-// =====================================================
 
-export async function sendChatMedia(receiverId, file) {
-  const user = await currentUser();
+// =====================================
+// DISPLAY MESSAGE
+// =====================================
 
-  if (!receiverId || receiverId === user.uid) {
-    throw new Error("সঠিক প্রাপক নির্বাচন করুন।");
+function displayMessage(messageId, data) {
+  const item = document.createElement("div");
+
+  item.className =
+    data.senderId === currentUser.uid
+      ? "messenger-message own-message"
+      : "messenger-message received-message";
+
+  item.dataset.messageId = messageId;
+
+  const text = document.createElement("div");
+  text.className = "messenger-message-text";
+  text.textContent = escapeText(data.text);
+
+  const time = document.createElement("small");
+  time.className = "messenger-message-time";
+
+  if (typeof data.createdAt === "number") {
+    time.textContent = new Date(
+      data.createdAt
+    ).toLocaleString("bn-BD");
+  } else {
+    time.textContent = "পাঠানো হচ্ছে...";
   }
 
-  if (!file) {
-    throw new Error("একটি ফাইল নির্বাচন করুন।");
-  }
+  item.append(text, time);
 
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-    "audio/webm",
-    "audio/ogg",
-    "audio/mp4"
-  ];
+  return item;
+}
 
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error("এই ফাইল ফরম্যাট সমর্থিত নয়।");
-  }
 
-  if (file.size <= 0 || file.size >= 20 * 1024 * 1024) {
-    throw new Error("ফাইল ২০ MB-এর কম হতে হবে।");
-  }
+// =====================================
+// LOAD MESSAGES
+// =====================================
 
-  const id = chatId(user.uid, receiverId);
+function loadMessages(chatId) {
+  stopListener(messageListener);
 
-  await verifyChatMember(id, user.uid);
-  await verifyChatMember(id, receiverId);
+  messagesList.replaceChildren();
 
-  const messageRef = push(
-    ref(rtdb, `chats/${id}/messages`)
+  const messagesRef = ref(
+    database,
+    `chats/${chatId}/messages`
   );
 
-  const type = file.type.startsWith("image/")
-    ? "image"
-    : "audio";
+  messageListener = onValue(
+    messagesRef,
+    (snapshot) => {
+      messagesList.replaceChildren();
 
-  // IMPORTANT: Matches storage.rules
-  const path =
-    `chatMedia/${user.uid}/${id}/${messageRef.key}`;
+      if (!snapshot.exists()) {
+        const empty = document.createElement("p");
+        empty.textContent = "এখনো কোনো মেসেজ নেই।";
+        messagesList.appendChild(empty);
+        return;
+      }
 
-  const fileRef = storageRef(storage, path);
+      const messages = [];
 
-  let uploaded = false;
+      snapshot.forEach((child) => {
+        messages.push({
+          id: child.key,
+          data: child.val()
+        });
+      });
+
+      messages.sort((a, b) => {
+        return (
+          (a.data.createdAt || 0) -
+          (b.data.createdAt || 0)
+        );
+      });
+
+      // Show the latest 100 messages.
+      messages.slice(-100).forEach(({ id, data }) => {
+        messagesList.appendChild(
+          displayMessage(id, data)
+        );
+      });
+
+      messagesList.scrollTop =
+        messagesList.scrollHeight;
+    },
+    (error) => {
+      console.error("Message loading error:", error);
+      status("মেসেজ লোড করা যায়নি।");
+    }
+  );
+}
+
+
+// =====================================
+// OPEN CHAT
+// =====================================
+
+async function openChat(chatId, otherUid) {
+  if (!currentUser || !chatId) return;
 
   try {
-    await uploadBytes(fileRef, file, {
-      contentType: file.type
-    });
+    const chatRef = ref(
+      database,
+      `chats/${chatId}`
+    );
 
-    uploaded = true;
+    const snapshot = await get(chatRef);
 
-    const mediaURL = await getDownloadURL(fileRef);
+    if (!snapshot.exists()) {
+      status("চ্যাট পাওয়া যায়নি।");
+      return;
+    }
 
-    const message = {
-      id: messageRef.key,
-      senderId: user.uid,
-      receiverId,
-      type,
-      mediaURL,
-      storagePath: path,
-      fileName: file.name || "media",
-      createdAt: Date.now(),
-      seen: false
-    };
+    const chat = snapshot.val();
 
-    await set(messageRef, message);
+    if (
+      !chat.members ||
+      chat.members[currentUser.uid] !== true
+    ) {
+      status("এই চ্যাট ব্যবহারের অনুমতি নেই।");
+      return;
+    }
 
-    await update(ref(rtdb, `chats/${id}/info`), {
-      lastMessage: type === "image"
-        ? "ছবি পাঠানো হয়েছে"
-        : "অডিও পাঠানো হয়েছে",
-      lastSender: user.uid,
-      lastMessageTime: Date.now()
-    });
+    currentChatId = chatId;
 
-    return messageRef.key;
+    if (chatTitle) {
+      chatTitle.textContent =
+        `ব্যক্তিগত চ্যাট • ${otherUid}`;
+    }
+
+    loadMessages(chatId);
+    status("চ্যাট সংযুক্ত হয়েছে।");
 
   } catch (error) {
-    if (uploaded) {
-      await deleteObject(fileRef).catch(console.error);
-    }
-
-    throw error;
+    console.error("Open chat error:", error);
+    status("চ্যাট খুলতে সমস্যা হয়েছে।");
   }
 }
 
-// =====================================================
-// MARK MESSAGE AS SEEN
-// =====================================================
 
-export async function markMessageSeen(otherUserId, messageId) {
-  const user = await currentUser();
+// =====================================
+// CREATE OR OPEN PRIVATE CHAT
+// =====================================
 
-  const id = chatId(user.uid, otherUserId);
-
-  await verifyChatMember(id, user.uid);
-
-  const messageRef = ref(
-    rtdb,
-    `chats/${id}/messages/${messageId}`
-  );
-
-  const snapshot = await get(messageRef);
-
-  if (!snapshot.exists()) return false;
-
-  const message = snapshot.val();
-
-  if (message.receiverId !== user.uid) {
-    throw new Error("এই মেসেজ পরিবর্তনের অনুমতি নেই।");
+async function startPrivateChat() {
+  if (!currentUser) {
+    status("প্রথমে লগইন করুন।");
+    return;
   }
 
-  if (message.seen) return true;
+  const otherUid = recipientInput?.value.trim();
 
-  await update(messageRef, {
-    seen: true,
-    seenAt: Date.now()
-  });
-
-  return true;
-}
-
-// =====================================================
-// TYPING INDICATOR
-// =====================================================
-
-export async function setTyping(otherUserId, typing) {
-  const user = await currentUser();
-
-  const id = chatId(user.uid, otherUserId);
-
-  await verifyChatMember(id, user.uid);
-
-  const typingRef = ref(
-    rtdb,
-    `chats/${id}/typing/${user.uid}`
-  );
-
-  if (typing) {
-    await set(typingRef, true);
-  } else {
-    await remove(typingRef);
+  if (!otherUid) {
+    status("অন্য ব্যবহারকারীর Firebase UID লিখুন।");
+    return;
   }
-}
 
-export async function listenTyping(otherUserId, callback) {
-  const user = await currentUser();
+  if (otherUid === currentUser.uid) {
+    status("নিজের সঙ্গে চ্যাট শুরু করা যাবে না।");
+    return;
+  }
 
-  const id = chatId(user.uid, otherUserId);
+  startChatButton.disabled = true;
 
-  await verifyChatMember(id, user.uid);
+  try {
+    const chatId = makeChatId(
+      currentUser.uid,
+      otherUid
+    );
 
-  return onValue(
-    ref(rtdb, `chats/${id}/typing`),
-    (snapshot) => {
-      const typingUsers = snapshot.val() || {};
-      callback(Boolean(typingUsers[otherUserId]));
-    }
-  );
-}
+    const chatRef = ref(
+      database,
+      `chats/${chatId}`
+    );
 
-// =====================================================
-// ONLINE / OFFLINE STATUS
-// =====================================================
+    const snapshot = await get(chatRef);
 
-export async function setOnlineStatus() {
-  const user = await currentUser();
+    if (!snapshot.exists()) {
+      const members = {
+        [currentUser.uid]: true,
+        [otherUid]: true
+      };
 
-  const statusRef = ref(
-    rtdb,
-    `presence/${user.uid}`
-  );
-
-  const connectedRef = ref(
-    rtdb,
-    ".info/connected"
-  );
-
-  return onValue(connectedRef, async (snapshot) => {
-    if (snapshot.val() !== true) return;
-
-    try {
-      await onDisconnect(statusRef).set({
-        online: false,
-        lastSeen: serverTimestamp()
+      await set(chatRef, {
+        members,
+        createdAt: Date.now()
       });
 
-      await set(statusRef, {
-        online: true,
-        lastSeen: serverTimestamp()
-      });
-
-    } catch (error) {
-      console.error("Presence error:", error);
-    }
-  });
-}
-
-export function listenUserStatus(userId, callback) {
-  return onValue(
-    ref(rtdb, `presence/${userId}`),
-    (snapshot) => {
-      callback(snapshot.val() || {
-        online: false,
-        lastSeen: null
-      });
-    }
-  );
-}
-
-// =====================================================
-// DELETE OWN MESSAGE
-// =====================================================
-
-export async function deleteChatMessage(otherUserId, messageId) {
-  const user = await currentUser();
-
-  const id = chatId(user.uid, otherUserId);
-
-  await verifyChatMember(id, user.uid);
-
-  const messageRef = ref(
-    rtdb,
-    `chats/${id}/messages/${messageId}`
-  );
-
-  const snapshot = await get(messageRef);
-
-  if (!snapshot.exists()) return false;
-
-  const message = snapshot.val();
-
-  if (message.senderId !== user.uid) {
-    throw new Error("শুধু নিজের মেসেজ মুছতে পারবেন।");
-  }
-
-  await remove(messageRef);
-
-  if (message.storagePath) {
-    await deleteObject(
-      storageRef(storage, message.storagePath)
-    ).catch((error) => {
-      console.error("Media delete error:", error);
-    });
-  }
-
-  return true;
-}
-
-// =====================================================
-// GET CHAT MESSAGES
-// =====================================================
-
-export async function getChatMessages(otherUserId) {
-  const user = await currentUser();
-
-  const id = chatId(user.uid, otherUserId);
-
-  await verifyChatMember(id, user.uid);
-
-  const snapshot = await get(
-    ref(rtdb, `chats/${id}/messages`)
-  );
-
-  if (!snapshot.exists()) return [];
-
-  return Object.values(snapshot.val()).sort(
-    (a, b) => a.createdAt - b.createdAt
-  );
-}
-
-// =====================================================
-// LISTEN CHAT MESSAGES
-// =====================================================
-
-export async function listenChatMessages(otherUserId, callback) {
-  const user = await currentUser();
-
-  const id = chatId(user.uid, otherUserId);
-
-  await verifyChatMember(id, user.uid);
-
-  return onValue(
-    ref(rtdb, `chats/${id}/messages`),
-    (snapshot) => {
-      const messages = snapshot.exists()
-        ? Object.values(snapshot.val())
-        : [];
-
-      messages.sort(
-        (a, b) => a.createdAt - b.createdAt
+      // Create each participant's chat index.
+      await set(
+        ref(
+          database,
+          `userChats/${currentUser.uid}/${chatId}`
+        ),
+        {
+          otherUid,
+          createdAt: Date.now()
+        }
       );
 
-      callback(messages);
+      await set(
+        ref(
+          database,
+          `userChats/${otherUid}/${chatId}`
+        ),
+        {
+          otherUid: currentUser.uid,
+          createdAt: Date.now()
+        }
+      );
+    }
+
+    await openChat(chatId, otherUid);
+
+    if (recipientInput) {
+      recipientInput.value = "";
+    }
+
+  } catch (error) {
+    console.error("Start chat error:", error);
+    status(
+      "চ্যাট তৈরি হয়নি। UID এবং Database Rules পরীক্ষা করুন।"
+    );
+  } finally {
+    startChatButton.disabled = false;
+  }
+}
+
+
+// =====================================
+// SEND MESSAGE
+// =====================================
+
+async function sendMessage(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    status("মেসেজ পাঠাতে লগইন করুন।");
+    return;
+  }
+
+  if (!currentChatId) {
+    status("প্রথমে একটি চ্যাট নির্বাচন করুন।");
+    return;
+  }
+
+  const text = messageInput.value.trim();
+
+  if (!text) return;
+
+  if (text.length > 5000) {
+    status("মেসেজ ৫০০০ অক্ষরের মধ্যে রাখুন।");
+    return;
+  }
+
+  const submitButton = messageForm.querySelector(
+    'button[type="submit"]'
+  );
+
+  submitButton.disabled = true;
+
+  try {
+    const messagesRef = ref(
+      database,
+      `chats/${currentChatId}/messages`
+    );
+
+    const newMessageRef = push(messagesRef);
+
+    await set(newMessageRef, {
+      senderId: currentUser.uid,
+      text,
+      createdAt: serverTimestamp()
+    });
+
+    messageInput.value = "";
+    messageInput.focus();
+
+  } catch (error) {
+    console.error("Send message error:", error);
+    status("মেসেজ পাঠানো যায়নি। আবার চেষ্টা করুন।");
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+
+// =====================================
+// LOAD USER CHAT LIST
+// =====================================
+
+function loadChatList() {
+  if (!currentUser || !chatList) return;
+
+  stopListener(chatListListener);
+
+  const userChatsRef = ref(
+    database,
+    `userChats/${currentUser.uid}`
+  );
+
+  chatListListener = onValue(
+    userChatsRef,
+    (snapshot) => {
+      chatList.replaceChildren();
+
+      if (!snapshot.exists()) {
+        const empty = document.createElement("p");
+        empty.textContent = "আপনার কোনো চ্যাট নেই।";
+        chatList.appendChild(empty);
+        return;
+      }
+
+      const chats = [];
+
+      snapshot.forEach((child) => {
+        chats.push({
+          chatId: child.key,
+          ...child.val()
+        });
+      });
+
+      chats.sort(
+        (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+      );
+
+      chats.forEach((chat) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "messenger-chat-item";
+        button.textContent =
+          `ব্যবহারকারী: ${chat.otherUid || "Unknown"}`;
+
+        button.addEventListener("click", () => {
+          openChat(chat.chatId, chat.otherUid);
+        });
+
+        chatList.appendChild(button);
+      });
+    },
+    (error) => {
+      console.error("Chat list error:", error);
+      status("চ্যাট তালিকা লোড করা যায়নি।");
     }
   );
 }
 
-// =====================================================
-// DISPLAY MESSAGES
-// =====================================================
 
-export async function displayMessenger(
-  otherUserId,
-  containerId = "messengerMessages"
-) {
-  const container = document.getElementById(containerId);
+// =====================================
+// AUTH STATE
+// =====================================
 
-  if (!container) {
-    throw new Error("Messenger container পাওয়া যায়নি।");
-  }
+async function initializeMessenger() {
+  await authPersistenceReady;
 
-  const user = await currentUser();
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
 
-  return listenChatMessages(otherUserId, (messages) => {
-    container.replaceChildren();
+    stopListener(chatListListener);
+    clearCurrentChat();
 
-    messages.forEach((message) => {
-      const item = document.createElement("div");
+    if (!user) {
+      if (chatList) chatList.replaceChildren();
 
-      item.className =
-        message.senderId === user.uid
-          ? "messenger-message sent"
-          : "messenger-message received";
+      status("Messenger ব্যবহার করতে লগইন করুন।");
 
-      if (message.type === "image") {
-        const image = document.createElement("img");
-
-        image.src = message.mediaURL;
-        image.alt = "Chat image";
-        image.className = "chat-media";
-
-        item.appendChild(image);
-
-      } else if (message.type === "audio") {
-        const audio = document.createElement("audio");
-
-        audio.src = message.mediaURL;
-        audio.controls = true;
-
-        item.appendChild(audio);
-
-      } else {
-        const text = document.createElement("p");
-
-        text.textContent = message.text || "";
-
-        item.appendChild(text);
+      if (startChatButton) {
+        startChatButton.disabled = true;
       }
 
-      const time = document.createElement("small");
-
-      time.textContent = new Date(
-        message.createdAt
-      ).toLocaleTimeString();
-
-      item.appendChild(time);
-
-      if (message.senderId === user.uid) {
-        const status = document.createElement("small");
-
-        status.textContent = message.seen
-          ? " ✓✓ Seen"
-          : " ✓ Sent";
-
-        item.appendChild(status);
-
-        const deleteButton = document.createElement("button");
-
-        deleteButton.textContent = "Delete";
-
-        deleteButton.addEventListener("click", async () => {
-          try {
-            await deleteChatMessage(
-              otherUserId,
-              message.id
-            );
-          } catch (error) {
-            alert(error.message);
-          }
-        });
-
-        item.appendChild(deleteButton);
-
-      } else if (!message.seen) {
-        markMessageSeen(otherUserId, message.id)
-          .catch(console.error);
+      if (messageInput) {
+        messageInput.disabled = true;
       }
 
-      container.appendChild(item);
-    });
+      return;
+    }
 
-    container.scrollTop = container.scrollHeight;
+    if (startChatButton) {
+      startChatButton.disabled = false;
+    }
+
+    if (messageInput) {
+      messageInput.disabled = false;
+    }
+
+    status("AYNA BOOK Messenger প্রস্তুত।");
+
+    loadChatList();
   });
 }
 
-// =====================================================
-// GLOBAL ACCESS
-// =====================================================
 
-window.AYNA_MESSENGER = {
-  sendChatMessage,
-  sendChatMedia,
-  markMessageSeen,
-  setTyping,
-  listenTyping,
-  setOnlineStatus,
-  listenUserStatus,
-  deleteChatMessage,
-  getChatMessages,
-  listenChatMessages,
-  displayMessenger
-};
+// =====================================
+// EVENT LISTENERS
+// =====================================
 
-console.log("AYNA BOOK Messenger Ready");
+if (startChatButton) {
+  startChatButton.addEventListener(
+    "click",
+    startPrivateChat
+  );
+}
+
+if (messageForm) {
+  messageForm.addEventListener(
+    "submit",
+    sendMessage
+  );
+}
+
+initializeMessenger().catch((error) => {
+  console.error("Messenger initialization error:", error);
+  status("Messenger চালু করা যায়নি।");
+});
+
+console.log("AYNA BOOK Messenger loaded.");
