@@ -4,503 +4,183 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090d">
-  <meta name="description" content="AYNA BOOK Email Verification">
+  <meta name="theme-color" content="#080d18">
 
-  <title>Email Verification | AYNA BOOK ★</title>
+  <title>AYNA BOOK — Email Verification</title>
 
   <style>
-    :root {
-      --bg: #08090d;
-      --panel: #11131b;
-      --gold: #ffd700;
-      --white: #ffffff;
-      --muted: #a9adba;
-      --border: rgba(255,215,0,.27);
-      --success: #38d996;
-      --danger: #ff6b6b;
-    }
-
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
+      margin: 0;
       min-height: 100vh;
-      padding: 22px 15px;
+      padding: 20px;
       display: flex;
-      justify-content: center;
       align-items: center;
-      background:
-        radial-gradient(circle at 50% 0%,
-        rgba(255,215,0,.10), transparent 38%),
-        var(--bg);
-      color: var(--white);
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      justify-content: center;
+      background: #080d18;
+      color: #fff;
+      font-family: Arial, sans-serif;
     }
 
-    button {
-      font: inherit;
-    }
-
-    .container {
+    .verify-card {
       width: 100%;
-      max-width: 470px;
+      max-width: 460px;
+      padding: 30px 24px;
+      text-align: center;
+      background: #101827;
+      border: 1px solid #9b7415;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.65);
     }
 
     .brand {
-      text-align: center;
-      margin-bottom: 25px;
-    }
-
-    .brand-logo {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 23px;
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-size: 37px;
+      margin: 0 0 12px;
+      font-size: clamp(30px, 9vw, 44px);
       font-weight: 900;
-      background: linear-gradient(145deg,#25200c,#11131b);
-      box-shadow: 0 0 28px rgba(255,215,0,.15);
+      color: #fff;
     }
 
-    .brand h1 {
-      color: var(--white);
-      font-size: clamp(29px,7vw,38px);
-      font-weight: 900;
-      letter-spacing: 1px;
+    h2 {
+      color: #ffd700;
+      margin: 20px 0;
     }
 
-    .brand p {
-      margin-top: 9px;
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .card {
-      width: 100%;
-      padding: 28px 23px;
-      border-radius: 22px;
-      border: 1px solid var(--border);
-      background: linear-gradient(145deg,#151722,#0f1118);
-      box-shadow: 0 18px 55px rgba(0,0,0,.45);
-    }
-
-    .icon {
-      width: 75px;
-      height: 75px;
-      margin: 0 auto 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--gold);
-      border-radius: 22px;
-      color: var(--gold);
-      font-size: 36px;
-      background: rgba(255,215,0,.07);
-    }
-
-    .card h2 {
-      text-align: center;
-      color: var(--white);
-      font-size: 26px;
-      margin-bottom: 13px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      text-align: center;
-      font-size: 15px;
+    .description {
+      color: #ddd;
       line-height: 1.8;
-      margin-bottom: 22px;
-    }
-
-    .email-display {
-      display: none;
-      padding: 13px;
-      margin-bottom: 18px;
-      text-align: center;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--gold);
-      background: rgba(255,215,0,.05);
       overflow-wrap: anywhere;
     }
 
-    .status {
-      display: none;
-      margin: 17px 0;
-      padding: 13px;
-      border-radius: 10px;
-      font-size: 14px;
-      line-height: 1.7;
+    .email {
+      margin: 15px 0;
+      padding: 12px;
+      border: 1px solid #80651d;
+      border-radius: 8px;
+      background: #080d18;
+      color: #ffd700;
       overflow-wrap: anywhere;
     }
 
-    .status[data-status="success"] {
-      display: block;
-      background: rgba(56,217,150,.10);
-      border: 1px solid rgba(56,217,150,.35);
-      color: #a7f5d3;
-    }
-
-    .status[data-status="error"] {
-      display: block;
-      background: rgba(255,107,107,.10);
-      border: 1px solid rgba(255,107,107,.35);
-      color: #ffaaaa;
-    }
-
-    .status[data-status="info"],
-    .status[data-status="warning"] {
-      display: block;
-      background: rgba(255,215,0,.10);
-      border: 1px solid var(--border);
-      color: #ffe783;
-    }
-
-    .button {
+    .gold-button {
       width: 100%;
       min-height: 55px;
-      margin-top: 12px;
+      margin-top: 14px;
       padding: 12px;
-      border: 0;
-      border-radius: 13px;
-      background: linear-gradient(100deg,#b8860b,#ffd700,#e6b800);
-      color: #111;
-      font-size: 17px;
-      font-weight: 900;
+      border: 1px solid #fff0a0;
+      border-radius: 10px;
+      background: linear-gradient(
+        145deg,
+        #fff1a6,
+        #d4af37 35%,
+        #9b7415 75%,
+        #f5d76e
+      );
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      text-shadow: 0 1px 3px #5b4300;
+      box-shadow:
+        0 6px 0 #70520d,
+        0 9px 15px rgba(0,0,0,.5);
       cursor: pointer;
     }
 
-    .button:disabled {
-      opacity: .55;
-      cursor: wait;
+    .gold-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #70520d;
+    }
+
+    .gold-button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
 
     .secondary-button {
-      background: #171a24;
-      color: var(--gold);
-      border: 1px solid var(--border);
+      background: #202b3c;
+      border: 1px solid #d4af37;
+      box-shadow: none;
     }
 
-    .links {
-      margin-top: 24px;
-      text-align: center;
-      line-height: 2.2;
-      color: var(--muted);
-      font-size: 15px;
+    #status {
+      min-height: 28px;
+      margin-top: 20px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
-    .text-link {
-      color: var(--gold);
+    .help {
+      margin-top: 20px;
+      color: #bbb;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    a {
+      color: #ffd700;
       text-decoration: none;
-      font-weight: 700;
-    }
-
-    .security-note {
-      margin-top: 22px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(255,215,0,.045);
-      border: 1px solid rgba(255,215,0,.12);
-      color: #b9b9c2;
-      font-size: 13px;
-      line-height: 1.8;
-      text-align: center;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 23px;
-      color: #747987;
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    footer strong {
-      color: var(--gold);
     }
   </style>
 </head>
 
 <body>
 
-  <main class="container">
+  <main class="verify-card">
 
-    <header class="brand">
-      <div class="brand-logo">A★</div>
-      <h1>AYNA BOOK</h1>
-      <p>Connect • Share • Create</p>
-    </header>
+    <h1 class="brand">AYNA BOOK</h1>
 
-    <section class="card">
+    <h2>ইমেইল ভেরিফিকেশন</h2>
 
-      <div class="icon">✉️</div>
+    <p class="description">
+      আপনার AYNA BOOK অ্যাকাউন্ট চালু করতে
+      ইমেইলে পাঠানো ভেরিফিকেশন লিংক খুলুন।
+    </p>
 
-      <h2>Email Verification</h2>
+    <div class="email" id="userEmail">
+      ইমেইল লোড হচ্ছে...
+    </div>
 
-      <p class="subtitle">
-        আপনার AYNA BOOK অ্যাকাউন্ট নিরাপদ রাখতে
-        Gmail / Email Address যাচাই করুন।
-      </p>
+    <button
+      class="gold-button"
+      id="checkBtn"
+      type="button"
+    >
+      ভেরিফিকেশন পরীক্ষা করুন
+    </button>
 
-      <div id="emailDisplay" class="email-display"></div>
+    <button
+      class="gold-button secondary-button"
+      id="resendBtn"
+      type="button"
+    >
+      আবার ভেরিফিকেশন ইমেইল পাঠান
+    </button>
 
-      <div
-        id="verificationStatus"
-        class="status"
-        aria-live="polite"
-        data-status="info"
-      >
-        ইমেইল যাচাইয়ের অবস্থা পরীক্ষা করা হচ্ছে...
-      </div>
+    <button
+      class="gold-button secondary-button"
+      id="logoutBtn"
+      type="button"
+    >
+      লগআউট
+    </button>
 
-      <button
-        type="button"
-        id="checkVerificationButton"
-        class="button"
-      >
-        🔄 Verification Status পরীক্ষা করুন
-      </button>
+    <p id="status" role="status" aria-live="polite"></p>
 
-      <button
-        type="button"
-        id="resendVerificationButton"
-        class="button secondary-button"
-      >
-        📩 Verification Email আবার পাঠান
-      </button>
+    <p class="help">
+      ইনবক্সে না পেলে Spam বা Junk ফোল্ডার দেখুন।
+      লিংকে ক্লিক করার পর এই পেজে ফিরে এসে
+      ভেরিফিকেশন পরীক্ষা করুন।
+    </p>
 
-      <div class="links">
-        <a href="./login.html" class="text-link">
-          ← Login পৃষ্ঠায় ফিরে যান
-        </a>
-
-        <br>
-
-        <a href="./register.html" class="text-link">
-          নতুন অ্যাকাউন্ট তৈরি করুন
-        </a>
-      </div>
-
-      <div class="security-note">
-        🔒 নিরাপত্তা নির্দেশনা
-
-        <br>
-
-        ১. আপনার Gmail Inbox খুলুন।
-
-        <br>
-
-        ২. AYNA BOOK-এর Verification Email খুঁজুন।
-
-        <br>
-
-        ৩. Verify Email লিংকে ক্লিক করুন।
-
-        <br>
-
-        ৪. এরপর এই পৃষ্ঠায় ফিরে এসে Status পরীক্ষা করুন।
-      </div>
-
-    </section>
-
-    <footer>
-      <strong>AYNA BOOK ★</strong>
-      <br>
-      Your Digital World, Your Identity, Your Control.
-      <br>
-      © <span id="currentYear"></span> AYNA BOOK.
-      All rights reserved.
-    </footer>
+    <p>
+      <a href="./index.html">হোম পেজে ফিরে যান</a>
+    </p>
 
   </main>
 
-  <script type="module">
-    import {
-      onAuthStateChanged,
-      reload,
-      sendEmailVerification
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-    import {
-      auth,
-      authPersistenceReady
-    } from "./firebase.js";
-
-    const statusBox = document.getElementById("verificationStatus");
-    const emailDisplay = document.getElementById("emailDisplay");
-    const checkButton = document.getElementById("checkVerificationButton");
-    const resendButton = document.getElementById("resendVerificationButton");
-
-    let currentUser = null;
-    let checking = false;
-
-    document.getElementById("currentYear").textContent =
-      new Date().getFullYear();
-
-    function showStatus(message, type = "info") {
-      statusBox.textContent = message;
-      statusBox.dataset.status = type;
-    }
-
-    function showEmail(email) {
-      if (!email) return;
-
-      emailDisplay.textContent = "অ্যাকাউন্ট: " + email;
-      emailDisplay.style.display = "block";
-    }
-
-    async function checkVerification() {
-      if (!currentUser) {
-        showStatus(
-          "কোনো লগইন করা অ্যাকাউন্ট পাওয়া যায়নি। Login করুন, তারপর Verification পরীক্ষা করুন।",
-          "warning"
-        );
-        return;
-      }
-
-      if (checking) return;
-
-      checking = true;
-      checkButton.disabled = true;
-
-      try {
-        await reload(currentUser);
-
-        currentUser = auth.currentUser;
-
-        if (currentUser && currentUser.emailVerified) {
-          showStatus(
-            "অভিনন্দন! আপনার Email সফলভাবে Verified হয়েছে। এখন Login করে AYNA BOOK ব্যবহার করতে পারবেন।",
-            "success"
-          );
-
-          resendButton.disabled = true;
-          checkButton.textContent = "✓ Email Verified";
-
-          return;
-        }
-
-        showStatus(
-          "আপনার Email এখনো Verified হয়নি। Gmail Inbox থেকে Verification Link-এ ক্লিক করে আবার পরীক্ষা করুন।",
-          "warning"
-        );
-
-      } catch (error) {
-        console.error("Verification check error:", error);
-
-        showStatus(
-          "Verification পরীক্ষা করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
-          "error"
-        );
-
-      } finally {
-        checking = false;
-        checkButton.disabled = false;
-      }
-    }
-
-    checkButton.addEventListener("click", checkVerification);
-
-    resendButton.addEventListener("click", async () => {
-      if (!currentUser) {
-        showStatus(
-          "Verification Email পাঠাতে প্রথমে আপনার অ্যাকাউন্টে Login করুন।",
-          "warning"
-        );
-        return;
-      }
-
-      if (currentUser.emailVerified) {
-        showStatus(
-          "আপনার Email ইতিমধ্যে Verified হয়েছে।",
-          "success"
-        );
-        resendButton.disabled = true;
-        return;
-      }
-
-      resendButton.disabled = true;
-      resendButton.textContent = "Email পাঠানো হচ্ছে...";
-
-      try {
-        await sendEmailVerification(currentUser);
-
-        showStatus(
-          "Verification Email পাঠানো হয়েছে। আপনার Gmail Inbox এবং Spam Folder পরীক্ষা করুন।",
-          "success"
-        );
-
-      } catch (error) {
-        console.error("Resend verification error:", error);
-
-        let message = "Verification Email পাঠানো যায়নি।";
-
-        if (error.code === "auth/too-many-requests") {
-          message = "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
-        } else if (error.code === "auth/network-request-failed") {
-          message = "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
-        } else if (error.code === "auth/unauthorized-continue-uri") {
-          message = "Firebase Console-এ আপনার GitHub Pages Domain অনুমোদন করুন।";
-        }
-
-        showStatus(message, "error");
-
-      } finally {
-        resendButton.disabled = false;
-        resendButton.textContent = "📩 Verification Email আবার পাঠান";
-      }
-    });
-
-    try {
-      await authPersistenceReady;
-
-      onAuthStateChanged(auth, (user) => {
-        currentUser = user;
-
-        if (!user) {
-          showEmail("");
-          showStatus(
-            "আপনি বর্তমানে Login করা নেই। Verification পরীক্ষা করতে Login করুন।",
-            "warning"
-          );
-          return;
-        }
-
-        showEmail(user.email);
-
-        if (user.emailVerified) {
-          showStatus(
-            "আপনার Email Verified হয়েছে। এখন Login করতে পারবেন।",
-            "success"
-          );
-          resendButton.disabled = true;
-        } else {
-          showStatus(
-            "আপনার Email এখনো Verified হয়নি। Gmail থেকে Verification Link খুলুন।",
-            "warning"
-          );
-        }
-      });
-
-    } catch (error) {
-      console.error("Firebase initialization error:", error);
-
-      showStatus(
-        "Firebase সংযোগে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।",
-        "error"
-      );
-    }
-  </script>
+  <script type="module" src="./verify-email.js"></script>
 
 </body>
 </html>
