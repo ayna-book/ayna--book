@@ -1,205 +1,338 @@
+:root {
+  --bg: #04060b;
+  --bg-deep: #020306;
+  --panel: #070a12;
+  --panel-elevated: #0b0f1b;
+  --gold: #ffd700;
+  --gold-bright: #fff380;
+  --gold-foil: linear-gradient(125deg, #c68b00 0%, #fff176 22%, #ffd700 46%, #ffffff 56%, #ffea61 72%, #b87d00 100%);
+  --text: #ffffff;
+  --border: rgba(255, 215, 0, 0.75);
+  --gold-border: rgba(255, 215, 0, 0.96);
+}
+
 * {
   box-sizing: border-box;
+  color: var(--text);
+  -webkit-tap-highlight-color: rgba(255, 215, 0, 0.35);
 }
 
-html,
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
+  background:
+    radial-gradient(circle at 18% 6%, rgba(255, 215, 0, 0.15), transparent 38%),
+    radial-gradient(circle at 82% 88%, rgba(255, 230, 80, 0.12), transparent 42%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Inter", system-ui, sans-serif;
+  line-height: 1.4;
+  overflow-x: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: var(--text);
+}
+
+::placeholder {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ১৫০px অ্যাপ শিরোনাম */
+.app-title-150 {
+  font-size: 150px;
+  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -1px;
+  margin: 8px 0;
+  text-shadow: 0 0 28px rgba(255, 215, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.95);
+}
+
+/* ১০০px লেখা */
+.display-text-100 {
+  font-size: 100px;
+  line-height: 1.08;
+  font-weight: 800;
+  margin: 8px 0;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* সব বাটন ৫০x৫০px স্কয়ার সাইজ */
+.sq-btn-50 {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  max-width: 50px;
+  max-height: 50px;
   padding: 0;
-  width: 100%;
-  height: 100%;
-  background: #09090b;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold-foil);
+  background-size: 220% 220%;
   color: #ffffff;
-  font-family: sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  border: 1.5px solid var(--gold-bright);
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.45);
   font-size: 20px;
-  overflow: hidden;
-}
-
-.swipe-box {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* ওপরের ডান কর্নারে পোস্ট বাটন */
-.post-btn-top-right {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  z-index: 40;
-  padding: 14px 24px;
-  font-size: 20px;
-  font-weight: bold;
-  color: #181100;
-  background: linear-gradient(180deg, #f7d568, #c79218);
-  border: 1px solid #ffe799;
-  border-radius: 12px;
+  font-weight: 800;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, filter 0.15s ease;
 }
 
-/* সোয়াইপ বক্সের ভেতরের পোস্ট প্যানেল */
-.create-post-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 35;
-  width: 100%;
-  height: 100%;
-  padding: 76px 16px 24px;
-  background: rgba(10, 10, 12, 0.97);
-  overflow-y: auto;
+.sq-btn-50:hover,
+.sq-btn-50:active,
+.sq-btn-50.active {
+  filter: brightness(1.15);
+  transform: scale(0.96);
+  border-color: #ffffff;
+  box-shadow: 0 0 22px rgba(255, 215, 0, 0.8);
+}
+
+.container {
+  width: min(1280px, 100%);
+  margin: auto;
+  padding: 12px 14px 124px;
+}
+
+header,
+.panel {
+  background: var(--panel);
+  border: 1.5px solid var(--gold-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.22), 0 12px 30px -10px rgba(0, 0, 0, 0.88);
+}
+
+header {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: sticky;
+  top: 6px;
+  z-index: 40;
 }
 
-.create-post-panel[hidden] {
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  font-size: 28px;
+  font-weight: 900;
+  text-shadow: 0 0 14px rgba(255, 215, 0, 0.6);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #06080f;
+  border: 1.5px solid var(--gold-bright);
+}
+
+.nav-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 2px;
+  align-items: center;
+  scrollbar-width: none;
+}
+
+.nav-row::-webkit-scrollbar {
   display: none;
 }
 
-.panel-header {
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ১০ পাতার সোয়াইপ ট্র্যাক */
+.swipe-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.swipe-track {
+  display: flex;
+  width: 1000%;
+  transform: translateX(0%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.swipe-track.dragging {
+  transition: none;
+}
+
+.page {
+  width: 10%;
+  flex: 0 0 10%;
+  min-width: 0;
+}
+
+.hero {
+  text-align: center;
+  padding: 24px 14px;
+  background: linear-gradient(145deg, #0b101d, #030408);
+}
+
+.composer-box {
+  background: var(--bg-deep);
+  border: 2px solid var(--gold-bright);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.composer-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+textarea,
+input,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-deep);
+  border: 1.5px solid var(--gold-border);
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+select option {
+  background: #060911;
+  color: #ffffff;
+}
+
+.composer-media-bar {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1.5px solid var(--border);
   align-items: center;
+}
+
+.media-action-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.post-card,
+.news-card,
+.tech-card,
+.feature-card {
+  background: var(--panel-elevated);
+  border: 1.5px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 15px;
+  margin: 12px 0;
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.16);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.news-meta {
+  display: flex;
   justify-content: space-between;
-  gap: 12px;
-}
-
-.panel-header h3 {
-  margin: 0;
-  font-size: 24px;
-}
-
-.close-panel-btn {
-  padding: 10px 16px;
-  font-size: 18px;
-  color: #ffffff;
-  background: #27272a;
-  border: 1px solid #52525b;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.post-textarea {
-  width: 100%;
-  min-height: 130px;
-  padding: 14px;
-  font-size: 20px;
-  line-height: 1.5;
-  color: #ffffff;
-  background: #141417;
-  border: 1px solid #3f3f46;
-  border-radius: 12px;
-  resize: vertical;
-}
-
-.media-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.media-box {
-  display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
-  padding: 14px;
-  font-size: 19px;
-  background: #141417;
-  border: 1px solid #3f3f46;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.live-banner {
+  position: fixed;
+  bottom: 76px;
+  left: 12px;
+  right: 12px;
+  z-index: 50;
+  background: #070b15;
+  border: 2px solid var(--gold-bright);
   border-radius: 12px;
+  padding: 10px 14px;
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.45);
 }
 
-.media-box input[type="file"] {
-  width: 100%;
-  max-width: 100%;
-  font-size: 17px;
-  color: #e4e4e7;
-}
-
-.status-msg {
-  margin: 0;
-  font-size: 19px;
-  color: #facc15;
-  word-break: break-word;
-}
-
-.submit-post-btn {
-  width: 100%;
-  padding: 16px 20px;
-  font-size: 22px;
-  font-weight: bold;
-  color: #181100;
-  background: linear-gradient(180deg, #f7d568, #c79218);
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-}
-
-/* প্রতিটি ফুল-স্ক্রিন সোয়াইপ পাতা */
-.swipe-page {
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-  padding: 76px 18px 24px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #04060c;
+  border-top: 2px solid var(--gold-bright);
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  overflow-y: auto;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px;
+  z-index: 45;
+  gap: 6px;
 }
 
-.page-badge {
-  align-self: flex-start;
-  padding: 6px 14px;
-  font-size: 17px;
-  font-weight: bold;
-  color: #facc15;
-  background: #1c1917;
-  border: 1px solid #a16207;
-  border-radius: 999px;
+.bottom-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
 }
 
-.swipe-page h2 {
-  margin: 0;
-  font-size: 28px;
-}
-
-.swipe-page p {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.5;
-  word-break: break-word;
-}
-
-.swipe-page audio,
-.swipe-page video,
-.live-box {
-  width: 100%;
-  max-width: 100%;
-  border-radius: 12px;
-  background: #141417;
-}
-
-.swipe-page video,
-.live-box video {
-  max-height: 62vh;
-  object-fit: cover;
-}
-
-.live-box {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border: 1px solid #27272a;
+@media (max-width: 900px) {
+  .app-title-150 {
+    font-size: 64px;
+  }
+  .display-text-100 {
+    font-size: 46px;
+  }
 }
