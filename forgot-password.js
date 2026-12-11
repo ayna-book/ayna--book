@@ -1,90 +1,68 @@
 
-import {
-  auth,
-  authPersistenceReady
-} from "./firebase.js";
+import { auth, authPersistenceReady } from "./firebase-init.js";
 
 import {
   sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-const resetForm = document.getElementById("resetForm");
+const form = document.getElementById("resetForm");
 const emailInput = document.getElementById("email");
-const resetButton = document.getElementById("resetButton");
-const resetMessage = document.getElementById("resetMessage");
+const resetBtn = document.getElementById("resetBtn");
+const status = document.getElementById("status");
 
-function showMessage(message, type = "info") {
-  if (!resetMessage) return;
-
-  resetMessage.textContent = message;
-  resetMessage.style.display = "block";
-
-  const colors = {
-    success: "#32d583",
-    error: "#ff6464",
-    info: "#ffd700"
-  };
-
-  resetMessage.style.color = colors[type] || colors.info;
+if (!form || !emailInput || !resetBtn || !status) {
+  throw new Error("Password Reset HTML-এর প্রয়োজনীয় element পাওয়া যায়নি।");
 }
 
-function getErrorMessage(error) {
-  const messages = {
-    "auth/invalid-email": "সঠিক ইমেইল ঠিকানা লিখুন।",
-    "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-    "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
-    "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-    "auth/operation-not-allowed": "Firebase Console-এ Email/Password Authentication চালু করুন।",
-    "auth/api-key-not-valid": "Firebase API Key যাচাই করুন।"
-  };
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-  return messages[error?.code] ||
-    error?.message ||
-    "Reset Email পাঠানো যায়নি। আবার চেষ্টা করুন।";
-}
+  const email = emailInput.value.trim();
 
-if (resetForm && emailInput && resetButton && resetMessage) {
-  resetForm.addEventListener("submit", async event => {
-    event.preventDefault();
+  if (!email) {
+    status.textContent = "আপনার ইমেইল ঠিকানা লিখুন।";
+    return;
+  }
 
-    if (resetButton.disabled) return;
+  resetBtn.disabled = true;
+  resetBtn.textContent = "লিংক পাঠানো হচ্ছে...";
+  status.textContent = "";
 
-    try {
-      resetButton.disabled = true;
-      resetButton.textContent = "ইমেইল পাঠানো হচ্ছে...";
+  try {
+    await authPersistenceReady;
 
-      showMessage("Firebase সংযোগ প্রস্তুত হচ্ছে...", "info");
+    await sendPasswordResetEmail(auth, email);
 
-      await authPersistenceReady;
+    status.textContent =
+      "যদি এই ইমেইলে AYNA BOOK অ্যাকাউন্ট থাকে, " +
+      "তাহলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। " +
+      "আপনার Inbox ও Spam/Junk ফোল্ডার পরীক্ষা করুন।";
 
-      const email = emailInput.value.trim().toLowerCase();
+    form.reset();
 
-      if (!email) {
-        throw new Error("আপনার ইমেইল ঠিকানা লিখুন।");
-      }
+  } catch (error) {
+    console.error("Password Reset Error:", error);
 
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        throw new Error("সঠিক Email Address লিখুন।");
-      }
+    const messages = {
+      "auth/invalid-email":
+        "সঠিক ইমেইল ঠিকানা লিখুন।",
 
-      await sendPasswordResetEmail(auth, email);
+      "auth/too-many-requests":
+        "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
 
-      showMessage(
-        "Password Reset Link পাঠানো হয়েছে। Gmail Inbox ও Spam Folder পরীক্ষা করুন।",
-        "success"
-      );
+      "auth/network-request-failed":
+        "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
 
-      resetForm.reset();
+      "auth/operation-not-allowed":
+        "Firebase Console-এ Email/Password Authentication চালু করুন।"
+    };
 
-    } catch (error) {
-      console.error("AYNA BOOK Password Reset Error:", error);
-      showMessage(getErrorMessage(error), "error");
+    status.textContent =
+      messages[error.code] ||
+      "রিসেট ইমেইল পাঠানো যায়নি। আবার চেষ্টা করুন।";
 
-    } finally {
-      resetButton.disabled = false;
-      resetButton.textContent = "Reset Password Link পাঠান";
-    }
-  });
-} else {
-  console.error("Password Recovery HTML-এর প্রয়োজনীয় ID পাওয়া যায়নি।");
-}
+  } finally {
+    resetBtn.disabled = false;
+    resetBtn.textContent = "রিসেট লিংক পাঠান";
+  }
+});
