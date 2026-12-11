@@ -4,90 +4,110 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // লগইন করা ব্যবহারকারী
-    function isSignedIn() {
-      return request.auth != null;
-    }
+    // =================================
+    // IMAGE UPLOADS
+    // Maximum: 10 MB
+    // =================================
 
-    // ফাইলের ধরন যাচাই
-    function isImage() {
-      return request.resource.contentType.matches(
-        'image/(jpeg|png|webp)'
-      );
-    }
-
-    function isVideo() {
-      return request.resource.contentType.matches(
-        'video/(mp4|webm|quicktime)'
-      );
-    }
-
-    function isAudio() {
-      return request.resource.contentType.matches(
-        'audio/(mpeg|mp4|wav|ogg|webm)'
-      );
-    }
-
-    // ফাইলের আকার যাচাই
-    function validSize(maxSize) {
-      return request.resource.size < maxSize;
-    }
-
-    // ১. প্রোফাইল ছবি
-    match /profilePhotos/{userId}/{fileName} {
-      allow read: if isSignedIn();
-
-      allow create, update: if isSignedIn()
-        && request.auth.uid == userId
-        && isImage()
-        && validSize(5 * 1024 * 1024);
-
-      allow delete: if isSignedIn()
-        && request.auth.uid == userId;
-    }
-
-    // ২. পোস্টের ছবি
     match /postImages/{userId}/{fileName} {
-      allow read: if isSignedIn();
 
-      allow create, update: if isSignedIn()
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
         && request.auth.uid == userId
-        && isImage()
-        && validSize(10 * 1024 * 1024);
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp|gif)'
+        );
 
-      allow delete: if isSignedIn()
+      allow update: if false;
+
+      allow delete: if request.auth != null
         && request.auth.uid == userId;
     }
 
-    // ৩. পোস্টের ভিডিও
-    match /postVideos/{userId}/{fileName} {
-      allow read: if isSignedIn();
 
-      allow create, update: if isSignedIn()
-        && request.auth.uid == userId
-        && isVideo()
-        && validSize(100 * 1024 * 1024);
+    // =================================
+    // AUDIO UPLOADS
+    // Maximum: 20 MB
+    // =================================
 
-      allow delete: if isSignedIn()
-        && request.auth.uid == userId;
-    }
-
-    // ৪. পোস্টের অডিও
     match /postAudios/{userId}/{fileName} {
-      allow read: if isSignedIn();
 
-      allow create, update: if isSignedIn()
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
         && request.auth.uid == userId
-        && isAudio()
-        && validSize(20 * 1024 * 1024);
+        && request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'audio/(mpeg|mp4|wav|ogg|webm)'
+        );
 
-      allow delete: if isSignedIn()
+      allow update: if false;
+
+      allow delete: if request.auth != null
         && request.auth.uid == userId;
     }
 
-    // ৫. অন্য সব ফাইল বন্ধ
+
+    // =================================
+    // VIDEO UPLOADS
+    // Maximum: 100 MB
+    // =================================
+
+    match /postVideos/{userId}/{fileName} {
+
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size <= 100 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'video/(mp4|webm|quicktime)'
+        );
+
+      allow update: if false;
+
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+
+    // =================================
+    // PROFILE PHOTOS
+    // Maximum: 5 MB
+    // =================================
+
+    match /profilePhotos/{userId}/{fileName} {
+
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp)'
+        );
+
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp)'
+        );
+
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+
+    // =================================
+    // DEFAULT DENY
+    // =================================
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
+
   }
 }
