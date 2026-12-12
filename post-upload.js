@@ -1,4 +1,10 @@
 
+/* ========================================================
+   AYNA BOOK — POST UPLOAD SYSTEM
+   File: post-upload.js
+   Firebase SDK: 11.10.0
+======================================================== */
+
 import {
   auth,
   firestore,
@@ -27,9 +33,10 @@ import {
   deleteObject
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 
-// =====================================
-// AYNA BOOK POST SYSTEM
-// =====================================
+
+/* ========================================================
+   DOM ELEMENTS
+======================================================== */
 
 const postForm = document.getElementById("postForm");
 const postText = document.getElementById("postText");
@@ -41,11 +48,13 @@ const videoInput = document.getElementById("postVideo");
 const publishBtn = document.getElementById("publishBtn");
 const uploadProgress = document.getElementById("uploadProgress");
 const uploadStatus = document.getElementById("uploadStatus");
+const mediaPreview = document.getElementById("mediaPreview");
 const feed = document.getElementById("feed");
 
-let currentUser = null;
-let stopFeedListener = null;
-let isPublishing = false;
+
+/* ========================================================
+   CONFIGURATION
+======================================================== */
 
 const MAX_SIZE = {
   image: 10 * 1024 * 1024,
@@ -54,20 +63,58 @@ const MAX_SIZE = {
 };
 
 const ALLOWED_TYPES = {
-  image: ["image/jpeg", "image/png", "image/webp", "image/gif"],
-  audio: ["audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg", "audio/webm"],
-  video: ["video/mp4", "video/webm", "video/quicktime"]
+  image: [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+  ],
+
+  audio: [
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/wav",
+    "audio/x-wav",
+    "audio/ogg",
+    "audio/webm"
+  ],
+
+  video: [
+    "video/mp4",
+    "video/webm",
+    "video/quicktime"
+  ]
 };
 
-// =====================================
-// HELPERS
-// =====================================
+const MAX_POST_TEXT_LENGTH = 10000;
+const FEED_LIMIT = 30;
+
+
+/* ========================================================
+   STATE
+======================================================== */
+
+let currentUser = null;
+let stopFeedListener = null;
+let unsubscribeAuth = null;
+let isPublishing = false;
+
+
+/* ========================================================
+   HELPERS
+======================================================== */
 
 function setStatus(message, isError = false) {
   if (!uploadStatus) return;
 
   uploadStatus.textContent = message;
-  uploadStatus.style.color = isError ? "#ff7777" : "#fff2a6";
+
+  // সব লেখা সাদা রাখার ডিজাইন নির্দেশনা অনুসরণ
+  uploadStatus.style.color = "#FFFFFF";
+
+  uploadStatus.dataset.status = isError
+    ? "error"
+    : "success";
 }
 
 function setProgress(value) {
@@ -75,25 +122,20 @@ function setProgress(value) {
 
   uploadProgress.value = Math.max(
     0,
-    Math.min(100, value)
+    Math.min(100, Number(value) || 0)
   );
 }
 
-function safeFileName(name) {
-  return name
-    .replace(/[^a-zA-Z0-9._-]/g, "_")
-    .slice(-100);
-}
+function setPublishingState(state) {
+  isPublishing = state;
 
-function formatDate(timestamp) {
-  if (!timestamp?.toDate) {
-    return "এইমাত্র";
-  }
+  if (!publishBtn) return;
 
-  return timestamp.toDate().toLocaleString("bn-BD", {
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
+  publishBtn.disabled = state;
+
+  publishBtn.textContent = state
+    ? "পোস্ট প্রকাশ হচ্ছে..."
+    : "🚀 পোস্ট প্রকাশ করুন";
 }
 
 function createElement(tag, text = "", className = "") {
@@ -108,9 +150,53 @@ function createElement(tag, text = "", className = "") {
   return element;
 }
 
-// =====================================
-// SELECTED FILES
-// =====================================
+function formatDate(timestamp) {
+  if (!timestamp || typeof timestamp.toDate !== "function") {
+    return "এইমাত্র";
+  }
+
+  return timestamp.toDate().toLocaleString("bn-BD", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function safeFileName(name) {
+  return String(name)
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .slice(-100);
+}
+
+function getFirebaseErrorMessage(error) {
+  const messages = {
+    "storage/unauthorized":
+      "Storage Rules অনুমতি দিচ্ছে না।",
+
+    "storage/canceled":
+      "ফাইল আপলোড বাতিল হয়েছে।",
+
+    "storage/quota-exceeded":
+      "Firebase Storage-এর জায়গা শেষ হয়েছে।",
+
+    "permission-denied":
+      "Firestore Rules অনুমতি দিচ্ছে না।",
+
+    "unavailable":
+      "ইন্টারনেট অথবা Firebase সার্ভিসে সমস্যা হয়েছে।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+  };
+
+  return messages[error?.code] ||
+    error?.message ||
+    "পোস্ট প্রকাশ করা যায়নি।";
+}
+
+
+/* ========================================================
+   SELECTED FILES
+======================================================== */
 
 function getSelectedFiles() {
   return [
@@ -129,14 +215,27 @@ function getSelectedFiles() {
   ].filter((item) => item.file);
 }
 
+
+/* ========================================================
+   VALIDATE FILES
+======================================================== */
+
 function validateFiles(files) {
   for (const item of files) {
     const { file, type } = item;
+
+    if (!ALLOWED_TYPES[type]) {
+      throw new Error("অজানা মিডিয়া ফাইলের ধরন।");
+    }
 
     if (!ALLOWED_TYPES[type].includes(file.type)) {
       throw new Error(
         `অনুমোদিত ${type} ফাইল নির্বাচন করুন।`
       );
+    }
+
+    if (file.size <= 0) {
+      throw new Error("খালি ফাইল আপলোড করা যাবে না।");
     }
 
     if (file.size > MAX_SIZE[type]) {
@@ -149,24 +248,31 @@ function validateFiles(files) {
   }
 }
 
-// =====================================
-// UPLOAD ONE FILE
-// =====================================
+
+/* ========================================================
+   UPLOAD ONE FILE
+======================================================== */
 
 function uploadOneFile(file, type, progressCallback) {
   return new Promise((resolve, reject) => {
+    if (!currentUser) {
+      reject(new Error("আপনাকে আবার Login করতে হবে।"));
+      return;
+    }
+
     const uid = currentUser.uid;
 
     const fileName =
-      `${Date.now()}_${safeFileName(file.name)}`;
+      `${Date.now()}_${crypto.randomUUID()}_${safeFileName(file.name)}`;
 
-    const folder = {
+    const folders = {
       image: "postImages",
       audio: "postAudios",
       video: "postVideos"
-    }[type];
+    };
 
-    const filePath = `${folder}/${uid}/${fileName}`;
+    const filePath =
+      `${folders[type]}/${uid}/${fileName}`;
 
     const fileRef = ref(storage, filePath);
 
@@ -174,7 +280,11 @@ function uploadOneFile(file, type, progressCallback) {
       fileRef,
       file,
       {
-        contentType: file.type
+        contentType: file.type,
+        customMetadata: {
+          ownerUid: uid,
+          mediaType: type
+        }
       }
     );
 
@@ -183,8 +293,10 @@ function uploadOneFile(file, type, progressCallback) {
 
       (snapshot) => {
         const percent =
-          snapshot.bytesTransferred /
-          snapshot.totalBytes * 100;
+          snapshot.totalBytes > 0
+            ? (snapshot.bytesTransferred /
+                snapshot.totalBytes) * 100
+            : 0;
 
         progressCallback(percent);
       },
@@ -216,9 +328,40 @@ function uploadOneFile(file, type, progressCallback) {
   });
 }
 
-// =====================================
-// UPLOAD ALL SELECTED MEDIA
-// =====================================
+
+/* ========================================================
+   DELETE UPLOADED FILES
+======================================================== */
+
+async function cleanupUploadedMedia(mediaList) {
+  if (!Array.isArray(mediaList) || mediaList.length === 0) {
+    return;
+  }
+
+  const results = await Promise.allSettled(
+    mediaList.map((media) => {
+      if (!media.path) return Promise.resolve();
+
+      return deleteObject(
+        ref(storage, media.path)
+      );
+    })
+  );
+
+  results.forEach((result) => {
+    if (result.status === "rejected") {
+      console.warn(
+        "Uploaded media cleanup failed:",
+        result.reason
+      );
+    }
+  });
+}
+
+
+/* ========================================================
+   UPLOAD ALL SELECTED MEDIA
+======================================================== */
 
 async function uploadMedia(files) {
   const uploadedMedia = [];
@@ -248,20 +391,15 @@ async function uploadMedia(files) {
     return uploadedMedia;
 
   } catch (error) {
-    // Remove files already uploaded if a later upload fails
-    await Promise.allSettled(
-      uploadedMedia.map((media) =>
-        deleteObject(ref(storage, media.path))
-      )
-    );
-
+    await cleanupUploadedMedia(uploadedMedia);
     throw error;
   }
 }
 
-// =====================================
-// PUBLISH POST
-// =====================================
+
+/* ========================================================
+   PUBLISH POST
+======================================================== */
 
 async function publishPost(event) {
   event.preventDefault();
@@ -269,7 +407,10 @@ async function publishPost(event) {
   if (isPublishing) return;
 
   if (!currentUser) {
-    setStatus("পোস্ট প্রকাশ করতে আগে Login করুন।", true);
+    setStatus(
+      "পোস্ট প্রকাশ করতে আগে Login করুন।",
+      true
+    );
     return;
   }
 
@@ -284,6 +425,14 @@ async function publishPost(event) {
   const text = postText?.value.trim() || "";
   const files = getSelectedFiles();
 
+  if (text.length > MAX_POST_TEXT_LENGTH) {
+    setStatus(
+      `পোস্টের লেখা সর্বোচ্চ ${MAX_POST_TEXT_LENGTH} অক্ষর হতে পারবে।`,
+      true
+    );
+    return;
+  }
+
   if (!text && files.length === 0) {
     setStatus(
       "লেখা অথবা ছবি, অডিও বা ভিডিও নির্বাচন করুন।",
@@ -292,19 +441,20 @@ async function publishPost(event) {
     return;
   }
 
+  let uploadedMedia = [];
+  let postSaved = false;
+
+  setPublishingState(true);
+  setProgress(0);
+
   try {
     validateFiles(files);
 
-    isPublishing = true;
-
-    if (publishBtn) {
-      publishBtn.disabled = true;
-      publishBtn.textContent = "পোস্ট প্রকাশ হচ্ছে...";
+    // ব্যবহারকারীর বর্তমান Auth অবস্থা যাচাই
+    if (!auth.currentUser ||
+        auth.currentUser.uid !== currentUser.uid) {
+      throw new Error("আপনাকে আবার Login করতে হবে।");
     }
-
-    setProgress(0);
-
-    let uploadedMedia = [];
 
     if (files.length > 0) {
       uploadedMedia = await uploadMedia(files);
@@ -314,11 +464,14 @@ async function publishPost(event) {
 
     const postData = {
       userId: currentUser.uid,
+
       displayName:
         currentUser.displayName || "AYNA BOOK User",
-      email: currentUser.email || "",
+
       text,
+
       media: uploadedMedia,
+
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     };
@@ -328,57 +481,48 @@ async function publishPost(event) {
       postData
     );
 
-    // Reset form
-    postForm?.reset();
+    postSaved = true;
 
-    if (document.getElementById("mediaPreview")) {
-      document.getElementById("mediaPreview").replaceChildren();
-    }
+    // সফল পোস্টের পর ফর্ম পরিষ্কার
+    postForm?.reset();
+    mediaPreview?.replaceChildren();
 
     setProgress(100);
-    setStatus("🎉 আপনার পোস্ট সফলভাবে প্রকাশিত হয়েছে!");
-
-  } catch (error) {
-    console.error("Post publish error:", error);
-
-    const messages = {
-      "storage/unauthorized":
-        "Storage Rules অনুমতি দিচ্ছে না।",
-      "storage/canceled":
-        "আপলোড বাতিল করা হয়েছে।",
-      "permission-denied":
-        "Firestore Rules অনুমতি দিচ্ছে না।",
-      "unavailable":
-        "ইন্টারনেট বা Firebase সার্ভিসে সমস্যা হয়েছে।"
-    };
 
     setStatus(
-      messages[error.code] ||
-      error.message ||
-      "পোস্ট প্রকাশ করা যায়নি।",
+      "🎉 আপনার পোস্ট সফলভাবে প্রকাশিত হয়েছে!"
+    );
+
+  } catch (error) {
+    console.error(
+      "AYNA BOOK Post Publish Error:",
+      error
+    );
+
+    // Firestore save ব্যর্থ হলে Storage ফাইল পরিষ্কার
+    if (!postSaved && uploadedMedia.length > 0) {
+      await cleanupUploadedMedia(uploadedMedia);
+    }
+
+    setStatus(
+      getFirebaseErrorMessage(error),
       true
     );
 
   } finally {
-    isPublishing = false;
-
-    if (publishBtn) {
-      publishBtn.disabled = false;
-      publishBtn.textContent = "🚀 পোস্ট প্রকাশ করুন";
-    }
+    setPublishingState(false);
   }
 }
 
-// =====================================
-// RENDER POST
-// =====================================
+
+/* ========================================================
+   RENDER POST
+======================================================== */
 
 function renderPost(postData, postId) {
   const card = document.createElement("article");
 
   card.className = "post-card";
-
-  // Required by post-actions.js and post-details.js
   card.dataset.postId = postId;
 
   const author = createElement(
@@ -391,69 +535,79 @@ function renderPost(postData, postId) {
     formatDate(postData.createdAt)
   );
 
-  const content = createElement(
-    "p",
-    postData.text || ""
-  );
-
   card.append(author, date);
 
   if (postData.text) {
+    const content = createElement(
+      "p",
+      postData.text
+    );
+
     card.appendChild(content);
   }
 
   if (Array.isArray(postData.media)) {
     postData.media.forEach((media) => {
-      if (!media.url) return;
+      if (!media?.url) return;
 
       let element;
 
       if (media.type === "image") {
         element = document.createElement("img");
         element.alt = "AYNA BOOK post image";
+        element.loading = "lazy";
 
       } else if (media.type === "video") {
         element = document.createElement("video");
         element.controls = true;
         element.playsInline = true;
+        element.preload = "metadata";
 
       } else if (media.type === "audio") {
         element = document.createElement("audio");
         element.controls = true;
+        element.preload = "metadata";
       }
 
       if (!element) return;
 
       element.src = media.url;
+
       element.style.width = "100%";
       element.style.maxHeight = "450px";
+      element.style.objectFit = "contain";
 
       card.appendChild(element);
     });
   }
 
-  // Post action buttons are added by post-actions.js
+  // post-actions.js চাইলে এই postId ব্যবহার করতে পারবে
   return card;
 }
 
-// =====================================
-// REAL-TIME FEED
-// =====================================
+
+/* ========================================================
+   REAL-TIME FEED
+======================================================== */
+
+function stopCurrentFeedListener() {
+  if (typeof stopFeedListener === "function") {
+    stopFeedListener();
+    stopFeedListener = null;
+  }
+}
 
 function startFeedListener() {
   if (!feed || !currentUser) return;
 
-  if (stopFeedListener) {
-    stopFeedListener();
-    stopFeedListener = null;
-  }
+  stopCurrentFeedListener();
 
   feed.textContent = "পোস্ট লোড হচ্ছে...";
 
   const postsQuery = query(
     collection(firestore, "posts"),
     orderBy("createdAt", "desc"),
-    limit(30)
+    limit(FEED_LIMIT)
   );
 
   stopFeedListener = onSnapshot(
@@ -483,59 +637,105 @@ function startFeedListener() {
     },
 
     (error) => {
-      console.error("Feed listener error:", error);
+      console.error(
+        "AYNA BOOK Feed Listener Error:",
+        error
+      );
 
       feed.textContent =
-        "পোস্ট লোড করা যায়নি। Firebase Rules পরীক্ষা করুন।";
+        "পোস্ট লোড করা যায়নি। Firebase Rules ও Index পরীক্ষা করুন।";
     }
   );
 }
 
-// =====================================
-// AUTHENTICATION
-// =====================================
+
+/* ========================================================
+   AUTHENTICATION
+======================================================== */
 
 async function initializePostSystem() {
   try {
     await authPersistenceReady;
 
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
+    unsubscribeAuth = onAuthStateChanged(
+      auth,
 
-      if (user) {
-        startFeedListener();
-      } else {
-        if (stopFeedListener) {
-          stopFeedListener();
-          stopFeedListener = null;
-        }
+      (user) => {
+        currentUser = user;
 
-        if (feed) {
-          feed.textContent =
-            "পোস্ট দেখতে Login করুন।";
+        if (user) {
+          startFeedListener();
+        } else {
+          stopCurrentFeedListener();
+
+          if (feed) {
+            feed.textContent =
+              "পোস্ট দেখতে Login করুন।";
+          }
+
+          setStatus(
+            "পোস্ট প্রকাশ করতে Login করুন।"
+          );
         }
+      },
+
+      (error) => {
+        console.error(
+          "AYNA BOOK Auth State Error:",
+          error
+        );
+
+        setStatus(
+          "Login অবস্থা পরীক্ষা করা যায়নি।",
+          true
+        );
       }
-    });
+    );
 
   } catch (error) {
-    console.error("Post system initialization:", error);
-    setStatus("Firebase চালু করা যায়নি।", true);
+    console.error(
+      "AYNA BOOK Post Initialization Error:",
+      error
+    );
+
+    setStatus(
+      "Firebase চালু করা যায়নি। firebase-init.js পরীক্ষা করুন।",
+      true
+    );
   }
 }
 
-// =====================================
-// EVENT LISTENERS
-// =====================================
+
+/* ========================================================
+   EVENT LISTENERS
+======================================================== */
 
 postForm?.addEventListener(
   "submit",
   publishPost
 );
 
-// =====================================
-// START
-// =====================================
+
+/* ========================================================
+   START SYSTEM
+======================================================== */
 
 initializePostSystem();
 
-console.info("AYNA BOOK Post System Ready.");
+console.info(
+  "AYNA BOOK Post Upload System Ready."
+);
+
+
+/* ========================================================
+   OPTIONAL CLEANUP
+======================================================== */
+
+window.addEventListener("pagehide", () => {
+  stopCurrentFeedListener();
+
+  if (typeof unsubscribeAuth === "function") {
+    unsubscribeAuth();
+    unsubscribeAuth = null;
+  }
+});
