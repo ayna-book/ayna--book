@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="AYNA BOOK — 24K Gold Global Social Media Super App with Universal AI & Lifetime Auto-Update.">
+  <meta name="description" content="AYNA BOOK — 24K Gold Global Social Media Super App with Post Edit, Delete, AI Fix & Auto-Update.">
   <meta name="application-name" content="AYNA BOOK">
   <meta name="author" content="AYNA BOOK">
   <meta name="color-scheme" content="dark">
 
-  <title>AYNA BOOK — 24K Super App (AI + Auto-Update)</title>
+  <title>AYNA BOOK — 24K Super App (Edit, Delete & AI Fix)</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
@@ -70,24 +70,14 @@
       flex-shrink: 0;
     }
 
-    .grid-50-50 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .grid-50-50 { grid-template-columns: 1fr; }
-    }
-
     .gold-button {
       width: auto;
       background: linear-gradient(180deg, rgba(255, 215, 0, 0.16) 0%, rgba(184, 134, 11, 0.22) 100%);
       color: var(--gold);
       border: 1.5px solid var(--gold);
       border-radius: 9px;
-      padding: 8px 13px;
-      font-size: 0.85rem;
+      padding: 8px 12px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -223,7 +213,6 @@
       color: var(--bg);
     }
 
-    /* Login & Registration Modal Gate */
     .auth-gate {
       position: fixed;
       inset: 0;
@@ -334,20 +323,22 @@
       margin-top: 10px;
     }
 
+    /* Post type buttons side-by-side in a responsive 2x2 / 4-col grid */
     .post-type-grid {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin: 10px 0;
     }
 
     .post-type {
+      width: 100%;
       background: var(--bg);
       color: var(--fg);
       border: 1.5px solid var(--gold);
       border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
+      padding: 8px 10px;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -358,7 +349,7 @@
 
     .media-upload-area {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 8px;
       margin: 10px 0;
     }
@@ -376,14 +367,6 @@
       font-size: 0.8rem;
     }
 
-    #mediaPreview img, #mediaPreview video {
-      max-width: 100%;
-      max-height: 240px;
-      border: 1.5px solid var(--gold);
-      border-radius: 8px;
-      margin-top: 8px;
-    }
-
     progress {
       width: 100%;
       height: 10px;
@@ -394,6 +377,13 @@
       font-size: calc(0.98rem * var(--post-scale));
       white-space: pre-wrap;
       word-break: break-word;
+      margin: 8px 0;
+    }
+
+    .edit-box-wrap {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--gold-dk);
     }
 
     .profile-panel {
@@ -547,7 +537,7 @@
     </div>
   </header>
 
-  <div class="tagline">CONNECT • SHARE • CREATE • INNOVATE • AI + LIFETIME AUTO-UPDATE</div>
+  <div class="tagline">CONNECT • SHARE • CREATE • INNOVATE • EDIT • DELETE • AI FIX</div>
 
   <!-- ==================================================
        15-PAGE MENU
@@ -580,7 +570,7 @@
         <div class="slot-50">AI</div>
         <div>
           <h2>আপনার দুনিয়া, আপনার গল্প।</h2>
-          <p id="activeUserBanner">অ্যাকাউন্ট: Guest / Ready • সব বাটনে AI ও আজীবন অটো-আপডেট সক্রিয়</p>
+          <p id="activeUserBanner">অ্যাকাউন্ট: Guest / Ready • পোস্ট এডিট, ডিলেট ও AI সংশোধন সক্রিয়</p>
         </div>
       </div>
 
@@ -616,7 +606,6 @@
             <p>যোগাযোগ, সামাজিক নেটওয়ার্ক, AI প্রযুক্তি, শিক্ষা, সংবাদ, স্টারলিং ও ১৫০ জিও-অ্যালার্ট সেবা একই প্ল্যাটফর্মে।</p>
             <div class="action-row">
               <button type="button" class="gold-button" id="openAuthHomeBtn">🔐 Login / Register</button>
-              <button type="button" class="gold-button" id="aiEnhancePostBtn">🤖 AI Enhance Draft</button>
               <button type="button" class="gold-button" id="swipeDemoLeftBtn">◀ Next Swipe</button>
               <button type="button" class="gold-button" id="swipeDemoRightBtn">Prev Swipe ▶</button>
             </div>
@@ -625,8 +614,15 @@
           <section class="content-panel">
             <h3>নতুন পোস্ট তৈরি করুন</h3>
             <form id="postForm">
-              <label for="postText">আপনার পোস্ট লিখুন</label>
+              <label for="postText">আপনার পোস্ট লিখুন বা সংশোধন করুন</label>
               <textarea id="postText" name="postText" placeholder="আপনার মনের কথা লিখুন..." rows="4" maxlength="10000"></textarea>
+
+              <!-- Text box correction & AI tools -->
+              <div class="action-row">
+                <button type="button" class="gold-button" id="aiFixBoxBtn">✨ AI সংশোধন</button>
+                <button type="button" class="gold-button" id="cleanPunctBtn">🔧 স্পেস ও বিরামচিহ্ন ঠিক</button>
+                <button type="button" class="gold-button" id="clearBoxBtn">🧹 লেখা ক্লিয়ার</button>
+              </div>
 
               <div class="post-type-grid">
                 <button class="post-type selected" type="button" data-post-type="text" aria-pressed="true">✍️ লেখা</button>
@@ -652,7 +648,7 @@
 
               <div id="mediaPreview"></div>
               <progress id="uploadProgress" value="0" max="100"></progress>
-              <p id="uploadStatus" style="color:var(--gold);margin-top:8px;">পোস্ট লিখুন বা মিডিয়া নির্বাচন করুন।</p>
+              <p id="uploadStatus" style="color:var(--gold);margin-top:8px;">পোস্ট লিখুন, সংশোধন করুন বা প্রকাশ করুন।</p>
 
               <div class="action-row">
                 <button class="gold-button" id="publishBtn" type="submit">🚀 পোস্ট প্রকাশ করুন</button>
@@ -661,7 +657,7 @@
           </section>
 
           <section class="content-panel">
-            <h3>🌍 Global News Feed</h3>
+            <h3>🌍 Global News Feed (Edit • Delete • AI Fix)</h3>
             <div id="feed"></div>
           </section>
         </section>
@@ -687,10 +683,11 @@
         <section class="app-page" data-page-index="6" hidden aria-hidden="true">
           <div class="content-panel">
             <h2>🤖 AYNA AI</h2>
-            <label for="aiPrompt">আপনার প্রশ্ন লিখুন</label>
-            <textarea id="aiPrompt" rows="3" placeholder="আপনার প্রশ্ন লিখুন..."></textarea>
+            <label for="aiPrompt">আপনার প্রশ্ন বা লেখা লিখুন</label>
+            <textarea id="aiPrompt" rows="3" placeholder="আপনার প্রশ্ন বা সংশোধনের লেখা লিখুন..."></textarea>
             <div class="action-row">
               <button class="gold-button" id="aiSendButton" type="button">🤖 AI Assistant</button>
+              <button class="gold-button" id="aiFixPromptBtn" type="button">✨ লেখা সংশোধন</button>
             </div>
             <div class="content-panel" id="aiResponse">AI সংযোগ প্রস্তুত।</div>
           </div>
@@ -712,7 +709,6 @@
         <section class="app-page" data-page-index="12" hidden aria-hidden="true"><div class="content-panel"><h2>📡 Radar & GPS</h2><div id="radarContent">Radar & GPS প্রস্তুত।</div></div></section>
         <section class="app-page" data-page-index="13" hidden aria-hidden="true"><div class="content-panel"><h2>🚀 Aviation & Space</h2><div id="aviationContent">Aviation প্রস্তুত।</div><div id="spaceContent">Space & Starlink প্রস্তুত।</div></div></section>
 
-        <!-- PAGE 15 — PROFILE & AUTH -->
         <section class="app-page" data-page-index="14" hidden aria-hidden="true">
           <div class="content-panel">
             <h2>👤 Profile & Settings</h2>
@@ -742,23 +738,18 @@
     <p>© 2026 AYNA BOOK. All Rights Reserved.</p>
   </footer>
 
-  <!-- ==================================================
-       UNIVERSAL AI HOOKS + LIFETIME AUTO-UPDATE + 4-WAY SWIPE
-       + EXTERNAL PROJECT FILE LOADER
-  =================================================== -->
   <script type="module">
     const TOTAL = 15;
-    const K_PAGE = "ayna_p_v5";
-    const K_USER = "ayna_user_v5";
-    const K_POSTS = "ayna_posts_v5";
-    const K_AUTO = "ayna_auto_update_v5";
+    const K_PAGE = "ayna_p_v6";
+    const K_USER = "ayna_user_v6";
+    const K_POSTS = "ayna_posts_v6";
+    const K_AUTO = "ayna_auto_update_v6";
 
     const EXTERNAL_FILES = [
-      "./main.js",
-      "./post-upload.js",
       "./ayna-swipe-engine.js",
       "./ayna-starlink-connector.js",
       "./ayna-150-geo-alerts.js",
+      "./ayna-nasa-space-tech.js",
       "./firebase-init.js",
       "./ayna-ai-client.js",
       "./ai-command-orchestrator.js",
@@ -767,7 +758,7 @@
 
     window.AYNA_FIREBASE_BRIDGE = window.AYNA_FIREBASE_BRIDGE || {
       ready: true,
-      version: "2026.5.0-auto",
+      version: "2026.6.0-edit-del-ai",
       emit(name, detail = {}) {
         document.dispatchEvent(new CustomEvent(`ayna:${name}`, { detail }));
       }
@@ -778,8 +769,24 @@
     let appScale = 1;
     let postScale = 1;
     let autoUpdateCycles = 0;
+    let editingIndex = null;
 
     const esc = (s = "") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    function cleanTextSpacing(raw = "") {
+      return String(raw)
+        .replace(/[ \t]+/g, " ")
+        .replace(/\s+([,।.!?])/g, "$1")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function aiRefineText(raw = "") {
+      const cleaned = cleanTextSpacing(raw);
+      if (!cleaned) return "আজকের নতুন আপডেট: AYNA BOOK-এ যুক্ত হলাম।";
+      const hasTag = /#AYNABOOK/i.test(cleaned);
+      return hasTag ? cleaned : `${cleaned}\n\n#AYNABOOK #AI`;
+    }
 
     function toast(msg) {
       const el = document.getElementById("aynaToast");
@@ -790,11 +797,10 @@
       toast._t = setTimeout(() => { el.style.opacity = "0"; }, 750);
     }
 
-    /* Universal AI Engine attached to every button & feature */
     window.AYNA_AI_UNIVERSAL = {
       ask(contextLabel, promptText = "") {
         const clean = String(promptText || "").trim() || `${contextLabel} ফিচারের সর্বশেষ তথ্য ও অপ্টিমাইজেশন`;
-        return `🤖 [AYNA AI • ${contextLabel}]: "${clean}" — সিস্টেম, ক্যাশ ও সিঙ্ক প্রস্তুত।`;
+        return `🤖 [AYNA AI • ${contextLabel}]: "${clean}" — সিস্টেম, এডিট/সিঙ্ক ও ক্যাশ প্রস্তুত।`;
       },
       attachToAllButtons() {
         document.querySelectorAll("button").forEach((btn) => {
@@ -812,7 +818,6 @@
       }
     };
 
-    /* 15-Page Navigation */
     function goToPage(idx, label = "") {
       page = Math.max(0, Math.min(TOTAL - 1, Number(idx) || 0));
       localStorage.setItem(K_PAGE, String(page));
@@ -839,17 +844,16 @@
       if (label) toast(label);
     }
 
-    /* Login & Registration */
     function updateUserBanner() {
       const banner = document.getElementById("activeUserBanner");
       const detail = document.getElementById("profileDetailBox");
       let user = null;
       try { user = JSON.parse(localStorage.getItem(K_USER) || "null"); } catch {}
       if (user && user.name) {
-        if (banner) banner.textContent = `অ্যাকাউন্ট: ${user.name} (${user.email}) • AI + Auto-Update Active`;
+        if (banner) banner.textContent = `অ্যাকাউন্ট: ${user.name} (${user.email}) • Edit/Delete/AI Active`;
         if (detail) detail.innerHTML = `<strong>Signed In:</strong> ${esc(user.name)} — ${esc(user.email)}`;
       } else {
-        if (banner) banner.textContent = "অ্যাকাউন্ট: Guest / Ready • সব বাটনে AI ও আজীবন অটো-আপডেট সক্রিয়";
+        if (banner) banner.textContent = "অ্যাকাউন্ট: Guest / Ready • পোস্ট এডিট, ডিলেট ও AI সংশোধন সক্রিয়";
       }
     }
 
@@ -911,7 +915,6 @@
       updateUserBanner();
     }
 
-    /* 4-Way Swipe */
     function initSwipe() {
       if (window.AYNA_SWIPE_ENGINE) return;
       const area = document.body;
@@ -960,7 +963,6 @@
       document.getElementById("swipeDemoRightBtn")?.addEventListener("click", () => goToPage((page - 1 + TOTAL) % TOTAL, "▶ আগের পেজ"));
     }
 
-    /* Lifetime Auto-Update & Self-Healing Loop */
     async function runLifetimeAutoUpdateCycle(reason = "periodic") {
       autoUpdateCycles += 1;
       const nowIso = new Date().toISOString();
@@ -971,7 +973,6 @@
       if (net) net.textContent = navigator.onLine ? "Online • Auto-Sync" : "Offline • Cold Cache";
       if (pill) pill.textContent = `♾️ Auto-Sync #${autoUpdateCycles}`;
 
-      // Refresh Service Worker & Cold JSON / Manifest if reachable
       if (navigator.onLine) {
         try {
           if ("serviceWorker" in navigator) {
@@ -983,10 +984,7 @@
       }
 
       window.AYNA_AI_UNIVERSAL.attachToAllButtons();
-
-      try {
-        localStorage.setItem(K_AUTO, JSON.stringify({ cycles: autoUpdateCycles, lastRun: nowIso, reason }));
-      } catch {}
+      try { localStorage.setItem(K_AUTO, JSON.stringify({ cycles: autoUpdateCycles, lastRun: nowIso, reason })); } catch {}
 
       if (log) {
         log.textContent += `\n[${new Date().toLocaleTimeString()}] Cycle #${autoUpdateCycles} (${reason}) — AI hooks & state synced.`;
@@ -1009,42 +1007,159 @@
       });
     }
 
-    /* Posts, AI & Misc */
     function initApp() {
       let posts = [];
       try { posts = JSON.parse(localStorage.getItem(K_POSTS) || "[]"); } catch {}
       if (!posts.length) {
-        posts = [{ author: "AYNA BOOK", type: "text", text: "স্বাগতম AYNA BOOK-এ! সব বাটনে AI সংযোগ ও আজীবন অটো-আপডেট লুপ সক্রিয়।", likes: 7 }];
+        posts = [
+          {
+            author: "AYNA BOOK",
+            type: "text",
+            text: "স্বাগতম AYNA BOOK-এ! প্রতিটি পোস্টে ✏️ Edit, 🗑️ Delete এবং ✨ AI সংশোধন বাটন রয়েছে।",
+            likes: 7
+          }
+        ];
       }
 
-      const render = () => {
+      const saveAndRender = () => {
+        localStorage.setItem(K_POSTS, JSON.stringify(posts));
+        renderFeed();
+      };
+
+      const renderFeed = () => {
         const feed = document.getElementById("feed");
         if (!feed) return;
-        feed.innerHTML = posts.map((p, i) => `
-          <div class="feed-item">
-            <strong style="color:var(--gold);">✦ ${esc(p.author)}</strong>
-            <p class="post-body-text">${esc(p.text)}</p>
-            <button type="button" class="gold-button like-b" data-i="${i}">👍 Like (${p.likes || 0})</button>
-          </div>
-        `).join("");
+        if (!posts.length) {
+          feed.innerHTML = "<p>কোনো পোস্ট নেই। উপরে নতুন পোস্ট লিখুন।</p>";
+          return;
+        }
+
+        feed.innerHTML = posts.map((p, i) => {
+          const isEditing = editingIndex === i;
+          return `
+            <div class="feed-item" data-post-index="${i}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="color:var(--gold);">✦ ${esc(p.author)}</strong>
+                <span class="status-pill">${esc((p.type || "text").toUpperCase())}</span>
+              </div>
+
+              ${isEditing
+                ? `
+                  <div class="edit-box-wrap">
+                    <label for="editTextarea_${i}">পোস্ট সংশোধন করুন</label>
+                    <textarea id="editTextarea_${i}" rows="3">${esc(p.text)}</textarea>
+                    <div class="action-row">
+                      <button type="button" class="gold-button save-edit-b" data-i="${i}">💾 সেভ করুন</button>
+                      <button type="button" class="gold-button ai-row-b" data-i="${i}">✨ AI সংশোধন</button>
+                      <button type="button" class="gold-button cancel-edit-b" data-i="${i}">✕ বাতিল</button>
+                    </div>
+                  </div>
+                `
+                : `
+                  <p class="post-body-text">${esc(p.text)}</p>
+                  <div class="action-row">
+                    <button type="button" class="gold-button like-b" data-i="${i}">👍 Like (${p.likes || 0})</button>
+                    <button type="button" class="gold-button edit-b" data-i="${i}">✏️ Edit</button>
+                    <button type="button" class="gold-button ai-row-b" data-i="${i}">✨ AI সংশোধন</button>
+                    <button type="button" class="gold-button del-b" data-i="${i}">🗑️ Delete</button>
+                  </div>
+                `
+              }
+            </div>
+          `;
+        }).join("");
+
         feed.querySelectorAll(".like-b").forEach((b) => {
           b.addEventListener("click", () => {
             const i = Number(b.getAttribute("data-i"));
             posts[i].likes = (posts[i].likes || 0) + 1;
-            localStorage.setItem(K_POSTS, JSON.stringify(posts));
-            render();
+            saveAndRender();
           });
         });
+
+        feed.querySelectorAll(".edit-b").forEach((b) => {
+          b.addEventListener("click", () => {
+            editingIndex = Number(b.getAttribute("data-i"));
+            renderFeed();
+          });
+        });
+
+        feed.querySelectorAll(".cancel-edit-b").forEach((b) => {
+          b.addEventListener("click", () => {
+            editingIndex = null;
+            renderFeed();
+          });
+        });
+
+        feed.querySelectorAll(".save-edit-b").forEach((b) => {
+          b.addEventListener("click", () => {
+            const i = Number(b.getAttribute("data-i"));
+            const ta = document.getElementById(`editTextarea_${i}`);
+            const updated = (ta?.value || "").trim();
+            if (!updated) {
+              toast("খালি পোস্ট রাখা যাবে না");
+              return;
+            }
+            posts[i].text = updated;
+            editingIndex = null;
+            saveAndRender();
+            toast("✏️ পোস্ট আপডেট হয়েছে");
+          });
+        });
+
+        feed.querySelectorAll(".ai-row-b").forEach((b) => {
+          b.addEventListener("click", () => {
+            const i = Number(b.getAttribute("data-i"));
+            const ta = document.getElementById(`editTextarea_${i}`);
+            const current = ta ? ta.value : posts[i].text;
+            const fixed = aiRefineText(current);
+            if (ta) {
+              ta.value = fixed;
+            } else {
+              posts[i].text = fixed;
+              saveAndRender();
+            }
+            toast("✨ AI দিয়ে পোস্ট সংশোধন করা হয়েছে");
+          });
+        });
+
+        feed.querySelectorAll(".del-b").forEach((b) => {
+          b.addEventListener("click", () => {
+            const i = Number(b.getAttribute("data-i"));
+            if (!confirm("আপনি কি এই পোস্টটি ডিলেট করতে চান?")) return;
+            posts.splice(i, 1);
+            if (editingIndex === i) editingIndex = null;
+            saveAndRender();
+            toast("🗑️ পোস্ট ডিলেট করা হয়েছে");
+          });
+        });
+
         window.AYNA_AI_UNIVERSAL.attachToAllButtons();
       };
 
-      document.getElementById("aiEnhancePostBtn")?.addEventListener("click", () => {
-        const ta = document.getElementById("postText");
-        const st = document.getElementById("uploadStatus");
-        if (!ta) return;
-        const base = ta.value.trim() || "আজকের নতুন আপডেট ও অভিজ্ঞতা";
-        ta.value = `${base}\n\n#AYNABOOK #GlobalSuperApp #AI`;
-        if (st) st.textContent = "🤖 AI দ্বারা পোস্ট ড্রাফট উন্নত করা হয়েছে।";
+      // Text box correction & AI tools on post composer
+      const postText = document.getElementById("postText");
+      const status = document.getElementById("uploadStatus");
+
+      document.getElementById("aiFixBoxBtn")?.addEventListener("click", () => {
+        if (!postText) return;
+        postText.value = aiRefineText(postText.value);
+        if (status) status.textContent = "✨ AI দিয়ে বক্সের লেখা সংশোধন করা হয়েছে।";
+        toast("✨ বক্স সংশোধিত");
+      });
+
+      document.getElementById("cleanPunctBtn")?.addEventListener("click", () => {
+        if (!postText) return;
+        postText.value = cleanTextSpacing(postText.value);
+        if (status) status.textContent = "🔧 স্পেস ও বিরামচিহ্ন ঠিক করা হয়েছে।";
+        toast("🔧 বিরামচিহ্ন ঠিক হয়েছে");
+      });
+
+      document.getElementById("clearBoxBtn")?.addEventListener("click", () => {
+        if (!postText) return;
+        postText.value = "";
+        if (status) status.textContent = "🧹 বক্স ক্লিয়ার করা হয়েছে।";
+        toast("🧹 ক্লিয়ার হয়েছে");
       });
 
       document.querySelectorAll(".post-type").forEach((b) => {
@@ -1057,17 +1172,14 @@
 
       document.getElementById("postForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
-        const ta = document.getElementById("postText");
-        const st = document.getElementById("uploadStatus");
         const pr = document.getElementById("uploadProgress");
-        const txt = (ta?.value || "").trim();
-        if (!txt) { if (st) st.textContent = "আগে পোস্টের লেখা লিখুন।"; return; }
+        const txt = (postText?.value || "").trim();
+        if (!txt) { if (status) status.textContent = "আগে পোস্টের লেখা লিখুন।"; return; }
         if (pr) pr.value = 100;
         posts.unshift({ author: "AYNA Member", type: postType, text: txt, likes: 0 });
-        localStorage.setItem(K_POSTS, JSON.stringify(posts));
-        render();
-        if (ta) ta.value = "";
-        if (st) st.textContent = "🚀 পোস্ট প্রকাশিত হয়েছে!";
+        saveAndRender();
+        if (postText) postText.value = "";
+        if (status) status.textContent = "🚀 পোস্ট প্রকাশিত হয়েছে!";
       });
 
       const mBtn = document.getElementById("menuButton");
@@ -1106,6 +1218,14 @@
         if (r) r.textContent = window.AYNA_AI_UNIVERSAL.ask("AYNA AI Assistant", q);
       });
 
+      document.getElementById("aiFixPromptBtn")?.addEventListener("click", () => {
+        const p = document.getElementById("aiPrompt");
+        const r = document.getElementById("aiResponse");
+        if (!p) return;
+        p.value = aiRefineText(p.value);
+        if (r) r.textContent = `✨ সংশোধিত লেখা: ${p.value}`;
+      });
+
       document.getElementById("starlinkBtn")?.addEventListener("click", async () => {
         if (window.AYNA_STARLINK?.connect) {
           const st = await window.AYNA_STARLINK.connect();
@@ -1115,7 +1235,7 @@
         }
       });
 
-      render();
+      renderFeed();
       goToPage(page);
     }
 
