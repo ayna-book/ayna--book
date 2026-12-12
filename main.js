@@ -1,8 +1,9 @@
 
-// =========================================================
-// AYNA BOOK — 15-Page Navigation & Existing Module Bridge
-// File: main.js
-// =========================================================
+/* =====================================================
+   AYNA BOOK — MAIN APPLICATION CONTROLLER
+   Version: 1.0
+   15 Pages | Smart Navigation | Four-way Swipe
+===================================================== */
 
 const PAGE_SLUGS = [
   "home",
@@ -22,169 +23,474 @@ const PAGE_SLUGS = [
   "profile-settings"
 ];
 
-let currentPageIndex = 0;
+const TOTAL_PAGES = PAGE_SLUGS.length;
 
-const menuButton = document.getElementById("menuButton");
-const menuPanel = document.getElementById("menuPanel");
-const pages = Array.from(document.querySelectorAll(".app-page"));
-const pageIndicator = document.getElementById("pageIndicator");
-const prevBtn = document.getElementById("previousPage");
-const nextBtn = document.getElementById("nextPage");
+const SELECTORS = {
+  pages: ".app-page",
+  pageButtons: "[data-page]",
+  viewport: "#pageViewport",
+  track: "#pageTrack",
+  indicator: "#pageIndicator",
+  previous: "#previousPage",
+  next: "#nextPage",
+  menuButton: "#menuButton",
+  menuPanel: "#menuPanel"
+};
 
-const bottomNavButtons = document.querySelectorAll(
-  ".bottom-navigation button[data-page]"
-);
+let currentPage = 0;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
 
-// পেজ পরিবর্তন
-function switchToPage(index, updateUrl = true) {
-  const total = pages.length;
+const SWIPE_THRESHOLD = 55;
+const SWIPE_MAX_TIME = 700;
+const SWIPE_DOMINANCE = 1.15;
 
-  if (total === 0) {
-    console.error("AYNA BOOK: কোনো .app-page পাওয়া যায়নি।");
-    return;
+const pages = [...document.querySelectorAll(SELECTORS.pages)];
+const pageButtons = [
+  ...document.querySelectorAll(SELECTORS.pageButtons)
+];
+
+const viewport = document.querySelector(SELECTORS.viewport);
+const track = document.querySelector(SELECTORS.track);
+const indicator = document.querySelector(SELECTORS.indicator);
+
+const previousButton = document.querySelector(SELECTORS.previous);
+const nextButton = document.querySelector(SELECTORS.next);
+
+const menuButton = document.querySelector(SELECTORS.menuButton);
+const menuPanel = document.querySelector(SELECTORS.menuPanel);
+
+
+/* =====================================================
+   INITIAL VALIDATION
+===================================================== */
+
+if (pages.length !== TOTAL_PAGES) {
+  console.error(
+    `AYNA BOOK: Expected ${TOTAL_PAGES} pages, found ${pages.length}.`
+  );
+}
+
+if (!viewport || !track) {
+  console.error("AYNA BOOK: Page viewport or page track is missing.");
+}
+
+
+/* =====================================================
+   PAGE NAVIGATION
+===================================================== */
+
+function normalizePage(index) {
+  const number = Number(index);
+
+  if (!Number.isInteger(number)) {
+    return 0;
   }
 
-  // ১৫টি পেজের বাইরে গেলে সঠিক পেজে ফিরিয়ে আনা
-  currentPageIndex = ((index % total) + total) % total;
+  return Math.max(0, Math.min(TOTAL_PAGES - 1, number));
+}
 
-  pages.forEach((page, idx) => {
-    const isActive = idx === currentPageIndex;
+function updatePageButtons() {
+  pageButtons.forEach(button => {
+    const buttonPage = Number(button.dataset.page);
+    const active = buttonPage === currentPage;
 
-    page.classList.toggle("active-page", isActive);
-    page.hidden = !isActive;
-    page.setAttribute("aria-hidden", String(!isActive));
-  });
+    button.classList.toggle("active", active);
 
-  // পেজ নম্বর
-  if (pageIndicator) {
-    pageIndicator.textContent =
-      `${String(currentPageIndex + 1).padStart(2, "0")} / ${total}`;
-  }
-
-  // Previous / Next বাটনের অবস্থা
-  if (prevBtn) {
-    prevBtn.disabled = false;
-  }
-
-  if (nextBtn) {
-    nextBtn.disabled = false;
-  }
-
-  // Bottom navigation active state
-  bottomNavButtons.forEach((btn) => {
-    const target = Number(btn.dataset.page);
-    const active = target === currentPageIndex;
-
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
-
-  // Menu এবং Top Navigation active state
-  document.querySelectorAll("[data-page]").forEach((btn) => {
-    const target = Number(btn.dataset.page);
-
-    btn.classList.toggle("active", target === currentPageIndex);
-
-    if (btn.tagName === "BUTTON") {
-      btn.setAttribute(
-        "aria-current",
-        target === currentPageIndex ? "page" : "false"
-      );
-    }
-  });
-
-  // URL update
-  if (updateUrl && PAGE_SLUGS[currentPageIndex]) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("page", PAGE_SLUGS[currentPageIndex]);
-
-    window.history.pushState(
-      { pageIndex: currentPageIndex },
-      "",
-      url
+    button.setAttribute(
+      "aria-pressed",
+      active ? "true" : "false"
     );
-  }
-
-  // Menu বন্ধ
-  if (menuPanel && !menuPanel.hidden) {
-    menuPanel.hidden = true;
-    menuButton?.setAttribute("aria-expanded", "false");
-  }
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
   });
 }
 
-// Menu toggle
-menuButton?.addEventListener("click", () => {
-  if (!menuPanel) return;
+function updatePageIndicator() {
+  if (!indicator) return;
+
+  indicator.textContent =
+    `${String(currentPage + 1).padStart(2, "0")} / ${TOTAL_PAGES}`;
+}
+
+function closeMenu() {
+  if (!menuPanel || !menuButton) return;
+
+  menuPanel.hidden = true;
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
+function savePageInHistory() {
+  const slug = PAGE_SLUGS[currentPage];
+  const url = new URL(window.location.href);
+
+  url.searchParams.set("page", slug);
+
+  window.history.pushState(
+    { page: currentPage },
+    "",
+    url
+  );
+}
+
+function showPage(index, options = {}) {
+  const {
+    updateHistory = true,
+    scrollToTop = true
+  } = options;
+
+  currentPage = normalizePage(index);
+
+  pages.forEach((page, index) => {
+    const active = index === currentPage;
+
+    page.hidden = !active;
+    page.classList.toggle("active-page", active);
+
+    page.setAttribute(
+      "aria-hidden",
+      active ? "false" : "true"
+    );
+  });
+
+  updatePageButtons();
+  updatePageIndicator();
+  closeMenu();
+
+  if (scrollToTop) {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+    if (viewport) {
+      viewport.scrollTop = 0;
+    }
+  }
+
+  if (updateHistory) {
+    savePageInHistory();
+  }
+
+  document.dispatchEvent(
+    new CustomEvent("ayna:pagechange", {
+      detail: {
+        page: currentPage,
+        slug: PAGE_SLUGS[currentPage]
+      }
+    })
+  );
+}
+
+function nextPage() {
+  const next = (currentPage + 1) % TOTAL_PAGES;
+  showPage(next);
+}
+
+function previousPage() {
+  const previous =
+    (currentPage - 1 + TOTAL_PAGES) % TOTAL_PAGES;
+
+  showPage(previous);
+}
+
+
+/* =====================================================
+   MENU CONTROL
+===================================================== */
+
+function toggleMenu() {
+  if (!menuPanel || !menuButton) return;
 
   const willOpen = menuPanel.hidden;
 
   menuPanel.hidden = !willOpen;
-  menuButton.setAttribute("aria-expanded", String(willOpen));
-});
 
-// Menu, Top Navigation ও Bottom Navigation
-document.querySelectorAll("[data-page]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const targetIndex = Number(btn.dataset.page);
+  menuButton.setAttribute(
+    "aria-expanded",
+    willOpen ? "true" : "false"
+  );
+}
+
+menuButton?.addEventListener("click", toggleMenu);
+
+
+/* =====================================================
+   ALL PAGE BUTTONS
+===================================================== */
+
+pageButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    const pageIndex = Number(button.dataset.page);
 
     if (
-      Number.isInteger(targetIndex) &&
-      targetIndex >= 0 &&
-      targetIndex < pages.length
+      Number.isInteger(pageIndex) &&
+      pageIndex >= 0 &&
+      pageIndex < TOTAL_PAGES
     ) {
-      switchToPage(targetIndex);
+      showPage(pageIndex);
     }
   });
 });
 
-// Previous / Next
-prevBtn?.addEventListener("click", () => {
-  switchToPage(currentPageIndex - 1);
-});
+previousButton?.addEventListener("click", previousPage);
+nextButton?.addEventListener("click", nextPage);
 
-nextBtn?.addEventListener("click", () => {
-  switchToPage(currentPageIndex + 1);
-});
 
-// Post Type selection
-document.querySelectorAll(".post-type").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".post-type").forEach((item) => {
-      item.classList.remove("selected");
-      item.setAttribute("aria-pressed", "false");
-    });
+/* =====================================================
+   FOUR-DIRECTION SWIPE NAVIGATION
 
-    btn.classList.add("selected");
-    btn.setAttribute("aria-pressed", "true");
-  });
-});
+   Swipe left  = Next
+   Swipe right = Previous
+   Swipe up    = Next
+   Swipe down  = Previous
 
-// URL থেকে পেজ নির্ধারণ
-function initPageFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const slug = params.get("page");
+   Normal vertical scrolling is preserved.
+===================================================== */
 
-  const foundIndex = PAGE_SLUGS.indexOf(slug);
+function canScrollVertically(target, deltaY) {
+  let element = target;
 
-  switchToPage(foundIndex >= 0 ? foundIndex : 0, false);
+  while (
+    element &&
+    element !== document.body &&
+    element !== document.documentElement
+  ) {
+    if (element instanceof HTMLElement) {
+      const style = window.getComputedStyle(element);
+
+      const canOverflow =
+        /(auto|scroll|overlay)/.test(
+          style.overflowY
+        );
+
+      if (
+        canOverflow &&
+        element.scrollHeight > element.clientHeight + 2
+      ) {
+        if (deltaY < 0) {
+          // Finger moves up: content scrolls down.
+          if (
+            element.scrollTop + element.clientHeight <
+            element.scrollHeight - 2
+          ) {
+            return true;
+          }
+        } else {
+          // Finger moves down: content scrolls up.
+          if (element.scrollTop > 2) {
+            return true;
+          }
+        }
+      }
+    }
+
+    element = element.parentElement;
+  }
+
+  return false;
 }
 
-// Browser Back / Forward
-window.addEventListener("popstate", initPageFromUrl);
+function onTouchStart(event) {
+  if (!event.touches || event.touches.length !== 1) {
+    return;
+  }
 
-// শুরুতে পেজ চালু
-initPageFromUrl();
+  const touch = event.touches[0];
 
-// বিদ্যমান Post Upload Module লোড
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+  touchStartTime = Date.now();
+}
+
+function onTouchEnd(event) {
+  if (!event.changedTouches || event.changedTouches.length !== 1) {
+    return;
+  }
+
+  const touch = event.changedTouches[0];
+
+  const deltaX = touch.clientX - touchStartX;
+  const deltaY = touch.clientY - touchStartY;
+
+  const elapsed = Date.now() - touchStartTime;
+
+  if (elapsed > SWIPE_MAX_TIME) return;
+
+  const absX = Math.abs(deltaX);
+  const absY = Math.abs(deltaY);
+
+  // Ignore small movements.
+  if (Math.max(absX, absY) < SWIPE_THRESHOLD) {
+    return;
+  }
+
+  // Horizontal swipe.
+  if (absX > absY * SWIPE_DOMINANCE) {
+    if (deltaX < 0) {
+      nextPage();
+    } else {
+      previousPage();
+    }
+
+    return;
+  }
+
+  // Vertical swipe.
+  if (absY > absX * SWIPE_DOMINANCE) {
+    const target = event.target;
+
+    // Do not change page while scrolling a content area.
+    if (canScrollVertically(target, deltaY)) {
+      return;
+    }
+
+    if (deltaY < 0) {
+      nextPage();
+    } else {
+      previousPage();
+    }
+  }
+}
+
+if (viewport) {
+  viewport.addEventListener(
+    "touchstart",
+    onTouchStart,
+    { passive: true }
+  );
+
+  viewport.addEventListener(
+    "touchend",
+    onTouchEnd,
+    { passive: true }
+  );
+}
+
+
+/* =====================================================
+   KEYBOARD NAVIGATION
+===================================================== */
+
+document.addEventListener("keydown", event => {
+  const target = event.target;
+
+  const isTyping =
+    target instanceof HTMLElement &&
+    (
+      target.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+    );
+
+  if (isTyping || event.altKey || event.ctrlKey || event.metaKey) {
+    return;
+  }
+
+  if (event.key === "ArrowRight") {
+    nextPage();
+  }
+
+  if (event.key === "ArrowLeft") {
+    previousPage();
+  }
+});
+
+
+/* =====================================================
+   BROWSER BACK / FORWARD
+===================================================== */
+
+window.addEventListener("popstate", () => {
+  const url = new URL(window.location.href);
+  const slug = url.searchParams.get("page");
+
+  const pageIndex = PAGE_SLUGS.indexOf(slug);
+
+  showPage(
+    pageIndex >= 0 ? pageIndex : 0,
+    {
+      updateHistory: false
+    }
+  );
+});
+
+
+/* =====================================================
+   INITIAL PAGE
+===================================================== */
+
+function initializeNavigation() {
+  const url = new URL(window.location.href);
+  const requestedSlug = url.searchParams.get("page");
+
+  const requestedIndex = PAGE_SLUGS.indexOf(
+    requestedSlug
+  );
+
+  showPage(
+    requestedIndex >= 0 ? requestedIndex : 0,
+    {
+      updateHistory: false,
+      scrollToTop: false
+    }
+  );
+}
+
+initializeNavigation();
+
+
+/* =====================================================
+   POST TYPE VISUAL SELECTION
+===================================================== */
+
+const postTypeButtons = [
+  ...document.querySelectorAll("[data-post-type]")
+];
+
+postTypeButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    postTypeButtons.forEach(item => {
+      const selected = item === button;
+
+      item.classList.toggle("selected", selected);
+      item.setAttribute(
+        "aria-pressed",
+        selected ? "true" : "false"
+      );
+    });
+
+    document.dispatchEvent(
+      new CustomEvent("ayna:posttypechange", {
+        detail: {
+          type: button.dataset.postType
+        }
+      })
+    );
+  });
+});
+
+
+/* =====================================================
+   LOAD POST UPLOAD MODULE
+===================================================== */
+
 import("./post-upload.js")
   .then(() => {
-    console.info("AYNA BOOK: post-upload.js loaded.");
+    console.info("AYNA BOOK: Post upload module loaded.");
   })
-  .catch((error) => {
-    console.error("AYNA BOOK: post-upload.js load failed.", error);
+  .catch(error => {
+    console.error(
+      "AYNA BOOK: Post upload module could not load.",
+      error
+    );
   });
+
+
+/* =====================================================
+   APPLICATION READY
+===================================================== */
+
+document.documentElement.classList.add("ayna-ready");
+
+console.info(
+  "AYNA BOOK Main Controller initialized."
+);
