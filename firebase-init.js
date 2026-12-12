@@ -1,4 +1,10 @@
 
+/* =========================================================
+   AYNA BOOK — CENTRAL FIREBASE INITIALIZATION
+   File: firebase-init.js
+   Firebase SDK: 11.10.0
+========================================================= */
+
 import {
   initializeApp,
   getApps,
@@ -28,11 +34,16 @@ import {
   isSupported
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
 
-// AYNA BOOK Firebase Configuration
+
+/* =========================================================
+   FIREBASE CONFIGURATION
+========================================================= */
+
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL:
+    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
@@ -40,37 +51,94 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase only once
-const app = getApps().length
+
+/* =========================================================
+   INITIALIZE FIREBASE APP
+========================================================= */
+
+const app = getApps().length > 0
   ? getApp()
   : initializeApp(firebaseConfig);
 
-// Firebase Services
+
+/* =========================================================
+   FIREBASE SERVICES
+========================================================= */
+
+// Authentication
 const auth = getAuth(app);
+
+// Firestore Database
 const firestore = getFirestore(app);
+
+// Realtime Database
 const database = getDatabase(app);
+
+// Firebase Storage
 const storage = getStorage(app);
 
-// Keep user logged in
+
+/* =========================================================
+   AUTHENTICATION PERSISTENCE
+========================================================= */
+
+// Browser বন্ধ করে আবার খুললেও Login ধরে রাখবে
 const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
-);
+).catch((error) => {
+  console.error(
+    "AYNA BOOK Auth Persistence Error:",
+    error
+  );
 
-// Google Analytics (browser support থাকলে)
+  throw error;
+});
+
+
+/* =========================================================
+   GOOGLE ANALYTICS
+========================================================= */
+
+// Analytics কেবল সমর্থিত পরিবেশে চালু হবে
 const analyticsReady = (async () => {
   try {
-    if (await isSupported()) {
-      return getAnalytics(app);
-    }
-  } catch (error) {
-    console.warn("Analytics unavailable:", error);
-  }
+    const supported = await isSupported();
 
-  return null;
+    if (!supported) {
+      console.info(
+        "AYNA BOOK: Analytics is not supported."
+      );
+
+      return null;
+    }
+
+    return getAnalytics(app);
+
+  } catch (error) {
+    console.warn(
+      "AYNA BOOK Analytics Unavailable:",
+      error
+    );
+
+    return null;
+  }
 })();
 
-// Export all Firebase services
+
+/* =========================================================
+   FIREBASE INITIALIZATION STATUS
+========================================================= */
+
+console.info(
+  "AYNA BOOK Firebase App Initialized."
+);
+
+
+/* =========================================================
+   EXPORT FIREBASE SERVICES
+========================================================= */
+
 export {
   app,
   auth,
