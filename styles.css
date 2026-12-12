@@ -1,373 +1,215 @@
 
-/* =========================================================
-   AYNA BOOK — ADVANCED DESIGN UPGRADE
-   Existing styles.css এর শেষে যুক্ত করুন
-   Theme: Black / White / Premium Gold
-========================================================= */
-
-/* 1. GLOBAL DESIGN ENHANCEMENT */
+/* =====================================================
+   AYNA BOOK — 24K GOLD + 50/50px DESIGN SYSTEM
+   Pure Black | 24K Gold | White Text
+===================================================== */
 
 :root {
   --ayna-black: #000000;
   --ayna-white: #FFFFFF;
-  --ayna-gold: #D4AF37;
-  --ayna-light-gold: #FFE58A;
-  --ayna-dark-gold: #8B6914;
-  --ayna-gold-glow: rgba(212, 175, 55, 0.35);
+  --ayna-gold: #FFD700;
+  --ayna-gold-mid: #E6B800;
+  --ayna-gold-deep: #B8860B;
+
+  --ayna-gold-gradient:
+    linear-gradient(
+      145deg,
+      #FFD700 0%,
+      #E6B800 50%,
+      #B8860B 100%
+    );
 }
+
+/* GLOBAL THEME */
 
 html,
 body {
-  background: #000000;
-  color: #FFFFFF;
-}
-
-body {
+  background: var(--ayna-black);
+  color: var(--ayna-white);
+  max-width: 100%;
   overflow-x: hidden;
 }
 
-/* 2. PREMIUM HEADER */
-
-.main-header {
-  background: #000000;
-  border-bottom: 1px solid #D4AF37;
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.16);
+* {
+  box-sizing: border-box;
 }
 
-.brand-name {
-  color: #FFE58A;
-  text-shadow: 0 0 14px rgba(212, 175, 55, 0.45);
-  font-weight: 900;
-}
+/* ALL GOLD BUTTONS */
 
-/* 3. PREMIUM GOLD BUTTONS */
-
-.gold-button {
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 229, 138, 0.20),
-      rgba(139, 105, 20, 0.20)
-    );
-
-  color: #FFE58A;
-  border: 1px solid #D4AF37;
-  border-radius: 12px;
-
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.10),
-    0 3px 12px rgba(212,175,55,0.12);
-
-  transition: all 0.22s ease;
-}
-
-.gold-button:hover {
-  background: linear-gradient(135deg, #D4AF37, #8B6914);
+button,
+.gold-button,
+.nav-button {
+  border: 2px solid var(--ayna-gold);
+  background: var(--ayna-gold-gradient);
   color: #000000;
-  border-color: #FFE58A;
-  box-shadow: 0 0 18px rgba(212,175,55,0.35);
-  transform: translateY(-2px);
+  font-weight: 800;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(255, 215, 0, .20);
+  transition: .2s ease;
 }
 
-.gold-button:active {
-  transform: scale(0.97);
+button:active,
+.gold-button:active,
+.nav-button:active {
+  transform: scale(.96);
 }
 
-/* 4. ADVANCED PAGE CARDS */
+/* SQUARE 50 x 50 CONTROLS */
+
+.box-50,
+.icon-button,
+.menu-button,
+.page-switch-button,
+.bottom-navigation .nav-icon {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* TEXT ACTION BUTTONS:
+   50px height, responsive width */
+
+.action-button {
+  min-height: 50px;
+  width: 100%;
+  padding: 0 12px;
+}
+
+/* CARDS AND PANELS */
 
 .ayna-card,
 .content-panel,
 .module-card,
 .feed-item,
-.post-box {
+.post-box,
+.profile-panel {
   background: #000000;
-  border: 1px solid #8B6914;
-  border-radius: 15px;
-
-  box-shadow:
-    0 5px 18px rgba(0,0,0,0.8),
-    inset 0 0 0 1px rgba(212,175,55,0.08);
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  color: #FFFFFF;
+  border: 2px solid #FFD700;
+  border-radius: 12px;
 }
 
-.ayna-card:hover,
-.content-panel:hover,
-.module-card:hover {
-  border-color: #FFE58A;
-  box-shadow: 0 0 18px rgba(212,175,55,0.16);
+/* 50 / 50 SPLIT GRID */
+
+.grid-50-50 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
 }
 
-/* 5. PROFILE & SETTINGS — SIDE BY SIDE */
+/* SMALL AVATAR */
+
+.avatar-50 {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  border: 2px solid #FFD700;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* FULL PROFILE IMAGE */
+
+.profile-photo-200 {
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 2px solid #FFD700;
+  border-radius: 50%;
+}
+
+/* QR CODE AND BARCODE */
+
+.qr-code,
+.barcode {
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
+  object-fit: contain;
+  background: #FFFFFF;
+  border: 2px solid #FFD700;
+  padding: 5px;
+}
+
+/* PROFILE & SETTINGS */
 
 .profile-panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
 }
 
-.profile-panel > button,
-.profile-panel > .gold-button {
+.profile-panel > button {
   width: 100%;
   min-width: 0;
-  min-height: 54px;
-  overflow-wrap: anywhere;
+  min-height: 50px;
 }
 
-/* Smart Swipe button full width */
+/* SWIPE CONTROL */
 
 #aynaSwipeToggle {
   grid-column: 1 / -1;
   width: 100%;
-  min-height: 52px;
-  border: 1.5px solid #D4AF37;
-  border-radius: 12px;
-  background: linear-gradient(
-    135deg,
-    rgba(212,175,55,0.20),
-    rgba(139,105,20,0.22)
-  );
-  color: #FFE58A;
-  font-weight: 800;
+  min-height: 50px;
+  background: var(--ayna-gold-gradient);
+  color: #000000;
+  border: 2px solid #FFD700;
 }
 
-/* 6. 15 PAGE NAVIGATION */
+/* 15 PAGE VIEWPORT */
 
 .page-viewport {
   width: 100%;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
-.page-track {
-  width: 100%;
-}
-
+.page-track,
 .app-page {
   width: 100%;
   min-width: 0;
 }
 
-.app-page.active-page {
-  animation: aynaPageEnter 0.24s ease;
-}
-
-@keyframes aynaPageEnter {
-  from {
-    opacity: 0.55;
-    transform: translateY(5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 7. FIXED BOTTOM NAVIGATION */
+/* BOTTOM NAVIGATION */
 
 .bottom-navigation {
-  background: #000000;
-  border-top: 1.5px solid #D4AF37;
-  box-shadow: 0 -5px 20px rgba(212,175,55,0.15);
-  backdrop-filter: blur(12px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
 }
 
 .bottom-navigation button {
-  color: #FFFFFF;
-  background: #000000;
-  font-weight: 800;
+  min-width: 0;
+  min-height: 50px;
+  border: 2px solid #FFD700;
 }
 
-.bottom-navigation button[aria-pressed="true"] {
-  color: #FFE58A;
-  background: rgba(212,175,55,0.15);
-  box-shadow: inset 0 3px 0 #FFE58A;
-}
+/* MOBILE RESPONSIVE */
 
-/* 8. ADVANCED MENU */
-
-.menu-panel {
-  background: #000000;
-  border: 1px solid #D4AF37;
-  border-radius: 0 0 15px 15px;
-}
-
-.menu-panel button {
-  min-height: 46px;
-  background: #000000;
-  border: 1px solid #8B6914;
-  border-radius: 10px;
-  color: #FFFFFF;
-}
-
-.menu-panel button:hover,
-.menu-panel button.active-menu-item {
-  background: rgba(212,175,55,0.18);
-  color: #FFE58A;
-  border-color: #FFE58A;
-}
-
-/* 9. POST COMPOSER */
-
-.post-box textarea {
-  background: #000000;
-  color: #FFFFFF;
-  border: 1px solid #8B6914;
-  border-radius: 12px;
-}
-
-.post-body-text {
-  color: #FFFFFF;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-
-.feed-item {
-  margin-bottom: 14px;
-}
-
-#mediaPreview img,
-#mediaPreview video {
-  border: 1px solid #D4AF37;
-  border-radius: 12px;
-}
-
-/* 10. INPUTS & FORMS */
-
-input,
-textarea,
-select {
-  color: #FFFFFF;
-  background: #000000;
-  border-color: #8B6914;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: #FFE58A;
-  box-shadow: 0 0 12px rgba(212,175,55,0.22);
-}
-
-/* 11. GOLD SCROLLBAR */
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #000000;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #8B6914;
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #D4AF37;
-}
-
-/* 12. MOBILE RESPONSIVE */
-
-@media (max-width: 600px) {
-  .app-shell {
-    padding: 10px;
-  }
-
+@media (max-width: 480px) {
+  .grid-50-50,
   .profile-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
 
-  .profile-panel > button,
-  .profile-panel > .gold-button {
-    padding: 9px 6px;
-    font-size: 0.82rem;
-  }
-
-  .bottom-navigation {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .content-panel,
+  .ayna-card,
+  .profile-panel {
+    max-width: 100%;
   }
 
   .bottom-navigation button {
-    font-size: 1.15rem;
-    min-width: 0;
-  }
-
-  .brand-name {
-    font-size: 1.05rem;
-  }
-
-  .grid-2,
-  .grid-3 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* 13. VERY SMALL MOBILE */
-
-@media (max-width: 360px) {
-  .profile-panel {
-    gap: 6px;
-  }
-
-  .profile-panel > button,
-  .profile-panel > .gold-button {
-    font-size: 0.75rem;
-    padding: 8px 4px;
-  }
-
-  .main-header {
-    gap: 5px;
-    padding: 8px;
-  }
-}
-
-/* 14. TABLET & DESKTOP */
-
-@media (min-width: 768px) {
-  .app-shell {
-    padding: 18px;
-  }
-
-  .profile-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .grid-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .grid-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* 15. ACCESSIBILITY */
-
-button,
-a,
-input,
-textarea,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
-
-:focus-visible {
-  outline: 2px solid #FFE58A;
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    width: 100%;
+    padding: 3px;
+    font-size: 12px;
   }
 }
