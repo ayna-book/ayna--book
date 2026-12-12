@@ -1,16 +1,15 @@
 /**
- * ============================================================================
- * AYNA BOOK — MAIN APPLICATION ORCHESTRATOR (main.js)
- * Global Social Media Super App • ES Module Entry Point
- * Theme & Architecture: Pure Black (#000000), White (#FFFFFF), Gold (#D4AF37)
- * ============================================================================
+ * AYNA BOOK — MAIN APPLICATION ORCHESTRATOR
+ * Version: 2026.2.0
+ * 15 Pages + Smart Four-Way Swipe
  */
 
 const AYNA_CONFIG = Object.freeze({
   appName: "AYNA BOOK",
-  version: "2026.1.0",
+  version: "2026.2.0",
   totalPages: 15,
   defaultPage: 0,
+
   coldFiles: [
     "./ayna_unified_cold.json",
     "./ayna-cold-bundle.json",
@@ -19,6 +18,7 @@ const AYNA_CONFIG = Object.freeze({
     "./ayna-desktop-ai-cold.json",
     "./ayna_mobile_ai_cold.json"
   ],
+
   optionalModules: [
     "./post-upload.js",
     "./firebase-init.js",
@@ -34,25 +34,27 @@ const AYNA_CONFIG = Object.freeze({
     "./translator.js",
     "./update.js"
   ],
+
   storageKeys: {
     page: "ayna_book_active_page",
+    legacyPage: "ayna_active_page_v1",
     appFontScale: "ayna_book_app_font_scale",
     postFontScale: "ayna_book_post_font_scale",
     coldCache: "ayna_book_cold_bundle_cache",
-    moduleReport: "ayna_book_module_report"
+    moduleReport: "ayna_book_module_report",
+    swipe: "ayna_book_swipe_enabled"
   }
 });
 
-/**
- * Shared Application State & Event Bridge
- */
 export const aynaApp = {
   config: AYNA_CONFIG,
+
   state: {
     currentPage: 0,
     appFontScale: 1,
     postFontScale: 1,
-    isOnline: typeof navigator !== "undefined" ? navigator.onLine : true,
+    swipeEnabled: true,
+    isOnline: navigator.onLine,
     loadedModules: [],
     failedModules: [],
     coldData: null,
@@ -60,6 +62,10 @@ export const aynaApp = {
   },
 
   bridge: null,
+
+  /* =====================================================
+     1. FIREBASE / APPLICATION EVENT BRIDGE
+  ===================================================== */
 
   initBridge() {
     const existing = window.AYNA_FIREBASE_BRIDGE || {};
@@ -70,24 +76,39 @@ export const aynaApp = {
       ready: true,
       version: AYNA_CONFIG.version,
       app: this,
+
       on(eventName, handler) {
-        if (!listeners.has(eventName)) listeners.set(eventName, new Set());
+        if (!listeners.has(eventName)) {
+          listeners.set(eventName, new Set());
+        }
+
         listeners.get(eventName).add(handler);
+
         return () => listeners.get(eventName)?.delete(handler);
       },
+
       off(eventName, handler) {
         listeners.get(eventName)?.delete(handler);
       },
+
       emit(eventName, payload = {}) {
-        const detail = { ...payload, timestamp: Date.now() };
-        document.dispatchEvent(new CustomEvent(`ayna:${eventName}`, { detail }));
-        const set = listeners.get(eventName);
-        if (set) {
-          for (const fn of set) {
+        const detail = {
+          ...payload,
+          timestamp: Date.now()
+        };
+
+        document.dispatchEvent(
+          new CustomEvent(`ayna:${eventName}`, { detail })
+        );
+
+        const handlers = listeners.get(eventName);
+
+        if (handlers) {
+          for (const fn of handlers) {
             try {
               fn(detail);
-            } catch (err) {
-              console.warn(`[AYNA Bridge] Listener error on "${eventName}":`, err);
+            } catch (error) {
+              console.warn("[AYNA Bridge]", error);
             }
           }
         }
@@ -95,29 +116,73 @@ export const aynaApp = {
     };
 
     window.AYNA_FIREBASE_BRIDGE = this.bridge;
+
+    // Synchronize the existing index.html navigation state.
+    document.addEventListener("ayna:pageChanged", (event) => {
+      const page = Number(event.detail?.pageIndex);
+
+      if (
+        Number.isInteger(page) &&
+        page >= 0 &&
+        page < AYNA_CONFIG.totalPages
+      ) {
+        this.state.currentPage = page;
+
+        try {
+          localStorage.setItem(
+            AYNA_CONFIG.storageKeys.page,
+            String(page)
+          );
+          localStorage.setItem(
+            AYNA_CONFIG.storageKeys.legacyPage,
+            String(page)
+          );
+        } catch {}
+      }
+    });
   },
 
-  /* -------------------------------------------------------------------------
-     1. PERSISTENCE & FONT SCALING
-     ------------------------------------------------------------------------- */
+  /* =====================================================
+     2. PREFERENCES
+  ===================================================== */
+
   loadPreferences() {
     try {
-      const savedPage = Number(localStorage.getItem(AYNA_CONFIG.storageKeys.page));
-      if (!Number.isNaN(savedPage) && savedPage >= 0 && savedPage < AYNA_CONFIG.totalPages) {
-        this.state.currentPage = savedPage;
+      const savedPage =
+        localStorage.getItem(AYNA_CONFIG.storageKeys.page) ??
+        localStorage.getItem(AYNA_CONFIG.storageKeys.legacyPage);
+
+      const page = Number(savedPage);
+
+      if (
+        Number.isInteger(page) &&
+        page >= 0 &&
+        page < AYNA_CONFIG.totalPages
+      ) {
+        this.state.currentPage = page;
       }
 
-      const savedAppScale = Number(localStorage.getItem(AYNA_CONFIG.storageKeys.appFontScale));
-      if (!Number.isNaN(savedAppScale) && savedAppScale >= 0.8 && savedAppScale <= 1.5) {
-        this.state.appFontScale = savedAppScale;
+      const appScale = Number(
+        localStorage.getItem(AYNA_CONFIG.storageKeys.appFontScale)
+      );
+
+      if (appScale >= 0.8 && appScale <= 1.5) {
+        this.state.appFontScale = appScale;
       }
 
-      const savedPostScale = Number(localStorage.getItem(AYNA_CONFIG.storageKeys.postFontScale));
-      if (!Number.isNaN(savedPostScale) && savedPostScale >= 0.8 && savedPostScale <= 1.6) {
-        this.state.postFontScale = savedPostScale;
+      const postScale = Number(
+        localStorage.getItem(AYNA_CONFIG.storageKeys.postFontScale)
+      );
+
+      if (postScale >= 0.8 && postScale <= 1.6) {
+        this.state.postFontScale = postScale;
       }
-    } catch (err) {
-      console.warn("[AYNA main.js] Preference load fallback:", err);
+
+      this.state.swipeEnabled =
+        localStorage.getItem(AYNA_CONFIG.storageKeys.swipe) !== "false";
+
+    } catch (error) {
+      console.warn("[AYNA Preferences]", error);
     }
 
     this.applyFontScales();
@@ -125,17 +190,38 @@ export const aynaApp = {
 
   applyFontScales() {
     const root = document.documentElement;
-    root.style.setProperty("--app-font-scale", String(this.state.appFontScale));
-    root.style.setProperty("--ayna-app-font-scale", String(this.state.appFontScale));
-    root.style.setProperty("--post-font-scale", String(this.state.postFontScale));
-    root.style.setProperty("--ayna-post-font-scale", String(this.state.postFontScale));
+
+    root.style.setProperty(
+      "--app-font-scale",
+      String(this.state.appFontScale)
+    );
+
+    root.style.setProperty(
+      "--ayna-app-font-scale",
+      String(this.state.appFontScale)
+    );
+
+    root.style.setProperty(
+      "--post-font-scale",
+      String(this.state.postFontScale)
+    );
+
+    root.style.setProperty(
+      "--ayna-post-font-scale",
+      String(this.state.postFontScale)
+    );
 
     try {
-      localStorage.setItem(AYNA_CONFIG.storageKeys.appFontScale, String(this.state.appFontScale));
-      localStorage.setItem(AYNA_CONFIG.storageKeys.postFontScale, String(this.state.postFontScale));
-    } catch {
-      // Ignore storage quota errors
-    }
+      localStorage.setItem(
+        AYNA_CONFIG.storageKeys.appFontScale,
+        String(this.state.appFontScale)
+      );
+
+      localStorage.setItem(
+        AYNA_CONFIG.storageKeys.postFontScale,
+        String(this.state.postFontScale)
+      );
+    } catch {}
 
     this.bridge?.emit("fontScaleUpdated", {
       appFontScale: this.state.appFontScale,
@@ -146,6 +232,7 @@ export const aynaApp = {
   bindFontControls() {
     const bind = (id, fn) => {
       const el = document.getElementById(id);
+
       if (el && !el.dataset.aynaMainBound) {
         el.dataset.aynaMainBound = "true";
         el.addEventListener("click", fn);
@@ -153,12 +240,18 @@ export const aynaApp = {
     };
 
     bind("appFontInc", () => {
-      this.state.appFontScale = Math.min(1.4, Number((this.state.appFontScale + 0.05).toFixed(2)));
+      this.state.appFontScale = Math.min(
+        1.4,
+        Number((this.state.appFontScale + 0.05).toFixed(2))
+      );
       this.applyFontScales();
     });
 
     bind("appFontDec", () => {
-      this.state.appFontScale = Math.max(0.85, Number((this.state.appFontScale - 0.05).toFixed(2)));
+      this.state.appFontScale = Math.max(
+        0.85,
+        Number((this.state.appFontScale - 0.05).toFixed(2))
+      );
       this.applyFontScales();
     });
 
@@ -169,60 +262,90 @@ export const aynaApp = {
     });
 
     bind("postFontInc", () => {
-      this.state.postFontScale = Math.min(1.5, Number((this.state.postFontScale + 0.1).toFixed(2)));
+      this.state.postFontScale = Math.min(
+        1.5,
+        Number((this.state.postFontScale + 0.1).toFixed(2))
+      );
       this.applyFontScales();
     });
 
     bind("postFontDec", () => {
-      this.state.postFontScale = Math.max(0.8, Number((this.state.postFontScale - 0.1).toFixed(2)));
+      this.state.postFontScale = Math.max(
+        0.8,
+        Number((this.state.postFontScale - 0.1).toFixed(2))
+      );
       this.applyFontScales();
     });
   },
 
-  /* -------------------------------------------------------------------------
-     2. 15-PAGE NAVIGATION CONTROLLER
-     ------------------------------------------------------------------------- */
+  /* =====================================================
+     3. 15-PAGE NAVIGATION
+  ===================================================== */
+
   goToPage(pageIndex) {
-    const maxIdx = AYNA_CONFIG.totalPages - 1;
-    const target = Math.max(0, Math.min(maxIdx, Number(pageIndex) || 0));
+    const target = Math.max(
+      0,
+      Math.min(
+        AYNA_CONFIG.totalPages - 1,
+        Number(pageIndex) || 0
+      )
+    );
+
     this.state.currentPage = target;
 
     try {
-      localStorage.setItem(AYNA_CONFIG.storageKeys.page, String(target));
-    } catch {
-      // Ignore storage error
-    }
+      localStorage.setItem(
+        AYNA_CONFIG.storageKeys.page,
+        String(target)
+      );
 
-    const pages = document.querySelectorAll(".app-page");
-    pages.forEach((section) => {
-      const idx = Number(section.getAttribute("data-page-index"));
-      const isCurrent = idx === target;
-      section.classList.toggle("active-page", isCurrent);
-      section.hidden = !isCurrent;
-      section.setAttribute("aria-hidden", String(!isCurrent));
+      localStorage.setItem(
+        AYNA_CONFIG.storageKeys.legacyPage,
+        String(target)
+      );
+    } catch {}
+
+    document.querySelectorAll(".app-page").forEach((page) => {
+      const index = Number(page.getAttribute("data-page-index"));
+      const active = index === target;
+
+      page.classList.toggle("active-page", active);
+      page.hidden = !active;
+      page.setAttribute("aria-hidden", String(!active));
     });
 
     const indicator = document.getElementById("pageIndicator");
+
     if (indicator) {
-      const currentFormatted = String(target + 1).padStart(2, "0");
-      const totalFormatted = String(AYNA_CONFIG.totalPages).padStart(2, "0");
-      indicator.textContent = `${currentFormatted} / ${totalFormatted}`;
+      indicator.textContent =
+        `${String(target + 1).padStart(2, "0")} / ` +
+        `${String(AYNA_CONFIG.totalPages).padStart(2, "0")}`;
     }
 
-    document.querySelectorAll(".main-navigation .nav-button, .bottom-navigation button").forEach((btn) => {
-      const btnPage = Number(btn.getAttribute("data-page"));
-      btn.setAttribute("aria-pressed", String(btnPage === target));
+    document.querySelectorAll(
+      ".main-navigation .nav-button, " +
+      ".bottom-navigation button"
+    ).forEach((button) => {
+      const index = Number(button.getAttribute("data-page"));
+
+      button.setAttribute(
+        "aria-pressed",
+        String(index === target)
+      );
     });
 
-    document.querySelectorAll("#menuPanel button").forEach((btn) => {
-      btn.classList.toggle("active-menu-item", Number(btn.getAttribute("data-page")) === target);
+    document.querySelectorAll("#menuPanel button").forEach((button) => {
+      button.classList.toggle(
+        "active-menu-item",
+        Number(button.getAttribute("data-page")) === target
+      );
     });
 
-    // Close slide/grid menu panel cleanly
-    const menuPanel = document.getElementById("menuPanel");
+    const menu = document.getElementById("menuPanel");
     const menuButton = document.getElementById("menuButton");
-    if (menuPanel && menuButton) {
-      menuPanel.hidden = true;
+
+    if (menu && menuButton) {
+      menu.hidden = true;
       menuButton.setAttribute("aria-expanded", "false");
     }
 
@@ -234,67 +357,92 @@ export const aynaApp = {
   },
 
   nextPage() {
-    this.goToPage((this.state.currentPage + 1) % AYNA_CONFIG.totalPages);
+    this.goToPage(
+      (this.state.currentPage + 1) % AYNA_CONFIG.totalPages
+    );
   },
 
   prevPage() {
-    this.goToPage((this.state.currentPage - 1 + AYNA_CONFIG.totalPages) % AYNA_CONFIG.totalPages);
+    this.goToPage(
+      (this.state.currentPage - 1 + AYNA_CONFIG.totalPages) %
+      AYNA_CONFIG.totalPages
+    );
   },
 
   bindNavigation() {
     const menuButton = document.getElementById("menuButton");
     const menuPanel = document.getElementById("menuPanel");
 
-    if (menuButton && menuPanel && !menuButton.dataset.aynaMainMenuBound) {
+    if (
+      menuButton &&
+      menuPanel &&
+      !menuButton.dataset.aynaMainMenuBound
+    ) {
       menuButton.dataset.aynaMainMenuBound = "true";
-      menuButton.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-        menuButton.setAttribute("aria-expanded", String(!isOpen));
-        menuPanel.hidden = isOpen;
+
+      menuButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+
+        const open =
+          menuButton.getAttribute("aria-expanded") === "true";
+
+        menuButton.setAttribute("aria-expanded", String(!open));
+        menuPanel.hidden = open;
       });
 
-      document.addEventListener("click", (ev) => {
-        if (!menuPanel.hidden && !menuPanel.contains(ev.target) && !menuButton.contains(ev.target)) {
+      document.addEventListener("click", (event) => {
+        if (
+          !menuPanel.hidden &&
+          !menuPanel.contains(event.target) &&
+          !menuButton.contains(event.target)
+        ) {
           menuPanel.hidden = true;
           menuButton.setAttribute("aria-expanded", "false");
         }
       });
     }
 
-    document.querySelectorAll("[data-page]").forEach((el) => {
-      if (!el.dataset.aynaMainNavBound) {
-        el.dataset.aynaMainNavBound = "true";
-        el.addEventListener("click", () => {
-          const p = Number(el.getAttribute("data-page"));
-          this.goToPage(p);
-        });
-      }
+    document.querySelectorAll("[data-page]").forEach((element) => {
+      if (element.dataset.aynaMainNavBound) return;
+
+      element.dataset.aynaMainNavBound = "true";
+
+      element.addEventListener("click", () => {
+        this.goToPage(
+          Number(element.getAttribute("data-page"))
+        );
+      });
     });
 
-    const prevBtn = document.getElementById("previousPage");
-    if (prevBtn && !prevBtn.dataset.aynaMainPrevBound) {
-      prevBtn.dataset.aynaMainPrevBound = "true";
-      prevBtn.addEventListener("click", () => this.prevPage());
+    const prev = document.getElementById("previousPage");
+
+    if (prev && !prev.dataset.aynaMainPrevBound) {
+      prev.dataset.aynaMainPrevBound = "true";
+      prev.addEventListener("click", () => this.prevPage());
     }
 
-    const nextBtn = document.getElementById("nextPage");
-    if (nextBtn && !nextBtn.dataset.aynaMainNextBound) {
-      nextBtn.dataset.aynaMainNextBound = "true";
-      nextBtn.addEventListener("click", () => this.nextPage());
+    const next = document.getElementById("nextPage");
+
+    if (next && !next.dataset.aynaMainNextBound) {
+      next.dataset.aynaMainNextBound = "true";
+      next.addEventListener("click", () => this.nextPage());
     }
 
-    // Alt + Left / Alt + Right page switching
     if (!document.body.dataset.aynaMainKeysBound) {
       document.body.dataset.aynaMainKeysBound = "true";
-      document.addEventListener("keydown", (e) => {
-        if (e.altKey && e.key === "ArrowRight") {
-          e.preventDefault();
+
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey && event.key === "ArrowRight") {
+          event.preventDefault();
           this.nextPage();
-        } else if (e.altKey && e.key === "ArrowLeft") {
-          e.preventDefault();
+        } else if (event.altKey && event.key === "ArrowLeft") {
+          event.preventDefault();
           this.prevPage();
-        } else if (e.key === "Escape" && menuPanel && !menuPanel.hidden) {
+        } else if (
+          event.key === "Escape" &&
+          menuPanel &&
+          !menuPanel.hidden
+        ) {
           menuPanel.hidden = true;
           menuButton?.setAttribute("aria-expanded", "false");
         }
@@ -304,36 +452,197 @@ export const aynaApp = {
     this.goToPage(this.state.currentPage);
   },
 
-  /* -------------------------------------------------------------------------
-     3. DYNAMIC MODULE LOADER (./post-upload.js & PROJECT MODULES)
-     ------------------------------------------------------------------------- */
+  /* =====================================================
+     4. SMART FOUR-WAY SWIPE
+  ===================================================== */
+
+  setupSmartSwipe() {
+    const viewport = document.getElementById("pageViewport");
+
+    if (!viewport || viewport.dataset.aynaSwipeBound) return;
+
+    viewport.dataset.aynaSwipeBound = "true";
+
+    const threshold = 65;
+    const maxDuration = 700;
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let tracking = false;
+
+    const excluded = (target) => {
+      return Boolean(
+        target.closest(
+          "button, a, input, textarea, select, label, " +
+          "video, audio, [contenteditable='true'], " +
+          ".media-upload-item"
+        )
+      );
+    };
+
+    viewport.addEventListener("touchstart", (event) => {
+      if (
+        !this.state.swipeEnabled ||
+        event.touches.length !== 1 ||
+        excluded(event.target)
+      ) {
+        tracking = false;
+        return;
+      }
+
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+      startTime = Date.now();
+      tracking = true;
+    }, { passive: true });
+
+    viewport.addEventListener("touchend", (event) => {
+      if (!tracking || !this.state.swipeEnabled) {
+        tracking = false;
+        return;
+      }
+
+      tracking = false;
+
+      if (!event.changedTouches.length) return;
+
+      const endX = event.changedTouches[0].clientX;
+      const endY = event.changedTouches[0].clientY;
+
+      const dx = endX - startX;
+      const dy = endY - startY;
+
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (Date.now() - startTime > maxDuration) return;
+
+      if (Math.max(absX, absY) < threshold) return;
+
+      // Left / Right navigation
+      if (absX > absY * 1.25) {
+        if (dx < 0) {
+          this.nextPage();
+        } else {
+          this.prevPage();
+        }
+
+        return;
+      }
+
+      // Up / Down navigation only at scroll boundaries
+      if (absY > absX * 1.5) {
+        const atTop = window.scrollY <= 2;
+
+        const atBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 2;
+
+        if (dy < 0 && atBottom) {
+          this.nextPage();
+        } else if (dy > 0 && atTop) {
+          this.prevPage();
+        }
+      }
+    }, { passive: true });
+
+    viewport.addEventListener("touchcancel", () => {
+      tracking = false;
+    }, { passive: true });
+
+    this.updateSwipeControl();
+  },
+
+  updateSwipeControl() {
+    const panel = document.getElementById("profilePanel");
+
+    if (!panel) return;
+
+    let button = document.getElementById("aynaSwipeToggle");
+
+    if (!button) {
+      button = document.createElement("button");
+
+      button.type = "button";
+      button.id = "aynaSwipeToggle";
+      button.className = "gold-button";
+      button.style.gridColumn = "1 / -1";
+      button.style.width = "100%";
+
+      panel.appendChild(button);
+    }
+
+    button.textContent = this.state.swipeEnabled
+      ? "👆 Smart Swipe: ON — বন্ধ করতে চাপ দিন"
+      : "👆 Smart Swipe: OFF — চালু করতে চাপ দিন";
+
+    button.setAttribute(
+      "aria-pressed",
+      String(this.state.swipeEnabled)
+    );
+
+    if (!button.dataset.aynaSwipeToggleBound) {
+      button.dataset.aynaSwipeToggleBound = "true";
+
+      button.addEventListener("click", () => {
+        this.state.swipeEnabled = !this.state.swipeEnabled;
+
+        try {
+          localStorage.setItem(
+            AYNA_CONFIG.storageKeys.swipe,
+            String(this.state.swipeEnabled)
+          );
+        } catch (error) {
+          console.warn("[AYNA Swipe]", error);
+        }
+
+        this.updateSwipeControl();
+
+        this.bridge?.emit("swipeSettingChanged", {
+          enabled: this.state.swipeEnabled
+        });
+      });
+    }
+  },
+
+  /* =====================================================
+     5. DYNAMIC MODULE LOADER
+  ===================================================== */
+
   async loadModuleSafely(modulePath) {
     try {
-      const mod = await import(modulePath);
+      const module = await import(modulePath);
+
       this.state.loadedModules.push(modulePath);
-      if (mod && typeof mod.init === "function") {
-        await mod.init(this);
+
+      if (typeof module?.init === "function") {
+        await module.init(this);
       }
+
       this.bridge?.emit("moduleLoaded", { modulePath });
-      return mod;
-    } catch (err) {
+
+      return module;
+
+    } catch (error) {
       this.state.failedModules.push({
         modulePath,
-        reason: err?.message || "Not available in current build"
+        reason: error?.message || "Module unavailable"
       });
+
+      console.warn("[AYNA Module]", modulePath, error);
+
       return null;
     }
   },
 
   async loadProjectModules() {
-    // Prioritize ./post-upload.js first as specified by project architecture
     await this.loadModuleSafely("./post-upload.js");
 
-    // Load remaining optional modules concurrently without blocking UI
     await Promise.allSettled(
       AYNA_CONFIG.optionalModules
-        .filter((m) => m !== "./post-upload.js")
-        .map((m) => this.loadModuleSafely(m))
+        .filter((module) => module !== "./post-upload.js")
+        .map((module) => this.loadModuleSafely(module))
     );
 
     try {
@@ -345,9 +654,7 @@ export const aynaApp = {
           checkedAt: new Date().toISOString()
         })
       );
-    } catch {
-      // Ignore storage error
-    }
+    } catch {}
 
     this.bridge?.emit("modulesReady", {
       loaded: this.state.loadedModules,
@@ -355,9 +662,10 @@ export const aynaApp = {
     });
   },
 
-  /* -------------------------------------------------------------------------
-     4. COLD JSON FALLBACK & SYNC ENGINE
-     ------------------------------------------------------------------------- */
+  /* =====================================================
+     6. COLD JSON FALLBACK & SYNC
+  ===================================================== */
+
   async loadColdFallbackData() {
     const merged = {
       sourcesLoaded: [],
@@ -366,100 +674,159 @@ export const aynaApp = {
 
     for (const file of AYNA_CONFIG.coldFiles) {
       try {
-        const res = await fetch(file, { cache: "no-store" });
-        if (!res.ok) continue;
-        const json = await res.json();
+        const response = await fetch(file, {
+          cache: "no-store"
+        });
+
+        if (!response.ok) continue;
+
+        const json = await response.json();
+
         const key = file.replace(/^\.\/|\.json$/g, "");
+
         merged[key] = json;
         merged.sourcesLoaded.push(file);
+
       } catch {
-        // Cold JSON file optional if not yet created in repo
+        // Optional fallback file
       }
     }
 
-    if (merged.sourcesLoaded.length > 0) {
+    if (merged.sourcesLoaded.length) {
       this.state.coldData = merged;
+
       try {
-        localStorage.setItem(AYNA_CONFIG.storageKeys.coldCache, JSON.stringify(merged));
-      } catch {
-        // Ignore storage quota issues
-      }
+        localStorage.setItem(
+          AYNA_CONFIG.storageKeys.coldCache,
+          JSON.stringify(merged)
+        );
+      } catch {}
     } else {
       try {
-        const cached = localStorage.getItem(AYNA_CONFIG.storageKeys.coldCache);
-        if (cached) this.state.coldData = JSON.parse(cached);
+        const cached = localStorage.getItem(
+          AYNA_CONFIG.storageKeys.coldCache
+        );
+
+        this.state.coldData = cached ? JSON.parse(cached) : null;
+
       } catch {
         this.state.coldData = null;
       }
     }
 
-    this.bridge?.emit("coldDataSynced", { coldData: this.state.coldData });
+    this.bridge?.emit("coldDataSynced", {
+      coldData: this.state.coldData
+    });
+
     return this.state.coldData;
   },
 
-  /* -------------------------------------------------------------------------
-     5. CONNECTIVITY, CLOCK & GLOBAL ERROR GUARDS
-     ------------------------------------------------------------------------- */
+  /* =====================================================
+     7. NETWORK, CLOCK & QUICK SYNC
+  ===================================================== */
+
   bindConnectivityAndClock() {
     const updateStatus = () => {
       this.state.isOnline = navigator.onLine;
-      const textEl = document.getElementById("networkStatusText");
-      if (textEl) {
-        textEl.textContent = this.state.isOnline
+
+      const element = document.getElementById("networkStatusText");
+
+      if (element) {
+        element.textContent = this.state.isOnline
           ? "Online • Cold Sync Ready"
           : "Offline • Cold JSON Fallback";
       }
-      this.bridge?.emit("connectivityChanged", { online: this.state.isOnline });
+
+      this.bridge?.emit("connectivityChanged", {
+        online: this.state.isOnline
+      });
     };
 
     updateStatus();
+
     window.addEventListener("online", updateStatus);
     window.addEventListener("offline", updateStatus);
 
-    const quickSyncBtn = document.getElementById("btnQuickSync");
-    if (quickSyncBtn && !quickSyncBtn.dataset.aynaSyncBound) {
-      quickSyncBtn.dataset.aynaSyncBound = "true";
-      quickSyncBtn.addEventListener("click", async () => {
-        const statusEl = document.getElementById("uploadStatus");
-        if (statusEl) statusEl.textContent = "🔄 Cold JSON ও মডিউল সিঙ্ক চলছে...";
+    const syncButton = document.getElementById("btnQuickSync");
+
+    if (syncButton && !syncButton.dataset.aynaSyncBound) {
+      syncButton.dataset.aynaSyncBound = "true";
+
+      syncButton.addEventListener("click", async () => {
+        const status = document.getElementById("uploadStatus");
+
+        if (status) {
+          status.textContent = "🔄 সিঙ্ক চলছে...";
+        }
+
         await this.loadColdFallbackData();
-        if (statusEl) {
-          const count = this.state.coldData?.sourcesLoaded?.length || 0;
-          statusEl.textContent = `✓ সিঙ্ক সম্পন্ন (${count} Cold JSON সোর্স যাচাইকৃত)।`;
+
+        if (status) {
+          const count =
+            this.state.coldData?.sourcesLoaded?.length || 0;
+
+          status.textContent =
+            `✓ সিঙ্ক সম্পন্ন (${count} Cold JSON সোর্স)।`;
         }
       });
     }
 
-    const clockEl = document.getElementById("clockHeaderPill");
-    if (clockEl) {
+    const clock = document.getElementById("clockHeaderPill");
+
+    if (clock) {
       const renderClock = () => {
-        clockEl.textContent = "🕒 " + new Date().toLocaleTimeString("bn-BD");
+        clock.textContent =
+          "🕒 " + new Date().toLocaleTimeString("bn-BD");
       };
+
       renderClock();
       setInterval(renderClock, 1000);
     }
   },
 
+  /* =====================================================
+     8. GLOBAL ERROR HANDLING
+  ===================================================== */
+
   bindGlobalErrorGuards() {
+    if (window.aynaGlobalErrorBound) return;
+
+    window.aynaGlobalErrorBound = true;
+
     window.addEventListener("error", (event) => {
-      console.warn("[AYNA BOOK Global Error]:", event.message || event.error);
+      console.warn(
+        "[AYNA BOOK Global Error]",
+        event.message || event.error
+      );
     });
 
     window.addEventListener("unhandledrejection", (event) => {
-      console.warn("[AYNA BOOK Unhandled Promise]:", event.reason);
+      console.warn(
+        "[AYNA BOOK Promise Error]",
+        event.reason
+      );
     });
   },
 
-  /* -------------------------------------------------------------------------
-     6. BOOTSTRAP LIFECYCLE
-     ------------------------------------------------------------------------- */
+  /* =====================================================
+     9. APPLICATION STARTUP
+  ===================================================== */
+
   async start() {
+    if (this.state.started) return;
+
+    this.state.started = true;
+
     this.bindGlobalErrorGuards();
     this.initBridge();
     this.loadPreferences();
+
     this.bindNavigation();
     this.bindFontControls();
     this.bindConnectivityAndClock();
+
+    this.setupSmartSwipe();
+    this.updateSwipeControl();
 
     await this.loadColdFallbackData();
     await this.loadProjectModules();
@@ -472,11 +839,18 @@ export const aynaApp = {
   }
 };
 
-// Expose global reference for debugging and external scripts
+/* =====================================================
+   GLOBAL APPLICATION REFERENCE
+===================================================== */
+
 window.aynaApp = aynaApp;
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => aynaApp.start(), { once: true });
+  document.addEventListener(
+    "DOMContentLoaded",
+    () => aynaApp.start(),
+    { once: true }
+  );
 } else {
   aynaApp.start();
 }
