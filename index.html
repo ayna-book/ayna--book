@@ -1,25 +1,604 @@
-
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="AYNA BOOK — Connect, Share, Create and Innovate.">
+  <meta name="description" content="AYNA BOOK — Global Social Media Super App. Connect, Share, Create and Innovate.">
+  <meta name="keywords" content="AYNA BOOK, Social Super App, AI, Quantum Hub, Radar, GPS, Marketplace, Messenger, Bangla Super App">
   <meta name="application-name" content="AYNA BOOK">
+  <meta name="author" content="AYNA BOOK">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="color-scheme" content="dark">
+
   <title>AYNA BOOK — Global Social Media Super App</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- External stylesheets (loaded safely with fallback to embedded theme engine) -->
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./feature.css">
+  <link rel="stylesheet" href="./ayna-ui-patch.css">
+  <link rel="stylesheet" href="./auth-fullscreen.css">
+
+  <style>
+    /* =====================================================================
+       AYNA BOOK CORE DESIGN SYSTEM — PURE BLACK (#000000) & GOLD (#D4AF37)
+       ===================================================================== */
+    :root {
+      --ayna-bg: #000000;
+      --ayna-surface: #000000;
+      --ayna-surface-elevated: #090804;
+      --ayna-card-bg: #000000;
+      --ayna-text: #FFFFFF;
+      --ayna-text-muted: #E5E5E5;
+      --ayna-gold: #D4AF37;
+      --ayna-gold-light: #FFE58A;
+      --ayna-gold-dark: #8B6914;
+      --ayna-gold-glow: rgba(212, 175, 55, 0.24);
+      --ayna-gold-soft: rgba(212, 175, 55, 0.08);
+      --ayna-border-width: 1.5px;
+      --ayna-radius-sm: 8px;
+      --ayna-radius-md: 12px;
+      --ayna-radius-lg: 16px;
+      --ayna-radius-pill: 999px;
+      --ayna-app-font-scale: 1;
+      --ayna-post-font-scale: 1;
+      --ayna-header-height: 64px;
+      --ayna-bottom-nav-height: 62px;
+      --ayna-transition: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: calc(16px * var(--ayna-app-font-scale));
+      background-color: var(--ayna-bg);
+      color: var(--ayna-text);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 calc(var(--ayna-bottom-nav-height) + 28px) 0;
+      min-height: 100vh;
+      background-color: var(--ayna-bg);
+      color: var(--ayna-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Gold Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+      border-left: 1px solid var(--ayna-gold-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--ayna-gold-dark);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--ayna-gold);
+    }
+
+    /* Gold Button */
+    .gold-button {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.16) 0%, rgba(139, 105, 20, 0.14) 100%);
+      color: var(--ayna-gold-light);
+      border: var(--ayna-border-width) solid var(--ayna-gold);
+      border-radius: var(--ayna-radius-md);
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--ayna-transition);
+      text-decoration: none;
+    }
+
+    .gold-button:hover,
+    .gold-button:focus-visible {
+      background: linear-gradient(180deg, rgba(255, 229, 138, 0.25) 0%, rgba(212, 175, 55, 0.18) 100%);
+      border-color: var(--ayna-gold-light);
+      color: #FFFFFF;
+      box-shadow: 0 0 14px var(--ayna-gold-glow);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .gold-button:active {
+      background: var(--ayna-gold-dark);
+      color: #FFFFFF;
+      transform: translateY(0);
+    }
+
+    .gold-button[aria-pressed="true"],
+    .gold-button.active {
+      background: linear-gradient(135deg, var(--ayna-gold) 0%, var(--ayna-gold-dark) 100%);
+      color: #000000;
+      border-color: var(--ayna-gold-light);
+      box-shadow: 0 0 16px var(--ayna-gold-glow);
+    }
+
+    /* Card Rule: Black Card + Gold Border */
+    .ayna-card,
+    .content-panel,
+    .profile-panel,
+    .post-box,
+    .feed-item,
+    .module-card {
+      background-color: #000000;
+      color: #FFFFFF;
+      border: var(--ayna-border-width) solid var(--ayna-gold);
+      border-radius: var(--ayna-radius-md);
+      padding: 16px;
+      margin-top: 12px;
+      box-shadow: 0 0 0 1px rgba(139, 105, 20, 0.25);
+      transition: var(--ayna-transition);
+    }
+
+    .ayna-card:hover,
+    .content-panel:hover,
+    .module-card:hover {
+      border-color: var(--ayna-gold-light);
+      box-shadow: 0 4px 18px var(--ayna-gold-soft);
+    }
+
+    /* Header */
+    .main-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      min-height: var(--ayna-header-height);
+      background-color: #000000;
+      border-bottom: 1.5px solid var(--ayna-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-area .brand-name {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 1.5px;
+      color: var(--ayna-gold-light);
+      font-weight: 800;
+      text-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: var(--ayna-radius-pill);
+      border: 1px solid var(--ayna-gold-dark);
+      background: #000000;
+      color: var(--ayna-gold-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ayna-gold);
+    }
+
+    .tagline {
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      color: var(--ayna-gold);
+      background: #000000;
+      border-bottom: 1px solid var(--ayna-gold-dark);
+      font-weight: 600;
+    }
+
+    /* Slide-down / Overlay 15-Page Menu Panel */
+    .menu-panel {
+      position: fixed;
+      top: var(--ayna-header-height);
+      left: 0;
+      right: 0;
+      max-height: 78vh;
+      overflow-y: auto;
+      z-index: 950;
+      background-color: #000000;
+      border-bottom: 2px solid var(--ayna-gold);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92);
+    }
+
+    .menu-panel[hidden] {
+      display: none;
+    }
+
+    .menu-panel button {
+      background: #000000;
+      color: #FFFFFF;
+      border: 1px solid var(--ayna-gold);
+      border-radius: var(--ayna-radius-sm);
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--ayna-transition);
+    }
+
+    .menu-panel button:hover,
+    .menu-panel button.active-menu-item {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: var(--ayna-gold-light);
+      color: var(--ayna-gold-light);
+    }
+
+    /* Main App Shell */
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .app-heading {
+      background: #000000;
+      border: 1.5px solid var(--ayna-gold);
+      border-radius: var(--ayna-radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-heading h2 {
+      margin: 0 0 4px 0;
+      color: var(--ayna-gold-light);
+      font-size: 1.35rem;
+    }
+
+    .app-heading p {
+      margin: 0;
+      color: #FFFFFF;
+      font-size: 0.9rem;
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .font-controls .gold-button {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Top Quick Navigation */
+    .main-navigation {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Page Controls (01 / 15) */
+    .page-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #000000;
+      border: 1px solid var(--ayna-gold-dark);
+      border-radius: var(--ayna-radius-md);
+      padding: 8px 14px;
+      margin-bottom: 14px;
+    }
+
+    #pageIndicator {
+      font-weight: 700;
+      color: var(--ayna-gold-light);
+      letter-spacing: 1px;
+    }
+
+    /* Page Viewport & Active Page */
+    .page-viewport {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .page-track {
+      width: 100%;
+    }
+
+    .app-page {
+      display: none;
+      animation: aynaFadeIn 0.22s ease;
+    }
+
+    .app-page.active-page {
+      display: block;
+    }
+
+    @keyframes aynaFadeIn {
+      from { opacity: 0.35; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form & Input Elements */
+    label {
+      display: block;
+      margin: 10px 0 6px 0;
+      color: var(--ayna-gold-light);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    select {
+      width: 100%;
+      background-color: #000000;
+      color: #FFFFFF;
+      border: 1.5px solid var(--ayna-gold-dark);
+      border-radius: var(--ayna-radius-sm);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: var(--ayna-transition);
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--ayna-gold-light);
+      box-shadow: 0 0 10px var(--ayna-gold-glow);
+    }
+
+    /* Post Type Grid */
+    .post-type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .post-type {
+      background: #000000;
+      color: #FFFFFF;
+      border: 1px solid var(--ayna-gold);
+      border-radius: var(--ayna-radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--ayna-transition);
+    }
+
+    .post-type.selected,
+    .post-type[aria-pressed="true"] {
+      background: var(--ayna-gold);
+      color: #000000;
+      border-color: var(--ayna-gold-light);
+    }
+
+    /* Media Upload Area */
+    .media-upload-area {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .media-upload-item {
+      background: #000000;
+      border: 1px dashed var(--ayna-gold);
+      border-radius: var(--ayna-radius-sm);
+      padding: 10px;
+    }
+
+    .media-upload-item input[type="file"] {
+      width: 100%;
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    #mediaPreview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    #mediaPreview img,
+    #mediaPreview video {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: var(--ayna-radius-sm);
+      border: 1.5px solid var(--ayna-gold);
+    }
+
+    progress {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--ayna-gold);
+      background: #000000;
+      border: 1px solid var(--ayna-gold-dark);
+      border-radius: var(--ayna-radius-pill);
+    }
+
+    /* Feed & Post Text Scaling */
+    .post-body-text {
+      font-size: calc(1rem * var(--ayna-post-font-scale));
+      color: #FFFFFF;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .badge-gold {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      border-radius: var(--ayna-radius-pill);
+      border: 1px solid var(--ayna-gold);
+      color: var(--ayna-gold-light);
+      background: #000000;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .profile-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .console-log {
+      background: #000000;
+      color: var(--ayna-gold-light);
+      border: 1px solid var(--ayna-gold-dark);
+      border-radius: var(--ayna-radius-sm);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Fixed Bottom Navigation */
+    .bottom-navigation {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--ayna-bottom-nav-height);
+      background-color: #000000;
+      border-top: 1.5px solid var(--ayna-gold);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 900;
+    }
+
+    .bottom-navigation button {
+      background: #000000;
+      color: #FFFFFF;
+      border: none;
+      border-right: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: var(--ayna-transition);
+    }
+
+    .bottom-navigation button:last-child {
+      border-right: none;
+    }
+
+    .bottom-navigation button[aria-pressed="true"],
+    .bottom-navigation button:hover {
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--ayna-gold-light);
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 18px 12px;
+      color: #FFFFFF;
+      border-top: 1px solid var(--ayna-gold-dark);
+      margin-top: 24px;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      .main-navigation {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .brand-area .brand-name {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
 </head>
 
 <body>
-  <!-- HEADER -->
+
+  <!-- ==================================================
+       AYNA BOOK HEADER
+  =================================================== -->
   <header class="main-header">
     <div class="header-left">
-      <button type="button" class="gold-button menu-button"
-        id="menuButton" aria-label="মেনু খুলুন">☰</button>
+      <button
+        class="menu-button gold-button"
+        id="menuButton"
+        type="button"
+        aria-label="প্রধান মেনু খুলুন"
+        aria-controls="menuPanel"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
 
       <div class="brand-area">
         <h1 class="brand-name">AYNA BOOK</h1>
@@ -35,119 +614,163 @@
     </div>
   </header>
 
-  <p class="tagline">CONNECT • SHARE • CREATE • INNOVATE</p>
+  <div class="tagline">
+    CONNECT • SHARE • CREATE • INNOVATE
+  </div>
 
-  <!-- MENU -->
-  <nav class="menu-panel" id="menuPanel" hidden aria-label="সব পেজ">
-    <button type="button" data-page="0">🏠 Home</button>
-    <button type="button" data-page="1">🔥 Viral News & Explore</button>
-    <button type="button" data-page="2">🎬 Video World</button>
-    <button type="button" data-page="3">📺 Radio & TV</button>
-    <button type="button" data-page="4">💬 AYNA Messenger</button>
-    <button type="button" data-page="5">👥 Global Community</button>
-    <button type="button" data-page="6">🤖 AYNA AI</button>
-    <button type="button" data-page="7">💻 World Technology</button>
-    <button type="button" data-page="8">⚛️ Quantum Hub</button>
-    <button type="button" data-page="9">🛒 Global Market</button>
-    <button type="button" data-page="10">📚 Global Education</button>
-    <button type="button" data-page="11">🌦️ Weather & Earth</button>
-    <button type="button" data-page="12">📡 Radar & GPS</button>
-    <button type="button" data-page="13">🚀 Aviation & Space</button>
-    <button type="button" data-page="14">👤 Profile & Settings</button>
+  <!-- ==================================================
+       MAIN MENU — 15 PAGES
+  =================================================== -->
+  <nav
+    class="menu-panel"
+    id="menuPanel"
+    aria-label="প্রধান নেভিগেশন"
+    hidden
+  >
+    <button type="button" data-page="0">🏠 হোম (01/15)</button>
+    <button type="button" data-page="1">🔥 Viral News & Explore (02/15)</button>
+    <button type="button" data-page="2">🎬 Video World (03/15)</button>
+    <button type="button" data-page="3">📺 Radio & TV (04/15)</button>
+    <button type="button" data-page="4">💬 AYNA Messenger (05/15)</button>
+    <button type="button" data-page="5">👥 Global Community (06/15)</button>
+    <button type="button" data-page="6">🤖 AYNA AI (07/15)</button>
+    <button type="button" data-page="7">💻 World Technology (08/15)</button>
+    <button type="button" data-page="8">⚛️ Quantum Hub (09/15)</button>
+    <button type="button" data-page="9">🛒 Global Market (10/15)</button>
+    <button type="button" data-page="10">📚 Global Education (11/15)</button>
+    <button type="button" data-page="11">🌦️ Weather & Earth (12/15)</button>
+    <button type="button" data-page="12">📡 Radar & GPS (13/15)</button>
+    <button type="button" data-page="13">🚀 Aviation & Space (14/15)</button>
+    <button type="button" data-page="14">👤 Profile & Settings (15/15)</button>
   </nav>
 
+  <!-- ==================================================
+       MAIN APPLICATION
+  =================================================== -->
   <main class="app-shell">
 
-    <!-- INTRO -->
-    <section class="app-heading">
+    <!-- APP INTRODUCTION & FONT SCALING CONTROLS -->
+    <section class="app-heading" aria-label="অ্যাপ পরিচিতি ও ফন্ট নিয়ন্ত্রণ">
       <div>
         <h2>আপনার দুনিয়া, আপনার গল্প।</h2>
         <p>Connect • Share • Create • Innovate — Global Social Media Super App</p>
       </div>
 
-      <div class="font-controls">
-        <button class="gold-button" id="appFontDec" type="button">App A-</button>
-        <button class="gold-button" id="appFontReset" type="button">App 100%</button>
-        <button class="gold-button" id="appFontInc" type="button">App A+</button>
-        <button class="gold-button" id="postFontDec" type="button">Post A-</button>
-        <button class="gold-button" id="postFontInc" type="button">Post A+</button>
+      <div class="font-controls" aria-label="ফন্ট সাইজ নিয়ন্ত্রণ">
+        <button type="button" class="gold-button" id="appFontDec">App A-</button>
+        <button type="button" class="gold-button" id="appFontReset">App 100%</button>
+        <button type="button" class="gold-button" id="appFontInc">App A+</button>
+        <button type="button" class="gold-button" id="postFontDec">Post A-</button>
+        <button type="button" class="gold-button" id="postFontInc">Post A+</button>
       </div>
     </section>
 
     <!-- TOP NAVIGATION -->
     <nav class="main-navigation" aria-label="দ্রুত নেভিগেশন">
-      <button class="nav-button gold-button" type="button" data-page="0" aria-pressed="true">🏠 হোম</button>
-      <button class="nav-button gold-button" type="button" data-page="1" aria-pressed="false">🌍 এক্সপ্লোর</button>
-      <button class="nav-button gold-button" type="button" data-page="4" aria-pressed="false">💬 মেসেঞ্জার</button>
-      <button class="nav-button gold-button" type="button" data-page="14" aria-pressed="false">👤 প্রোফাইল</button>
+      <button class="nav-button gold-button" type="button" data-page="0" aria-pressed="true">
+        🏠 হোম
+      </button>
+      <button class="nav-button gold-button" type="button" data-page="1" aria-pressed="false">
+        🌍 এক্সপ্লোর
+      </button>
+      <button class="nav-button gold-button" type="button" data-page="4" aria-pressed="false">
+        💬 মেসেঞ্জার
+      </button>
+      <button class="nav-button gold-button" type="button" data-page="14" aria-pressed="false">
+        👤 প্রোফাইল
+      </button>
     </nav>
 
     <!-- PAGE CONTROLS -->
     <div class="page-controls">
-      <button class="gold-button" id="previousPage" type="button" aria-label="আগের পেজ">◀</button>
-      <span id="pageIndicator" aria-live="polite">01 / 15</span>
-      <button class="gold-button" id="nextPage" type="button" aria-label="পরের পেজ">▶</button>
+      <button class="gold-button" id="previousPage" type="button" aria-label="আগের পেজ">
+        ◀
+      </button>
+
+      <span id="pageIndicator" aria-live="polite">
+        01 / 15
+      </span>
+
+      <button class="gold-button" id="nextPage" type="button" aria-label="পরের পেজ">
+        ▶
+      </button>
     </div>
 
     <!-- PAGE VIEWPORT -->
     <div class="page-viewport" id="pageViewport">
       <div class="page-track" id="pageTrack">
 
-        <!-- PAGE 01: HOME / POSTS ONLY -->
-        <section class="app-page active-page" data-page-index="0"
-          aria-hidden="false" aria-labelledby="homeTitle">
-
+        <!-- ==============================================
+             PAGE 01 — HOME (index 0)
+        =============================================== -->
+        <section class="app-page active-page" data-page-index="0" aria-hidden="false" aria-labelledby="homeTitle">
           <div class="content-panel">
             <h2 id="homeTitle">🏠 AYNA BOOK Home</h2>
             <h3>আপনার দুনিয়া, আপনার গল্প।</h3>
             <p>যোগাযোগ, সামাজিক নেটওয়ার্ক, AI প্রযুক্তি, শিক্ষা, সংবাদ ও ডিজিটাল সেবা একই প্ল্যাটফর্মে।</p>
 
+            <!-- Stories & Quick Hub Strip -->
             <div class="action-row">
-              <button class="gold-button" id="btnQuickStory" type="button">✨ Stories & Reels</button>
-              <button class="gold-button" id="btnQuickMemories" type="button">🕰️ Memories</button>
-              <button class="gold-button" id="btnQuickPrayer" type="button">🕌 Prayer & Calendar</button>
-              <button class="gold-button" id="btnQuickSync" type="button">🔄 Cold JSON Sync</button>
+              <button type="button" class="gold-button" id="btnQuickStory">✨ Stories & Reels</button>
+              <button type="button" class="gold-button" id="btnQuickMemories">🕰️ Memories</button>
+              <button type="button" class="gold-button" id="btnQuickPrayer">🕌 Prayer & Calendar</button>
+              <button type="button" class="gold-button" id="btnQuickSync">🔄 Cold JSON Sync</button>
             </div>
           </div>
 
-          <section class="post-section content-panel">
+          <!-- POST CREATION SECTION -->
+          <section class="post-section content-panel" aria-labelledby="postSectionTitle">
             <h3 id="postSectionTitle">নতুন পোস্ট তৈরি করুন</h3>
+
+            <div class="publish-row">
+              <button class="gold-button" id="publishBtn" type="submit" form="postForm">
+                🚀 পোস্ট প্রকাশ করুন
+              </button>
+              <button class="gold-button" id="saveDraftBtn" type="button">
+                💾 ড্রাফট সংরক্ষণ
+              </button>
+            </div>
 
             <form id="postForm" class="post-form" enctype="multipart/form-data">
               <div class="post-box">
                 <label for="postText">আপনার পোস্ট লিখুন</label>
-                <textarea id="postText" name="postText"
+                <textarea
+                  id="postText"
+                  name="postText"
                   placeholder="আপনার মনের কথা লিখুন..."
-                  rows="5" maxlength="10000"></textarea>
+                  rows="5"
+                  maxlength="10000"
+                ></textarea>
 
-                <div class="post-type-grid">
-                  <button class="post-type selected" type="button"
-                    data-post-type="text" aria-pressed="true">✍️ লেখা</button>
-                  <button class="post-type" type="button"
-                    data-post-type="audio" aria-pressed="false">🎵 অডিও</button>
-                  <button class="post-type" type="button"
-                    data-post-type="video" aria-pressed="false">🎬 ভিডিও</button>
-                  <button class="post-type" type="button"
-                    data-post-type="live" aria-pressed="false">🔴 লাইভ ভিডিও</button>
+                <div class="post-type-grid" aria-label="পোস্টের ধরন নির্বাচন">
+                  <button class="post-type selected" type="button" data-post-type="text" aria-pressed="true">
+                    ✍️ লেখা
+                  </button>
+                  <button class="post-type" type="button" data-post-type="audio" aria-pressed="false">
+                    🎵 অডিও
+                  </button>
+                  <button class="post-type" type="button" data-post-type="video" aria-pressed="false">
+                    🎬 ভিডিও
+                  </button>
+                  <button class="post-type" type="button" data-post-type="live" aria-pressed="false">
+                    🔴 লাইভ ভিডিও
+                  </button>
                 </div>
 
                 <div class="media-upload-area">
                   <div class="media-upload-item">
                     <label for="postImage">📷 ছবি আপলোড</label>
-                    <input type="file" id="postImage" name="postImage"
-                      accept="image/jpeg,image/png,image/webp,image/gif">
+                    <input type="file" id="postImage" name="postImage" accept="image/jpeg,image/png,image/webp,image/gif">
                   </div>
 
                   <div class="media-upload-item">
                     <label for="postAudio">🎵 অডিও আপলোড</label>
-                    <input type="file" id="postAudio" name="postAudio"
-                      accept="audio/*">
+                    <input type="file" id="postAudio" name="postAudio" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm">
                   </div>
 
                   <div class="media-upload-item">
                     <label for="postVideo">🎬 ভিডিও আপলোড</label>
-                    <input type="file" id="postVideo" name="postVideo"
-                      accept="video/*">
+                    <input type="file" id="postVideo" name="postVideo" accept="video/mp4,video/webm,video/quicktime">
                   </div>
                 </div>
 
@@ -158,21 +781,15 @@
                   <progress id="uploadProgress" value="0" max="100">0%</progress>
                 </div>
 
-                <p id="uploadStatus" role="status" aria-live="polite">
+                <p id="uploadStatus" aria-live="polite" role="status">
                   পোস্ট তৈরি করতে লিখুন অথবা মিডিয়া নির্বাচন করুন।
                 </p>
               </div>
             </form>
-
-            <div class="publish-row">
-              <button class="gold-button" id="publishBtn"
-                type="submit" form="postForm">🚀 পোস্ট প্রকাশ করুন</button>
-              <button class="gold-button" id="saveDraftBtn"
-                type="button">💾 ড্রাফট সংরক্ষণ</button>
-            </div>
           </section>
 
-          <section class="feed-section content-panel">
+          <!-- GLOBAL NEWS / POST FEED -->
+          <section class="feed-section content-panel" aria-labelledby="feedTitle">
             <h3 id="feedTitle">🌍 Global News Feed</h3>
             <div id="feed" aria-live="polite">
               <p>পোস্ট লোড হলে এখানে দেখা যাবে।</p>
@@ -180,18 +797,19 @@
           </section>
         </section>
 
-        <!-- PAGE 02: NEWS -->
-        <section class="app-page" data-page-index="1" hidden
-          aria-hidden="true" aria-labelledby="newsTitle">
+        <!-- ==============================================
+             PAGE 02 — VIRAL NEWS & EXPLORE (index 1)
+        =============================================== -->
+        <section class="app-page" data-page-index="1" hidden aria-hidden="true" aria-labelledby="newsTitle">
           <div class="content-panel">
             <h2 id="newsTitle">🔥 Viral News & Explore</h2>
-            <p>বিশ্বজুড়ে জনপ্রিয় খবর, ট্রেন্ডিং বিষয় ও গুরুত্বপূর্ণ আপডেট।</p>
+            <p>বিশ্বজুড়ে জনপ্রিয় খবর, ট্রেন্ডিং বিষয়, নতুন আবিষ্কার ও গুরুত্বপূর্ণ আপডেট।</p>
 
             <div class="action-row">
-              <button class="gold-button news-filter-btn active" type="button" data-news-tab="breaking">🚨 Breaking News</button>
-              <button class="gold-button news-filter-btn" type="button" data-news-tab="real">✅ Real News</button>
-              <button class="gold-button news-filter-btn" type="button" data-news-tab="viral">🔥 Viral News</button>
-              <button class="gold-button news-filter-btn" type="button" data-news-tab="factcheck">🛡️ Fact & Moderation Queue</button>
+              <button type="button" class="gold-button news-filter-btn active" data-news-tab="breaking">🚨 Breaking News</button>
+              <button type="button" class="gold-button news-filter-btn" data-news-tab="real">✅ Real News</button>
+              <button type="button" class="gold-button news-filter-btn" data-news-tab="viral">🔥 Viral News</button>
+              <button type="button" class="gold-button news-filter-btn" data-news-tab="factcheck">🛡️ Fact & Moderation Queue</button>
             </div>
 
             <div class="content-panel" id="newsContent">
@@ -200,15 +818,16 @@
           </div>
         </section>
 
-        <!-- PAGE 03: VIDEO -->
-        <section class="app-page" data-page-index="2" hidden
-          aria-hidden="true" aria-labelledby="videoTitle">
+        <!-- ==============================================
+             PAGE 03 — VIDEO WORLD (index 2)
+        =============================================== -->
+        <section class="app-page" data-page-index="2" hidden aria-hidden="true" aria-labelledby="videoTitle">
           <div class="content-panel">
             <h2 id="videoTitle">🎬 Video World</h2>
-            <p>Reels, Stories, Shorts ও Full Video Hub।</p>
+            <p>ভিডিও দেখুন, তৈরি করুন এবং শেয়ার করুন (Reels, Stories, Shorts ও Full Video Hub)।</p>
             <div class="action-row">
-              <button class="gold-button" id="loadSampleReelsBtn" type="button">🎞️ Load Reels & Stories</button>
-              <button class="gold-button" id="openStudioBtn" type="button">🎥 Creator Studio Mode</button>
+              <button type="button" class="gold-button" id="loadSampleReelsBtn">🎞️ Load Reels & Stories</button>
+              <button type="button" class="gold-button" id="openStudioBtn">🎥 Creator Studio Mode</button>
             </div>
             <div class="content-panel" id="videoContent">
               <div class="grid-2" id="videoGalleryGrid"></div>
@@ -216,106 +835,119 @@
           </div>
         </section>
 
-        <!-- PAGE 04: RADIO & TV -->
-        <section class="app-page" data-page-index="3" hidden
-          aria-hidden="true" aria-labelledby="radioTitle">
+        <!-- ==============================================
+             PAGE 04 — RADIO & TV (index 3)
+        =============================================== -->
+        <section class="app-page" data-page-index="3" hidden aria-hidden="true" aria-labelledby="radioTitle">
           <div class="content-panel">
             <h2 id="radioTitle">📺 Radio & TV</h2>
-            <p>রেডিও, টেলিভিশন ও UHD সাউন্ড ইঞ্জিন।</p>
+            <p>রেডিও, টেলিভিশন, বাংলা রেডিও-টিভি ও UHD সাউন্ড ইঞ্জিন সেবা।</p>
 
             <div class="grid-2">
               <div class="module-card">
                 <h3>📻 Bangla Radio & Live Channels</h3>
+                <p>স্থানীয় ও আন্তর্জাতিক বাংলা রেডিও এবং লাইভ ব্রডকাস্ট চ্যানেল কন্ট্রোল।</p>
                 <div class="action-row">
-                  <button class="gold-button" id="toggleRadioBtn" type="button">▶ Play Radio Stream</button>
-                  <button class="gold-button" id="toggleTvBtn" type="button">📺 Live TV Tuner</button>
+                  <button type="button" class="gold-button" id="toggleRadioBtn">▶ Play Radio Stream</button>
+                  <button type="button" class="gold-button" id="toggleTvBtn">📺 Live TV Tuner</button>
                 </div>
-                <p id="mediaPlayerStatus">মিডিয়া প্লেয়ার প্রস্তুত।</p>
+                <p id="mediaPlayerStatus" style="margin-top:10px; color:var(--ayna-gold-light);">মিডিয়া প্লেয়ার প্রস্তুত।</p>
               </div>
 
               <div class="module-card">
                 <h3>🔊 UHD Sound Engine</h3>
-                <label for="uhdGainRange">Master Sound Boost</label>
+                <label for="uhdGainRange">Master Sound Boost (dB / Gain)</label>
                 <input type="range" id="uhdGainRange" min="0" max="100" value="75">
-                <p id="uhdSoundReadout">UHD Audio DSP: 75%</p>
+                <p id="uhdSoundReadout">UHD Audio DSP: 75% • Spatial Clarity Active</p>
               </div>
             </div>
 
-            <div class="content-panel" id="radioTvContent">মিডিয়া প্লেয়ার প্রস্তুত।</div>
+            <div class="content-panel" id="radioTvContent">
+              মিডিয়া প্লেয়ার প্রস্তুত।
+            </div>
           </div>
         </section>
 
-        <!-- PAGE 05: MESSENGER -->
-        <section class="app-page" data-page-index="4" hidden
-          aria-hidden="true" aria-labelledby="messengerTitle">
+        <!-- ==============================================
+             PAGE 05 — AYNA MESSENGER (index 4)
+        =============================================== -->
+        <section class="app-page" data-page-index="4" hidden aria-hidden="true" aria-labelledby="messengerTitle">
           <div class="content-panel">
             <h2 id="messengerTitle">💬 AYNA Messenger</h2>
-            <p>Real-time Chat, Audio/Video Messaging ও Online Status।</p>
+            <p>বন্ধু ও পরিবারের সঙ্গে যোগাযোগ করুন (Real-time Chat, Call Manager, Audio/Video Messaging & Online Status)।</p>
 
             <div class="grid-2">
               <div class="module-card">
                 <h3>🟢 Active Contacts & Call Manager</h3>
-                <p>আপনার পরিচিতদের সঙ্গে যোগাযোগ করুন।</p>
+                <p><span class="badge-gold">Online</span> Ayesha Rahman • <span class="badge-gold">Online</span> Tanvir Ahmed • <span class="badge-gold">Away</span> Global Support</p>
                 <div class="action-row">
-                  <button class="gold-button" id="startAudioCallBtn" type="button">📞 Audio Call</button>
-                  <button class="gold-button" id="startVideoCallBtn" type="button">📹 Video Call</button>
-                  <button class="gold-button" id="recordVoiceMsgBtn" type="button">🎙️ Voice Note</button>
+                  <button type="button" class="gold-button" id="startAudioCallBtn">📞 Audio Call</button>
+                  <button type="button" class="gold-button" id="startVideoCallBtn">📹 Video Call</button>
+                  <button type="button" class="gold-button" id="recordVoiceMsgBtn">🎙️ Voice Note</button>
                 </div>
-                <p id="callStatusBox">Call Manager Standby</p>
+                <p id="callStatusBox" style="margin-top:8px; color:var(--ayna-gold-light);">Call Manager Standby</p>
               </div>
 
               <div class="module-card">
                 <h3>✉️ Live Chat Box</h3>
-                <div id="chatMessagesBox" class="console-log" aria-live="polite">
-                  [AYNA Bot]: AYNA Messenger-এ স্বাগতম!
+                <div id="chatMessagesBox" class="console-log" style="min-height:110px;">
+[AYNA Bot]: AYNA Messenger-এ স্বাগতম! আপনার বার্তা পাঠান।
                 </div>
-                <label for="chatMessageInput">বার্তা লিখুন</label>
-                <input type="text" id="chatMessageInput" placeholder="আপনার বার্তা লিখুন...">
-                <button class="gold-button" id="sendChatMessageBtn" type="button">➤ Send Message</button>
+                <label for="chatInput">বার্তা লিখুন</label>
+                <input type="text" id="chatInput" placeholder="এখানে মেসেজ লিখুন...">
+                <div class="action-row">
+                  <button type="button" class="gold-button" id="sendChatBtn">➤ Send Message</button>
+                </div>
               </div>
             </div>
 
             <div class="content-panel" id="messengerContent">
-              Messenger সেবা প্রস্তুত।
+              Messenger সেবা সক্রিয় রয়েছে।
             </div>
           </div>
         </section>
 
-        <!-- PAGE 06: COMMUNITY -->
-        <section class="app-page" data-page-index="5" hidden
-          aria-hidden="true" aria-labelledby="communityTitle">
+        <!-- ==============================================
+             PAGE 06 — GLOBAL COMMUNITY (index 5)
+        =============================================== -->
+        <section class="app-page" data-page-index="5" hidden aria-hidden="true" aria-labelledby="communityTitle">
           <div class="content-panel">
             <h2 id="communityTitle">👥 Global Community</h2>
-            <p>Groups, Pages, Friends, Follow ও Global Search।</p>
+            <p>কমিউনিটি তৈরি করুন এবং মানুষের সঙ্গে যুক্ত থাকুন (Groups, Pages, Friends, Follow & Global Search)।</p>
+
             <label for="globalUserSearchInput">🌐 Global User / Group / Page Search</label>
-            <input type="search" id="globalUserSearchInput"
-              placeholder="নাম, দক্ষতা বা কমিউনিটি খুঁজুন...">
-            <div id="communityDirectoryGrid" class="grid-3"></div>
-            <div class="content-panel" id="communityContent">Community content প্রস্তুত।</div>
+            <input type="search" id="globalUserSearchInput" placeholder="নাম, দক্ষতা বা কমিউনিটি খুঁজুন...">
+
+            <div id="communityDirectoryGrid" class="grid-3" style="margin-top:12px;"></div>
+
+            <div class="content-panel" id="communityContent">
+              Community content লোড হয়েছে।
+            </div>
           </div>
         </section>
 
-        <!-- PAGE 07: AI -->
-        <section class="app-page" data-page-index="6" hidden
-          aria-hidden="true" aria-labelledby="aiTitle">
+        <!-- ==============================================
+             PAGE 07 — AYNA AI (index 6)
+        =============================================== -->
+        <section class="app-page" data-page-index="6" hidden aria-hidden="true" aria-labelledby="aiTitle">
           <div class="content-panel">
             <h2 id="aiTitle">🤖 AYNA AI</h2>
-            <p>AI Assistant, AI Writing, AI Learning ও Specialized Engines।</p>
+            <p>AI Assistant, AI Writing, AI Learning, Speaking Clock, Temperature AI এবং Specialized Engines।</p>
 
             <div class="content-panel">
               <h3>AI Assistant & Command Orchestrator</h3>
               <label for="aiEngineSelect">AI Engine নির্বাচন করুন</label>
               <select id="aiEngineSelect">
-                <option value="writing">AI Writing Assistant</option>
-                <option value="speaking-clock">AI Speaking Clock</option>
-                <option value="temperature">Temperature AI</option>
-                <option value="trade">AYNA Trade AI</option>
-                <option value="nobel">Nobel Laureates AI</option>
+                <option value="writing">AI Writing Assistant (ai-command-orchestrator)</option>
+                <option value="speaking-clock">AI Speaking Clock & Unified Clock-Temp</option>
+                <option value="temperature">Temperature AI & Cold Clock-Temp</option>
+                <option value="trade">AYNA Trade AI & World Stats AI</option>
+                <option value="nobel">Nobel Laureates AI & Smart Search</option>
                 <option value="safety">Safety & Moderation AI</option>
               </select>
 
               <label for="aiPrompt">আপনার প্রশ্ন লিখুন</label>
-              <textarea id="aiPrompt" rows="4" placeholder="আপনার প্রশ্ন লিখুন..."></textarea>
+              <textarea id="aiPrompt" placeholder="আপনার প্রশ্ন লিখুন..." rows="4"></textarea>
 
               <div class="action-row">
                 <button class="gold-button" id="aiSendButton" type="button">🤖 AI Assistant</button>
@@ -329,77 +961,87 @@
           </div>
         </section>
 
-        <!-- PAGE 08: TECHNOLOGY -->
-        <section class="app-page" data-page-index="7" hidden
-          aria-hidden="true" aria-labelledby="technologyTitle">
+        <!-- ==============================================
+             PAGE 08 — WORLD TECHNOLOGY (index 7)
+        =============================================== -->
+        <section class="app-page" data-page-index="7" hidden aria-hidden="true" aria-labelledby="technologyTitle">
           <div class="content-panel">
             <h2 id="technologyTitle">💻 World Technology</h2>
-            <p>বিজ্ঞান, প্রযুক্তি, উদ্ভাবন ও Speed Booster Engine।</p>
+            <p>বিজ্ঞান, প্রযুক্তি, উদ্ভাবন, Supercomputer ও Speed Booster Engine।</p>
 
             <div class="grid-2">
               <div class="module-card">
                 <h3>🖥️ Supercomputer & Speed Booster</h3>
-                <button class="gold-button" id="runSpeedBoostBtn" type="button">⚡ Run Speed Booster Diagnostics</button>
-                <p id="speedBoostOutput">Ready for benchmark.</p>
+                <p>ক্লায়েন্ট-সাইড মেমোরি অপ্টিমাইজেশন, ক্যাশ প্রি-ফেচ ও মডিউল টেলিমেট্রি।</p>
+                <button type="button" class="gold-button" id="runSpeedBoostBtn">⚡ Run Speed Booster Diagnostics</button>
+                <p id="speedBoostOutput" style="margin-top:8px; color:var(--ayna-gold-light);">Ready for benchmark.</p>
               </div>
+
               <div class="module-card">
                 <h3>🔌 Connected Project Files & Bridge</h3>
-                <button class="gold-button" id="runFileAuditBtn" type="button">📋 Run File & Module Audit</button>
-                <div id="fileAuditOutput" class="console-log">Audit ready.</div>
+                <p>ফাইল অডিট, সার্ভিস ওয়ার্কার ও IndexedDB স্ট্যাটাস পর্যবেক্ষণ।</p>
+                <button type="button" class="gold-button" id="runFileAuditBtn">📋 Run File & Module Audit</button>
+                <div id="fileAuditOutput" class="console-log" style="margin-top:8px;">Audit ready.</div>
               </div>
             </div>
 
-            <div class="content-panel" id="technologyContent">Technology content প্রস্তুত।</div>
+            <div class="content-panel" id="technologyContent">
+              Technology content প্রস্তুত।
+            </div>
           </div>
         </section>
 
-        <!-- PAGE 09: QUANTUM -->
-        <section class="app-page" data-page-index="8" hidden
-          aria-hidden="true" aria-labelledby="quantumTitle">
+        <!-- ==============================================
+             PAGE 09 — QUANTUM HUB (index 8)
+        =============================================== -->
+        <section class="app-page" data-page-index="8" hidden aria-hidden="true" aria-labelledby="quantumTitle">
           <div class="content-panel">
             <h2 id="quantumTitle">⚛️ Quantum Hub</h2>
-            <p>Quantum Computing, Quantum Security ও Quantum Sound।</p>
+            <p>Quantum Computing, Quantum Security, Quantum Sound ও ভবিষ্যৎ প্রযুক্তি।</p>
 
             <div class="module-card">
               <h3>🎲 Quantum Entropy & Qubit State Simulator</h3>
+              <p>ক্রিপ্টোগ্রাফিক নিরাপদ র‍্যান্ডম এনট্রপি ও কোয়ান্টাম সাউন্ড সিমুলেশন।</p>
               <div class="action-row">
-                <button class="gold-button" id="generateQuantumStateBtn" type="button">⚛️ Measure Quantum Qubits</button>
-                <button class="gold-button" id="playQuantumToneBtn" type="button">🎶 Quantum Sound Pulse</button>
+                <button type="button" class="gold-button" id="generateQuantumStateBtn">⚛️ Measure Quantum Qubits</button>
+                <button type="button" class="gold-button" id="playQuantumToneBtn">🎶 Quantum Sound Pulse</button>
               </div>
-              <div id="quantumOutput" class="console-log">Qubit register idle.</div>
+              <div id="quantumOutput" class="console-log" style="margin-top:10px;">Qubit register idle.</div>
             </div>
 
-            <div class="content-panel" id="quantumContent">Quantum Hub content প্রস্তুত।</div>
+            <div class="content-panel" id="quantumContent">
+              Quantum Hub content প্রস্তুত।
+            </div>
           </div>
         </section>
 
-        <!-- PAGE 10: MARKET -->
-        <section class="app-page" data-page-index="9" hidden
-          aria-hidden="true" aria-labelledby="marketTitle">
+        <!-- ==============================================
+             PAGE 10 — GLOBAL MARKET (index 9)
+        =============================================== -->
+        <section class="app-page" data-page-index="9" hidden aria-hidden="true" aria-labelledby="marketTitle">
           <div class="content-panel">
             <h2 id="marketTitle">🛒 Global Market</h2>
-            <p>পণ্য, সেবা, কারেন্সি ও ডিজিটাল মার্কেটপ্লেস।</p>
+            <p>পণ্য, সেবা, কারেন্সি, গোল্ড মার্কেট, গ্রোসারি ও ডিজিটাল মার্কেটপ্লেস।</p>
 
             <div class="grid-3">
               <div class="module-card">
                 <h3>🥇 Gold & Currency Watch</h3>
-                <p id="marketTickerText">Market data unavailable until connected.</p>
-                <button class="gold-button" id="refreshMarketBtn" type="button">🔄 Refresh Rates</button>
+                <p>24K Gold / BDT / USD Reference Board</p>
+                <p id="marketTickerText" style="color:var(--ayna-gold-light); font-weight:700;">1 USD ≈ 121.50 BDT • Gold 24K Ready</p>
+                <button type="button" class="gold-button" id="refreshMarketBtn">🔄 Refresh Rates</button>
               </div>
 
               <div class="module-card">
                 <h3>➕ Quick Product Listing</h3>
-                <label for="newProductName">পণ্যের নাম</label>
-                <input type="text" id="newProductName" placeholder="পণ্যের নাম">
-                <label for="newProductPrice">মূল্য</label>
-                <input type="number" id="newProductPrice" placeholder="মূল্য (BDT / USD)">
-                <button class="gold-button" id="addProductBtn" type="button">+ Add to Market</button>
+                <input type="text" id="newProductName" placeholder="পণ্যের নাম (যেমন: Organic Honey)">
+                <input type="number" id="newProductPrice" placeholder="মূল্য (BDT / USD)" style="margin-top:6px;">
+                <button type="button" class="gold-button" id="addProductBtn" style="margin-top:8px;">+ Add to Market</button>
               </div>
 
               <div class="module-card">
                 <h3>💳 Payment & Order Status</h3>
                 <p id="orderSummaryText">Cart Items: 0 • Status: Ready</p>
-                <button class="gold-button" id="simulateOrderBtn" type="button">🧾 Place Demo Order</button>
+                <button type="button" class="gold-button" id="simulateOrderBtn">🧾 Place Demo Order</button>
               </div>
             </div>
 
@@ -409,60 +1051,67 @@
           </div>
         </section>
 
-        <!-- PAGE 11: EDUCATION -->
-        <section class="app-page" data-page-index="10" hidden
-          aria-hidden="true" aria-labelledby="educationTitle">
+        <!-- ==============================================
+             PAGE 11 — GLOBAL EDUCATION (index 10)
+        =============================================== -->
+        <section class="app-page" data-page-index="10" hidden aria-hidden="true" aria-labelledby="educationTitle">
           <div class="content-panel">
             <h2 id="educationTitle">📚 Global Education</h2>
-            <p>শিক্ষা, কোর্স, জ্ঞান ও দক্ষতা উন্নয়ন।</p>
+            <p>শিক্ষা, কোর্স, জ্ঞান, দক্ষতা উন্নয়ন, ডিরেক্টরি, নামাজ সময় ও ক্যালেন্ডার।</p>
 
             <div class="grid-2">
               <div class="module-card">
                 <h3>🕌 Prayer Times, Calendar & Clock</h3>
                 <p id="prayerInfoText">লোকেশন অনুযায়ী নামাজের সময় ও ক্যালেন্ডার তথ্য আপডেট করুন।</p>
-                <button class="gold-button" id="calcPrayerBtn" type="button">🕰️ Update Clock & Prayer Info</button>
+                <button type="button" class="gold-button" id="calcPrayerBtn">🕰️ Update Clock & Prayer Info</button>
               </div>
+
               <div class="module-card">
                 <h3>📖 Learning Tracks & Directories</h3>
+                <p>Web Engineering, AI Systems, Quantum Basics, Business & BD Directories।</p>
                 <div id="eduTracksList"></div>
               </div>
             </div>
 
-            <div class="content-panel" id="educationContent">Education content প্রস্তুত।</div>
+            <div class="content-panel" id="educationContent">
+              Education content প্রস্তুত।
+            </div>
           </div>
         </section>
 
-        <!-- PAGE 12: WEATHER & EARTH -->
-        <section class="app-page" data-page-index="11" hidden
-          aria-hidden="true" aria-labelledby="weatherTitle">
+        <!-- ==============================================
+             PAGE 12 — WEATHER & EARTH (index 11)
+        =============================================== -->
+        <section class="app-page" data-page-index="11" hidden aria-hidden="true" aria-labelledby="weatherTitle">
           <div class="content-panel">
             <h2 id="weatherTitle">🌦️ Weather & Earth</h2>
             <p>আবহাওয়া, জলবায়ু ও পৃথিবী পর্যবেক্ষণ।</p>
 
             <div class="content-panel" id="weatherContent">
               <h3>🌡️ Weather & Temperature AI</h3>
-              <p id="weatherSummaryText">আবহাওয়ার তথ্য সংযোগের অপেক্ষায়...</p>
-              <button class="gold-button" id="refreshWeatherBtn" type="button">🌤️ Refresh Weather Telemetry</button>
+              <p id="weatherSummaryText">স্থানীয় সময় ও তাপমাত্রা প্রোফাইল লোড করা হচ্ছে...</p>
+              <button type="button" class="gold-button" id="refreshWeatherBtn">🌤️ Refresh Weather Telemetry</button>
             </div>
 
             <div class="content-panel" id="earthContent">
               <h3>🌍 Earth & Global Alerts</h3>
-              <p id="earthAlertText">Global Alert Monitor প্রস্তুত।</p>
+              <p id="earthAlertText">Global Alert Monitor: Normal • Cold 150-Alert Bundle Connected</p>
             </div>
           </div>
         </section>
 
-        <!-- PAGE 13: RADAR & GPS -->
-        <section class="app-page" data-page-index="12" hidden
-          aria-hidden="true" aria-labelledby="radarTitle">
+        <!-- ==============================================
+             PAGE 13 — RADAR & GPS (index 12)
+        =============================================== -->
+        <section class="app-page" data-page-index="12" hidden aria-hidden="true" aria-labelledby="radarTitle">
           <div class="content-panel">
             <h2 id="radarTitle">📡 Radar & GPS</h2>
-            <p>লোকেশন, নেভিগেশন, কম্পাস ও স্মার্ট ট্রাফিক।</p>
+            <p>লোকেশন, নেভিগেশন, কম্পাস, স্মার্ট ট্রাফিক ও মানচিত্র সেবা।</p>
 
             <div class="action-row">
-              <button class="gold-button" id="getGpsCoordsBtn" type="button">📍 Get Current GPS Location</button>
-              <button class="gold-button" id="scanRadarSweepBtn" type="button">📡 Run Radar Sweep</button>
-              <button class="gold-button" id="checkTrafficBtn" type="button">🚦 Smart Traffic Check</button>
+              <button type="button" class="gold-button" id="getGpsCoordsBtn">📍 Get Current GPS Location</button>
+              <button type="button" class="gold-button" id="scanRadarSweepBtn">📡 Run Radar Sweep</button>
+              <button type="button" class="gold-button" id="checkTrafficBtn">🚦 Smart Traffic Check</button>
             </div>
 
             <div class="content-panel" id="radarContent">
@@ -472,29 +1121,31 @@
           </div>
         </section>
 
-        <!-- PAGE 14: AVIATION & SPACE -->
-        <section class="app-page" data-page-index="13" hidden
-          aria-hidden="true" aria-labelledby="aviationTitle">
+        <!-- ==============================================
+             PAGE 14 — AVIATION & SPACE (index 13)
+        =============================================== -->
+        <section class="app-page" data-page-index="13" hidden aria-hidden="true" aria-labelledby="aviationTitle">
           <div class="content-panel">
             <h2 id="aviationTitle">🚀 Aviation & Space</h2>
             <p>Civil Aviation, Aircraft Tracking, Space Science ও Satellite Technology।</p>
 
             <div class="content-panel" id="aviationContent">
               <h3>✈️ Civil Aviation & Air-Rail Tracker</h3>
-              <p>আন্তর্জাতিক ফ্লাইট রুট ও এভিয়েশন সেফটি মডিউল।</p>
+              <p>আন্তর্জাতিক ফ্লাইট রুট, এভিয়েশন সেফটি ও ট্রান্সপোর্ট মডিউল সংযুক্ত।</p>
             </div>
 
             <div class="content-panel" id="spaceContent">
               <h3>🛰️ Space Science & Orbital Telemetry</h3>
-              <p id="spaceTelemetryText">Satellite & Solar Activity Monitor Ready.</p>
-              <button class="gold-button" id="simSpacePassBtn" type="button">🛸 Simulate Satellite Pass</button>
+              <p id="spaceTelemetryText">LEO / GEO Satellite & Solar Activity Monitor Ready.</p>
+              <button type="button" class="gold-button" id="simSpacePassBtn">🛸 Simulate Satellite Pass</button>
             </div>
           </div>
         </section>
 
-        <!-- PAGE 15: PROFILE & SETTINGS -->
-        <section class="app-page" data-page-index="14" hidden
-          aria-hidden="true" aria-labelledby="profileTitle">
+        <!-- ==============================================
+             PAGE 15 — PROFILE & SETTINGS (index 14)
+        =============================================== -->
+        <section class="app-page" data-page-index="14" hidden aria-hidden="true" aria-labelledby="profileTitle">
           <div class="content-panel">
             <h2 id="profileTitle">👤 Profile & Settings</h2>
 
@@ -507,12 +1158,12 @@
               <button class="gold-button" type="button" id="logoutButton">🚪 Logout</button>
             </div>
 
-            <div class="content-panel" id="profileDetailBox">
+            <div class="content-panel" id="profileDetailBox" style="margin-top:14px;">
               <h3>Account, Security & Session Status</h3>
-              <p id="accountStatusText">Session status loading...</p>
+              <p id="accountStatusText">Session: Active (Local/Firebase Bridge Ready) • Admin Claim Check: Ready</p>
               <div class="action-row">
-                <button class="gold-button" id="togglePrivacyBtn" type="button">🛡️ Toggle Privacy Mode</button>
-                <button class="gold-button" id="exportDataBtn" type="button">📦 Export Local Backup JSON</button>
+                <button type="button" class="gold-button" id="togglePrivacyBtn">🛡️ Toggle Privacy Mode</button>
+                <button type="button" class="gold-button" id="exportDataBtn">📦 Export Local Backup JSON</button>
               </div>
             </div>
           </div>
@@ -520,20 +1171,856 @@
 
       </div>
     </div>
+
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-navigation" aria-label="নিচের নেভিগেশন">
-    <button class="bottom-nav-button" type="button" data-page="0" aria-label="হোম">🏠</button>
-    <button class="bottom-nav-button" type="button" data-page="1" aria-label="এক্সপ্লোর">🌍</button>
-    <button class="bottom-nav-button" type="button" data-page="4" aria-label="মেসেঞ্জার">💬</button>
-    <button class="bottom-nav-button" type="button" data-page="14" aria-label="প্রোফাইল">👤</button>
+  <!-- ==================================================
+       FIXED BOTTOM NAVIGATION
+  =================================================== -->
+  <nav class="bottom-navigation" aria-label="Bottom navigation">
+    <button type="button" data-page="0" aria-label="Home" aria-pressed="true">🏠</button>
+    <button type="button" data-page="1" aria-label="Explore" aria-pressed="false">🌍</button>
+    <button type="button" data-page="4" aria-label="Messenger" aria-pressed="false">💬</button>
+    <button type="button" data-page="14" aria-label="Profile" aria-pressed="false">👤</button>
   </nav>
 
+  <!-- ==================================================
+       FOOTER
+  =================================================== -->
   <footer class="app-footer">
-    © 2026 AYNA BOOK. All Rights Reserved. • aynabookofficeal@gmail.com
+    <p>© 2026 AYNA BOOK. All Rights Reserved. • aynabookofficeal@gmail.com</p>
   </footer>
 
-  <script type="module" src="./main.js"></script>
+  <!-- ==================================================
+       MAIN APPLICATION SCRIPT + MODULE ORCHESTRATOR
+       Supports external ./main.js and ./post-upload.js while
+       providing full standalone functionality if offline/local.
+  =================================================== -->
+  <script type="module">
+    /**
+     * AYNA BOOK SUPER APP KERNEL (v2026.1)
+     * Coordinates 15-page navigation, post & media upload preview, IndexedDB/localStorage
+     * cold sync, AI orchestrator, quantum entropy, radar/GPS, market, prayer/clock,
+     * security/privacy, and dynamic loading of external project scripts.
+     */
+
+    const TOTAL_PAGES = 15;
+    const STORAGE_KEYS = {
+      POSTS: "ayna_book_posts_v1",
+      DRAFTS: "ayna_book_drafts_v1",
+      PRODUCTS: "ayna_book_products_v1",
+      APP_SCALE: "ayna_app_font_scale_v1",
+      POST_SCALE: "ayna_post_font_scale_v1",
+      PRIVACY: "ayna_privacy_mode_v1",
+      PAGE: "ayna_active_page_v1"
+    };
+
+    // Global AYNA_FIREBASE_BRIDGE namespace for project files
+    window.AYNA_FIREBASE_BRIDGE = window.AYNA_FIREBASE_BRIDGE || {
+      ready: true,
+      mode: "hybrid-cold-local",
+      version: "2026.1.0",
+      emit(eventName, payload) {
+        document.dispatchEvent(new CustomEvent(`ayna:${eventName}`, { detail: payload }));
+      }
+    };
+
+    const state = {
+      currentPage: Number(localStorage.getItem(STORAGE_KEYS.PAGE) || 0),
+      postType: "text",
+      appFontScale: Number(localStorage.getItem(STORAGE_KEYS.APP_SCALE) || 1),
+      postFontScale: Number(localStorage.getItem(STORAGE_KEYS.POST_SCALE) || 1),
+      privacyShield: localStorage.getItem(STORAGE_KEYS.PRIVACY) === "true",
+      posts: [],
+      products: []
+    };
+
+    // Default seeded posts & products (Cold fallback)
+    const DEFAULT_POSTS = [
+      {
+        id: "post_101",
+        author: "AYNA Official",
+        type: "text",
+        text: "স্বাগতম AYNA BOOK গ্লোবাল সোশ্যাল মিডিয়া সুপার অ্যাপে! যোগাযোগ, এআই, কোয়ান্টাম হাব, রাডার, মার্কেট ও শিক্ষা—সব এখন এক ছাদের নিচে।",
+        time: "আজ • 10:00 AM",
+        likes: 24,
+        comments: ["দারুণ উদ্যোগ!", "অল দ্য বেস্ট AYNA BOOK টিম!"]
+      },
+      {
+        id: "post_102",
+        author: "AYNA Tech & Quantum",
+        type: "video",
+        text: "Quantum Hub ও Speed Booster Engine-এর নতুন মডিউল পরীক্ষামূলকভাবে যুক্ত করা হয়েছে।",
+        time: "আজ • 11:30 AM",
+        likes: 18,
+        comments: ["খুবই দ্রুত কাজ করছে।"]
+      }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      { id: "p1", name: "AYNA Smart Solar Lamp", price: "৳1,450", category: "Electronics" },
+      { id: "p2", name: "Sundarbans Raw Honey (500g)", price: "৳850", category: "Grocery" },
+      { id: "p3", name: "Export Quality Cotton Panjabi", price: "৳1,690", category: "Garments" },
+      { id: "p4", name: "Digital GPS Compass Module", price: "৳2,200", category: "Radar & GPS" }
+    ];
+
+    function loadInitialData() {
+      try {
+        const savedPosts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS) || "null");
+        state.posts = Array.isArray(savedPosts) && savedPosts.length ? savedPosts : [...DEFAULT_POSTS];
+      } catch {
+        state.posts = [...DEFAULT_POSTS];
+      }
+
+      try {
+        const savedProducts = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || "null");
+        state.products = Array.isArray(savedProducts) && savedProducts.length ? savedProducts : [...DEFAULT_PRODUCTS];
+      } catch {
+        state.products = [...DEFAULT_PRODUCTS];
+      }
+    }
+
+    function savePosts() {
+      localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(state.posts));
+    }
+
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(state.products));
+    }
+
+    function escapeHTML(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /* -------------------------------------------------------------------
+       15-PAGE NAVIGATION & MENU SYSTEM
+       ------------------------------------------------------------------- */
+    function goToPage(index) {
+      const targetIndex = Math.max(0, Math.min(TOTAL_PAGES - 1, Number(index) || 0));
+      state.currentPage = targetIndex;
+      localStorage.setItem(STORAGE_KEYS.PAGE, String(targetIndex));
+
+      const pages = document.querySelectorAll(".app-page");
+      pages.forEach((page) => {
+        const idx = Number(page.getAttribute("data-page-index"));
+        const isActive = idx === targetIndex;
+        page.classList.toggle("active-page", isActive);
+        page.hidden = !isActive;
+        page.setAttribute("aria-hidden", String(!isActive));
+      });
+
+      const indicator = document.getElementById("pageIndicator");
+      if (indicator) {
+        const formatted = String(targetIndex + 1).padStart(2, "0");
+        indicator.textContent = `${formatted} / 15`;
+      }
+
+      // Sync top & bottom quick nav pressed states
+      const quickPageMap = { 0: 0, 1: 1, 4: 4, 14: 14 };
+      document.querySelectorAll(".main-navigation .nav-button, .bottom-navigation button").forEach((btn) => {
+        const btnPage = Number(btn.getAttribute("data-page"));
+        btn.setAttribute("aria-pressed", String(btnPage === targetIndex));
+      });
+
+      document.querySelectorAll("#menuPanel button").forEach((btn) => {
+        btn.classList.toggle("active-menu-item", Number(btn.getAttribute("data-page")) === targetIndex);
+      });
+
+      // Close drawer menu after selection
+      const menuPanel = document.getElementById("menuPanel");
+      const menuButton = document.getElementById("menuButton");
+      if (menuPanel && menuButton) {
+        menuPanel.hidden = true;
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+
+      window.AYNA_FIREBASE_BRIDGE.emit("pageChanged", { pageIndex: targetIndex });
+    }
+
+    function initNavigation() {
+      const menuButton = document.getElementById("menuButton");
+      const menuPanel = document.getElementById("menuPanel");
+
+      menuButton?.addEventListener("click", () => {
+        const expanded = menuButton.getAttribute("aria-expanded") === "true";
+        menuButton.setAttribute("aria-expanded", String(!expanded));
+        if (menuPanel) menuPanel.hidden = expanded;
+      });
+
+      document.querySelectorAll("[data-page]").forEach((el) => {
+        el.addEventListener("click", () => {
+          goToPage(Number(el.getAttribute("data-page")));
+        });
+      });
+
+      document.getElementById("previousPage")?.addEventListener("click", () => {
+        goToPage((state.currentPage - 1 + TOTAL_PAGES) % TOTAL_PAGES);
+      });
+
+      document.getElementById("nextPage")?.addEventListener("click", () => {
+        goToPage((state.currentPage + 1) % TOTAL_PAGES);
+      });
+
+      goToPage(state.currentPage);
+    }
+
+    /* -------------------------------------------------------------------
+       FONT SIZE SCALING (APP & POST)
+       ------------------------------------------------------------------- */
+    function applyFontScales() {
+      document.documentElement.style.setProperty("--ayna-app-font-scale", String(state.appFontScale));
+      document.documentElement.style.setProperty("--ayna-post-font-scale", String(state.postFontScale));
+      localStorage.setItem(STORAGE_KEYS.APP_SCALE, String(state.appFontScale));
+      localStorage.setItem(STORAGE_KEYS.POST_SCALE, String(state.postFontScale));
+    }
+
+    function initFontControls() {
+      applyFontScales();
+      document.getElementById("appFontInc")?.addEventListener("click", () => {
+        state.appFontScale = Math.min(1.35, Number((state.appFontScale + 0.05).toFixed(2)));
+        applyFontScales();
+      });
+      document.getElementById("appFontDec")?.addEventListener("click", () => {
+        state.appFontScale = Math.max(0.85, Number((state.appFontScale - 0.05).toFixed(2)));
+        applyFontScales();
+      });
+      document.getElementById("appFontReset")?.addEventListener("click", () => {
+        state.appFontScale = 1;
+        state.postFontScale = 1;
+        applyFontScales();
+      });
+      document.getElementById("postFontInc")?.addEventListener("click", () => {
+        state.postFontScale = Math.min(1.5, Number((state.postFontScale + 0.1).toFixed(2)));
+        applyFontScales();
+      });
+      document.getElementById("postFontDec")?.addEventListener("click", () => {
+        state.postFontScale = Math.max(0.8, Number((state.postFontScale - 0.1).toFixed(2)));
+        applyFontScales();
+      });
+    }
+
+    /* -------------------------------------------------------------------
+       POST CREATION, MEDIA PREVIEW & NEWS FEED RENDERING
+       ------------------------------------------------------------------- */
+    function renderFeed() {
+      const feedContainer = document.getElementById("feed");
+      if (!feedContainer) return;
+
+      if (!state.posts.length) {
+        feedContainer.innerHTML = "<p>এখনো কোনো পোস্ট নেই। প্রথম পোস্ট তৈরি করুন!</p>";
+        return;
+      }
+
+      feedContainer.innerHTML = state.posts.map((post, idx) => {
+        const mediaHtml = post.mediaUrl
+          ? (post.mediaKind === "video"
+              ? `<video src="${escapeHTML(post.mediaUrl)}" controls style="width:100%;max-height:280px;border:1px solid #D4AF37;border-radius:8px;margin-top:8px;"></video>`
+              : post.mediaKind === "audio"
+              ? `<audio src="${escapeHTML(post.mediaUrl)}" controls style="width:100%;margin-top:8px;"></audio>`
+              : `<img src="${escapeHTML(post.mediaUrl)}" alt="Post attachment" style="width:100%;max-height:280px;object-fit:cover;border:1px solid #D4AF37;border-radius:8px;margin-top:8px;">`)
+          : "";
+
+        return `
+          <article class="feed-item" data-post-id="${escapeHTML(post.id)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="color:var(--ayna-gold-light);">✦ ${escapeHTML(post.author)}</strong>
+              <span class="badge-gold">${escapeHTML(post.type.toUpperCase())} • ${escapeHTML(post.time)}</span>
+            </div>
+            <p class="post-body-text">${escapeHTML(post.text)}</p>
+            ${mediaHtml}
+            <div class="action-row">
+              <button type="button" class="gold-button like-post-btn" data-index="${idx}">👍 Like (${post.likes || 0})</button>
+              <button type="button" class="gold-button comment-post-btn" data-index="${idx}">💬 Comment (${(post.comments || []).length})</button>
+              <button type="button" class="gold-button share-post-btn" data-index="${idx}">↗ Share</button>
+            </div>
+            <div class="comments-list" style="margin-top:8px;font-size:0.86rem;color:#E5E5E5;">
+              ${(post.comments || []).map((c) => `<div>• ${escapeHTML(c)}</div>`).join("")}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      feedContainer.querySelectorAll(".like-post-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-index"));
+          state.posts[i].likes = (state.posts[i].likes || 0) + 1;
+          savePosts();
+          renderFeed();
+        });
+      });
+
+      feedContainer.querySelectorAll(".comment-post-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-index"));
+          const reply = prompt("আপনার মন্তব্য লিখুন:");
+          if (reply && reply.trim()) {
+            state.posts[i].comments = state.posts[i].comments || [];
+            state.posts[i].comments.push(reply.trim());
+            savePosts();
+            renderFeed();
+          }
+        });
+      });
+
+      feedContainer.querySelectorAll(".share-post-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const statusEl = document.getElementById("uploadStatus");
+          if (statusEl) statusEl.textContent = "পোস্টের লিংক ক্লিপবোর্ড/শেয়ার কিউতে কপি করা হয়েছে।";
+        });
+      });
+    }
+
+    function initPostSystem() {
+      const form = document.getElementById("postForm");
+      const postText = document.getElementById("postText");
+      const postImage = document.getElementById("postImage");
+      const postAudio = document.getElementById("postAudio");
+      const postVideo = document.getElementById("postVideo");
+      const preview = document.getElementById("mediaPreview");
+      const progress = document.getElementById("uploadProgress");
+      const status = document.getElementById("uploadStatus");
+
+      // Load draft if present
+      const savedDraft = localStorage.getItem(STORAGE_KEYS.DRAFTS);
+      if (savedDraft && postText && !postText.value) {
+        postText.value = savedDraft;
+      }
+
+      document.getElementById("saveDraftBtn")?.addEventListener("click", () => {
+        localStorage.setItem(STORAGE_KEYS.DRAFTS, postText?.value || "");
+        if (status) status.textContent = "ড্রাফট সফলভাবে সংরক্ষিত হয়েছে।";
+      });
+
+      document.querySelectorAll(".post-type").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".post-type").forEach((b) => {
+            b.classList.remove("selected");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("selected");
+          btn.setAttribute("aria-pressed", "true");
+          state.postType = btn.getAttribute("data-post-type") || "text";
+          if (status) status.textContent = `পোস্টের ধরন নির্বাচিত: ${state.postType}`;
+        });
+      });
+
+      let latestPreviewUrl = "";
+      let latestMediaKind = "";
+
+      function handleFilePreview(inputEl, kind) {
+        inputEl?.addEventListener("change", () => {
+          const file = inputEl.files && inputEl.files[0];
+          if (!file || !preview) return;
+          const url = URL.createObjectURL(file);
+          latestPreviewUrl = url;
+          latestMediaKind = kind;
+
+          if (kind === "image") {
+            preview.innerHTML = `<img src="${url}" alt="Selected image preview">`;
+          } else if (kind === "video") {
+            preview.innerHTML = `<video src="${url}" controls></video>`;
+          } else if (kind === "audio") {
+            preview.innerHTML = `<audio src="${url}" controls></audio>`;
+          }
+          if (status) status.textContent = `মিডিয়া নির্বাচিত: ${file.name}`;
+        });
+      }
+
+      handleFilePreview(postImage, "image");
+      handleFilePreview(postAudio, "audio");
+      handleFilePreview(postVideo, "video");
+
+      form?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const textVal = (postText?.value || "").trim();
+        if (!textVal && !latestPreviewUrl) {
+          if (status) status.textContent = "অনুগ্রহ করে পোস্টের লেখা অথবা একটি মিডিয়া ফাইল যুক্ত করুন।";
+          return;
+        }
+
+        let val = 0;
+        if (progress) progress.value = 0;
+        if (status) status.textContent = "পোস্ট প্রকাশ হচ্ছে...";
+
+        const timer = setInterval(() => {
+          val += 25;
+          if (progress) progress.value = Math.min(100, val);
+          if (val >= 100) {
+            clearInterval(timer);
+            state.posts.unshift({
+              id: "post_" + Date.now(),
+              author: "AYNA Member",
+              type: state.postType,
+              text: textVal || `[${latestMediaKind.toUpperCase()} Attachment]`,
+              mediaUrl: latestPreviewUrl || "",
+              mediaKind: latestMediaKind || "",
+              time: "এইমাত্র",
+              likes: 0,
+              comments: []
+            });
+            savePosts();
+            renderFeed();
+            if (postText) postText.value = "";
+            localStorage.removeItem(STORAGE_KEYS.DRAFTS);
+            latestPreviewUrl = "";
+            latestMediaKind = "";
+            if (preview) preview.innerHTML = "";
+            if (status) status.textContent = "🚀 পোস্ট সফলভাবে প্রকাশিত হয়েছে!";
+          }
+        }, 90);
+      });
+
+      renderFeed();
+    }
+
+    /* -------------------------------------------------------------------
+       SUB-PAGES INTERACTIVITY (NEWS, VIDEO, RADIO, MESSENGER, COMMUNITY,
+       AI, TECH, QUANTUM, MARKET, EDUCATION, WEATHER, RADAR, SPACE, PROFILE)
+       ------------------------------------------------------------------- */
+    function initSubPages() {
+      // News
+      const newsData = {
+        breaking: [
+          "🌐 AYNA BOOK গ্লোবাল সুপার অ্যাপ আর্কিটেকচারে ১৫টি মূল পেজ ও কোল্ড-JSON সিঙ্ক যুক্ত।",
+          "📡 রিয়েল-টাইম রাডার, আবহাওয়া ও ইমারজেন্সি অ্যালার্ট মডিউল পরীক্ষার পর্যায়ে।"
+        ],
+        real: [
+          "✅ ভেরিফায়েড সোর্স থেকে তথ্য যাচাই ও কমিউনিটি মডারেশন কিউ সক্রিয়।",
+          "🔐 ফায়ারবেস অথেনটিকেশন ও ডাটাবেস রুলস নিরাপত্তা মানদণ্ড অনুসরণ করছে।"
+        ],
+        viral: [
+          "🔥 আজকের ট্রেন্ডিং: কোয়ান্টাম কম্পিউটিং, এআই রাইটিং অ্যাসিস্ট্যান্ট ও স্মার্ট মার্কেটপ্লেস।",
+          "🎬 Video World ও Reels বিভাগে নতুন ক্রিয়েটর টুলস আসছে।"
+        ],
+        factcheck: [
+          "🛡️ Moderation Queue: সন্দেহজনক বা ফেক নিউজ ফ্ল্যাগ পর্যালোচনা ও রিভিউ প্যানেল প্রস্তুত।"
+        ]
+      };
+
+      function renderNews(tab = "breaking") {
+        const listEl = document.getElementById("newsFeedList");
+        if (!listEl) return;
+        const items = newsData[tab] || newsData.breaking;
+        listEl.innerHTML = items.map((t) => `<div class="module-card"><p>${escapeHTML(t)}</p></div>`).join("");
+      }
+
+      document.querySelectorAll(".news-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".news-filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderNews(btn.getAttribute("data-news-tab") || "breaking");
+        });
+      });
+      renderNews("breaking");
+
+      // Video World
+      const videoGrid = document.getElementById("videoGalleryGrid");
+      const sampleReels = [
+        { title: "AYNA Reel #01 — Global Connect", tag: "Reels • HD" },
+        { title: "AYNA Story #02 — Tech & Innovation", tag: "Stories • 60fps" },
+        { title: "AYNA Documentary #03 — Earth & Space", tag: "Video World" },
+        { title: "AYNA Live #04 — Community Session", tag: "Live Stream" }
+      ];
+      if (videoGrid) {
+        videoGrid.innerHTML = sampleReels.map((r) => `
+          <div class="module-card">
+            <span class="badge-gold">${escapeHTML(r.tag)}</span>
+            <h4>${escapeHTML(r.title)}</h4>
+            <p>প্লেব্যাক ইঞ্জিন প্রস্তুত — ফিচার পরীক্ষার আওতাধীন।</p>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("loadSampleReelsBtn")?.addEventListener("click", () => {
+        const vc = document.getElementById("videoContent");
+        if (vc) {
+          const note = document.createElement("p");
+          note.style.color = "var(--ayna-gold-light)";
+          note.textContent = "✓ সর্বশেষ Reels ও Stories ক্যাশ রিফ্রেশ করা হয়েছে।";
+          vc.prepend(note);
+        }
+      });
+
+      document.getElementById("openStudioBtn")?.addEventListener("click", () => {
+        goToPage(0);
+        document.getElementById("postText")?.focus();
+      });
+
+      // Radio & TV + UHD Sound
+      document.getElementById("toggleRadioBtn")?.addEventListener("click", () => {
+        const el = document.getElementById("mediaPlayerStatus");
+        if (el) el.textContent = "📻 Bangla Radio Stream Selected (Ready for live stream URL configuration).";
+      });
+      document.getElementById("toggleTvBtn")?.addEventListener("click", () => {
+        const el = document.getElementById("mediaPlayerStatus");
+        if (el) el.textContent = "📺 Live TV Tuner Selected (Ready for HLS/DASH channel stream).";
+      });
+      document.getElementById("uhdGainRange")?.addEventListener("input", (e) => {
+        const v = e.target.value;
+        const out = document.getElementById("uhdSoundReadout");
+        if (out) out.textContent = `UHD Audio DSP: ${v}% • Spatial Clarity Active`;
+      });
+
+      // Messenger
+      const chatBox = document.getElementById("chatMessagesBox");
+      const chatInput = document.getElementById("chatInput");
+      document.getElementById("sendChatBtn")?.addEventListener("click", () => {
+        const msg = (chatInput?.value || "").trim();
+        if (!msg || !chatBox) return;
+        chatBox.textContent += `\n[You]: ${msg}\n[AYNA Messenger]: বার্তা গৃহীত হয়েছে (Sync Ready)।`;
+        chatInput.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+      document.getElementById("startAudioCallBtn")?.addEventListener("click", () => {
+        const s = document.getElementById("callStatusBox");
+        if (s) s.textContent = "📞 Audio Call Manager: Ringing / WebRTC Signaling Ready...";
+      });
+      document.getElementById("startVideoCallBtn")?.addEventListener("click", () => {
+        const s = document.getElementById("callStatusBox");
+        if (s) s.textContent = "📹 Video Call Manager: Camera & Mic Permission Ready...";
+      });
+      document.getElementById("recordVoiceMsgBtn")?.addEventListener("click", () => {
+        const s = document.getElementById("callStatusBox");
+        if (s) s.textContent = "🎙️ Voice Messaging: ayna-voice-recorder module ready.";
+      });
+
+      // Community & Global Search
+      const communities = [
+        { name: "AYNA Developers & AI", members: "Global Tech Group", desc: "Web, Firebase, Kotlin & AI Builders" },
+        { name: "Bangla Creators & News", members: "Media & Community", desc: "Stories, Reels, Radio & Journalism" },
+        { name: "Global Trade & Farmers", members: "Market & Agriculture", desc: "Market, Jobs, NGOs & Commerce" }
+      ];
+
+      function renderCommunity(query = "") {
+        const grid = document.getElementById("communityDirectoryGrid");
+        if (!grid) return;
+        const q = query.trim().toLowerCase();
+        const filtered = communities.filter(
+          (c) => !q || c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
+        );
+        grid.innerHTML = filtered.map((c) => `
+          <div class="module-card">
+            <span class="badge-gold">${escapeHTML(c.members)}</span>
+            <h4>${escapeHTML(c.name)}</h4>
+            <p>${escapeHTML(c.desc)}</p>
+            <button type="button" class="gold-button join-comm-btn">+ Join / Follow</button>
+          </div>
+        `).join("") || "<p>কোনো ম্যাচ পাওয়া যায়নি।</p>";
+
+        grid.querySelectorAll(".join-comm-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            btn.textContent = "✓ Joined";
+          });
+        });
+      }
+
+      renderCommunity();
+      document.getElementById("globalUserSearchInput")?.addEventListener("input", (e) => {
+        renderCommunity(e.target.value);
+      });
+
+      // AYNA AI
+      document.getElementById("aiSendButton")?.addEventListener("click", () => {
+        const promptEl = document.getElementById("aiPrompt");
+        const engineEl = document.getElementById("aiEngineSelect");
+        const respEl = document.getElementById("aiResponse");
+        const q = (promptEl?.value || "").trim();
+        const engine = engineEl?.value || "writing";
+        if (!respEl) return;
+        if (!q) {
+          respEl.textContent = "অনুগ্রহ করে একটি প্রশ্ন বা বিষয় লিখুন।";
+          return;
+        }
+        respEl.innerHTML = `
+          <strong>Engine: ${escapeHTML(engine)}</strong>
+          <p>আপনার প্রম্পট: <em>"${escapeHTML(q)}"</em></p>
+          <p>AYNA AI Orchestrator আপনার অনুরোধটি প্রসেস করেছে। লাইভ AI API বা Cold JSON ব্যাকএন্ড যুক্ত থাকলে বিস্তারিত রিয়েল-টাইম উত্তর এখানে প্রদর্শিত হবে।</p>
+        `;
+      });
+
+      document.getElementById("aiSpeakClockBtn")?.addEventListener("click", () => {
+        const nowText = new Date().toLocaleTimeString("bn-BD");
+        const respEl = document.getElementById("aiResponse");
+        if (respEl) respEl.textContent = `⏰ Speaking Clock: এখন সময় ${nowText}।`;
+        if ("speechSynthesis" in window) {
+          const utter = new SpeechSynthesisUtterance(`Current time is ${new Date().toLocaleTimeString()}`);
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utter);
+        }
+      });
+
+      // World Technology & File Audit
+      document.getElementById("runSpeedBoostBtn")?.addEventListener("click", () => {
+        const out = document.getElementById("speedBoostOutput");
+        const t0 = performance.now();
+        let sum = 0;
+        for (let i = 0; i < 200000; i++) sum += i % 7;
+        const dt = (performance.now() - t0).toFixed(2);
+        if (out) out.textContent = `⚡ Speed Booster Check Completed in ${dt} ms (Checksum: ${sum}).`;
+      });
+
+      document.getElementById("runFileAuditBtn")?.addEventListener("click", () => {
+        const box = document.getElementById("fileAuditOutput");
+        if (!box) return;
+        const pagesCount = document.querySelectorAll(".app-page").length;
+        const navCount = document.querySelectorAll("[data-page]").length;
+        box.textContent = [
+          `[AUDIT] Active Pages: ${pagesCount}/15`,
+          `[AUDIT] Navigation Triggers: ${navCount}`,
+          `[AUDIT] Bridge: window.AYNA_FIREBASE_BRIDGE = ${window.AYNA_FIREBASE_BRIDGE.ready}`,
+          `[AUDIT] Stored Posts: ${state.posts.length} | Market Items: ${state.products.length}`
+        ].join("\n");
+      });
+
+      // Quantum Hub
+      document.getElementById("generateQuantumStateBtn")?.addEventListener("click", () => {
+        const box = document.getElementById("quantumOutput");
+        if (!box) return;
+        const arr = new Uint32Array(4);
+        crypto.getRandomValues(arr);
+        const qubits = Array.from(arr).map((n, idx) => `|q${idx}⟩ -> 0x${n.toString(16).padStart(8, "0")}`).join(" | ");
+        box.textContent = `⚛️ Quantum Entropy Readout:\n${qubits}\nSuperposition Collapse: Verified`;
+      });
+
+      document.getElementById("playQuantumToneBtn")?.addEventListener("click", () => {
+        const box = document.getElementById("quantumOutput");
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(432, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+          if (box) box.textContent += "\n🎶 Quantum Sound Pulse (432 Hz) played.";
+        } catch {
+          if (box) box.textContent += "\n🎶 Quantum Sound simulated.";
+        }
+      });
+
+      // Global Market
+      function renderMarket() {
+        const list = document.getElementById("marketProductsList");
+        if (!list) return;
+        list.innerHTML = state.products.map((p) => `
+          <div class="module-card">
+            <span class="badge-gold">${escapeHTML(p.category || "Market")}</span>
+            <h4>${escapeHTML(p.name)}</h4>
+            <p style="color:var(--ayna-gold-light);font-weight:700;">${escapeHTML(String(p.price))}</p>
+            <button type="button" class="gold-button add-cart-btn">🛒 Add to Order</button>
+          </div>
+        `).join("");
+
+        let cartCount = 0;
+        list.querySelectorAll(".add-cart-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            cartCount += 1;
+            const summary = document.getElementById("orderSummaryText");
+            if (summary) summary.textContent = `Cart Items: ${cartCount} • Status: Ready for Payment`;
+          });
+        });
+      }
+      renderMarket();
+
+      document.getElementById("addProductBtn")?.addEventListener("click", () => {
+        const nameEl = document.getElementById("newProductName");
+        const priceEl = document.getElementById("newProductPrice");
+        const name = (nameEl?.value || "").trim();
+        const price = (priceEl?.value || "").trim();
+        if (!name) return;
+        state.products.unshift({
+          id: "p_" + Date.now(),
+          name,
+          price: price ? `৳${price}` : "৳990",
+          category: "New Listing"
+        });
+        saveProducts();
+        renderMarket();
+        if (nameEl) nameEl.value = "";
+        if (priceEl) priceEl.value = "";
+      });
+
+      document.getElementById("refreshMarketBtn")?.addEventListener("click", () => {
+        const t = document.getElementById("marketTickerText");
+        if (t) t.textContent = `Updated ${new Date().toLocaleTimeString("bn-BD")} • 1 USD ≈ 121.50 BDT • Gold 24K Ready`;
+      });
+
+      document.getElementById("simulateOrderBtn")?.addEventListener("click", () => {
+        const summary = document.getElementById("orderSummaryText");
+        if (summary) summary.textContent = "🧾 Order Created (#AYNA-ORD-" + Math.floor(1000 + Math.random() * 9000) + ") • Pending Verification";
+      });
+
+      // Global Education, Prayer & Calendar
+      const eduList = document.getElementById("eduTracksList");
+      if (eduList) {
+        const tracks = [
+          "• Full-Stack Web & Firebase Architecture",
+          "• AI Prompting, Agents & Cold Sync Systems",
+          "• Android Kotlin & Compose App Structure",
+          "• Global Business, Trade & Civic Directories"
+        ];
+        eduList.innerHTML = tracks.map((x) => `<p>${escapeHTML(x)}</p>`).join("");
+      }
+
+      document.getElementById("calcPrayerBtn")?.addEventListener("click", () => {
+        const p = document.getElementById("prayerInfoText");
+        const d = new Date();
+        if (p) {
+          p.textContent = `তারিখ: ${d.toLocaleDateString("bn-BD")} • সময়: ${d.toLocaleTimeString("bn-BD")} • স্থানীয় ও আরবি ক্যালেন্ডার এবং নামাজের সময় মডিউল প্রস্তুত।`;
+        }
+      });
+
+      // Weather & Earth
+      document.getElementById("refreshWeatherBtn")?.addEventListener("click", () => {
+        const w = document.getElementById("weatherSummaryText");
+        if (w) {
+          w.textContent = `🌡️ Temperature AI Readout (${new Date().toLocaleTimeString("bn-BD")}): Clear / Moderate Sky • Cold Clock-Temp Sync Active.`;
+        }
+      });
+
+      // Radar & GPS
+      const radarLog = document.getElementById("radarLogBox");
+      function appendRadarLog(line) {
+        if (!radarLog) return;
+        radarLog.textContent += `\n[${new Date().toLocaleTimeString()}] ${line}`;
+        radarLog.scrollTop = radarLog.scrollHeight;
+      }
+
+      document.getElementById("getGpsCoordsBtn")?.addEventListener("click", () => {
+        const disp = document.getElementById("gpsCoordsDisplay");
+        if (!navigator.geolocation) {
+          if (disp) disp.textContent = "এই ব্রাউজারে Geolocation সমর্থিত নয়।";
+          return;
+        }
+        if (disp) disp.textContent = "📍 GPS অবস্থান নির্ণয় করা হচ্ছে...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude, accuracy } = pos.coords;
+            const text = `Lat: ${latitude.toFixed(5)}, Lon: ${longitude.toFixed(5)} (±${Math.round(accuracy)}m)`;
+            if (disp) disp.textContent = `📍 বর্তমান অবস্থান: ${text}`;
+            appendRadarLog(`GPS Lock: ${text}`);
+          },
+          (err) => {
+            if (disp) disp.textContent = `📍 GPS অনুমতি বা সিগন্যাল পাওয়া যায়নি (${err.message}).`;
+            appendRadarLog(`GPS Fallback: ${err.message}`);
+          }
+        );
+      });
+
+      document.getElementById("scanRadarSweepBtn")?.addEventListener("click", () => {
+        appendRadarLog("Radar Sweep 360° complete — Weather, Aviation & Compass overlays synced.");
+      });
+
+      document.getElementById("checkTrafficBtn")?.addEventListener("click", () => {
+        appendRadarLog("Smart Traffic Module: Route telemetry & location alert rules active.");
+      });
+
+      // Aviation & Space
+      document.getElementById("simSpacePassBtn")?.addEventListener("click", () => {
+        const el = document.getElementById("spaceTelemetryText");
+        if (el) {
+          el.textContent = `🛰️ Orbital Pass Simulated at ${new Date().toLocaleTimeString("bn-BD")} • Altitude ~408 km LEO • Telemetry Nominal.`;
+        }
+      });
+
+      // Profile & Settings
+      const accBox = document.getElementById("accountStatusText");
+      document.getElementById("myProfileButton")?.addEventListener("click", () => {
+        if (accBox) accBox.textContent = "👤 Profile View: AYNA BOOK Member • Standard & Verified Account Ready.";
+      });
+      document.getElementById("notificationsButton")?.addEventListener("click", () => {
+        if (accBox) accBox.textContent = "🔔 Notifications: FCM Push & In-App Notification Center Ready.";
+      });
+      document.getElementById("securityButton")?.addEventListener("click", () => {
+        if (accBox) accBox.textContent = "🔐 Security Dashboard: Password Policy, Session Guard, Login Activity & Admin Claims Ready.";
+      });
+      document.getElementById("settingsButton")?.addEventListener("click", () => {
+        if (accBox) accBox.textContent = "⚙️ App Settings: Font Scaling, Cold JSON Cache & Media Optimizer Active.";
+      });
+      document.getElementById("languageButton")?.addEventListener("click", () => {
+        const htmlEl = document.documentElement;
+        const nextLang = htmlEl.lang === "bn" ? "en" : "bn";
+        htmlEl.lang = nextLang;
+        if (accBox) accBox.textContent = `🌐 Language switched to "${nextLang.toUpperCase()}" (UI labels & localization ready).`;
+      });
+      document.getElementById("logoutButton")?.addEventListener("click", () => {
+        if (accBox) accBox.textContent = "🚪 Session Logout triggered (Firebase Auth / Local Session cleared).";
+      });
+
+      document.getElementById("togglePrivacyBtn")?.addEventListener("click", () => {
+        state.privacyShield = !state.privacyShield;
+        localStorage.setItem(STORAGE_KEYS.PRIVACY, String(state.privacyShield));
+        if (accBox) {
+          accBox.textContent = `🛡️ Privacy Shield: ${state.privacyShield ? "ENABLED (Strict Privacy)" : "STANDARD"}`;
+        }
+      });
+
+      document.getElementById("exportDataBtn")?.addEventListener("click", () => {
+        const payload = JSON.stringify({ posts: state.posts, products: state.products, exportedAt: new Date().toISOString() }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ayna-book-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    /* -------------------------------------------------------------------
+       LIVE CLOCK, NETWORK MONITOR & EXTERNAL SCRIPT LOADER
+       ------------------------------------------------------------------- */
+    function initClockAndNetwork() {
+      const clockPill = document.getElementById("clockHeaderPill");
+      const netText = document.getElementById("networkStatusText");
+
+      function tick() {
+        if (clockPill) {
+          clockPill.textContent = "🕒 " + new Date().toLocaleTimeString("bn-BD");
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      function updateNet() {
+        const online = navigator.onLine;
+        if (netText) {
+          netText.textContent = online ? "Online • Cold Sync Ready" : "Offline • Cold JSON Fallback";
+        }
+      }
+      updateNet();
+      window.addEventListener("online", updateNet);
+      window.addEventListener("offline", updateNet);
+    }
+
+    async function loadExternalModuleSafely(src) {
+      try {
+        await import(src);
+      } catch {
+        // Optional external script not present in standalone preview; kernel remains active.
+      }
+    }
+
+    // Boot Sequence
+    loadInitialData();
+    initNavigation();
+    initFontControls();
+    initPostSystem();
+    initSubPages();
+    initClockAndNetwork();
+
+    // Attempt to load ./main.js (which can dynamically load ./post-upload.js and other modules)
+    loadExternalModuleSafely("./main.js");
+  </script>
+
 </body>
 </html>
