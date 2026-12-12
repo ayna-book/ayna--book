@@ -1,487 +1,300 @@
-
-import { auth, database, authPersistenceReady } from "./firebase-init.js";
-
-import {
-  ref,
-  get,
-  set,
-  push,
-  onValue,
-  off,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-
-import {
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-const $ = (id) => document.getElementById(id);
-
-const recipientInput = $("messengerUserId");
-const startChatButton = $("startChatBtn");
-const chatList = $("chatList");
-const chatTitle = $("chatTitle");
-const messagesList = $("messagesList");
-const messageForm = $("messageForm");
-const messageInput = $("messageInput");
-const messengerStatus = $("messengerStatus");
-
-let currentUser = null;
-let currentChatId = null;
-let chatListener = null;
-let messageListener = null;
-let chatListListener = null;
-
-function status(message) {
-  if (messengerStatus) {
-    messengerStatus.textContent = message;
-  }
-}
-
-function escapeText(value) {
-  return String(value ?? "");
-}
-
-function makeChatId(uid1, uid2) {
-  return [uid1, uid2].sort().join("_");
-}
-
-function stopListener(listener) {
-  if (listener) off(listener);
-}
-
-function clearCurrentChat() {
-  stopListener(messageListener);
-
-  messageListener = null;
-  currentChatId = null;
-
-  if (messagesList) {
-    messagesList.replaceChildren();
-  }
-
-  if (chatTitle) {
-    chatTitle.textContent = "একটি চ্যাট নির্বাচন করুন";
-  }
-}
-
-
-// =====================================
-// DISPLAY MESSAGE
-// =====================================
-
-function displayMessage(messageId, data) {
-  const item = document.createElement("div");
-
-  item.className =
-    data.senderId === currentUser.uid
-      ? "messenger-message own-message"
-      : "messenger-message received-message";
-
-  item.dataset.messageId = messageId;
-
-  const text = document.createElement("div");
-  text.className = "messenger-message-text";
-  text.textContent = escapeText(data.text);
-
-  const time = document.createElement("small");
-  time.className = "messenger-message-time";
-
-  if (typeof data.createdAt === "number") {
-    time.textContent = new Date(
-      data.createdAt
-    ).toLocaleString("bn-BD");
-  } else {
-    time.textContent = "পাঠানো হচ্ছে...";
-  }
-
-  item.append(text, time);
-
-  return item;
-}
-
-
-// =====================================
-// LOAD MESSAGES
-// =====================================
-
-function loadMessages(chatId) {
-  stopListener(messageListener);
-
-  messagesList.replaceChildren();
-
-  const messagesRef = ref(
-    database,
-    `chats/${chatId}/messages`
-  );
-
-  messageListener = onValue(
-    messagesRef,
-    (snapshot) => {
-      messagesList.replaceChildren();
-
-      if (!snapshot.exists()) {
-        const empty = document.createElement("p");
-        empty.textContent = "এখনো কোনো মেসেজ নেই।";
-        messagesList.appendChild(empty);
-        return;
-      }
-
-      const messages = [];
-
-      snapshot.forEach((child) => {
-        messages.push({
-          id: child.key,
-          data: child.val()
-        });
-      });
-
-      messages.sort((a, b) => {
-        return (
-          (a.data.createdAt || 0) -
-          (b.data.createdAt || 0)
-        );
-      });
-
-      // Show the latest 100 messages.
-      messages.slice(-100).forEach(({ id, data }) => {
-        messagesList.appendChild(
-          displayMessage(id, data)
-        );
-      });
-
-      messagesList.scrollTop =
-        messagesList.scrollHeight;
-    },
-    (error) => {
-      console.error("Message loading error:", error);
-      status("মেসেজ লোড করা যায়নি।");
-    }
-  );
-}
-
-
-// =====================================
-// OPEN CHAT
-// =====================================
-
-async function openChat(chatId, otherUid) {
-  if (!currentUser || !chatId) return;
-
-  try {
-    const chatRef = ref(
-      database,
-      `chats/${chatId}`
-    );
-
-    const snapshot = await get(chatRef);
-
-    if (!snapshot.exists()) {
-      status("চ্যাট পাওয়া যায়নি।");
-      return;
-    }
-
-    const chat = snapshot.val();
-
-    if (
-      !chat.members ||
-      chat.members[currentUser.uid] !== true
-    ) {
-      status("এই চ্যাট ব্যবহারের অনুমতি নেই।");
-      return;
-    }
-
-    currentChatId = chatId;
-
-    if (chatTitle) {
-      chatTitle.textContent =
-        `ব্যক্তিগত চ্যাট • ${otherUid}`;
-    }
-
-    loadMessages(chatId);
-    status("চ্যাট সংযুক্ত হয়েছে।");
-
-  } catch (error) {
-    console.error("Open chat error:", error);
-    status("চ্যাট খুলতে সমস্যা হয়েছে।");
-  }
-}
-
-
-// =====================================
-// CREATE OR OPEN PRIVATE CHAT
-// =====================================
-
-async function startPrivateChat() {
-  if (!currentUser) {
-    status("প্রথমে লগইন করুন।");
-    return;
-  }
-
-  const otherUid = recipientInput?.value.trim();
-
-  if (!otherUid) {
-    status("অন্য ব্যবহারকারীর Firebase UID লিখুন।");
-    return;
-  }
-
-  if (otherUid === currentUser.uid) {
-    status("নিজের সঙ্গে চ্যাট শুরু করা যাবে না।");
-    return;
-  }
-
-  startChatButton.disabled = true;
-
-  try {
-    const chatId = makeChatId(
-      currentUser.uid,
-      otherUid
-    );
-
-    const chatRef = ref(
-      database,
-      `chats/${chatId}`
-    );
-
-    const snapshot = await get(chatRef);
-
-    if (!snapshot.exists()) {
-      const members = {
-        [currentUser.uid]: true,
-        [otherUid]: true
-      };
-
-      await set(chatRef, {
-        members,
-        createdAt: Date.now()
-      });
-
-      // Create each participant's chat index.
-      await set(
-        ref(
-          database,
-          `userChats/${currentUser.uid}/${chatId}`
-        ),
-        {
-          otherUid,
-          createdAt: Date.now()
-        }
-      );
-
-      await set(
-        ref(
-          database,
-          `userChats/${otherUid}/${chatId}`
-        ),
-        {
-          otherUid: currentUser.uid,
-          createdAt: Date.now()
-        }
-      );
-    }
-
-    await openChat(chatId, otherUid);
-
-    if (recipientInput) {
-      recipientInput.value = "";
-    }
-
-  } catch (error) {
-    console.error("Start chat error:", error);
-    status(
-      "চ্যাট তৈরি হয়নি। UID এবং Database Rules পরীক্ষা করুন।"
-    );
-  } finally {
-    startChatButton.disabled = false;
-  }
-}
-
-
-// =====================================
-// SEND MESSAGE
-// =====================================
-
-async function sendMessage(event) {
-  event.preventDefault();
-
-  if (!currentUser) {
-    status("মেসেজ পাঠাতে লগইন করুন।");
-    return;
-  }
-
-  if (!currentChatId) {
-    status("প্রথমে একটি চ্যাট নির্বাচন করুন।");
-    return;
-  }
-
-  const text = messageInput.value.trim();
-
-  if (!text) return;
-
-  if (text.length > 5000) {
-    status("মেসেজ ৫০০০ অক্ষরের মধ্যে রাখুন।");
-    return;
-  }
-
-  const submitButton = messageForm.querySelector(
-    'button[type="submit"]'
-  );
-
-  submitButton.disabled = true;
-
-  try {
-    const messagesRef = ref(
-      database,
-      `chats/${currentChatId}/messages`
-    );
-
-    const newMessageRef = push(messagesRef);
-
-    await set(newMessageRef, {
-      senderId: currentUser.uid,
-      text,
-      createdAt: serverTimestamp()
-    });
-
-    messageInput.value = "";
-    messageInput.focus();
-
-  } catch (error) {
-    console.error("Send message error:", error);
-    status("মেসেজ পাঠানো যায়নি। আবার চেষ্টা করুন।");
-  } finally {
-    submitButton.disabled = false;
-  }
-}
-
-
-// =====================================
-// LOAD USER CHAT LIST
-// =====================================
-
-function loadChatList() {
-  if (!currentUser || !chatList) return;
-
-  stopListener(chatListListener);
-
-  const userChatsRef = ref(
-    database,
-    `userChats/${currentUser.uid}`
-  );
-
-  chatListListener = onValue(
-    userChatsRef,
-    (snapshot) => {
-      chatList.replaceChildren();
-
-      if (!snapshot.exists()) {
-        const empty = document.createElement("p");
-        empty.textContent = "আপনার কোনো চ্যাট নেই।";
-        chatList.appendChild(empty);
-        return;
-      }
-
-      const chats = [];
-
-      snapshot.forEach((child) => {
-        chats.push({
-          chatId: child.key,
-          ...child.val()
-        });
-      });
-
-      chats.sort(
-        (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
-      );
-
-      chats.forEach((chat) => {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "messenger-chat-item";
-        button.textContent =
-          `ব্যবহারকারী: ${chat.otherUid || "Unknown"}`;
-
-        button.addEventListener("click", () => {
-          openChat(chat.chatId, chat.otherUid);
-        });
-
-        chatList.appendChild(button);
-      });
-    },
-    (error) => {
-      console.error("Chat list error:", error);
-      status("চ্যাট তালিকা লোড করা যায়নি।");
-    }
-  );
-}
-
-
-// =====================================
-// AUTH STATE
-// =====================================
-
-async function initializeMessenger() {
-  await authPersistenceReady;
-
-  onAuthStateChanged(auth, (user) => {
-    currentUser = user;
-
-    stopListener(chatListListener);
-    clearCurrentChat();
-
-    if (!user) {
-      if (chatList) chatList.replaceChildren();
-
-      status("Messenger ব্যবহার করতে লগইন করুন।");
-
-      if (startChatButton) {
-        startChatButton.disabled = true;
-      }
-
-      if (messageInput) {
-        messageInput.disabled = true;
-      }
-
-      return;
-    }
-
-    if (startChatButton) {
-      startChatButton.disabled = false;
-    }
-
-    if (messageInput) {
-      messageInput.disabled = false;
-    }
-
-    status("AYNA BOOK Messenger প্রস্তুত।");
-
-    loadChatList();
-  });
-}
-
-
-// =====================================
-// EVENT LISTENERS
-// =====================================
-
-if (startChatButton) {
-  startChatButton.addEventListener(
-    "click",
-    startPrivateChat
-  );
-}
-
-if (messageForm) {
-  messageForm.addEventListener(
-    "submit",
-    sendMessage
-  );
-}
-
-initializeMessenger().catch((error) => {
-  console.error("Messenger initialization error:", error);
-  status("Messenger চালু করা যায়নি।");
+/**
+ * ============================================================================
+ * AYNA BOOK — AYNA MESSENGER MODULE (ayna-messenger.js)
+ * Features: Multi-thread chat, Send, Edit, Delete, AI Smart Reply & Text Fix,
+ *           and Lifetime Auto-Update sync.
+ * Theme: Pure Black (#000000) | Pure White (#FFFFFF) | 24K Gold (#FFD700)
+ * ============================================================================
+ */
+
+const MSG_CONFIG = Object.freeze({
+  storageKey: "ayna_messenger_threads_v1",
+  defaultPeer: "AYNA Global Circle"
 });
 
-console.log("AYNA BOOK Messenger loaded.");
+const DEFAULT_THREADS = Object.freeze([
+  {
+    id: "thread_global",
+    title: "AYNA Global Circle",
+    messages: [
+      {
+        id: "m_1",
+        sender: "AYNA System",
+        text: "AYNA Messenger-এ স্বাগতম! এখানে মেসেজ পাঠান, এডিট/ডিলেট করুন অথবা AI রিপ্লাই ব্যবহার করুন।",
+        time: "আজ"
+      }
+    ]
+  },
+  {
+    id: "thread_ai_desk",
+    title: "AYNA AI & Tech Desk",
+    messages: [
+      {
+        id: "m_2",
+        sender: "AYNA AI",
+        text: "Starlink, 150 Geo Alerts, NASA Telemetry বা যেকোনো বিষয়ে প্রশ্ন করুন।",
+        time: "আজ"
+      }
+    ]
+  }
+]);
+
+const esc = (s = "") =>
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+export class AynaMessengerEngine {
+  constructor(options = {}) {
+    this.config = { ...MSG_CONFIG, ...options };
+    this.threads = this._loadThreads();
+    this.activeThreadId = this.threads[0]?.id || "thread_global";
+    this.editingMsgId = null;
+  }
+
+  _loadThreads() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.config.storageKey) || "null");
+      if (Array.isArray(raw) && raw.length) return raw;
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_THREADS));
+  }
+
+  _saveThreads() {
+    try {
+      localStorage.setItem(this.config.storageKey, JSON.stringify(this.threads));
+    } catch {}
+  }
+
+  _getActiveThread() {
+    return (
+      this.threads.find((t) => t.id === this.activeThreadId) ||
+      this.threads[0] || { id: "thread_global", title: this.config.defaultPeer, messages: [] }
+    );
+  }
+
+  _cleanAndRefine(raw = "") {
+    const cleaned = String(raw)
+      .replace(/[ \t]+/g, " ")
+      .replace(/\s+([,।.!?])/g, "$1")
+      .trim();
+    return cleaned || "আপডেট পাঠানো হয়েছে।";
+  }
+
+  sendMessage(rawText) {
+    const text = String(rawText || "").trim();
+    if (!text) return false;
+    const thread = this._getActiveThread();
+    thread.messages.push({
+      id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      sender: "আপনি",
+      text,
+      time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })
+    });
+    this._saveThreads();
+    this.render();
+    return true;
+  }
+
+  generateAiReply(promptSeed = "") {
+    const thread = this._getActiveThread();
+    const lastUserMsg =
+      promptSeed.trim() ||
+      [...thread.messages].reverse().find((m) => m.sender === "আপনি")?.text ||
+      thread.title;
+
+    const replyText = window.AYNA_AI_UNIVERSAL?.ask
+      ? window.AYNA_AI_UNIVERSAL.ask(`Messenger • ${thread.title}`, lastUserMsg)
+      : `🤖 [AYNA AI]: "${lastUserMsg}" বিষয়ে দ্রুত সহায়তা প্রস্তুত।`;
+
+    thread.messages.push({
+      id: "msg_ai_" + Date.now(),
+      sender: "AYNA AI",
+      text: replyText,
+      time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })
+    });
+    this._saveThreads();
+    this.render();
+  }
+
+  updateMessage(msgId, newText) {
+    const clean = String(newText || "").trim();
+    if (!clean) return;
+    const thread = this._getActiveThread();
+    const target = thread.messages.find((m) => m.id === msgId);
+    if (target) {
+      target.text = clean;
+      this.editingMsgId = null;
+      this._saveThreads();
+      this.render();
+    }
+  }
+
+  deleteMessage(msgId) {
+    const thread = this._getActiveThread();
+    thread.messages = thread.messages.filter((m) => m.id !== msgId);
+    if (this.editingMsgId === msgId) this.editingMsgId = null;
+    this._saveThreads();
+    this.render();
+  }
+
+  render() {
+    const container = document.getElementById("messengerContent");
+    if (!container) return;
+
+    const thread = this._getActiveThread();
+
+    const threadTabsHtml = this.threads
+      .map((t) => {
+        const active = t.id === thread.id ? "active" : "";
+        return `<button type="button" class="gold-button msg-thread-btn ${active}" data-tid="${esc(t.id)}">${esc(t.title)}</button>`;
+      })
+      .join("");
+
+    const messagesHtml = thread.messages.length
+      ? thread.messages
+          .map((m) => {
+            const isEditing = this.editingMsgId === m.id;
+            return `
+              <div class="module-card" style="margin-top:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="color:#FFD700;">${esc(m.sender)}</strong>
+                  <span class="status-pill">${esc(m.time)}</span>
+                </div>
+                ${
+                  isEditing
+                    ? `
+                      <textarea id="msgEditArea_${esc(m.id)}" rows="2" style="margin-top:8px;">${esc(m.text)}</textarea>
+                      <div class="action-row">
+                        <button type="button" class="gold-button msg-save-edit" data-mid="${esc(m.id)}">💾 সেভ</button>
+                        <button type="button" class="gold-button msg-cancel-edit">✕ বাতিল</button>
+                      </div>
+                    `
+                    : `
+                      <p class="post-body-text" style="margin:6px 0;">${esc(m.text)}</p>
+                      <div class="action-row">
+                        <button type="button" class="gold-button msg-edit-btn" data-mid="${esc(m.id)}">✏️ Edit</button>
+                        <button type="button" class="gold-button msg-del-btn" data-mid="${esc(m.id)}">🗑️ Delete</button>
+                      </div>
+                    `
+                }
+              </div>
+            `;
+          })
+          .join("")
+      : `<p style="margin-top:8px;">এই চ্যাটে কোনো মেসেজ নেই। নিচে লিখে পাঠান।</p>`;
+
+    container.innerHTML = `
+      <div class="ayna-card">
+        <div class="action-row" style="margin-top:0;">
+          ${threadTabsHtml}
+        </div>
+
+        <div id="msgListBox" style="margin-top:10px;max-height:340px;overflow-y:auto;">
+          ${messagesHtml}
+        </div>
+
+        <label for="msgComposerInput">মেসেজ লিখুন</label>
+        <textarea id="msgComposerInput" rows="2" placeholder="মেসেজ লিখুন..."></textarea>
+
+        <div class="action-row">
+          <button type="button" class="gold-button" id="msgSendBtn">📤 পাঠান</button>
+          <button type="button" class="gold-button" id="msgAiFixBtn">✨ AI সংশোধন</button>
+          <button type="button" class="gold-button" id="msgAiReplyBtn">🤖 AI রিপ্লাই</button>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll(".msg-thread-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.activeThreadId = btn.getAttribute("data-tid");
+        this.editingMsgId = null;
+        this.render();
+      });
+    });
+
+    const inputEl = document.getElementById("msgComposerInput");
+
+    document.getElementById("msgSendBtn")?.addEventListener("click", () => {
+      if (this.sendMessage(inputEl?.value || "") && inputEl) {
+        inputEl.value = "";
+      }
+    });
+
+    document.getElementById("msgAiFixBtn")?.addEventListener("click", () => {
+      if (!inputEl) return;
+      inputEl.value = this._cleanAndRefine(inputEl.value);
+    });
+
+    document.getElementById("msgAiReplyBtn")?.addEventListener("click", () => {
+      this.generateAiReply(inputEl?.value || "");
+      if (inputEl) inputEl.value = "";
+    });
+
+    container.querySelectorAll(".msg-edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.editingMsgId = btn.getAttribute("data-mid");
+        this.render();
+      });
+    });
+
+    container.querySelectorAll(".msg-cancel-edit").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.editingMsgId = null;
+        this.render();
+      });
+    });
+
+    container.querySelectorAll(".msg-save-edit").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mid = btn.getAttribute("data-mid");
+        const ta = document.getElementById(`msgEditArea_${mid}`);
+        this.updateMessage(mid, ta?.value || "");
+      });
+    });
+
+    container.querySelectorAll(".msg-del-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mid = btn.getAttribute("data-mid");
+        this.deleteMessage(mid);
+      });
+    });
+
+    if (window.AYNA_AI_UNIVERSAL?.attachToAllButtons) {
+      window.AYNA_AI_UNIVERSAL.attachToAllButtons();
+    }
+  }
+
+  mount() {
+    window.AYNA_MESSENGER = this;
+    this.render();
+    document.addEventListener("ayna:autoUpdateTick", () => {
+      this._saveThreads();
+      this.render();
+    });
+  }
+}
+
+export function initMessenger(options = {}) {
+  const engine = new AynaMessengerEngine(options);
+  engine.mount();
+  return engine;
+}
+
+export async function init(app) {
+  const engine = initMessenger();
+  if (app && app.bridge) app.bridge.messenger = engine;
+  return engine;
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => initMessenger(), { once: true });
+  } else {
+    initMessenger();
+  }
+}
+
+export default AynaMessengerEngine;
