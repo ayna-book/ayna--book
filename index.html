@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -6,19 +7,23 @@
 
   <meta name="theme-color" content="#000000">
   <meta name="description" content="AYNA BOOK — Your World, Your Story. Connect, Share, Create and Innovate.">
+  <meta name="application-name" content="AYNA BOOK">
+  <meta name="author" content="AYNA BOOK">
 
   <title>AYNA BOOK — Global Super App</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
 
+  <!-- Browser compatibility -->
+  <meta name="color-scheme" content="dark">
 </head>
 
 <body>
 
-  <!-- =================================
-       HEADER
-  ================================== -->
+  <!-- ==================================================
+       AYNA BOOK HEADER
+  =================================================== -->
 
   <header class="main-header">
 
@@ -26,7 +31,8 @@
       class="menu-button gold-button"
       id="menuButton"
       type="button"
-      aria-label="Menu"
+      aria-label="প্রধান মেনু খুলুন"
+      aria-controls="menuPanel"
       aria-expanded="false"
     >
       ☰
@@ -43,11 +49,16 @@
   </div>
 
 
-  <!-- =================================
-       MENU PANEL
-  ================================== -->
+  <!-- ==================================================
+       MAIN MENU — 15 PAGES
+  =================================================== -->
 
-  <nav class="menu-panel" id="menuPanel" hidden>
+  <nav
+    class="menu-panel"
+    id="menuPanel"
+    aria-label="প্রধান নেভিগেশন"
+    hidden
+  >
 
     <button type="button" data-page="0">🏠 হোম</button>
     <button type="button" data-page="1">🔥 Viral News & Explore</button>
@@ -68,50 +79,76 @@
   </nav>
 
 
-  <!-- =================================
-       APP SHELL
-  ================================== -->
+  <!-- ==================================================
+       MAIN APPLICATION
+  =================================================== -->
 
   <main class="app-shell">
 
-    <div class="app-heading">
+    <!-- APP INTRODUCTION -->
+
+    <section class="app-heading">
+
       <h2>আপনার দুনিয়া, আপনার গল্প।</h2>
-      <p>Connect • Share • Create • Innovate</p>
-    </div>
+
+      <p>
+        Connect • Share • Create • Innovate
+      </p>
+
+    </section>
 
 
-    <!-- =================================
+    <!-- ==================================================
          TOP NAVIGATION
-    ================================== -->
+    =================================================== -->
 
-    <nav class="main-navigation">
+    <nav
+      class="main-navigation"
+      aria-label="দ্রুত নেভিগেশন"
+    >
 
-      <button class="nav-button gold-button"
-        type="button" data-page="0">
+      <button
+        class="nav-button gold-button"
+        type="button"
+        data-page="0"
+        aria-pressed="true"
+      >
         🏠 হোম
       </button>
 
-      <button class="nav-button gold-button"
-        type="button" data-page="1">
+      <button
+        class="nav-button gold-button"
+        type="button"
+        data-page="1"
+        aria-pressed="false"
+      >
         🌍 এক্সপ্লোর
       </button>
 
-      <button class="nav-button gold-button"
-        type="button" data-page="4">
+      <button
+        class="nav-button gold-button"
+        type="button"
+        data-page="4"
+        aria-pressed="false"
+      >
         💬 মেসেঞ্জার
       </button>
 
-      <button class="nav-button gold-button"
-        type="button" data-page="14">
+      <button
+        class="nav-button gold-button"
+        type="button"
+        data-page="14"
+        aria-pressed="false"
+      >
         👤 প্রোফাইল
       </button>
 
     </nav>
 
 
-    <!-- =================================
+    <!-- ==================================================
          PAGE CONTROLS
-    ================================== -->
+    =================================================== -->
 
     <div class="page-controls">
 
@@ -119,18 +156,23 @@
         class="gold-button"
         id="previousPage"
         type="button"
-        aria-label="Previous page"
+        aria-label="আগের পেজ"
       >
         ◀
       </button>
 
-      <span id="pageIndicator">01 / 15</span>
+      <span
+        id="pageIndicator"
+        aria-live="polite"
+      >
+        01 / 15
+      </span>
 
       <button
         class="gold-button"
         id="nextPage"
         type="button"
-        aria-label="Next page"
+        aria-label="পরের পেজ"
       >
         ▶
       </button>
@@ -138,22 +180,33 @@
     </div>
 
 
-    <!-- =================================
+    <!-- ==================================================
          PAGE VIEWPORT
-    ================================== -->
+    =================================================== -->
 
-    <div class="page-viewport" id="pageViewport">
+    <div
+      class="page-viewport"
+      id="pageViewport"
+    >
 
-      <div class="page-track" id="pageTrack">
+      <div
+        class="page-track"
+        id="pageTrack"
+      >
 
 
-        <!-- =================================
-             PAGE 1: HOME
-        ================================== -->
+        <!-- ==============================================
+             PAGE 01 — HOME
+        =============================================== -->
 
-        <section class="app-page" data-page-index="0">
+        <section
+          class="app-page active-page"
+          data-page-index="0"
+          aria-hidden="false"
+          aria-labelledby="homeTitle"
+        >
 
-          <h2>🏠 AYNA BOOK Home</h2>
+          <h2 id="homeTitle">🏠 AYNA BOOK Home</h2>
 
           <h3>আপনার দুনিয়া, আপনার গল্প।</h3>
 
@@ -163,13 +216,20 @@
           </p>
 
 
-          <!-- POST SECTION -->
+          <!-- POST CREATION SECTION -->
 
-          <section class="post-section">
+          <section
+            class="post-section"
+            aria-labelledby="postSectionTitle"
+          >
 
-            <h3>নতুন পোস্ট তৈরি করুন</h3>
+            <h3 id="postSectionTitle">
+              নতুন পোস্ট তৈরি করুন
+            </h3>
 
-            <!-- Publish button ABOVE the post box (right corner via CSS) -->
+
+            <!-- PUBLISH BUTTON -->
+
             <div class="publish-row">
 
               <button
@@ -194,17 +254,27 @@
 
               <div class="post-box">
 
+                <!-- POST TEXT -->
+
+                <label for="postText">
+                  আপনার পোস্ট লিখুন
+                </label>
+
                 <textarea
                   id="postText"
                   name="postText"
                   placeholder="আপনার মনের কথা লিখুন..."
                   rows="5"
+                  maxlength="10000"
                 ></textarea>
 
 
-                <!-- POST TYPE -->
+                <!-- POST TYPE SELECTION -->
 
-                <div class="post-type-grid">
+                <div
+                  class="post-type-grid"
+                  aria-label="পোস্টের ধরন নির্বাচন"
+                >
 
                   <button
                     class="post-type selected"
@@ -249,7 +319,10 @@
 
                 <div class="media-upload-area">
 
-                  <div>
+                  <!-- IMAGE -->
+
+                  <div class="media-upload-item">
+
                     <label for="postImage">
                       📷 ছবি আপলোড
                     </label>
@@ -258,12 +331,16 @@
                       type="file"
                       id="postImage"
                       name="postImage"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
                     >
+
                   </div>
 
 
-                  <div>
+                  <!-- AUDIO -->
+
+                  <div class="media-upload-item">
+
                     <label for="postAudio">
                       🎵 অডিও আপলোড
                     </label>
@@ -272,12 +349,16 @@
                       type="file"
                       id="postAudio"
                       name="postAudio"
-                      accept="audio/*"
+                      accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm"
                     >
+
                   </div>
 
 
-                  <div>
+                  <!-- VIDEO -->
+
+                  <div class="media-upload-item">
+
                     <label for="postVideo">
                       🎬 ভিডিও আপলোড
                     </label>
@@ -286,8 +367,9 @@
                       type="file"
                       id="postVideo"
                       name="postVideo"
-                      accept="video/*"
+                      accept="video/mp4,video/webm,video/quicktime"
                     >
+
                   </div>
 
                 </div>
@@ -295,22 +377,38 @@
 
                 <!-- MEDIA PREVIEW -->
 
-                <div id="mediaPreview"></div>
+                <div
+                  id="mediaPreview"
+                  aria-live="polite"
+                ></div>
 
 
                 <!-- UPLOAD PROGRESS -->
 
-                <progress
-                  id="uploadProgress"
-                  value="0"
-                  max="100"
-                  hidden
-                ></progress>
+                <div class="upload-progress-area">
+
+                  <label for="uploadProgress">
+                    আপলোড অগ্রগতি
+                  </label>
+
+                  <progress
+                    id="uploadProgress"
+                    value="0"
+                    max="100"
+                  >
+                    0%
+                  </progress>
+
+                </div>
 
 
                 <!-- UPLOAD STATUS -->
 
-                <p id="uploadStatus" aria-live="polite">
+                <p
+                  id="uploadStatus"
+                  aria-live="polite"
+                  role="status"
+                >
                   পোস্ট তৈরি করতে লিখুন অথবা মিডিয়া নির্বাচন করুন।
                 </p>
 
@@ -321,14 +419,26 @@
           </section>
 
 
-          <!-- GLOBAL NEWS FEED -->
+          <!-- GLOBAL NEWS / POST FEED -->
 
-          <section class="feed-section">
+          <section
+            class="feed-section"
+            aria-labelledby="feedTitle"
+          >
 
-            <h3>🌍 Global News Feed</h3>
+            <h3 id="feedTitle">
+              🌍 Global News Feed
+            </h3>
 
-            <div id="feed">
-              <p>পোস্ট লোড হলে এখানে দেখা যাবে।</p>
+            <div
+              id="feed"
+              aria-live="polite"
+            >
+
+              <p>
+                পোস্ট লোড হলে এখানে দেখা যাবে।
+              </p>
+
             </div>
 
           </section>
@@ -336,109 +446,160 @@
         </section>
 
 
-        <!-- =================================
-             PAGE 2: VIRAL NEWS
-        ================================== -->
+        <!-- ==============================================
+             PAGE 02 — VIRAL NEWS & EXPLORE
+        =============================================== -->
 
-        <section class="app-page" data-page-index="1">
+        <section
+          class="app-page"
+          data-page-index="1"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="newsTitle"
+        >
 
-          <h2>🔥 Viral News & Explore</h2>
+          <h2 id="newsTitle">🔥 Viral News & Explore</h2>
 
           <p>
-            বিশ্বজুড়ে জনপ্রিয় খবর, ট্রেন্ডিং বিষয়
-            ও নতুন আবিষ্কার।
+            বিশ্বজুড়ে জনপ্রিয় খবর, ট্রেন্ডিং বিষয়,
+            নতুন আবিষ্কার ও গুরুত্বপূর্ণ আপডেট।
           </p>
 
-          <div class="content-panel" id="newsContent">
+          <div
+            class="content-panel"
+            id="newsContent"
+          >
             সংবাদ এখানে দেখানো হবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 3: VIDEO WORLD
-        ================================== -->
+        <!-- ==============================================
+             PAGE 03 — VIDEO WORLD
+        =============================================== -->
 
-        <section class="app-page" data-page-index="2">
+        <section
+          class="app-page"
+          data-page-index="2"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="videoTitle"
+        >
 
-          <h2>🎬 Video World</h2>
+          <h2 id="videoTitle">🎬 Video World</h2>
 
           <p>
-            ভিডিও দেখুন এবং শেয়ার করুন।
+            ভিডিও দেখুন, তৈরি করুন এবং শেয়ার করুন।
           </p>
 
-          <div class="content-panel" id="videoContent">
+          <div
+            class="content-panel"
+            id="videoContent"
+          >
             ভিডিও ফিড লোড হলে এখানে দেখা যাবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 4: RADIO & TV
-        ================================== -->
+        <!-- ==============================================
+             PAGE 04 — RADIO & TV
+        =============================================== -->
 
-        <section class="app-page" data-page-index="3">
+        <section
+          class="app-page"
+          data-page-index="3"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="radioTitle"
+        >
 
-          <h2>📺 Radio & TV</h2>
+          <h2 id="radioTitle">📺 Radio & TV</h2>
 
           <p>
-            রেডিও, টেলিভিশন ও মিডিয়া সেবা।
+            রেডিও, টেলিভিশন ও ডিজিটাল মিডিয়া সেবা।
           </p>
 
-          <div class="content-panel" id="radioTvContent">
+          <div
+            class="content-panel"
+            id="radioTvContent"
+          >
             মিডিয়া প্লেয়ার প্রস্তুত।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 5: MESSENGER
-        ================================== -->
+        <!-- ==============================================
+             PAGE 05 — AYNA MESSENGER
+        =============================================== -->
 
-        <section class="app-page" data-page-index="4">
+        <section
+          class="app-page"
+          data-page-index="4"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="messengerTitle"
+        >
 
-          <h2>💬 AYNA Messenger</h2>
+          <h2 id="messengerTitle">💬 AYNA Messenger</h2>
 
           <p>
             বন্ধু ও পরিবারের সঙ্গে যোগাযোগ করুন।
           </p>
 
-          <div class="content-panel" id="messengerContent">
+          <div
+            class="content-panel"
+            id="messengerContent"
+          >
             Messenger সেবা এখানে যুক্ত হবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 6: COMMUNITY
-        ================================== -->
+        <!-- ==============================================
+             PAGE 06 — GLOBAL COMMUNITY
+        =============================================== -->
 
-        <section class="app-page" data-page-index="5">
+        <section
+          class="app-page"
+          data-page-index="5"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="communityTitle"
+        >
 
-          <h2>👥 Global Community</h2>
+          <h2 id="communityTitle">👥 Global Community</h2>
 
           <p>
             কমিউনিটি তৈরি করুন এবং মানুষের সঙ্গে যুক্ত থাকুন।
           </p>
 
-          <div class="content-panel" id="communityContent">
+          <div
+            class="content-panel"
+            id="communityContent"
+          >
             Community content এখানে থাকবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 7: AYNA AI
-        ================================== -->
+        <!-- ==============================================
+             PAGE 07 — AYNA AI
+        =============================================== -->
 
-        <section class="app-page" data-page-index="6">
+        <section
+          class="app-page"
+          data-page-index="6"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="aiTitle"
+        >
 
-          <h2>🤖 AYNA AI</h2>
+          <h2 id="aiTitle">🤖 AYNA AI</h2>
 
           <p>
             AI Assistant, AI Writing, AI Learning
@@ -448,6 +609,10 @@
           <div class="content-panel">
 
             <h3>AI Assistant</h3>
+
+            <label for="aiPrompt">
+              আপনার প্রশ্ন লিখুন
+            </label>
 
             <textarea
               id="aiPrompt"
@@ -463,7 +628,11 @@
               🤖 AI Assistant
             </button>
 
-            <div id="aiResponse" aria-live="polite">
+            <div
+              id="aiResponse"
+              aria-live="polite"
+              role="status"
+            >
               AI সংযোগ প্রস্তুত হলে উত্তর এখানে দেখা যাবে।
             </div>
 
@@ -472,158 +641,236 @@
         </section>
 
 
-        <!-- =================================
-             PAGE 8: TECHNOLOGY
-        ================================== -->
+        <!-- ==============================================
+             PAGE 08 — WORLD TECHNOLOGY
+        =============================================== -->
 
-        <section class="app-page" data-page-index="7">
+        <section
+          class="app-page"
+          data-page-index="7"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="technologyTitle"
+        >
 
-          <h2>💻 World Technology</h2>
+          <h2 id="technologyTitle">💻 World Technology</h2>
 
           <p>
-            বিজ্ঞান, প্রযুক্তি ও নতুন আবিষ্কার।
+            বিজ্ঞান, প্রযুক্তি, উদ্ভাবন ও নতুন আবিষ্কার।
           </p>
 
-          <div class="content-panel" id="technologyContent">
+          <div
+            class="content-panel"
+            id="technologyContent"
+          >
             Technology content এখানে থাকবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 9: QUANTUM HUB
-        ================================== -->
+        <!-- ==============================================
+             PAGE 09 — QUANTUM HUB
+        =============================================== -->
 
-        <section class="app-page" data-page-index="8">
+        <section
+          class="app-page"
+          data-page-index="8"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="quantumTitle"
+        >
 
-          <h2>⚛️ Quantum Hub</h2>
+          <h2 id="quantumTitle">⚛️ Quantum Hub</h2>
 
           <p>
             Quantum Computing, Quantum Science
             ও ভবিষ্যৎ প্রযুক্তি।
           </p>
 
-          <div class="content-panel" id="quantumContent">
+          <div
+            class="content-panel"
+            id="quantumContent"
+          >
             Quantum Hub content এখানে থাকবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 10: GLOBAL MARKET
-        ================================== -->
+        <!-- ==============================================
+             PAGE 10 — GLOBAL MARKET
+        =============================================== -->
 
-        <section class="app-page" data-page-index="9">
+        <section
+          class="app-page"
+          data-page-index="9"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="marketTitle"
+        >
 
-          <h2>🛒 Global Market</h2>
+          <h2 id="marketTitle">🛒 Global Market</h2>
 
           <p>
             পণ্য, সেবা ও ডিজিটাল মার্কেটপ্লেস।
           </p>
 
-          <div class="content-panel" id="marketContent">
+          <div
+            class="content-panel"
+            id="marketContent"
+          >
             Market content এখানে থাকবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 11: EDUCATION
-        ================================== -->
+        <!-- ==============================================
+             PAGE 11 — GLOBAL EDUCATION
+        =============================================== -->
 
-        <section class="app-page" data-page-index="10">
+        <section
+          class="app-page"
+          data-page-index="10"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="educationTitle"
+        >
 
-          <h2>📚 Global Education</h2>
+          <h2 id="educationTitle">📚 Global Education</h2>
 
           <p>
             শিক্ষা, কোর্স, জ্ঞান ও দক্ষতা উন্নয়ন।
           </p>
 
-          <div class="content-panel" id="educationContent">
+          <div
+            class="content-panel"
+            id="educationContent"
+          >
             Education content এখানে থাকবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 12: WEATHER & EARTH
-        ================================== -->
+        <!-- ==============================================
+             PAGE 12 — WEATHER & EARTH
+        =============================================== -->
 
-        <section class="app-page" data-page-index="11">
+        <section
+          class="app-page"
+          data-page-index="11"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="weatherTitle"
+        >
 
-          <h2>🌦️ Weather & Earth</h2>
+          <h2 id="weatherTitle">🌦️ Weather & Earth</h2>
 
           <p>
             আবহাওয়া, জলবায়ু ও পৃথিবী পর্যবেক্ষণ।
           </p>
 
-          <div class="content-panel" id="weatherContent">
+          <div
+            class="content-panel"
+            id="weatherContent"
+          >
             Weather service সংযুক্ত হলে এখানে দেখাবে।
           </div>
 
-          <div class="content-panel" id="earthContent">
+          <div
+            class="content-panel"
+            id="earthContent"
+          >
             Earth observation content এখানে থাকবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 13: RADAR & GPS
-        ================================== -->
+        <!-- ==============================================
+             PAGE 13 — RADAR & GPS
+        =============================================== -->
 
-        <section class="app-page" data-page-index="12">
+        <section
+          class="app-page"
+          data-page-index="12"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="radarTitle"
+        >
 
-          <h2>📡 Radar & GPS</h2>
+          <h2 id="radarTitle">📡 Radar & GPS</h2>
 
           <p>
             লোকেশন, নেভিগেশন ও মানচিত্র সেবা।
           </p>
 
-          <div class="content-panel" id="radarContent">
+          <div
+            class="content-panel"
+            id="radarContent"
+          >
             Radar ও GPS service এখানে যুক্ত হবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 14: AVIATION & SPACE
-        ================================== -->
+        <!-- ==============================================
+             PAGE 14 — AVIATION & SPACE
+        =============================================== -->
 
-        <section class="app-page" data-page-index="13">
+        <section
+          class="app-page"
+          data-page-index="13"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="aviationTitle"
+        >
 
-          <h2>🚀 Aviation & Space</h2>
+          <h2 id="aviationTitle">🚀 Aviation & Space</h2>
 
           <p>
             Civil Aviation, Aircraft Tracking,
             Space Science ও Satellite Technology।
           </p>
 
-          <div class="content-panel" id="aviationContent">
+          <div
+            class="content-panel"
+            id="aviationContent"
+          >
             Aviation content এখানে থাকবে।
           </div>
 
-          <div class="content-panel" id="spaceContent">
+          <div
+            class="content-panel"
+            id="spaceContent"
+          >
             Space content এখানে থাকবে।
           </div>
 
         </section>
 
 
-        <!-- =================================
-             PAGE 15: PROFILE & SETTINGS
-        ================================== -->
+        <!-- ==============================================
+             PAGE 15 — PROFILE & SETTINGS
+        =============================================== -->
 
-        <section class="app-page" data-page-index="14">
+        <section
+          class="app-page"
+          data-page-index="14"
+          hidden
+          aria-hidden="true"
+          aria-labelledby="profileTitle"
+        >
 
-          <h2>👤 Profile & Settings</h2>
+          <h2 id="profileTitle">👤 Profile & Settings</h2>
 
-          <div class="profile-panel">
+          <div
+            class="profile-panel"
+            id="profilePanel"
+          >
 
             <button
               class="gold-button"
@@ -684,9 +931,9 @@
   </main>
 
 
-  <!-- =================================
+  <!-- ==================================================
        FIXED BOTTOM NAVIGATION
-  ================================== -->
+  =================================================== -->
 
   <nav
     class="bottom-navigation"
@@ -732,20 +979,23 @@
   </nav>
 
 
-  <!-- =================================
+  <!-- ==================================================
        FOOTER
-  ================================== -->
+  =================================================== -->
 
   <footer class="app-footer">
-    © 2026 AYNA BOOK. All Rights Reserved.
+
+    <p>
+      © 2026 AYNA BOOK. All Rights Reserved.
+    </p>
+
   </footer>
 
 
-  <!-- =================================
-       MAIN JAVASCRIPT
-       post-upload.js is dynamically
-       imported from main.js
-  ================================== -->
+  <!-- ==================================================
+       MAIN APPLICATION SCRIPT
+       main.js dynamically loads post-upload.js
+  =================================================== -->
 
   <script type="module" src="./main.js"></script>
 
