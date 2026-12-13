@@ -2,175 +2,291 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>AYNA BOOK</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071B49">
+
+  <meta name="description"
+        content="AYNA BOOK — A Digital World for All Humanity">
+
+  <title>AYNA BOOK | My World. My Story.</title>
+
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.json">
+
 </head>
+
 <body>
 
-<header class="header">
-  <button class="gold-icon menu" onclick="toggleMenu()">▦</button>
-  <div class="brand">AYNA <b>BOOK</b></div>
-  <button class="gold-icon" aria-label="Search">⌕</button>
-  <button class="gold-icon" aria-label="Notifications">♟</button>
+<header class="top-header">
+
+  <button class="menu-button" id="menuButton"
+          aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="brand">
+    <h1>AYNA <span>BOOK</span></h1>
+    <p>MY WORLD. MY STORY. MY AYNA BOOK.</p>
+  </div>
+
+  <div class="header-actions">
+    <button aria-label="Notifications">🔔</button>
+    <button aria-label="Settings"
+            onclick="location.href='settings.html'">⚙️</button>
+  </div>
+
 </header>
 
-<div id="menuPanel" class="menu-panel">
-  <button onclick="goPage(0)">Home</button>
-  <button onclick="goPage(1)">Friends</button>
-  <button onclick="goPage(2)">Video</button>
-  <button onclick="goPage(3)">AI Tools</button>
-  <button onclick="goPage(4)">Account</button>
-</div>
-
-<main class="viewport" id="viewport">
-<div class="page-track" id="pageTrack">
-
-<!-- HOME PAGE -->
-<section class="page">
-<div class="page-content">
-
-<!-- PROFILE AND QR -->
-<div class="account-row">
-  <img id="myPhoto" class="profile-photo"
-       src="https://placehold.co/100x100/071b49/ffffff?text=PHOTO"
-       alt="Profile photo">
-
-  <div class="account-info">
-    <strong id="myName">AYNA MEMBER</strong>
-    <small id="myAynaId">My Digital Identity</small>
-    <span class="member-plan">PERSONAL MEMBER</span>
-  </div>
-
-  <div class="qr-area">
-    <div id="accountQR"></div>
-    <small>ACCOUNT QR CODE</small>
-  </div>
-</div>
-
-<!-- LARGE POST BOX -->
-<div class="post-composer">
-
-  <div class="composer-title">
-    <span>CREATE YOUR POST</span>
-    <span class="public-label">🌐 PUBLIC</span>
-  </div>
-
-  <textarea id="postText"
-    placeholder="What's on your mind? Share your story with the world..."
-    maxlength="5000"></textarea>
-
-  <div id="imagePreview" class="image-preview"></div>
-
-  <div class="composer-options">
-    <label class="option-button">
-      <span>▧</span> Photo
-      <input type="file" id="postImage" accept="image/*" hidden>
-    </label>
-
-    <button class="option-button" onclick="showMessage('ভিডিও আপলোড মডিউল সংযুক্ত করতে হবে।')">
-      <span>▶</span> Video
-    </button>
-
-    <button class="option-button" onclick="showMessage('Live Video মডিউল সংযুক্ত করতে হবে।')">
-      <span>◉</span> Live
-    </button>
-
-    <button class="option-button" onclick="addFeeling()">
-      <span>☺</span> Feeling
-    </button>
-
-    <button class="post-button" id="publishButton" onclick="publishPost()">
-      <span>✎</span>
-      <b>POST</b>
-    </button>
-  </div>
-
-  <div id="statusMessage" class="status-message"></div>
-</div>
-
-<!-- FEED -->
-<h2 class="section-title">GLOBAL NEWS FEED</h2>
-<div id="feed">
-  <p class="loading">Loading posts...</p>
-</div>
-
-</div>
-</section>
-
-<!-- FRIENDS -->
-<section class="page">
-<div class="page-content">
-<h2 class="section-title">FRIENDS</h2>
-<div class="feature-grid">
-  <button class="feature">♟<span>My Friends</span></button>
-  <button class="feature">＋<span>Find Friends</span></button>
-  <button class="feature">♧<span>Requests</span></button>
-</div>
-</div>
-</section>
-
-<!-- VIDEO -->
-<section class="page">
-<div class="page-content">
-<h2 class="section-title">AYNA VIDEO</h2>
-<div class="feature-grid">
-  <button class="feature">▶<span>Videos</span></button>
-  <button class="feature">▣<span>Reels</span></button>
-  <button class="feature">◉<span>Live Video</span></button>
-</div>
-</div>
-</section>
-
-<!-- TOOLS -->
-<section class="page">
-<div class="page-content">
-<h2 class="section-title">GLOBAL TOOLS</h2>
-<div class="feature-grid">
-  <button class="feature">✧<span>AI Tools</span></button>
-  <button class="feature">◎<span>World News</span></button>
-  <button class="feature">⌖<span>GPS Map</span></button>
-  <button class="feature">☀<span>Weather</span></button>
-  <button class="feature">▤<span>Education</span></button>
-  <button class="feature">☾<span>Prayer</span></button>
-  <button class="feature">♛<span>VIP</span></button>
-  <button class="feature">♛<span>VVIP</span></button>
-</div>
-</div>
-</section>
-
-<!-- ACCOUNT -->
-<section class="page">
-<div class="page-content">
-<h2 class="section-title">MY ACCOUNT</h2>
-<div class="account-details">
-  <p>Name: <span id="accountName">Loading...</span></p>
-  <p>AYNA ID: <span id="accountId">Loading...</span></p>
-  <p>Email: <span id="accountEmail">Loading...</span></p>
-</div>
-<button class="logout-button" onclick="logout()">LOG OUT</button>
-</div>
-</section>
-
-</div>
-</main>
-
-<!-- FIXED BOTTOM NAVIGATION -->
-<nav class="bottom-nav">
-  <button class="active" onclick="goPage(0)">⌂<span>Home</span></button>
-  <button onclick="goPage(1)">♟<span>Friends</span></button>
-  <button onclick="goPage(2)">☏<span>Messenger</span></button>
-  <button onclick="goPage(2)">▶<span>Video</span></button>
-  <button onclick="goPage(1)">♧<span>Groups</span></button>
-  <button onclick="goPage(0)">▣<span>Saved</span></button>
-  <button onclick="goPage(4)">♛<span>Account</span></button>
+<nav class="side-menu" id="sideMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="profile.html">👤 My Profile</a>
+  <a href="messenger.html">💬 Messenger</a>
+  <a href="settings.html">⚙️ Settings</a>
+  <a href="login.html">🔐 Login</a>
+  <a href="register.html">📝 Create Account</a>
 </nav>
 
-<footer>AYNA BOOK • CONNECT • CREATE • SHARE • PROTECT</footer>
+<main class="main-container">
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script type="module" src="main.js"></script>
+  <section class="welcome-section">
+    <h2>WELCOME TO AYNA BOOK</h2>
+    <p>CONNECT. CREATE. SHARE. PROTECT.</p>
+    <p class="welcome-text">
+      A DIGITAL WORLD FOR ALL HUMANITY
+    </p>
+  </section>
+
+  <!-- PROFILE AND ACCOUNT QR -->
+
+  <section class="identity-section">
+
+    <div class="profile-card">
+
+      <div class="profile-photo">
+        <img
+          id="profilePhoto"
+          src="https://placehold.co/160x160/102B60/FFD700?text=AYNA"
+          alt="Profile Photo">
+      </div>
+
+      <div class="profile-info">
+        <h3 id="userName">AYNA BOOK MEMBER</h3>
+        <p id="aynaId">AYNA ID: Not logged in</p>
+        <p id="accountStatus">ACCOUNT STATUS: GUEST</p>
+
+        <a href="profile.html" class="small-link">
+          VIEW PROFILE
+        </a>
+      </div>
+
+    </div>
+
+    <div class="qr-card">
+
+      <h3>ACCOUNT QR CODE</h3>
+
+      <div class="qr-placeholder" id="accountQR">
+        <span>AYNA</span>
+        <small>QR CODE</small>
+      </div>
+
+      <p>SCAN TO CONNECT</p>
+
+    </div>
+
+  </section>
+
+  <!-- GLOBAL NEWS TICKER -->
+
+  <section class="news-ticker">
+    <div class="ticker-label">AYNA GLOBAL NEWS</div>
+    <div class="ticker-content">
+      বাংলাদেশ ও বিশ্বের খবর • WORLD RADIO & TV • GPS •
+      WEATHER RADAR • EDUCATION • HUMANITY • SCIENCE
+    </div>
+  </section>
+
+  <!-- MAIN FEATURES -->
+
+  <section class="section-heading">
+    <h2>CREATE & SHARE</h2>
+    <p>Express your world</p>
+  </section>
+
+  <section class="feature-grid">
+
+    <a href="posts.html" class="feature-box">
+      <span>✍️</span>
+      <strong>CREATE</strong>
+      <strong>POST</strong>
+    </a>
+
+    <a href="audio-post.html" class="feature-box">
+      <span>🎙️</span>
+      <strong>AUDIO</strong>
+      <strong>POST</strong>
+    </a>
+
+    <a href="video-post.html" class="feature-box">
+      <span>🎬</span>
+      <strong>VIDEO</strong>
+      <strong>POST</strong>
+    </a>
+
+    <a href="live.html" class="feature-box">
+      <span>🔴</span>
+      <strong>LIVE</strong>
+      <strong>VIDEO</strong>
+    </a>
+
+  </section>
+
+  <!-- SOCIAL FEATURES -->
+
+  <section class="section-heading">
+    <h2>YOUR SOCIAL WORLD</h2>
+    <p>Connect with people</p>
+  </section>
+
+  <section class="feature-grid">
+
+    <a href="friends.html" class="feature-box">
+      <span>👥</span>
+      <strong>FRIENDS</strong>
+      <strong>NETWORK</strong>
+    </a>
+
+    <a href="messenger.html" class="feature-box">
+      <span>💬</span>
+      <strong>PRIVATE</strong>
+      <strong>MESSENGER</strong>
+    </a>
+
+    <a href="groups.html" class="feature-box">
+      <span>🌐</span>
+      <strong>GLOBAL</strong>
+      <strong>GROUPS</strong>
+    </a>
+
+    <a href="stories.html" class="feature-box">
+      <span>📖</span>
+      <strong>MY</strong>
+      <strong>STORIES</strong>
+    </a>
+
+  </section>
+
+  <!-- GLOBAL SERVICES -->
+
+  <section class="section-heading">
+    <h2>GLOBAL SERVICES</h2>
+    <p>Explore the world</p>
+  </section>
+
+  <section class="feature-grid">
+
+    <a href="ai.html" class="feature-box">
+      <span>🤖</span>
+      <strong>AYNA</strong>
+      <strong>AI</strong>
+    </a>
+
+    <a href="education.html" class="feature-box">
+      <span>🎓</span>
+      <strong>GLOBAL</strong>
+      <strong>EDUCATION</strong>
+    </a>
+
+    <a href="world-news.html" class="feature-box">
+      <span>🌍</span>
+      <strong>WORLD</strong>
+      <strong>NEWS</strong>
+    </a>
+
+    <a href="radio-tv.html" class="feature-box">
+      <span>📻</span>
+      <strong>WORLD</strong>
+      <strong>RADIO & TV</strong>
+    </a>
+
+    <a href="weather.html" class="feature-box">
+      <span>🌦️</span>
+      <strong>WEATHER</strong>
+      <strong>RADAR</strong>
+    </a>
+
+    <a href="maps.html" class="feature-box">
+      <span>🗺️</span>
+      <strong>GLOBAL</strong>
+      <strong>MAP</strong>
+    </a>
+
+    <a href="jobs.html" class="feature-box">
+      <span>💼</span>
+      <strong>GLOBAL</strong>
+      <strong>JOBS</strong>
+    </a>
+
+    <a href="humanity.html" class="feature-box">
+      <span>❤️</span>
+      <strong>HUMANITY</strong>
+      <strong>SUPPORT</strong>
+    </a>
+
+  </section>
+
+  <!-- BOTTOM NAVIGATION -->
+
+  <section class="bottom-navigation">
+
+    <a href="profile.html">
+      <span>👤</span>
+      <strong>PROFILE</strong>
+    </a>
+
+    <a href="video-post.html">
+      <span>🎥</span>
+      <strong>VIDEO</strong>
+    </a>
+
+    <a href="index.html" class="home-active">
+      <span>🏠</span>
+      <strong>HOME</strong>
+    </a>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  <h3>AYNA BOOK</h3>
+  <p>CONNECT. CREATE. SHARE. PROTECT.</p>
+  <p>A DIGITAL WORLD FOR ALL HUMANITY</p>
+  <small>Founder: Mohammed Mahbub Alam · Ukhiya 4750</small>
+  <small>© 2026 AYNA BOOK. All rights reserved.</small>
+</footer>
+
+<script>
+  const menuButton = document.getElementById("menuButton");
+  const sideMenu = document.getElementById("sideMenu");
+
+  menuButton.addEventListener("click", () => {
+    sideMenu.classList.toggle("menu-open");
+  });
+
+  document.addEventListener("click", (event) => {
+    if (
+      !sideMenu.contains(event.target) &&
+      !menuButton.contains(event.target)
+    ) {
+      sideMenu.classList.remove("menu-open");
+    }
+  });
+</script>
+
 </body>
 </html>
