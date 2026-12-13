@@ -4,248 +4,450 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d18">
+  <meta name="theme-color" content="#071B49">
 
-  <title>AYNA BOOK — My Profile</title>
+  <meta name="description"
+        content="AYNA BOOK Personal Profile">
+
+  <title>AYNA BOOK | My Profile</title>
+
+  <link rel="stylesheet" href="./style.css">
 
   <style>
-    * {
-      box-sizing: border-box;
+    .profile-container {
+      width: min(100% - 20px, 950px);
+      margin: 20px auto;
     }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-      background: #080d18;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
-
-    .profile-card {
-      width: 100%;
-      max-width: 600px;
-      margin: 25px auto;
-      padding: 25px;
-      text-align: center;
-      background: #101827;
-      border: 1px solid #9b7415;
-      border-radius: 18px;
-      box-shadow: 0 12px 35px rgba(0,0,0,.65);
-    }
-
-    .brand {
-      margin: 0;
-      color: #fff;
-      font-size: clamp(30px, 8vw, 42px);
-      font-weight: 900;
-    }
-
-    .subtitle {
-      color: #ccc;
-      margin-bottom: 25px;
-    }
-
-    h2 {
-      color: #ffd700;
-      margin-bottom: 25px;
-    }
-
-    .avatar {
-      width: 130px;
-      height: 130px;
-      margin: 0 auto 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .profile-cover {
+      min-height: 160px;
+      background: linear-gradient(135deg, #102B60, #020b20);
+      border: 2px solid #FFD700;
+      border-radius: 15px;
+      position: relative;
       overflow: hidden;
-      border: 4px solid #d4af37;
-      border-radius: 50%;
-      background: #080d18;
-      color: #ffd700;
-      font-size: 48px;
-      font-weight: bold;
     }
 
-    .avatar img {
-      width: 100%;
-      height: 100%;
+    .profile-main {
+      text-align: center;
+      padding: 0 15px 20px;
+      background: rgba(16,43,96,.9);
+      border: 1px solid rgba(255,215,0,.4);
+      border-radius: 15px;
+      margin-top: 10px;
+    }
+
+    .profile-avatar {
+      width: 125px;
+      height: 125px;
+      margin: -65px auto 12px;
+      position: relative;
+      z-index: 2;
+      border-radius: 50%;
+      border: 4px solid #FFD700;
+      background: #071B49;
       object-fit: cover;
+      display: block;
     }
 
     .profile-name {
-      color: #ffd700;
-      font-size: 24px;
-      overflow-wrap: anywhere;
+      color: #FFD700;
+      font-size: 25px;
+      font-weight: 900;
     }
 
-    .profile-email {
-      color: #ddd;
-      overflow-wrap: anywhere;
+    .profile-id {
+      color: #FFF0A6;
+      font-size: 14px;
+      margin: 6px;
     }
 
-    .info-box {
-      margin-top: 25px;
-      padding: 18px;
-      text-align: left;
-      background: #080d18;
-      border: 1px solid #584719;
-      border-radius: 10px;
+    .profile-bio {
+      color: white;
+      margin: 12px auto;
+      max-width: 600px;
     }
 
-    .info-row {
-      padding: 12px 0;
-      border-bottom: 1px solid #293346;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
     }
 
-    .info-row:last-child {
-      border-bottom: none;
-    }
-
-    .info-label {
-      display: block;
-      color: #d4af37;
-      margin-bottom: 4px;
-    }
-
-    .gold-button {
-      width: 100%;
-      min-height: 55px;
-      margin-top: 16px;
-      padding: 12px;
-      border: 1px solid #fff0a0;
-      border-radius: 10px;
-      background: linear-gradient(
-        145deg,
-        #fff1a6,
-        #d4af37 35%,
-        #9b7415 75%,
-        #f5d76e
-      );
-      color: #fff;
-      font-size: 16px;
+    .profile-actions button {
+      padding: 11px 17px;
+      background: #FFD700;
+      color: #071B49;
+      border: none;
+      border-radius: 9px;
       font-weight: bold;
-      text-shadow: 0 1px 3px #5b4300;
-      box-shadow:
-        0 6px 0 #70520d,
-        0 9px 15px rgba(0,0,0,.5);
-      cursor: pointer;
     }
 
-    .gold-button:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #70520d;
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
     }
 
-    .gold-button:disabled {
-      opacity: .6;
-      cursor: not-allowed;
+    .stat-card {
+      padding: 14px 5px;
+      text-align: center;
+      background: #102B60;
+      border: 1px solid #FFD700;
+      border-radius: 12px;
     }
 
-    .secondary-button {
-      background: #202b3c;
-      border: 1px solid #d4af37;
-      box-shadow: none;
+    .stat-number {
+      display: block;
+      color: #FFD700;
+      font-size: 22px;
+      font-weight: bold;
     }
 
-    #status {
-      min-height: 25px;
-      margin-top: 18px;
-      color: #fff;
-      line-height: 1.6;
-    }
-
-    a {
-      color: #ffd700;
-      text-decoration: none;
-    }
-
-    .footer {
-      margin-top: 25px;
-      color: #aaa;
+    .stat-label {
       font-size: 13px;
+      color: white;
+    }
+
+    .profile-info {
+      padding: 18px;
+      margin: 15px 0;
+      background: #102B60;
+      border: 1px solid rgba(255,215,0,.4);
+      border-radius: 13px;
+    }
+
+    .profile-info h2 {
+      color: #FFD700;
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
+
+    .profile-info p {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      overflow-wrap: anywhere;
+    }
+
+    .profile-posts {
+      margin-top: 20px;
+    }
+
+    .profile-posts h2 {
+      color: #FFD700;
+      margin-bottom: 15px;
+    }
+
+    .edit-form {
+      display: none;
+      padding: 18px;
+      margin-top: 15px;
+      background: #102B60;
+      border: 1px solid #FFD700;
+      border-radius: 13px;
+    }
+
+    .edit-form input,
+    .edit-form textarea {
+      width: 100%;
+      margin: 8px 0 14px;
+      padding: 12px;
+      background: #06132f;
+      border: 1px solid #FFD700;
+      border-radius: 8px;
+      color: white;
+    }
+
+    .edit-form button {
+      padding: 11px 18px;
+      background: #FFD700;
+      color: #071B49;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    #profileMessage {
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    @media(max-width: 450px) {
+      .profile-stats {
+        gap: 6px;
+      }
+
+      .stat-number {
+        font-size: 19px;
+      }
+
+      .profile-name {
+        font-size: 21px;
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <main class="profile-card">
+  <!-- HEADER -->
 
-    <h1 class="brand">AYNA BOOK</h1>
-    <p class="subtitle">Connect • Share • Create</p>
+  <header class="main-header">
 
-    <h2>আমার প্রোফাইল</h2>
+    <div class="header-left">
+      <button
+        class="menu-button"
+        id="menuButton"
+        aria-label="Open menu"
+      >
+        ☰
+      </button>
 
-    <div class="avatar" id="avatar">
-      <span id="avatarInitial">A</span>
+      <div class="brand">AYNA BOOK</div>
     </div>
 
-    <h3 class="profile-name" id="profileName">
-      প্রোফাইল লোড হচ্ছে...
-    </h3>
+  </header>
 
-    <p class="profile-email" id="profileEmail">
-      ইমেইল লোড হচ্ছে...
-    </p>
+  <!-- PROFILE PAGE -->
 
-    <section class="info-box">
+  <main class="profile-container">
 
-      <div class="info-row">
-        <span class="info-label">ব্যবহারকারীর নাম</span>
-        <span id="infoName">লোড হচ্ছে...</span>
-      </div>
+    <!-- COVER -->
 
-      <div class="info-row">
-        <span class="info-label">ইমেইল ঠিকানা</span>
-        <span id="infoEmail">লোড হচ্ছে...</span>
-      </div>
+    <section class="profile-cover">
+    </section>
 
-      <div class="info-row">
-        <span class="info-label">ইমেইল ভেরিফিকেশন</span>
-        <span id="infoVerification">পরীক্ষা হচ্ছে...</span>
-      </div>
+    <!-- PROFILE MAIN -->
 
-      <div class="info-row">
-        <span class="info-label">অ্যাকাউন্টের UID</span>
-        <span id="infoUid">লোড হচ্ছে...</span>
+    <section class="profile-main">
+
+      <img
+        id="profilePhoto"
+        class="profile-avatar"
+        src="https://placehold.co/300x300/071B49/FFD700?text=AYNA"
+        alt="Profile photo"
+      >
+
+      <h1
+        id="profileName"
+        class="profile-name"
+      >
+        AYNA BOOK MEMBER
+      </h1>
+
+      <p class="profile-id">
+        AYNA ID:
+        <strong id="profileAynaId">Loading...</strong>
+      </p>
+
+      <p
+        id="profileBio"
+        class="profile-bio"
+      >
+        Welcome to my AYNA BOOK profile.
+      </p>
+
+      <div class="profile-actions">
+
+        <button id="editProfileButton">
+          EDIT PROFILE
+        </button>
+
+        <button id="shareProfileButton">
+          SHARE PROFILE
+        </button>
+
+        <button id="logoutProfileButton">
+          LOGOUT
+        </button>
+
       </div>
 
     </section>
 
-    <button
-      class="gold-button"
-      id="editProfileBtn"
-      type="button"
+    <!-- PROFILE STATISTICS -->
+
+    <section class="profile-stats">
+
+      <div class="stat-card">
+        <span
+          class="stat-number"
+          id="postCount"
+        >0</span>
+
+        <span class="stat-label">POSTS</span>
+      </div>
+
+      <div class="stat-card">
+        <span
+          class="stat-number"
+          id="friendCount"
+        >0</span>
+
+        <span class="stat-label">FRIENDS</span>
+      </div>
+
+      <div class="stat-card">
+        <span
+          class="stat-number"
+          id="followerCount"
+        >0</span>
+
+        <span class="stat-label">FOLLOWERS</span>
+      </div>
+
+    </section>
+
+    <!-- EDIT PROFILE FORM -->
+
+    <section
+      class="edit-form"
+      id="editProfileForm"
     >
-      প্রোফাইল সম্পাদনা
-    </button>
 
-    <button
-      class="gold-button secondary-button"
-      id="homeBtn"
-      type="button"
-    >
-      হোম পেজ
-    </button>
+      <h2 class="text-gold">
+        EDIT MY PROFILE
+      </h2>
 
-    <button
-      class="gold-button secondary-button"
-      id="logoutBtn"
-      type="button"
-    >
-      লগআউট
-    </button>
+      <label for="editName">Full Name</label>
 
-    <p id="status" role="status" aria-live="polite"></p>
+      <input
+        type="text"
+        id="editName"
+        maxlength="80"
+        placeholder="Your full name"
+      >
 
-    <p class="footer">
-      © 2026 AYNA BOOK. All Rights Reserved.
-    </p>
+      <label for="editBio">About Me</label>
+
+      <textarea
+        id="editBio"
+        maxlength="300"
+        placeholder="Write something about yourself..."
+      ></textarea>
+
+      <label for="editCountry">Country</label>
+
+      <input
+        type="text"
+        id="editCountry"
+        maxlength="80"
+        placeholder="Your country"
+      >
+
+      <label for="editPhoto">Profile Photo</label>
+
+      <input
+        type="file"
+        id="editPhoto"
+        accept="image/jpeg,image/png,image/webp"
+      >
+
+      <button id="saveProfileButton">
+        SAVE CHANGES
+      </button>
+
+      <button id="cancelEditButton">
+        CANCEL
+      </button>
+
+    </section>
+
+    <div
+      id="profileMessage"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- PROFILE INFORMATION -->
+
+    <section class="profile-info">
+
+      <h2>PERSONAL INFORMATION</h2>
+
+      <p>
+        <strong>Full Name:</strong>
+        <span id="infoName">Loading...</span>
+      </p>
+
+      <p>
+        <strong>Email:</strong>
+        <span id="infoEmail">Loading...</span>
+      </p>
+
+      <p>
+        <strong>Phone:</strong>
+        <span id="infoPhone">Not added</span>
+      </p>
+
+      <p>
+        <strong>Country:</strong>
+        <span id="infoCountry">Not added</span>
+      </p>
+
+      <p>
+        <strong>Account Type:</strong>
+        <span id="infoAccountType">Personal</span>
+      </p>
+
+      <p>
+        <strong>Membership:</strong>
+        <span id="infoPlan">Free</span>
+      </p>
+
+      <p>
+        <strong>Email Verification:</strong>
+        <span id="infoVerification">Checking...</span>
+      </p>
+
+    </section>
+
+    <!-- MY POSTS -->
+
+    <section class="profile-posts">
+
+      <h2>MY POSTS</h2>
+
+      <div id="myPosts">
+
+        <p class="text-center">
+          আপনার পোস্ট লোড হচ্ছে...
+        </p>
+
+      </div>
+
+    </section>
 
   </main>
+
+  <!-- BOTTOM NAVIGATION -->
+
+  <nav class="bottom-nav" id="bottomNav">
+
+    <button onclick="location.href='./index.html'">
+      <span class="nav-icon">⌂</span>
+      HOME
+    </button>
+
+    <button onclick="location.href='./explore.html'">
+      <span class="nav-icon">◎</span>
+      EXPLORE
+    </button>
+
+    <button onclick="location.href='./messenger.html'">
+      <span class="nav-icon">✉</span>
+      MESSENGER
+    </button>
+
+    <button class="active">
+      <span class="nav-icon">●</span>
+      MY PROFILE
+    </button>
+
+  </nav>
 
   <script type="module" src="./profile.js"></script>
 
