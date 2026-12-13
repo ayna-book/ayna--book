@@ -1,1219 +1,205 @@
-
-/* =====================================================
-   AYNA BOOK
-   COMPLETE MAIN STYLE.CSS
-   BLACK BODY + WHITE TEXT + GOLD 3D DESIGN
-   MOBILE + TABLET + DESKTOP
-   ===================================================== */
-
-/* 01. GLOBAL SETTINGS */
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+/* AYNA BOOK - style.css - Black + Gold Theme */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 :root {
   --black: #000000;
-  --black2: #080808;
-  --black3: #151515;
+  --navy: #071b49;
+  --navy2: #0a245e;
+  --gold: #f5c518;
+  --gold2: #ffdf5a;
+  --gold-dark: #b8860b;
   --white: #ffffff;
-  --gold: #ffd700;
-  --gold-light: #fff2a0;
-  --gold-dark: #956700;
-  --blue: #0755d9;
-  --blue-light: #168bff;
-  --border: #555555;
+  --gray: #a8b0c0;
+  --gray2: #e8e8e8;
+  --card: #0d0d0d;
+  --border: #2a2a2a;
+  --green: #25d366;
+  --red: #ff3b30;
 }
-
-html,
+html, body { height: 100%; }
 body {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background: var(--black);
   color: var(--white);
-  font-family: Arial, Helvetica, sans-serif;
-  overflow: hidden;
+  overflow-x: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-body {
-  display: flex;
-  flex-direction: column;
-}
-
-button,
-input,
-textarea {
-  font-family: inherit;
-}
-
-button {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-img {
-  max-width: 100%;
-}
-
-/* 02. HEADER */
-
+/* ===== HEADER ===== */
 .header {
-  width: 100%;
-  height: 76px;
-  min-height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 8px;
-  padding: 6px 10px;
-
-  background: #000000;
-  border-bottom: 3px solid var(--gold);
-
-  position: relative;
-  z-index: 50;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 0 10px;
+  background: var(--black);
+  border-bottom: 1px solid var(--gold);
+  padding-top: env(safe-area-inset-top);
 }
-
 .brand {
-  flex: 1;
-  text-align: center;
-  white-space: nowrap;
-
-  font-size: clamp(19px, 5vw, 36px);
-  font-weight: 1000;
-  letter-spacing: 1px;
-
-  color: #ffffff;
-
-  text-shadow:
-    1px 1px 0 #aaaaaa,
-    2px 2px 0 #666666,
-    3px 3px 0 #333333,
-    4px 5px 7px #000000;
+  flex: 1; text-align: center;
+  font-size: 22px; font-weight: 800; letter-spacing: 2px; color: var(--white);
 }
-
-.brand b {
-  color: var(--gold);
-
-  text-shadow:
-    1px 1px 0 #fff3a0,
-    2px 2px 0 #c18b00,
-    3px 3px 0 #805700,
-    4px 5px 7px #000000;
-}
-
-/* 03. GOLD HEADER BUTTONS */
-
+.brand b { color: var(--gold); }
 .gold-icon {
-  width: 50px;
-  height: 50px;
-  min-width: 50px;
-  min-height: 50px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 2px solid var(--gold-light);
-  border-radius: 11px;
-
-  background: linear-gradient(
-    145deg,
-    #fff8b7 0%,
-    #ffe34a 25%,
-    #ffd000 60%,
-    #d99a00 100%
-  );
-
-  color: #071b49;
-  font-size: 27px;
-  font-weight: 900;
-
-  box-shadow:
-    0 4px 0 #956700,
-    0 7px 10px #000000,
-    inset 0 3px 5px #ffffffaa,
-    inset 0 -3px 5px #b77c00;
-
-  text-shadow: 1px 2px 2px #ffffff;
+  width: 38px; height: 38px; min-width: 38px;
+  border: 1px solid var(--gold); background: #111; color: var(--gold);
+  border-radius: 50%; font-size: 19px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
 }
+.gold-icon:active { background: var(--gold); color: #000; }
+.gold-icon.menu { border-radius: 8px; }
 
-.gold-icon:active {
-  transform: translateY(3px);
-  box-shadow:
-    0 1px 0 #956700,
-    inset 0 2px 4px #00000055;
-}
-
-/* 04. FOUR DOT MENU */
-
+/* ===== MENU PANEL ===== */
 .menu-panel {
   display: none;
-
-  position: absolute;
-  top: 80px;
-  left: 8px;
-
-  width: 210px;
-  max-height: 75vh;
-  overflow-y: auto;
-
-  padding: 12px;
-  gap: 9px;
-
-  background: #080808;
-  border: 2px solid var(--gold);
-  border-radius: 13px;
-
-  z-index: 200;
-  box-shadow: 0 8px 20px #000000;
+  position: fixed; top: 56px; left: 0; right: 0; z-index: 99;
+  background: #0d0d0d; border-bottom: 1px solid var(--gold);
+  padding: 10px; flex-direction: column; gap: 6px;
 }
-
-.menu-panel.open {
-  display: grid;
-}
-
+.menu-panel.open { display: flex; }
 .menu-panel button {
-  min-height: 45px;
-  border: 1px solid var(--gold-light);
-  border-radius: 8px;
-
-  background: linear-gradient(
-    145deg,
-    #fff2a0,
-    #ffd700,
-    #d69b00
-  );
-
-  color: #000000;
-  font-size: 15px;
-  font-weight: 900;
-
-  box-shadow: 0 3px 0 #956700;
+  background: #1a1a1a; color: #fff; border: 1px solid #333;
+  padding: 12px; border-radius: 10px; text-align: left;
+  font-size: 15px; font-weight: 600; cursor: pointer;
 }
-
-/* 05. MAIN VIEWPORT */
-
-.viewport {
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-
-  background: #000000;
-
-  touch-action: pan-y;
-  position: relative;
-}
-
-.page-track {
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-
-  transition: transform 0.30s ease;
-  will-change: transform;
-}
-
-.page {
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-
-  padding: 12px;
-  background: #000000;
-  color: #ffffff;
-}
-
-.page-content {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding-bottom: 25px;
-}
-
-/* 06. PROFILE AND ACCOUNT ROW */
-
-.account-row {
-  width: 100%;
-  min-height: 120px;
-
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  padding: 10px;
-
-  background: #080808;
-  border: 2px solid var(--gold);
-  border-radius: 14px;
-
-  margin-bottom: 15px;
-
-  box-shadow:
-    0 0 9px #ffd70044,
-    inset 0 0 8px #ffffff0a;
-}
-
-.profile-photo {
-  width: 100px;
-  height: 100px;
-  min-width: 100px;
-  min-height: 100px;
-
-  object-fit: cover;
-
-  border: 2px solid var(--gold);
-  border-radius: 10px;
-
-  background: #071b49;
-}
-
-.account-info {
-  flex: 1;
-  min-width: 0;
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-
-  color: #ffffff;
-}
-
-.account-info strong {
-  font-size: 17px;
-  font-weight: 900;
-  overflow-wrap: anywhere;
-}
-
-.account-info small {
-  font-size: 12px;
-  color: #ffffff;
-}
-
-.member-plan {
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-/* 07. ACCOUNT QR CODE */
-
-.qr-area {
-  width: 100px;
-  min-width: 100px;
-  flex: 0 0 100px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 900;
-  text-align: center;
-}
-
-#accountQR {
-  width: 100px;
-  height: 100px;
-
-  padding: 3px;
-
-  background: #ffffff;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  overflow: hidden;
-}
-
-#accountQR img,
-#accountQR canvas {
-  display: block;
-  max-width: 94px;
-  max-height: 94px;
-}
-
-.qr-area small {
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-/* 08. POST COMPOSER */
-
-.post-composer {
-  width: 100%;
-  min-height: 260px;
-
-  padding: 15px;
-
-  background: #080808;
-
-  border: 3px solid var(--gold);
-  border-radius: 17px;
-
-  margin-bottom: 20px;
-
-  box-shadow:
-    0 0 12px #ffd70033,
-    inset 0 0 10px #ffffff0a;
-}
-
-/* POST TITLE */
-
-.composer-title {
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 8px;
-
-  margin-bottom: 12px;
-
-  color: #ffffff;
-  font-size: 17px;
-  font-weight: 1000;
-  text-shadow: 1px 2px 3px #777777;
-}
-
-.public-label {
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: bold;
-}
-
-/* BIG POST TEXT BOX */
-
-#postText {
-  width: 100%;
-  min-height: 170px;
-
-  display: block;
-
-  resize: vertical;
-
-  padding: 17px;
-
-  background: #000000;
-  color: #ffffff;
-
-  border: 2px solid #aaaaaa;
-  border-radius: 12px;
-
-  outline: none;
-
-  font-size: 21px;
-  line-height: 1.6;
-
-  transition: border-color .2s;
-}
-
-#postText:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 10px #ffd70055;
-}
-
-#postText::placeholder {
-  color: #ffffff;
-  opacity: 0.85;
-}
-
-/* 09. POST OPTIONS */
-
-.composer-options {
-  width: 100%;
-
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-
-  margin-top: 13px;
-}
-
-.option-button {
-  min-height: 48px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-
-  padding: 8px 13px;
-
-  background: linear-gradient(
-    145deg,
-    #fff5aa,
-    #ffd700,
-    #d99a00
-  );
-
-  color: #000000;
-
-  border: 2px solid var(--gold-light);
-  border-radius: 10px;
-
-  font-size: 15px;
-  font-weight: 1000;
-
-  box-shadow:
-    0 4px 0 #956700,
-    0 6px 9px #000000;
-
-  text-shadow: 1px 1px 1px #ffffff;
-}
-
-.option-button span {
-  font-size: 21px;
-}
-
-.option-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #956700;
-}
-
-/* 10. POST BUTTON 50 X 50 */
-
-.post-button {
-  width: 50px;
-  height: 50px;
-
-  min-width: 50px;
-  min-height: 50px;
-
-  flex: 0 0 50px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  padding: 2px;
-
-  border: 2px solid var(--gold-light);
-  border-radius: 10px;
-
-  background: linear-gradient(
-    145deg,
-    #fff5aa,
-    #ffd700,
-    #d99a00
-  );
-
-  color: #000000;
-
-  box-shadow:
-    0 4px 0 #956700,
-    0 6px 9px #000000;
-
-  text-shadow: 1px 1px 2px #ffffff;
-}
-
-.post-button span {
-  font-size: 21px;
-  line-height: 22px;
-}
-
-.post-button b {
-  font-size: 10px;
-  font-weight: 1000;
-}
-
-.post-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #956700;
-}
-
-.post-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-/* 11. IMAGE PREVIEW */
-
-.image-preview {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.image-preview img {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  max-height: 300px;
-
-  object-fit: contain;
-
-  border: 1px solid var(--gold);
-  border-radius: 10px;
-}
-
-/* 12. STATUS MESSAGE */
-
-.status-message {
-  margin-top: 10px;
-  min-height: 18px;
-
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: bold;
-}
-
-/* 13. SECTION TITLE */
+.menu-panel button:active { border-color: var(--gold); color: var(--gold); }
+
+/* ===== VIEWPORT / PAGES ===== */
+.viewport { margin-top: 56px; padding-bottom: 78px; overflow: hidden; }
+.page-track { display: flex; transition: transform .32s ease; width: 500%; }
+.page { width: 20%; min-height: calc(100vh - 134px); flex-shrink: 0; }
+.page-content { padding: 12px; max-width: 720px; margin: 0 auto; width: 100%; }
 
 .section-title {
-  color: #ffffff;
-  text-align: center;
-
-  font-size: 23px;
-  font-weight: 1000;
-
-  margin: 20px 0;
-
-  text-shadow:
-    1px 1px 0 #888888,
-    2px 2px 3px #555555;
+  font-size: 16px; letter-spacing: 1px; color: var(--gold);
+  border-left: 4px solid var(--gold); padding-left: 10px;
+  margin: 16px 0 12px; text-transform: uppercase;
 }
 
-/* 14. POST CARD */
-
-.post-card {
-  width: 100%;
-
-  margin-bottom: 20px;
-
-  overflow: hidden;
-
-  background: #000000;
-  color: #ffffff;
-
-  border: 2px solid #d7d7d7;
-  border-radius: 16px;
-
-  box-shadow:
-    0 0 8px #ffffff22,
-    0 5px 12px #000000;
+/* ===== ACCOUNT ROW ===== */
+.account-row {
+  display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(135deg, #071b49, #000);
+  border: 1px solid var(--gold); border-radius: 16px; padding: 14px;
 }
-
-/* POST HEADER */
-
-.post-header {
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  gap: 11px;
-
-  padding: 12px;
+.profile-photo {
+  width: 68px; height: 68px; min-width: 68px; border-radius: 50%;
+  object-fit: cover; border: 2px solid var(--gold); background: var(--navy);
 }
-
-.post-avatar {
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
-
-  object-fit: cover;
-
-  border: 2px solid var(--gold);
-  border-radius: 10px;
+.account-info { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.account-info strong { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account-info small { color: var(--gray); font-size: 12px; }
+.member-plan {
+  align-self: flex-start; margin-top: 4px;
+  background: var(--gold); color: #000; font-size: 10px; font-weight: 800;
+  letter-spacing: .5px; padding: 4px 8px; border-radius: 20px;
 }
+.qr-area { text-align: center; min-width: 68px; }
+.qr-area #accountQR { width: 58px; height: 58px; background: #fff; padding: 4px; border-radius: 8px; margin: 0 auto 4px; overflow: hidden; }
+.qr-area #accountQR img, .qr-area #accountQR canvas { width: 100% !important; height: 100% !important; }
+.qr-area small { font-size: 8px; color: var(--gold); font-weight: 700; letter-spacing: .3px; }
 
-.post-author {
-  flex: 1;
-  min-width: 0;
-
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-
-  color: #ffffff;
+/* ===== POST COMPOSER ===== */
+.post-composer {
+  margin-top: 14px; background: #111; border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px; overflow: hidden;
 }
-
-.post-author strong {
-  font-size: 17px;
-  font-weight: 1000;
-  overflow-wrap: anywhere;
+.composer-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.composer-title span:first-child { font-weight: 800; font-size: 14px; letter-spacing: .5px; }
+.public-label { color: var(--gold); font-size: 11px; font-weight: 700; }
+.post-composer textarea {
+  width: 100%; min-height: 96px; resize: vertical;
+  background: #000; color: #fff; border: 1px solid #2a2a2a; border-radius: 12px;
+  padding: 12px; font-size: 15px; font-family: inherit; outline: none;
 }
+.post-composer textarea:focus { border-color: var(--gold); }
+.image-preview { margin-top: 10px; }
+.image-preview img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; border: 1px solid #333; }
+.image-preview:empty { display: none; }
 
-.post-author small {
-  color: #ffffff;
-  font-size: 12px;
+.composer-options {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px;
 }
-
-/* POST TEXT */
-
-.post-text {
-  width: 100%;
-
-  padding: 9px 13px 14px;
-
-  color: #ffffff;
-
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.6;
-
-  overflow-wrap: anywhere;
+.option-button {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #1c1c1c; color: #fff; border: 1px solid #333;
+  padding: 9px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
 }
-
-/* POST IMAGE */
-
-.post-image {
-  display: block;
-
-  width: 100%;
-  max-height: 600px;
-
-  object-fit: contain;
-
-  background: #111111;
+.option-button span { color: var(--gold); font-size: 16px; }
+.option-button:active { border-color: var(--gold); }
+.post-button {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+  background: var(--gold); color: #000; border: none;
+  padding: 10px 18px; border-radius: 20px; font-size: 14px; cursor: pointer;
 }
+.post-button:disabled { opacity: .5; cursor: not-allowed; }
 
-/* 15. POST ACTION BUTTONS */
+.status-message { margin-top: 10px; font-size: 13px; min-height: 18px; color: var(--gold2); }
+.status-message.error { color: var(--red); }
+.status-message.success { color: var(--green); }
 
-.post-actions {
-  width: 100%;
-
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-
-  gap: 5px;
-
-  padding: 9px 6px;
-
-  background: #050505;
-
-  border-top: 1px solid #555555;
+/* ===== FEED ===== */
+#feed { display: flex; flex-direction: column; gap: 12px; }
+.loading { text-align: center; color: var(--gray); padding: 20px; font-size: 14px; }
+.feed-post {
+  background: #111; border: 1px solid var(--border); border-radius: 16px; padding: 14px;
 }
+.feed-post .feed-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.feed-post .feed-head img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
+.feed-post .feed-head b { font-size: 14px; display: block; }
+.feed-post .feed-head small { color: var(--gray); font-size: 11px; }
+.feed-post p { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.feed-post .feed-img { width: 100%; border-radius: 12px; margin-top: 10px; max-height: 420px; object-fit: cover; }
+.feed-actions { display: flex; gap: 8px; margin-top: 12px; border-top: 1px solid #222; padding-top: 10px; }
+.feed-actions button { flex: 1; background: #1c1c1c; border: 1px solid #333; color: #fff; padding: 8px; border-radius: 20px; font-size: 13px; cursor: pointer; }
 
-.action-button {
-  min-width: 0;
-  min-height: 65px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-
-  padding: 5px 2px;
-
-  background: linear-gradient(
-    145deg,
-    #151515,
-    #000000
-  );
-
-  color: #ffffff;
-
-  border: 1px solid #777777;
-  border-radius: 9px;
-
-  font-size: 11px;
-  font-weight: 900;
-
-  box-shadow:
-    0 3px 0 #222222,
-    inset 0 1px 2px #ffffff22;
-}
-
-.action-icon {
-  font-size: 24px;
-  line-height: 25px;
-}
-
-.action-button.active {
-  color: var(--gold);
-  border-color: var(--gold);
-
-  box-shadow:
-    0 3px 0 #956700,
-    0 0 6px #ffd70044;
-}
-
-.action-button:active {
-  transform: translateY(2px);
-}
-
-/* 16. COMMENT AREA */
-
-.comment-area {
-  width: 100%;
-
-  padding: 10px;
-
-  background: #080808;
-
-  border-top: 1px solid #555555;
-}
-
-.comment-area button {
-  width: 100%;
-  min-height: 48px;
-
-  padding: 10px;
-
-  background: #eeeeee;
-  color: #071b49;
-
-  border: 0;
-  border-radius: 10px;
-
-  font-size: 15px;
-  font-weight: 900;
-
-  text-align: left;
-}
-
-/* 17. OTHER FEATURE PAGES */
-
-.feature-grid {
-  display: grid;
-
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-
-  gap: 14px;
-
-  padding: 10px 2px;
-}
-
+/* ===== FEATURE GRID ===== */
+.feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .feature {
-  min-width: 0;
-  min-height: 90px;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-
-  gap: 7px;
-
-  background: linear-gradient(
-    145deg,
-    #fff5a0,
-    #ffd700,
-    #d99a00
-  );
-
-  color: #071b49;
-
-  border: 2px solid var(--gold-light);
-  border-radius: 11px;
-
-  font-size: 27px;
-  font-weight: 1000;
-
-  box-shadow:
-    0 4px 0 #956700,
-    0 7px 10px #000000;
-
-  text-shadow: 1px 2px 2px #ffffff;
+  background: #111; border: 1px solid var(--border); border-radius: 16px;
+  padding: 22px 10px; color: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 28px;
 }
+.feature span { font-size: 13px; font-weight: 600; }
+.feature:active { border-color: var(--gold); color: var(--gold); }
 
-.feature span {
-  color: #000000;
-  font-size: 12px;
-  font-weight: 1000;
-}
-
-.feature:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #956700;
-}
-
-/* 18. ACCOUNT DETAILS */
-
+/* ===== ACCOUNT PAGE ===== */
 .account-details {
-  width: 100%;
-
-  padding: 17px;
-
-  background: #080808;
-
-  border: 2px solid var(--gold);
-  border-radius: 12px;
-
-  color: #ffffff;
-
-  font-size: 15px;
-  line-height: 2.4;
-
-  overflow-wrap: anywhere;
+  background: #111; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px; font-size: 14px;
 }
-
-.account-details p {
-  color: #ffffff;
-}
-
+.account-details span { color: var(--gold); font-weight: 700; }
 .logout-button {
-  width: 100%;
-  min-height: 50px;
-
-  margin-top: 15px;
-
-  background: linear-gradient(
-    145deg,
-    #fff5a0,
-    #ffd700,
-    #d99a00
-  );
-
-  color: #000000;
-
-  border: 2px solid var(--gold-light);
-  border-radius: 10px;
-
-  font-size: 16px;
-  font-weight: 1000;
-
-  box-shadow: 0 4px 0 #956700;
+  width: 100%; margin-top: 14px; background: #ff3b30; color: #fff; border: none;
+  padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer;
 }
 
-/* 19. BOTTOM NAVIGATION */
-
+/* ===== BOTTOM NAV ===== */
 .bottom-nav {
-  width: 100%;
-  height: 80px;
-  min-height: 80px;
-
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-
-  gap: 6px;
-  padding: 6px 8px;
-
-  background: #000000;
-
-  border-top: 3px solid var(--gold);
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  z-index: 30;
-
-  scrollbar-width: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  display: flex; background: #000; border-top: 1px solid var(--gold);
+  padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
 }
-
-.bottom-nav::-webkit-scrollbar {
-  display: none;
-}
-
 .bottom-nav button {
-  width: 72px;
-  min-width: 72px;
-  height: 64px;
-
-  flex: 0 0 72px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  gap: 4px;
-
-  background: linear-gradient(
-    145deg,
-    #fff5a0,
-    #ffd700,
-    #d99a00
-  );
-
-  color: #071b49;
-
-  border: 2px solid var(--gold-light);
-  border-radius: 10px;
-
-  font-size: 25px;
-  font-weight: 1000;
-
-  box-shadow:
-    0 4px 0 #956700,
-    0 6px 8px #000000;
+  flex: 1; background: none; border: none; color: var(--gray);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 19px; cursor: pointer; padding: 4px 0;
 }
+.bottom-nav button span { font-size: 10px; font-weight: 600; }
+.bottom-nav button.active { color: var(--gold); }
+.bottom-nav button.active span { color: var(--gold); }
 
-.bottom-nav button span {
-  font-size: 11px;
-  font-weight: 1000;
-  white-space: nowrap;
-}
-
-.bottom-nav button.active {
-  background: linear-gradient(
-    145deg,
-    #168bff,
-    #0755d9,
-    #003080
-  );
-
-  color: #ffffff;
-
-  border-color: #65c5ff;
-
-  box-shadow:
-    0 4px 0 #001c65,
-    0 0 9px #168bff77;
-}
-
-.bottom-nav button:active {
-  transform: translateY(3px);
-}
-
-/* 20. FOOTER */
-
+/* ===== FOOTER ===== */
 footer {
-  width: 100%;
-  min-height: 24px;
-
-  padding: 5px;
-
-  background: #000000;
-
-  color: var(--gold);
-
-  text-align: center;
-
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .5px;
+  position: fixed; bottom: 62px; left: 0; right: 0; z-index: 90;
+  text-align: center; font-size: 9px; letter-spacing: 1px; color: #666;
+  background: #000; padding: 4px; pointer-events: none;
 }
 
-/* 21. SMALL MOBILE */
-
-@media (max-width: 390px) {
-
-  .header {
-    height: 65px;
-    min-height: 65px;
-    gap: 5px;
-    padding: 5px;
-  }
-
-  .brand {
-    font-size: 19px;
-    letter-spacing: 0;
-  }
-
-  .gold-icon {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    min-height: 42px;
-    font-size: 23px;
-  }
-
-  .page {
-    padding: 8px;
-  }
-
-  .account-row {
-    gap: 6px;
-    padding: 7px;
-  }
-
-  .profile-photo {
-    width: 76px;
-    height: 76px;
-    min-width: 76px;
-    min-height: 76px;
-  }
-
-  .account-info {
-    gap: 5px;
-  }
-
-  .account-info strong {
-    font-size: 12px;
-  }
-
-  .account-info small {
-    font-size: 10px;
-  }
-
-  .member-plan {
-    font-size: 9px;
-  }
-
-  .qr-area {
-    width: 76px;
-    min-width: 76px;
-    flex-basis: 76px;
-    font-size: 8px;
-  }
-
-  #accountQR {
-    width: 76px;
-    height: 76px;
-  }
-
-  #accountQR img,
-  #accountQR canvas {
-    max-width: 70px;
-    max-height: 70px;
-  }
-
-  .post-composer {
-    padding: 10px;
-  }
-
-  #postText {
-    min-height: 155px;
-    font-size: 18px;
-  }
-
-  .composer-options {
-    gap: 7px;
-  }
-
-  .option-button {
-    padding: 7px 9px;
-    font-size: 12px;
-  }
-
-  .post-button {
-    width: 50px;
-    height: 50px;
-  }
-
-  .post-actions {
-    gap: 3px;
-    padding: 7px 3px;
-  }
-
-  .action-button {
-    min-height: 57px;
-    font-size: 9px;
-  }
-
-  .action-icon {
-    font-size: 20px;
-  }
-
-  .feature-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px 6px;
-  }
-
-  .feature {
-    min-height: 75px;
-    font-size: 23px;
-  }
-
-  .feature span {
-    font-size: 10px;
-  }
-
-  .bottom-nav {
-    height: 72px;
-    min-height: 72px;
-    gap: 5px;
-    padding: 5px;
-  }
-
-  .bottom-nav button {
-    width: 66px;
-    min-width: 66px;
-    flex-basis: 66px;
-    height: 58px;
-    font-size: 21px;
-  }
-
-  .bottom-nav button span {
-    font-size: 10px;
-  }
+/* ===== DESKTOP ===== */
+@media (min-width: 768px) {
+  .page-content { padding: 18px; }
+  .feature-grid { grid-template-columns: repeat(4, 1fr); }
+  .brand { font-size: 26px; }
+  footer { bottom: 64px; }
 }
-
-/* 22. TABLET */
-
-@media (min-width: 600px) {
-
-  .page {
-    padding: 16px;
-  }
-
-  .page-content {
-    max-width: 900px;
-  }
-
-  .feature-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .post-composer {
-    padding: 20px;
-  }
-
-  #postText {
-    min-height: 190px;
-    font-size: 23px;
-  }
-}
-
-/* 23. DESKTOP */
-
-@media (min-width: 1000px) {
-
-  .header {
-    height: 85px;
-    min-height: 85px;
-  }
-
-  .page-content {
-    max-width: 1100px;
-  }
-
-  .feature-grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-
-  .post-composer {
-    min-height: 290px;
-    padding: 22px;
-  }
-
-  #postText {
-    min-height: 190px;
-  }
-
-  .bottom-nav {
-    justify-content: center;
-  }
-}
-
-/* 24. ACCESSIBILITY */
-
-button:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-  }
-}
-
-/* =====================================================
-   END OF AYNA BOOK STYLE.CSS
-   ===================================================== */
