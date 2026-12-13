@@ -1,461 +1,532 @@
 
-/* =====================================================
-   AYNA BOOK — REPORT & SAFETY SYSTEM
-   File: reports.js
-   Firebase SDK: 10.14.1
-===================================================== */
+/* =========================================================
+   AYNA BOOK — REGISTRATION ENGINE
+   FILE: register.js
+   FIREBASE SDK: 13.5.0
+
+   FEATURES:
+   1. Firebase Authentication
+   2. Unique AYNA ID Generation
+   3. User Profile Creation
+   4. Profile Photo Upload
+   5. Email Verification
+   6. Realtime Database
+   7. Form Validation
+   ========================================================= */
+
+import { auth, database, storage } from "./firebase.js";
 
 import {
-  ref,
-  push,
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+  ref as databaseRef,
   set,
-  get,
-  update,
-  query,
-  orderByChild,
-  equalTo,
-  limitToLast,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
-import { auth, db } from "./firebase.js";
+import {
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
-/* =========================
-   CONFIGURATION
-========================= */
+/* =========================================================
+   HTML ELEMENTS
+========================================================= */
 
-const REPORTS_PATH = "reports";
+const registerForm = document.getElementById("registerForm");
 
-const REPORT_TYPES = [
-  "user",
-  "post",
-  "comment",
-  "message"
-];
+const nameInput = document.getElementById("registerName");
+const emailInput = document.getElementById("registerEmail");
+const phoneInput = document.getElementById("registerPhone");
+const countryInput = document.getElementById("registerCountry");
 
-const REPORT_REASONS = [
-  "spam",
-  "fake_account",
-  "harassment",
-  "hate_speech",
-  "violence",
-  "sexual_content",
-  "scam",
-  "impersonation",
-  "other"
-];
+const passwordInput = document.getElementById("registerPassword");
+const confirmPasswordInput = document.getElementById("confirmPassword");
 
-/* =========================
-   AUTH CHECK
-========================= */
+const photoInput = document.getElementById("registerPhoto");
+const photoPreview = document.getElementById("photoPreview");
 
-function getCurrentUser() {
-  const user = auth.currentUser;
+const termsCheckbox = document.getElementById("agreeTerms");
 
-  if (!user) {
-    throw new Error("রিপোর্ট করতে প্রথমে লগইন করুন।");
-  }
+const registerButton = document.getElementById("registerSubmit");
+const messageBox = document.getElementById("registerMessage");
 
-  return user;
+const togglePassword = document.getElementById(
+  "toggleRegisterPassword"
+);
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+function showMessage(message, type = "info") {
+  if (!messageBox) return;
+
+  messageBox.textContent = message;
+  messageBox.className = type;
 }
 
-/* =========================
-   SUBMIT REPORT
-========================= */
+/* =========================================================
+   LOADING BUTTON
+========================================================= */
 
-export async function submitReport({
-  type,
-  targetId,
-  reason,
-  description = ""
-}) {
-  const user = getCurrentUser();
+function setLoading(loading) {
+  if (!registerButton) return;
 
-  if (!REPORT_TYPES.includes(type)) {
-    throw new Error("সঠিক রিপোর্টের ধরন নির্বাচন করুন।");
-  }
+  registerButton.disabled = loading;
 
-  if (!targetId || typeof targetId !== "string") {
-    throw new Error("যাকে রিপোর্ট করছেন তার ID পাওয়া যায়নি।");
-  }
-
-  if (targetId === user.uid && type === "user") {
-    throw new Error("নিজের অ্যাকাউন্ট রিপোর্ট করা যাবে না।");
-  }
-
-  if (!REPORT_REASONS.includes(reason)) {
-    throw new Error("রিপোর্টের কারণ নির্বাচন করুন।");
-  }
-
-  const details = String(description || "").trim();
-
-  if (details.length > 1000) {
-    throw new Error("বিবরণ সর্বোচ্চ ১০০০ অক্ষরের হতে পারবে।");
-  }
-
-  const reportRef = push(ref(db, REPORTS_PATH));
-
-  const reportData = {
-    id: reportRef.key,
-    reporterId: user.uid,
-    reporterName: user.displayName || "AYNA BOOK User",
-    type,
-    targetId,
-    reason,
-    description: details,
-    status: "pending",
-    createdAt: serverTimestamp()
-  };
-
-  await set(reportRef, reportData);
-
-  return reportRef.key;
+  registerButton.textContent = loading
+    ? "ACCOUNT CREATING..."
+    : "CREATE ACCOUNT";
 }
 
-/* =========================
-   REPORT USER
-========================= */
+/* =========================================================
+   GENERATE UNIQUE AYNA ID
+========================================================= */
 
-export async function reportUser(uid, reason, description = "") {
-  return submitReport({
-    type: "user",
-    targetId: uid,
-    reason,
-    description
-  });
-}
-
-/* =========================
-   REPORT POST
-========================= */
-
-export async function reportPost(postId, reason, description = "") {
-  return submitReport({
-    type: "post",
-    targetId: postId,
-    reason,
-    description
-  });
-}
-
-/* =========================
-   REPORT COMMENT
-========================= */
-
-export async function reportComment(commentId, reason, description = "") {
-  return submitReport({
-    type: "comment",
-    targetId: commentId,
-    reason,
-    description
-  });
-}
-
-/* =========================
-   REPORT MESSAGE
-========================= */
-
-export async function reportMessage(messageId, reason, description = "") {
-  return submitReport({
-    type: "message",
-    targetId: messageId,
-    reason,
-    description
-  });
-}
-
-/* =========================
-   GET MY REPORTS
-========================= */
-
-export async function getMyReports() {
-  const user = getCurrentUser();
-
-  const reportsQuery = query(
-    ref(db, REPORTS_PATH),
-    orderByChild("reporterId"),
-    equalTo(user.uid),
-    limitToLast(50)
+function generateAYNAID() {
+  const randomNumber = Math.floor(
+    100000000000 +
+    Math.random() * 900000000000
   );
 
-  const snapshot = await get(reportsQuery);
+  return "AYNA-" + randomNumber;
+}
 
-  if (!snapshot.exists()) return [];
+/* =========================================================
+   VALIDATE EMAIL
+========================================================= */
 
-  const reports = [];
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
-  snapshot.forEach(child => {
-    reports.push(child.val());
+/* =========================================================
+   VALIDATE PHONE
+========================================================= */
+
+function isValidPhone(phone) {
+  const cleaned = phone.replace(/[\s()-]/g, "");
+
+  return /^\+?[0-9]{10,15}$/.test(cleaned);
+}
+
+/* =========================================================
+   PASSWORD SHOW / HIDE
+========================================================= */
+
+if (togglePassword && passwordInput) {
+  togglePassword.addEventListener("click", () => {
+    const hidden = passwordInput.type === "password";
+
+    passwordInput.type = hidden
+      ? "text"
+      : "password";
+
+    togglePassword.textContent = hidden
+      ? "Hide"
+      : "Show";
   });
-
-  return reports.reverse();
 }
 
-/* =========================
-   GET REPORT DETAILS
-========================= */
+/* =========================================================
+   PROFILE PHOTO PREVIEW
+========================================================= */
 
-export async function getMyReport(reportId) {
-  const user = getCurrentUser();
+if (photoInput) {
+  photoInput.addEventListener("change", () => {
+    const file = photoInput.files?.[0];
 
-  const snapshot = await get(
-    ref(db, `${REPORTS_PATH}/${reportId}`)
-  );
+    if (!file) {
+      if (photoPreview) photoPreview.innerHTML = "";
+      return;
+    }
 
-  if (!snapshot.exists()) {
-    throw new Error("রিপোর্ট পাওয়া যায়নি।");
-  }
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
 
-  const report = snapshot.val();
+    if (!allowedTypes.includes(file.type)) {
+      showMessage(
+        "শুধু JPG, PNG অথবা WebP ছবি নির্বাচন করুন।",
+        "error"
+      );
 
-  if (report.reporterId !== user.uid) {
-    throw new Error("এই রিপোর্ট দেখার অনুমতি নেই।");
-  }
+      photoInput.value = "";
+      return;
+    }
 
-  return report;
-}
+    if (file.size > 5 * 1024 * 1024) {
+      showMessage(
+        "ছবির সর্বোচ্চ সাইজ ৫ MB হতে পারবে।",
+        "error"
+      );
 
-/* =========================
-   ADMIN CHECK
-========================= */
+      photoInput.value = "";
+      return;
+    }
 
-/*
-শুধু UI-তে role পরীক্ষা যথেষ্ট নয়।
-Firebase Rules-এও admin permission
-যাচাই করতে হবে।
-*/
+    if (photoPreview) {
+      const imageURL = URL.createObjectURL(file);
 
-export async function isAdmin() {
-  const user = getCurrentUser();
+      photoPreview.innerHTML = "";
 
-  const snapshot = await get(
-    ref(db, `admins/${user.uid}`)
-  );
+      const image = document.createElement("img");
 
-  return snapshot.val() === true;
-}
+      image.src = imageURL;
+      image.alt = "Profile photo preview";
 
-/* =========================
-   GET PENDING REPORTS
-========================= */
+      image.style.width = "110px";
+      image.style.height = "110px";
+      image.style.objectFit = "cover";
+      image.style.borderRadius = "50%";
+      image.style.border = "2px solid #FFD700";
+      image.style.margin = "12px auto";
+      image.style.display = "block";
 
-export async function getPendingReports() {
-  const user = getCurrentUser();
-
-  if (!(await isAdmin())) {
-    throw new Error("শুধু অ্যাডমিন রিপোর্ট দেখতে পারবেন।");
-  }
-
-  const reportsQuery = query(
-    ref(db, REPORTS_PATH),
-    orderByChild("status"),
-    equalTo("pending"),
-    limitToLast(100)
-  );
-
-  const snapshot = await get(reportsQuery);
-
-  if (!snapshot.exists()) return [];
-
-  const reports = [];
-
-  snapshot.forEach(child => {
-    reports.push(child.val());
+      photoPreview.appendChild(image);
+    }
   });
-
-  return reports.reverse();
 }
 
-/* =========================
-   UPDATE REPORT STATUS
-========================= */
+/* =========================================================
+   UPLOAD PROFILE PHOTO
+========================================================= */
 
-export async function updateReportStatus(reportId, status, adminNote = "") {
-  const user = getCurrentUser();
+async function uploadProfilePhoto(user, file) {
+  if (!file) return "";
 
-  if (!(await isAdmin())) {
-    throw new Error("শুধু অ্যাডমিন রিপোর্টের অবস্থা পরিবর্তন করতে পারবেন।");
-  }
+  const filePath =
+    `users/${user.uid}/profile/profile_${Date.now()}`;
 
-  const allowedStatuses = [
-    "pending",
-    "reviewing",
-    "resolved",
-    "rejected"
-  ];
+  const fileReference = storageRef(storage, filePath);
 
-  if (!allowedStatuses.includes(status)) {
-    throw new Error("সঠিক রিপোর্ট স্ট্যাটাস নির্বাচন করুন।");
-  }
-
-  const snapshot = await get(
-    ref(db, `${REPORTS_PATH}/${reportId}`)
-  );
-
-  if (!snapshot.exists()) {
-    throw new Error("রিপোর্ট পাওয়া যায়নি।");
-  }
-
-  await update(
-    ref(db, `${REPORTS_PATH}/${reportId}`),
+  const uploadResult = await uploadBytes(
+    fileReference,
+    file,
     {
-      status,
-      adminNote: String(adminNote || "").trim().slice(0, 500),
-      reviewedBy: user.uid,
-      reviewedAt: serverTimestamp()
+      contentType: file.type
     }
   );
 
-  return true;
+  return await getDownloadURL(uploadResult.ref);
 }
 
-/* =========================
-   DISPLAY MY REPORTS
-========================= */
+/* =========================================================
+   REGISTER FORM
+========================================================= */
 
-export function displayMyReports(container, reports) {
-  if (!container) return;
+if (registerForm) {
 
-  container.replaceChildren();
+  registerForm.addEventListener("submit", async (event) => {
 
-  if (!reports.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "আপনি এখনো কোনো রিপোর্ট করেননি।";
-    container.appendChild(empty);
-    return;
-  }
+    event.preventDefault();
 
-  reports.forEach(report => {
-    const card = document.createElement("article");
-    card.className = "ayna-report-card";
+    showMessage("");
 
-    const title = document.createElement("h3");
-    title.textContent = getReportTypeLabel(report.type);
+    const fullName = nameInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    const phone = phoneInput.value.trim();
+    const country = countryInput.value.trim();
 
-    const reason = document.createElement("p");
-    reason.textContent =
-      "কারণ: " + getReportReasonLabel(report.reason);
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
 
-    const status = document.createElement("strong");
-    status.textContent =
-      "অবস্থা: " + getStatusLabel(report.status);
+    const photoFile = photoInput?.files?.[0] || null;
 
-    const description = document.createElement("p");
-    description.textContent = report.description || "কোনো বিবরণ নেই।";
+    /* NAME VALIDATION */
 
-    card.append(title, reason, status, description);
-    container.appendChild(card);
-  });
-}
+    if (fullName.length < 2 || fullName.length > 80) {
+      showMessage(
+        "আপনার সঠিক পূর্ণ নাম লিখুন।",
+        "error"
+      );
 
-/* =========================
-   DISPLAY ADMIN REPORTS
-========================= */
+      nameInput.focus();
+      return;
+    }
 
-export function displayAdminReports(container, reports, onUpdate) {
-  if (!container) return;
+    /* EMAIL VALIDATION */
 
-  container.replaceChildren();
+    if (!isValidEmail(email)) {
+      showMessage(
+        "সঠিক ইমেইল ঠিকানা লিখুন।",
+        "error"
+      );
 
-  if (!reports.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "কোনো অপেক্ষমাণ রিপোর্ট নেই।";
-    container.appendChild(empty);
-    return;
-  }
+      emailInput.focus();
+      return;
+    }
 
-  reports.forEach(report => {
-    const card = document.createElement("article");
-    card.className = "ayna-report-card";
+    /* PHONE VALIDATION */
 
-    const title = document.createElement("h3");
-    title.textContent = getReportTypeLabel(report.type);
+    if (!isValidPhone(phone)) {
+      showMessage(
+        "সঠিক মোবাইল নম্বর লিখুন।",
+        "error"
+      );
 
-    const reason = document.createElement("p");
-    reason.textContent =
-      "কারণ: " + getReportReasonLabel(report.reason);
+      phoneInput.focus();
+      return;
+    }
 
-    const description = document.createElement("p");
-    description.textContent = report.description || "কোনো বিবরণ নেই।";
+    /* COUNTRY VALIDATION */
 
-    const target = document.createElement("p");
-    target.textContent = "Target ID: " + report.targetId;
+    if (!country) {
+      showMessage(
+        "আপনার দেশের নাম লিখুন।",
+        "error"
+      );
 
-    const select = document.createElement("select");
+      countryInput.focus();
+      return;
+    }
 
-    [
-      ["pending", "Pending"],
-      ["reviewing", "Reviewing"],
-      ["resolved", "Resolved"],
-      ["rejected", "Rejected"]
-    ].forEach(([value, label]) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      option.selected = value === report.status;
-      select.appendChild(option);
-    });
+    /* PASSWORD VALIDATION */
 
-    const note = document.createElement("textarea");
-    note.placeholder = "অ্যাডমিন নোট (ঐচ্ছিক)";
-    note.maxLength = 500;
+    if (password.length < 8 || password.length > 50) {
+      showMessage(
+        "পাসওয়ার্ড ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।",
+        "error"
+      );
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "স্ট্যাটাস আপডেট";
+      passwordInput.focus();
+      return;
+    }
 
-    button.addEventListener("click", async () => {
-      try {
-        await onUpdate(report.id, select.value, note.value);
-        button.textContent = "সংরক্ষিত";
-      } catch (error) {
-        alert(error.message);
+    if (password !== confirmPassword) {
+      showMessage(
+        "দুটি পাসওয়ার্ড মিলছে না।",
+        "error"
+      );
+
+      confirmPasswordInput.focus();
+      return;
+    }
+
+    /* TERMS VALIDATION */
+
+    if (!termsCheckbox.checked) {
+      showMessage(
+        "অ্যাকাউন্ট তৈরি করতে শর্তাবলিতে সম্মতি দিন।",
+        "error"
+      );
+
+      return;
+    }
+
+    /* PHOTO VALIDATION */
+
+    if (photoFile) {
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
+      if (!allowedTypes.includes(photoFile.type)) {
+        showMessage(
+          "ছবির ফরম্যাট JPG, PNG অথবা WebP হতে হবে।",
+          "error"
+        );
+
+        return;
       }
-    });
 
-    card.append(title, reason, description, target, select, note, button);
-    container.appendChild(card);
+      if (photoFile.size > 5 * 1024 * 1024) {
+        showMessage(
+          "ছবির সাইজ ৫ MB-এর বেশি হতে পারবে না।",
+          "error"
+        );
+
+        return;
+      }
+    }
+
+    setLoading(true);
+
+    let createdUser = null;
+
+    try {
+
+      /* 1. CREATE FIREBASE ACCOUNT */
+
+      const credential =
+        await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+      createdUser = credential.user;
+
+      /* 2. GENERATE AYNA ID */
+
+      const aynaId = generateAYNAID();
+
+      /* 3. UPLOAD PROFILE PHOTO */
+
+      let photoURL = "";
+
+      if (photoFile) {
+
+        try {
+
+          photoURL = await uploadProfilePhoto(
+            createdUser,
+            photoFile
+          );
+
+        } catch (photoError) {
+
+          console.error(
+            "Profile photo upload error:",
+            photoError
+          );
+
+          showMessage(
+            "অ্যাকাউন্ট তৈরি হচ্ছে। ছবি আপলোড করা যায়নি; পরে যোগ করতে পারবেন।",
+            "info"
+          );
+        }
+      }
+
+      /* 4. UPDATE AUTH PROFILE */
+
+      await updateProfile(createdUser, {
+        displayName: fullName,
+        photoURL: photoURL || null
+      });
+
+      /* 5. USER DATABASE RECORD */
+
+      const userData = {
+
+        uid: createdUser.uid,
+
+        aynaId: aynaId,
+
+        fullName: fullName,
+
+        email: email,
+
+        phone: phone,
+
+        country: country,
+
+        photoURL: photoURL,
+
+        accountType: "personal",
+
+        plan: "free",
+
+        emailVerified: false,
+
+        profileLocked: true,
+
+        status: "active",
+
+        createdAt: serverTimestamp()
+
+      };
+
+      /* 6. SAVE USER DATA */
+
+      await set(
+        databaseRef(
+          database,
+          "users/" + createdUser.uid
+        ),
+        userData
+      );
+
+      /* 7. SEND EMAIL VERIFICATION */
+
+      await sendEmailVerification(createdUser);
+
+      /* 8. SUCCESS */
+
+      showMessage(
+        "অভিনন্দন! আপনার AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইল যাচাই করুন।",
+        "success"
+      );
+
+      registerForm.reset();
+
+      if (photoPreview) {
+        photoPreview.innerHTML = "";
+      }
+
+      /* 9. REDIRECT */
+
+      setTimeout(() => {
+        window.location.replace("./index.html");
+      }, 3500);
+
+    } catch (error) {
+
+      console.error(
+        "AYNA BOOK REGISTRATION ERROR:",
+        error
+      );
+
+      let message =
+        "অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।";
+
+      switch (error.code) {
+
+        case "auth/email-already-in-use":
+          message =
+            "এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে।";
+          break;
+
+        case "auth/invalid-email":
+          message =
+            "ইমেইল ঠিকানা সঠিক নয়।";
+          break;
+
+        case "auth/weak-password":
+          message =
+            "আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।";
+          break;
+
+        case "auth/network-request-failed":
+          message =
+            "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+          break;
+
+        case "auth/operation-not-allowed":
+          message =
+            "Firebase Console-এ Email/Password Authentication চালু করুন।";
+          break;
+
+        case "auth/too-many-requests":
+          message =
+            "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।";
+          break;
+      }
+
+      if (createdUser && error.code !== "auth/email-already-in-use") {
+        message +=
+          " Firebase অ্যাকাউন্ট তৈরি হয়ে থাকতে পারে, কিন্তু প্রোফাইল সম্পূর্ণ সংরক্ষণ হয়নি। একই ইমেইলে আবার রেজিস্ট্রেশন না করে আগে লগইন পরীক্ষা করুন।";
+      }
+
+      showMessage(message, "error");
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
   });
-}
 
-/* =========================
-   LABEL HELPERS
-========================= */
-
-export function getReportTypeLabel(type) {
-  const labels = {
-    user: "ব্যবহারকারী রিপোর্ট",
-    post: "পোস্ট রিপোর্ট",
-    comment: "কমেন্ট রিপোর্ট",
-    message: "মেসেজ রিপোর্ট"
-  };
-
-  return labels[type] || "রিপোর্ট";
-}
-
-export function getReportReasonLabel(reason) {
-  const labels = {
-    spam: "স্প্যাম",
-    fake_account: "ভুয়া অ্যাকাউন্ট",
-    harassment: "হয়রানি",
-    hate_speech: "ঘৃণামূলক বক্তব্য",
-    violence: "সহিংসতা",
-    sexual_content: "যৌন বা অনুপযুক্ত কনটেন্ট",
-    scam: "প্রতারণা",
-    impersonation: "অন্যের পরিচয় ব্যবহার",
-    other: "অন্যান্য"
-  };
-
-  return labels[reason] || "অন্যান্য";
-}
-
-export function getStatusLabel(status) {
-  const labels = {
-    pending: "অপেক্ষমাণ",
-    reviewing: "পর্যালোচনা চলছে",
-    resolved: "সমাধান হয়েছে",
-    rejected: "গ্রহণ করা হয়নি"
-  };
-
-  return labels[status] || status;
 }
