@@ -1,116 +1,115 @@
 
-import { auth, authPersistenceReady } from "./firebase-init.js";
+import { auth, database } from "./firebase.js";
 
 import {
   createUserWithEmailAndPassword,
-  updateProfile,
-  sendEmailVerification
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+  ref,
+  set
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 const form = document.getElementById("registerForm");
-const nameInput = document.getElementById("displayName");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const confirmPasswordInput = document.getElementById("confirmPassword");
-const registerBtn = document.getElementById("registerBtn");
-const status = document.getElementById("status");
+const message = document.getElementById("message");
+const button = document.getElementById("registerButton");
 
-if (
-  !form ||
-  !nameInput ||
-  !emailInput ||
-  !passwordInput ||
-  !confirmPasswordInput ||
-  !registerBtn ||
-  !status
-) {
-  throw new Error("Registration HTML-এর প্রয়োজনীয় element পাওয়া যায়নি।");
+function generateAYNAId() {
+  const number = Math.floor(
+    100000000000 + Math.random() * 900000000000
+  );
+  return "AYNA-" + number;
 }
-
-const errorMessages = {
-  "auth/invalid-email": "সঠিক ইমেইল ঠিকানা লিখুন।",
-  "auth/email-already-in-use": "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। লগইন করুন।",
-  "auth/weak-password": "আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।",
-  "auth/operation-not-allowed": "Firebase Console-এ Email/Password Authentication চালু করুন।",
-  "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-  "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
-};
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const displayName = nameInput.value.trim();
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-  const confirmPassword = confirmPasswordInput.value;
+  const fullName =
+    document.getElementById("fullName").value.trim();
 
-  if (displayName.length < 2) {
-    status.textContent = "আপনার নাম কমপক্ষে ২ অক্ষরের হতে হবে।";
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  message.textContent = "";
+  message.className = "message";
+
+  if (fullName.length < 2 || fullName.length > 100) {
+    message.textContent = "নাম ২ থেকে ১০০ অক্ষরের মধ্যে দিন।";
+    message.classList.add("error");
     return;
   }
 
   if (password.length < 8) {
-    status.textContent = "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।";
+    message.textContent = "Password কমপক্ষে ৮ অক্ষরের দিন।";
+    message.classList.add("error");
     return;
   }
 
-  if (password !== confirmPassword) {
-    status.textContent = "দুটি পাসওয়ার্ড মিলছে না।";
-    return;
-  }
-
-  registerBtn.disabled = true;
-  registerBtn.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
-  status.textContent = "";
+  button.disabled = true;
+  button.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
 
   try {
-    await authPersistenceReady;
-
-    // Firebase-এ নতুন অ্যাকাউন্ট তৈরি
-    const credential = await createUserWithEmailAndPassword(
+    const result = await createUserWithEmailAndPassword(
       auth,
       email,
       password
     );
 
-    const user = credential.user;
+    const user = result.user;
+    const aynaId = generateAYNAId();
 
-    // ব্যবহারকারীর নাম Firebase Auth profile-এ সংরক্ষণ
     await updateProfile(user, {
-      displayName: displayName
+      displayName: fullName
     });
 
-    status.textContent = "অ্যাকাউন্ট তৈরি হয়েছে। ভেরিফিকেশন ইমেইল পাঠানো হচ্ছে...";
+    const userData = {
+      uid: user.uid,
+      aynaId,
+      fullName,
+      email,
+      accountType: "personal",
+      plan: "free",
+      status: "active",
+      createdAt: Date.now()
+    };
 
-    // Gmail-এ verification link পাঠানো
-    try {
-      await sendEmailVerification(user);
+    await set(
+      ref(database, "users/" + user.uid),
+      userData
+    );
 
-      status.textContent =
-        "রেজিস্ট্রেশন সফল! আপনার Gmail-এর Inbox অথবা Spam/Junk ফোল্ডার দেখুন।";
+    message.textContent =
+      "অভিনন্দন! আপনার অ্যাকাউন্ট তৈরি হয়েছে। AYNA ID: " + aynaId;
 
-      window.location.href = "./verify-email.html";
+    message.classList.add("success");
 
-    } catch (emailError) {
-      console.error("Verification Email Error:", emailError);
+    form.reset();
 
-      status.textContent =
-        "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু ভেরিফিকেশন ইমেইল পাঠানো যায়নি। " +
-        "ইন্টারনেট ও Firebase Email Template পরীক্ষা করে ভেরিফিকেশন পেজ থেকে আবার চেষ্টা করুন।";
-
-      // ব্যবহারকারী লগইন অবস্থায় থাকবেন।
-      // verify-email.html থেকে আবার ইমেইল পাঠানো যাবে।
-    }
+    setTimeout(() => {
+      window.location.href = "./index.html";
+    }, 1800);
 
   } catch (error) {
-    console.error("AYNA BOOK Registration Error:", error);
+    console.error("Registration error:", error);
 
-    status.textContent =
-      errorMessages[error.code] ||
-      "রেজিস্ট্রেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।";
+    const errors = {
+      "auth/email-already-in-use": "এই Email দিয়ে অ্যাকাউন্ট আছে।",
+      "auth/invalid-email": "সঠিক Email Address লিখুন।",
+      "auth/weak-password": "আরও শক্তিশালী Password দিন।",
+      "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+    };
+
+    message.textContent =
+      errors[error.code] || error.message || "অ্যাকাউন্ট তৈরি হয়নি।";
+
+    message.classList.add("error");
 
   } finally {
-    registerBtn.disabled = false;
-    registerBtn.textContent = "রেজিস্ট্রেশন করুন";
+    button.disabled = false;
+    button.textContent = "CREATE ACCOUNT";
   }
 });
