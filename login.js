@@ -1,74 +1,50 @@
 
-import { auth, authPersistenceReady } from "./firebase-init.js";
+import { auth } from "./firebase.js";
 
 import {
   signInWithEmailAndPassword
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 const form = document.getElementById("loginForm");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const loginBtn = document.getElementById("loginBtn");
-const status = document.getElementById("status");
-
-if (!form || !emailInput || !passwordInput || !loginBtn || !status) {
-  throw new Error("Login HTML-এর প্রয়োজনীয় element পাওয়া যায়নি।");
-}
-
-const errorMessages = {
-  "auth/invalid-email": "ইমেইল ঠিকানাটি সঠিক নয়।",
-  "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-  "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়।",
-  "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
-  "auth/user-disabled": "এই অ্যাকাউন্টটি বন্ধ রয়েছে।",
-  "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
-  "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
-};
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-  if (!email || !password) {
-    status.textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।";
-    return;
-  }
-
-  loginBtn.disabled = true;
-  loginBtn.textContent = "লগইন হচ্ছে...";
-  status.textContent = "";
+  message.textContent = "";
+  message.className = "message";
+  button.disabled = true;
+  button.textContent = "অপেক্ষা করুন...";
 
   try {
-    await authPersistenceReady;
+    await signInWithEmailAndPassword(auth, email, password);
 
-    const result = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    if (!result.user.emailVerified) {
-      status.textContent = "আপনার ইমেইল ভেরিফাই করা হয়নি।";
-
-      window.location.href = "./verify-email.html";
-      return;
-    }
-
-    status.textContent = "লগইন সফল হয়েছে!";
+    message.textContent = "সফলভাবে Login হয়েছে।";
+    message.classList.add("success");
 
     window.location.href = "./index.html";
 
   } catch (error) {
-    console.error("AYNA BOOK Login Error:", error);
+    console.error(error);
 
-    status.textContent =
-      errorMessages[error.code] ||
-      "লগইন করা যায়নি। আবার চেষ্টা করুন।";
+    const errors = {
+      "auth/invalid-credential": "Email অথবা Password সঠিক নয়।",
+      "auth/invalid-email": "সঠিক Email লিখুন।",
+      "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। পরে চেষ্টা করুন।",
+      "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+    };
+
+    message.textContent =
+      errors[error.code] || error.message || "Login করা যায়নি।";
+
+    message.classList.add("error");
 
   } finally {
-    loginBtn.disabled = false;
-    loginBtn.textContent = "লগইন করুন";
+    button.disabled = false;
+    button.textContent = "LOGIN";
   }
 });
