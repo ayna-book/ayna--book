@@ -6,655 +6,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#071B49">
   <meta name="description" content="AYNA BOOK — My World. My Story. My AYNA BOOK.">
-  <title>AYNA BOOK — My World, My Story</title>
-
-  <style>
-    :root {
-      --navy: #071B49;
-      --navy2: #102B60;
-      --gold: #FFD700;
-      --white: #FFFFFF;
-      --light: #F2F5FC;
-      --muted: #68758E;
-      --border: #DCE3F0;
-      --danger: #C62828;
-      --success: #16834A;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
-      background: var(--light);
-      color: var(--navy);
-    }
-
-    button, input, textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .topbar {
-      background: var(--navy);
-      color: var(--white);
-      padding: 15px 18px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 3px 12px #0002;
-    }
-
-    .menu-button {
-      background: transparent;
-      border: 0;
-      color: var(--gold);
-      font-size: 30px;
-      line-height: 1;
-      padding: 3px 7px;
-    }
-
-    .brand {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 23px;
-      letter-spacing: 1px;
-      color: var(--gold);
-    }
-
-    .brand p {
-      margin: 3px 0 0;
-      font-size: 11px;
-      color: white;
-      letter-spacing: 1px;
-    }
-
-    .status {
-      font-size: 12px;
-      color: #DCE8FF;
-      text-align: right;
-    }
-
-    .container {
-      width: min(1100px, 100%);
-      margin: auto;
-      padding: 16px;
-    }
-
-    .hero {
-      background: linear-gradient(135deg, var(--navy), var(--navy2));
-      color: white;
-      padding: 23px 18px;
-      border-radius: 17px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
-    .hero h2 {
-      color: var(--gold);
-      font-size: clamp(23px, 5vw, 34px);
-      margin: 0 0 9px;
-    }
-
-    .hero p {
-      margin: 7px 0;
-      font-size: 15px;
-      line-height: 1.6;
-    }
-
-    .hero .tagline {
-      font-weight: bold;
-      letter-spacing: .5px;
-    }
-
-    .account-card {
-      display: grid;
-      grid-template-columns: 1fr 145px;
-      gap: 14px;
-      align-items: center;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 15px;
-    }
-
-    .profile-area {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      min-width: 0;
-    }
-
-    .avatar {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      background: var(--navy);
-      color: var(--gold);
-      display: grid;
-      place-items: center;
-      font-size: 29px;
-      font-weight: bold;
-      flex-shrink: 0;
-      overflow: hidden;
-      border: 3px solid var(--gold);
-    }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .profile-info {
-      min-width: 0;
-    }
-
-    .profile-info h3 {
-      margin: 0 0 7px;
-      font-size: 18px;
-      overflow-wrap: anywhere;
-    }
-
-    .profile-info p {
-      margin: 4px 0;
-      font-size: 13px;
-      color: var(--muted);
-      overflow-wrap: anywhere;
-    }
-
-    .qr-area {
-      text-align: center;
-      border-left: 1px solid var(--border);
-      padding-left: 12px;
-    }
-
-    .qr-placeholder {
-      width: 88px;
-      height: 88px;
-      margin: 0 auto 7px;
-      border: 2px dashed #AAB6CC;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      color: var(--muted);
-      font-size: 11px;
-      background: #F8FAFF;
-    }
-
-    .qr-area strong {
-      font-size: 11px;
-      line-height: 1.4;
-      display: block;
-    }
-
-    .ticker {
-      background: var(--gold);
-      color: var(--navy);
-      padding: 12px;
-      border-radius: 9px;
-      font-weight: bold;
-      font-size: 13px;
-      margin-bottom: 17px;
-      overflow: hidden;
-    }
-
-    .section-title {
-      font-size: 21px;
-      margin: 20px 0 12px;
-      color: var(--navy);
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .feature {
-      min-height: 105px;
-      border: 0;
-      border-radius: 13px;
-      background: var(--navy);
-      color: white;
-      padding: 14px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-      box-shadow: 0 3px 9px #071b4920;
-    }
-
-    .feature .emoji {
-      font-size: 27px;
-    }
-
-    .feature strong {
-      font-size: 14px;
-      line-height: 1.45;
-      color: var(--gold);
-    }
-
-    .feature:active {
-      transform: scale(.98);
-    }
-
-    .panel {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 17px;
-      margin: 16px 0;
-    }
-
-    .panel h3 {
-      margin: 0 0 13px;
-      font-size: 20px;
-    }
-
-    .auth-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-    }
-
-    .field {
-      width: 100%;
-      padding: 13px;
-      margin: 6px 0 11px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: white;
-      color: var(--navy);
-      font-size: 15px;
-    }
-
-    textarea.field {
-      min-height: 105px;
-      resize: vertical;
-    }
-
-    .primary-button, .secondary-button, .danger-button {
-      border: 0;
-      border-radius: 9px;
-      padding: 12px 16px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-
-    .primary-button {
-      background: var(--gold);
-      color: var(--navy);
-    }
-
-    .secondary-button {
-      background: var(--navy);
-      color: white;
-    }
-
-    .danger-button {
-      background: #FCE8E8;
-      color: var(--danger);
-    }
-
-    .full-button {
-      width: 100%;
-    }
-
-    .message {
-      font-size: 13px;
-      line-height: 1.6;
-      margin-top: 10px;
-      overflow-wrap: anywhere;
-    }
-
-    .message.error {
-      color: var(--danger);
-    }
-
-    .message.success {
-      color: var(--success);
-    }
-
-    .post-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin: 12px 0;
-      background: white;
-    }
-
-    .post-author {
-      font-weight: bold;
-      font-size: 15px;
-    }
-
-    .post-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .post-text {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      line-height: 1.7;
-      margin: 13px 0;
-      color: #17233E;
-    }
-
-    .post-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .empty {
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      background: #F8FAFF;
-      border-radius: 10px;
-      line-height: 1.6;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    footer {
-      margin-top: 25px;
-      background: var(--navy);
-      color: white;
-      text-align: center;
-      padding: 22px 12px;
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    footer strong {
-      color: var(--gold);
-    }
-
-    @media (max-width: 700px) {
-      .feature-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .feature {
-        min-height: 112px;
-      }
-
-      .auth-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .account-card {
-        grid-template-columns: 1fr 112px;
-        padding: 12px;
-      }
-
-      .avatar {
-        width: 62px;
-        height: 62px;
-      }
-
-      .qr-placeholder {
-        width: 76px;
-        height: 76px;
-      }
-
-      .brand h1 {
-        font-size: 20px;
-      }
-
-      .status {
-        max-width: 90px;
-        font-size: 10px;
-      }
-    }
-
-    @media (max-width: 360px) {
-      .container {
-        padding: 10px;
-      }
-
-      .account-card {
-        grid-template-columns: 1fr 92px;
-      }
-
-      .profile-area {
-        gap: 8px;
-      }
-
-      .profile-info h3 {
-        font-size: 15px;
-      }
-
-      .qr-area {
-        padding-left: 7px;
-      }
-    }
-  </style>
+  <title>AYNA BOOK — Global Social Platform</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
-  <header class="topbar">
-    <button class="menu-button" id="menuButton" aria-label="Menu">☰</button>
+  <div class="app">
 
-    <div class="brand">
-      <h1>AYNA BOOK</h1>
-      <p>MY WORLD. MY STORY. MY AYNA BOOK.</p>
-    </div>
-
-    <div class="status" id="connectionStatus">
-      সংযোগ প্রস্তুত হচ্ছে...
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <h2>WELCOME TO AYNA BOOK</h2>
-      <p class="tagline">CONNECT. CREATE. SHARE. PROTECT.</p>
-      <p>আপনার পৃথিবী, আপনার গল্প, আপনার নিজস্ব ডিজিটাল পরিচয়।</p>
-    </section>
-
-    <section class="account-card">
-      <div class="profile-area">
-        <div class="avatar" id="profileAvatar">A</div>
-
-        <div class="profile-info">
-          <h3 id="profileName">Guest Member</h3>
-          <p id="profileAynaId">AYNA ID: Login করুন</p>
-          <p id="profileEmail">আপনি এখন Guest হিসেবে আছেন</p>
-          <button class="secondary-button hidden" id="logoutButton">
-            Logout
-          </button>
-        </div>
-      </div>
-
-      <div class="qr-area">
-        <div class="qr-placeholder" id="qrPlaceholder">
-          QR CODE
-        </div>
-        <strong>ACCOUNT QR CODE</strong>
-      </div>
-    </section>
-
-    <div class="ticker">
-      AYNA BOOK GLOBAL NEWS • বাংলাদেশ ও বিশ্বের খবর • WORLD RADIO & TV • GPS • WEATHER • HUMANITY
-    </div>
-
-    <section>
-      <h2 class="section-title">AYNA BOOK FEATURES</h2>
-
-      <div class="feature-grid">
-        <button class="feature" data-feature="post">
-          <span class="emoji">✍️</span>
-          <strong>CREATE<br>POST</strong>
-        </button>
-
-        <button class="feature" data-feature="audio">
-          <span class="emoji">🎙️</span>
-          <strong>AUDIO<br>POST</strong>
-        </button>
-
-        <button class="feature" data-feature="video">
-          <span class="emoji">🎬</span>
-          <strong>VIDEO<br>POST</strong>
-        </button>
-
-        <button class="feature" data-feature="live">
-          <span class="emoji">🔴</span>
-          <strong>LIVE<br>VIDEO</strong>
-        </button>
-
-        <button class="feature" data-feature="profile">
-          <span class="emoji">👤</span>
-          <strong>MY<br>PROFILE</strong>
-        </button>
-
-        <button class="feature" data-feature="friends">
-          <span class="emoji">👥</span>
-          <strong>FRIENDS<br>& COMMUNITY</strong>
-        </button>
-
-        <button class="feature" data-feature="messenger">
-          <span class="emoji">💬</span>
-          <strong>AYNA<br>MESSENGER</strong>
-        </button>
-
-        <button class="feature" data-feature="groups">
-          <span class="emoji">🌐</span>
-          <strong>GROUPS<br>& NETWORK</strong>
-        </button>
-
-        <button class="feature" data-feature="stories">
-          <span class="emoji">📖</span>
-          <strong>MY<br>STORIES</strong>
-        </button>
-
-        <button class="feature" data-feature="ai">
-          <span class="emoji">🤖</span>
-          <strong>AYNA<br>AI TOOLS</strong>
-        </button>
-
-        <button class="feature" data-feature="education">
-          <span class="emoji">🎓</span>
-          <strong>EDUCATION<br>& LEARNING</strong>
-        </button>
-
-        <button class="feature" data-feature="humanity">
-          <span class="emoji">❤️</span>
-          <strong>HUMANITY<br>HELP CENTER</strong>
-        </button>
-
-        <button class="feature" data-feature="news">
-          <span class="emoji">🌍</span>
-          <strong>WORLD<br>NEWS</strong>
-        </button>
-
-        <button class="feature" data-feature="radio">
-          <span class="emoji">📻</span>
-          <strong>WORLD<br>RADIO & TV</strong>
-        </button>
-
-        <button class="feature" data-feature="weather">
-          <span class="emoji">🌦️</span>
-          <strong>WEATHER<br>& RADAR</strong>
-        </button>
-
-        <button class="feature" data-feature="maps">
-          <span class="emoji">🗺️</span>
-          <strong>GLOBAL<br>MAP & GPS</strong>
-        </button>
-      </div>
-    </section>
-
-    <section class="panel" id="authPanel">
-      <h3>ACCOUNT LOGIN / REGISTER</h3>
-
-      <div class="auth-grid">
-        <div>
-          <h4>নতুন অ্যাকাউন্ট তৈরি করুন</h4>
-
-          <input class="field" id="registerName"
-            type="text" placeholder="আপনার পূর্ণ নাম">
-
-          <input class="field" id="registerEmail"
-            type="email" placeholder="আপনার Email">
-
-          <input class="field" id="registerPassword"
-            type="password" placeholder="Password (কমপক্ষে ৮ অক্ষর)">
-
-          <button class="primary-button full-button" id="registerButton">
-            CREATE ACCOUNT
-          </button>
-
-          <div class="message" id="registerMessage"></div>
-        </div>
-
-        <div>
-          <h4>আপনার অ্যাকাউন্টে লগইন করুন</h4>
-
-          <input class="field" id="loginEmail"
-            type="email" placeholder="আপনার Email">
-
-          <input class="field" id="loginPassword"
-            type="password" placeholder="আপনার Password">
-
-          <button class="secondary-button full-button" id="loginButton">
-            LOGIN
-          </button>
-
-          <div class="message" id="loginMessage"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel" id="composerPanel">
-      <h3>CREATE YOUR POST</h3>
-
-      <textarea class="field" id="postText"
-        maxlength="5000"
-        placeholder="আপনার মনের কথা লিখুন..."></textarea>
-
-      <button class="primary-button full-button" id="publishButton">
-        PUBLISH POST
+    <!-- HEADER: 50/50 -->
+    <header class="top-header">
+      <button class="menu-button" id="menuButton" aria-label="Settings">
+        <span></span><span></span><span></span><span></span>
       </button>
 
-      <div class="message" id="postMessage"></div>
-    </section>
+      <div class="brand">
+        <strong>AYNA BOOK</strong>
+        <small>MY WORLD. MY STORY.</small>
+      </div>
+    </header>
 
-    <section class="panel">
-      <h3>AYNA BOOK SOCIAL FEED</h3>
-      <div id="aynaFeed">
-        <div class="empty">Social Feed দেখতে Login করুন।</div>
+    <!-- PROFILE AND QR -->
+    <section class="identity-section">
+      <div class="identity-item">
+        <img id="profilePhoto" src="https://placehold.co/100x100/102b60/ffd700?text=PROFILE"
+             alt="Profile photo">
+        <span>MY PROFILE</span>
+      </div>
+
+      <div class="identity-item">
+        <div class="qr-placeholder" id="accountQR">
+          <span>QR</span>
+        </div>
+        <span>ACCOUNT QR CODE</span>
       </div>
     </section>
-  </main>
 
-  <footer>
-    <strong>AYNA BOOK</strong><br>
-    MY WORLD. MY STORY. MY AYNA BOOK.<br>
-    Connect. Create. Share. Protect.<br>
-    Founder: Mohammed Mahbub Alam · Ukhiya 4750
-  </footer>
+    <div class="founder-name">MOHAMMED MAHBUB ALAM</div>
+    <div class="tagline">CONNECT. CREATE. SHARE. PROTECT.</div>
+
+    <!-- ACCOUNT ACCESS -->
+    <section class="account-panel" id="accountPanel">
+      <h2>WELCOME TO AYNA BOOK</h2>
+      <p id="accountStatus">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।</p>
+
+      <div class="account-actions">
+        <button class="gold-button" id="loginButton">LOGIN</button>
+        <button class="outline-button" id="registerButton">REGISTER</button>
+        <button class="outline-button hidden" id="logoutButton">LOGOUT</button>
+      </div>
+    </section>
+
+    <!-- FEATURE DASHBOARD -->
+    <main>
+      <h2 class="section-title">EXPLORE YOUR AYNA BOOK</h2>
+
+      <section class="feature-grid">
+        <button class="feature-card" data-feature="post">
+          <span>✍️</span><strong>CREATE NEW</strong><strong>POST</strong>
+        </button>
+
+        <button class="feature-card" data-feature="audio">
+          <span>🎧</span><strong>AUDIO</strong><strong>SHARING</strong>
+        </button>
+
+        <button class="feature-card" data-feature="video">
+          <span>🎬</span><strong>VIDEO</strong><strong>SHARING</strong>
+        </button>
+
+        <button class="feature-card" data-feature="live">
+          <span>🔴</span><strong>LIVE</strong><strong>VIDEO</strong>
+        </button>
+
+        <button class="feature-card" data-feature="friends">
+          <span>👥</span><strong>MY</strong><strong>FRIENDS</strong>
+        </button>
+
+        <button class="feature-card" data-feature="messenger">
+          <span>💬</span><strong>MESSENGER</strong><strong>CHAT</strong>
+        </button>
+
+        <button class="feature-card" data-feature="stories">
+          <span>⭕</span><strong>MY</strong><strong>STORIES</strong>
+        </button>
+
+        <button class="feature-card" data-feature="groups">
+          <span>🌐</span><strong>GLOBAL</strong><strong>GROUPS</strong>
+        </button>
+
+        <button class="feature-card" data-feature="education">
+          <span>📚</span><strong>GLOBAL</strong><strong>EDUCATION</strong>
+        </button>
+
+        <button class="feature-card" data-feature="news">
+          <span>🌍</span><strong>WORLD</strong><strong>NEWS</strong>
+        </button>
+
+        <button class="feature-card" data-feature="ai">
+          <span>🤖</span><strong>AYNA</strong><strong>AI</strong>
+        </button>
+
+        <button class="feature-card" data-feature="settings">
+          <span>⚙️</span><strong>ACCOUNT</strong><strong>SETTINGS</strong>
+        </button>
+      </section>
+
+      <!-- POST COMPOSER -->
+      <section class="composer hidden" id="composer">
+        <div class="composer-header">
+          <h2>CREATE YOUR POST</h2>
+          <button class="gold-button" id="publishButton">PUBLISH</button>
+        </div>
+
+        <textarea id="postText" placeholder="আপনার মনের কথা লিখুন..."></textarea>
+
+        <div class="media-actions">
+          <label class="media-button">
+            📷 PHOTO
+            <input type="file" id="photoInput" accept="image/*" multiple hidden>
+          </label>
+
+          <label class="media-button">
+            🎧 AUDIO
+            <input type="file" id="audioInput" accept="audio/*" hidden>
+          </label>
+
+          <label class="media-button">
+            🎬 VIDEO
+            <input type="file" id="videoInput" accept="video/*" hidden>
+          </label>
+
+          <button class="media-button" id="liveButton">🔴 LIVE</button>
+        </div>
+
+        <div id="selectedMedia"></div>
+        <button class="outline-button" id="closeComposer">CLOSE</button>
+      </section>
+
+      <!-- SOCIAL FEED -->
+      <section class="feed-section">
+        <h2 class="section-title">GLOBAL SOCIAL FEED</h2>
+        <div id="feed">
+          <p class="empty-feed">আপনার পোস্ট এখানে দেখা যাবে।</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- SETTINGS MENU -->
+    <aside class="settings-menu hidden" id="settingsMenu">
+      <button data-feature="profile">MY PROFILE</button>
+      <button data-feature="saved">SAVED POSTS</button>
+      <button data-feature="privacy">PRIVACY & SECURITY</button>
+      <button data-feature="help">HELP CENTER</button>
+      <button id="closeMenu">CLOSE MENU</button>
+    </aside>
+
+    <!-- AUTH MODAL -->
+    <section class="modal hidden" id="authModal">
+      <div class="modal-content">
+        <button class="modal-close" id="closeAuth">✕</button>
+        <h2 id="authTitle">LOGIN</h2>
+
+        <form id="authForm">
+          <input type="text" id="authName" placeholder="আপনার পূর্ণ নাম" class="hidden">
+          <input type="email" id="authEmail" placeholder="Email address" required>
+          <input type="password" id="authPassword" placeholder="Password" required minlength="8">
+          <button class="gold-button" type="submit" id="authSubmit">LOGIN</button>
+        </form>
+
+        <p id="authMessage" role="status"></p>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button data-feature="home"><span>🏠</span><strong>HOME</strong></button>
+      <button data-feature="explore"><span>🌍</span><strong>EXPLORE</strong></button>
+      <button data-feature="messenger"><span>💬</span><strong>MESSENGER</strong></button>
+      <button data-feature="profile"><span>👤</span><strong>MY PROFILE</strong></button>
+    </nav>
+
+  </div>
 
   <script type="module" src="./app.js"></script>
 </body>
