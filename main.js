@@ -1,562 +1,482 @@
 
-/* ============================================================
-   AYNA BOOK
-   MAIN.JS — COMPLETE FIREBASE AUTHENTICATION SYSTEM
-   Firebase SDK 13.5.0
-   Login | Registration | Logout | User Profile
-   ============================================================ */
+import { auth, database, storage } from "./app.js";
 
 import {
-  auth,
-  firestore,
-  authPersistenceReady
-} from "./firebase-init.js";
-
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
   onAuthStateChanged,
-  updateProfile
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  doc,
-  setDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+  ref,
+  push,
+  set,
+  onValue,
+  update,
+  get
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-/* ============================================================
-   1. ELEMENT SELECTOR
-   ============================================================ */
+import {
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const authGate = $("authGate");
-const loginForm = $("loginForm");
-const registerForm = $("registerForm");
+let currentUser = null;
+let selectedImage = null;
+let currentPage = 0;
+let startX = 0;
+let startY = 0;
+let pointerDown = false;
 
-const loginTab = $("tabLoginBtn");
-const registerTab = $("tabRegisterBtn");
+// SAFE HTML
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
-const feedback = $("authFeedback");
+window.showMessage = function(message) {
+  $("statusMessage").textContent = message;
+};
 
-/* ============================================================
-   2. MESSAGE SYSTEM
-   ============================================================ */
+window.addFeeling = function() {
+  $("postText").value += " 😊";
+  $("postText").focus();
+};
 
-function showMessage(message, success = false) {
-  if (!feedback) {
-    console.log(message);
+// AUTHENTICATION
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.replace("./login.html");
     return;
   }
 
-  feedback.textContent = message;
-  feedback.style.color = success ? "#00dd88" : "#ffcc66";
-}
+  currentUser = user;
 
-/* ============================================================
-   3. BUTTON LOADING
-   ============================================================ */
+  try {
+    const snapshot = await get(ref(database, "users/" + user.uid));
+    const data = snapshot.val() || {};
 
-function setLoading(form, loading) {
-  if (!form) return;
+    const name = data.fullName || user.displayName || "AYNA MEMBER";
+    const photo = data.photoURL || data.profilePhoto || user.photoURL;
 
-  const buttons = form.querySelectorAll(
-    'button[type="submit"]'
-  );
+    $("myName").textContent = name;
+    $("myAynaId").textContent = data.aynaId || "AYNA MEMBER";
+    $("accountName").textContent = name;
+    $("accountId").textContent = data.aynaId || user.uid;
+    $("accountEmail").textContent = user.email || "";
 
-  buttons.forEach((button) => {
-    button.disabled = loading;
-    button.style.opacity = loading ? "0.6" : "1";
-    button.textContent = loading
-      ? "অপেক্ষা করুন..."
-      : button.dataset.originalText || button.textContent;
+    if (photo) $("myPhoto").src = photo;
+
+    // UNIQUE MEMBER QR
+    $("accountQR").innerHTML = "";
+
+    if (window.QRCode) {
+      new QRCode($("accountQR"), {
+        text: location.origin + location.pathname +
+          "?member=" + encodeURIComponent(data.aynaId || user.uid),
+        width: 94,
+        height: 94,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    loadFeed();
+
+  } catch (error) {
+    showMessage("Account loading error: " + error.message);
+  }
+});
+
+// IMAGE SELECTION
+$("postImage").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showMessage("শুধু ছবি নির্বাচন করুন।");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showMessage("ছবির সাইজ ৫ MB-এর কম হতে হবে।");
+    return;
+  }
+
+  selectedImage = file;
+  const preview = $("imagePreview");
+  preview.innerHTML = "";
+
+  const image = document.createElement("img");
+  image.alt = "Post preview";
+  image.src = URL.createObjectURL(file);
+  preview.appendChild(image);
+});
+
+// PUBLISH POST
+window.publishPost = async function() {
+  if (!currentUser) return;
+
+  const text = $("postText").value.trim();
+
+  if (!text && !selectedImage) {
+    showMessage("পোস্টের লেখা অথবা ছবি দিন।");
+    return;
+  }
+
+  const button = $("publishButton");
+  button.disabled = true;
+  button.innerHTML = "WAIT";
+
+  try {
+    let imageURL = "";
+
+    if (selectedImage) {
+      const path = "posts/" + currentUser.uid +
+        "/" + Date.now() + "_" + selectedImage.name;
+
+      const fileRef = storageRef(storage, path);
+
+      const uploaded = await uploadBytes(fileRef, selectedImage);
+      imageURL = await getDownloadURL(uploaded.ref);
+    }
+
+    const profile = await get(
+      ref(database, "users/" + currentUser.uid)
+    );
+
+    const data = profile.val() || {};
+
+    const postRef = push(ref(database, "posts"));
+
+    await set(postRef, {
+      postId: postRef.key,
+      uid: currentUser.uid,
+      author: data.fullName || currentUser.displayName || "AYNA MEMBER",
+      aynaId: data.aynaId || "",
+      photoURL: data.photoURL || data.profilePhoto || "",
+      text: text,
+      imageURL: imageURL,
+      createdAt: Date.now(),
+      visibility: "public",
+      likes: {},
+      reactions: {},
+      comments: {}
+    });
+
+    $("postText").value = "";
+    $("postImage").value = "";
+    $("imagePreview").innerHTML = "";
+    selectedImage = null;
+
+    showMessage("আপনার পোস্ট প্রকাশিত হয়েছে!");
+
+  } catch (error) {
+    showMessage("Post failed: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = "<span>✎</span><b>POST</b>";
+  }
+};
+
+// LOAD REALTIME FEED
+function loadFeed() {
+  onValue(ref(database, "posts"), snapshot => {
+    const posts = [];
+
+    snapshot.forEach(child => {
+      posts.push(child.val());
+    });
+
+    posts.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    $("feed").innerHTML = posts.map(post => renderPost(post)).join("")
+      || '<p class="loading">এখনো কোনো পোস্ট নেই।</p>';
+
+  }, error => {
+    $("feed").textContent = "Feed error: " + error.message;
   });
 }
 
-/* ============================================================
-   4. SAVE ORIGINAL BUTTON TEXT
-   ============================================================ */
+// RENDER POST
+function renderPost(post) {
+  const id = safe(post.postId);
+  const name = safe(post.author);
+  const text = safe(post.text).replace(/\n/g, "<br>");
+  const photo = safe(post.photoURL || "https://placehold.co/100x100");
+  const image = post.imageURL
+    ? `<img class="post-image" src="${safe(post.imageURL)}" alt="Post image">`
+    : "";
 
-document.querySelectorAll(
-  'form button[type="submit"]'
-).forEach((button) => {
-  button.dataset.originalText = button.textContent;
-});
+  const liked = !!post.likes?.[currentUser.uid];
 
-/* ============================================================
-   5. OPEN LOGIN / REGISTER
-   ============================================================ */
+  const reactions = post.reactions
+    ? Object.keys(post.reactions).length
+    : 0;
 
-function openAuth(mode = "login") {
-  if (!authGate) return;
+  const comments = post.comments
+    ? Object.keys(post.comments).length
+    : 0;
 
-  authGate.hidden = false;
+  return `
+  <article class="post-card" data-post="${id}">
+    <div class="post-header">
+      <img class="post-avatar" src="${photo}" alt="">
+      <div class="post-author">
+        <strong>${name}</strong>
+        <small>🌐 Public · ${new Date(post.createdAt || Date.now()).toLocaleString()}</small>
+      </div>
+      <button class="action-button" onclick="morePost('${id}')">•••</button>
+    </div>
 
-  const isRegister = mode === "register";
+    <div class="post-text">${text}</div>
+    ${image}
 
-  if (loginForm) {
-    loginForm.hidden = isRegister;
-  }
+    <div class="post-actions">
+      <button class="action-button ${liked ? "active" : ""}"
+        onclick="likePost('${id}')">
+        <span class="action-icon">👍</span>Like
+      </button>
 
-  if (registerForm) {
-    registerForm.hidden = !isRegister;
-  }
+      <button class="action-button"
+        onclick="commentPost('${id}')">
+        <span class="action-icon">💬</span>Comment
+      </button>
 
-  loginTab?.classList.toggle("active", !isRegister);
-  registerTab?.classList.toggle("active", isRegister);
+      <button class="action-button"
+        onclick="savePost('${id}')">
+        <span class="action-icon">🔖</span>Save
+      </button>
 
-  showMessage("");
+      <button class="action-button"
+        onclick="sharePost('${id}')">
+        <span class="action-icon">↗</span>Share
+      </button>
+
+      <button class="action-button"
+        onclick="reactPost('${id}')">
+        <span class="action-icon">😍</span>React
+      </button>
+
+      <button class="action-button"
+        onclick="morePost('${id}')">
+        <span class="action-icon">•••</span>More
+      </button>
+    </div>
+
+    <div class="comment-area">
+      <button onclick="commentPost('${id}')">
+        💬 View all ${comments} comments
+      </button>
+    </div>
+  </article>`;
 }
 
-/* ============================================================
-   6. CLOSE AUTH
-   ============================================================ */
+// LIKE
+window.likePost = async function(id) {
+  if (!currentUser) return;
 
-function closeAuth() {
-  if (authGate) {
-    authGate.hidden = true;
-  }
-}
+  const path = "posts/" + id + "/likes/" + currentUser.uid;
 
-/* ============================================================
-   7. FIREBASE ERROR HANDLER
-   ============================================================ */
-
-function getErrorMessage(error) {
-  const code = error?.code || "";
-
-  const errorMessages = {
-    "auth/email-already-in-use":
-      "এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট খোলা হয়েছে।",
-
-    "auth/invalid-email":
-      "সঠিক ইমেইল ঠিকানা লিখুন।",
-
-    "auth/weak-password":
-      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
-
-    "auth/user-not-found":
-      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-
-    "auth/wrong-password":
-      "আপনার পাসওয়ার্ড সঠিক নয়।",
-
-    "auth/invalid-credential":
-      "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
-
-    "auth/too-many-requests":
-      "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
-
-    "auth/network-request-failed":
-      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-    "auth/operation-not-allowed":
-      "Firebase Console-এ Email/Password চালু করুন।",
-
-    "permission-denied":
-      "Firebase Database Rules অনুমতি দিচ্ছে না।"
-  };
-
-  return errorMessages[code] ||
-    error?.message ||
-    "দুঃখিত, একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
-}
-
-/* ============================================================
-   8. SAVE USER PROFILE TO FIRESTORE
-   ============================================================ */
-
-async function saveUserProfile(user, fullName = "") {
   try {
-    const userRef = doc(
-      firestore,
-      "users",
-      user.uid
+    const snapshot = await get(ref(database, path));
+
+    if (snapshot.exists()) {
+      await set(ref(database, path), null);
+    } else {
+      await set(ref(database, path), true);
+    }
+  } catch(error) {
+    showMessage(error.message);
+  }
+};
+
+// COMMENT
+window.commentPost = async function(id) {
+  if (!currentUser) return;
+
+  const message = prompt("আপনার মন্তব্য লিখুন:");
+  if (!message?.trim()) return;
+
+  try {
+    const commentRef = push(
+      ref(database, "posts/" + id + "/comments")
     );
 
-    await setDoc(userRef, {
-      uid: user.uid,
-      fullName:
-        fullName ||
-        user.displayName ||
-        "AYNA Member",
+    await set(commentRef, {
+      uid: currentUser.uid,
+      name: currentUser.displayName || "AYNA MEMBER",
+      text: message.trim(),
+      createdAt: Date.now()
+    });
+  } catch(error) {
+    showMessage(error.message);
+  }
+};
 
-      email: user.email || "",
-      country: "Bangladesh",
-      accountType: "personal",
-      plan: "free",
-      status: "active",
-      updatedAt: serverTimestamp()
+// SAVE
+window.savePost = async function(id) {
+  if (!currentUser) return;
 
-    }, {
-      merge: true
+  try {
+    const path = "users/" + currentUser.uid +
+      "/savedPosts/" + id;
+
+    const snapshot = await get(ref(database, path));
+
+    await set(ref(database, path),
+      snapshot.exists() ? null : {
+        postId: id,
+        savedAt: Date.now()
+      });
+
+    showMessage("Saved Posts আপডেট হয়েছে।");
+  } catch(error) {
+    showMessage(error.message);
+  }
+};
+
+// SHARE
+window.sharePost = async function(id) {
+  const url = location.origin + location.pathname +
+    "?post=" + encodeURIComponent(id);
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: "AYNA BOOK",
+        text: "See this post on AYNA BOOK",
+        url
+      });
+    } else {
+      await navigator.clipboard.writeText(url);
+      showMessage("Post link copied.");
+    }
+  } catch(error) {
+    if (error.name !== "AbortError") showMessage(error.message);
+  }
+};
+
+// REACT
+window.reactPost = async function(id) {
+  if (!currentUser) return;
+
+  const emoji = prompt("আপনার Reaction দিন: ❤️ 😍 😂 😮 😢 😡");
+  if (!emoji) return;
+
+  try {
+    await set(
+      ref(database, "posts/" + id + "/reactions/" + currentUser.uid),
+      {
+        emoji: emoji,
+        createdAt: Date.now()
+      }
+    );
+  } catch(error) {
+    showMessage(error.message);
+  }
+};
+
+window.morePost = function(id) {
+  const choice = prompt(
+    "Post Options:\n1. Copy post ID\n2. Delete my post"
+  );
+
+  if (choice === "1") {
+    navigator.clipboard?.writeText(id);
+    showMessage("Post ID copied.");
+  }
+
+  if (choice === "2") {
+    deleteMyPost(id);
+  }
+};
+
+// DELETE OWN POST
+async function deleteMyPost(id) {
+  const snapshot = await get(ref(database, "posts/" + id));
+
+  if (snapshot.val()?.uid !== currentUser.uid) {
+    showMessage("আপনি অন্যের পোস্ট মুছতে পারবেন না।");
+    return;
+  }
+
+  if (!confirm("আপনার পোস্ট মুছবেন?")) return;
+
+  try {
+    await set(ref(database, "posts/" + id), null);
+  } catch(error) {
+    showMessage(error.message);
+  }
+}
+
+// NAVIGATION
+window.goPage = function(index) {
+  const pages = document.querySelectorAll(".page");
+  if (index < 0 || index >= pages.length) return;
+
+  currentPage = index;
+
+  $("pageTrack").style.transform =
+    `translateX(-${index * 100}%)`;
+
+  pages[index].scrollTop = 0;
+
+  document.querySelectorAll(".bottom-nav button")
+    .forEach((button, i) => {
+      button.classList.toggle("active", i === index);
     });
 
-    return true;
+  $("menuPanel").classList.remove("open");
+};
 
-  } catch (error) {
-    console.error(
-      "AYNA Profile Save Error:",
-      error
-    );
+window.toggleMenu = function() {
+  $("menuPanel").classList.toggle("open");
+};
 
-    return false;
+// FOUR-DIRECTION SWIPE
+const viewport = $("viewport");
+
+viewport.addEventListener("pointerdown", event => {
+  if (event.target.closest("button, input, textarea, label")) return;
+
+  startX = event.clientX;
+  startY = event.clientY;
+  pointerDown = true;
+});
+
+viewport.addEventListener("pointerup", event => {
+  if (!pointerDown) return;
+  pointerDown = false;
+
+  const dx = event.clientX - startX;
+  const dy = event.clientY - startY;
+
+  if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    goPage(currentPage + (dx < 0 ? 1 : -1));
   }
-}
 
-/* ============================================================
-   9. UPDATE USER INTERFACE
-   ============================================================ */
+  // Vertical swipe: native page scrolling.
+});
 
-function updateUserInterface(user) {
-  const banner = $("activeUserBanner");
-  const profileBox = $("profileDetailBox");
+viewport.addEventListener("pointercancel", () => {
+  pointerDown = false;
+});
 
-  if (user) {
-    const name =
-      user.displayName || "AYNA Member";
+// LOGOUT
+window.logout = async function() {
+  if (!confirm("আপনি কি Logout করতে চান?")) return;
 
-    const email =
-      user.email || "";
-
-    if (banner) {
-      banner.textContent =
-        `অ্যাকাউন্ট: ${name} • ${email}`;
-    }
-
-    if (profileBox) {
-      profileBox.textContent =
-        `নাম: ${name} | ইমেইল: ${email} | AYNA ID: ${user.uid}`;
-    }
-
-    closeAuth();
-
-  } else {
-    if (banner) {
-      banner.textContent =
-        "অ্যাকাউন্ট: Guest";
-    }
-
-    if (profileBox) {
-      profileBox.textContent =
-        "প্রোফাইল ও অ্যাকাউন্ট তথ্য এখানে দেখা যাবে।";
-    }
-  }
-}
-
-/* ============================================================
-   10. REGISTRATION SYSTEM
-   ============================================================ */
-
-if (registerForm) {
-  registerForm.addEventListener(
-    "submit",
-    async (event) => {
-
-      event.preventDefault();
-
-      const name =
-        $("regName")?.value.trim() || "";
-
-      const email =
-        $("regEmail")?.value.trim().toLowerCase() || "";
-
-      const password =
-        $("regPassword")?.value || "";
-
-      if (!name || !email || !password) {
-        showMessage("সব তথ্য পূরণ করুন।");
-        return;
-      }
-
-      if (name.length < 2) {
-        showMessage("আপনার পূর্ণ নাম লিখুন।");
-        return;
-      }
-
-      if (!email.includes("@")) {
-        showMessage("সঠিক ইমেইল ঠিকানা লিখুন।");
-        return;
-      }
-
-      if (password.length < 6) {
-        showMessage(
-          "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"
-        );
-        return;
-      }
-
-      setLoading(registerForm, true);
-
-      showMessage("আপনার অ্যাকাউন্ট তৈরি হচ্ছে...");
-
-      try {
-        const persistenceReady =
-          await authPersistenceReady;
-
-        if (!persistenceReady) {
-          throw new Error(
-            "Firebase Login Persistence চালু হয়নি।"
-          );
-        }
-
-        const credential =
-          await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
-          );
-
-        await updateProfile(
-          credential.user,
-          {
-            displayName: name
-          }
-        );
-
-        await saveUserProfile(
-          credential.user,
-          name
-        );
-
-        showMessage(
-          "অভিনন্দন! AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে।",
-          true
-        );
-
-        registerForm.reset();
-
-        closeAuth();
-
-      } catch (error) {
-        console.error(
-          "AYNA Registration Error:",
-          error
-        );
-
-        showMessage(
-          getErrorMessage(error)
-        );
-
-      } finally {
-        setLoading(registerForm, false);
-      }
-    }
-  );
-}
-
-/* ============================================================
-   11. LOGIN SYSTEM
-   ============================================================ */
-
-if (loginForm) {
-  loginForm.addEventListener(
-    "submit",
-    async (event) => {
-
-      event.preventDefault();
-
-      const email =
-        $("loginEmail")?.value.trim().toLowerCase() || "";
-
-      const password =
-        $("loginPassword")?.value || "";
-
-      if (!email || !password) {
-        showMessage(
-          "ইমেইল ও পাসওয়ার্ড লিখুন।"
-        );
-        return;
-      }
-
-      if (!email.includes("@")) {
-        showMessage(
-          "Firebase Login-এর জন্য নিবন্ধিত ইমেইল ব্যবহার করুন।"
-        );
-        return;
-      }
-
-      setLoading(loginForm, true);
-
-      showMessage("লগইন হচ্ছে...");
-
-      try {
-        const persistenceReady =
-          await authPersistenceReady;
-
-        if (!persistenceReady) {
-          throw new Error(
-            "Firebase Login Persistence চালু হয়নি।"
-          );
-        }
-
-        const credential =
-          await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-          );
-
-        await saveUserProfile(
-          credential.user
-        );
-
-        showMessage(
-          "AYNA BOOK-এ সফলভাবে লগইন হয়েছে!",
-          true
-        );
-
-        loginForm.reset();
-
-        closeAuth();
-
-      } catch (error) {
-        console.error(
-          "AYNA Login Error:",
-          error
-        );
-
-        showMessage(
-          getErrorMessage(error)
-        );
-
-      } finally {
-        setLoading(loginForm, false);
-      }
-    }
-  );
-}
-
-/* ============================================================
-   12. LOGOUT SYSTEM
-   ============================================================ */
-
-const logoutButton = $("logoutButton");
-
-logoutButton?.addEventListener(
-  "click",
-  async () => {
-
-    try {
-      await signOut(auth);
-
-      showMessage(
-        "আপনি সফলভাবে লগআউট করেছেন।",
-        true
-      );
-
-      openAuth("login");
-
-    } catch (error) {
-      console.error(
-        "AYNA Logout Error:",
-        error
-      );
-
-      showMessage(
-        getErrorMessage(error)
-      );
-    }
-  }
-);
-
-/* ============================================================
-   13. AUTH BUTTON EVENTS
-   ============================================================ */
-
-$("openAuthHeaderBtn")?.addEventListener(
-  "click",
-  () => openAuth("login")
-);
-
-$("openAuthHomeBtn")?.addEventListener(
-  "click",
-  () => openAuth("login")
-);
-
-$("profAuthBtn")?.addEventListener(
-  "click",
-  () => openAuth("login")
-);
-
-$("closeAuthBtn")?.addEventListener(
-  "click",
-  closeAuth
-);
-
-loginTab?.addEventListener(
-  "click",
-  () => openAuth("login")
-);
-
-registerTab?.addEventListener(
-  "click",
-  () => openAuth("register")
-);
-
-$("guestEnterBtn")?.addEventListener(
-  "click",
-  closeAuth
-);
-
-/* ============================================================
-   14. FIREBASE AUTH STATE LISTENER
-   ============================================================ */
-
-onAuthStateChanged(
-  auth,
-  (user) => {
-
-    updateUserInterface(user);
-
-    if (user) {
-      console.log(
-        "AYNA BOOK User Logged In:",
-        user.uid
-      );
-    } else {
-      console.log(
-        "AYNA BOOK Guest Mode"
-      );
-    }
-  },
-
-  (error) => {
-    console.error(
-      "Firebase Auth State Error:",
-      error
-    );
-
-    showMessage(
-      getErrorMessage(error)
-    );
-  }
-);
-
-/* ============================================================
-   15. INITIALIZATION
-   ============================================================ */
-
-async function initializeAYNA() {
   try {
-    await authPersistenceReady;
-
-    console.log(
-      "AYNA BOOK Firebase Authentication Ready"
-    );
-
-  } catch (error) {
-    console.error(
-      "AYNA BOOK Initialization Error:",
-      error
-    );
+    await signOut(auth);
+    location.replace("./login.html");
+  } catch(error) {
+    showMessage(error.message);
   }
-}
-
-initializeAYNA();
-
-/* ============================================================
-   END OF AYNA BOOK MAIN.JS
-   ============================================================ */
+};
