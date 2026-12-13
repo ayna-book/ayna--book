@@ -34,7 +34,9 @@
   </div>
 
   <div class="header-actions">
-    <button aria-label="Notifications">🔔</button>
+    <button aria-label="Notifications"
+            onclick="location.href='notifications.html'">🔔</button>
+
     <button aria-label="Settings"
             onclick="location.href='settings.html'">⚙️</button>
   </div>
@@ -45,6 +47,8 @@
   <a href="index.html">🏠 Home</a>
   <a href="profile.html">👤 My Profile</a>
   <a href="messenger.html">💬 Messenger</a>
+  <a href="friends.html">👥 Friends</a>
+  <a href="groups.html">🌐 Groups</a>
   <a href="settings.html">⚙️ Settings</a>
   <a href="login.html">🔐 Login</a>
   <a href="register.html">📝 Create Account</a>
@@ -74,13 +78,17 @@
       </div>
 
       <div class="profile-info">
+
         <h3 id="userName">AYNA BOOK MEMBER</h3>
-        <p id="aynaId">AYNA ID: Not logged in</p>
-        <p id="accountStatus">ACCOUNT STATUS: GUEST</p>
+
+        <p id="aynaId">AYNA ID: Loading...</p>
+
+        <p id="accountStatus">ACCOUNT STATUS: CONNECTING...</p>
 
         <a href="profile.html" class="small-link">
           VIEW PROFILE
         </a>
+
       </div>
 
     </div>
@@ -103,14 +111,17 @@
   <!-- GLOBAL NEWS TICKER -->
 
   <section class="news-ticker">
+
     <div class="ticker-label">AYNA GLOBAL NEWS</div>
+
     <div class="ticker-content">
       বাংলাদেশ ও বিশ্বের খবর • WORLD RADIO & TV • GPS •
       WEATHER RADAR • EDUCATION • HUMANITY • SCIENCE
     </div>
+
   </section>
 
-  <!-- MAIN FEATURES -->
+  <!-- CREATE AND SHARE -->
 
   <section class="section-heading">
     <h2>CREATE & SHARE</h2>
@@ -145,7 +156,7 @@
 
   </section>
 
-  <!-- SOCIAL FEATURES -->
+  <!-- SOCIAL WORLD -->
 
   <section class="section-heading">
     <h2>YOUR SOCIAL WORLD</h2>
@@ -263,12 +274,22 @@
 </main>
 
 <footer class="footer">
+
   <h3>AYNA BOOK</h3>
+
   <p>CONNECT. CREATE. SHARE. PROTECT.</p>
+
   <p>A DIGITAL WORLD FOR ALL HUMANITY</p>
+
   <small>Founder: Mohammed Mahbub Alam · Ukhiya 4750</small>
+
   <small>© 2026 AYNA BOOK. All rights reserved.</small>
+
+  <small id="firebaseStatus">Firebase: Connecting...</small>
+
 </footer>
+
+<!-- MENU SCRIPT -->
 
 <script>
   const menuButton = document.getElementById("menuButton");
@@ -286,6 +307,181 @@
       sideMenu.classList.remove("menu-open");
     }
   });
+</script>
+
+<!-- FIREBASE CONNECTION -->
+
+<script type="module">
+
+  import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+  import { getAnalytics, isSupported }
+    from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+
+  import {
+    getAuth,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+  import {
+    getDatabase,
+    ref,
+    get
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+  // ==========================================
+  // AYNA BOOK FIREBASE CONFIGURATION
+  // ==========================================
+
+  const firebaseConfig = {
+
+    apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+
+    authDomain: "ayna-book.firebaseapp.com",
+
+    databaseURL:
+      "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+    projectId: "ayna-book",
+
+    storageBucket: "ayna-book.firebasestorage.app",
+
+    messagingSenderId: "805601138500",
+
+    appId: "1:805601138500:web:47acdc90cb0cb521626911",
+
+    measurementId: "G-RKHHSKNB4B"
+
+  };
+
+  // ==========================================
+  // INITIALIZE FIREBASE
+  // ==========================================
+
+  const app = initializeApp(firebaseConfig);
+
+  const auth = getAuth(app);
+
+  const database = getDatabase(app);
+
+  // Analytics is optional and browser-dependent.
+  try {
+    if (await isSupported()) {
+      getAnalytics(app);
+    }
+  } catch (error) {
+    console.warn("Analytics unavailable:", error);
+  }
+
+  // ==========================================
+  // HTML ELEMENTS
+  // ==========================================
+
+  const userName = document.getElementById("userName");
+
+  const aynaId = document.getElementById("aynaId");
+
+  const accountStatus =
+    document.getElementById("accountStatus");
+
+  const profilePhoto =
+    document.getElementById("profilePhoto");
+
+  const firebaseStatus =
+    document.getElementById("firebaseStatus");
+
+  // ==========================================
+  // FIREBASE CONNECTION STATUS
+  // ==========================================
+
+  firebaseStatus.textContent = "Firebase: Connected";
+
+  // ==========================================
+  // AUTHENTICATION STATE
+  // ==========================================
+
+  onAuthStateChanged(auth, async (user) => {
+
+    if (user) {
+
+      userName.textContent =
+        user.displayName || "AYNA BOOK MEMBER";
+
+      accountStatus.textContent =
+        "ACCOUNT STATUS: LOGGED IN";
+
+      profilePhoto.src =
+        user.photoURL ||
+        "https://placehold.co/160x160/102B60/FFD700?text=AYNA";
+
+      aynaId.textContent = "AYNA ID: Loading...";
+
+      // Load the user's database profile.
+      try {
+
+        const userRef = ref(database, "users/" + user.uid);
+
+        const snapshot = await get(userRef);
+
+        if (snapshot.exists()) {
+
+          const data = snapshot.val();
+
+          userName.textContent =
+            data.fullName || user.displayName ||
+            "AYNA BOOK MEMBER";
+
+          aynaId.textContent =
+            "AYNA ID: " + (data.aynaId || "Not assigned");
+
+          if (data.photoURL || data.photoBase64) {
+            profilePhoto.src =
+              data.photoURL || data.photoBase64;
+          }
+
+        } else {
+
+          aynaId.textContent =
+            "AYNA ID: Not assigned";
+
+        }
+
+      } catch (error) {
+
+        console.error("Profile loading error:", error);
+
+        aynaId.textContent =
+          "AYNA ID: Profile unavailable";
+
+      }
+
+    } else {
+
+      userName.textContent = "AYNA BOOK MEMBER";
+
+      aynaId.textContent = "AYNA ID: Guest";
+
+      accountStatus.textContent =
+        "ACCOUNT STATUS: NOT LOGGED IN";
+
+      profilePhoto.src =
+        "https://placehold.co/160x160/102B60/FFD700?text=AYNA";
+
+    }
+
+  });
+
+  // ==========================================
+  // EXPOSE FIREBASE FOR OTHER MODULES
+  // ==========================================
+
+  window.AYNA_FIREBASE = {
+    app,
+    auth,
+    database
+  };
+
 </script>
 
 </body>
