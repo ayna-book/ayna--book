@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b49">
+<title>AYNA BOOK | Bangladesh Grocery Price List</title>
+<style>
+:root{--navy:#071b49;--navy2:#102b60;--gold:#ffd700;--paper:#f4f6fb;--ink:#14213d;--muted:#65718a;--line:#dce2ee}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:22px 16px}
+.wrap{max-width:1150px;margin:auto;padding:0 14px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font-size:clamp(24px,4vw,36px);font-weight:900;color:var(--gold);letter-spacing:.4px}
+.sub{color:#e8edff;margin-top:4px}.tag{border:1px solid #ffffff55;border-radius:30px;padding:8px 12px;font-size:13px}
+main{padding:20px 0 40px}.notice{background:#fff8d6;border:1px solid #f0dc75;padding:12px 14px;border-radius:12px;margin-bottom:16px;line-height:1.55}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:14px 0}
+input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--gold);color:var(--navy);font-weight:800;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat b{display:block;font-size:22px;color:var(--navy)}.stat span{color:var(--muted);font-size:13px}
+.tablebox{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tablehead{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{text-align:left;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+th{background:#edf1f8;color:var(--navy);font-weight:800}
+.price{font-weight:900;color:#0a6b45}.muted{color:var(--muted)}.pill{display:inline-block;background:#eef3ff;color:#23417d;padding:4px 8px;border-radius:30px;font-size:12px}
+.status{padding:12px 16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+footer{color:var(--muted);font-size:12px;line-height:1.6;padding:18px 2px}
+@media(max-width:700px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.tablehead{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div><div class="brand">AYNA BOOK</div><div class="sub">বাংলাদেশ মুদি ও নিত্যপণ্যের বাজারদর</div></div>
+  <div class="tag">🇧🇩 প্রথম সংস্করণ · বাংলাদেশ</div>
+</div></header>
+<main class="wrap">
+  <div class="notice"><b>দাম সম্পর্কে:</b> এখানে সরকারি/প্রকাশ্য উৎস থেকে পাওয়া মূল্য দেখানো হবে। বাজারভেদে প্রকৃত দাম আলাদা হতে পারে। কোনো পণ্যের তথ্য না থাকলে অনুমান করে দাম দেখানো হবে না।</div>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="পণ্যের নাম লিখুন — চাল, ডাল, পেঁয়াজ..." aria-label="পণ্য খুঁজুন">
+    <select id="category"><option value="">সব পণ্য</option></select>
+    <button id="refresh">↻ মূল্য আপডেট করুন</button>
+  </div>
+  <section class="stats">
+    <div class="stat"><b id="count">—</b><span>পণ্যের মূল্য রেকর্ড</span></div>
+    <div class="stat"><b id="updated">—</b><span>সর্বশেষ উৎসের তারিখ</span></div>
+    <div class="stat"><b>BDT (৳)</b><span>মূল্য মুদ্রা</span></div>
+  </section>
+  <section class="tablebox">
+    <div class="tablehead"><div><b>বাংলাদেশের নিত্যপণ্যের মূল্যতালিকা</b><div class="muted" style="font-size:12px;margin-top:4px">সর্বনিম্ন–সর্বোচ্চ খুচরা মূল্য · উৎসে উল্লেখিত একক</div></div><span class="pill" id="liveStatus">তথ্য লোড হচ্ছে</span></div>
+    <div class="tablewrap">
+      <table><thead><tr><th>পণ্যের নাম</th><th>ব্র্যান্ড/কোম্পানি</th><th>সর্বনিম্ন মূল্য</th><th>সর্বোচ্চ মূল্য</th><th>একক</th><th>তারিখ</th><th>উৎস</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7">প্রকাশ্য মূল্যতথ্য লোড হচ্ছে...</td></tr></tbody></table>
+    </div>
+    <div class="status" id="message">প্রথমবার খুললে ইন্টারনেট সংযোগ প্রয়োজন। পৃষ্ঠা প্রতি ৩০ মিনিটে মূল্যতথ্য রিফ্রেশ করার চেষ্টা করবে।</div>
+  </section>
+  <footer>
+    মূল্য উৎস: <a href="https://tcb.gov.bd/" target="_blank" rel="noopener">ট্রেডিং কর্পোরেশন অব বাংলাদেশ (TCB)</a> থেকে সংগৃহীত দৈনিক মূল্যতথ্যের একটি প্রকাশ্য ডেটা ফিড। এটি TCB-এর নিজস্ব সরকারি অ্যাপ নয়।<br>
+    স্বয়ংক্রিয় আপডেট তখনই হবে যখন উৎসে নতুন তথ্য প্রকাশিত হবে এবং ডেটা ফিড সচল থাকবে। দীর্ঘমেয়াদি/আজীবন মূল্য ইতিহাস রাখতে আলাদা ডেটাবেজ ও নির্ধারিত ব্যাকএন্ড সংরক্ষণ ব্যবস্থা প্রয়োজন।
+  </footer>
+</main>
+<script>
+const FEED_URL='https://abedinm.github.io/bazardor-prices/official-prices.json';
+const $=id=>document.getElementById(id);
+let records=[];
+const bnDate=s=>{if(!s)return '—';try{return new Date(s+'T00:00:00').toLocaleDateString('bn-BD')}catch{return s}};
+function categoryOf(name){
+ const n=(name||'').toLowerCase();
+ if(/rice|চাল|lentil|ডাল|sugar|চিনি|flour|আটা/.test(n))return 'চাল, ডাল ও শস্য';
+ if(/onion|পেঁয়াজ|পেঁয়াজ|potato|আলু|garlic|রসুন|chilli|মরিচ/.test(n))return 'সবজি ও মসলা';
+ if(/oil|তেল/.test(n))return 'তেল';
+ if(/egg|ডিম|chicken|মুরগি|fish|মাছ|beef|গরু/.test(n))return 'মাছ, মাংস ও ডিম';
+ return 'অন্যান্য';
+}
+function render(){
+ const term=$('search').value.trim().toLowerCase(),cat=$('category').value;
+ const filtered=records.filter(x=>(!cat||categoryOf(x.item)===cat)&&(!term||x.item.toLowerCase().includes(term)));
+ $('rows').innerHTML='';
+ if(!filtered.length){$('rows').innerHTML='<tr><td colspan="7">মিল পাওয়া যায়নি, অথবা উৎসে এই পণ্যের দাম নেই।</td></tr>';return}
+ for(const x of filtered){
+  const tr=document.createElement('tr');
+  const values=[x.item,'উৎসে ব্র্যান্ড উল্লেখ নেই','৳ '+Number(x.min).toLocaleString('en-BD'), '৳ '+Number(x.max).toLocaleString('en-BD'),x.unit||'উৎসে উল্লিখিত একক',bnDate(x.date),'TCB মূল্য ফিড'];
+  values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===2||i===3)td.className='price';tr.appendChild(td)});
+  $('rows').appendChild(tr);
+ }
+}
+async function loadPrices(){
+ $('liveStatus').textContent='আপডেট হচ্ছে...';$('refresh').disabled=true;
+ try{
+  const res=await fetch(FEED_URL+'?v='+Date.now(),{cache:'no-store'});
+  if(!res.ok)throw new Error('ডেটা উৎস এখন পাওয়া যাচ্ছে না ('+res.status+')');
+  const data=await res.json();
+  if(!Array.isArray(data.ranges))throw new Error('উৎসের ডেটার ফরম্যাট প্রত্যাশিত নয়');
+  records=data.ranges.filter(x=>x.item&&Number.isFinite(Number(x.min))&&Number.isFinite(Number(x.max)));
+  const cats=[...new Set(records.map(x=>categoryOf(x.item)))].sort();
+  $('category').innerHTML='<option value="">সব পণ্য</option>'+cats.map(c=>'<option></option>').join('');
+  [...$('category').options].forEach((o,i)=>{if(i)o.value=o.textContent=cats[i-1]});
+  $('count').textContent=records.length.toLocaleString('bn-BD');
+  $('updated').textContent=bnDate(data.newest_date||data.generated_at?.slice(0,10));
+  $('liveStatus').textContent='সর্বশেষ তথ্য পাওয়া গেছে';
+  $('message').textContent='ডেটা ফিডের সময়: '+(data.generated_at||'উৎসে উল্লেখ নেই')+'। মূল্য উৎস: TCB-ভিত্তিক প্রকাশ্য ফিড।';
+  render();
+ }catch(err){
+  $('liveStatus').textContent='উৎস সংযোগ হয়নি';
+  $('message').textContent='মূল্য আপডেট করা যায়নি: '+err.message+'। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।';
+  if(!records.length)$('rows').innerHTML='<tr><td colspan="7">এই মুহূর্তে লাইভ মূল্য পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</td></tr>';
+ }finally{$('refresh').disabled=false}
+}
+$('search').addEventListener('input',render);
+$('category').addEventListener('change',render);
+$('refresh').addEventListener('click',loadPrices);
+loadPrices();
+setInterval(loadPrices,30*60*1000);
+</script>
+</body>
+</html>
