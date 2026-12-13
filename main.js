@@ -1,676 +1,562 @@
-import {auth,firestore,storage,authPersistenceReady} from './firebase-init.js';
+
+/* ============================================================
+   AYNA BOOK
+   MAIN.JS — COMPLETE FIREBASE AUTHENTICATION SYSTEM
+   Firebase SDK 13.5.0
+   Login | Registration | Logout | User Profile
+   ============================================================ */
+
+import {
+  auth,
+  firestore,
+  authPersistenceReady
+} from "./firebase-init.js";
 
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  updateProfile,
-  sendPasswordResetEmail
-} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
-  collection,addDoc,query,orderBy,limit,onSnapshot,
-  doc,updateDoc,deleteDoc,serverTimestamp
-} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-import {
-  ref as storageRef,uploadBytesResumable,
-  getDownloadURL,deleteObject
-} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js';
+/* ============================================================
+   1. ELEMENT SELECTOR
+   ============================================================ */
 
-const $ = id => document.getElementById(id);
-const TOTAL = 15;
+const $ = (id) => document.getElementById(id);
 
-let currentPage=0;
-let currentUser=null;
-let selectedType='text';
-let feedUnsubscribe=null;
-let appScale=1;
-let postScale=1;
-let toastTimer=null;
+const authGate = $("authGate");
+const loginForm = $("loginForm");
+const registerForm = $("registerForm");
 
-const say = message => {
-  const el=$('aynaToast');
-  if(!el)return;
-  el.textContent=message;
-  el.style.opacity='1';
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.style.opacity='0',2400);
-};
+const loginTab = $("tabLoginBtn");
+const registerTab = $("tabRegisterBtn");
 
-const setStatus=(id,message)=>{
-  const el=$(id);
-  if(el)el.textContent=message;
-};
+const feedback = $("authFeedback");
 
-const friendlyError=e=>({
-  'auth/email-already-in-use':'এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে।',
-  'auth/invalid-email':'ইমেইল ঠিকানা সঠিক নয়।',
-  'auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
-  'auth/invalid-credential':'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
-  'auth/user-not-found':'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।',
-  'auth/network-request-failed':'ইন্টারনেট সংযোগ পরীক্ষা করুন।',
-  'permission-denied':'Firebase Firestore Rules অনুমতি দেয়নি।',
-  'storage/unauthorized':'Firebase Storage Rules আপলোড অনুমোদন করেনি।'
-}[e?.code]||e?.message||'একটি অজানা সমস্যা হয়েছে।');
+/* ============================================================
+   2. MESSAGE SYSTEM
+   ============================================================ */
 
-function goToPage(index){
-  currentPage=Math.max(0,Math.min(TOTAL-1,Number(index)||0));
-
-  document.querySelectorAll('.app-page').forEach(s=>{
-    const active=Number(s.dataset.pageIndex)===currentPage;
-    s.hidden=!active;
-    s.classList.toggle('active-page',active);
-  });
-
-  $('pageIndicator').textContent=
-    String(currentPage+1).padStart(2,'0')+' / 15';
-
-  document.querySelectorAll('[data-page]').forEach(b=>{
-    b.setAttribute('aria-pressed',
-      String(Number(b.dataset.page)===currentPage));
-  });
-
-  $('menuPanel').hidden=true;
-  $('menuButton').setAttribute('aria-expanded','false');
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function openAuth(mode='login'){
-  const reg=mode==='register';
-  $('authGate').hidden=false;
-  $('loginForm').hidden=reg;
-  $('registerForm').hidden=!reg;
-  $('tabLoginBtn').classList.toggle('active',!reg);
-  $('tabRegisterBtn').classList.toggle('active',reg);
-  setStatus('authFeedback','');
-}
-
-function closeAuth(){
-  $('authGate').hidden=true;
-}
-
-function updateAuthUI(user){
-  currentUser=user||null;
-  const signed=Boolean(user);
-
-  $('activeUserBanner').textContent=signed
-    ?`অ্যাকাউন্ট: ${user.displayName||user.email} • লগইন সক্রিয়`
-    :'অ্যাকাউন্ট: Guest • পোস্ট প্রকাশের জন্য লগইন করুন';
-
-  $('publishBtn').disabled=!signed;
-  $('publishBtn').textContent=signed
-    ?'🚀 পোস্ট প্রকাশ করুন'
-    :'পোস্ট করতে লগইন করুন';
-
-  $('logoutButton').disabled=!signed;
-
-  $('profileDetailBox').textContent=signed
-    ?`নাম: ${user.displayName||'নাম যোগ করা হয়নি'} | ইমেইল: ${user.email||''} | UID: ${user.uid}`
-    :'আপনি এখন Guest হিসেবে আছেন।';
-
-  if(signed)closeAuth();
-}
-
-async function initAuth(){
-  await authPersistenceReady;
-
-  onAuthStateChanged(auth,user=>{
-    updateAuthUI(user);
-
-    if(feedUnsubscribe){
-      feedUnsubscribe();
-      feedUnsubscribe=null;
-    }
-
-    startFeed();
-  });
-}
-
-$('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-
-  const btn=$('loginSubmit');
-  btn.disabled=true;
-  setStatus('authFeedback','লগইন হচ্ছে...');
-
-  try{
-    await signInWithEmailAndPassword(
-      auth,
-      $('loginEmail').value.trim(),
-      $('loginPassword').value
-    );
-    setStatus('authFeedback','লগইন সফল হয়েছে।');
-  }catch(err){
-    setStatus('authFeedback',friendlyError(err));
-  }finally{
-    btn.disabled=false;
-  }
-});
-
-$('registerForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-
-  const name=$('regName').value.trim();
-  const email=$('regEmail').value.trim();
-  const password=$('regPassword').value;
-  const password2=$('regPassword2').value;
-  const btn=$('registerSubmit');
-
-  if(password!==password2){
-    setStatus('authFeedback','দুটি পাসওয়ার্ড এক নয়।');
+function showMessage(message, success = false) {
+  if (!feedback) {
+    console.log(message);
     return;
   }
 
-  btn.disabled=true;
-  setStatus('authFeedback','অ্যাকাউন্ট তৈরি হচ্ছে...');
-
-  try{
-    const credential=await createUserWithEmailAndPassword(
-      auth,email,password
-    );
-
-    await updateProfile(credential.user,{displayName:name});
-
-    setStatus('authFeedback','রেজিস্ট্রেশন সফল হয়েছে।');
-    updateAuthUI(auth.currentUser);
-  }catch(err){
-    setStatus('authFeedback',friendlyError(err));
-  }finally{
-    btn.disabled=false;
-  }
-});
-
-$('forgotPasswordBtn').addEventListener('click',async()=>{
-  const email=$('loginEmail').value.trim();
-
-  if(!email){
-    setStatus('authFeedback','প্রথমে ইমেইল লিখুন।');
-    return;
-  }
-
-  try{
-    await sendPasswordResetEmail(auth,email);
-    setStatus('authFeedback','পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।');
-  }catch(e){
-    setStatus('authFeedback',friendlyError(e));
-  }
-});
-
-$('logoutButton').addEventListener('click',async()=>{
-  try{
-    await signOut(auth);
-    say('লগআউট হয়েছে।');
-  }catch(e){
-    say(friendlyError(e));
-  }
-});
-
-$('tabLoginBtn').addEventListener('click',()=>openAuth('login'));
-$('tabRegisterBtn').addEventListener('click',()=>openAuth('register'));
-$('closeAuthBtn').addEventListener('click',closeAuth);
-
-['openAuthHeaderBtn','openAuthHomeBtn','profileAuthBtn'].forEach(id=>{
-  $(id).addEventListener('click',()=>openAuth('login'));
-});
-
-$('menuButton').addEventListener('click',()=>{
-  const open=$('menuPanel').hidden;
-  $('menuPanel').hidden=!open;
-  $('menuButton').setAttribute('aria-expanded',String(open));
-});
-
-document.querySelectorAll('[data-page]').forEach(b=>{
-  b.addEventListener('click',()=>goToPage(b.dataset.page));
-});
-
-$('previousPage').addEventListener('click',()=>{
-  goToPage((currentPage+TOTAL-1)%TOTAL);
-});
-
-$('nextPage').addEventListener('click',()=>{
-  goToPage((currentPage+1)%TOTAL);
-});
-
-function getSelectedFile(){
-  if($('postImage').files[0])
-    return {file:$('postImage').files[0],type:'image'};
-
-  if($('postAudio').files[0])
-    return {file:$('postAudio').files[0],type:'audio'};
-
-  if($('postVideo').files[0])
-    return {file:$('postVideo').files[0],type:'video'};
-
-  return {file:null,type:'text'};
+  feedback.textContent = message;
+  feedback.style.color = success ? "#00dd88" : "#ffcc66";
 }
 
-function showPreview(file,type){
-  const box=$('mediaPreview');
-  box.replaceChildren();
+/* ============================================================
+   3. BUTTON LOADING
+   ============================================================ */
 
-  if(!file)return;
+function setLoading(form, loading) {
+  if (!form) return;
 
-  const url=URL.createObjectURL(file);
-  let node;
-
-  if(type==='image'){
-    node=document.createElement('img');
-    node.alt='ছবির প্রিভিউ';
-  }else if(type==='video'){
-    node=document.createElement('video');
-    node.controls=true;
-    node.playsInline=true;
-  }else{
-    node=document.createElement('audio');
-    node.controls=true;
-  }
-
-  node.src=url;
-  box.append(node);
-}
-
-[['postImage','image',10],['postAudio','audio',20],['postVideo','video',50]]
-.forEach(([id,type,mb])=>{
-  $(id).addEventListener('change',()=>{
-    const file=$(id).files[0];
-    if(!file)return;
-
-    for(const other of ['postImage','postAudio','postVideo']){
-      if(other!==id)$(other).value='';
-    }
-
-    if(file.size>mb*1024*1024){
-      $(id).value='';
-      showPreview(null);
-      setStatus('uploadStatus',`ফাইল ${mb} MB-এর বেশি হতে পারবে না।`);
-      return;
-    }
-
-    showPreview(file,type);
-    selectedType=type;
-    setStatus('uploadStatus','ফাইল প্রস্তুত: '+file.name);
-  });
-});
-
-document.querySelectorAll('.post-type').forEach(b=>{
-  b.addEventListener('click',()=>{
-    selectedType=b.dataset.postType;
-
-    document.querySelectorAll('.post-type').forEach(x=>{
-      const active=x===b;
-      x.classList.toggle('selected',active);
-      x.setAttribute('aria-pressed',String(active));
-    });
-  });
-});
-
-async function uploadMedia(file,type){
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const path=`posts/${currentUser.uid}/${Date.now()}_${safeName}`;
-
-  const task=uploadBytesResumable(
-    storageRef(storage,path),
-    file,
-    {contentType:file.type}
+  const buttons = form.querySelectorAll(
+    'button[type="submit"]'
   );
 
-  return await new Promise((resolve,reject)=>{
-    task.on('state_changed',snap=>{
-      $('uploadProgress').hidden=false;
-      $('uploadProgress').value=
-        snap.totalBytes?100*snap.bytesTransferred/snap.totalBytes:0;
-    },reject,async()=>{
-      try{
-        resolve({
-          url:await getDownloadURL(task.snapshot.ref),
-          path,
-          type
-        });
-      }catch(e){
-        reject(e);
-      }
-    });
+  buttons.forEach((button) => {
+    button.disabled = loading;
+    button.style.opacity = loading ? "0.6" : "1";
+    button.textContent = loading
+      ? "অপেক্ষা করুন..."
+      : button.dataset.originalText || button.textContent;
   });
 }
 
-$('postForm').addEventListener('submit',async e=>{
-  e.preventDefault();
+/* ============================================================
+   4. SAVE ORIGINAL BUTTON TEXT
+   ============================================================ */
 
-  if(!currentUser){
-    openAuth('login');
-    return;
-  }
-
-  const text=$('postText').value.trim();
-  const selected=getSelectedFile();
-
-  if(!text&&!selected.file){
-    setStatus('uploadStatus','পোস্টে লেখা অথবা মিডিয়া যোগ করুন।');
-    return;
-  }
-
-  const btn=$('publishBtn');
-  btn.disabled=true;
-  setStatus('uploadStatus','পোস্ট প্রকাশ করা হচ্ছে...');
-
-  try{
-    let media={url:'',path:'',type:'text'};
-
-    if(selected.file){
-      media=await uploadMedia(selected.file,selected.type);
-    }
-
-    await addDoc(collection(firestore,'posts'),{
-      uid:currentUser.uid,
-      authorName:currentUser.displayName||currentUser.email||'AYNA BOOK Member',
-      authorEmail:currentUser.email||'',
-      text,
-      mediaType:media.type,
-      mediaUrl:media.url,
-      mediaPath:media.path,
-      likesCount:0,
-      createdAt:serverTimestamp()
-    });
-
-    $('postText').value='';
-    ['postImage','postAudio','postVideo'].forEach(id=>$(id).value='');
-    $('mediaPreview').replaceChildren();
-    $('uploadProgress').hidden=true;
-    $('uploadProgress').value=0;
-
-    setStatus('uploadStatus','আপনার পোস্ট সফলভাবে প্রকাশিত হয়েছে।');
-  }catch(err){
-    console.error(err);
-    setStatus('uploadStatus',friendlyError(err));
-  }finally{
-    btn.disabled=!currentUser;
-  }
+document.querySelectorAll(
+  'form button[type="submit"]'
+).forEach((button) => {
+  button.dataset.originalText = button.textContent;
 });
 
-function createMedia(post){
-  if(!post.mediaUrl)return null;
+/* ============================================================
+   5. OPEN LOGIN / REGISTER
+   ============================================================ */
 
-  let el;
+function openAuth(mode = "login") {
+  if (!authGate) return;
 
-  if(post.mediaType==='image'){
-    el=document.createElement('img');
-    el.alt='Post image';
-  }else if(post.mediaType==='video'){
-    el=document.createElement('video');
-    el.controls=true;
-    el.playsInline=true;
-  }else if(post.mediaType==='audio'){
-    el=document.createElement('audio');
-    el.controls=true;
-  }else{
-    return null;
+  authGate.hidden = false;
+
+  const isRegister = mode === "register";
+
+  if (loginForm) {
+    loginForm.hidden = isRegister;
   }
 
-  el.src=post.mediaUrl;
-  el.className='feed-media'+(post.mediaType==='audio'?' audio':'');
-  el.loading='lazy';
+  if (registerForm) {
+    registerForm.hidden = !isRegister;
+  }
 
-  return el;
+  loginTab?.classList.toggle("active", !isRegister);
+  registerTab?.classList.toggle("active", isRegister);
+
+  showMessage("");
 }
 
-function renderPost(id,p){
-  const card=document.createElement('article');
-  card.className='feed-item';
+/* ============================================================
+   6. CLOSE AUTH
+   ============================================================ */
 
-  const head=document.createElement('div');
-  head.className='feed-head';
-
-  const author=document.createElement('strong');
-  author.style.color='var(--gold)';
-  author.textContent=p.authorName||'AYNA BOOK Member';
-
-  const date=document.createElement('span');
-  date.className='small-muted';
-
-  const d=p.createdAt?.toDate?p.createdAt.toDate():null;
-  date.textContent=d?d.toLocaleString('bn-BD'):'সাম্প্রতিক';
-
-  head.append(author,date);
-  card.append(head);
-
-  if(p.text){
-    const body=document.createElement('p');
-    body.className='post-body-text';
-    body.textContent=p.text;
-    card.append(body);
+function closeAuth() {
+  if (authGate) {
+    authGate.hidden = true;
   }
+}
 
-  const media=createMedia(p);
-  if(media)card.append(media);
+/* ============================================================
+   7. FIREBASE ERROR HANDLER
+   ============================================================ */
 
-  const actions=document.createElement('div');
-  actions.className='action-row';
+function getErrorMessage(error) {
+  const code = error?.code || "";
 
-  if(currentUser&&currentUser.uid===p.uid){
-    const edit=document.createElement('button');
-    edit.className='gold-button';
-    edit.textContent='✏️ Edit';
+  const errorMessages = {
+    "auth/email-already-in-use":
+      "এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট খোলা হয়েছে।",
 
-    edit.addEventListener('click',async()=>{
-      const next=prompt('পোস্ট সংশোধন করুন:',p.text||'');
-      if(next===null)return;
+    "auth/invalid-email":
+      "সঠিক ইমেইল ঠিকানা লিখুন।",
 
-      if(!next.trim()&&!p.mediaUrl){
-        say('খালি পোস্ট রাখা যাবে না।');
+    "auth/weak-password":
+      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+
+    "auth/user-not-found":
+      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+
+    "auth/wrong-password":
+      "আপনার পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/invalid-credential":
+      "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+    "auth/operation-not-allowed":
+      "Firebase Console-এ Email/Password চালু করুন।",
+
+    "permission-denied":
+      "Firebase Database Rules অনুমতি দিচ্ছে না।"
+  };
+
+  return errorMessages[code] ||
+    error?.message ||
+    "দুঃখিত, একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+}
+
+/* ============================================================
+   8. SAVE USER PROFILE TO FIRESTORE
+   ============================================================ */
+
+async function saveUserProfile(user, fullName = "") {
+  try {
+    const userRef = doc(
+      firestore,
+      "users",
+      user.uid
+    );
+
+    await setDoc(userRef, {
+      uid: user.uid,
+      fullName:
+        fullName ||
+        user.displayName ||
+        "AYNA Member",
+
+      email: user.email || "",
+      country: "Bangladesh",
+      accountType: "personal",
+      plan: "free",
+      status: "active",
+      updatedAt: serverTimestamp()
+
+    }, {
+      merge: true
+    });
+
+    return true;
+
+  } catch (error) {
+    console.error(
+      "AYNA Profile Save Error:",
+      error
+    );
+
+    return false;
+  }
+}
+
+/* ============================================================
+   9. UPDATE USER INTERFACE
+   ============================================================ */
+
+function updateUserInterface(user) {
+  const banner = $("activeUserBanner");
+  const profileBox = $("profileDetailBox");
+
+  if (user) {
+    const name =
+      user.displayName || "AYNA Member";
+
+    const email =
+      user.email || "";
+
+    if (banner) {
+      banner.textContent =
+        `অ্যাকাউন্ট: ${name} • ${email}`;
+    }
+
+    if (profileBox) {
+      profileBox.textContent =
+        `নাম: ${name} | ইমেইল: ${email} | AYNA ID: ${user.uid}`;
+    }
+
+    closeAuth();
+
+  } else {
+    if (banner) {
+      banner.textContent =
+        "অ্যাকাউন্ট: Guest";
+    }
+
+    if (profileBox) {
+      profileBox.textContent =
+        "প্রোফাইল ও অ্যাকাউন্ট তথ্য এখানে দেখা যাবে।";
+    }
+  }
+}
+
+/* ============================================================
+   10. REGISTRATION SYSTEM
+   ============================================================ */
+
+if (registerForm) {
+  registerForm.addEventListener(
+    "submit",
+    async (event) => {
+
+      event.preventDefault();
+
+      const name =
+        $("regName")?.value.trim() || "";
+
+      const email =
+        $("regEmail")?.value.trim().toLowerCase() || "";
+
+      const password =
+        $("regPassword")?.value || "";
+
+      if (!name || !email || !password) {
+        showMessage("সব তথ্য পূরণ করুন।");
         return;
       }
 
-      try{
-        await updateDoc(doc(firestore,'posts',id),{
-          text:next.trim(),
-          updatedAt:serverTimestamp()
-        });
-        say('পোস্ট আপডেট হয়েছে।');
-      }catch(e){
-        say(friendlyError(e));
+      if (name.length < 2) {
+        showMessage("আপনার পূর্ণ নাম লিখুন।");
+        return;
       }
-    });
 
-    const del=document.createElement('button');
-    del.className='gold-button';
-    del.textContent='🗑️ Delete';
+      if (!email.includes("@")) {
+        showMessage("সঠিক ইমেইল ঠিকানা লিখুন।");
+        return;
+      }
 
-    del.addEventListener('click',async()=>{
-      if(!confirm('আপনি কি নিজের পোস্টটি মুছতে চান?'))return;
+      if (password.length < 6) {
+        showMessage(
+          "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"
+        );
+        return;
+      }
 
-      try{
-        await deleteDoc(doc(firestore,'posts',id));
+      setLoading(registerForm, true);
 
-        if(p.mediaPath){
-          try{
-            await deleteObject(storageRef(storage,p.mediaPath));
-          }catch(e){
-            console.warn('Media cleanup:',e);
-          }
+      showMessage("আপনার অ্যাকাউন্ট তৈরি হচ্ছে...");
+
+      try {
+        const persistenceReady =
+          await authPersistenceReady;
+
+        if (!persistenceReady) {
+          throw new Error(
+            "Firebase Login Persistence চালু হয়নি।"
+          );
         }
 
-        say('পোস্ট মুছে ফেলা হয়েছে।');
-      }catch(e){
-        say(friendlyError(e));
+        const credential =
+          await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
+
+        await updateProfile(
+          credential.user,
+          {
+            displayName: name
+          }
+        );
+
+        await saveUserProfile(
+          credential.user,
+          name
+        );
+
+        showMessage(
+          "অভিনন্দন! AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে।",
+          true
+        );
+
+        registerForm.reset();
+
+        closeAuth();
+
+      } catch (error) {
+        console.error(
+          "AYNA Registration Error:",
+          error
+        );
+
+        showMessage(
+          getErrorMessage(error)
+        );
+
+      } finally {
+        setLoading(registerForm, false);
       }
-    });
-
-    actions.append(edit,del);
-  }
-
-  const copy=document.createElement('button');
-  copy.className='gold-button';
-  copy.textContent='🔗 লিংক কপি';
-
-  copy.addEventListener('click',async()=>{
-    const url=location.origin+location.pathname+'?post='+encodeURIComponent(id);
-
-    try{
-      await navigator.clipboard.writeText(url);
-      say('পোস্ট লিংক কপি হয়েছে।');
-    }catch{
-      prompt('লিংক কপি করুন:',url);
     }
-  });
-
-  actions.append(copy);
-  card.append(actions);
-
-  return card;
-}
-
-function startFeed(){
-  const box=$('feed');
-  box.innerHTML='<p>পোস্ট লোড হচ্ছে...</p>';
-
-  const q=query(
-    collection(firestore,'posts'),
-    orderBy('createdAt','desc'),
-    limit(50)
   );
-
-  feedUnsubscribe=onSnapshot(q,snap=>{
-    box.replaceChildren();
-
-    if(snap.empty){
-      box.textContent='এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন।';
-      return;
-    }
-
-    snap.forEach(d=>box.append(renderPost(d.id,d.data())));
-  },err=>{
-    console.error('Feed error',err);
-    box.textContent='পোস্ট লোড করা যায়নি: '+friendlyError(err);
-  });
 }
 
-$('refreshFeedBtn').addEventListener('click',()=>{
-  if(feedUnsubscribe){
-    feedUnsubscribe();
-    feedUnsubscribe=null;
-  }
+/* ============================================================
+   11. LOGIN SYSTEM
+   ============================================================ */
 
-  startFeed();
-  say('Feed রিফ্রেশ হচ্ছে।');
-});
+if (loginForm) {
+  loginForm.addEventListener(
+    "submit",
+    async (event) => {
 
-$('cleanTextBtn').addEventListener('click',()=>{
-  $('postText').value=$('postText').value
-    .replace(/[ \t]+/g,' ')
-    .replace(/\s+([,।.!?])/g,'$1')
-    .replace(/\n{3,}/g,'\n\n')
-    .trim();
+      event.preventDefault();
 
-  say('লেখার অতিরিক্ত স্পেস ঠিক হয়েছে।');
-});
+      const email =
+        $("loginEmail")?.value.trim().toLowerCase() || "";
 
-$('clearTextBtn').addEventListener('click',()=>{
-  $('postText').value='';
-  say('লেখা মুছে ফেলা হয়েছে।');
-});
+      const password =
+        $("loginPassword")?.value || "";
 
-$('aiFixPromptBtn').addEventListener('click',()=>{
-  $('aiPrompt').value=$('aiPrompt').value
-    .replace(/[ \t]+/g,' ')
-    .replace(/\s+([,।.!?])/g,'$1')
-    .trim();
+      if (!email || !password) {
+        showMessage(
+          "ইমেইল ও পাসওয়ার্ড লিখুন।"
+        );
+        return;
+      }
 
-  $('aiResponse').textContent=
-    'সাধারণ বানান/স্পেস পরিষ্কার করা হয়েছে। এটি প্রকৃত AI সংশোধন নয়।';
-});
+      if (!email.includes("@")) {
+        showMessage(
+          "Firebase Login-এর জন্য নিবন্ধিত ইমেইল ব্যবহার করুন।"
+        );
+        return;
+      }
 
-$('aiSendButton').addEventListener('click',()=>{
-  $('aiResponse').textContent=
-    'AYNA AI backend এখনো সংযুক্ত নয়। প্রকৃত AI উত্তর পেতে নিরাপদ সার্ভার/API সংযোগ প্রয়োজন।';
-});
+      setLoading(loginForm, true);
 
-$('appFontInc').addEventListener('click',()=>{
-  appScale=Math.min(1.35,appScale+.05);
-  document.documentElement.style.setProperty('--app-scale',appScale);
-});
+      showMessage("লগইন হচ্ছে...");
 
-$('appFontDec').addEventListener('click',()=>{
-  appScale=Math.max(.85,appScale-.05);
-  document.documentElement.style.setProperty('--app-scale',appScale);
-});
+      try {
+        const persistenceReady =
+          await authPersistenceReady;
 
-$('postFontInc').addEventListener('click',()=>{
-  postScale=Math.min(1.5,postScale+.1);
-  document.documentElement.style.setProperty('--post-scale',postScale);
-});
+        if (!persistenceReady) {
+          throw new Error(
+            "Firebase Login Persistence চালু হয়নি।"
+          );
+        }
 
-$('appFontReset').addEventListener('click',()=>{
-  appScale=1;
-  postScale=1;
-  document.documentElement.style.setProperty('--app-scale','1');
-  document.documentElement.style.setProperty('--post-scale','1');
-});
+        const credential =
+          await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
 
-$('checkUpdateBtn').addEventListener('click',async()=>{
-  try{
-    if('serviceWorker'in navigator){
-      const reg=await navigator.serviceWorker.getRegistration();
-      if(reg)await reg.update();
+        await saveUserProfile(
+          credential.user
+        );
+
+        showMessage(
+          "AYNA BOOK-এ সফলভাবে লগইন হয়েছে!",
+          true
+        );
+
+        loginForm.reset();
+
+        closeAuth();
+
+      } catch (error) {
+        console.error(
+          "AYNA Login Error:",
+          error
+        );
+
+        showMessage(
+          getErrorMessage(error)
+        );
+
+      } finally {
+        setLoading(loginForm, false);
+      }
     }
-    say('Update check সম্পন্ন। নতুন ভার্সন থাকলে পেজ রিলোড করুন।');
-  }catch(e){
-    say('Update পরীক্ষা করা যায়নি।');
+  );
+}
+
+/* ============================================================
+   12. LOGOUT SYSTEM
+   ============================================================ */
+
+const logoutButton = $("logoutButton");
+
+logoutButton?.addEventListener(
+  "click",
+  async () => {
+
+    try {
+      await signOut(auth);
+
+      showMessage(
+        "আপনি সফলভাবে লগআউট করেছেন।",
+        true
+      );
+
+      openAuth("login");
+
+    } catch (error) {
+      console.error(
+        "AYNA Logout Error:",
+        error
+      );
+
+      showMessage(
+        getErrorMessage(error)
+      );
+    }
   }
-});
+);
 
-$('gpsButton').addEventListener('click',()=>{
-  if(!navigator.geolocation){
-    setStatus('gpsResult','এই ব্রাউজারে GPS সমর্থিত নয়।');
-    return;
-  }
+/* ============================================================
+   13. AUTH BUTTON EVENTS
+   ============================================================ */
 
-  setStatus('gpsResult','অবস্থান নেওয়া হচ্ছে...');
+$("openAuthHeaderBtn")?.addEventListener(
+  "click",
+  () => openAuth("login")
+);
 
-  navigator.geolocation.getCurrentPosition(pos=>{
-    setStatus(
-      'gpsResult',
-      `অক্ষাংশ: ${pos.coords.latitude.toFixed(5)}, দ্রাঘিমাংশ: ${pos.coords.longitude.toFixed(5)} (±${Math.round(pos.coords.accuracy)} মিটার)`
+$("openAuthHomeBtn")?.addEventListener(
+  "click",
+  () => openAuth("login")
+);
+
+$("profAuthBtn")?.addEventListener(
+  "click",
+  () => openAuth("login")
+);
+
+$("closeAuthBtn")?.addEventListener(
+  "click",
+  closeAuth
+);
+
+loginTab?.addEventListener(
+  "click",
+  () => openAuth("login")
+);
+
+registerTab?.addEventListener(
+  "click",
+  () => openAuth("register")
+);
+
+$("guestEnterBtn")?.addEventListener(
+  "click",
+  closeAuth
+);
+
+/* ============================================================
+   14. FIREBASE AUTH STATE LISTENER
+   ============================================================ */
+
+onAuthStateChanged(
+  auth,
+  (user) => {
+
+    updateUserInterface(user);
+
+    if (user) {
+      console.log(
+        "AYNA BOOK User Logged In:",
+        user.uid
+      );
+    } else {
+      console.log(
+        "AYNA BOOK Guest Mode"
+      );
+    }
+  },
+
+  (error) => {
+    console.error(
+      "Firebase Auth State Error:",
+      error
     );
-  },err=>{
-    setStatus('gpsResult','অবস্থান পাওয়া যায়নি: '+err.message);
-  },{
-    enableHighAccuracy:true,
-    timeout:12000
-  });
-});
 
-function updateClock(){
-  $('clockText').textContent='🕒 '+new Date().toLocaleTimeString('bn-BD',{
-    hour:'2-digit',
-    minute:'2-digit'
-  });
+    showMessage(
+      getErrorMessage(error)
+    );
+  }
+);
+
+/* ============================================================
+   15. INITIALIZATION
+   ============================================================ */
+
+async function initializeAYNA() {
+  try {
+    await authPersistenceReady;
+
+    console.log(
+      "AYNA BOOK Firebase Authentication Ready"
+    );
+
+  } catch (error) {
+    console.error(
+      "AYNA BOOK Initialization Error:",
+      error
+    );
+  }
 }
 
-updateClock();
-setInterval(updateClock,15000);
+initializeAYNA();
 
-function network(){
-  $('netStatusText').textContent=navigator.onLine?'● Online':'● Offline';
-}
-
-window.addEventListener('online',network);
-window.addEventListener('offline',network);
-network();
-
-window.addEventListener('error',e=>{
-  const log=$('systemLog');
-  if(log)log.textContent+='\n'+(e.message||'JavaScript error');
-});
-
-try{
-  await initAuth();
-  goToPage(0);
-  $('systemLog').textContent+='\nFirebase module initialized.';
-}catch(e){
-  console.error(e);
-  $('netStatusText').textContent='Firebase Error';
-  $('systemLog').textContent+='\nFirebase initialization failed: '+friendlyError(e);
-  setStatus('uploadStatus','Firebase সংযোগ হয়নি: '+friendlyError(e));
-}
+/* ============================================================
+   END OF AYNA BOOK MAIN.JS
+   ============================================================ */
