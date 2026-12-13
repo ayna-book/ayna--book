@@ -1,24 +1,19 @@
+
 /* =====================================================
    AYNA BOOK
    FILE: firebase.js
    FIREBASE SDK: 13.5.0
-   ===================================================== */
+===================================================== */
 
 import {
   initializeApp,
-  getApp,
-  getApps
+  getApps,
+  getApp
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
 import {
-  getAuth,
-  setPersistence,
-  browserLocalPersistence
+  getAuth
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-
-import {
-  getFirestore
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 import {
   getDatabase
@@ -28,7 +23,9 @@ import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
-const firebaseConfig = {
+/* Firebase configuration */
+
+export const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
   databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -39,29 +36,28 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
+/* Initialize only once */
+
 export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
+/* Firebase services */
+
 export const auth = getAuth(app);
 
-export const db = getFirestore(app);
-export const firestore = db;
-
-export const rtdb = getDatabase(app);
-export const database = rtdb;
+export const database = getDatabase(app);
 
 export const storage = getStorage(app);
 
-export const authPersistenceReady = setPersistence(
-  auth,
-  browserLocalPersistence
-).then(() => {
-  console.log("AYNA BOOK: Authentication persistence ready.");
-  return true;
-}).catch((error) => {
-  console.error("AYNA BOOK persistence error:", error);
-  return false;
-});
+/* Shared connection for existing app.js */
 
-export default app;
+window.AYNA_FIREBASE = {
+  app,
+  auth,
+  database,
+  storage,
+  firebaseConfig
+};
+
+console.log("AYNA BOOK Firebase initialized.");
