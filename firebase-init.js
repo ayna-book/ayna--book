@@ -1,49 +1,45 @@
 
-/* =========================================================
-   AYNA BOOK — CENTRAL FIREBASE INITIALIZATION
-   File: firebase-init.js
-   Firebase SDK: 11.10.0
-========================================================= */
+/* =========================================
+   AYNA BOOK — FIREBASE INITIALIZATION
+   Firebase SDK 13.5.0
+   GitHub Pages Compatible
+========================================= */
 
 import {
   initializeApp,
   getApps,
   getApp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
 import {
   getAuth,
   setPersistence,
   browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
   getFirestore
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 import {
   getDatabase
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 import {
   getStorage
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
 import {
   getAnalytics,
   isSupported
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
-
-/* =========================================================
-   FIREBASE CONFIGURATION
-========================================================= */
+/* FIREBASE CONFIGURATION */
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL:
-    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
@@ -51,101 +47,54 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
+/* INITIALIZE APP */
 
-/* =========================================================
-   INITIALIZE FIREBASE APP
-========================================================= */
-
-const app = getApps().length > 0
+const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
+/* FIREBASE SERVICES */
 
-/* =========================================================
-   FIREBASE SERVICES
-========================================================= */
-
-// Authentication
 const auth = getAuth(app);
-
-// Firestore Database
 const firestore = getFirestore(app);
-
-// Realtime Database
 const database = getDatabase(app);
-
-// Firebase Storage
 const storage = getStorage(app);
 
+/* LOGIN PERSISTENCE */
 
-/* =========================================================
-   AUTHENTICATION PERSISTENCE
-========================================================= */
-
-// Browser বন্ধ করে আবার খুললেও Login ধরে রাখবে
 const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
-).catch((error) => {
-  console.error(
-    "AYNA BOOK Auth Persistence Error:",
-    error
-  );
-
-  throw error;
+).then(() => {
+  console.log("AYNA BOOK: Login persistence ready");
+  return true;
+}).catch(error => {
+  console.error("Firebase Auth Error:", error);
+  return false;
 });
 
+/* ANALYTICS */
 
-/* =========================================================
-   GOOGLE ANALYTICS
-========================================================= */
-
-// Analytics কেবল সমর্থিত পরিবেশে চালু হবে
 const analyticsReady = (async () => {
   try {
-    const supported = await isSupported();
-
-    if (!supported) {
-      console.info(
-        "AYNA BOOK: Analytics is not supported."
-      );
-
-      return null;
+    if (await isSupported()) {
+      return getAnalytics(app);
     }
-
-    return getAnalytics(app);
-
+    return null;
   } catch (error) {
-    console.warn(
-      "AYNA BOOK Analytics Unavailable:",
-      error
-    );
-
+    console.warn("Analytics unavailable:", error);
     return null;
   }
 })();
 
-
-/* =========================================================
-   FIREBASE INITIALIZATION STATUS
-========================================================= */
-
-console.info(
-  "AYNA BOOK Firebase App Initialized."
-);
-
-
-/* =========================================================
-   EXPORT FIREBASE SERVICES
-========================================================= */
+/* EXPORT */
 
 export {
   app,
   auth,
   firestore,
   database,
-  database as db,
   storage,
-  analyticsReady,
-  authPersistenceReady
+  authPersistenceReady,
+  analyticsReady
 };
