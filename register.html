@@ -3,218 +3,51 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d18">
-  <title>AYNA BOOK — Registration</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #080d18;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
-
-    .register-card {
-      width: 100%;
-      max-width: 450px;
-      padding: 30px 24px;
-      background: #101827;
-      border: 1px solid #9b7415;
-      border-radius: 18px;
-      box-shadow: 0 12px 35px rgba(0,0,0,.65);
-      text-align: center;
-    }
-
-    .brand {
-      margin: 0 0 10px;
-      color: #fff;
-      font-size: clamp(30px, 9vw, 44px);
-      font-weight: 900;
-    }
-
-    .subtitle {
-      color: #ddd;
-      margin-bottom: 25px;
-    }
-
-    h2 {
-      color: #ffd700;
-      margin-bottom: 22px;
-    }
-
-    .field {
-      margin-bottom: 16px;
-      text-align: left;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 7px;
-      color: #fff;
-    }
-
-    input {
-      width: 100%;
-      padding: 15px;
-      border: 1px solid #80651d;
-      border-radius: 9px;
-      background: #080d18;
-      color: #fff;
-      font-size: 16px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #ffd700;
-      box-shadow: 0 0 8px rgba(255,215,0,.25);
-    }
-
-    .gold-button {
-      width: 100%;
-      min-height: 55px;
-      margin-top: 10px;
-      border: 1px solid #fff0a0;
-      border-radius: 10px;
-      background: linear-gradient(
-        145deg,
-        #fff1a6,
-        #d4af37 35%,
-        #9b7415 75%,
-        #f5d76e
-      );
-      color: #fff;
-      font-size: 17px;
-      font-weight: bold;
-      text-shadow: 0 1px 3px #5b4300;
-      box-shadow:
-        0 6px 0 #70520d,
-        0 9px 15px rgba(0,0,0,.5);
-      cursor: pointer;
-    }
-
-    .gold-button:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #70520d;
-    }
-
-    .gold-button:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
-
-    .links {
-      margin-top: 22px;
-      line-height: 2;
-    }
-
-    a {
-      color: #ffd700;
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    #status {
-      min-height: 24px;
-      margin-top: 18px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071B49">
+  <title>AYNA BOOK - Register</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
-  <main class="register-card">
+  <header class="header">
+    <h1>AYNA BOOK</h1>
+    <a href="./index.html" style="color:white">Home</a>
+  </header>
 
-    <h1 class="brand">AYNA BOOK</h1>
-    <p class="subtitle">Connect • Share • Create</p>
+  <main class="container">
+    <section class="card">
+      <h2>নতুন AYNA BOOK অ্যাকাউন্ট তৈরি করুন</h2>
 
-    <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+      <form id="registerForm">
+        <label for="fullName">পূর্ণ নাম</label>
+        <input class="field" id="fullName" type="text"
+          maxlength="100" autocomplete="name" required>
 
-    <form id="registerForm">
+        <label for="email">Email Address</label>
+        <input class="field" id="email" type="email"
+          autocomplete="email" required>
 
-      <div class="field">
-        <label for="displayName">আপনার নাম</label>
-        <input
-          type="text"
-          id="displayName"
-          autocomplete="name"
-          placeholder="আপনার পূর্ণ নাম"
-          minlength="2"
-          maxlength="60"
-          required
-        >
-      </div>
+        <label for="password">Password</label>
+        <input class="field" id="password" type="password"
+          minlength="8" autocomplete="new-password" required>
 
-      <div class="field">
-        <label for="email">ইমেইল ঠিকানা</label>
-        <input
-          type="email"
-          id="email"
-          autocomplete="email"
-          placeholder="আপনার ইমেইল লিখুন"
-          required
-        >
-      </div>
+        <button class="button full" id="registerButton"
+          type="submit">CREATE ACCOUNT</button>
+      </form>
 
-      <div class="field">
-        <label for="password">পাসওয়ার্ড</label>
-        <input
-          type="password"
-          id="password"
-          autocomplete="new-password"
-          placeholder="কমপক্ষে ৮ অক্ষর"
-          minlength="8"
-          required
-        >
-      </div>
+      <p id="message" class="message"></p>
 
-      <div class="field">
-        <label for="confirmPassword">পাসওয়ার্ড আবার লিখুন</label>
-        <input
-          type="password"
-          id="confirmPassword"
-          autocomplete="new-password"
-          placeholder="পাসওয়ার্ড নিশ্চিত করুন"
-          minlength="8"
-          required
-        >
-      </div>
-
-      <button
-        class="gold-button"
-        id="registerBtn"
-        type="submit"
-      >
-        রেজিস্ট্রেশন করুন
-      </button>
-
-    </form>
-
-    <div class="links">
-      আগে থেকেই অ্যাকাউন্ট আছে?
-      <a href="./login.html">লগইন করুন</a>
-      <br>
-      <a href="./index.html">হোম পেজে ফিরে যান</a>
-    </div>
-
-    <p id="status" role="status" aria-live="polite"></p>
-
+      <p>আগে থেকেই সদস্য?
+        <a class="link" href="./login.html">Login করুন</a>
+      </p>
+    </section>
   </main>
 
-  <script type="module" src="./register.js"></script>
+  <footer>
+    <strong>AYNA BOOK</strong><br>
+    My World. My Story. My AYNA BOOK.
+  </footer>
 
+  <script type="module" src="./register.js"></script>
 </body>
 </html>
