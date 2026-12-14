@@ -1,13 +1,12 @@
 
 /* =====================================================
    AYNA BOOK — SERVICE WORKER
-   File: sw.js
-   Cache Version: v2
+   Cache Version: v3
 ===================================================== */
 
 "use strict";
 
-const CACHE_NAME = "ayna-book-cache-v2";
+const CACHE_NAME = "ayna-book-cache-v3";
 
 const APP_FILES = [
   "./",
@@ -22,23 +21,20 @@ const APP_FILES = [
   "./assets/default-profile.svg"
 ];
 
-/* =====================================================
-   INSTALL
-===================================================== */
+/* INSTALL */
 
-self.addEventListener("install", (event) => {
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
+    caches.open(CACHE_NAME).then(async cache => {
       const results = await Promise.allSettled(
-        APP_FILES.map((file) => cache.add(file))
+        APP_FILES.map(file => cache.add(file))
       );
 
       results.forEach((result, index) => {
         if (result.status === "rejected") {
           console.warn(
-            "AYNA cache file failed:",
-            APP_FILES[index],
-            result.reason
+            "Cache file unavailable:",
+            APP_FILES[index]
           );
         }
       });
@@ -48,17 +44,15 @@ self.addEventListener("install", (event) => {
   );
 });
 
-/* =====================================================
-   ACTIVATE
-===================================================== */
+/* ACTIVATE */
 
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(async (keys) => {
+    caches.keys().then(async keys => {
       await Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+          .filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
       );
 
       await self.clients.claim();
@@ -66,35 +60,29 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* =====================================================
-   FETCH
-===================================================== */
+/* FETCH */
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener("fetch", event => {
   const request = event.request;
 
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
-  /*
-   * Firebase and external services are not intercepted.
-   */
+  /* Do not cache external Firebase services */
 
   if (url.origin !== self.location.origin) return;
 
-  /*
-   * Network-first for HTML navigation.
-   */
+  /* HTML: network first */
 
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(response => {
           if (response.ok) {
             const copy = response.clone();
 
-            caches.open(CACHE_NAME).then((cache) => {
+            caches.open(CACHE_NAME).then(cache => {
               cache.put(request, copy);
             });
           }
@@ -113,19 +101,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /*
-   * Cache-first for local static files.
-   */
+  /* Local files: cache first */
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request).then(cached => {
       if (cached) return cached;
 
-      return fetch(request).then((response) => {
+      return fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
 
-          caches.open(CACHE_NAME).then((cache) => {
+          caches.open(CACHE_NAME).then(cache => {
             cache.put(request, copy);
           });
         }
