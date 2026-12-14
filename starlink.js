@@ -2,7 +2,6 @@
 /* =====================================================
    AYNA BOOK — NETWORK MONITOR
    File: starlink.js
-   Compatible with app.js
 ===================================================== */
 
 "use strict";
@@ -31,8 +30,13 @@ export function getNetworkInfo() {
 }
 
 export function startStarlinkMonitor(options = {}) {
-  const elementId = options.elementId || "headerStatus";
-  const statusElement = document.getElementById(elementId);
+  const header = document.getElementById(
+    options.elementId || "headerStatus"
+  );
+
+  const networkStatus = document.getElementById(
+    "networkStatus"
+  );
 
   let stopped = false;
 
@@ -41,17 +45,27 @@ export function startStarlinkMonitor(options = {}) {
 
     const info = getNetworkInfo();
 
-    if (statusElement) {
-      if (info.online) {
-        statusElement.textContent =
-          `ONLINE · ${info.type}`;
+    const statusText = info.online
+      ? `ONLINE · ${info.effectiveType}`
+      : "OFFLINE";
 
-        statusElement.style.color = "#4ADE80";
-        statusElement.dataset.network = "online";
+    if (header) {
+      header.textContent = statusText;
+      header.dataset.network = info.online
+        ? "online"
+        : "offline";
+    }
+
+    if (networkStatus) {
+      if (info.online) {
+        networkStatus.textContent =
+          `ইন্টারনেট সংযুক্ত · ${info.effectiveType}` +
+          (info.downlink !== null
+            ? ` · আনুমানিক ${info.downlink} Mbps`
+            : "");
       } else {
-        statusElement.textContent = "OFFLINE";
-        statusElement.style.color = "#FF4545";
-        statusElement.dataset.network = "offline";
+        networkStatus.textContent =
+          "ইন্টারনেট সংযোগ বিচ্ছিন্ন।";
       }
     }
 
@@ -66,7 +80,6 @@ export function startStarlinkMonitor(options = {}) {
 
   window.addEventListener("online", refresh);
   window.addEventListener("offline", refresh);
-
   connection?.addEventListener("change", refresh);
 
   refresh();
