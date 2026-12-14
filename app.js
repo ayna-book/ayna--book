@@ -1,6 +1,6 @@
 
 /* =====================================================
-   AYNA BOOK — APPLICATION ENGINE
+   AYNA BOOK — MAIN APPLICATION ENGINE
    File: app.js
    Firebase SDK: 13.5.0
 ===================================================== */
@@ -14,12 +14,8 @@ import {
 } from "./firebase.js";
 
 import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
   onAuthStateChanged,
-  updateProfile,
-  sendEmailVerification
+  signOut
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
@@ -31,28 +27,30 @@ import {
   query,
   orderByChild,
   limitToLast,
-  serverTimestamp,
-  runTransaction,
-  remove
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 import {
   ref as storageRef,
   uploadBytes,
-  getDownloadURL
+  getDownloadURL,
+  deleteObject
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
-import {
-  startStarlinkMonitor
-} from "./starlink.js";
+import { registerAccount } from "./register.js";
+import { loginAccount } from "./login.js";
+import { startStarlinkMonitor } from "./starlink.js";
 
-/* ---------------- DOM HELPERS ---------------- */
+/* =====================================================
+   DOM ELEMENTS
+===================================================== */
 
 const $ = (id) => document.getElementById(id);
 
 const ui = {
   headerStatus: $("headerStatus"),
   clock: $("aynaClock"),
+
   welcomeTitle: $("welcomeTitle"),
   profileName: $("profileName"),
   profilePhoto: $("profilePhoto"),
@@ -94,6 +92,8 @@ const ui = {
   feed: $("feed")
 };
 
+const DEFAULT_PROFILE = "./assets/default-profile.svg";
+
 let currentUser = null;
 let currentProfile = null;
 let authMode = "login";
@@ -101,13 +101,67 @@ let selectedFiles = [];
 let feedUnsubscribe = null;
 let stopNetworkMonitor = null;
 
-/* ---------------- SAFE MESSAGE ---------------- */
+/* =====================================================
+   REQUIRED ELEMENT CHECK
+===================================================== */
+
+const requiredElements = [
+  "headerStatus",
+  "aynaClock",
+  "welcomeTitle",
+  "profileName",
+  "profilePhoto",
+  "accountNumber",
+  "accountStatus",
+  "loginButton",
+  "registerButton",
+  "logoutButton",
+  "authModal",
+  "authForm",
+  "authTitle",
+  "authName",
+  "nameField",
+  "authEmail",
+  "authPassword",
+  "termsAccepted",
+  "termsRow",
+  "authSubmit",
+  "switchAuth",
+  "closeAuth",
+  "authMessage",
+  "menuButton",
+  "settingsMenu",
+  "closeMenu",
+  "composer",
+  "closeComposer",
+  "postText",
+  "photoInput",
+  "audioInput",
+  "videoInput",
+  "selectedMedia",
+  "publishButton",
+  "liveButton",
+  "feed"
+];
+
+const missingElements = requiredElements.filter(
+  (id) => !$(id)
+);
+
+if (missingElements.length > 0) {
+  throw new Error(
+    "Missing HTML elements: " + missingElements.join(", ")
+  );
+}
+
+/* =====================================================
+   MESSAGE AND BUTTON HELPERS
+===================================================== */
 
 function showMessage(message, isError = false) {
-  if (!ui.authMessage) return;
-
-  ui.authMessage.textContent = message;
-  ui.authMessage.style.color = isError ? "#FF4545" : "#FFD700";
+  ui.authMessage.textContent = message || "";
+  ui.authMessage.style.color =
+    isError ? "#FF4545" : "#FFD700";
 }
 
 function setButtonBusy(button, busy, busyText = "Please wait...") {
@@ -118,16 +172,19 @@ function setButtonBusy(button, busy, busyText = "Please wait...") {
     button.textContent = busyText;
     button.disabled = true;
   } else {
-    button.textContent = button.dataset.oldText || button.textContent;
+    button.textContent =
+      button.dataset.oldText || button.textContent;
+
     button.disabled = false;
+    delete button.dataset.oldText;
   }
 }
 
-/* ---------------- CLOCK ---------------- */
+/* =====================================================
+   BANGLADESH CLOCK
+===================================================== */
 
 function updateClock() {
-  if (!ui.clock) return;
-
   ui.clock.textContent = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Dhaka",
     hour: "2-digit",
@@ -140,7 +197,9 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-/* ---------------- NETWORK MONITOR ---------------- */
+/* =====================================================
+   NETWORK MONITOR
+===================================================== */
 
 function startNetwork() {
   if (stopNetworkMonitor) return;
@@ -150,7 +209,9 @@ function startNetwork() {
   });
 }
 
-/* ---------------- AUTH MODAL ---------------- */
+/* =====================================================
+   AUTH MODAL
+===================================================== */
 
 function setAuthMode(mode) {
   authMode = mode === "register" ? "register" : "login";
@@ -182,7 +243,7 @@ function setAuthMode(mode) {
   showMessage("");
 }
 
-function openAuth(mode) {
+function openAuth(mode = "login") {
   setAuthMode(mode);
   ui.authModal.classList.remove("hidden");
 }
@@ -193,132 +254,25 @@ function closeAuth() {
   showMessage("");
 }
 
-ui.loginButton.addEventListener("click", () => openAuth("login"));
-ui.registerButton.addEventListener("click", () => openAuth("register"));
+ui.loginButton.addEventListener("click", () => {
+  openAuth("login");
+});
+
+ui.registerButton.addEventListener("click", () => {
+  openAuth("register");
+});
+
 ui.closeAuth.addEventListener("click", closeAuth);
 
 ui.switchAuth.addEventListener("click", () => {
-  setAuthMode(authMode === "login" ? "register" : "login");
+  setAuthMode(
+    authMode === "login" ? "register" : "login"
+  );
 });
 
-/* ---------------- AYNA ID GENERATOR ---------------- */
-
-function generateAynaId() {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const random = new Uint8Array(12);
-
-  crypto.getRandomValues(random);
-
-  let code = "";
-
-  for (const value of random) {
-    code += alphabet[value % alphabet.length];
-  }
-
-  return `AYNA-${code}`;
-}
-
-async function reserveAynaId(uid) {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const candidate = generateAynaId();
-    const idRef = ref(database, `aynaIds/${candidate}`);
-
-    const result = await runTransaction(
-      idRef,
-      (existing) => existing === null ? uid : undefined,
-      { applyLocally: false }
-    );
-
-    if (result.committed) {
-      return candidate;
-    }
-  }
-
-  throw new Error("Could not create a unique AYNA ID. Try again.");
-}
-
-/* ---------------- REGISTRATION ---------------- */
-
-async function registerAccount() {
-  const fullName = ui.authName.value.trim();
-  const email = ui.authEmail.value.trim().toLowerCase();
-  const password = ui.authPassword.value;
-
-  if (fullName.length < 2) {
-    throw new Error("Please enter your full name.");
-  }
-
-  if (password.length < 8) {
-    throw new Error("Password must contain at least 8 characters.");
-  }
-
-  if (!ui.termsAccepted.checked) {
-    throw new Error("Please accept the Terms and Privacy Policy.");
-  }
-
-  const credential = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
-
-  const user = credential.user;
-  let aynaId = null;
-
-  try {
-    await updateProfile(user, {
-      displayName: fullName
-    });
-
-    aynaId = await reserveAynaId(user.uid);
-
-    const userRecord = {
-      uid: user.uid,
-      aynaId,
-      fullName,
-      email,
-      accountType: "personal",
-      plan: "free",
-      status: "active",
-      emailVerified: false,
-      createdAt: serverTimestamp()
-    };
-
-    await set(ref(database, `users/${user.uid}`), userRecord);
-
-    await sendEmailVerification(user);
-
-    showMessage(
-      `Account created. Your AYNA ID is ${aynaId}. Please verify your email.`
-    );
-
-    ui.authForm.reset();
-
-  } catch (error) {
-    if (aynaId) {
-      try {
-        await remove(ref(database, `aynaIds/${aynaId}`));
-      } catch (cleanupError) {
-        console.error("AYNA ID cleanup failed:", cleanupError);
-      }
-    }
-
-    throw error;
-  }
-}
-
-/* ---------------- LOGIN ---------------- */
-
-async function loginAccount() {
-  const email = ui.authEmail.value.trim().toLowerCase();
-  const password = ui.authPassword.value;
-
-  await signInWithEmailAndPassword(auth, email, password);
-
-  closeAuth();
-}
-
-/* ---------------- AUTH FORM SUBMIT ---------------- */
+/* =====================================================
+   AUTH FORM SUBMISSION
+===================================================== */
 
 ui.authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -330,38 +284,79 @@ ui.authForm.addEventListener("submit", async (event) => {
     await authPersistenceReady;
 
     if (authMode === "register") {
-      await registerAccount();
+      const result = await registerAccount({
+        fullName: ui.authName.value,
+        email: ui.authEmail.value,
+        password: ui.authPassword.value,
+        termsAccepted: ui.termsAccepted.checked
+      });
+
+      ui.authForm.reset();
+
+      if (result.verificationSent) {
+        showMessage(
+          `Account created successfully. Your AYNA ID: ${result.aynaId}. Please verify your email.`
+        );
+      } else {
+        showMessage(
+          `Account created. Your AYNA ID: ${result.aynaId}. Verification email could not be sent. Please try again later.`
+        );
+      }
+
     } else {
-      await loginAccount();
+      await loginAccount({
+        email: ui.authEmail.value,
+        password: ui.authPassword.value
+      });
+
+      closeAuth();
     }
+
   } catch (error) {
     console.error("Authentication error:", error);
-    showMessage(error.message || "Authentication failed.", true);
+
+    showMessage(
+      error.message || "Authentication failed.",
+      true
+    );
+
   } finally {
     setButtonBusy(ui.authSubmit, false);
   }
 });
 
-/* ---------------- LOGOUT ---------------- */
+/* =====================================================
+   LOGOUT
+===================================================== */
 
 ui.logoutButton.addEventListener("click", async () => {
   try {
     await signOut(auth);
+    closeAuth();
+
   } catch (error) {
     console.error("Logout error:", error);
+
     alert(error.message || "Could not log out.");
   }
 });
 
-/* ---------------- PROFILE DISPLAY ---------------- */
+/* =====================================================
+   PROFILE DISPLAY
+===================================================== */
 
 function showGuestProfile() {
   currentProfile = null;
 
   ui.welcomeTitle.textContent = "Welcome to AYNA BOOK";
   ui.profileName.textContent = "Guest User";
-  ui.accountNumber.textContent = "AYNA ID: Not assigned";
+
+  ui.accountNumber.textContent =
+    "AYNA ID: Not assigned";
+
   ui.accountStatus.textContent = "Account: Guest";
+
+  ui.profilePhoto.src = DEFAULT_PROFILE;
 
   ui.loginButton.hidden = false;
   ui.registerButton.hidden = false;
@@ -386,16 +381,19 @@ function showUserProfile(user, profile) {
   ui.accountStatus.textContent =
     `Account: ${profile?.status || "active"} · Plan: ${profile?.plan || "free"}`;
 
-  if (user.photoURL) {
-    ui.profilePhoto.src = user.photoURL;
-  }
+  ui.profilePhoto.src =
+    user.photoURL ||
+    profile?.photoURL ||
+    DEFAULT_PROFILE;
 
   ui.loginButton.hidden = true;
   ui.registerButton.hidden = true;
   ui.logoutButton.hidden = false;
 }
 
-/* ---------------- FEED HELPERS ---------------- */
+/* =====================================================
+   FEED
+===================================================== */
 
 function clearFeed() {
   if (feedUnsubscribe) {
@@ -428,13 +426,16 @@ function makePostElement(post) {
         element = document.createElement("img");
         element.alt = media.name || "Post image";
         element.loading = "lazy";
+
       } else if (media.type === "video") {
         element = document.createElement("video");
         element.controls = true;
         element.preload = "metadata";
+
       } else if (media.type === "audio") {
         element = document.createElement("audio");
         element.controls = true;
+
       } else {
         return;
       }
@@ -446,11 +447,10 @@ function makePostElement(post) {
 
   const date = document.createElement("small");
 
-  if (typeof post.createdAt === "number") {
-    date.textContent = new Date(post.createdAt).toLocaleString();
-  } else {
-    date.textContent = "Recently published";
-  }
+  date.textContent =
+    typeof post.createdAt === "number"
+      ? new Date(post.createdAt).toLocaleString()
+      : "Recently published";
 
   article.appendChild(date);
 
@@ -474,7 +474,9 @@ function startFeed() {
       if (!snapshot.exists()) {
         const empty = document.createElement("p");
         empty.className = "empty-feed";
-        empty.textContent = "No posts yet. Be the first to publish.";
+        empty.textContent =
+          "No posts yet. Be the first to publish.";
+
         ui.feed.appendChild(empty);
         return;
       }
@@ -496,7 +498,9 @@ function startFeed() {
   );
 }
 
-/* ---------------- AUTH STATE ---------------- */
+/* =====================================================
+   AUTH STATE
+===================================================== */
 
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
@@ -505,17 +509,19 @@ onAuthStateChanged(auth, async (user) => {
     showGuestProfile();
     clearFeed();
 
-    ui.feed.textContent = "Please login to view the feed.";
+    ui.feed.textContent =
+      "Please login to view the feed.";
+
     return;
   }
 
   try {
-    const profileSnapshot = await get(
+    const snapshot = await get(
       ref(database, `users/${user.uid}`)
     );
 
-    const profile = profileSnapshot.exists()
-      ? profileSnapshot.val()
+    const profile = snapshot.exists()
+      ? snapshot.val()
       : null;
 
     showUserProfile(user, profile);
@@ -523,12 +529,22 @@ onAuthStateChanged(auth, async (user) => {
 
   } catch (error) {
     console.error("Profile loading error:", error);
+
     showUserProfile(user, null);
-    ui.accountStatus.textContent = "Account: Profile could not load";
+
+    ui.accountStatus.textContent =
+      "Account: Profile could not load";
+
+    clearFeed();
+    ui.feed.textContent =
+      "Unable to load your account feed.";
   }
 });
 
-/* ---------------- FILE SELECTION ---------------- */
+/* =====================================================
+   MEDIA SELECTION
+   One image + one audio + one video = maximum 3 files.
+===================================================== */
 
 function setSelectedFile(file, type) {
   if (!file) return;
@@ -544,8 +560,8 @@ function setSelectedFile(file, type) {
     return;
   }
 
-  if (file.size > maxSizes[type]) {
-    alert(`${type} file is too large.`);
+  if (file.size <= 0 || file.size > maxSizes[type]) {
+    alert(`${type} file size is invalid or too large.`);
     return;
   }
 
@@ -556,7 +572,9 @@ function setSelectedFile(file, type) {
   selectedFiles.push({ file, type });
 
   ui.selectedMedia.textContent =
-    selectedFiles.map((item) => item.file.name).join(", ");
+    selectedFiles
+      .map((item) => item.file.name)
+      .join(", ");
 }
 
 ui.photoInput.addEventListener("change", () => {
@@ -571,16 +589,22 @@ ui.videoInput.addEventListener("change", () => {
   setSelectedFile(ui.videoInput.files[0], "video");
 });
 
-/* ---------------- POST UPLOAD ---------------- */
+/* =====================================================
+   UPLOAD POST MEDIA
+===================================================== */
 
-async function uploadPostMedia(uid, postId) {
+async function uploadPostMedia(uid, postId, uploadedPaths) {
   const media = {};
 
   for (let index = 0; index < selectedFiles.length; index++) {
     const item = selectedFiles[index];
     const file = item.file;
 
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const safeName = file.name.replace(
+      /[^a-zA-Z0-9._-]/g,
+      "_"
+    );
+
     const path =
       `posts/${uid}/${postId}/${Date.now()}_${index}_${safeName}`;
 
@@ -589,6 +613,8 @@ async function uploadPostMedia(uid, postId) {
     await uploadBytes(fileRef, file, {
       contentType: file.type
     });
+
+    uploadedPaths.push(path);
 
     const url = await getDownloadURL(fileRef);
 
@@ -605,7 +631,9 @@ async function uploadPostMedia(uid, postId) {
   return media;
 }
 
-/* ---------------- PUBLISH POST ---------------- */
+/* =====================================================
+   PUBLISH POST
+===================================================== */
 
 async function publishPost() {
   if (!currentUser) {
@@ -620,14 +648,18 @@ async function publishPost() {
     return;
   }
 
-  if (selectedFiles.length > 5) {
-    alert("You can upload up to 5 files per post.");
+  if (selectedFiles.length > 3) {
+    alert("You can upload up to 3 files.");
     return;
   }
 
-  setButtonBusy(ui.publishButton, true, "Publishing...");
+  setButtonBusy(
+    ui.publishButton,
+    true,
+    "Publishing..."
+  );
 
-  let postRef = null;
+  const uploadedPaths = [];
 
   try {
     const profileSnapshot = await get(
@@ -638,11 +670,12 @@ async function publishPost() {
       ? profileSnapshot.val()
       : {};
 
-    postRef = push(ref(database, "posts"));
+    const postRef = push(ref(database, "posts"));
 
     const media = await uploadPostMedia(
       currentUser.uid,
-      postRef.key
+      postRef.key,
+      uploadedPaths
     );
 
     const post = {
@@ -677,7 +710,21 @@ async function publishPost() {
 
   } catch (error) {
     console.error("Publish error:", error);
-    alert(error.message || "Could not publish the post.");
+
+    /*
+     * Remove uploaded files if post creation failed.
+     */
+
+    const cleanup = uploadedPaths.map((path) => {
+      return deleteObject(storageRef(storage, path));
+    });
+
+    await Promise.allSettled(cleanup);
+
+    alert(
+      error.message || "Could not publish the post."
+    );
+
   } finally {
     setButtonBusy(ui.publishButton, false);
   }
@@ -685,7 +732,9 @@ async function publishPost() {
 
 ui.publishButton.addEventListener("click", publishPost);
 
-/* ---------------- COMPOSER ---------------- */
+/* =====================================================
+   POST COMPOSER
+===================================================== */
 
 function openComposer(type = "") {
   if (!currentUser) {
@@ -709,7 +758,9 @@ ui.closeComposer.addEventListener("click", () => {
   ui.composer.classList.add("hidden");
 });
 
-/* ---------------- FEATURES ---------------- */
+/* =====================================================
+   FEATURES
+===================================================== */
 
 const featureMessages = {
   friends: "Friends feature is not connected yet.",
@@ -718,14 +769,17 @@ const featureMessages = {
   groups: "Groups feature is not connected yet.",
   education: "Education feature is not connected yet.",
   news: "World News service is not connected yet.",
-  ai: "AYNA AI service requires an AI backend connection.",
+  ai: "AYNA AI requires an AI backend connection.",
   settings: "Account settings are being prepared."
 };
 
 function handleFeature(feature) {
   switch (feature) {
     case "home":
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
       break;
 
     case "profile":
@@ -747,13 +801,15 @@ function handleFeature(feature) {
 
     case "live":
       alert(
-        "Live Video is not connected yet. " +
-        "A LiveKit server and secure token API are required."
+        "Live Video needs a LiveKit server and secure token API."
       );
       break;
 
     default:
-      alert(featureMessages[feature] || "This feature is not available yet.");
+      alert(
+        featureMessages[feature] ||
+        "This feature is not available yet."
+      );
   }
 }
 
@@ -763,7 +819,9 @@ document.querySelectorAll("[data-feature]").forEach((button) => {
   });
 });
 
-/* ---------------- MENU ---------------- */
+/* =====================================================
+   MENU
+===================================================== */
 
 ui.menuButton.addEventListener("click", () => {
   ui.settingsMenu.classList.toggle("hidden");
@@ -777,30 +835,50 @@ ui.liveButton.addEventListener("click", () => {
   handleFeature("live");
 });
 
-/* ---------------- SERVICE WORKER ---------------- */
+/* =====================================================
+   SERVICE WORKER
+===================================================== */
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
       .then((registration) => {
-        console.info("AYNA service worker registered:", registration.scope);
+        console.info(
+          "AYNA Service Worker registered:",
+          registration.scope
+        );
       })
       .catch((error) => {
-        console.warn("Service worker registration failed:", error);
+        console.warn(
+          "Service Worker registration failed:",
+          error
+        );
       });
   });
 }
 
-/* ---------------- INITIALIZE ---------------- */
+/* =====================================================
+   INITIALIZE
+===================================================== */
 
 async function initializeApp() {
   try {
     await authReady;
     await authPersistenceReady;
+
     startNetwork();
     setAuthMode("login");
+
+    console.info("AYNA BOOK application initialized.");
+
   } catch (error) {
-    console.error("AYNA initialization error:", error);
+    console.error(
+      "AYNA BOOK initialization failed:",
+      error
+    );
+
+    ui.headerStatus.textContent =
+      "INITIALIZATION ERROR";
   }
 }
 
