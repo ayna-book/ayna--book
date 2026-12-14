@@ -1,90 +1,57 @@
 
-import {
-  getStorage,
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+/* =====================================================
+   AYNA BOOK — FIREBASE STORAGE SECURITY RULES
+===================================================== */
 
-import { app, auth } from "./app.js";
+rules_version = '2';
 
-const storage = getStorage(app);
+service firebase.storage {
+  match /b/{bucket}/o {
 
-// Upload profile photo
-export async function uploadProfilePhoto(file) {
-  const user = auth.currentUser;
+    match /posts/{userId}/{postId}/{fileName} {
 
-  if (!user) {
-    throw new Error("Please login first.");
+      /* Authenticated users can view post media */
+
+      allow read: if request.auth != null;
+
+      /* Only owner can upload */
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.contentType != null
+        && (
+          (
+            request.resource.contentType.matches('image/.*')
+            && request.resource.size <= 10 * 1024 * 1024
+          )
+          ||
+          (
+            request.resource.contentType.matches('audio/.*')
+            && request.resource.size <= 20 * 1024 * 1024
+          )
+          ||
+          (
+            request.resource.contentType.matches('video/.*')
+            && request.resource.size <= 100 * 1024 * 1024
+          )
+        );
+
+      /* Only owner can delete */
+
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+
+      /* No replacement */
+
+      allow update: if false;
+    }
+
+    /* Deny every other path */
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
   }
-
-  if (!file) {
-    throw new Error("Please select a profile photo.");
-  }
-
-  // Image validation
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Only image files are allowed.");
-  }
-
-  // Maximum 5 MB
-  const maxSize = 5 * 1024 * 1024;
-
-  if (file.size > maxSize) {
-    throw new Error("Image size must be under 5 MB.");
-  }
-
-  const extension = file.name.split(".").pop().toLowerCase();
-
-  const allowedExtensions = ["jpg", "jpeg", "png", "webp"];
-
-  if (!allowedExtensions.includes(extension)) {
-    throw new Error("Use JPG, JPEG, PNG or WEBP.");
-  }
-
-  const filePath =
-    `profilePhotos/${user.uid}/profile_${Date.now()}.${extension}`;
-
-  const imageRef = ref(storage, filePath);
-
-  const snapshot = await uploadBytes(imageRef, file, {
-    contentType: file.type
-  });
-
-  const downloadURL = await getDownloadURL(snapshot.ref);
-
-  return {
-    success: true,
-    url: downloadURL,
-    path: filePath
-  };
 }
-
-// Delete profile photo
-export async function deleteProfilePhoto(storagePath) {
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("Please login first.");
-  }
-
-  if (
-    typeof storagePath !== "string" ||
-    !storagePath.startsWith(`profilePhotos/${user.uid}/`)
-  ) {
-    throw new Error("You cannot delete another user's photo.");
-  }
-
-  const imageRef = ref(storage, storagePath);
-
-  await deleteObject(imageRef);
-
-  return {
-    success: true,
-    message: "Profile photo deleted successfully."
-  };
-}
-
-// Get storage instance
-export { storage };
