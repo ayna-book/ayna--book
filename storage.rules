@@ -1,17 +1,39 @@
 
+/* =====================================================
+   AYNA BOOK — FIREBASE STORAGE SECURITY RULES
+   File: storage.rules
+===================================================== */
+
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // AYNA BOOK post media
+    /*
+     * POST MEDIA
+     * Path:
+     * posts/{userId}/{postId}/{fileName}
+     */
+
     match /posts/{userId}/{postId}/{fileName} {
 
-      // Only the owner can upload.
+      /*
+       * Read:
+       * Authenticated users can view post media.
+       */
+
+      allow read: if request.auth != null;
+
+      /*
+       * Create:
+       * Only the file owner can upload.
+       */
+
       allow create: if request.auth != null
         && request.auth.uid == userId
+        && request.resource != null
         && request.resource.size > 0
-        && request.resource.size <= 100 * 1024 * 1024
+        && request.resource.contentType != null
         && (
           (
             request.resource.contentType.matches('image/.*')
@@ -29,15 +51,25 @@ service firebase.storage {
           )
         );
 
-      // Only the owner can read or delete their files.
-      allow read, delete: if request.auth != null
+      /*
+       * Delete:
+       * Only the owner can delete.
+       */
+
+      allow delete: if request.auth != null
         && request.auth.uid == userId;
 
-      // No file replacement through update.
+      /*
+       * File replacement is not allowed.
+       */
+
       allow update: if false;
     }
 
-    // Deny everything else by default.
+    /*
+     * DENY ALL OTHER PATHS
+     */
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
