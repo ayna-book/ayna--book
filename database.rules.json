@@ -7,46 +7,142 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'email']) && newData.child('uid').val() === $uid)"
+
+        ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && (!newData.exists() || (newData.child('uid').val() === data.child('uid').val() && newData.child('aynaId').val() === data.child('aynaId').val() && newData.child('email').val() === data.child('email').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('plan').val() === data.child('plan').val() && newData.child('accountType').val() === data.child('accountType').val() && newData.child('status').val() === data.child('status').val()))))",
+
+        ".validate": "newData.hasChildren(['uid', 'aynaId', 'fullName', 'email', 'accountType', 'plan', 'status', 'createdAt'])",
+
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === $uid"
+        },
+
+        "aynaId": {
+          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[A-F0-9]{12}$/)"
+        },
+
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+        },
+
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 254"
+        },
+
+        "accountType": {
+          ".validate": "newData.val() === 'personal'"
+        },
+
+        "plan": {
+          ".validate": "newData.val() === 'free'"
+        },
+
+        "status": {
+          ".validate": "newData.val() === 'active'"
+        },
+
+        "emailVerified": {
+          ".validate": "newData.isBoolean()"
+        },
+
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "photoURL": {
+          ".validate": "newData.isString() && newData.val().length <= 2048"
+        },
+
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "aynaIds": {
+      ".read": "auth != null",
+
+      "$aynaId": {
+        ".write": "auth != null && ((!data.exists() && newData.exists() && newData.val() === auth.uid) || (data.exists() && !newData.exists() && data.val() === auth.uid))",
+
+        ".validate": "newData.isString() && newData.val() === auth.uid"
       }
     },
 
     "posts": {
       ".read": "auth != null",
+      ".indexOn": ["createdAt"],
 
       "$postId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid))",
+        ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && (!newData.exists() || (newData.child('uid').val() === data.child('uid').val() && newData.child('postId').val() === data.child('postId').val()))))",
 
-        ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'author', 'text', 'createdAt']) && newData.child('uid').isString() && newData.child('author').isString() && newData.child('text').isString() && newData.child('createdAt').isNumber())",
+        ".validate": "newData.hasChildren(['postId', 'uid', 'authorName', 'text', 'status', 'createdAt'])",
 
-        "likes": {
-          "$likerUid": {
-            ".write": "auth != null && auth.uid === $likerUid && data.parent().parent().child('uid').exists()",
-            ".validate": "!newData.exists() || newData.val() === true"
+        "postId": {
+          ".validate": "newData.isString() && newData.val() === $postId"
+        },
+
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+
+        "authorName": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+
+        "authorEmail": {
+          ".validate": "newData.isString() && newData.val().length <= 254"
+        },
+
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 10000"
+        },
+
+        "status": {
+          ".validate": "newData.val() === 'published'"
+        },
+
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "media": {
+          ".validate": "newData.hasChildren() && newData.numChildren() <= 5",
+
+          "$mediaId": {
+            ".validate": "newData.hasChildren(['type', 'name', 'contentType', 'size', 'path', 'url'])",
+
+            "type": {
+              ".validate": "newData.val() === 'image' || newData.val() === 'audio' || newData.val() === 'video'"
+            },
+
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 255"
+            },
+
+            "contentType": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+
+            "size": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 104857600"
+            },
+
+            "path": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+
+            "url": {
+              ".validate": "newData.isString() && newData.val().length <= 2048"
+            },
+
+            "$other": {
+              ".validate": false
+            }
           }
         },
 
-        "likesCount": {
-          ".write": "auth != null && data.parent().child('uid').val() === auth.uid",
-          ".validate": "newData.isNumber() && newData.val() >= 0"
-        }
-      }
-    },
-
-    "savedPosts": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    },
-
-    "reports": {
-      "$postId": {
-        "$reporterUid": {
-          ".write": "auth != null && auth.uid === $reporterUid && root.child('posts').child($postId).exists()",
-          ".read": false,
-          ".validate": "!newData.exists() || (newData.hasChildren(['postId', 'reporterUid', 'reason']) && newData.child('reporterUid').val() === auth.uid)"
+        "$other": {
+          ".validate": false
         }
       }
     }
