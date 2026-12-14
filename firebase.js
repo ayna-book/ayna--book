@@ -2,7 +2,6 @@
 /* =====================================================
    AYNA BOOK — CENTRAL FIREBASE CONFIGURATION
    Firebase SDK: 13.5.0
-   Platform: GitHub Pages / Web
 ===================================================== */
 
 import {
@@ -34,120 +33,61 @@ import {
   isSupported
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
-
-/* =====================================================
-   1. FIREBASE WEB APP CONFIGURATION
-===================================================== */
+/* Firebase Web App Configuration */
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-
   authDomain: "ayna-book.firebaseapp.com",
-
-  databaseURL:
-    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
-
   storageBucket: "ayna-book.firebasestorage.app",
-
   messagingSenderId: "805601138500",
-
-  appId:
-    "1:805601138500:web:47acdc90cb0cb521626911",
-
+  appId: "1:805601138500:web:47acdc90cb0cb521626911",
   measurementId: "G-RKHHSKNB4B"
 };
 
+/* Initialize Firebase */
 
-/* =====================================================
-   2. INITIALIZE FIREBASE APP
-===================================================== */
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-const app = getApps().length > 0
-  ? getApp()
-  : initializeApp(firebaseConfig);
-
-
-/* =====================================================
-   3. FIREBASE AUTHENTICATION
-===================================================== */
+/* Authentication */
 
 const auth = getAuth(app);
-
-
-/* =====================================================
-   4. LOGIN PERSISTENCE
-   Keep login active between browser sessions.
-===================================================== */
 
 const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
 ).then(() => {
-  console.info("AYNA BOOK: Authentication persistence ready.");
+  console.info("AYNA: Login persistence ready.");
   return true;
-}).catch((error) => {
-  console.error("AYNA BOOK: Persistence error:", error);
-  throw error;
 });
 
-// Compatibility with existing files:
-const authReady = authPersistenceReady;
-
-
-/* =====================================================
-   5. REALTIME DATABASE
-===================================================== */
+/* Database and Storage */
 
 const database = getDatabase(app);
-
-
-/* =====================================================
-   6. FIREBASE STORAGE
-===================================================== */
-
 const storage = getStorage(app);
-
-
-/* =====================================================
-   7. CLOUD FIRESTORE
-===================================================== */
-
 const firestore = getFirestore(app);
 
-
-/* =====================================================
-   8. GOOGLE ANALYTICS
-===================================================== */
+/* Analytics is optional */
 
 let analytics = null;
 
 const analyticsReady = (async () => {
   try {
-    const supported = await isSupported();
-
-    if (!supported) {
-      console.info("AYNA BOOK: Analytics not supported here.");
-      return null;
+    if (await isSupported()) {
+      analytics = getAnalytics(app);
+      return analytics;
     }
-
-    analytics = getAnalytics(app);
-
-    console.info("AYNA BOOK: Analytics initialized.");
-
-    return analytics;
-
   } catch (error) {
-    console.warn("AYNA BOOK: Analytics unavailable:", error);
-    return null;
+    console.warn("Analytics unavailable:", error);
   }
+
+  return null;
 })();
 
+/* Existing app.js compatibility */
 
-/* =====================================================
-   9. EXPORT FIREBASE SERVICES
-===================================================== */
+const authReady = authPersistenceReady;
 
 export {
   app,
@@ -161,8 +101,3 @@ export {
   authPersistenceReady,
   firebaseConfig
 };
-
-
-/* =====================================================
-   END OF AYNA BOOK FIREBASE CONFIGURATION
-===================================================== */
