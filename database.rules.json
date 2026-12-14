@@ -7,133 +7,54 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-
-        ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.child('plan').val() === 'free' && newData.child('status').val() === 'active') || (data.exists() && newData.child('plan').val() === data.child('plan').val() && newData.child('status').val() === data.child('status').val() && newData.child('createdAt').val() === data.child('createdAt').val()))",
-
-        ".validate": "newData.hasChildren(['uid', 'aynaId', 'fullName', 'email', 'accountType', 'plan', 'status', 'createdAt'])",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['uid', 'email', 'fullName', 'plan', 'status'])",
 
         "uid": {
-          ".validate": "newData.isString() && newData.val() === auth.uid"
+          ".validate": "newData.val() === $uid"
         },
-
-        "aynaId": {
-          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}$/)"
-        },
-
-        "fullName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
-        },
-
         "email": {
-          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 254"
+          ".validate": "newData.isString() && newData.val().length <= 254"
         },
-
-        "accountType": {
-          ".validate": "newData.val() === 'personal'"
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
         },
-
         "plan": {
           ".validate": "newData.val() === 'free' || newData.val() === 'business' || newData.val() === 'vip' || newData.val() === 'vvip'"
         },
-
         "status": {
-          ".validate": "newData.val() === 'active' || newData.val() === 'disabled'"
+          ".validate": "newData.val() === 'active' || newData.val() === 'suspended'"
         },
-
-        "emailVerified": {
-          ".validate": "newData.isBoolean() && newData.val() === false"
-        },
-
-        "createdAt": {
-          ".validate": "newData.isNumber()"
-        },
-
         "$other": {
-          ".validate": false
+          ".validate": true
         }
       }
     },
 
     "aynaIds": {
-      ".read": "auth != null",
-
-      "$aynaId": {
-        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
-        ".validate": "newData.isString() && newData.val() === auth.uid"
-      }
+      ".read": false,
+      ".write": false
     },
 
     "posts": {
       ".read": "auth != null",
-      ".indexOn": ["createdAt"],
-
       "$postId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid))",
-
-        ".validate": "newData.hasChildren(['postId', 'uid', 'authorName', 'text', 'status', 'createdAt'])",
-
-        "postId": {
-          ".validate": "newData.isString() && newData.val() === $postId"
+        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.exists() && data.child('authorUid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['authorUid', 'text', 'status', 'createdAt'])",
+        "authorUid": {
+          ".validate": "newData.val() === auth.uid"
         },
-
-        "uid": {
-          ".validate": "newData.isString() && newData.val() === auth.uid"
-        },
-
-        "authorName": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
-        },
-
         "text": {
           ".validate": "newData.isString() && newData.val().length <= 5000"
         },
-
         "status": {
           ".validate": "newData.val() === 'published'"
         },
-
         "createdAt": {
           ".validate": "newData.isNumber()"
         },
-
-        "media": {
-          ".validate": "newData.numChildren() <= 5",
-
-          "$mediaId": {
-            ".validate": "newData.hasChildren(['type', 'name', 'contentType', 'size', 'path', 'url'])",
-
-            "type": {
-              ".validate": "newData.val() === 'image' || newData.val() === 'audio' || newData.val() === 'video'"
-            },
-
-            "name": {
-              ".validate": "newData.isString() && newData.val().length <= 255"
-            },
-
-            "contentType": {
-              ".validate": "newData.isString() && newData.val().length <= 100"
-            },
-
-            "size": {
-              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 104857600"
-            },
-
-            "path": {
-              ".validate": "newData.isString() && newData.val().length <= 500"
-            },
-
-            "url": {
-              ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.+/)"
-            },
-
-            "$other": {
-              ".validate": false
-            }
-          }
-        },
-
         "$other": {
-          ".validate": false
+          ".validate": true
         }
       }
     }
