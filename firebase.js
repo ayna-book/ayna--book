@@ -2,6 +2,7 @@
 /* =====================================================
    AYNA BOOK — CENTRAL FIREBASE CONFIGURATION
    Firebase SDK: 13.5.0
+   Platform: GitHub Pages + Render API
 ===================================================== */
 
 import {
@@ -33,12 +34,15 @@ import {
   isSupported
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
-/* Firebase Web App Configuration */
+/* =====================================================
+   1. FIREBASE CONFIGURATION
+===================================================== */
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL:
+    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
@@ -46,48 +50,75 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-/* Initialize Firebase */
+/* =====================================================
+   2. INITIALIZE FIREBASE ONCE
+===================================================== */
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
 
-/* Authentication */
+/* =====================================================
+   3. AUTHENTICATION
+===================================================== */
 
 const auth = getAuth(app);
 
 const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
-).then(() => {
-  console.info("AYNA: Login persistence ready.");
-  return true;
-});
+)
+  .then(() => {
+    console.info("AYNA: Authentication persistence ready.");
+    return true;
+  })
+  .catch((error) => {
+    console.error("AYNA: Persistence error:", error);
+    throw error;
+  });
 
-/* Database and Storage */
+const authReady = authPersistenceReady;
+
+/* =====================================================
+   4. DATABASE / STORAGE / FIRESTORE
+===================================================== */
 
 const database = getDatabase(app);
+
 const storage = getStorage(app);
+
 const firestore = getFirestore(app);
 
-/* Analytics is optional */
+/* =====================================================
+   5. OPTIONAL ANALYTICS
+===================================================== */
 
 let analytics = null;
 
 const analyticsReady = (async () => {
   try {
-    if (await isSupported()) {
-      analytics = getAnalytics(app);
-      return analytics;
-    }
-  } catch (error) {
-    console.warn("Analytics unavailable:", error);
-  }
+    const supported = await isSupported();
 
-  return null;
+    if (!supported) {
+      console.info("AYNA: Analytics not supported.");
+      return null;
+    }
+
+    analytics = getAnalytics(app);
+
+    console.info("AYNA: Analytics initialized.");
+
+    return analytics;
+
+  } catch (error) {
+    console.warn("AYNA: Analytics unavailable:", error);
+    return null;
+  }
 })();
 
-/* Existing app.js compatibility */
-
-const authReady = authPersistenceReady;
+/* =====================================================
+   6. CENTRAL EXPORTS
+===================================================== */
 
 export {
   app,
@@ -101,3 +132,7 @@ export {
   authPersistenceReady,
   firebaseConfig
 };
+
+/* =====================================================
+   END — AYNA BOOK FIREBASE
+===================================================== */
