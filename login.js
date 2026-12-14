@@ -1,70 +1,61 @@
 
-/* =====================================================
-   AYNA BOOK — LOGIN MODULE
-   Firebase SDK: 13.5.0
-===================================================== */
+import { auth } from "./firebase.js";
 
 import {
-  signInWithEmailAndPassword
+  signInWithEmailAndPassword,
+  signOut,
+  sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-import {
-  auth
-} from "./firebase.js";
+export async function loginUser(email, password) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
 
-export async function loginAccount({
-  email,
-  password
-}) {
-  const normalizedEmail = String(email || "")
-    .trim()
-    .toLowerCase();
-
-  const loginPassword = String(password || "");
-
-  if (!normalizedEmail) {
-    throw new Error("আপনার ইমেইল লিখুন।");
-  }
-
-  if (!loginPassword) {
-    throw new Error("আপনার পাসওয়ার্ড লিখুন।");
+  if (!cleanEmail || !password) {
+    throw new Error("ইমেইল ও পাসওয়ার্ড দিন।");
   }
 
   try {
     const credential = await signInWithEmailAndPassword(
       auth,
-      normalizedEmail,
-      loginPassword
+      cleanEmail,
+      password
     );
 
-    return credential.user;
+    const user = credential.user;
 
-  } catch (error) {
-    console.error("AYNA login error:", error);
+    if (!user.emailVerified) {
+      await sendEmailVerification(user);
+      await signOut(auth);
 
-    const messages = {
-      "auth/invalid-credential":
-        "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+      throw new Error(
+        "আপনার ইমেইল এখনো যাচাই হয়নি। ইমেইলে পাঠানো লিংকে ক্লিক করুন।"
+      );
+    }
 
-      "auth/user-not-found":
-        "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-
-      "auth/wrong-password":
-        "পাসওয়ার্ড সঠিক নয়।",
-
-      "auth/too-many-requests":
-        "অনেকবার চেষ্টা করা হয়েছে। পরে আবার চেষ্টা করুন।",
-
-      "auth/network-request-failed":
-        "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-      "auth/invalid-email":
-        "ইমেইল ঠিকানাটি সঠিক নয়।"
+    return {
+      success: true,
+      user
     };
 
-    throw new Error(
-      messages[error.code] ||
-      "Login failed. Please try again."
-    );
+  } catch (error) {
+    if (error.code) {
+      const messages = {
+        "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড ভুল।",
+        "auth/user-disabled": "এই অ্যাকাউন্টটি বন্ধ করা হয়েছে।",
+        "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।",
+        "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+      };
+
+      throw new Error(
+        messages[error.code] || "লগইন করা যায়নি। আবার চেষ্টা করুন।"
+      );
+    }
+
+    throw error;
   }
+}
+
+export async function logoutUser() {
+  await signOut(auth);
+  return { success: true };
 }
