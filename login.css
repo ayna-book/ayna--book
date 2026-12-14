@@ -1,160 +1,141 @@
 
-/* AYNA BOOK - Golden Login Page */
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --gold: #ffd700;
+  --gold-dark: #9c7200;
+  --panel: #111111;
+}
 
 * {
   box-sizing: border-box;
 }
 
-html,
 body {
-  min-height: 100%;
-}
-
-.auth-body {
-  min-height: 100vh;
   margin: 0;
-  padding: 20px;
-
-  display: grid;
-  place-items: center;
-
-  color: #ffffff;
-
-  /* Metallic gold background */
-  background:
-    radial-gradient(
-      ellipse at 15% 15%,
-      rgba(255, 245, 190, .85),
-      transparent 35%
-    ),
-    radial-gradient(
-      ellipse at 85% 80%,
-      rgba(255, 225, 120, .65),
-      transparent 40%
-    ),
-    repeating-linear-gradient(
-      115deg,
-      rgba(255,255,255,.08) 0px,
-      rgba(255,255,255,.02) 3px,
-      transparent 7px,
-      transparent 13px
-    ),
-    linear-gradient(
-      135deg,
-      #805b0b,
-      #d5ad32,
-      #f3dc83,
-      #a87912,
-      #e7c653,
-      #805b0b
-    );
-
-  background-attachment: fixed;
-  font: 400 20px/1.55 Arial, "Noto Sans Bengali", sans-serif;
+  min-height: 100vh;
+  background: var(--black);
+  color: var(--white);
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
 }
 
-/* Login card */
+.header {
+  min-height: 75px;
+  padding: 15px 5%;
+  border-bottom: 1px solid var(--gold-dark);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: 2px;
+}
+
+.brand span,
+.hero h1 span {
+  color: var(--gold);
+}
+
+.official {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.container {
+  width: min(100% - 28px, 520px);
+  margin: 35px auto;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.hero h1 {
+  font-size: clamp(22px, 5vw, 32px);
+}
+
+.hero p {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
 
 .auth-card {
-  width: min(100%, 520px);
-  padding: 28px 24px;
-
-  color: #ffffff;
-
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 224, 116, .95),
-      rgba(176, 126, 19, .97),
-      rgba(225, 187, 65, .96)
-    );
-
-  border: 2px solid #fff1a6;
-  border-radius: 0;
-
-  box-shadow:
-    0 15px 40px rgba(0,0,0,.35),
-    inset 0 2px 5px rgba(255,255,255,.5);
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 15px;
+  padding: 22px;
+  box-shadow: 0 12px 35px #000000;
 }
 
-/* Brand */
-
-.auth-card .brand {
-  color: #ffffff;
-  font-size: clamp(38px, 10vw, 60px);
-  font-weight: 900;
-  line-height: 1.15;
-  text-align: center;
-  overflow-wrap: anywhere;
-  margin-bottom: 15px;
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
-/* Headings and text */
-
-.auth-card h1,
-.auth-card h2,
-.auth-card p,
-.auth-card .muted,
-.auth-card .separator {
-  color: #ffffff;
+.tab {
+  height: 50px;
+  border: 1px solid var(--gold);
+  background: #080808;
+  color: var(--gold);
+  font-weight: bold;
+  cursor: pointer;
 }
 
-.auth-card h1 {
-  font-size: 25px;
-  text-align: center;
+.tab.active {
+  background: linear-gradient(#ffe878, #d4a900);
+  color: #000;
+  box-shadow: 0 5px 0 #795900, 0 8px 12px #000;
 }
 
-.auth-card p {
+h2 {
+  color: var(--gold);
   font-size: 20px;
+  text-align: center;
+  margin: 10px 0 22px;
 }
 
-.auth-card .tiny {
-  font-size: 16px;
-}
-
-/* Labels */
-
-.auth-card label {
+form label {
   display: block;
-  margin: 16px 0;
-  color: #ffffff;
-  font-size: 20px;
-  text-align: left;
+  margin: 14px 0 7px;
+  font-size: 13px;
+  color: var(--white);
 }
 
-/* White input boxes with black text */
-
-.auth-card input,
-.auth-card input[type="email"],
-.auth-card input[type="password"],
-.auth-card input[type="text"] {
-  display: block;
+input:not([type="checkbox"]) {
   width: 100%;
-  min-height: 50px;
-  margin-top: 7px;
-  padding: 11px 13px;
-
-  background: #ffffff;
-  color: #111111;
-
-  border: 2px solid #ffffff;
-  border-radius: 0;
-
-  font-size: 20px;
-  outline-offset: 3px;
+  min-height: 48px;
+  border: 1px solid #9c7200;
+  border-radius: 5px;
+  background: #050505;
+  color: var(--white);
+  padding: 12px;
+  font-size: 15px;
+  outline: none;
 }
 
-.auth-card input::placeholder {
-  color: #333333;
-  opacity: 1;
+input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 7px #ffd70055;
 }
 
-/* Password visibility control, if added to HTML */
+input::placeholder {
+  color: #999;
+}
 
 .password-box {
   display: flex;
-  width: 100%;
-  background: #ffffff;
+  gap: 7px;
 }
 
 .password-box input {
@@ -162,120 +143,117 @@ body {
   min-width: 0;
 }
 
-.password-box button {
-  width: 50px;
-  min-width: 50px;
-  height: 50px;
-  padding: 0;
-
-  color: #111111;
-  background: #ffffff;
-  border: 2px solid #ffffff;
-  border-radius: 0;
-
-  font-size: 22px;
-}
-
-/* Buttons */
-
-.auth-card button,
-.auth-card .gold-btn,
-.auth-card .secondary {
-  min-height: 50px;
-  padding: 10px 14px;
-
-  color: #ffffff;
-
-  background:
-    linear-gradient(
-      135deg,
-      #8a610d,
-      #d4af37,
-      #f0d77b,
-      #a87912
-    );
-
-  border: 2px solid #ffffff;
-  border-radius: 0;
-
-  font-size: 20px;
-  font-weight: 700;
-
+.eye {
+  width: 65px;
+  border: 1px solid var(--gold);
+  background: #222;
+  color: var(--gold);
   cursor: pointer;
 }
 
-.auth-card .full {
-  display: block;
+.gold-button {
   width: 100%;
-  margin-top: 13px;
+  min-height: 52px;
+  margin-top: 22px;
+  border: 1px solid #fff0a0;
+  border-radius: 5px;
+  background: linear-gradient(
+    145deg,
+    #fff3a0,
+    #ffd700 35%,
+    #c18b00 100%
+  );
+  color: #000;
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow:
+    0 6px 0 #795900,
+    0 10px 15px #000;
+  transition: transform .15s, box-shadow .15s;
 }
 
-.auth-card button:hover {
-  filter: brightness(1.12);
+.gold-button:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #795900;
 }
 
-.auth-card button:disabled {
+.gold-button:disabled {
   opacity: .55;
-  cursor: not-allowed;
+  cursor: wait;
 }
 
-/* Forgot password */
+.consents {
+  margin-top: 18px;
+}
 
-.auth-card .forgot-btn {
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.5;
+  font-size: 12px;
+}
+
+.check input {
+  accent-color: var(--gold);
+  margin-top: 3px;
+}
+
+.message {
+  display: none;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid var(--gold-dark);
+  color: var(--gold);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.message.show {
   display: block;
-  width: 100%;
-  margin: 12px 0;
-  padding: 5px;
-
-  color: #ffffff;
-  background: transparent;
-  border: 0;
-
-  text-align: right;
-  text-decoration: underline;
-  font-size: 20px;
 }
 
-/* Separator */
-
-.auth-card .separator {
-  margin: 20px 0;
+.account-number {
   text-align: center;
-  font-size: 20px;
+  font-size: 27px;
+  font-weight: 900;
+  color: var(--gold);
+  padding: 20px;
+  border: 1px dashed var(--gold);
 }
 
-/* Status */
-
-.auth-card .status {
-  color: #ffffff;
-  font-size: 20px;
+#accountPanel {
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
-/* Keyboard focus */
-
-.auth-card input:focus,
-.auth-card button:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 3px;
+.free-plan {
+  color: var(--gold);
+  font-weight: bold;
 }
 
-/* Mobile */
+footer {
+  text-align: center;
+  margin-top: 30px;
+  color: var(--gold);
+  font-size: 12px;
+}
 
-@media (max-width: 550px) {
-  .auth-body {
-    padding: 12px;
-  }
+footer small {
+  color: #888;
+}
 
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 420px) {
   .auth-card {
-    padding: 22px 16px;
+    padding: 16px;
   }
 
-  .auth-card .brand {
-    font-size: clamp(36px, 11vw, 60px);
-  }
-
-  .auth-card input {
-    font-size: 20px;
+  .brand {
+    font-size: 23px;
   }
 }
