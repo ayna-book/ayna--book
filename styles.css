@@ -1,161 +1,905 @@
 
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="AYNA BOOK — My World. My Story.">
-  <title>AYNA BOOK — My World, My Story</title>
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="manifest" href="./manifest.webmanifest">
-</head>
-<body>
-<div class="app">
+/* =========================================================
+   AYNA BOOK — COMPLETE MASTER STYLESHEET
+   File: styles.css
+   Theme: 24K GOLD + BLACK + WHITE
+   Devices: Android / iPhone / Tablet / PC
+========================================================= */
 
-  <header class="top-header">
-    <button class="menu-button" id="menuButton" aria-label="Open menu">
-      <span></span><span></span><span></span><span></span>
-    </button>
-    <div class="brand">
-      <strong>AYNA BOOK</strong>
-      <small>MY WORLD. MY STORY.</small>
-    </div>
-    <div class="header-right">
-      <span id="headerStatus">CHECKING</span>
-      <span id="aynaClock">--:--:--</span>
-    </div>
-  </header>
+/* ================= 01. ROOT ================= */
 
-  <section class="identity-section" aria-label="Profile and account QR">
-    <div class="identity-item profile-item">
-      <img id="profilePhoto"
-        src="https://placehold.co/200x200/000000/FFD700?text=AYNA"
-        alt="Profile photo">
-      <span>MY PROFILE</span>
-    </div>
+:root {
+  --black: #000000;
+  --black-2: #080808;
+  --black-3: #111111;
+  --black-4: #1b1b1b;
 
-    <div class="identity-center" aria-hidden="true"></div>
+  --white: #ffffff;
+  --white-2: #e6e6e6;
 
-    <div class="identity-item qr-item">
-      <div class="qr-placeholder" id="accountQR" aria-label="Account QR Code">
-        <span>AYNA</span>
-        <small>QR CODE</small>
-      </div>
-      <span>ACCOUNT QR CODE</span>
-    </div>
-  </section>
+  --gold: #ffd700;
+  --gold-light: #fff0a0;
+  --gold-dark: #b8860b;
 
-  <section class="profile-heading">
-    <h1 class="founder-name" id="founderName">MOHAMMED MAHBUB ALAM</h1>
-    <p class="tagline">CONNECT. CREATE. SHARE. PROTECT.</p>
-    <p class="starlink-note">
-      <span class="status-dot"></span>
-      STARLINK COMPATIBLE • INTERNET READY
-    </p>
-  </section>
+  --green: #4ade80;
+  --red: #ff4545;
 
-  <section class="account-panel">
-    <h2 id="welcomeTitle">WELCOME TO AYNA BOOK</h2>
-    <p id="accountStatus">Login করুন অথবা Personal Free Account তৈরি করুন।</p>
-    <div class="account-actions">
-      <button class="gold-button" id="loginButton">LOGIN</button>
-      <button class="outline-button" id="registerButton">REGISTER</button>
-      <button class="outline-button hidden" id="logoutButton">LOGOUT</button>
-    </div>
-    <p id="accountNumber" class="account-number"></p>
-  </section>
+  --border: rgba(255, 215, 0, .55);
+  --shadow: 0 4px 16px rgba(255, 215, 0, .15);
 
-  <main>
-    <h2 class="section-title">EXPLORE AYNA BOOK</h2>
+  --radius: 8px;
+}
 
-    <section class="feature-grid">
-      <button class="feature-card" data-feature="post"><span>✍️</span><strong>CREATE NEW</strong><strong>POST</strong></button>
-      <button class="feature-card" data-feature="audio"><span>🎧</span><strong>AUDIO</strong><strong>SHARING</strong></button>
-      <button class="feature-card" data-feature="video"><span>🎬</span><strong>VIDEO</strong><strong>SHARING</strong></button>
-      <button class="feature-card" data-feature="live"><span>🔴</span><strong>LIVE</strong><strong>VIDEO</strong></button>
-      <button class="feature-card" data-feature="friends"><span>👥</span><strong>MY</strong><strong>FRIENDS</strong></button>
-      <button class="feature-card" data-feature="messenger"><span>💬</span><strong>MESSENGER</strong><strong>CHAT</strong></button>
-      <button class="feature-card" data-feature="stories"><span>⭕</span><strong>MY</strong><strong>STORIES</strong></button>
-      <button class="feature-card" data-feature="groups"><span>🌐</span><strong>GLOBAL</strong><strong>GROUPS</strong></button>
-      <button class="feature-card" data-feature="education"><span>📚</span><strong>GLOBAL</strong><strong>EDUCATION</strong></button>
-      <button class="feature-card" data-feature="news"><span>🌍</span><strong>WORLD</strong><strong>NEWS</strong></button>
-      <button class="feature-card" data-feature="ai"><span>🤖</span><strong>AYNA</strong><strong>AI</strong></button>
-      <button class="feature-card" data-feature="settings"><span>⚙️</span><strong>ACCOUNT</strong><strong>SETTINGS</strong></button>
-    </section>
+/* ================= 02. RESET ================= */
 
-    <section class="composer hidden" id="composer">
-      <div class="composer-header">
-        <h2>CREATE YOUR POST</h2>
-        <button class="gold-button" id="publishButton">PUBLISH</button>
-      </div>
-      <textarea id="postText" maxlength="10000"
-        placeholder="আপনার মনের কথা লিখুন..."></textarea>
-      <div class="media-actions">
-        <label class="media-button">📷 PHOTO
-          <input type="file" id="photoInput"
-            accept="image/jpeg,image/png,image/webp" multiple hidden>
-        </label>
-        <label class="media-button">🎧 AUDIO
-          <input type="file" id="audioInput" accept="audio/*" multiple hidden>
-        </label>
-        <label class="media-button">🎬 VIDEO
-          <input type="file" id="videoInput"
-            accept="video/mp4,video/webm,video/quicktime" multiple hidden>
-        </label>
-        <button class="media-button" id="liveButton">🔴 LIVE</button>
-      </div>
-      <div id="selectedMedia" class="selected-media"></div>
-      <button class="outline-button" id="closeComposer">CLOSE</button>
-    </section>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    <section class="feed-section">
-      <h2 class="section-title">GLOBAL SOCIAL FEED</h2>
-      <div id="feed">
-        <p class="empty-feed">Feed দেখতে Login করুন।</p>
-      </div>
-    </section>
-  </main>
+html {
+  width: 100%;
+  min-height: 100%;
+  background: var(--black);
+  scroll-behavior: smooth;
+}
 
-  <aside class="settings-menu hidden" id="settingsMenu">
-    <button data-feature="profile">MY PROFILE</button>
-    <button data-feature="saved">SAVED POSTS</button>
-    <button data-feature="privacy">PRIVACY &amp; SECURITY</button>
-    <button data-feature="help">HELP CENTER</button>
-    <button id="closeMenu">CLOSE MENU</button>
-  </aside>
+body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
 
-  <section class="modal hidden" id="authModal">
-    <div class="modal-content">
-      <button class="modal-close" id="closeAuth" aria-label="Close">✕</button>
-      <h2 id="authTitle">LOGIN</h2>
-      <form id="authForm">
-        <input type="text" id="authName"
-          placeholder="আপনার পূর্ণ নাম" maxlength="80" class="hidden">
-        <input type="email" id="authEmail"
-          placeholder="Email Address" autocomplete="email" required>
-        <input type="password" id="authPassword"
-          placeholder="Password (কমপক্ষে ৮ অক্ষর)"
-          minlength="8" maxlength="50" autocomplete="current-password" required>
-        <label class="terms-row hidden" id="termsRow">
-          <input type="checkbox" id="termsAccepted">
-          <span>আমি AYNA BOOK-এর Terms ও Privacy Policy-তে সম্মত।</span>
-        </label>
-        <button class="gold-button" type="submit" id="authSubmit">LOGIN</button>
-      </form>
-      <p id="authMessage" role="status" aria-live="polite"></p>
-      <button class="text-button" id="switchAuth">নতুন অ্যাকাউন্ট তৈরি করুন</button>
-    </div>
-  </section>
+  padding-bottom: calc(85px + env(safe-area-inset-bottom));
 
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <button data-feature="home" aria-label="Home"><span>⌂</span></button>
-    <button data-feature="explore" aria-label="Explore"><span>◎</span></button>
-    <button data-feature="messenger" aria-label="Messenger"><span>✉</span></button>
-    <button data-feature="profile" aria-label="Profile"><span>◉</span></button>
-  </nav>
+  background: var(--black);
+  color: var(--white);
 
-</div>
-<script type="module" src="./app.js"></script>
-</body>
-</html>
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ================= 03. HIDDEN ================= */
+
+.hidden,
+[hidden] {
+  display: none !important;
+}
+
+/* ================= 04. HEADER ================= */
+
+.main-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  width: 100%;
+  min-height: 72px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 9px 12px;
+
+  background: var(--black-2);
+  border-bottom: 1px solid var(--border);
+
+  box-shadow: var(--shadow);
+}
+
+.menu-button {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+
+  display: grid;
+  place-items: center;
+
+  background: linear-gradient(145deg, var(--gold-light), var(--gold));
+  color: var(--black);
+
+  border: 1px solid var(--gold-light);
+  border-radius: 5px;
+
+  font-size: 25px;
+  font-weight: 900;
+
+  box-shadow: 0 3px 0 var(--gold-dark);
+}
+
+.brand-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.brand-area h1 {
+  color: var(--gold);
+  font-size: clamp(17px, 4vw, 25px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.brand-area h1 span {
+  color: var(--white);
+  font-size: 11px;
+}
+
+.brand-area p {
+  color: var(--white-2);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.header-right {
+  flex: 0 0 auto;
+  text-align: right;
+  font-size: 11px;
+}
+
+#headerStatus {
+  color: var(--green);
+  font-weight: bold;
+}
+
+#aynaClock {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= 05. MAIN ================= */
+
+#mainContent {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px;
+}
+
+section {
+  margin-bottom: 22px;
+}
+
+section h2 {
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+p {
+  color: var(--white-2);
+}
+
+/* ================= 06. PROFILE ================= */
+
+.profile-section {
+  padding: 15px;
+  background: var(--black-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.profile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.profile-photo-area,
+.qr-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-photo {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+
+  background: var(--black);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+
+  box-shadow: var(--shadow);
+}
+
+.qr-card {
+  width: 200px;
+  height: 200px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--white);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+}
+
+.qr-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.profile-photo-area p,
+.qr-area p {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.profile-information {
+  margin-top: 18px;
+}
+
+.profile-information h2 {
+  color: var(--gold);
+  font-size: clamp(20px, 4vw, 28px);
+  font-weight: 900;
+}
+
+.profile-information p {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.compatibility {
+  color: var(--green) !important;
+}
+
+/* ================= 07. WELCOME ================= */
+
+.welcome-section {
+  padding: 15px;
+  background: var(--black-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.welcome-section h2 {
+  color: var(--gold);
+}
+
+.welcome-section p {
+  margin-bottom: 10px;
+}
+
+/* ================= 08. BUTTONS ================= */
+
+.auth-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.auth-buttons button,
+.auth-submit,
+.publish-button,
+.settings-menu > button {
+  min-height: 46px;
+  padding: 9px 15px;
+
+  background: linear-gradient(145deg, var(--gold-light), var(--gold));
+  color: var(--black);
+
+  border: 1px solid var(--gold-light);
+  border-radius: 5px;
+
+  font-weight: 900;
+  box-shadow: 0 3px 0 var(--gold-dark);
+}
+
+button:active,
+.media-button:active {
+  transform: translateY(2px);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* ================= 09. FEATURES ================= */
+
+.features-section {
+  padding: 15px;
+  background: var(--black-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.feature-button {
+  min-width: 0;
+  min-height: 105px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 8px 4px;
+
+  background: var(--black-3);
+  color: var(--gold);
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+
+  overflow-wrap: anywhere;
+}
+
+.feature-button span:first-child {
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.feature-button span:last-child {
+  color: var(--white);
+  line-height: 1.3;
+}
+
+.feature-button:hover {
+  background: #25200b;
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+}
+
+/* ================= 10. COMPOSER ================= */
+
+.composer {
+  position: relative;
+  width: 100%;
+  padding: 15px;
+
+  background: var(--black-2);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.composer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.composer-header h2 {
+  margin: 0;
+}
+
+.publish-button {
+  min-width: 100px;
+  min-height: 45px;
+}
+
+#postText {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+
+  padding: 13px;
+
+  background: var(--black);
+  color: var(--white);
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  outline: none;
+}
+
+#postText:focus {
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+}
+
+#postText::placeholder {
+  color: #999999;
+}
+
+.media-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 14px 0;
+}
+
+.media-button {
+  min-height: 43px;
+  min-width: 85px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 12px;
+
+  background: var(--black-3);
+  color: var(--gold);
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#selectedMedia {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+#selectedMedia img,
+#selectedMedia video {
+  width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  background: var(--black);
+}
+
+#closeComposer {
+  min-height: 40px;
+  padding: 8px 15px;
+  background: var(--black-3);
+  color: var(--gold);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+/* ================= 11. FEED ================= */
+
+.feed-section {
+  padding: 15px;
+  background: var(--black-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+#feed {
+  display: grid;
+  gap: 12px;
+}
+
+#feed > * {
+  padding: 12px;
+  background: var(--black-3);
+  border: 1px solid rgba(255, 215, 0, .25);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+/* ================= 12. SETTINGS MENU ================= */
+
+.settings-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 300;
+
+  width: min(330px, 88vw);
+  height: 100dvh;
+
+  padding: 18px;
+
+  background: var(--black-2);
+  border-right: 2px solid var(--gold);
+
+  box-shadow: 10px 0 30px rgba(0, 0, 0, .7);
+
+  overflow-y: auto;
+}
+
+.settings-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-menu-header h2 {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+#closeMenu {
+  width: 40px;
+  height: 40px;
+
+  background: var(--gold);
+  color: var(--black);
+
+  border: 0;
+  border-radius: 5px;
+
+  font-size: 20px;
+}
+
+.settings-menu > button {
+  width: 100%;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+/* ================= 13. AUTH MODAL ================= */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 15px;
+
+  background: rgba(0, 0, 0, .96);
+
+  overflow-y: auto;
+}
+
+.auth-panel {
+  position: relative;
+
+  width: 100%;
+  max-width: 480px;
+
+  max-height: calc(100dvh - 30px);
+  overflow-y: auto;
+
+  padding: 22px;
+
+  background: var(--black-2);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+
+  box-shadow: 0 0 30px rgba(255, 215, 0, .2);
+}
+
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-header h2 {
+  color: var(--gold);
+  font-size: 22px;
+}
+
+#closeAuth {
+  width: 42px;
+  height: 42px;
+
+  background: var(--gold);
+  color: var(--black);
+
+  border: 0;
+  border-radius: 5px;
+
+  font-size: 21px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.form-field label {
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.form-field input {
+  width: 100%;
+  min-height: 48px;
+
+  padding: 11px;
+
+  background: var(--black);
+  color: var(--white);
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  outline: none;
+}
+
+.form-field input:focus {
+  border-color: var(--gold-light);
+  box-shadow: var(--shadow);
+}
+
+.form-field input::placeholder {
+  color: #999999;
+}
+
+.terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 15px 0;
+}
+
+.terms-row input {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  accent-color: var(--gold);
+}
+
+.terms-row label {
+  color: var(--white-2);
+  font-size: 12px;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 50px;
+  font-size: 16px;
+}
+
+#authMessage {
+  min-height: 24px;
+  margin-top: 12px;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.switch-auth {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 12px;
+
+  background: transparent;
+  color: var(--gold);
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.auth-security {
+  margin-top: 22px;
+  padding-top: 12px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+.auth-security p {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+/* ================= 14. BOTTOM NAVIGATION ================= */
+
+.bottom-navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 200;
+
+  width: 100%;
+  min-height: calc(65px + env(safe-area-inset-bottom));
+
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+
+  padding: 7px 12px env(safe-area-inset-bottom);
+
+  background: #050505;
+  border-top: 1px solid var(--gold);
+
+  box-shadow: 0 -4px 15px rgba(255, 215, 0, .1);
+}
+
+.bottom-navigation button {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+
+  display: grid;
+  place-items: center;
+
+  background: var(--black-3);
+  color: var(--gold);
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  font-size: 23px;
+}
+
+/* ================= 15. INPUT ACCESSIBILITY ================= */
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+/* ================= 16. TABLET ================= */
+
+@media (min-width: 600px) {
+  #mainContent {
+    padding: 22px;
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .feature-button {
+    min-height: 115px;
+    font-size: 14px;
+  }
+
+  .profile-top {
+    flex-wrap: nowrap;
+  }
+}
+
+/* ================= 17. DESKTOP ================= */
+
+@media (min-width: 900px) {
+  #mainContent {
+    padding: 28px;
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .feature-button {
+    min-height: 125px;
+  }
+
+  .profile-section,
+  .welcome-section,
+  .features-section,
+  .feed-section {
+    padding: 22px;
+  }
+}
+
+/* ================= 18. MOBILE ================= */
+
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+
+  #mainContent {
+    padding: 9px;
+  }
+
+  .main-header {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .brand-area h1 {
+    font-size: 17px;
+  }
+
+  .brand-area p {
+    font-size: 8px;
+  }
+
+  .header-right {
+    font-size: 10px;
+  }
+
+  .profile-top {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .profile-photo,
+  .qr-card {
+    width: min(42vw, 160px);
+    height: min(42vw, 160px);
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .feature-button {
+    min-height: 100px;
+    font-size: 11px;
+  }
+
+  .feature-button span:first-child {
+    font-size: 22px;
+  }
+
+  .auth-panel {
+    padding: 17px;
+  }
+
+  .media-buttons {
+    gap: 7px;
+  }
+
+  .media-button {
+    flex: 1 1 40%;
+  }
+}
+
+/* ================= 19. REDUCED MOTION ================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ================= END OF STYLESHEET ================= */
