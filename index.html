@@ -3,279 +3,664 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AYNA BOOK — My World. My Story.</title>
+
+  <meta name="description"
+        content="AYNA BOOK — Connect, Create, Share and Protect.">
 
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="AYNA BOOK — Connect. Create. Share. Protect.">
-
-  <title>AYNA BOOK</title>
-
-  <link rel="icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="manifest" href="./manifest.webmanifest">
-
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="AYNA BOOK">
+
+  <link rel="icon" type="image/png" sizes="192x192"
+        href="./icon-192.png">
+
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+
+  <style>
+    /* Basic fallback layout if external CSS has not loaded */
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .feature-button {
+      min-height: 76px;
+      border: 1px solid #b8860b;
+      border-radius: 12px;
+      background: #111;
+      color: #ffd700;
+      padding: 12px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .feature-button span {
+      display: block;
+      margin-top: 5px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: normal;
+    }
+
+    .profile-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .profile-photo {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border: 2px solid #ffd700;
+      border-radius: 12px;
+    }
+
+    .qr-placeholder {
+      width: 200px;
+      height: 200px;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      border: 2px dashed #ffd700;
+      border-radius: 12px;
+      color: #ffd700;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .auth-modal[hidden],
+    .settings-menu[hidden],
+    .composer[hidden] {
+      display: none !important;
+    }
+
+    .auth-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(0,0,0,.94);
+      overflow-y: auto;
+    }
+
+    .auth-panel {
+      width: min(100%, 440px);
+      padding: 24px;
+      border: 1px solid #ffd700;
+      border-radius: 16px;
+      background: #090909;
+      box-sizing: border-box;
+    }
+
+    .auth-panel input,
+    .composer textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 8px 0;
+      padding: 13px;
+      border: 1px solid #777;
+      border-radius: 8px;
+      background: #151515;
+      color: white;
+    }
+
+    .gold-button {
+      background: #ffd700;
+      color: #000;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: bold;
+    }
+
+    .outline-button {
+      background: transparent;
+      color: #ffd700;
+      border: 1px solid #ffd700;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .page-section {
+      padding: 16px;
+      margin: 12px 0;
+      border: 1px solid #333;
+      border-radius: 14px;
+      background: #080808;
+    }
+
+    .status-text {
+      color: #ffd700;
+      font-size: 13px;
+    }
+
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+      padding: 10px;
+      border-top: 1px solid #b8860b;
+      background: #050505;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .bottom-nav button {
+      flex: 1;
+      min-height: 48px;
+      background: #111;
+      color: #ffd700;
+      border: 1px solid #555;
+      border-radius: 8px;
+    }
+
+    .media-preview img,
+    .media-preview video {
+      max-width: 100%;
+      max-height: 320px;
+    }
+
+    @media (max-width: 600px) {
+      .profile-photo,
+      .qr-placeholder {
+        width: 140px;
+        height: 140px;
+      }
+
+      .bottom-nav {
+        position: sticky;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-  <header class="main-header">
-    <button id="menuButton" class="menu-button"
-      type="button" aria-label="Open menu">☰</button>
+  <!-- HEADER -->
+  <header class="page-section" id="topHeader">
 
-    <div class="brand">
-      <span class="brand-name">AYNA BOOK</span>
-      <small>MY WORLD. MY STORY.</small>
+    <div class="header-row">
+      <button
+        type="button"
+        id="menuButton"
+        class="outline-button"
+        aria-label="Open menu">
+        ☰
+      </button>
+
+      <div class="brand">
+        <h1 style="color:#FFD700; margin:8px 0;">
+          AYNA BOOK
+        </h1>
+        <small>MY WORLD. MY STORY. MY AYNA BOOK.</small>
+      </div>
+
+      <div class="header-actions">
+        <span id="headerStatus" class="status-text">
+          সংযোগ পরীক্ষা হচ্ছে...
+        </span>
+
+        <div id="aynaClock" aria-live="off">--:--:--</div>
+      </div>
     </div>
 
-    <div class="header-status">
-      <span id="headerStatus">Checking...</span>
-      <span id="aynaClock">00:00:00</span>
+    <div class="auth-actions">
+      <button type="button" id="loginButton" class="outline-button">
+        Login
+      </button>
+
+      <button type="button" id="registerButton" class="gold-button">
+        Sign Up
+      </button>
+
+      <button type="button" id="logoutButton"
+              class="outline-button" hidden>
+        Logout
+      </button>
     </div>
+
   </header>
 
-  <section class="auth-buttons">
-    <button id="loginButton" type="button">Login</button>
-    <button id="registerButton" type="button">Register</button>
-    <button id="logoutButton" type="button" hidden>Logout</button>
-  </section>
 
-  <section class="profile-section">
-    <h1 id="welcomeTitle">Welcome to AYNA BOOK</h1>
+  <!-- MAIN CONTENT -->
+  <main id="mainContent">
 
-    <div class="profile-media-row">
-      <div class="profile-photo-box">
-        <img id="profilePhoto"
-          src="./assets/default-profile.svg"
-          alt="Profile Photo">
-      </div>
+    <!-- PROFILE -->
+    <section class="page-section" id="profileSection">
 
-      <div class="qr-box">
-        <div id="accountQR" aria-label="Account QR Code">
-          <span>AYNA QR</span>
+      <h2 id="welcomeTitle">Welcome to AYNA BOOK</h2>
+
+      <div class="profile-layout">
+
+        <div>
+          <img
+            id="profilePhoto"
+            class="profile-photo"
+            src="./assets/default-profile.svg"
+            alt="AYNA BOOK profile photo">
+          <p>PROFILE PHOTO</p>
         </div>
+
+        <div>
+          <div
+            id="accountQR"
+            class="qr-placeholder"
+            role="img"
+            aria-label="QR code will be available after QR generation is connected">
+            <span>
+              ACCOUNT QR CODE
+              <br><br>
+              QR তৈরি হলে এখানে দেখা যাবে
+            </span>
+          </div>
+        </div>
+
+        <div class="profile-information">
+          <h2 id="profileName">Guest User</h2>
+
+          <p>
+            AYNA ID:
+            <strong id="accountNumber">Not registered</strong>
+          </p>
+
+          <p>
+            Account:
+            <span id="accountStatus">Guest</span>
+          </p>
+        </div>
+
       </div>
-    </div>
+    </section>
 
-    <h2 id="profileName">Guest User</h2>
-    <p id="accountNumber">AYNA ID: Not assigned</p>
-    <p id="accountStatus" class="account-status">Account: Guest</p>
-  </section>
 
-  <main>
-    <section class="features-section">
-      <h2 class="section-title">AYNA BOOK FEATURES</h2>
+    <!-- FEATURE MENU -->
+    <section class="page-section" id="featuresSection">
+
+      <h2 style="color:#FFD700;">AYNA BOOK FEATURES</h2>
 
       <div class="feature-grid">
 
-        <button class="feature-card" data-feature="post" type="button">
-          <span>✍️</span>
-          <strong>Create</strong>
-          <small>Write a post</small>
+        <button class="feature-button" data-feature="post" type="button">
+          ✍️ Create Post
+          <span>লিখুন ও প্রকাশ করুন</span>
         </button>
 
-        <button class="feature-card" data-feature="audio" type="button">
-          <span>🎙️</span>
-          <strong>Audio</strong>
-          <small>Share audio</small>
+        <button class="feature-button" data-feature="audio" type="button">
+          🎙 Audio
+          <span>অডিও পোস্ট</span>
         </button>
 
-        <button class="feature-card" data-feature="video" type="button">
-          <span>🎬</span>
-          <strong>Video</strong>
-          <small>Share video</small>
+        <button class="feature-button" data-feature="video" type="button">
+          🎬 Video
+          <span>ভিডিও পোস্ট</span>
         </button>
 
-        <button class="feature-card" data-feature="live" type="button">
-          <span>🔴</span>
-          <strong>Live Video</strong>
-          <small>Live broadcast</small>
+        <button class="feature-button" data-feature="live" type="button">
+          🔴 Live Video
+          <span>সার্ভার সংযোগ প্রয়োজন</span>
         </button>
 
-        <button class="feature-card" data-feature="friends" type="button">
-          <span>👥</span>
-          <strong>Friends</strong>
-          <small>Connect people</small>
+        <button class="feature-button" data-feature="friends" type="button">
+          👥 Friends
+          <span>বন্ধু মডিউল সংযোগ প্রয়োজন</span>
         </button>
 
-        <button class="feature-card" data-feature="messenger" type="button">
-          <span>💬</span>
-          <strong>Messenger</strong>
-          <small>Send messages</small>
+        <button class="feature-button" data-feature="messenger" type="button">
+          💬 Messenger
+          <span>মেসেজিং মডিউল সংযোগ প্রয়োজন</span>
         </button>
 
-        <button class="feature-card" data-feature="stories" type="button">
-          <span>📖</span>
-          <strong>Stories</strong>
-          <small>Share stories</small>
+        <button class="feature-button" data-feature="stories" type="button">
+          📖 Stories
+          <span>স্টোরি মডিউল সংযোগ প্রয়োজন</span>
         </button>
 
-        <button class="feature-card" data-feature="groups" type="button">
-          <span>🌐</span>
-          <strong>Groups</strong>
-          <small>Join communities</small>
+        <button class="feature-button" data-feature="groups" type="button">
+          🌐 Groups
+          <span>গ্রুপ মডিউল সংযোগ প্রয়োজন</span>
         </button>
 
-        <button class="feature-card" data-feature="education" type="button">
-          <span>🎓</span>
-          <strong>Education</strong>
-          <small>Learn together</small>
+        <button class="feature-button" data-feature="education" type="button">
+          🎓 Education
+          <span>শিক্ষা বিভাগ</span>
         </button>
 
-        <button class="feature-card" data-feature="news" type="button">
-          <span>📰</span>
-          <strong>World News</strong>
-          <small>Latest updates</small>
+        <button class="feature-button" data-feature="news" type="button">
+          📰 World News
+          <span>সংবাদ বিভাগ</span>
         </button>
 
-        <button class="feature-card" data-feature="ai" type="button">
-          <span>🤖</span>
-          <strong>AYNA AI</strong>
-          <small>AI assistant</small>
+        <button class="feature-button" data-feature="ai" type="button">
+          🤖 AYNA AI
+          <span>AI API সংযোগ প্রয়োজন</span>
         </button>
 
-        <button class="feature-card" data-feature="settings" type="button">
-          <span>⚙️</span>
-          <strong>Settings</strong>
-          <small>Account settings</small>
+        <button class="feature-button" data-feature="settings" type="button">
+          ⚙️ Settings
+          <span>অ্যাকাউন্ট সেটিংস</span>
         </button>
 
       </div>
     </section>
 
-    <section id="composer" class="composer hidden">
+
+    <!-- STARLINK / NETWORK STATUS -->
+    <section class="page-section" id="networkSection">
+
+      <h2 style="color:#FFD700;">NETWORK MONITOR</h2>
+
+      <p id="networkStatus">
+        ইন্টারনেট সংযোগ পরীক্ষা হচ্ছে...
+      </p>
+
+      <p class="status-text">
+        এটি ব্রাউজারের নেটওয়ার্ক অবস্থা পর্যবেক্ষণ করে।
+        সরাসরি Starlink ডিভাইস শনাক্ত করে না।
+      </p>
+
+    </section>
+
+
+    <!-- POST COMPOSER -->
+    <section class="page-section composer" id="composer" hidden>
+
       <div class="composer-header">
-        <h2>Create Post</h2>
-        <button id="closeComposer" type="button"
-          aria-label="Close">✕</button>
-      </div>
+        <h2 style="color:#FFD700;">Create Your Post</h2>
 
-      <textarea id="postText" maxlength="5000"
-        placeholder="What is on your mind?" rows="6"></textarea>
-
-      <div class="media-buttons">
-        <label for="photoInput">📷 Photo</label>
-        <input id="photoInput" type="file"
-          accept="image/*" hidden>
-
-        <label for="audioInput">🎙️ Audio</label>
-        <input id="audioInput" type="file"
-          accept="audio/*" hidden>
-
-        <label for="videoInput">🎬 Video</label>
-        <input id="videoInput" type="file"
-          accept="video/*" hidden>
-      </div>
-
-      <div id="selectedMedia" class="selected-media"></div>
-
-      <button id="liveButton" class="live-button" type="button">
-        🔴 Start Live Video
-      </button>
-
-      <button id="publishButton" class="publish-button" type="button">
-        Publish
-      </button>
-    </section>
-
-    <section class="feed-section">
-      <h2 class="section-title">AYNA BOOK FEED</h2>
-
-      <div id="feed" class="feed">
-        <p class="empty-feed">
-          Sign in to see and publish posts.
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <aside id="settingsMenu" class="settings-menu hidden">
-    <div class="menu-header">
-      <h2>AYNA BOOK</h2>
-      <button id="closeMenu" type="button">✕</button>
-    </div>
-
-    <button type="button" data-feature="post">Create Post</button>
-    <button type="button" data-feature="friends">Friends</button>
-    <button type="button" data-feature="messenger">Messenger</button>
-    <button type="button" data-feature="groups">Groups</button>
-    <button type="button" data-feature="education">Education</button>
-    <button type="button" data-feature="news">World News</button>
-    <button type="button" data-feature="ai">AYNA AI</button>
-    <button type="button" data-feature="settings">Account Settings</button>
-  </aside>
-
-  <section id="authModal" class="modal hidden">
-    <div class="auth-box">
-      <button id="closeAuth" class="close-auth"
-        type="button" aria-label="Close">✕</button>
-
-      <h2 id="authTitle">Login to AYNA BOOK</h2>
-
-      <form id="authForm">
-
-        <div id="nameField" class="form-field hidden">
-          <label for="authName">Full Name</label>
-          <input id="authName" type="text"
-            placeholder="Enter your full name"
-            autocomplete="name">
-        </div>
-
-        <div class="form-field">
-          <label for="authEmail">Email Address</label>
-          <input id="authEmail" type="email"
-            placeholder="Enter your email"
-            autocomplete="email" required>
-        </div>
-
-        <div class="form-field">
-          <label for="authPassword">Password</label>
-          <input id="authPassword" type="password"
-            placeholder="Minimum 8 characters"
-            minlength="8" autocomplete="current-password"
-            required>
-        </div>
-
-        <div id="termsRow" class="terms-row hidden">
-          <label>
-            <input id="termsAccepted" type="checkbox">
-            I agree to the Terms and Privacy Policy.
-          </label>
-        </div>
-
-        <button id="authSubmit" class="auth-submit" type="submit">
-          Login
+        <button
+          type="button"
+          id="closeComposer"
+          class="outline-button"
+          aria-label="Close post editor">
+          ✕
         </button>
+      </div>
+
+      <form id="postForm">
+
+        <label for="postText">আপনার লেখা</label>
+
+        <textarea
+          id="postText"
+          name="postText"
+          rows="6"
+          maxlength="10000"
+          placeholder="আপনার গল্প লিখুন..."
+        ></textarea>
+
+        <div class="media-buttons">
+
+          <label class="outline-button" for="photoInput">
+            📷 Photo
+          </label>
+
+          <input
+            type="file"
+            id="photoInput"
+            accept="image/*"
+            hidden>
+
+          <label class="outline-button" for="audioInput">
+            🎵 Audio
+          </label>
+
+          <input
+            type="file"
+            id="audioInput"
+            accept="audio/*"
+            hidden>
+
+          <label class="outline-button" for="videoInput">
+            🎥 Video
+          </label>
+
+          <input
+            type="file"
+            id="videoInput"
+            accept="video/*"
+            hidden>
+
+        </div>
+
+        <div id="selectedMedia" class="media-preview"
+             aria-live="polite">
+        </div>
+
+        <div class="composer-actions">
+
+          <button
+            type="button"
+            id="liveButton"
+            class="outline-button">
+            🔴 Live Video
+          </button>
+
+          <button
+            type="submit"
+            id="publishButton"
+            class="gold-button">
+            Publish
+          </button>
+
+        </div>
+
+        <p id="postMessage" class="status-text"
+           aria-live="polite"></p>
+
       </form>
 
-      <p id="authMessage" class="auth-message"
-        aria-live="polite"></p>
+    </section>
 
-      <button id="switchAuth" class="switch-auth" type="button">
-        Create a new account
-      </button>
-    </div>
-  </section>
 
-  <nav class="bottom-nav">
+    <!-- FEED -->
+    <section class="page-section" id="feedSection">
+
+      <h2 style="color:#FFD700;">AYNA BOOK FEED</h2>
+
+      <div id="feed" aria-live="polite">
+        <p>পোস্ট লোড হচ্ছে...</p>
+      </div>
+
+    </section>
+
+
+    <!-- SETTINGS MENU -->
+    <aside
+      id="settingsMenu"
+      class="settings-menu page-section"
+      hidden>
+
+      <div class="menu-header">
+        <h2 style="color:#FFD700;">AYNA BOOK MENU</h2>
+
+        <button
+          type="button"
+          id="closeMenu"
+          class="outline-button">
+          ✕
+        </button>
+      </div>
+
+      <nav aria-label="Main menu">
+        <ul>
+          <li><button type="button" data-feature="post">Create Post</button></li>
+          <li><button type="button" data-feature="friends">Friends</button></li>
+          <li><button type="button" data-feature="messenger">Messenger</button></li>
+          <li><button type="button" data-feature="stories">Stories</button></li>
+          <li><button type="button" data-feature="groups">Groups</button></li>
+          <li><button type="button" data-feature="education">Education</button></li>
+          <li><button type="button" data-feature="news">World News</button></li>
+          <li><button type="button" data-feature="ai">AYNA AI</button></li>
+          <li><button type="button" data-feature="settings">Settings</button></li>
+        </ul>
+      </nav>
+
+    </aside>
+
+
+    <!-- AUTHENTICATION MODAL -->
+    <section
+      id="authModal"
+      class="auth-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="authTitle"
+      hidden>
+
+      <div class="auth-panel">
+
+        <div class="auth-header">
+          <h2 id="authTitle" style="color:#FFD700;">
+            AYNA BOOK Login
+          </h2>
+
+          <button
+            type="button"
+            id="closeAuth"
+            class="outline-button"
+            aria-label="Close login">
+            ✕
+          </button>
+        </div>
+
+        <form id="authForm">
+
+          <div id="nameField" hidden>
+            <label for="authName">আপনার পূর্ণ নাম</label>
+
+            <input
+              type="text"
+              id="authName"
+              name="fullName"
+              autocomplete="name"
+              maxlength="80"
+              placeholder="Full Name">
+          </div>
+
+          <label for="authEmail">Email Address</label>
+
+          <input
+            type="email"
+            id="authEmail"
+            name="email"
+            autocomplete="email"
+            required
+            placeholder="name@example.com">
+
+          <label for="authPassword">Password</label>
+
+          <input
+            type="password"
+            id="authPassword"
+            name="password"
+            autocomplete="current-password"
+            minlength="8"
+            maxlength="50"
+            required
+            placeholder="Minimum 8 characters">
+
+          <div id="termsRow" hidden>
+            <label>
+              <input
+                type="checkbox"
+                id="termsAccepted"
+                name="termsAccepted">
+              আমি AYNA BOOK-এর শর্তাবলি মেনে নিচ্ছি।
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            id="authSubmit"
+            class="gold-button"
+            style="width:100%; margin-top:15px;">
+            Login
+          </button>
+
+        </form>
+
+        <p id="authMessage"
+           class="status-text"
+           role="status"
+           aria-live="polite"></p>
+
+        <p>
+          <button
+            type="button"
+            id="switchAuth"
+            class="outline-button">
+            Create a new account
+          </button>
+        </p>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+
     <button type="button" data-feature="home">
-      🏠<small>Home</small>
+      🏠<br>Home
     </button>
 
     <button type="button" data-feature="news">
-      🌍<small>Explore</small>
+      📰<br>News
     </button>
 
     <button type="button" data-feature="messenger">
-      💬<small>Messages</small>
+      💬<br>Message
     </button>
 
     <button type="button" data-feature="profile">
-      👤<small>Profile</small>
+      👤<br>Profile
     </button>
+
   </nav>
 
+
+  <!-- APPLICATION MODULE -->
   <script type="module" src="./app.js"></script>
 
 </body>
