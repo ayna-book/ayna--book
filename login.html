@@ -4,85 +4,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071B49">
-
-  <title>AYNA BOOK — Login</title>
-
-  <link rel="stylesheet" href="./style.css">
+  <meta name="theme-color" content="#000000">
+  <title>AYNA BOOK | Login & Registration</title>
+  <link rel="stylesheet" href="login.css">
 </head>
 
-<body class="auth-page">
+<body>
+  <header class="header">
+    <div class="brand">AYNA <span>BOOK</span></div>
+    <div class="official">GLOBAL COMMUNITY PLATFORM</div>
+  </header>
 
-  <main class="auth-container">
-
-    <div class="auth-brand">
-      <div class="auth-logo">AYNA</div>
-      <h1>AYNA BOOK</h1>
+  <main class="container">
+    <section class="hero">
+      <h1>WELCOME TO <span>AYNA BOOK</span></h1>
       <p>MY WORLD. MY STORY. MY AYNA BOOK.</p>
-      <span>CONNECT. CREATE. SHARE. PROTECT.</span>
-    </div>
-
-    <section class="auth-card">
-
-      <h2>WELCOME BACK</h2>
-      <p class="auth-subtitle">আপনার AYNA BOOK অ্যাকাউন্টে প্রবেশ করুন।</p>
-
-      <form id="loginForm">
-
-        <label for="loginEmail">EMAIL ADDRESS</label>
-        <input
-          type="email"
-          id="loginEmail"
-          placeholder="Enter your email"
-          autocomplete="email"
-          required
-        >
-
-        <label for="loginPassword">PASSWORD</label>
-
-        <div class="password-wrapper">
-          <input
-            type="password"
-            id="loginPassword"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-          >
-
-          <button
-            type="button"
-            id="togglePassword"
-            aria-label="Show or hide password"
-          >SHOW</button>
-        </div>
-
-        <button type="submit" id="loginSubmit" class="gold-button auth-submit">
-          LOGIN TO AYNA BOOK
-        </button>
-
-        <p id="loginMessage" role="status" aria-live="polite"></p>
-
-      </form>
-
-      <div class="auth-links">
-        <p>নতুন সদস্য?</p>
-        <a href="./register.html">CREATE NEW ACCOUNT</a>
-
-        <a href="./index.html" class="back-link">
-          ← BACK TO HOME
-        </a>
-      </div>
-
     </section>
 
-    <footer class="auth-footer">
-      <p>AYNA BOOK GLOBAL SOCIAL PLATFORM</p>
-      <p>Founder: Mohammed Mahbub Alam · Ukhiya 4750</p>
-    </footer>
+    <section class="auth-card">
+      <div class="tabs">
+        <button id="loginTab" class="tab active" type="button">LOGIN</button>
+        <button id="registerTab" class="tab" type="button">SIGN UP</button>
+      </div>
 
+      <div id="message" class="message" role="status"></div>
+
+      <!-- LOGIN -->
+      <form id="loginForm">
+        <h2>Personal Account Login</h2>
+
+        <label for="loginEmail">Gmail Address</label>
+        <input id="loginEmail" type="email"
+          placeholder="example@gmail.com" required>
+
+        <label for="loginPassword">Password</label>
+        <div class="password-box">
+          <input id="loginPassword" type="password"
+            placeholder="Enter password" required>
+          <button class="eye" type="button"
+            data-target="loginPassword">SHOW</button>
+        </div>
+
+        <button class="gold-button" id="loginSubmit" type="submit">
+          LOGIN
+        </button>
+      </form>
+
+      <!-- REGISTRATION -->
+      <form id="registerForm" class="hidden">
+        <h2>Create Personal Free Account</h2>
+
+        <label for="fullName">Full Name</label>
+        <input id="fullName" type="text"
+          placeholder="Your full name" maxlength="80" required>
+
+        <label for="registerEmail">Gmail Address</label>
+        <input id="registerEmail" type="email"
+          placeholder="example@gmail.com" required>
+
+        <label for="phone">Phone Number (Optional)</label>
+        <input id="phone" type="tel"
+          placeholder="Your phone number" maxlength="20">
+
+        <label for="country">Country</label>
+        <input id="country" type="text"
+          placeholder="Bangladesh" maxlength="60">
+
+        <label for="birthday">Birthday (Optional)</label>
+        <input id="birthday" type="date">
+
+        <label for="anniversary">Wedding Anniversary (Optional)</label>
+        <input id="anniversary" type="date">
+
+        <label for="registerPassword">Create Password</label>
+        <div class="password-box">
+          <input id="registerPassword" type="password"
+            placeholder="Minimum 8 characters" minlength="8" required>
+          <button class="eye" type="button"
+            data-target="registerPassword">SHOW</button>
+        </div>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input id="confirmPassword" type="password"
+          placeholder="Repeat password" minlength="8" required>
+
+        <div class="consents">
+          <label class="check">
+            <input id="terms" type="checkbox" required>
+            I agree to the Terms & Privacy Policy.
+          </label>
+
+          <label class="check">
+            <input id="greetingsConsent" type="checkbox">
+            I agree to receive optional birthday and anniversary greetings.
+          </label>
+        </div>
+
+        <button class="gold-button" id="registerSubmit" type="submit">
+          CREATE FREE ACCOUNT
+        </button>
+      </form>
+
+      <!-- AUTHENTICATED ACCOUNT -->
+      <section id="accountPanel" class="hidden">
+        <h2>AYNA BOOK ACCOUNT</h2>
+        <div class="account-number" id="accountNumber">—</div>
+        <p id="accountName"></p>
+        <p id="accountEmail"></p>
+        <p class="free-plan">PERSONAL FREE MEMBER</p>
+        <p id="verificationStatus"></p>
+
+        <button id="logoutButton" class="gold-button" type="button">
+          LOG OUT
+        </button>
+      </section>
+    </section>
+
+    <footer>
+      <p>CONNECT. CREATE. SHARE. PROTECT.</p>
+      <small>AYNA BOOK © 2026</small>
+    </footer>
   </main>
 
   <script type="module" src="./login.js"></script>
-
 </body>
 </html>
