@@ -1,8 +1,12 @@
-/* =====================================================
+
+/* =========================================================
    AYNA BOOK — MAIN APPLICATION
-   Firebase SDK 13.5.0
    File: app.js
-===================================================== */
+   Firebase SDK: 13.5.0
+   Hosting: GitHub Pages
+   Database: Firebase Realtime Database
+   Storage: Firebase Storage
+========================================================= */
 
 import {
   auth,
@@ -25,6 +29,7 @@ import {
   ref,
   push,
   set,
+  get,
   onValue,
   query,
   orderByChild,
@@ -38,9 +43,9 @@ import {
   getDownloadURL
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
-/* =====================================================
-   1. SETTINGS
-===================================================== */
+/* =========================================================
+   1. APP SETTINGS
+========================================================= */
 
 const APP_NAME = "AYNA BOOK";
 
@@ -73,13 +78,15 @@ const VIDEO_TYPES = [
 let currentUser = null;
 let authMode = "login";
 let selectedFiles = [];
+
 let feedUnsubscribe = null;
 let profileUnsubscribe = null;
+
 let objectUrls = [];
 
-/* =====================================================
+/* =========================================================
    2. DOM HELPERS
-===================================================== */
+========================================================= */
 
 const $ = (id) => document.getElementById(id);
 
@@ -106,6 +113,7 @@ function setLoading(button, loading, normalText) {
   if (!button) return;
 
   button.disabled = loading;
+
   button.textContent = loading
     ? "অপেক্ষা করুন..."
     : normalText;
@@ -118,16 +126,22 @@ function waitForFirebase() {
   ]);
 }
 
-/* =====================================================
-   3. BANGLADESH CLOCK
-===================================================== */
+function setText(id, value) {
+  const element = $(id);
+
+  if (element) {
+    element.textContent = value;
+  }
+}
+
+/* =========================================================
+   3. DHAKA CLOCK
+========================================================= */
 
 function updateClock() {
   const clock = $("aynaClock");
 
   if (!clock) return;
-
-  const now = new Date();
 
   clock.textContent = new Intl.DateTimeFormat(
     "en-GB",
@@ -138,26 +152,28 @@ function updateClock() {
       second: "2-digit",
       hour12: true
     }
-  ).format(now);
+  ).format(new Date());
 }
 
 updateClock();
 setInterval(updateClock, 1000);
 
-/* =====================================================
+/* =========================================================
    4. INTERNET STATUS
-===================================================== */
+========================================================= */
 
 function updateNetworkStatus() {
   const status = $("headerStatus");
 
   if (!status) return;
 
-  status.textContent = navigator.onLine
+  const online = navigator.onLine;
+
+  status.textContent = online
     ? "ONLINE"
     : "OFFLINE";
 
-  status.style.color = navigator.onLine
+  status.style.color = online
     ? "#83E39A"
     : "#FF7777";
 }
@@ -167,9 +183,82 @@ window.addEventListener("offline", updateNetworkStatus);
 
 updateNetworkStatus();
 
-/* =====================================================
-   5. AUTH MODAL
-===================================================== */
+/* =========================================================
+   5. GENERATE AYNA ID
+   Format: AYNA-XXXXXXXXXXXX
+   12 uppercase hexadecimal characters
+========================================================= */
+
+function generateAynaId() {
+  const bytes = new Uint8Array(6);
+
+  crypto.getRandomValues(bytes);
+
+  const code = Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+
+  return `AYNA-${code}`;
+}
+
+/* =========================================================
+   6. RESERVE UNIQUE AYNA ID
+   The aynaIds database rule must allow a user to create
+   an unused ID whose value is their own Firebase UID.
+========================================================= */
+
+async function reserveAynaId(uid) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const aynaId = generateAynaId();
+
+    const idReference = ref(
+      database,
+      `aynaIds/${aynaId}`
+    );
+
+    try {
+      const existing = await get(idReference);
+
+      if (existing.exists()) {
+        continue;
+      }
+
+      await set(idReference, uid);
+
+      return aynaId;
+
+    } catch (error) {
+      console.error("AYNA ID reservation error:", error);
+
+      /*
+       * If the ID already exists, another attempt may work.
+       * If the problem is a database permission error,
+       * the next attempt will also fail.
+       */
+      if (
+        error.code === "PERMISSION_DENIED" ||
+        error.code === "permission-denied"
+      ) {
+        throw new Error(
+          "AYNA ID সংরক্ষণ করা যায়নি। Database Rules পরীক্ষা করুন।"
+        );
+      }
+
+      if (attempt === 4) {
+        throw error;
+      }
+    }
+  }
+
+  throw new Error(
+    "নতুন AYNA ID তৈরি করা যায়নি। আবার চেষ্টা করুন।"
+  );
+}
+
+/* =========================================================
+   7. AUTH MODAL
+========================================================= */
 
 function openAuthModal(mode = "login") {
   authMode = mode;
@@ -178,6 +267,7 @@ function openAuthModal(mode = "login") {
   const nameInput = $("authName");
   const termsRow = $("termsRow");
   const termsCheckbox = $("termsAccepted");
+
   const title = $("authTitle");
   const submit = $("authSubmit");
   const switchButton = $("switchAuth");
@@ -217,16 +307,12 @@ function openAuthModal(mode = "login") {
 
   showAuthMessage("");
 
-  if (isRegister) {
-    $("authPassword")?.setAttribute(
-      "autocomplete",
-      "new-password"
-    );
-  } else {
-    $("authPassword")?.setAttribute(
-      "autocomplete",
-      "current-password"
-    );
+  const password = $("authPassword");
+
+  if (password) {
+    password.autocomplete = isRegister
+      ? "new-password"
+      : "current-password";
   }
 }
 
@@ -234,9 +320,129 @@ function closeAuthModal() {
   hide($("authModal"), true);
 }
 
-/* =====================================================
-   6. REGISTRATION AND LOGIN
-===================================================== */
+/* =========================================================
+   8. AUTH ERROR MESSAGES
+========================================================= */
+
+function getAuthErrorMessage(error) {
+  const messages = {
+    "auth/email-already-in-use":
+      "এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি হয়েছে।",
+
+    "auth/invalid-email":
+      "সঠিক ইমেইল ঠিকানা লিখুন।",
+
+    "auth/weak-password":
+      "আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।",
+
+    "auth/invalid-credential":
+      "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/user-disabled":
+      "এই অ্যাকাউন্টটি নিষ্ক্রিয়।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।",
+
+    "auth/operation-not-allowed":
+      "Firebase Console-এ Email/Password Authentication চালু করুন।",
+
+    "PERMISSION_DENIED":
+      "Firebase Database Rules অনুমতি দিচ্ছে না।",
+
+    "permission-denied":
+      "Firebase Database Rules অনুমতি দিচ্ছে না।"
+  };
+
+  return messages[error.code] ||
+    error.message ||
+    "অজানা সমস্যা হয়েছে।";
+}
+
+/* =========================================================
+   9. REGISTRATION
+========================================================= */
+
+async function registerAccount(email, password, fullName) {
+  const credential =
+    await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+  const user = credential.user;
+
+  await updateProfile(user, {
+    displayName: fullName
+  });
+
+  /*
+   * Reserve a unique AYNA ID before writing the profile.
+   */
+  let aynaId = null;
+
+  try {
+    aynaId = await reserveAynaId(user.uid);
+
+    const userData = {
+      uid: user.uid,
+      aynaId,
+      fullName,
+      email: user.email,
+      accountType: "personal",
+      plan: "free",
+      status: "active",
+      emailVerified: false,
+      createdAt: serverTimestamp()
+    };
+
+    await set(
+      ref(database, `users/${user.uid}`),
+      userData
+    );
+
+    await sendEmailVerification(user);
+
+    return {
+      user,
+      aynaId
+    };
+
+  } catch (error) {
+    /*
+     * If the profile write fails after reserving the ID,
+     * attempt to release the reserved ID.
+     */
+    if (aynaId) {
+      try {
+        await set(
+          ref(database, `aynaIds/${aynaId}`),
+          null
+        );
+      } catch (cleanupError) {
+        console.error(
+          "AYNA ID cleanup failed:",
+          cleanupError
+        );
+      }
+    }
+
+    /*
+     * Firebase Authentication account creation cannot
+     * be rolled back reliably from this browser code.
+     * The account may exist even if profile creation failed.
+     */
+    throw error;
+  }
+}
+
+/* =========================================================
+   10. LOGIN AND REGISTRATION FORM
+========================================================= */
 
 async function handleAuthSubmit(event) {
   event.preventDefault();
@@ -248,8 +454,11 @@ async function handleAuthSubmit(event) {
     .toLowerCase();
 
   const password = $("authPassword")?.value || "";
+
   const fullName = $("authName")?.value.trim() || "";
-  const termsAccepted = $("termsAccepted")?.checked;
+
+  const termsAccepted =
+    $("termsAccepted")?.checked || false;
 
   if (!email || !password) {
     showAuthMessage(
@@ -276,6 +485,14 @@ async function handleAuthSubmit(event) {
       return;
     }
 
+    if (fullName.length > 80) {
+      showAuthMessage(
+        "নাম সর্বোচ্চ ৮০ অক্ষরের মধ্যে লিখুন।",
+        "error"
+      );
+      return;
+    }
+
     if (!termsAccepted) {
       showAuthMessage(
         "Terms ও Privacy Policy-তে সম্মতি দিন।",
@@ -295,46 +512,21 @@ async function handleAuthSubmit(event) {
     await waitForFirebase();
 
     if (authMode === "register") {
-      const credential =
-        await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-      const user = credential.user;
-
-      await updateProfile(user, {
-        displayName: fullName
-      });
-
-      const userData = {
-        uid: user.uid,
-        fullName,
-        email: user.email,
-        accountType: "personal",
-        plan: "free",
-        status: "active",
-        emailVerified: false,
-        createdAt: serverTimestamp()
-      };
-
-      await set(
-        ref(database, `users/${user.uid}`),
-        userData
+      const result = await registerAccount(
+        email,
+        password,
+        fullName
       );
 
-      await sendEmailVerification(user);
-
       showAuthMessage(
-        "অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইল যাচাই করুন।",
+        `অ্যাকাউন্ট তৈরি হয়েছে। আপনার AYNA ID: ${result.aynaId}`,
         "success"
       );
 
       closeAuthModal();
 
       notify(
-        "আপনার Personal Free Account তৈরি হয়েছে। ইমেইল যাচাই করুন।"
+        `আপনার Personal Free Account তৈরি হয়েছে।\n\nAYNA ID: ${result.aynaId}\n\nইমেইল যাচাই করুন।`
       );
 
     } else {
@@ -350,40 +542,13 @@ async function handleAuthSubmit(event) {
     }
 
   } catch (error) {
-    console.error("AYNA Authentication Error:", error);
-
-    const errorMessages = {
-      "auth/email-already-in-use":
-        "এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি হয়েছে।",
-
-      "auth/invalid-email":
-        "সঠিক ইমেইল ঠিকানা লিখুন।",
-
-      "auth/weak-password":
-        "আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।",
-
-      "auth/invalid-credential":
-        "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
-
-      "auth/user-disabled":
-        "এই অ্যাকাউন্টটি নিষ্ক্রিয়।",
-
-      "auth/network-request-failed":
-        "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-      "auth/too-many-requests":
-        "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।",
-
-      "auth/operation-not-allowed":
-        "Firebase Console-এ Email/Password Authentication চালু করুন।",
-
-      "permission-denied":
-        "Firebase Database Rules অনুমতি দিচ্ছে না।"
-    };
+    console.error(
+      "AYNA Authentication Error:",
+      error
+    );
 
     showAuthMessage(
-      errorMessages[error.code] ||
-      `সমস্যা হয়েছে: ${error.message}`,
+      getAuthErrorMessage(error),
       "error"
     );
 
@@ -392,9 +557,9 @@ async function handleAuthSubmit(event) {
   }
 }
 
-/* =====================================================
-   7. USER INTERFACE
-===================================================== */
+/* =========================================================
+   11. USER INTERFACE
+========================================================= */
 
 function updateUserInterface(user) {
   currentUser = user;
@@ -408,51 +573,76 @@ function updateUserInterface(user) {
     hide(registerButton, true);
     hide(logoutButton, false);
 
-    $("welcomeTitle").textContent =
-      user.displayName || "AYNA BOOK USER";
+    setText(
+      "welcomeTitle",
+      user.displayName || "AYNA BOOK USER"
+    );
 
-    $("accountStatus").textContent =
+    setText(
+      "accountStatus",
       user.emailVerified
         ? "VERIFIED ACCOUNT"
-        : "EMAIL VERIFICATION PENDING";
-
-    $("accountNumber").textContent =
-      "USER ID: " + user.uid;
+        : "EMAIL VERIFICATION PENDING"
+    );
 
     loadUserProfile(user.uid);
+
+    startFeedListener();
 
   } else {
     hide(loginButton, false);
     hide(registerButton, false);
     hide(logoutButton, true);
 
-    $("welcomeTitle").textContent =
-      "WELCOME TO AYNA BOOK";
+    setText(
+      "welcomeTitle",
+      "WELCOME TO AYNA BOOK"
+    );
 
-    $("accountStatus").textContent =
-      "Login করুন অথবা Personal Free Account তৈরি করুন।";
+    setText(
+      "accountStatus",
+      "Login করুন অথবা Personal Free Account তৈরি করুন।"
+    );
 
-    $("accountNumber").textContent = "";
+    setText("accountNumber", "");
 
-    $("profilePhoto").src =
-      "https://placehold.co/200x200/000000/FFD700?text=AYNA";
+    const photo = $("profilePhoto");
 
-    if (profileUnsubscribe) {
-      profileUnsubscribe();
-      profileUnsubscribe = null;
+    if (photo) {
+      photo.src =
+        "https://placehold.co/200x200/000000/FFD700?text=AYNA";
+    }
+
+    stopProfileListener();
+    stopFeedListener();
+
+    const feed = $("feed");
+
+    if (feed) {
+      feed.replaceChildren();
+
+      const message = document.createElement("p");
+      message.className = "empty-feed";
+      message.textContent = "Feed দেখতে Login করুন।";
+
+      feed.appendChild(message);
     }
   }
 }
 
-/* =====================================================
-   8. PROFILE LISTENER
-===================================================== */
+/* =========================================================
+   12. PROFILE LISTENER
+========================================================= */
 
-function loadUserProfile(uid) {
+function stopProfileListener() {
   if (profileUnsubscribe) {
     profileUnsubscribe();
     profileUnsubscribe = null;
   }
+}
+
+function loadUserProfile(uid) {
+  stopProfileListener();
 
   const userReference = ref(
     database,
@@ -466,18 +656,33 @@ function loadUserProfile(uid) {
 
       const profile = snapshot.val();
 
-      $("welcomeTitle").textContent =
+      setText(
+        "welcomeTitle",
         profile.fullName ||
         currentUser?.displayName ||
-        "AYNA BOOK USER";
+        "AYNA BOOK USER"
+      );
 
-      $("accountStatus").textContent =
+      setText(
+        "accountNumber",
+        profile.aynaId
+          ? `AYNA ID: ${profile.aynaId}`
+          : "AYNA ID তৈরি হয়নি"
+      );
+
+      setText(
+        "accountStatus",
         currentUser?.emailVerified
           ? "VERIFIED ACCOUNT"
-          : "EMAIL VERIFICATION PENDING";
+          : "EMAIL VERIFICATION PENDING"
+      );
 
       if (profile.photoURL) {
-        $("profilePhoto").src = profile.photoURL;
+        const photo = $("profilePhoto");
+
+        if (photo) {
+          photo.src = profile.photoURL;
+        }
       }
     },
     (error) => {
@@ -486,23 +691,28 @@ function loadUserProfile(uid) {
   );
 }
 
-/* =====================================================
-   9. LOGOUT
-===================================================== */
+/* =========================================================
+   13. LOGOUT
+========================================================= */
 
 async function logout() {
   try {
     await signOut(auth);
+
     notify("আপনি সফলভাবে Logout করেছেন।");
+
   } catch (error) {
     console.error("Logout Error:", error);
-    notify("Logout করা যায়নি: " + error.message);
+
+    notify(
+      "Logout করা যায়নি: " + error.message
+    );
   }
 }
 
-/* =====================================================
-   10. FILE VALIDATION
-===================================================== */
+/* =========================================================
+   14. FILE VALIDATION
+========================================================= */
 
 function validateFile(file) {
   if (IMAGE_TYPES.includes(file.type)) {
@@ -526,16 +736,21 @@ function validateFile(file) {
   return "এই ফাইলের ধরন সমর্থিত নয়।";
 }
 
-/* =====================================================
-   11. MEDIA PREVIEW
-===================================================== */
+/* =========================================================
+   15. MEDIA PREVIEW CLEANUP
+========================================================= */
 
-function clearMediaPreview() {
+function revokeObjectUrls() {
   objectUrls.forEach((url) => {
     URL.revokeObjectURL(url);
   });
 
   objectUrls = [];
+}
+
+function clearMediaPreview() {
+  revokeObjectUrls();
+
   selectedFiles = [];
 
   $("selectedMedia")?.replaceChildren();
@@ -545,28 +760,32 @@ function clearMediaPreview() {
     "audioInput",
     "videoInput"
   ].forEach((id) => {
-    if ($(id)) $(id).value = "";
+    if ($(id)) {
+      $(id).value = "";
+    }
   });
 }
+
+/* =========================================================
+   16. MEDIA PREVIEW
+========================================================= */
 
 function renderMediaPreview() {
   const preview = $("selectedMedia");
 
   if (!preview) return;
 
+  revokeObjectUrls();
+
   preview.replaceChildren();
-
-  objectUrls.forEach((url) => {
-    URL.revokeObjectURL(url);
-  });
-
-  objectUrls = [];
 
   selectedFiles.forEach((file, index) => {
     const wrapper = document.createElement("div");
+
     wrapper.className = "media-preview-item";
 
     const url = URL.createObjectURL(file);
+
     objectUrls.push(url);
 
     let media;
@@ -574,9 +793,11 @@ function renderMediaPreview() {
     if (file.type.startsWith("image/")) {
       media = document.createElement("img");
       media.alt = "Selected image";
+
     } else if (file.type.startsWith("video/")) {
       media = document.createElement("video");
       media.controls = true;
+
     } else {
       media = document.createElement("audio");
       media.controls = true;
@@ -585,6 +806,7 @@ function renderMediaPreview() {
     media.src = url;
 
     const remove = document.createElement("button");
+
     remove.type = "button";
     remove.textContent = "REMOVE";
 
@@ -594,15 +816,28 @@ function renderMediaPreview() {
     });
 
     wrapper.append(media, remove);
+
     preview.appendChild(wrapper);
   });
 }
 
-function handleFileSelection(event) {
-  const files = Array.from(event.target.files || []);
+/* =========================================================
+   17. FILE SELECTION
+========================================================= */
 
-  if (selectedFiles.length + files.length > MAX_FILES_PER_POST) {
-    notify("একটি পোস্টে সর্বোচ্চ ৫টি ফাইল দেওয়া যাবে।");
+function handleFileSelection(event) {
+  const files = Array.from(
+    event.target.files || []
+  );
+
+  if (
+    selectedFiles.length + files.length >
+    MAX_FILES_PER_POST
+  ) {
+    notify(
+      "একটি পোস্টে সর্বোচ্চ ৫টি ফাইল দেওয়া যাবে।"
+    );
+
     event.target.value = "";
     return;
   }
@@ -621,21 +856,31 @@ function handleFileSelection(event) {
 
   renderMediaPreview();
 
-  // একই ফাইল পুনরায় নির্বাচন করার সুযোগ
   event.target.value = "";
 }
 
-/* =====================================================
-   12. FILE UPLOAD
-===================================================== */
+/* =========================================================
+   18. SAFE FILE NAME
+========================================================= */
 
 function safeFileName(file) {
   const extension = file.name.includes(".")
     ? file.name.split(".").pop().toLowerCase()
     : "file";
 
-  return `${crypto.randomUUID()}.${extension}`;
+  const randomName =
+    typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : Array.from(
+          crypto.getRandomValues(new Uint8Array(16))
+        ).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+  return `${randomName}.${extension}`;
 }
+
+/* =========================================================
+   19. UPLOAD MEDIA TO FIREBASE STORAGE
+========================================================= */
 
 async function uploadMedia(file, uid, postId) {
   const fileName = safeFileName(file);
@@ -660,13 +905,23 @@ async function uploadMedia(file, uid, postId) {
     }
   );
 
-  const url = await getDownloadURL(result.ref);
+  const url = await getDownloadURL(
+    result.ref
+  );
 
   let type = "unknown";
 
-  if (file.type.startsWith("image/")) type = "image";
-  if (file.type.startsWith("audio/")) type = "audio";
-  if (file.type.startsWith("video/")) type = "video";
+  if (file.type.startsWith("image/")) {
+    type = "image";
+  }
+
+  if (file.type.startsWith("audio/")) {
+    type = "audio";
+  }
+
+  if (file.type.startsWith("video/")) {
+    type = "video";
+  }
 
   return {
     type,
@@ -678,9 +933,9 @@ async function uploadMedia(file, uid, postId) {
   };
 }
 
-/* =====================================================
-   13. PUBLISH POST
-===================================================== */
+/* =========================================================
+   20. PUBLISH POST
+========================================================= */
 
 async function publishPost() {
   if (!currentUser) {
@@ -694,7 +949,7 @@ async function publishPost() {
     return;
   }
 
-  const text = $("postText").value.trim();
+  const text = $("postText")?.value.trim() || "";
 
   if (!text && selectedFiles.length === 0) {
     notify("লেখা অথবা মিডিয়া ফাইল যোগ করুন।");
@@ -720,7 +975,9 @@ async function publishPost() {
     const postId = postReference.key;
 
     if (!postId) {
-      throw new Error("Post ID তৈরি করা যায়নি।");
+      throw new Error(
+        "Post ID তৈরি করা যায়নি।"
+      );
     }
 
     const uploadedMedia = [];
@@ -739,7 +996,8 @@ async function publishPost() {
       postId,
       uid: currentUser.uid,
       authorName:
-        currentUser.displayName || "AYNA BOOK USER",
+        currentUser.displayName ||
+        "AYNA BOOK USER",
       text,
       media: uploadedMedia,
       status: "published",
@@ -748,7 +1006,9 @@ async function publishPost() {
 
     await set(postReference, postData);
 
-    $("postText").value = "";
+    if ($("postText")) {
+      $("postText").value = "";
+    }
 
     clearMediaPreview();
 
@@ -760,7 +1020,8 @@ async function publishPost() {
     console.error("Publish Error:", error);
 
     notify(
-      "পোস্ট প্রকাশ করা যায়নি: " + error.message
+      "পোস্ট প্রকাশ করা যায়নি: " +
+      getAuthErrorMessage(error)
     );
 
   } finally {
@@ -768,9 +1029,9 @@ async function publishPost() {
   }
 }
 
-/* =====================================================
-   14. POST MEDIA ELEMENT
-===================================================== */
+/* =========================================================
+   21. CREATE POST MEDIA ELEMENT
+========================================================= */
 
 function createPostMedia(media) {
   if (!media || !media.url) return null;
@@ -800,23 +1061,28 @@ function createPostMedia(media) {
   return element;
 }
 
-/* =====================================================
-   15. RENDER POST
-===================================================== */
+/* =========================================================
+   22. RENDER POST
+========================================================= */
 
 function renderPost(post) {
   const article = document.createElement("article");
+
   article.className = "post-card";
 
   const author = document.createElement("h3");
+
   author.textContent =
     post.authorName || "AYNA BOOK USER";
 
   const content = document.createElement("p");
+
   content.textContent = post.text || "";
   content.style.whiteSpace = "pre-wrap";
 
-  const mediaContainer = document.createElement("div");
+  const mediaContainer =
+    document.createElement("div");
+
   mediaContainer.className = "post-media";
 
   if (Array.isArray(post.media)) {
@@ -830,6 +1096,7 @@ function renderPost(post) {
   }
 
   const footer = document.createElement("small");
+
   footer.textContent = "AYNA BOOK";
 
   article.append(
@@ -842,12 +1109,23 @@ function renderPost(post) {
   return article;
 }
 
-/* =====================================================
-   16. GLOBAL FEED
-===================================================== */
+/* =========================================================
+   23. GLOBAL FEED
+   Only authenticated users can read the feed with the
+   current private Database Rules.
+========================================================= */
+
+function stopFeedListener() {
+  if (feedUnsubscribe) {
+    feedUnsubscribe();
+    feedUnsubscribe = null;
+  }
+}
 
 function startFeedListener() {
-  if (feedUnsubscribe) return;
+  if (!currentUser || feedUnsubscribe) {
+    return;
+  }
 
   const feed = $("feed");
 
@@ -866,8 +1144,10 @@ function startFeedListener() {
 
       if (!snapshot.exists()) {
         const empty = document.createElement("p");
+
         empty.className = "empty-feed";
         empty.textContent = "এখনো কোনো পোস্ট নেই।";
+
         feed.appendChild(empty);
         return;
       }
@@ -881,18 +1161,26 @@ function startFeedListener() {
       posts.reverse();
 
       posts.forEach((post) => {
-        if (post && post.status === "published") {
-          feed.appendChild(renderPost(post));
+        if (
+          post &&
+          post.status === "published"
+        ) {
+          feed.appendChild(
+            renderPost(post)
+          );
         }
       });
     },
     (error) => {
       console.error("Feed Error:", error);
 
-      feedUnsubscribe = null;
+      stopFeedListener();
 
-      const message = document.createElement("p");
+      const message =
+        document.createElement("p");
+
       message.className = "empty-feed";
+
       message.textContent =
         "Feed লোড করা যায়নি। Database Rules পরীক্ষা করুন।";
 
@@ -901,9 +1189,9 @@ function startFeedListener() {
   );
 }
 
-/* =====================================================
-   17. POST COMPOSER
-===================================================== */
+/* =========================================================
+   24. POST COMPOSER
+========================================================= */
 
 function openComposer() {
   if (!currentUser) {
@@ -928,16 +1216,18 @@ function closeComposer() {
 }
 
 function toggleComposer() {
-  if ($("composer")?.classList.contains("hidden")) {
+  if (
+    $("composer")?.classList.contains("hidden")
+  ) {
     openComposer();
   } else {
     closeComposer();
   }
 }
 
-/* =====================================================
-   18. SETTINGS MENU
-===================================================== */
+/* =========================================================
+   25. SETTINGS MENU
+========================================================= */
 
 function toggleMenu() {
   $("settingsMenu")?.classList.toggle("hidden");
@@ -947,9 +1237,9 @@ function closeMenu() {
   hide($("settingsMenu"), true);
 }
 
-/* =====================================================
-   19. FEATURE NAVIGATION
-===================================================== */
+/* =========================================================
+   26. FEATURE NAVIGATION
+========================================================= */
 
 function handleFeature(feature) {
   switch (feature) {
@@ -976,36 +1266,50 @@ function handleFeature(feature) {
 
     case "live":
       notify(
-        "Live Video এখনো চালু হয়নি। এর জন্য আলাদা নিরাপদ streaming service প্রয়োজন।"
+        "Live Video চালু করতে LiveKit সার্ভার ও credentials প্রয়োজন।"
       );
       break;
 
     case "messenger":
-      notify("Messenger ফিচার এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "Messenger ফিচার এখনো সম্পূর্ণ সংযুক্ত করা হয়নি।"
+      );
       break;
 
     case "friends":
-      notify("Friends ফিচার এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "Friends ফিচার এখনো সম্পূর্ণ সংযুক্ত করা হয়নি।"
+      );
       break;
 
     case "stories":
-      notify("Stories ফিচার এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "Stories ফিচার এখনো সম্পূর্ণ সংযুক্ত করা হয়নি।"
+      );
       break;
 
     case "groups":
-      notify("Global Groups ফিচার এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "Global Groups ফিচার এখনো সম্পূর্ণ সংযুক্ত করা হয়নি।"
+      );
       break;
 
     case "education":
-      notify("Education বিভাগ এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "Education বিভাগ এখনো সম্পূর্ণ সংযুক্ত করা হয়নি।"
+      );
       break;
 
     case "news":
-      notify("World News বিভাগ এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "World News বিভাগ এখনো সম্পূর্ণ সংযুক্ত করা হয়নি।"
+      );
       break;
 
     case "ai":
-      notify("AYNA AI এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "AYNA AI এখনো সংযুক্ত করা হয়নি।"
+      );
       break;
 
     case "settings":
@@ -1016,7 +1320,10 @@ function handleFeature(feature) {
       if (!currentUser) {
         openAuthModal("login");
       } else {
-        notify("আপনার Profile: " + currentUser.displayName);
+        notify(
+          "আপনার Profile: " +
+          (currentUser.displayName || "AYNA BOOK USER")
+        );
       }
       break;
 
@@ -1027,25 +1334,33 @@ function handleFeature(feature) {
       break;
 
     case "saved":
-      notify("Saved Posts ফিচার এখনো তৈরি হয়নি।");
+      notify(
+        "Saved Posts ফিচার এখনো তৈরি হয়নি।"
+      );
       break;
 
     case "privacy":
-      notify("Privacy & Security সেটিংস পরবর্তী ধাপে তৈরি হবে।");
+      notify(
+        "Privacy & Security সেটিংস পরবর্তী ধাপে তৈরি হবে।"
+      );
       break;
 
     case "help":
-      notify("Help Center পরবর্তী ধাপে তৈরি হবে।");
+      notify(
+        "Help Center পরবর্তী ধাপে তৈরি হবে।"
+      );
       break;
 
     default:
-      notify("এই ফিচারটি এখনো সংযুক্ত করা হয়নি।");
+      notify(
+        "এই ফিচারটি এখনো সংযুক্ত করা হয়নি।"
+      );
   }
 }
 
-/* =====================================================
-   20. EVENT LISTENERS
-===================================================== */
+/* =========================================================
+   27. EVENT LISTENERS
+========================================================= */
 
 function bindEvents() {
   $("loginButton")?.addEventListener(
@@ -1140,9 +1455,9 @@ function bindEvents() {
   });
 }
 
-/* =====================================================
-   21. START APPLICATION
-===================================================== */
+/* =========================================================
+   28. START APPLICATION
+========================================================= */
 
 async function startApplication() {
   try {
@@ -1150,16 +1465,25 @@ async function startApplication() {
 
     await waitForFirebase();
 
-    onAuthStateChanged(auth, (user) => {
-      updateUserInterface(user);
-    });
+    onAuthStateChanged(
+      auth,
+      (user) => {
+        updateUserInterface(user);
+      },
+      (error) => {
+        console.error(
+          "Authentication State Error:",
+          error
+        );
 
-    // Public feed দেখতে Database Rules-এ public read
-    // অনুমতি থাকতে হবে।
-    startFeedListener();
+        notify(
+          "Login অবস্থা যাচাই করা যায়নি। Firebase পরীক্ষা করুন।"
+        );
+      }
+    );
 
     console.info(
-      `${APP_NAME} successfully initialized.`
+      `${APP_NAME} initialized.`
     );
 
   } catch (error) {
@@ -1176,6 +1500,6 @@ async function startApplication() {
 
 startApplication();
 
-/* =====================================================
+/* =========================================================
    END OF AYNA BOOK APP.JS
-===================================================== */
+========================================================= */
