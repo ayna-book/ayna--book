@@ -2,36 +2,55 @@
 /* =====================================================
    AYNA BOOK — SERVICE WORKER
    File: sw.js
+   Cache Version: v2
 ===================================================== */
 
 "use strict";
 
-const CACHE_NAME = "ayna-book-cache-v1";
+const CACHE_NAME = "ayna-book-cache-v2";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
+  "./firebase.js",
   "./app.js",
+  "./register.js",
+  "./login.js",
   "./starlink.js",
+  "./manifest.webmanifest",
   "./assets/default-profile.svg"
 ];
 
-/* INSTALL */
+/* =====================================================
+   INSTALL
+===================================================== */
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
+      const results = await Promise.allSettled(
         APP_FILES.map((file) => cache.add(file))
       );
 
-      return self.skipWaiting();
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          console.warn(
+            "AYNA cache file failed:",
+            APP_FILES[index],
+            result.reason
+          );
+        }
+      });
+
+      await self.skipWaiting();
     })
   );
 });
 
-/* ACTIVATE */
+/* =====================================================
+   ACTIVATE
+===================================================== */
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -47,7 +66,9 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* FETCH */
+/* =====================================================
+   FETCH
+===================================================== */
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -56,19 +77,27 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  /* Do not intercept external Firebase or other services. */
+  /*
+   * Firebase and external services are not intercepted.
+   */
+
   if (url.origin !== self.location.origin) return;
 
-  /* Network-first for navigation pages. */
+  /*
+   * Network-first for HTML navigation.
+   */
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
+          if (response.ok) {
+            const copy = response.clone();
 
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, copy);
-          });
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, copy);
+            });
+          }
 
           return response;
         })
@@ -84,7 +113,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* Cache-first for same-origin static files. */
+  /*
+   * Cache-first for local static files.
+   */
+
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
