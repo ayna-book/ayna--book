@@ -1,10 +1,5 @@
 
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-
-import {
-  getAnalytics,
-  isSupported
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
 import {
   getAuth,
@@ -20,9 +15,17 @@ import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
-// AYNA BOOK Firebase Configuration
+import {
+  getAnalytics,
+  isSupported
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+
+// ===================================
+// AYNA BOOK FIREBASE CONFIGURATION
+// ===================================
+
 const firebaseConfig = {
-  apiKey: "YOUR_EXISTING_FIREBASE_API_KEY",
+  apiKey: "আপনার-Firebase-API-KEY",
   authDomain: "ayna-book.firebaseapp.com",
   databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
@@ -32,26 +35,43 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// Initialize Firebase once
-export const app = getApps().length
-  ? getApp()
-  : initializeApp(firebaseConfig);
+// ===================================
+// INITIALIZE FIREBASE
+// ===================================
 
-// Firebase Services
-export const auth = getAuth(app);
-export const database = getDatabase(app);
-export const storage = getStorage(app);
+const app = initializeApp(firebaseConfig);
 
-// Authentication persistence
-export const authPersistenceReady = setPersistence(
+// ===================================
+// AUTHENTICATION
+// ===================================
+
+const auth = getAuth(app);
+
+// Keep login active between browser sessions
+const authReady = setPersistence(
   auth,
   browserLocalPersistence
 );
 
-// Analytics (browser-supported environments only)
-export let analytics = null;
+// ===================================
+// REALTIME DATABASE
+// ===================================
 
-export const analyticsReady = isSupported()
+const database = getDatabase(app);
+
+// ===================================
+// FIREBASE STORAGE
+// ===================================
+
+const storage = getStorage(app);
+
+// ===================================
+// GOOGLE ANALYTICS
+// ===================================
+
+let analytics = null;
+
+const analyticsReady = isSupported()
   .then(supported => {
     if (supported) {
       analytics = getAnalytics(app);
@@ -62,3 +82,18 @@ export const analyticsReady = isSupported()
     console.warn("AYNA Analytics unavailable:", error);
     return null;
   });
+
+// ===================================
+// EXPORT ALL SERVICES
+// ===================================
+
+export {
+  app,
+  auth,
+  authReady,
+  database,
+  storage,
+  analytics,
+  analyticsReady,
+  firebaseConfig
+};
