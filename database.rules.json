@@ -12,15 +12,15 @@
         ".validate": "newData.hasChildren(['uid', 'aynaId', 'fullName', 'email', 'accountType', 'plan', 'status', 'createdAt'])",
 
         "uid": {
-          ".validate": "newData.isString() && newData.val() === $uid"
+          ".validate": "newData.isString() && newData.val() === auth.uid"
         },
 
         "aynaId": {
-          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[A-F0-9]{12}$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[A-Z2-9]{12}$/)"
         },
 
         "fullName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
         },
 
         "email": {
@@ -32,11 +32,11 @@
         },
 
         "plan": {
-          ".validate": "newData.val() === 'free'"
+          ".validate": "newData.val() === 'free' || newData.val() === 'business' || newData.val() === 'vip' || newData.val() === 'vvip'"
         },
 
         "status": {
-          ".validate": "newData.val() === 'active'"
+          ".validate": "newData.val() === 'active' || newData.val() === 'disabled'"
         },
 
         "emailVerified": {
@@ -47,10 +47,6 @@
           ".validate": "newData.isNumber()"
         },
 
-        "photoURL": {
-          ".validate": "newData.isString() && newData.val().length <= 2048"
-        },
-
         "$other": {
           ".validate": false
         }
@@ -58,8 +54,9 @@
     },
 
     "aynaIds": {
+      ".read": "auth != null",
+
       "$aynaId": {
-        ".read": "auth != null",
         ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
         ".validate": "newData.isString() && newData.val() === auth.uid"
       }
@@ -72,7 +69,7 @@
       "$postId": {
         ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid))",
 
-        ".validate": "newData.hasChildren(['postId', 'uid', 'authorName', 'text', 'media', 'status', 'createdAt'])",
+        ".validate": "newData.hasChildren(['postId', 'uid', 'authorName', 'text', 'status', 'createdAt'])",
 
         "postId": {
           ".validate": "newData.isString() && newData.val() === $postId"
@@ -83,11 +80,11 @@
         },
 
         "authorName": {
-          ".validate": "newData.isString() && newData.val().length <= 80"
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
         },
 
         "text": {
-          ".validate": "newData.isString() && newData.val().length <= 10000"
+          ".validate": "newData.isString() && newData.val().length <= 5000"
         },
 
         "status": {
@@ -99,7 +96,7 @@
         },
 
         "media": {
-          ".validate": "newData.isList() && newData.numChildren() <= 5",
+          ".validate": "newData.hasChildren() && newData.numChildren() <= 5",
 
           "$mediaId": {
             ".validate": "newData.hasChildren(['type', 'name', 'contentType', 'size', 'path', 'url'])",
@@ -121,11 +118,11 @@
             },
 
             "path": {
-              ".validate": "newData.isString() && newData.val().beginsWith('posts/' + auth.uid + '/' + $postId + '/')"
+              ".validate": "newData.isString() && newData.val().length <= 500"
             },
 
             "url": {
-              ".validate": "newData.isString() && newData.val().length <= 2048 && newData.val().beginsWith('https://')"
+              ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.+/)"
             },
 
             "$other": {
