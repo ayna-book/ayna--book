@@ -1,39 +1,28 @@
 
-/* =====================================================
-   AYNA BOOK — FIREBASE CONFIGURATION
-   FILE: firebase.js
-   FIREBASE SDK: 13.5.0
-   PLATFORM: GITHUB PAGES / WEB / ANDROID
-===================================================== */
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
-// Firebase App
 import {
-  initializeApp,
-  getApps,
-  getApp
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  getAnalytics,
+  isSupported
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
-// Firebase Authentication
 import {
-  getAuth
+  getAuth,
+  setPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-// Realtime Database
 import {
   getDatabase
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
-// Firebase Storage
 import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
-// =====================================================
-// FIREBASE PROJECT CONFIGURATION
-// =====================================================
-
-export const firebaseConfig = {
-  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+// AYNA BOOK Firebase Configuration
+const firebaseConfig = {
+  apiKey: "YOUR_EXISTING_FIREBASE_API_KEY",
   authDomain: "ayna-book.firebaseapp.com",
   databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
@@ -43,27 +32,33 @@ export const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-// =====================================================
-// INITIALIZE FIREBASE
-// =====================================================
-
+// Initialize Firebase once
 export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-// =====================================================
-// FIREBASE SERVICES
-// =====================================================
-
+// Firebase Services
 export const auth = getAuth(app);
-
 export const database = getDatabase(app);
-
 export const storage = getStorage(app);
 
-// =====================================================
-// CONNECTION STATUS
-// =====================================================
+// Authentication persistence
+export const authPersistenceReady = setPersistence(
+  auth,
+  browserLocalPersistence
+);
 
-console.log("AYNA BOOK Firebase initialized successfully.");
+// Analytics (browser-supported environments only)
+export let analytics = null;
 
+export const analyticsReady = isSupported()
+  .then(supported => {
+    if (supported) {
+      analytics = getAnalytics(app);
+    }
+    return analytics;
+  })
+  .catch(error => {
+    console.warn("AYNA Analytics unavailable:", error);
+    return null;
+  });
