@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AYNA BOOK - Firebase Test</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      text-align: center;
+      color: #FFD700;
+      padding: 20px 5px;
+      border-bottom: 2px solid #B8860B;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin: 5px;
+    }
+
+    .subtitle {
+      color: #ddd;
+      font-size: 12px;
+    }
+
+    .panel {
+      margin-top: 20px;
+      padding: 18px;
+      background: #111;
+      border: 1px solid #806500;
+      border-radius: 12px;
+    }
+
+    h2 {
+      color: #FFD700;
+      text-align: center;
+      font-size: 20px;
+    }
+
+    .test-item {
+      padding: 13px 5px;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .status {
+      color: #FFD700;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .success {
+      color: #00E676;
+    }
+
+    .error {
+      color: #FF5252;
+    }
+
+    .waiting {
+      color: #FFD700;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+      background: #FFD700;
+      color: #000;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+    }
+
+    #details {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #ddd;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>AYNA BOOK</h1>
+  <div class="subtitle">FIREBASE SYSTEM DIAGNOSTICS</div>
+</header>
+
+<div class="panel">
+  <h2>Firebase Test Report</h2>
+
+  <div class="test-item">
+    Firebase App
+    <span id="app" class="status waiting">পরীক্ষাধীন...</span>
+  </div>
+
+  <div class="test-item">
+    Authentication
+    <span id="auth" class="status waiting">পরীক্ষাধীন...</span>
+  </div>
+
+  <div class="test-item">
+    Auth Persistence
+    <span id="persistence" class="status waiting">পরীক্ষাধীন...</span>
+  </div>
+
+  <div class="test-item">
+    Realtime Database
+    <span id="database" class="status waiting">পরীক্ষাধীন...</span>
+  </div>
+
+  <div class="test-item">
+    Storage SDK
+    <span id="storage" class="status waiting">পরীক্ষাধীন...</span>
+  </div>
+
+  <div class="test-item">
+    Firestore SDK
+    <span id="firestore" class="status waiting">পরীক্ষাধীন...</span>
+  </div>
+
+  <div class="test-item">
+    Analytics
+    <span id="analytics" class="status waiting">পরীক্ষাধীন...</span>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>পরীক্ষার বিস্তারিত</h2>
+  <div id="details">পরীক্ষা শুরু হচ্ছে...</div>
+
+  <button onclick="location.reload()">
+    আবার পরীক্ষা করুন
+  </button>
+</div>
+
+<script type="module">
+
+function show(id, message, type = "waiting") {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.className = "status " + type;
+}
+
+function log(message) {
+  document.getElementById("details").textContent +=
+    "\n" + message;
+}
+
+async function runTest() {
+  try {
+    const fb = await import("./firebase.js");
+
+    show("app", "INITIALIZED", "success");
+    show("auth", fb.auth ? "READY" : "FAILED",
+      fb.auth ? "success" : "error");
+
+    show("storage", fb.storage ? "SDK READY" : "FAILED",
+      fb.storage ? "success" : "error");
+
+    show("firestore", fb.firestore ? "SDK READY" : "FAILED",
+      fb.firestore ? "success" : "error");
+
+    log("Firebase App: " + fb.app.name);
+
+    await fb.authReady;
+
+    show("persistence", "READY", "success");
+    log("Authentication persistence: READY");
+
+    // Realtime Database connection test
+    const { ref, onValue } =
+      await import(
+        "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js"
+      );
+
+    const connectedRef = ref(fb.database, ".info/connected");
+
+    let finished = false;
+
+    const unsubscribe = onValue(
+      connectedRef,
+      (snapshot) => {
+        if (finished) return;
+
+        if (snapshot.val() === true) {
+          finished = true;
+          show("database", "CONNECTED", "success");
+          log("Realtime Database: CONNECTED");
+          unsubscribe();
+        } else {
+          show("database", "DISCONNECTED", "error");
+          log("Realtime Database: DISCONNECTED");
+        }
+      },
+      (error) => {
+        finished = true;
+        show("database", "ERROR", "error");
+        log("Database error: " + error.message);
+        unsubscribe();
+      }
+    );
+
+    setTimeout(() => {
+      if (!finished) {
+        show("database", "TIMEOUT", "error");
+        log("Database connection timed out.");
+        unsubscribe();
+      }
+    }, 15000);
+
+    // Optional Analytics test
+    const analytics = await fb.analyticsReady;
+
+    show(
+      "analytics",
+      analytics ? "READY" : "UNAVAILABLE",
+      analytics ? "success" : "waiting"
+    );
+
+    log(
+      "Analytics: " +
+      (analytics ? "READY" : "NOT AVAILABLE")
+    );
+
+    log("Firebase initialization completed.");
+
+  } catch (error) {
+    show("app", "ERROR", "error");
+    log("ERROR: " + error.message);
+    console.error("AYNA Firebase Test:", error);
+  }
+}
+
+runTest();
+
+</script>
+
+</body>
+</html>
