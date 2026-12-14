@@ -1,7 +1,6 @@
 
 /* =====================================================
    AYNA BOOK — LOGIN MODULE
-   File: login.js
    Firebase SDK: 13.5.0
 ===================================================== */
 
@@ -9,11 +8,14 @@ import {
   signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-import { auth } from "./firebase.js";
+import {
+  auth
+} from "./firebase.js";
 
-/* Login */
-
-export async function loginAccount({ email, password }) {
+export async function loginAccount({
+  email,
+  password
+}) {
   const normalizedEmail = String(email || "")
     .trim()
     .toLowerCase();
@@ -21,11 +23,11 @@ export async function loginAccount({ email, password }) {
   const loginPassword = String(password || "");
 
   if (!normalizedEmail) {
-    throw new Error("Please enter your email address.");
+    throw new Error("আপনার ইমেইল লিখুন।");
   }
 
   if (!loginPassword) {
-    throw new Error("Please enter your password.");
+    throw new Error("আপনার পাসওয়ার্ড লিখুন।");
   }
 
   try {
@@ -42,25 +44,27 @@ export async function loginAccount({ email, password }) {
 
     const messages = {
       "auth/invalid-credential":
-        "Incorrect email or password.",
+        "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
 
       "auth/user-not-found":
-        "No account found with this email.",
+        "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
 
       "auth/wrong-password":
-        "Incorrect password.",
+        "পাসওয়ার্ড সঠিক নয়।",
 
       "auth/too-many-requests":
-        "Too many attempts. Please try again later.",
+        "অনেকবার চেষ্টা করা হয়েছে। পরে আবার চেষ্টা করুন।",
 
       "auth/network-request-failed":
-        "Network connection failed."
+        "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+      "auth/invalid-email":
+        "ইমেইল ঠিকানাটি সঠিক নয়।"
     };
 
     throw new Error(
       messages[error.code] ||
-      error.message ||
-      "Login failed."
+      "Login failed. Please try again."
     );
   }
 }
