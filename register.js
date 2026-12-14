@@ -1,7 +1,6 @@
 
 /* =====================================================
-   AYNA BOOK — REGISTRATION MODULE
-   File: register.js
+   AYNA BOOK — ACCOUNT REGISTRATION
    Firebase SDK: 13.5.0
 ===================================================== */
 
@@ -20,9 +19,12 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
-import { auth, database } from "./firebase.js";
+import {
+  auth,
+  database
+} from "./firebase.js";
 
-/* Generate a unique AYNA ID */
+/* Generate AYNA ID */
 
 function generateAynaId() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -39,18 +41,20 @@ function generateAynaId() {
   return `AYNA-${code}`;
 }
 
-/* Reserve AYNA ID safely */
+/* Reserve unique ID */
 
 async function reserveAynaId(uid) {
   for (let attempt = 0; attempt < 10; attempt++) {
     const candidate = generateAynaId();
-    const idRef = ref(database, `aynaIds/${candidate}`);
+
+    const idRef = ref(
+      database,
+      `aynaIds/${candidate}`
+    );
 
     const result = await runTransaction(
       idRef,
-      (existing) => {
-        return existing === null ? uid : undefined;
-      },
+      (existing) => existing === null ? uid : undefined,
       { applyLocally: false }
     );
 
@@ -59,10 +63,10 @@ async function reserveAynaId(uid) {
     }
   }
 
-  throw new Error("Unique AYNA ID could not be generated.");
+  throw new Error("Could not generate a unique AYNA ID.");
 }
 
-/* Registration */
+/* Register account */
 
 export async function registerAccount({
   fullName,
@@ -71,30 +75,33 @@ export async function registerAccount({
   termsAccepted
 }) {
   const name = String(fullName || "").trim();
+
   const normalizedEmail = String(email || "")
     .trim()
     .toLowerCase();
 
+  const safePassword = String(password || "");
+
   if (name.length < 2 || name.length > 100) {
-    throw new Error("Name must contain 2 to 100 characters.");
+    throw new Error("নাম ২ থেকে ১০০ অক্ষরের মধ্যে লিখুন।");
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-    throw new Error("Please enter a valid email address.");
+    throw new Error("সঠিক ইমেইল ঠিকানা লিখুন।");
   }
 
-  if (String(password || "").length < 8) {
-    throw new Error("Password must contain at least 8 characters.");
+  if (safePassword.length < 8 || safePassword.length > 50) {
+    throw new Error("পাসওয়ার্ড ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।");
   }
 
   if (!termsAccepted) {
-    throw new Error("Please accept the Terms and Privacy Policy.");
+    throw new Error("শর্তাবলি গ্রহণ করুন।");
   }
 
   const credential = await createUserWithEmailAndPassword(
     auth,
     normalizedEmail,
-    password
+    safePassword
   );
 
   const user = credential.user;
@@ -129,7 +136,7 @@ export async function registerAccount({
     profileSaved = true;
 
   } catch (error) {
-    console.error("Registration setup failed:", error);
+    console.error("Registration setup error:", error);
 
     const cleanupTasks = [];
 
@@ -150,26 +157,21 @@ export async function registerAccount({
     const cleanupResults = await Promise.allSettled(cleanupTasks);
 
     const cleanupFailed = cleanupResults.some(
-      (result) => result.status === "rejected"
+      result => result.status === "rejected"
     );
 
     if (cleanupFailed) {
-      console.error(
-        "Some registration cleanup operations failed."
+      throw new Error(
+        "Registration failed. Some account data may need administrator cleanup."
       );
     }
 
     throw new Error(
-      cleanupFailed
-        ? "Registration failed. Some account data may need administrator cleanup. " + error.message
-        : error.message || "Registration failed."
+      error.message || "Registration failed."
     );
   }
 
-  /*
-   * Email verification is separate from account creation.
-   * If sending fails, keep the account and AYNA ID.
-   */
+  /* Verification email */
 
   let verificationSent = true;
 
@@ -177,7 +179,7 @@ export async function registerAccount({
     await sendEmailVerification(user);
   } catch (error) {
     verificationSent = false;
-    console.warn("Verification email could not be sent:", error);
+    console.warn("Verification email failed:", error);
   }
 
   return {
