@@ -1,61 +1,82 @@
 
 /* =====================================================
-   AYNA BOOK — STARLINK STATUS CLIENT
+   AYNA BOOK — NETWORK MONITOR
    File: starlink.js
+   Compatible with app.js
 ===================================================== */
 
 "use strict";
 
-const STARLINK_API =
-  "http://127.0.0.1:8787/api/starlink/diagnostics";
-
-export async function checkStarlink() {
-  const status = document.getElementById("headerStatus");
-
-  if (status) {
-    status.textContent = "CHECKING STARLINK...";
-  }
-
-  try {
-    const response = await fetch(STARLINK_API, {
-      method: "GET",
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000)
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Starlink unavailable"
-      );
-    }
-
-    if (status) {
-      status.textContent = "STARLINK DEVICE CONNECTED";
-      status.dataset.network = "starlink-device";
-    }
-
-    return result;
-
-  } catch (error) {
-    if (status) {
-      status.textContent = "STARLINK DEVICE UNAVAILABLE";
-      status.dataset.network = "unavailable";
-    }
-
-    console.error("AYNA Starlink:", error);
-
-    return {
-      success: false,
-      message: error.message
-    };
-  }
+function getConnection() {
+  return navigator.connection ||
+    navigator.mozConnection ||
+    navigator.webkitConnection ||
+    null;
 }
 
-// Check when requested
-document.addEventListener("DOMContentLoaded", () => {
-  const button = document.getElementById("starlinkCheckButton");
+export function getNetworkInfo() {
+  const connection = getConnection();
 
-  button?.addEventListener("click", checkStarlink);
-});
+  return {
+    online: navigator.onLine,
+    type: connection?.type || "unknown",
+    effectiveType: connection?.effectiveType || "unknown",
+    downlink: connection?.downlink ?? null,
+    rtt: connection?.rtt ?? null,
+    saveData: connection?.saveData ?? false,
+    starlinkCompatible: true,
+    starlinkDeviceDetected: false,
+    checkedAt: new Date().toISOString()
+  };
+}
+
+export function startStarlinkMonitor(options = {}) {
+  const elementId = options.elementId || "headerStatus";
+  const statusElement = document.getElementById(elementId);
+
+  let stopped = false;
+
+  function refresh() {
+    if (stopped) return;
+
+    const info = getNetworkInfo();
+
+    if (statusElement) {
+      if (info.online) {
+        statusElement.textContent =
+          `ONLINE · ${info.type}`;
+
+        statusElement.style.color = "#4ADE80";
+        statusElement.dataset.network = "online";
+      } else {
+        statusElement.textContent = "OFFLINE";
+        statusElement.style.color = "#FF4545";
+        statusElement.dataset.network = "offline";
+      }
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("ayna:networkchange", {
+        detail: info
+      })
+    );
+  }
+
+  const connection = getConnection();
+
+  window.addEventListener("online", refresh);
+  window.addEventListener("offline", refresh);
+
+  connection?.addEventListener("change", refresh);
+
+  refresh();
+
+  return function stopStarlinkMonitor() {
+    stopped = true;
+
+    window.removeEventListener("online", refresh);
+    window.removeEventListener("offline", refresh);
+
+    connection?.removeEventListener("change", refresh);
+  };
+}
