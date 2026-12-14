@@ -7,7 +7,8 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+
+        ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.child('plan').val() === 'free' && newData.child('status').val() === 'active') || (data.exists() && newData.child('plan').val() === data.child('plan').val() && newData.child('status').val() === data.child('status').val() && newData.child('createdAt').val() === data.child('createdAt').val()))",
 
         ".validate": "newData.hasChildren(['uid', 'aynaId', 'fullName', 'email', 'accountType', 'plan', 'status', 'createdAt'])",
 
@@ -16,7 +17,7 @@
         },
 
         "aynaId": {
-          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[A-Z2-9]{12}$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}$/)"
         },
 
         "fullName": {
@@ -24,7 +25,7 @@
         },
 
         "email": {
-          ".validate": "newData.isString() && newData.val().length <= 254"
+          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 254"
         },
 
         "accountType": {
@@ -40,7 +41,7 @@
         },
 
         "emailVerified": {
-          ".validate": "newData.isBoolean()"
+          ".validate": "newData.isBoolean() && newData.val() === false"
         },
 
         "createdAt": {
@@ -58,6 +59,7 @@
 
       "$aynaId": {
         ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+
         ".validate": "newData.isString() && newData.val() === auth.uid"
       }
     },
