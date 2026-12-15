@@ -1,33 +1,32 @@
 
-/* =====================================================
-   AYNA BOOK — FIREBASE STORAGE SECURITY RULES
-   File: storage.rules
-===================================================== */
-
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
 
-    /*
-     * POST MEDIA
-     * Path:
-     * posts/{userId}/{postId}/{fileName}
-     */
-
-    match /posts/{userId}/{postId}/{fileName} {
-
-      /*
-       * Read:
-       * Authenticated users can view post media.
-       */
+    /* PROFILE PHOTOS */
+    match /profilePhotos/{userId}/{fileName} {
 
       allow read: if request.auth != null;
 
-      /*
-       * Create:
-       * Only the file owner can upload.
-       */
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType != null
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+
+      allow update: if false;
+
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    /* POST MEDIA */
+    match /posts/{userId}/{postId}/{fileName} {
+
+      allow read: if request.auth != null;
 
       allow create: if request.auth != null
         && request.auth.uid == userId
@@ -51,25 +50,13 @@ service firebase.storage {
           )
         );
 
-      /*
-       * Delete:
-       * Only the owner can delete.
-       */
+      allow update: if false;
 
       allow delete: if request.auth != null
         && request.auth.uid == userId;
-
-      /*
-       * File replacement is not allowed.
-       */
-
-      allow update: if false;
     }
 
-    /*
-     * DENY ALL OTHER PATHS
-     */
-
+    /* DENY ALL OTHER PATHS */
     match /{allPaths=**} {
       allow read, write: if false;
     }
