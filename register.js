@@ -1,260 +1,207 @@
 
-/* =====================================================
-   AYNA BOOK — SECURE ACCOUNT REGISTRATION
+/* =========================================================
+   AYNA BOOK — UNIFIED REGISTRATION
+   Version: 2.0.0
    Firebase SDK: 13.5.0
-   Unique AYNA ID reservation
-===================================================== */
+
+   Uses:
+   - app.js
+   - auth-engine.js
+   - user-engine.js
+
+   One Auth account + One AYNA ID + One user profile
+========================================================= */
 
 import {
-  auth,
-  database
-} from "./firebase.js";
+  aynaReady,
+  aynaAuth,
+  aynaUser
+} from './app.js';
 
-import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-  sendEmailVerification,
-  deleteUser
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+/* =========================================================
+   1. VALIDATE REGISTRATION INPUT
+========================================================= */
 
-import {
-  ref,
-  set,
-  get,
-  remove,
-  runTransaction,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-
-/* Generate a random AYNA ID */
-function generateAynaId() {
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-
-  const value = Array.from(bytes)
-    .map(byte => byte.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase()
-    .slice(0, 12);
-
-  return `AYNA-${value}`;
-}
-
-/* Validate registration details */
 function validateRegistration({
   fullName,
   email,
   password,
   termsAccepted
-}) {
-  const name = String(fullName || "").trim();
+} = {}) {
 
-  const cleanEmail = String(email || "")
+  const name = String(fullName ?? '')
+    .trim()
+    .replace(/\s+/g, ' ');
+
+  const cleanEmail = String(email ?? '')
     .trim()
     .toLowerCase();
 
-  const cleanPassword = String(password || "");
-
   if (name.length < 2 || name.length > 80) {
-    throw new Error("নাম ২ থেকে ৮০ অক্ষরের মধ্যে দিন।");
+    throw new Error(
+      'নাম ২ থেকে ৮০ অক্ষরের মধ্যে লিখুন।'
+    );
+  }
+
+  if (/[<>\u0000-\u001F]/.test(name)) {
+    throw new Error(
+      'নামে অসমর্থিত অক্ষর রয়েছে।'
+    );
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    throw new Error("সঠিক ইমেইল ঠিকানা দিন।");
+    throw new Error(
+      'সঠিক ইমেইল ঠিকানা লিখুন।'
+    );
   }
 
-  if (cleanPassword.length < 8 || cleanPassword.length > 50) {
-    throw new Error("পাসওয়ার্ড ৮ থেকে ৫০ অক্ষরের মধ্যে দিন।");
+  if (
+    typeof password !== 'string' ||
+    password.length < 8 ||
+    password.length > 50
+  ) {
+    throw new Error(
+      'পাসওয়ার্ড ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।'
+    );
   }
 
   if (termsAccepted !== true) {
-    throw new Error("Terms & Conditions গ্রহণ করুন।");
+    throw new Error(
+      'Terms & Conditions গ্রহণ করুন।'
+    );
   }
 
   return {
-    name,
-    cleanEmail,
-    cleanPassword
+    fullName: name,
+    email: cleanEmail,
+    password
   };
 }
 
-/* Reserve a unique ID in RTDB */
-async function reserveUniqueAynaId(uid) {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const aynaId = generateAynaId();
+/* =========================================================
+   2. REGISTER ACCOUNT
+========================================================= */
 
-    const idRef = ref(
-      database,
-      `aynaIds/${aynaId}`
+export async function registerAccount(input = {}) {
+
+  /* Validate before contacting Firebase */
+
+  const details = validateRegistration(input);
+
+  /* Wait until all application engines are ready */
+
+  await aynaReady;
+
+  /* Prevent accidental duplicate registration */
+
+  if (aynaAuth.getCurrentUser()) {
+    throw new Error(
+      'আপনি ইতিমধ্যে Login করা অবস্থায় আছেন।'
     );
-
-    const result = await runTransaction(
-      idRef,
-      currentValue => {
-        if (currentValue === null) {
-          return uid;
-        }
-
-        return;
-      },
-      {
-        applyLocally: false
-      }
-    );
-
-    if (result.committed && result.snapshot.val() === uid) {
-      return aynaId;
-    }
   }
 
-  throw new Error(
-    "ইউনিক AYNA ID তৈরি করা যায়নি। আবার চেষ্টা করুন।"
-  );
-}
+  /* Step 1: Create Firebase Authentication account */
 
-/* Main registration */
-export async function registerAccount({
-  fullName,
-  email,
-  password,
-  termsAccepted
-}) {
-  const {
-    name,
-    cleanEmail,
-    cleanPassword
-  } = validateRegistration({
-    fullName,
-    email,
-    password,
-    termsAccepted
+  const authResult = await aynaAuth.register({
+    email: details.email,
+    password: details.password,
+    displayName: details.fullName
   });
 
-  let user = null;
-  let aynaId = null;
-  let profileCreated = false;
-
-  try {
-    /* 1. Create Authentication account */
-    const credential = await createUserWithEmailAndPassword(
-      auth,
-      cleanEmail,
-      cleanPassword
-    );
-
-    user = credential.user;
-
-    /* 2. Reserve unique AYNA ID */
-    aynaId = await reserveUniqueAynaId(user.uid);
-
-    /* 3. Set Auth display name */
-    await updateProfile(user, {
-      displayName: name
-    });
-
-    /* 4. Create user profile */
-    const profile = {
-      uid: user.uid,
-      aynaId,
-      fullName: name,
-      email: cleanEmail,
-      accountType: "personal",
-      plan: "free",
-      status: "active",
-      emailVerified: false,
-      profileLocked: true,
-      createdAt: serverTimestamp()
-    };
-
-    await set(
-      ref(database, `users/${user.uid}`),
-      profile
-    );
-
-    profileCreated = true;
-
-    /* 5. Send verification email */
-    let verificationSent = false;
-
-    try {
-      await sendEmailVerification(user);
-      verificationSent = true;
-    } catch (verificationError) {
-      console.error(
-        "AYNA verification email error:",
-        verificationError
-      );
-    }
-
-    return {
-      success: true,
-      uid: user.uid,
-      aynaId,
-      verificationSent
-    };
-
-  } catch (error) {
-    console.error("AYNA registration error:", error);
-
-    /* Remove incomplete profile */
-    if (user && profileCreated) {
-      try {
-        await remove(
-          ref(database, `users/${user.uid}`)
-        );
-      } catch (cleanupError) {
-        console.warn("Profile cleanup failed:", cleanupError);
-      }
-    }
-
-    /* Release reserved ID */
-    if (user && aynaId) {
-      try {
-        const idRef = ref(
-          database,
-          `aynaIds/${aynaId}`
-        );
-
-        const snapshot = await get(idRef);
-
-        if (snapshot.val() === user.uid) {
-          await remove(idRef);
-        }
-      } catch (cleanupError) {
-        console.warn("AYNA ID cleanup failed:", cleanupError);
-      }
-    }
-
-    /* Delete incomplete Auth account */
-    if (user) {
-      try {
-        await deleteUser(user);
-      } catch (deleteError) {
-        console.warn("Auth cleanup failed:", deleteError);
-      }
-    }
-
-    const messages = {
-      "auth/email-already-in-use":
-        "এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
-
-      "auth/invalid-email":
-        "সঠিক ইমেইল ঠিকানা দিন।",
-
-      "auth/weak-password":
-        "আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।",
-
-      "auth/network-request-failed":
-        "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-      "PERMISSION_DENIED":
-        "Firebase Database Rules পরীক্ষা করুন।"
-    };
-
+  if (!authResult?.success || !authResult.user?.uid) {
     throw new Error(
-      messages[error.code] ||
-      error.message ||
-      "রেজিস্ট্রেশন সম্পন্ন করা যায়নি।"
+      'Firebase Authentication account তৈরি হয়নি।'
     );
   }
+
+  /* Step 2: Create unique AYNA ID and RTDB profile */
+
+  let profileResult;
+
+  try {
+
+    profileResult = await aynaUser.createProfile({
+      fullName: details.fullName
+    });
+
+  } catch (error) {
+
+    /*
+      Auth account is intentionally NOT deleted here.
+      The user can retry profile creation without
+      registering another account.
+    */
+
+    const recoveryError = new Error(
+      'অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু AYNA Profile সম্পন্ন হয়নি। ' +
+      'ইন্টারনেট ও Firebase Database Rules পরীক্ষা করে ' +
+      'completeRegistrationProfile() দিয়ে আবার চেষ্টা করুন।'
+    );
+
+    recoveryError.code = 'AYNA_PROFILE_CREATION_FAILED';
+    recoveryError.cause = error;
+    recoveryError.uid = authResult.user.uid;
+
+    throw recoveryError;
+  }
+
+  /* Step 3: Return registration result */
+
+  return Object.freeze({
+    success: true,
+
+    uid: authResult.user.uid,
+
+    aynaId: profileResult.profile.aynaId,
+
+    profile: profileResult.profile,
+
+    profileCreated: profileResult.created,
+
+    verificationSent: authResult.verificationSent,
+
+    message: 'AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে।'
+  });
 }
+
+/* =========================================================
+   3. RETRY PROFILE CREATION
+   Use if Auth succeeded but profile creation failed.
+========================================================= */
+
+export async function completeRegistrationProfile({
+  fullName
+} = {}) {
+
+  await aynaReady;
+
+  const currentUser = aynaAuth.getCurrentUser();
+
+  if (!currentUser) {
+    throw new Error(
+      'আগে তৈরি করা অ্যাকাউন্টে Login করুন।'
+    );
+  }
+
+  const result = await aynaUser.ensureProfile({
+    fullName: fullName || currentUser.displayName
+  });
+
+  if (!result?.profile?.aynaId) {
+    throw new Error(
+      'AYNA ID পাওয়া যায়নি। আবার চেষ্টা করুন।'
+    );
+  }
+
+  return Object.freeze({
+    success: true,
+    uid: result.profile.uid,
+    aynaId: result.profile.aynaId,
+    profile: result.profile,
+    created: result.created
+  });
+}
+
+/* =========================================================
+   4. END — UNIFIED REGISTRATION ENGINE
+========================================================= */
