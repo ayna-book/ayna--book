@@ -388,11 +388,7 @@ ui.authForm.addEventListener(
           registrationInProgress = false;
         }
 
-        /*
-          Registration has completed.
-          Sign out the unverified account now.
-        */
-
+        /* Sign out the unverified account */
         await signOut(auth);
 
         ui.authForm.reset();
@@ -699,21 +695,11 @@ onAuthStateChanged(
       return;
     }
 
-    /*
-      Do not interrupt registration.
-      The registration handler signs out after
-      the profile and verification email are handled.
-    */
-
     if (registrationInProgress) {
       return;
     }
 
-    /*
-      Unverified accounts cannot access the app.
-      On a later page visit, sign them out.
-    */
-
+    /* Unverified accounts cannot access the app */
     if (!user.emailVerified) {
       try {
         await signOut(auth);
