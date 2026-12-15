@@ -1,13 +1,13 @@
 
 /* =========================================================
    AYNA BOOK — MAIN APPLICATION ENGINE
-   Version: 2.0.0
-   Firebase SDK: 13.5.0
+   Version: 2.1.0
+   Firebase SDK: 13.x
 
-   Integrated:
+   Integrated Engines:
    1. Firebase
    2. Core Engine
-   3. Auth Engine
+   3. Authentication Engine
    4. User Engine
    5. Database Engine
    6. Post Engine
@@ -56,29 +56,30 @@ import {
 ========================================================= */
 
 if (!app) {
-  throw new Error('[AYNA] Firebase App is missing.');
+  throw new Error('[AYNA] Firebase App missing.');
 }
 
 if (!auth) {
-  throw new Error('[AYNA] Firebase Auth is missing.');
+  throw new Error('[AYNA] Firebase Auth missing.');
 }
 
 if (!database) {
-  throw new Error('[AYNA] Firebase Database is missing.');
+  throw new Error('[AYNA] Firebase Database missing.');
 }
 
 if (!storage) {
-  throw new Error('[AYNA] Firebase Storage is missing.');
+  throw new Error('[AYNA] Firebase Storage missing.');
 }
 
 /* =========================================================
    4. APPLICATION CONFIGURATION
 ========================================================= */
 
-export const AYNA_APP_VERSION = '2.0.0';
+export const AYNA_APP_VERSION = '2.1.0';
 
 const startupState = {
   started: false,
+  starting: false,
   error: null,
   startedAt: null
 };
@@ -111,10 +112,12 @@ export const aynaCore = createAynaCore({
       : null,
 
   onStateChange(state) {
+
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.aynaPhase =
         state.phase;
     }
+
   }
 });
 
@@ -158,11 +161,17 @@ export const aynaPost = createAynaPostEngine({
 ========================================================= */
 
 export const aynaEngines = Object.freeze({
+
   core: aynaCore,
+
   auth: aynaAuth,
+
   user: aynaUser,
+
   database: aynaDatabase,
+
   post: aynaPost
+
 });
 
 /* =========================================================
@@ -170,9 +179,12 @@ export const aynaEngines = Object.freeze({
 ========================================================= */
 
 export const aynaAppInfo = Object.freeze({
+
   name: 'AYNA BOOK',
+
   version: AYNA_APP_VERSION,
-  firebaseVersion: '13.5.0',
+
+  firebaseVersion: '13.x',
 
   engines: Object.freeze([
     'core',
@@ -183,8 +195,11 @@ export const aynaAppInfo = Object.freeze({
   ]),
 
   platform: 'web',
+
   design: 'black-gold',
+
   dataModel: 'firebase-realtime-database'
+
 });
 
 /* =========================================================
@@ -192,6 +207,7 @@ export const aynaAppInfo = Object.freeze({
 ========================================================= */
 
 async function startCore() {
+
   if (typeof aynaCore.start === 'function') {
     return await aynaCore.start();
   }
@@ -203,6 +219,7 @@ async function startCore() {
   throw new Error(
     '[AYNA] Core Engine has no start method.'
   );
+
 }
 
 /* =========================================================
@@ -210,6 +227,7 @@ async function startCore() {
 ========================================================= */
 
 function validateEngines() {
+
   const required = [
     'core',
     'auth',
@@ -219,16 +237,21 @@ function validateEngines() {
   ];
 
   for (const name of required) {
+
     const engine = aynaEngines[name];
 
     if (!engine || typeof engine !== 'object') {
+
       throw new Error(
         `[AYNA] ${name} engine is unavailable.`
       );
+
     }
+
   }
 
   const requiredMethods = {
+
     auth: [
       'initialize',
       'register',
@@ -255,21 +278,31 @@ function validateEngines() {
       'editPost',
       'deletePost'
     ]
+
   };
 
   for (const [engineName, methods] of
     Object.entries(requiredMethods)) {
 
     for (const method of methods) {
-      if (typeof aynaEngines[engineName][method] !== 'function') {
+
+      if (
+        typeof aynaEngines[engineName][method]
+        !== 'function'
+      ) {
+
         throw new Error(
           `[AYNA] Missing method: ${engineName}.${method}`
         );
+
       }
+
     }
+
   }
 
   return true;
+
 }
 
 /* =========================================================
@@ -277,52 +310,79 @@ function validateEngines() {
 ========================================================= */
 
 export const aynaReady = (async () => {
+
   try {
+
+    startupState.starting = true;
+
     console.info('[AYNA] Starting AYNA BOOK...');
 
     /* Firebase session persistence */
+
     await authReady;
 
     console.info('[AYNA] Firebase ready.');
 
-    /* Validate engine objects and methods */
+    /* Validate all engines */
+
     validateEngines();
 
     console.info('[AYNA] Engine validation successful.');
 
-    /* Initialize Authentication */
+    /* Initialize authentication */
+
     await aynaAuth.initialize();
 
     console.info('[AYNA] Authentication initialized.');
 
     /* Start Core */
+
     await startCore();
 
     console.info('[AYNA] Core Engine started.');
 
     startupState.started = true;
+
+    startupState.starting = false;
+
     startupState.startedAt = Date.now();
+
     startupState.error = null;
 
     if (typeof document !== 'undefined') {
-      document.documentElement.dataset.aynaStatus = 'ready';
+
+      document.documentElement.dataset.aynaStatus =
+        'ready';
+
     }
 
     console.info('[AYNA] AYNA BOOK READY.');
 
     return Object.freeze({
+
       success: true,
+
       version: AYNA_APP_VERSION,
+
       startedAt: startupState.startedAt,
+
       engines: aynaEngines
+
     });
 
   } catch (error) {
+
     startupState.started = false;
+
+    startupState.starting = false;
+
     startupState.error = error;
 
     if (typeof document !== 'undefined') {
-      document.documentElement.dataset.aynaStatus = 'error';
+
+      document.documentElement.dataset.aynaStatus =
+        'error';
+
     }
 
     console.error(
@@ -331,7 +391,9 @@ export const aynaReady = (async () => {
     );
 
     throw error;
+
   }
+
 })();
 
 /* =========================================================
@@ -339,13 +401,19 @@ export const aynaReady = (async () => {
 ========================================================= */
 
 export function getAynaAppStatus() {
-  const coreState = aynaCore.getState?.() || null;
+
+  const coreState =
+    aynaCore.getState?.() || null;
 
   return Object.freeze({
+
     name: 'AYNA BOOK',
+
     version: AYNA_APP_VERSION,
 
     ready: startupState.started,
+
+    starting: startupState.starting,
 
     authenticated: Boolean(auth.currentUser),
 
@@ -354,7 +422,8 @@ export function getAynaAppStatus() {
     emailVerified:
       Boolean(auth.currentUser?.emailVerified),
 
-    corePhase: coreState?.phase || 'unknown',
+    corePhase:
+      coreState?.phase || 'unknown',
 
     online:
       coreState?.online ?? null,
@@ -362,11 +431,14 @@ export function getAynaAppStatus() {
     lowData:
       coreState?.lowData ?? false,
 
-    startedAt: startupState.startedAt,
+    startedAt:
+      startupState.startedAt,
 
     error:
       startupState.error?.message || null
+
   });
+
 }
 
 /* =========================================================
@@ -374,9 +446,11 @@ export function getAynaAppStatus() {
 ========================================================= */
 
 export async function aynaLogout() {
+
   await aynaReady;
 
   return await aynaAuth.logout();
+
 }
 
 /* =========================================================
@@ -384,9 +458,11 @@ export async function aynaLogout() {
 ========================================================= */
 
 export async function getAynaCurrentUser() {
+
   await aynaReady;
 
-  return aynaAuth.getCurrentUser();
+  return await aynaAuth.getCurrentUser();
+
 }
 
 /* =========================================================
@@ -394,6 +470,7 @@ export async function getAynaCurrentUser() {
 ========================================================= */
 
 export async function getAynaCurrentProfile() {
+
   await aynaReady;
 
   const user = auth.currentUser;
@@ -403,6 +480,7 @@ export async function getAynaCurrentProfile() {
   }
 
   return await aynaUser.getProfile();
+
 }
 
 /* =========================================================
@@ -410,61 +488,115 @@ export async function getAynaCurrentProfile() {
 ========================================================= */
 
 export function getAynaNetworkStatus() {
+
+  if (
+    typeof aynaCore.refreshNetwork !== 'function'
+  ) {
+
+    throw new Error(
+      '[AYNA] Network API unavailable.'
+    );
+
+  }
+
   return aynaCore.refreshNetwork();
+
 }
 
 /* =========================================================
-   20. PUBLIC APPLICATION API
+   20. ENGINE ACCESS
+========================================================= */
+
+export function getAynaEngine(name) {
+
+  if (!Object.prototype.hasOwnProperty.call(
+    aynaEngines,
+    name
+  )) {
+
+    throw new Error(
+      `[AYNA] Unknown engine: ${name}`
+    );
+
+  }
+
+  return aynaEngines[name];
+
+}
+
+/* =========================================================
+   21. PUBLIC APPLICATION API
 ========================================================= */
 
 export const AYNA = Object.freeze({
+
   app,
+
   auth,
+
   database,
+
   storage,
 
   core: aynaCore,
+
   authEngine: aynaAuth,
+
   user: aynaUser,
+
   databaseEngine: aynaDatabase,
+
   post: aynaPost,
 
   engines: aynaEngines,
+
   info: aynaAppInfo,
 
   ready: aynaReady,
 
   status: getAynaAppStatus,
+
   logout: aynaLogout,
 
   getCurrentUser: getAynaCurrentUser,
+
   getCurrentProfile: getAynaCurrentProfile,
 
-  getNetworkStatus: getAynaNetworkStatus
+  getNetworkStatus: getAynaNetworkStatus,
+
+  getEngine: getAynaEngine
+
 });
 
 /* =========================================================
-   21. BROWSER API
+   22. BROWSER API
 ========================================================= */
 
 if (typeof window !== 'undefined') {
+
   window.AYNA = AYNA;
 
   window.AYNA_NETWORK = Object.freeze({
+
     refresh: getAynaNetworkStatus,
+
     getStatus: getAynaAppStatus
+
   });
+
 }
 
 /* =========================================================
-   22. STARTUP ERROR HANDLING
+   23. STARTUP ERROR HANDLING
 ========================================================= */
 
 aynaReady.catch(error => {
+
   console.error(
     '[AYNA] Startup could not complete:',
     error?.message || error
   );
+
 });
 
 /* =========================================================
