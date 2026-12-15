@@ -1,7 +1,7 @@
 
 /* =====================================================
    AYNA BOOK — MAIN APPLICATION ENGINE
-   File: app.js
+   Version: 2.1
    Firebase SDK: 13.5.0
 ===================================================== */
 
@@ -42,7 +42,7 @@ import { loginAccount } from "./login.js";
 import { startStarlinkMonitor } from "./starlink.js";
 
 /* =====================================================
-   DOM ELEMENTS
+   DOM HELPERS
 ===================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -87,23 +87,15 @@ const ui = {
   videoInput: $("videoInput"),
   selectedMedia: $("selectedMedia"),
   publishButton: $("publishButton"),
-  liveButton: $("liveButton"),
 
+  liveButton: $("liveButton"),
   feed: $("feed")
 };
 
 const DEFAULT_PROFILE = "./assets/default-profile.svg";
 
-let currentUser = null;
-let currentProfile = null;
-let authMode = "login";
-let selectedFiles = [];
-let feedUnsubscribe = null;
-let stopNetworkMonitor = null;
-
-/* =====================================================
-   REQUIRED ELEMENT CHECK
-===================================================== */
+/* Required HTML elements.
+   liveButton is optional. */
 
 const requiredElements = [
   "headerStatus",
@@ -140,37 +132,65 @@ const requiredElements = [
   "videoInput",
   "selectedMedia",
   "publishButton",
-  "liveButton",
   "feed"
 ];
 
-const missingElements = requiredElements.filter(
-  (id) => !$(id)
-);
+const missingElements = requiredElements.filter((id) => !$(id));
 
-if (missingElements.length > 0) {
+if (missingElements.length) {
+  console.error(
+    "AYNA BOOK missing HTML elements:",
+    missingElements
+  );
+
   throw new Error(
     "Missing HTML elements: " + missingElements.join(", ")
   );
 }
 
+/* Initial visibility fixes */
+ui.authModal.classList.add("hidden");
+ui.composer.hidden = true;
+ui.settingsMenu.classList.add("hidden");
+
+ui.authModal.setAttribute("aria-hidden", "true");
+ui.settingsMenu.setAttribute("aria-hidden", "true");
+ui.menuButton.setAttribute("aria-expanded", "false");
+
+let currentUser = null;
+let currentProfile = null;
+let authMode = "login";
+let selectedFiles = [];
+let feedUnsubscribe = null;
+let stopNetworkMonitor = null;
+
 /* =====================================================
-   MESSAGE AND BUTTON HELPERS
+   MESSAGE HELPERS
 ===================================================== */
 
-function showMessage(message, isError = false) {
-  ui.authMessage.textContent = message || "";
-  ui.authMessage.style.color =
-    isError ? "#FF4545" : "#FFD700";
+function showMessage(message = "", isError = false) {
+  ui.authMessage.textContent = message;
+
+  ui.authMessage.style.color = isError
+    ? "#FF5555"
+    : "#FFD700";
 }
 
-function setButtonBusy(button, busy, busyText = "Please wait...") {
+function setButtonBusy(
+  button,
+  busy,
+  busyText = "Please wait..."
+) {
   if (!button) return;
 
   if (busy) {
-    button.dataset.oldText = button.textContent;
+    if (!button.dataset.oldText) {
+      button.dataset.oldText = button.textContent;
+    }
+
     button.textContent = busyText;
     button.disabled = true;
+
   } else {
     button.textContent =
       button.dataset.oldText || button.textContent;
@@ -198,16 +218,33 @@ updateClock();
 setInterval(updateClock, 1000);
 
 /* =====================================================
-   NETWORK MONITOR
+   INTERNET STATUS MONITOR
 ===================================================== */
 
 function startNetwork() {
   if (stopNetworkMonitor) return;
 
-  stopNetworkMonitor = startStarlinkMonitor({
-    elementId: "headerStatus"
-  });
+  try {
+    stopNetworkMonitor = startStarlinkMonitor({
+      elementId: "headerStatus"
+    });
+  } catch (error) {
+    console.warn("Network monitor unavailable:", error);
+    ui.headerStatus.textContent = navigator.onLine
+      ? "INTERNET AVAILABLE"
+      : "OFFLINE";
+  }
 }
+
+window.addEventListener("online", () => {
+  if (!stopNetworkMonitor) {
+    ui.headerStatus.textContent = "INTERNET AVAILABLE";
+  }
+});
+
+window.addEventListener("offline", () => {
+  ui.headerStatus.textContent = "OFFLINE";
+});
 
 /* =====================================================
    AUTH MODAL
@@ -223,8 +260,8 @@ function setAuthMode(mode) {
     : "Login to AYNA BOOK";
 
   ui.authSubmit.textContent = registering
-    ? "Create Account"
-    : "Login";
+    ? "CREATE ACCOUNT"
+    : "LOGIN";
 
   ui.switchAuth.textContent = registering
     ? "Already have an account? Login"
@@ -245,11 +282,17 @@ function setAuthMode(mode) {
 
 function openAuth(mode = "login") {
   setAuthMode(mode);
+
   ui.authModal.classList.remove("hidden");
+  ui.authModal.setAttribute("aria-hidden", "false");
+
+  ui.authEmail.focus();
 }
 
 function closeAuth() {
   ui.authModal.classList.add("hidden");
+  ui.authModal.setAttribute("aria-hidden", "true");
+
   ui.authForm.reset();
   showMessage("");
 }
@@ -270,6 +313,12 @@ ui.switchAuth.addEventListener("click", () => {
   );
 });
 
+ui.authModal.addEventListener("click", (event) => {
+  if (event.target === ui.authModal) {
+    closeAuth();
+  }
+});
+
 /* =====================================================
    AUTH FORM SUBMISSION
 ===================================================== */
@@ -277,7 +326,15 @@ ui.switchAuth.addEventListener("click", () => {
 ui.authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  setButtonBusy(ui.authSubmit, true);
+  if (!ui.authForm.reportValidity()) return;
+
+  setButtonBusy(
+    ui.authSubmit,
+    true,
+    authMode === "register"
+      ? "Creating account..."
+      : "Logging in..."
+  );
 
   try {
     await authReady;
@@ -295,11 +352,11 @@ ui.authForm.addEventListener("submit", async (event) => {
 
       if (result.verificationSent) {
         showMessage(
-          `Account created successfully. Your AYNA ID: ${result.aynaId}. Please verify your email.`
+          `অ্যাকাউন্ট তৈরি হয়েছে। আপনার AYNA ID: ${result.aynaId}। ইমেইল যাচাই করুন।`
         );
       } else {
         showMessage(
-          `Account created. Your AYNA ID: ${result.aynaId}. Verification email could not be sent. Please try again later.`
+          `অ্যাকাউন্ট তৈরি হয়েছে। AYNA ID: ${result.aynaId}। যাচাইয়ের মেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।`
         );
       }
 
@@ -313,7 +370,7 @@ ui.authForm.addEventListener("submit", async (event) => {
     }
 
   } catch (error) {
-    console.error("Authentication error:", error);
+    console.error("AYNA authentication error:", error);
 
     showMessage(
       error.message || "Authentication failed.",
@@ -335,9 +392,9 @@ ui.logoutButton.addEventListener("click", async () => {
     closeAuth();
 
   } catch (error) {
-    console.error("Logout error:", error);
+    console.error("AYNA logout error:", error);
 
-    alert(error.message || "Could not log out.");
+    alert(error.message || "লগআউট করা যায়নি।");
   }
 });
 
@@ -354,7 +411,8 @@ function showGuestProfile() {
   ui.accountNumber.textContent =
     "AYNA ID: Not assigned";
 
-  ui.accountStatus.textContent = "Account: Guest";
+  ui.accountStatus.textContent =
+    "Account: Guest";
 
   ui.profilePhoto.src = DEFAULT_PROFILE;
 
@@ -364,7 +422,7 @@ function showGuestProfile() {
 }
 
 function showUserProfile(user, profile) {
-  currentProfile = profile;
+  currentProfile = profile || {};
 
   const name =
     profile?.fullName ||
@@ -391,8 +449,12 @@ function showUserProfile(user, profile) {
   ui.logoutButton.hidden = false;
 }
 
+ui.profilePhoto.addEventListener("error", () => {
+  ui.profilePhoto.src = DEFAULT_PROFILE;
+});
+
 /* =====================================================
-   FEED
+   FEED MANAGEMENT
 ===================================================== */
 
 function clearFeed() {
@@ -418,9 +480,9 @@ function makePostElement(post) {
 
   if (post.media && typeof post.media === "object") {
     Object.values(post.media).forEach((media) => {
-      if (!media || !media.url) return;
+      if (!media?.url) return;
 
-      let element;
+      let element = null;
 
       if (media.type === "image") {
         element = document.createElement("img");
@@ -431,17 +493,18 @@ function makePostElement(post) {
         element = document.createElement("video");
         element.controls = true;
         element.preload = "metadata";
+        element.playsInline = true;
 
       } else if (media.type === "audio") {
         element = document.createElement("audio");
         element.controls = true;
-
-      } else {
-        return;
+        element.preload = "metadata";
       }
 
-      element.src = media.url;
-      article.appendChild(element);
+      if (element) {
+        element.src = media.url;
+        article.appendChild(element);
+      }
     });
   }
 
@@ -475,7 +538,7 @@ function startFeed() {
         const empty = document.createElement("p");
         empty.className = "empty-feed";
         empty.textContent =
-          "No posts yet. Be the first to publish.";
+          "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই প্রকাশ করুন।";
 
         ui.feed.appendChild(empty);
         return;
@@ -492,8 +555,9 @@ function startFeed() {
       });
     },
     (error) => {
-      console.error("Feed error:", error);
-      ui.feed.textContent = "Unable to load posts.";
+      console.error("AYNA feed error:", error);
+      ui.feed.textContent =
+        "ফিড লোড করা যায়নি। Database Rules পরীক্ষা করুন।";
     }
   );
 }
@@ -510,7 +574,7 @@ onAuthStateChanged(auth, async (user) => {
     clearFeed();
 
     ui.feed.textContent =
-      "Please login to view the feed.";
+      "ফিড দেখতে লগইন করুন।";
 
     return;
   }
@@ -528,7 +592,7 @@ onAuthStateChanged(auth, async (user) => {
     startFeed();
 
   } catch (error) {
-    console.error("Profile loading error:", error);
+    console.error("AYNA profile loading error:", error);
 
     showUserProfile(user, null);
 
@@ -537,13 +601,13 @@ onAuthStateChanged(auth, async (user) => {
 
     clearFeed();
     ui.feed.textContent =
-      "Unable to load your account feed.";
+      "প্রোফাইল লোড করা যায়নি। Database Rules পরীক্ষা করুন।";
   }
 });
 
 /* =====================================================
    MEDIA SELECTION
-   One image + one audio + one video = maximum 3 files.
+   Maximum: 1 image + 1 audio + 1 video
 ===================================================== */
 
 function setSelectedFile(file, type) {
@@ -556,12 +620,19 @@ function setSelectedFile(file, type) {
   };
 
   if (!file.type.startsWith(`${type}/`)) {
-    alert(`Please select a valid ${type} file.`);
+    alert(`সঠিক ${type} ফাইল নির্বাচন করুন।`);
     return;
   }
 
-  if (file.size <= 0 || file.size > maxSizes[type]) {
-    alert(`${type} file size is invalid or too large.`);
+  if (
+    file.size <= 0 ||
+    file.size > maxSizes[type]
+  ) {
+    alert(
+      `${type} ফাইলের সর্বোচ্চ অনুমোদিত সাইজ ${
+        maxSizes[type] / (1024 * 1024)
+      } MB।`
+    );
     return;
   }
 
@@ -574,7 +645,7 @@ function setSelectedFile(file, type) {
   ui.selectedMedia.textContent =
     selectedFiles
       .map((item) => item.file.name)
-      .join(", ");
+      .join(" • ");
 }
 
 ui.photoInput.addEventListener("change", () => {
@@ -593,7 +664,11 @@ ui.videoInput.addEventListener("change", () => {
    UPLOAD POST MEDIA
 ===================================================== */
 
-async function uploadPostMedia(uid, postId, uploadedPaths) {
+async function uploadPostMedia(
+  uid,
+  postId,
+  uploadedPaths
+) {
   const media = {};
 
   for (let index = 0; index < selectedFiles.length; index++) {
@@ -644,19 +719,14 @@ async function publishPost() {
   const text = ui.postText.value.trim();
 
   if (!text && selectedFiles.length === 0) {
-    alert("Write something or select a media file.");
-    return;
-  }
-
-  if (selectedFiles.length > 3) {
-    alert("You can upload up to 3 files.");
+    alert("পোস্ট লিখুন অথবা ছবি/অডিও/ভিডিও নির্বাচন করুন।");
     return;
   }
 
   setButtonBusy(
     ui.publishButton,
     true,
-    "Publishing..."
+    "প্রকাশ করা হচ্ছে..."
   );
 
   const uploadedPaths = [];
@@ -698,31 +768,30 @@ async function publishPost() {
 
     ui.postText.value = "";
     selectedFiles = [];
-    ui.selectedMedia.textContent = "";
+
+    ui.selectedMedia.textContent =
+      "No media selected";
 
     ui.photoInput.value = "";
     ui.audioInput.value = "";
     ui.videoInput.value = "";
 
-    ui.composer.classList.add("hidden");
+    ui.composer.hidden = true;
 
-    alert("Your post has been published.");
+    alert("আপনার পোস্ট প্রকাশিত হয়েছে।");
 
   } catch (error) {
-    console.error("Publish error:", error);
+    console.error("AYNA publish error:", error);
 
-    /*
-     * Remove uploaded files if post creation failed.
-     */
-
-    const cleanup = uploadedPaths.map((path) => {
-      return deleteObject(storageRef(storage, path));
-    });
+    const cleanup = uploadedPaths.map((path) =>
+      deleteObject(storageRef(storage, path))
+    );
 
     await Promise.allSettled(cleanup);
 
     alert(
-      error.message || "Could not publish the post."
+      error.message ||
+      "পোস্ট প্রকাশ করা যায়নি। Firebase Rules পরীক্ষা করুন।"
     );
 
   } finally {
@@ -742,7 +811,7 @@ function openComposer(type = "") {
     return;
   }
 
-  ui.composer.classList.remove("hidden");
+  ui.composer.hidden = false;
 
   if (type === "image") ui.photoInput.click();
   if (type === "audio") ui.audioInput.click();
@@ -755,22 +824,22 @@ function openComposer(type = "") {
 }
 
 ui.closeComposer.addEventListener("click", () => {
-  ui.composer.classList.add("hidden");
+  ui.composer.hidden = true;
 });
 
 /* =====================================================
-   FEATURES
+   FEATURE ROUTING
 ===================================================== */
 
 const featureMessages = {
-  friends: "Friends feature is not connected yet.",
-  messenger: "Messenger feature is not connected yet.",
-  stories: "Stories feature is not connected yet.",
-  groups: "Groups feature is not connected yet.",
-  education: "Education feature is not connected yet.",
-  news: "World News service is not connected yet.",
-  ai: "AYNA AI requires an AI backend connection.",
-  settings: "Account settings are being prepared."
+  friends: "Friends ফিচারের জন্য আলাদা Database workflow প্রয়োজন।",
+  messenger: "Messenger চালুর জন্য realtime messaging workflow প্রয়োজন।",
+  stories: "Stories ফিচার এখনো সংযুক্ত করা হয়নি।",
+  groups: "Groups ফিচারের জন্য group database তৈরি করতে হবে।",
+  education: "Education বিভাগ প্রস্তুত করা হচ্ছে।",
+  news: "World News-এর জন্য নির্ভরযোগ্য news API প্রয়োজন।",
+  ai: "AYNA AI চালাতে secure AI backend প্রয়োজন।",
+  settings: "Account settings প্রস্তুত করা হচ্ছে।"
 };
 
 function handleFeature(feature) {
@@ -801,14 +870,14 @@ function handleFeature(feature) {
 
     case "live":
       alert(
-        "Live Video needs a LiveKit server and secure token API."
+        "Live Video চালাতে LiveKit বা সমমানের সার্ভার এবং secure token API প্রয়োজন।"
       );
       break;
 
     default:
       alert(
         featureMessages[feature] ||
-        "This feature is not available yet."
+        "এই ফিচারটি এখনো প্রস্তুত নয়।"
       );
   }
 }
@@ -816,44 +885,69 @@ function handleFeature(feature) {
 document.querySelectorAll("[data-feature]").forEach((button) => {
   button.addEventListener("click", () => {
     handleFeature(button.dataset.feature);
+
+    if (ui.settingsMenu.contains(button)) {
+      closeMenu();
+    }
   });
 });
 
 /* =====================================================
-   MENU
+   SETTINGS MENU
 ===================================================== */
 
-ui.menuButton.addEventListener("click", () => {
-  ui.settingsMenu.classList.toggle("hidden");
-});
+function openMenu() {
+  ui.settingsMenu.classList.remove("hidden");
+  ui.settingsMenu.setAttribute("aria-hidden", "false");
+  ui.menuButton.setAttribute("aria-expanded", "true");
+}
 
-ui.closeMenu.addEventListener("click", () => {
+function closeMenu() {
   ui.settingsMenu.classList.add("hidden");
+  ui.settingsMenu.setAttribute("aria-hidden", "true");
+  ui.menuButton.setAttribute("aria-expanded", "false");
+}
+
+ui.menuButton.addEventListener("click", () => {
+  const isOpen =
+    !ui.settingsMenu.classList.contains("hidden");
+
+  if (isOpen) {
+    closeMenu();
+  } else {
+    openMenu();
+  }
 });
 
-ui.liveButton.addEventListener("click", () => {
-  handleFeature("live");
-});
+ui.closeMenu.addEventListener("click", closeMenu);
+
+if (ui.liveButton) {
+  ui.liveButton.addEventListener("click", () => {
+    handleFeature("live");
+  });
+}
 
 /* =====================================================
-   SERVICE WORKER
+   SERVICE WORKER REGISTRATION
 ===================================================== */
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then((registration) => {
-        console.info(
-          "AYNA Service Worker registered:",
-          registration.scope
-        );
-      })
-      .catch((error) => {
-        console.warn(
-          "Service Worker registration failed:",
-          error
-        );
-      });
+  window.addEventListener("load", async () => {
+    try {
+      const registration =
+        await navigator.serviceWorker.register("./sw.js");
+
+      console.info(
+        "AYNA Service Worker registered:",
+        registration.scope
+      );
+
+    } catch (error) {
+      console.warn(
+        "AYNA Service Worker registration failed:",
+        error
+      );
+    }
   });
 }
 
@@ -869,7 +963,9 @@ async function initializeApp() {
     startNetwork();
     setAuthMode("login");
 
-    console.info("AYNA BOOK application initialized.");
+    console.info(
+      "AYNA BOOK application initialized successfully."
+    );
 
   } catch (error) {
     console.error(
