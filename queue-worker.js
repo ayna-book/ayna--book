@@ -2,23 +2,23 @@
 "use strict";
 
 /* =========================================================
-   AYNA BOOK — QUEUE WORKER
+   AYNA BOOK — QUEUE PRODUCER ENGINE
    Version: 1.0.0
+
    Runtime: Firebase Cloud Functions v2
    Database: Firebase Realtime Database
-   Region: asia-southeast1
+   SDK: Firebase Admin
 
    PURPOSE:
-   1. Process post distribution queue.
-   2. Deliver post references to member feeds.
-   3. Track completed and failed jobs.
-   4. Support retry-safe processing.
+   1. Create distribution jobs.
+   2. Split recipients into chunks.
+   3. Prevent duplicate jobs.
+   4. Validate published posts.
+   5. Record monitoring information.
+
+   SERVER ONLY — NEVER IMPORT IN FRONTEND
 ========================================================= */
 
-const { onValueCreated } =
-  require("firebase-functions/v2/database");
-
-const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
 
 if (!admin.apps.length) {
@@ -29,9 +29,9 @@ const db = admin.database();
 
 /* CONFIGURATION */
 
+const CHUNK_SIZE = 200;
+const MAX_RECIPIENTS_PER_JOB = 100000;
 const REGION = "asia-southeast1";
-const MAX_RECIPIENTS = 200;
-const MAX_ID_LENGTH = 128;
 
 /* VALIDATION */
 
@@ -39,17 +39,25 @@ function validId(value) {
   return (
     typeof value === "string" &&
     value.length > 0 &&
-    value.length <= MAX_ID_LENGTH &&
+    value.length <= 128 &&
     /^[A-Za-z0-9_-]+$/.test(value)
   );
 }
 
-function validRecipients(value) {
-  if (!Array.isArray(value)) return false;
+function validRecipientList(value) {
+  if (!Array.isArray(value)) {
+    throw new Error("Recipients must be an array.");
+  }
 
-  if (value.length > MAX_RECIPIENTS) return false;
+  if (value.length > MAX_RECIPIENTS_PER_JOB) {
+    throw new Error("Too many recipients for one job.");
+  }
 
-  return value.every(validId);
+  if (!value.every(validId)) {
+    throw new Error("Invalid recipient UID.");
+  }
+
+  return [...new Set(value)];
 }
 
 /* MONITORING */
@@ -62,48 +70,23 @@ async function incrementMetric(name, amount = 1) {
   });
 }
 
-async function recordFailure(jobId, chunkId, error) {
-  const message = String(
-    error?.message || error || "Unknown error"
-  ).slice(0, 500);
-
-  const updates = {};
-
-  updates[
-    `systemMetrics/lastQueueFailure`
-  ] = {
-    jobId,
-    chunkId,
-    message,
-    timestamp: Date.now()
-  };
-
-  updates[
-    `distributionQueue/${jobId}/chunks/${chunkId}/lastError`
-  ] = message;
-
-  await db.ref().update(updates);
-
-  await incrementMetric("queueFailed");
-}
-
 /* POST VALIDATION */
 
 async function getPublishedPost(postId) {
   const snapshot = await db.ref(`posts/${postId}`).get();
 
   if (!snapshot.exists()) {
-    throw new Error("Post does not exist.");
+    throw new Error("Post not found.");
   }
 
   const post = snapshot.val();
 
   if (post.status !== "published") {
-    throw new Error("Post is not published.");
+    throw new Error("Only published posts can be distributed.");
   }
 
   if (!validId(post.authorUid)) {
-    throw new Error("Invalid post author.");
+    throw new Error("Invalid post author UID.");
   }
 
   return post;
@@ -111,185 +94,198 @@ async function getPublishedPost(postId) {
 
 /* RECIPIENT VALIDATION */
 
-async function filterRecipients(recipients, authorUid) {
-  const uniqueIds = [...new Set(recipients)];
+async function filterActiveRecipients(
+  recipientUids,
+  authorUid
+) {
+  const uniqueRecipients = [
+    ...new Set(recipientUids)
+  ].filter(uid => uid !== authorUid);
 
-  const result = [];
+  const activeRecipients = [];
 
-  for (const recipientUid of uniqueIds) {
-    if (recipientUid === authorUid) continue;
+  /*
+   * Check members in batches.
+   * Each UID is checked on the server.
+   */
 
-    const userSnapshot = await db
-      .ref(`users/${recipientUid}/status`)
-      .get();
+  for (
+    let start = 0;
+    start < uniqueRecipients.length;
+    start += CHUNK_SIZE
+  ) {
+    const batch = uniqueRecipients.slice(
+      start,
+      start + CHUNK_SIZE
+    );
 
-    if (!userSnapshot.exists()) continue;
+    const checks = await Promise.all(
+      batch.map(async (uid) => {
+        const snapshot = await db
+          .ref(`users/${uid}/status`)
+          .get();
 
-    if (userSnapshot.val() !== "active") continue;
+        return (
+          snapshot.exists() &&
+          snapshot.val() === "active"
+        ) ? uid : null;
+      })
+    );
 
-    result.push(recipientUid);
+    activeRecipients.push(
+      ...checks.filter(Boolean)
+    );
   }
 
-  return result;
+  return activeRecipients;
 }
 
-/* FEED DELIVERY */
+/* CREATE CHUNKS */
 
-async function deliverFeed(postId, post, recipients) {
-  const updates = {};
-  const timestamp = Date.now();
+function buildChunks(postId, recipients) {
+  const chunks = {};
 
-  for (const recipientUid of recipients) {
-    updates[
-      `feeds/${recipientUid}/${postId}`
-    ] = {
+  for (
+    let start = 0, number = 0;
+    start < recipients.length;
+    start += CHUNK_SIZE, number++
+  ) {
+    const chunkId =
+      `chunk_${String(number).padStart(6, "0")}`;
+
+    chunks[chunkId] = {
       postId,
-      authorUid: post.authorUid,
-      createdAt: Number(post.createdAt) || timestamp,
-      deliveredAt: timestamp
+      recipients: recipients.slice(
+        start,
+        start + CHUNK_SIZE
+      ),
+      status: "pending",
+      createdAt: Date.now(),
+      deliveredCount: 0
     };
   }
 
-  if (Object.keys(updates).length === 0) {
-    return 0;
-  }
-
-  await db.ref().update(updates);
-
-  return recipients.length;
+  return chunks;
 }
 
-/* QUEUE PROCESSOR */
+/* MAIN PRODUCER */
 
-exports.processFeedChunk = onValueCreated(
-  {
-    ref: "/distributionQueue/{jobId}/chunks/{chunkId}",
-    region: REGION,
-    retry: true,
-    maxInstances: 10,
-    memory: "256MiB",
-    timeoutSeconds: 120
-  },
+async function enqueuePostDistribution({
+  postId,
+  recipientUids,
+  requestId = null
+}) {
+  if (!validId(postId)) {
+    throw new Error("Invalid post ID.");
+  }
 
-  async (event) => {
-    const { jobId, chunkId } = event.params;
+  const recipientsInput =
+    validRecipientList(recipientUids);
 
-    let task = null;
+  if (
+    requestId !== null &&
+    !validId(requestId)
+  ) {
+    throw new Error("Invalid request ID.");
+  }
 
-    try {
-      if (!validId(jobId) || !validId(chunkId)) {
-        throw new Error("Invalid queue identifiers.");
-      }
+  /* Load published post. */
 
-      task = event.data.val();
+  const post = await getPublishedPost(postId);
 
-      if (!task || typeof task !== "object") {
-        throw new Error("Queue task is empty.");
-      }
+  /* Filter inactive users and author. */
 
-      if (!validId(task.postId)) {
-        throw new Error("Invalid post ID.");
-      }
+  const recipients = await filterActiveRecipients(
+    recipientsInput,
+    post.authorUid
+  );
 
-      if (!validRecipients(task.recipients)) {
-        throw new Error("Invalid recipients list.");
-      }
+  /* No recipients: no queue required. */
 
-      const statusRef = db.ref(
-        `distributionQueue/${jobId}/chunks/${chunkId}/status`
-      );
+  if (recipients.length === 0) {
+    return {
+      success: true,
+      message: "No eligible recipients.",
+      postId,
+      recipients: 0,
+      chunksCreated: 0
+    };
+  }
 
-      /* Avoid reprocessing completed chunks. */
+  /*
+   * Idempotency key:
+   * requestId should be generated by trusted server code
+   * and reused when retrying the same request.
+   */
 
-      const statusSnapshot = await statusRef.get();
+  const jobKey = requestId
+    ? `${postId}_${requestId}`
+    : db.ref("distributionQueue").push().key;
 
-      if (
-        statusSnapshot.exists() &&
-        statusSnapshot.val() === "completed"
-      ) {
-        logger.info("Chunk already completed.", {
-          jobId,
-          chunkId
-        });
+  const jobRef = db.ref(
+    `distributionQueue/${jobKey}`
+  );
 
+  /* Prevent duplicate job creation. */
+
+  const transaction = await jobRef.transaction(
+    (current) => {
+      if (current !== null) {
         return;
       }
 
-      /* Load and validate post. */
-
-      const post = await getPublishedPost(task.postId);
-
-      /* Check recipient accounts. */
-
-      const recipients = await filterRecipients(
-        task.recipients,
-        post.authorUid
-      );
-
-      /* Deliver feed references. */
-
-      const deliveredCount = await deliverFeed(
-        task.postId,
-        post,
+      const chunks = buildChunks(
+        postId,
         recipients
       );
 
-      /* Mark chunk completed. */
-
-      const completedAt = Date.now();
-
-      await db.ref(
-        `distributionQueue/${jobId}/chunks/${chunkId}`
-      ).update({
-        status: "completed",
-        deliveredCount,
-        completedAt,
-        lastError: null
-      });
-
-      /* Update monitoring metrics. */
-
-      await Promise.all([
-        incrementMetric("queueCompleted"),
-        incrementMetric("feedDeliveries", deliveredCount)
-      ]);
-
-      logger.info("AYNA distribution completed.", {
-        jobId,
-        chunkId,
-        postId: task.postId,
-        deliveredCount
-      });
-
-    } catch (error) {
-      logger.error("AYNA distribution failed.", {
-        jobId,
-        chunkId,
-        message: error.message
-      });
-
-      try {
-        await recordFailure(
-          jobId,
-          chunkId,
-          error
-        );
-      } catch (monitorError) {
-        logger.error("Monitoring update failed.", {
-          message: monitorError.message
-        });
-      }
-
-      /* Throw so Firebase retry policy can work. */
-
-      throw error;
+      return {
+        postId,
+        status: "queued",
+        totalRecipients: recipients.length,
+        totalChunks: Object.keys(chunks).length,
+        completedChunks: 0,
+        failedChunks: 0,
+        createdAt: Date.now(),
+        chunks
+      };
     }
+  );
+
+  if (!transaction.committed) {
+    return {
+      success: true,
+      duplicate: true,
+      jobId: jobKey,
+      message: "Distribution job already exists."
+    };
   }
-);
 
-/* EXPORT HELPERS FOR TESTING */
+  /* Monitoring metrics. */
 
-exports._test = {
-  validId,
-  validRecipients
+  await Promise.all([
+    incrementMetric("queueJobsCreated"),
+    incrementMetric(
+      "queueRecipientsScheduled",
+      recipients.length
+    )
+  ]);
+
+  return {
+    success: true,
+    duplicate: false,
+    jobId: jobKey,
+    postId,
+    recipients: recipients.length,
+    chunksCreated: Math.ceil(
+      recipients.length / CHUNK_SIZE
+    ),
+    region: REGION
+  };
+}
+
+/* EXPORT */
+
+module.exports = {
+  enqueuePostDistribution
 };
