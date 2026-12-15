@@ -1,12 +1,12 @@
 
 /* =====================================================
    AYNA BOOK — SERVICE WORKER
-   Cache Version: v3
+   Cache Version: v4
 ===================================================== */
 
 "use strict";
 
-const CACHE_NAME = "ayna-book-cache-v3";
+const CACHE_NAME = "ayna-book-cache-v4";
 
 const APP_FILES = [
   "./",
@@ -17,107 +17,90 @@ const APP_FILES = [
   "./register.js",
   "./login.js",
   "./starlink.js",
-  "./manifest.webmanifest",
+  "./manifest.json",
   "./assets/default-profile.svg"
 ];
 
-/* INSTALL */
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async cache => {
-      const results = await Promise.allSettled(
-        APP_FILES.map(file => cache.add(file))
-      );
+    for (const file of APP_FILES) {
+      try {
+        await cache.add(file);
+      } catch (error) {
+        console.warn("Cache skipped:", file, error);
+      }
+    }
 
-      results.forEach((result, index) => {
-        if (result.status === "rejected") {
-          console.warn(
-            "Cache file unavailable:",
-            APP_FILES[index]
-          );
-        }
-      });
-
-      await self.skipWaiting();
-    })
-  );
+    await self.skipWaiting();
+  })());
 });
 
-/* ACTIVATE */
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(async keys => {
-      await Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      );
+    await Promise.all(
+      keys
+        .filter(key => key.startsWith("ayna-book-cache-") &&
+                       key !== CACHE_NAME)
+        .map(key => caches.delete(key))
+    );
 
-      await self.clients.claim();
-    })
-  );
+    await self.clients.claim();
+  })());
 });
 
-/* FETCH */
-
-self.addEventListener("fetch", event => {
+self.addEventListener("fetch", (event) => {
   const request = event.request;
 
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
-  /* Do not cache external Firebase services */
-
   if (url.origin !== self.location.origin) return;
 
-  /* HTML: network first */
-
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
 
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(request, copy);
-            });
-          }
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
 
-          return response;
-        })
-        .catch(async () => {
-          return (
-            await caches.match(request)
-          ) || (
-            await caches.match("./index.html")
-          );
-        })
-    );
+        return response;
+      } catch {
+        return (
+          await caches.match(request) ||
+          await caches.match("./index.html")
+        );
+      }
+    })());
 
     return;
   }
 
-  /* Local files: cache first */
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+    try {
+      const response = await fetch(request);
 
-      return fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
+      if (response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
 
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(request, copy);
-          });
-        }
-
-        return response;
+      return response;
+    } catch {
+      return new Response("Offline: resource unavailable.", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
       });
-    })
-  );
+    }
+  })());
 });
