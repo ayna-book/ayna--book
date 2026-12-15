@@ -1,8 +1,7 @@
 
 /* =====================================================
-   AYNA BOOK — CENTRAL FIREBASE CONFIGURATION
-   Firebase SDK: 13.5.0
-   Platform: GitHub Pages
+   AYNA BOOK — SINGLE FIREBASE INITIALIZATION
+   All modules use Firebase SDK 13.5.0
 ===================================================== */
 
 import {
@@ -34,12 +33,12 @@ import {
   isSupported
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
-/* 1. Firebase configuration */
-
+/* Firebase project configuration */
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL:
+    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
@@ -47,36 +46,38 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-/* 2. Initialize Firebase */
-
+/* Initialize only one Firebase app */
 const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-/* 3. Authentication */
-
+/* Shared Firebase services */
 const auth = getAuth(app);
-
-const authPersistenceReady = setPersistence(
-  auth,
-  browserLocalPersistence
-)
-  .then(() => true)
-  .catch((error) => {
-    console.error("AYNA Auth persistence error:", error);
-    throw error;
-  });
-
-const authReady = authPersistenceReady;
-
-/* 4. Database services */
-
 const database = getDatabase(app);
 const storage = getStorage(app);
 const firestore = getFirestore(app);
 
-/* 5. Optional Analytics */
+/* Compatibility alias for old modules */
+const db = database;
 
+/* Authentication persistence */
+const authPersistenceReady = setPersistence(
+  auth,
+  browserLocalPersistence
+).then(() => {
+  console.info("AYNA: Auth persistence ready");
+  return true;
+}).catch((error) => {
+  console.error(
+    "AYNA: Auth persistence error:",
+    error
+  );
+  throw error;
+});
+
+const authReady = authPersistenceReady;
+
+/* Optional Analytics */
 let analytics = null;
 
 const analyticsReady = (async () => {
@@ -85,20 +86,22 @@ const analyticsReady = (async () => {
       analytics = getAnalytics(app);
       return analytics;
     }
-
-    return null;
   } catch (error) {
-    console.warn("AYNA Analytics unavailable:", error);
-    return null;
+    console.warn(
+      "AYNA Analytics unavailable:",
+      error
+    );
   }
+
+  return null;
 })();
 
-/* 6. Exports */
-
+/* Export all shared services */
 export {
   app,
   auth,
   database,
+  db,
   storage,
   firestore,
   analytics,
