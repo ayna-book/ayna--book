@@ -23,7 +23,6 @@ export function getNetworkInfo() {
     downlink: connection?.downlink ?? null,
     rtt: connection?.rtt ?? null,
     saveData: connection?.saveData ?? false,
-    starlinkCompatible: true,
     starlinkDeviceDetected: false,
     checkedAt: new Date().toISOString()
   };
@@ -45,27 +44,26 @@ export function startStarlinkMonitor(options = {}) {
 
     const info = getNetworkInfo();
 
-    const statusText = info.online
-      ? `ONLINE · ${info.effectiveType}`
-      : "OFFLINE";
-
     if (header) {
-      header.textContent = statusText;
+      header.textContent = info.online
+        ? `ONLINE · ${info.effectiveType}`
+        : "OFFLINE";
+
       header.dataset.network = info.online
         ? "online"
         : "offline";
     }
 
     if (networkStatus) {
-      if (info.online) {
+      if (!info.online) {
+        networkStatus.textContent =
+          "ইন্টারনেট সংযোগ বিচ্ছিন্ন।";
+      } else {
         networkStatus.textContent =
           `ইন্টারনেট সংযুক্ত · ${info.effectiveType}` +
           (info.downlink !== null
             ? ` · আনুমানিক ${info.downlink} Mbps`
             : "");
-      } else {
-        networkStatus.textContent =
-          "ইন্টারনেট সংযোগ বিচ্ছিন্ন।";
       }
     }
 
@@ -89,7 +87,6 @@ export function startStarlinkMonitor(options = {}) {
 
     window.removeEventListener("online", refresh);
     window.removeEventListener("offline", refresh);
-
     connection?.removeEventListener("change", refresh);
   };
 }
