@@ -3,126 +3,222 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
-  >
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <meta name="theme-color" content="#050505">
+  <meta name="description"
+        content="AYNA BOOK — Connect, Create, Share and Protect.">
 
-  <meta
-    name="description"
-    content="AYNA BOOK — Connect, Create, Share and Protect."
-  >
-
-  <title>AYNA BOOK — My World, My Story</title>
+  <title>AYNA BOOK — Humanity Connect</title>
 
   <link rel="stylesheet" href="./styles.css">
 
   <style>
-    /* INDEX PAGE SUPPORT */
+    /* INDEX PAGE ADDITIONS */
 
-    .network-dashboard {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 15px;
+    .menu-trigger {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      background: var(--gold-gradient);
+      border: 1px solid var(--gold-border);
+      border-radius: 8px;
+      box-shadow: 0 3px 0 #806000;
     }
 
-    .network-item {
-      min-width: 0;
-      padding: 15px 10px;
+    .menu-trigger span {
+      width: 21px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    .header-status {
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
       text-align: center;
-      background: #111;
-      border: 1px solid #806000;
-      border-radius: 10px;
-      box-shadow: inset 0 1px 0 #ffffff15,
-                  0 4px 10px #00000090;
     }
 
-    .network-item h3 {
-      margin: 0 0 9px;
-      font-size: 13px;
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: #d6a800;
+    }
+
+    .status-dot.online {
+      background: #39d77b;
+      box-shadow: 0 0 8px #39d77b;
+    }
+
+    .status-dot.offline {
+      background: #ed4848;
+    }
+
+    .hero-panel {
+      padding: 20px 14px;
+      margin-bottom: 18px;
+      text-align: center;
+      background: linear-gradient(145deg, #17130a, #080808);
+      border: 1px solid var(--gold-dark);
+      border-radius: 12px;
+      box-shadow: 0 5px 15px #000;
+    }
+
+    .hero-panel h2 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 1000;
+      color: #fff;
+      text-shadow: 0 0 12px #ffd70060;
+    }
+
+    .hero-panel p {
+      margin: 7px 0;
+      line-height: 1.6;
       color: #fff;
     }
 
-    .network-value {
-      display: block;
-      font-size: 16px;
+    .gold-text {
+      color: #ffd700;
       font-weight: 900;
+    }
+
+    .profile-qr-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    .square-placeholder {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px;
+      background: #111;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: inset 0 0 12px #ffd70015;
+      text-align: center;
+    }
+
+    .square-placeholder .large-icon {
+      font-size: clamp(30px, 8vw, 48px);
+    }
+
+    .square-placeholder strong {
+      font-size: 13px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .dashboard-item {
+      padding: 13px 9px;
+      background: #111;
+      border: 1px solid #806000;
+      border-radius: 9px;
+      text-align: center;
+    }
+
+    .dashboard-item small {
+      display: block;
+      color: #d8d8d8;
+      font-size: 11px;
+      margin-bottom: 7px;
+    }
+
+    .dashboard-item strong {
+      display: block;
+      color: #fff;
+      font-size: 14px;
       overflow-wrap: anywhere;
     }
 
-    .network-message {
-      padding: 14px;
-      margin-top: 14px;
-      background: #151515;
-      border: 1px solid #806000;
-      border-radius: 9px;
+    .page-section[hidden] {
+      display: none !important;
+    }
+
+    .page-section {
+      animation: pageAppear .2s ease;
+    }
+
+    @keyframes pageAppear {
+      from {
+        opacity: .5;
+        transform: translateX(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .feature-card {
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-button {
+      text-decoration: none;
+    }
+
+    .nav-button.active {
+      outline: 1px solid #fff2a0;
+    }
+
+    .section-description {
+      color: #ddd;
+      text-align: center;
       line-height: 1.7;
-      text-align: center;
     }
 
-    .status-online {
-      color: #8CFF9B;
-    }
-
-    .status-offline {
-      color: #FF7777;
-    }
-
-    .clock-panel {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 900;
-      color: #fff;
-      letter-spacing: 2px;
-    }
-
-    .brand-subtitle {
-      margin: 7px 0 0;
-      font-size: 12px;
-      letter-spacing: 2px;
-      text-align: center;
-    }
-
-    .section-note {
-      color: #fff;
-      opacity: .9;
-      line-height: 1.7;
-      text-align: center;
-    }
-
-    .module-card {
-      cursor: default;
-    }
-
-    .module-card small {
-      display: block;
-      margin-top: 8px;
-      font-size: 11px;
-      color: #fff;
-    }
-
-    .refresh-row {
+    .page-action {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      margin: 16px 0;
+      gap: 10px;
+      margin: 15px 0;
     }
 
-    @media (max-width: 360px) {
-      .network-dashboard {
-        gap: 8px;
+    .notice {
+      padding: 13px;
+      margin: 12px 0;
+      background: #15120a;
+      border-left: 3px solid #d4af37;
+      border-radius: 5px;
+      line-height: 1.6;
+    }
+
+    @media (min-width: 700px) {
+      .hero-panel {
+        padding: 30px;
       }
 
-      .network-item {
-        padding: 12px 6px;
-      }
-
-      .network-value {
-        font-size: 14px;
+      .profile-qr-row {
+        max-width: 600px;
+        margin: 20px auto;
       }
     }
   </style>
@@ -130,368 +226,914 @@
 
 <body>
 
-  <div class="app-shell" id="app">
+<div id="app" class="app-shell">
 
-    <!-- HEADER -->
+  <!-- =================================
+       HEADER
+  ================================== -->
 
-    <header class="ayna-header">
+  <header class="ayna-header">
 
-      <div class="ayna-brand">
-        <h1>AYNA BOOK</h1>
+    <button
+      class="menu-trigger"
+      id="menuButton"
+      type="button"
+      aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
-        <p class="brand-subtitle">
-          MY WORLD • MY STORY
+    <div class="ayna-brand">
+      <h1>AYNA BOOK</h1>
+
+      <div class="header-status">
+        <span class="status-dot" id="headerDot"></span>
+        <span id="headerStatus">
+          AYNA CONNECT STARTING
+        </span>
+      </div>
+    </div>
+
+  </header>
+
+
+  <!-- =================================
+       MAIN CONTENT
+  ================================== -->
+
+  <main class="main-container page-viewport"
+        id="pageViewport">
+
+    <!-- =================================
+         HOME PAGE
+    ================================== -->
+
+    <section
+      class="page-section swipe-page"
+      id="page-home"
+      data-page="home">
+
+      <div class="hero-panel">
+
+        <h2>MY WORLD. MY STORY.</h2>
+
+        <p class="gold-text">
+          MY AYNA BOOK
         </p>
+
+        <p>
+          CONNECT · CREATE · SHARE · PROTECT
+        </p>
+
+        <p id="aynaClock">
+          --:--:--
+        </p>
+
+        <p>
+          Humanity First · Technology for Everyone
+        </p>
+
       </div>
 
-    </header>
+
+      <!-- PROFILE + QR -->
+
+      <div class="profile-qr-row">
+
+        <div class="square-placeholder">
+          <span class="large-icon">👤</span>
+          <strong>PROFILE PHOTO</strong>
+          <small>Profile image area</small>
+        </div>
+
+        <div class="square-placeholder">
+          <span class="large-icon">▦</span>
+          <strong>ACCOUNT QR CODE</strong>
+          <small>Account QR area</small>
+        </div>
+
+      </div>
 
 
-    <!-- MAIN CONTENT -->
+      <!-- NETWORK DASHBOARD -->
 
-    <main class="main-container">
+      <h2 class="section-title">
+        SMART CONNECT
+      </h2>
 
-      <!-- HOME -->
+      <div class="ayna-card">
 
-      <section class="page-content" id="home">
+        <div class="dashboard-grid">
 
-        <h2 class="section-title">
-          WELCOME TO AYNA BOOK
-        </h2>
+          <div class="dashboard-item">
+            <small>NETWORK STATUS</small>
+            <strong id="networkStatus">CHECKING</strong>
+          </div>
 
-        <p class="section-note">
-          CONNECT • CREATE • SHARE • PROTECT
+          <div class="dashboard-item">
+            <small>CONNECTION TYPE</small>
+            <strong id="connectionType">UNKNOWN</strong>
+          </div>
+
+          <div class="dashboard-item">
+            <small>NETWORK SPEED</small>
+            <strong id="networkSpeed">CHECKING</strong>
+          </div>
+
+          <div class="dashboard-item">
+            <small>DATA SAVER</small>
+            <strong id="dataSaverStatus">NORMAL</strong>
+          </div>
+
+          <div class="dashboard-item">
+            <small>INTERNET</small>
+            <strong id="internetStatus">CHECKING</strong>
+          </div>
+
+          <div class="dashboard-item">
+            <small>SATELLITE STATUS</small>
+            <strong id="satelliteStatus">NOT CONNECTED</strong>
+          </div>
+
+        </div>
+
+        <p id="networkMessage" class="section-description">
+          নেটওয়ার্ক পরীক্ষা করা হচ্ছে।
         </p>
 
-        <div class="clock-panel">
-          <span id="aynaClock">--:--:--</span>
-          <p style="font-size:11px; margin:5px 0;">
-            BANGLADESH TIME
-          </p>
-        </div>
+        <p id="satelliteMessage" class="section-description">
+          অনুমোদিত স্যাটেলাইট অপারেটর যুক্ত করা হয়নি।
+        </p>
 
-      </section>
-
-
-      <!-- NETWORK STATUS -->
-
-      <section class="ayna-card" id="connect">
-
-        <h2 class="section-title">
-          AYNA SMART CONNECT
-        </h2>
-
-        <div class="network-item">
-
-          <h3>NETWORK STATUS</h3>
-
-          <span
-            class="network-value"
-            id="networkStatus"
-            aria-live="polite"
-          >
-            CHECKING...
-          </span>
-
-          <p
-            id="headerStatus"
-            style="margin:8px 0 0;"
-          >
-            INITIALIZING
-          </p>
-
-        </div>
-
-
-        <div class="network-dashboard">
-
-          <div class="network-item">
-            <h3>CONNECTION TYPE</h3>
-
-            <span
-              class="network-value"
-              id="connectionType"
-            >
-              CHECKING
-            </span>
-          </div>
-
-
-          <div class="network-item">
-            <h3>NETWORK SPEED</h3>
-
-            <span
-              class="network-value"
-              id="networkSpeed"
-            >
-              CHECKING
-            </span>
-          </div>
-
-
-          <div class="network-item">
-            <h3>DATA SAVER</h3>
-
-            <span
-              class="network-value"
-              id="dataSaverStatus"
-            >
-              CHECKING
-            </span>
-          </div>
-
-
-          <div class="network-item">
-            <h3>INTERNET</h3>
-
-            <span
-              class="network-value"
-              id="internetStatus"
-            >
-              CHECKING
-            </span>
-          </div>
-
-        </div>
-
-
-        <div
-          class="network-message"
-          id="networkMessage"
-          aria-live="polite"
-        >
-          নেটওয়ার্ক পরীক্ষা করা হচ্ছে...
-        </div>
-
-
-        <div class="refresh-row">
+        <div class="page-action">
 
           <button
             type="button"
             class="gold-button"
-            id="refreshNetwork"
-          >
-            REFRESH CONNECTION
+            id="refreshNetworkButton">
+            REFRESH NETWORK
+          </button>
+
+          <button
+            type="button"
+            class="gold-button"
+            id="refreshSatelliteButton">
+            CHECK SATELLITE
           </button>
 
         </div>
 
-        <p class="section-note">
-          AYNA BOOK আপনার ডিভাইসের বিদ্যমান
-          Wi-Fi অথবা Mobile Data ব্যবহার করে।
-          এই ব্যবস্থা বিনামূল্যে ইন্টারনেট তৈরি করে না।
+      </div>
+
+
+      <!-- FEATURES -->
+
+      <h2 class="section-title">
+        AYNA BOOK FEATURES
+      </h2>
+
+      <div class="feature-grid">
+
+        <button class="feature-card" data-go="explore">
+          <span class="feature-icon">🌍</span>
+          <h3>EXPLORE<br>WORLD</h3>
+          <p>Discover and learn</p>
+        </button>
+
+        <button class="feature-card" data-go="create">
+          <span class="feature-icon">✍️</span>
+          <h3>CREATE<br>POST</h3>
+          <p>Share your story</p>
+        </button>
+
+        <button class="feature-card" data-go="chat">
+          <span class="feature-icon">💬</span>
+          <h3>MESSENGER<br>CHAT</h3>
+          <p>Connect with people</p>
+        </button>
+
+        <button class="feature-card" data-go="profile">
+          <span class="feature-icon">👤</span>
+          <h3>MY<br>PROFILE</h3>
+          <p>Your account space</p>
+        </button>
+
+        <button class="feature-card" data-go="explore">
+          <span class="feature-icon">📚</span>
+          <h3>EDUCATION<br>WORLD</h3>
+          <p>Knowledge for all</p>
+        </button>
+
+        <button class="feature-card" data-go="explore">
+          <span class="feature-icon">📡</span>
+          <h3>HUMANITY<br>CONNECT</h3>
+          <p>Satellite project</p>
+        </button>
+
+        <button class="feature-card" data-go="explore">
+          <span class="feature-icon">📰</span>
+          <h3>WORLD<br>NEWS</h3>
+          <p>Information and updates</p>
+        </button>
+
+        <button class="feature-card" data-go="explore">
+          <span class="feature-icon">🛡️</span>
+          <h3>SAFETY<br>CENTER</h3>
+          <p>Privacy and protection</p>
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         EXPLORE PAGE
+    ================================== -->
+
+    <section
+      class="page-section swipe-page"
+      id="page-explore"
+      data-page="explore"
+      hidden>
+
+      <h2 class="section-title">
+        EXPLORE WORLD
+      </h2>
+
+      <div class="hero-panel">
+        <h2>DISCOVER THE WORLD</h2>
+        <p>
+          জ্ঞান, শিক্ষা, সংবাদ ও মানবিক তথ্যের জন্য AYNA BOOK।
+        </p>
+      </div>
+
+      <div class="feature-grid">
+
+        <button class="feature-card">
+          <span class="feature-icon">🌐</span>
+          <h3>WORLD<br>INFORMATION</h3>
+          <p>Global information</p>
+        </button>
+
+        <button class="feature-card">
+          <span class="feature-icon">🎓</span>
+          <h3>EDUCATION<br>CENTER</h3>
+          <p>Learning resources</p>
+        </button>
+
+        <button class="feature-card">
+          <span class="feature-icon">📰</span>
+          <h3>VIRAL<br>NEWS</h3>
+          <p>News section</p>
+        </button>
+
+        <button class="feature-card">
+          <span class="feature-icon">🌦️</span>
+          <h3>WEATHER<br>WORLD</h3>
+          <p>Weather information</p>
+        </button>
+
+      </div>
+
+      <div class="notice">
+        এই পেজের ফিচারগুলো বর্তমানে ডিজাইন কাঠামো।
+        সংশ্লিষ্ট API ও ডেটা সোর্স যুক্ত হলে এগুলো কার্যকর হবে।
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         CREATE PAGE
+    ================================== -->
+
+    <section
+      class="page-section swipe-page"
+      id="page-create"
+      data-page="create"
+      hidden>
+
+      <h2 class="section-title">
+        CREATE YOUR STORY
+      </h2>
+
+      <div class="ayna-card">
+
+        <label for="postText">
+          আপনার পোস্ট লিখুন
+        </label>
+
+        <textarea
+          id="postText"
+          rows="7"
+          maxlength="5000"
+          placeholder="আপনার মনের কথা লিখুন..."></textarea>
+
+        <p class="section-description">
+          Text · Photo · Audio · Video · Live Video
         </p>
 
-      </section>
+        <div class="page-action">
 
+          <button class="gold-button"
+                  type="button"
+                  id="photoButton">
+            PHOTO
+          </button>
 
-      <!-- FEATURE OVERVIEW -->
+          <button class="gold-button"
+                  type="button"
+                  id="videoButton">
+            VIDEO
+          </button>
 
-      <section class="page-content" id="explore">
-
-        <h2 class="section-title">
-          AYNA BOOK FEATURES
-        </h2>
-
-        <p class="section-note">
-          ভবিষ্যৎ মডিউলগুলোর জন্য মূল ডিজাইন।
-          প্রতিটি ফিচারের কার্যকরী ব্যবস্থা আলাদাভাবে
-          যুক্ত করতে হবে।
-        </p>
-
-        <div class="feature-grid">
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">⌂</span>
-            <h3>HOME</h3>
-            <small>মূল পৃষ্ঠা</small>
-          </div>
-
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">▣</span>
-            <h3>POSTS</h3>
-            <small>পোস্ট ও ফিড</small>
-          </div>
-
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">✉</span>
-            <h3>MESSENGER</h3>
-            <small>বার্তা আদান-প্রদান</small>
-          </div>
-
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">◎</span>
-            <h3>PROFILE</h3>
-            <small>ব্যক্তিগত অ্যাকাউন্ট</small>
-          </div>
-
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">◉</span>
-            <h3>VIDEO WORLD</h3>
-            <small>ভিডিও মডিউল</small>
-          </div>
-
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">✦</span>
-            <h3>AYNA AI</h3>
-            <small>AI মডিউল</small>
-          </div>
-
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">⌖</span>
-            <h3>MAP & GPS</h3>
-            <small>মানচিত্র ও অবস্থান</small>
-          </div>
-
-
-          <div class="feature-card module-card">
-            <span class="feature-icon">▤</span>
-            <h3>EDUCATION</h3>
-            <small>শিক্ষা মডিউল</small>
-          </div>
+          <button class="gold-button"
+                  type="button"
+                  id="audioButton">
+            AUDIO
+          </button>
 
         </div>
 
-      </section>
+        <input
+          type="file"
+          id="postMedia"
+          accept="image/*,video/*,audio/*"
+          hidden>
 
+        <button
+          type="button"
+          class="gold-button"
+          id="publishButton"
+          style="width:100%">
+          PUBLISH POST
+        </button>
 
-      <!-- FOOTER -->
-
-      <footer class="ayna-card" id="about">
-
-        <h2 class="section-title">
-          ABOUT AYNA BOOK
-        </h2>
-
-        <p class="section-note">
-          A platform for connection, creativity,
-          communication and humanity.
+        <p id="postMessage" class="section-description">
+          পোস্ট প্রকাশের জন্য Firebase Authentication
+          এবং Database সংযোগ প্রয়োজন।
         </p>
 
-        <p style="text-align:center;">
-          <strong>AYNA BOOK</strong>
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         CHAT PAGE
+    ================================== -->
+
+    <section
+      class="page-section swipe-page"
+      id="page-chat"
+      data-page="chat"
+      hidden>
+
+      <h2 class="section-title">
+        AYNA MESSENGER
+      </h2>
+
+      <div class="hero-panel">
+
+        <span style="font-size:45px">💬</span>
+
+        <h2>CONNECT WITH PEOPLE</h2>
+
+        <p>
+          নিরাপদ বার্তা ও যোগাযোগের জন্য AYNA Messenger।
         </p>
 
-        <p style="text-align:center; font-size:12px;">
-          CONNECT • CREATE • SHARE • PROTECT
+      </div>
+
+      <div class="ayna-card">
+
+        <p class="section-description">
+          Messenger এখনো Firebase chat backend-এর
+          সঙ্গে যুক্ত করা হয়নি।
         </p>
 
-      </footer>
+        <button
+          type="button"
+          class="gold-button"
+          id="chatInfoButton">
+          CONNECTION STATUS
+        </button>
 
-    </main>
+      </div>
 
-
-    <!-- FIXED BOTTOM NAVIGATION -->
-
-    <nav
-      class="bottom-nav"
-      aria-label="Main navigation"
-    >
-
-      <a
-        class="nav-button active"
-        href="#home"
-        aria-label="Home"
-      >
-        <span class="nav-icon">⌂</span>
-        <span>HOME</span>
-      </a>
+    </section>
 
 
-      <a
-        class="nav-button"
-        href="#explore"
-        aria-label="Explore"
-      >
-        <span class="nav-icon">◈</span>
-        <span>EXPLORE</span>
-      </a>
+    <!-- =================================
+         PROFILE PAGE
+    ================================== -->
+
+    <section
+      class="page-section swipe-page"
+      id="page-profile"
+      data-page="profile"
+      hidden>
+
+      <h2 class="section-title">
+        MY ACCOUNT
+      </h2>
+
+      <div class="profile-qr-row">
+
+        <div class="square-placeholder">
+          <span class="large-icon">👤</span>
+          <strong>PROFILE PHOTO</strong>
+        </div>
+
+        <div class="square-placeholder">
+          <span class="large-icon">▦</span>
+          <strong>ACCOUNT QR CODE</strong>
+        </div>
+
+      </div>
+
+      <div class="ayna-card">
+
+        <h3>ACCOUNT INFORMATION</h3>
+
+        <p>
+          AYNA ID:
+          <span id="aynaAccountId">NOT REGISTERED</span>
+        </p>
+
+        <p>
+          ACCOUNT TYPE:
+          <span id="aynaAccountType">GUEST</span>
+        </p>
+
+        <p>
+          ACCOUNT STATUS:
+          <span id="aynaAccountStatus">NOT SIGNED IN</span>
+        </p>
+
+        <div class="page-action">
+
+          <button
+            class="gold-button"
+            type="button"
+            id="loginButton">
+            LOGIN
+          </button>
+
+          <button
+            class="gold-button"
+            type="button"
+            id="registerButton">
+            SIGN UP
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
 
 
-      <a
-        class="nav-button"
-        href="#connect"
-        aria-label="Connect"
-      >
-        <span class="nav-icon">◎</span>
-        <span>CONNECT</span>
-      </a>
+  <!-- =================================
+       FIXED BOTTOM NAVIGATION
+  ================================== -->
+
+  <nav class="bottom-nav ayna-bottom-nav"
+       aria-label="Main navigation">
+
+    <button
+      type="button"
+      class="nav-button active"
+      data-page-target="home">
+      <span class="nav-icon">⌂</span>
+      <span>HOME</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-button"
+      data-page-target="explore">
+      <span class="nav-icon">◎</span>
+      <span>EXPLORE</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-button"
+      data-page-target="create">
+      <span class="nav-icon">＋</span>
+      <span>CREATE</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-button"
+      data-page-target="chat">
+      <span class="nav-icon">✉</span>
+      <span>CHAT</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-button"
+      data-page-target="profile">
+      <span class="nav-icon">●</span>
+      <span>PROFILE</span>
+    </button>
+
+  </nav>
+
+</div>
 
 
-      <a
-        class="nav-button"
-        href="#about"
-        aria-label="About"
-      >
-        <span class="nav-icon">✦</span>
-        <span>ABOUT</span>
-      </a>
+<!-- =====================================
+     SMART CONNECT APPLICATION
+====================================== -->
+
+<script type="module" src="./app.js"></script>
 
 
-      <a
-        class="nav-button"
-        href="#home"
-        aria-label="Top"
-      >
-        <span class="nav-icon">⌃</span>
-        <span>TOP</span>
-      </a>
+<!-- =====================================
+     SATELLITE CONNECT MODULE
+====================================== -->
 
-    </nav>
-
-  </div>
+<script type="module" src="./satellite-connect.js"></script>
 
 
-  <!-- SMART CONNECT APPLICATION -->
+<!-- =====================================
+     PAGE NAVIGATION + SWIPE + CONTROLS
+====================================== -->
 
-  <script type="module" src="./app.js"></script>
+<script type="module">
+
+  import {
+    aynaSatellite,
+    getAynaSatelliteStatus
+  } from "./satellite-connect.js";
 
 
-  <!-- NETWORK REFRESH BUTTON -->
+  /* ---------------------------------
+     PAGE NAVIGATION
+  ---------------------------------- */
 
-  <script type="module">
+  const pageNames = [
+    "home",
+    "explore",
+    "create",
+    "chat",
+    "profile"
+  ];
 
-    const refreshButton =
-      document.getElementById("refreshNetwork");
+  let currentPage = "home";
 
-    if (refreshButton) {
-      refreshButton.addEventListener("click", () => {
+  function showPage(pageName) {
 
-        if (window.AYNA_NETWORK?.refresh) {
-          window.AYNA_NETWORK.refresh();
-        } else {
-          window.location.reload();
-        }
+    if (!pageNames.includes(pageName)) return;
 
+    currentPage = pageName;
+
+    document.querySelectorAll(".page-section")
+      .forEach(section => {
+
+        const isActive =
+          section.dataset.page === pageName;
+
+        section.hidden = !isActive;
       });
-    }
 
-    // Update active bottom navigation item
+    document.querySelectorAll(".nav-button")
+      .forEach(button => {
 
-    const navLinks =
-      document.querySelectorAll(".nav-button");
+        const isActive =
+          button.dataset.pageTarget === pageName;
 
-    navLinks.forEach((link) => {
+        button.classList.toggle("active", isActive);
+      });
 
-      link.addEventListener("click", () => {
+    document.getElementById("pageViewport")
+      ?.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
 
-        navLinks.forEach((item) => {
-          item.classList.remove("active");
-        });
+    history.replaceState(
+      null,
+      "",
+      "#" + pageName
+    );
+  }
 
-        link.classList.add("active");
 
+  document.querySelectorAll("[data-page-target]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+        showPage(button.dataset.pageTarget);
       });
 
     });
 
-  </script>
+
+  document.querySelectorAll("[data-go]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+        showPage(button.dataset.go);
+      });
+
+    });
+
+
+  /* ---------------------------------
+     MENU BUTTON
+  ---------------------------------- */
+
+  document.getElementById("menuButton")
+    ?.addEventListener("click", () => {
+
+      showPage("explore");
+
+    });
+
+
+  /* ---------------------------------
+     HORIZONTAL SWIPE NAVIGATION
+     Vertical scrolling remains native.
+  ---------------------------------- */
+
+  const viewport =
+    document.getElementById("pageViewport");
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  viewport?.addEventListener(
+    "touchstart",
+    event => {
+
+      if (event.touches.length !== 1) return;
+
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+
+    },
+    { passive: true }
+  );
+
+
+  viewport?.addEventListener(
+    "touchend",
+    event => {
+
+      if (event.changedTouches.length !== 1) return;
+
+      const target = event.target;
+
+      if (
+        target.closest(
+          "input, textarea, select, button, a, video, audio"
+        )
+      ) return;
+
+      const endX = event.changedTouches[0].clientX;
+      const endY = event.changedTouches[0].clientY;
+
+      const differenceX = endX - touchStartX;
+      const differenceY = endY - touchStartY;
+
+      if (
+        Math.abs(differenceX) < 75 ||
+        Math.abs(differenceY) > 60
+      ) return;
+
+      const currentIndex =
+        pageNames.indexOf(currentPage);
+
+      if (differenceX < 0) {
+
+        const nextIndex =
+          Math.min(currentIndex + 1, pageNames.length - 1);
+
+        showPage(pageNames[nextIndex]);
+
+      } else {
+
+        const previousIndex =
+          Math.max(currentIndex - 1, 0);
+
+        showPage(pageNames[previousIndex]);
+
+      }
+
+    },
+    { passive: true }
+  );
+
+
+  /* ---------------------------------
+     NETWORK REFRESH BUTTON
+  ---------------------------------- */
+
+  document.getElementById("refreshNetworkButton")
+    ?.addEventListener("click", () => {
+
+      if (window.AYNA_NETWORK?.refresh) {
+
+        window.AYNA_NETWORK.refresh();
+
+      } else {
+
+        document.getElementById("networkMessage")
+          .textContent =
+          "Network module এখনো প্রস্তুত নয়।";
+
+      }
+
+    });
+
+
+  /* ---------------------------------
+     SATELLITE STATUS DISPLAY
+  ---------------------------------- */
+
+  function updateSatelliteUI(status) {
+
+    const satelliteStatus =
+      document.getElementById("satelliteStatus");
+
+    const satelliteMessage =
+      document.getElementById("satelliteMessage");
+
+    if (!satelliteStatus || !satelliteMessage) return;
+
+    if (status.satelliteConnected) {
+
+      satelliteStatus.textContent = "CONNECTED";
+
+      satelliteMessage.textContent =
+        "স্যাটেলাইট অপারেটর সংযোগ নিশ্চিত করেছে: " +
+        (status.satelliteProvider || "Provider");
+
+    } else {
+
+      satelliteStatus.textContent = "NOT CONNECTED";
+
+      satelliteMessage.textContent =
+        status.message ||
+        "কোনো সক্রিয় স্যাটেলাইট সংযোগ নেই।";
+
+    }
+
+  }
+
+
+  aynaSatellite.onChange(updateSatelliteUI);
+
+
+  document.getElementById("refreshSatelliteButton")
+    ?.addEventListener("click", async () => {
+
+      const status = getAynaSatelliteStatus();
+
+      if (!status.satelliteConnected) {
+
+        document.getElementById("satelliteMessage")
+          .textContent =
+          "বাস্তব সংযোগের জন্য অনুমোদিত Satellite Provider Adapter প্রয়োজন।";
+
+        return;
+      }
+
+      try {
+
+        const result =
+          await aynaSatellite.checkSatelliteStatus();
+
+        updateSatelliteUI(result);
+
+      } catch (error) {
+
+        document.getElementById("satelliteMessage")
+          .textContent =
+          "Satellite status check failed.";
+
+        console.error(error);
+
+      }
+
+    });
+
+
+  /* ---------------------------------
+     CREATE PAGE MEDIA BUTTONS
+  ---------------------------------- */
+
+  const mediaInput =
+    document.getElementById("postMedia");
+
+  document.getElementById("photoButton")
+    ?.addEventListener("click", () => {
+
+      mediaInput.accept = "image/*";
+      mediaInput.click();
+
+    });
+
+  document.getElementById("videoButton")
+    ?.addEventListener("click", () => {
+
+      mediaInput.accept = "video/*";
+      mediaInput.click();
+
+    });
+
+  document.getElementById("audioButton")
+    ?.addEventListener("click", () => {
+
+      mediaInput.accept = "audio/*";
+      mediaInput.click();
+
+    });
+
+
+  /* ---------------------------------
+     PUBLISH PLACEHOLDER
+     Firebase posting is not connected.
+  ---------------------------------- */
+
+  document.getElementById("publishButton")
+    ?.addEventListener("click", () => {
+
+      const message =
+        document.getElementById("postMessage");
+
+      message.textContent =
+        "পোস্ট প্রকাশের আগে Firebase Authentication, Storage এবং Database যুক্ত করতে হবে।";
+
+    });
+
+
+  /* ---------------------------------
+     LOGIN / REGISTER PLACEHOLDERS
+  ---------------------------------- */
+
+  document.getElementById("loginButton")
+    ?.addEventListener("click", () => {
+
+      alert(
+        "Login page এখনো সংযুক্ত করা হয়নি।"
+      );
+
+    });
+
+  document.getElementById("registerButton")
+    ?.addEventListener("click", () => {
+
+      alert(
+        "Registration page এখনো সংযুক্ত করা হয়নি।"
+      );
+
+    });
+
+
+  /* ---------------------------------
+     CHAT STATUS
+  ---------------------------------- */
+
+  document.getElementById("chatInfoButton")
+    ?.addEventListener("click", () => {
+
+      alert(
+        "AYNA Messenger backend এখনো সংযুক্ত করা হয়নি।"
+      );
+
+    });
+
+
+  /* ---------------------------------
+     INITIAL PAGE
+  ---------------------------------- */
+
+  const requestedPage =
+    location.hash.replace("#", "");
+
+  showPage(
+    pageNames.includes(requestedPage)
+      ? requestedPage
+      : "home"
+  );
+
+
+  console.info(
+    "AYNA BOOK Index initialized."
+  );
+
+</script>
 
 </body>
 </html>
