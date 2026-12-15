@@ -1,98 +1,251 @@
 
-/* =====================================================
-   AYNA BOOK — LOGIN / LOGOUT
+/* =========================================================
+   AYNA BOOK — UNIFIED LOGIN ENGINE
+   Version: 2.0.0
    Firebase SDK: 13.5.0
-===================================================== */
 
-import { auth } from "./firebase.js";
+   Compatible with:
+   - firebase.js
+   - app.js
+   - auth-engine.js
+   - user-engine.js
+========================================================= */
 
 import {
-  signInWithEmailAndPassword,
-  signOut,
-  sendEmailVerification
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  aynaReady,
+  aynaAuth,
+  aynaUser
+} from './app.js';
 
-export async function loginAccount({ email, password }) {
-  const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanPassword = String(password || "");
+/* =========================================================
+   1. LOGIN
+========================================================= */
 
-  if (!cleanEmail || !cleanPassword) {
-    throw new Error("ইমেইল ও পাসওয়ার্ড দিন।");
+export async function loginAccount({
+  email,
+  password
+} = {}) {
+
+  const cleanEmail = String(email ?? '')
+    .trim()
+    .toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('সঠিক ইমেইল ঠিকানা লিখুন।');
   }
 
-  try {
-    const credential = await signInWithEmailAndPassword(
-      auth,
-      cleanEmail,
-      cleanPassword
-    );
+  if (
+    typeof password !== 'string' ||
+    password.length < 8 ||
+    password.length > 50
+  ) {
+    throw new Error('সঠিক পাসওয়ার্ড লিখুন।');
+  }
 
-    const user = credential.user;
+  await aynaReady;
 
-    if (!user.emailVerified) {
-      let emailSent = false;
+  /* Firebase Authentication */
 
-      try {
-        await sendEmailVerification(user);
-        emailSent = true;
-      } catch (emailError) {
-        console.error(
-          "Verification email could not be sent:",
-          emailError
-        );
-      }
+  const authResult = await aynaAuth.login({
+    email: cleanEmail,
+    password
+  });
 
-      await signOut(auth);
+  if (!authResult?.success || !authResult.user?.uid) {
+    throw new Error('Login সম্পন্ন হয়নি।');
+  }
 
-      throw new Error(
-        emailSent
-          ? "আপনার ইমেইল যাচাই করা হয়নি। ইমেইলে পাঠানো লিংকে ক্লিক করে আবার লগইন করুন।"
-          : "ইমেইল যাচাই করা হয়নি এবং যাচাইয়ের মেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।"
+  /* Refresh verification status */
+
+  const refreshedUser = await aynaAuth.refreshUser();
+
+  if (!refreshedUser) {
+    throw new Error('ব্যবহারকারীর তথ্য পাওয়া যায়নি।');
+  }
+
+  /* Require verified email */
+
+  if (!refreshedUser.emailVerified) {
+
+    let verificationSent = false;
+
+    try {
+      await aynaAuth.sendVerification();
+      verificationSent = true;
+    } catch (error) {
+      console.warn(
+        '[AYNA] Verification email failed:',
+        error
       );
     }
 
-    return {
-      success: true,
-      user
-    };
-
-  } catch (error) {
-    if (error.message?.includes("ইমেইল যাচাই")) {
-      throw error;
-    }
-
-    const messages = {
-      "auth/invalid-credential":
-        "ইমেইল অথবা পাসওয়ার্ড ভুল।",
-
-      "auth/user-disabled":
-        "এই অ্যাকাউন্টটি বন্ধ করা হয়েছে।",
-
-      "auth/too-many-requests":
-        "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
-
-      "auth/network-request-failed":
-        "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-      "auth/invalid-email":
-        "সঠিক ইমেইল ঠিকানা দিন।",
-
-      "auth/user-not-found":
-        "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-
-      "auth/wrong-password":
-        "পাসওয়ার্ড সঠিক নয়।"
-    };
+    await aynaAuth.logout();
 
     throw new Error(
-      messages[error.code] ||
-      error.message ||
-      "লগইন করা যায়নি।"
+      verificationSent
+        ? 'আপনার ইমেইল যাচাই করা হয়নি। ইমেইলে পাঠানো লিংকে ক্লিক করে আবার Login করুন।'
+        : 'ইমেইল যাচাই করা হয়নি। Verification email পাঠানো যায়নি। পরে আবার চেষ্টা করুন।'
     );
   }
+
+  /* Load existing profile */
+
+  let profile;
+
+  try {
+
+    profile = await aynaUser.getProfile(
+      refreshedUser.uid
+    );
+
+  } catch (error) {
+
+    await aynaAuth.logout();
+
+    throw new Error(
+      'AYNA Profile পড়া যায়নি। Database Rules ও ইন্টারনেট পরীক্ষা করুন।'
+    );
+  }
+
+  if (!profile) {
+
+    await aynaAuth.logout();
+
+    throw new Error(
+      'আপনার Firebase অ্যাকাউন্ট আছে, কিন্তু AYNA Profile পাওয়া যায়নি। Registration Profile Recovery প্রয়োজন।'
+    );
+  }
+
+  if (
+    profile.uid !== refreshedUser.uid ||
+    !profile.aynaId ||
+    profile.status !== 'active'
+  ) {
+
+    await aynaAuth.logout();
+
+    throw new Error(
+      'আপনার AYNA Profile যাচাই করা যায়নি অথবা অ্যাকাউন্ট সক্রিয় নয়।'
+    );
+  }
+
+  return Object.freeze({
+    success: true,
+    user: refreshedUser,
+    profile,
+    aynaId: profile.aynaId,
+    message: 'AYNA BOOK Login সফল হয়েছে।'
+  });
 }
 
+/* =========================================================
+   2. LOGOUT
+========================================================= */
+
 export async function logoutUser() {
-  await signOut(auth);
-  return { success: true };
+
+  await aynaReady;
+
+  await aynaAuth.logout();
+
+  return {
+    success: true,
+    message: 'আপনি নিরাপদে Logout করেছেন।'
+  };
 }
+
+/* =========================================================
+   3. CURRENT LOGIN USER
+========================================================= */
+
+export async function getLoginUser() {
+
+  await aynaReady;
+
+  const user = aynaAuth.getCurrentUser();
+
+  if (!user) return null;
+
+  const profile = await aynaUser.getProfile(
+    user.uid
+  );
+
+  return {
+    user,
+    profile
+  };
+}
+
+/* =========================================================
+   4. AUTH STATE LISTENER
+========================================================= */
+
+export function observeLoginState(callback, onError) {
+
+  if (typeof callback !== 'function') {
+    throw new TypeError(
+      'Callback function প্রয়োজন।'
+    );
+  }
+
+  return aynaAuth.observeAuth(
+    async user => {
+
+      if (!user) {
+        callback(null);
+        return;
+      }
+
+      try {
+
+        const profile = await aynaUser.getProfile(
+          user.uid
+        );
+
+        callback({
+          user,
+          profile
+        });
+
+      } catch (error) {
+
+        if (typeof onError === 'function') {
+          onError(error);
+        } else {
+          console.error(
+            '[AYNA] Login state error:',
+            error
+          );
+        }
+      }
+    },
+
+    onError
+  );
+}
+
+/* =========================================================
+   5. PASSWORD RESET
+========================================================= */
+
+export async function resetLoginPassword(email) {
+
+  await aynaReady;
+
+  return aynaAuth.resetPassword(email);
+}
+
+/* =========================================================
+   6. EMAIL VERIFICATION
+========================================================= */
+
+export async function resendVerificationEmail() {
+
+  await aynaReady;
+
+  return aynaAuth.sendVerification();
+}
+
+/* =========================================================
+   END — AYNA LOGIN ENGINE
+========================================================= */
