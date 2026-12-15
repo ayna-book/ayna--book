@@ -1,4 +1,9 @@
 
+/* =====================================================
+   AYNA BOOK — ACCOUNT REGISTRATION
+   Firebase SDK: 13.5.0
+===================================================== */
+
 import { auth, database } from "./firebase.js";
 
 import {
@@ -13,12 +18,27 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
-const API_BASE_URL = "https://YOUR-RENDER-SERVICE.onrender.com";
+/* Generate a unique-looking AYNA ID.
+   Database rules must prevent users from writing
+   other users' records. */
 
-export async function registerUser({
+function generateAynaId() {
+  const digits = new Uint32Array(2);
+  crypto.getRandomValues(digits);
+
+  const value = (
+    BigInt(digits[0]) * 4294967296n +
+    BigInt(digits[1])
+  ).toString().slice(-12).padStart(12, "0");
+
+  return `AYNA-${value}`;
+}
+
+export async function registerAccount({
   fullName,
   email,
-  password
+  password,
+  termsAccepted
 }) {
   const name = String(fullName || "").trim();
   const cleanEmail = String(email || "").trim().toLowerCase();
@@ -31,8 +51,13 @@ export async function registerUser({
     throw new Error("সঠিক ইমেইল ঠিকানা দিন।");
   }
 
-  if (String(password).length < 8) {
-    throw new Error("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
+  if (String(password || "").length < 8 ||
+      String(password || "").length > 50) {
+    throw new Error("পাসওয়ার্ড ৮ থেকে ৫০ অক্ষরের মধ্যে দিন।");
+  }
+
+  if (termsAccepted !== true) {
+    throw new Error("Terms & Conditions গ্রহণ করুন।");
   }
 
   const credential = await createUserWithEmailAndPassword(
@@ -42,57 +67,47 @@ export async function registerUser({
   );
 
   const user = credential.user;
+  const aynaId = generateAynaId();
 
   try {
     await updateProfile(user, {
       displayName: name
     });
 
-    const idToken = await user.getIdToken(true);
-
-    const response = await fetch(
-      `${API_BASE_URL}/api/ayna-id`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${idToken}`
-        },
-        body: JSON.stringify({})
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success || !result.aynaId) {
-      throw new Error(result.error || "AYNA ID তৈরি করা যায়নি।");
-    }
-
     await set(ref(database, `users/${user.uid}`), {
       uid: user.uid,
-      aynaId: result.aynaId,
+      aynaId,
       fullName: name,
       email: cleanEmail,
+      accountType: "personal",
       plan: "free",
       status: "active",
       emailVerified: false,
+      profileLocked: true,
       createdAt: serverTimestamp()
     });
 
-    await sendEmailVerification(user);
+    let verificationSent = false;
+
+    try {
+      await sendEmailVerification(user);
+      verificationSent = true;
+    } catch (verificationError) {
+      console.error("Verification email error:", verificationError);
+    }
 
     return {
       success: true,
       user,
-      aynaId: result.aynaId,
-      verificationSent: true
+      aynaId,
+      verificationSent
     };
 
   } catch (error) {
-    console.error("Registration error:", error);
+    console.error("Registration profile error:", error);
 
     throw new Error(
-      "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু প্রোফাইল বা AYNA ID সম্পন্ন হয়নি। আবার চেষ্টা করার আগে সহায়তা নিন।"
+      "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু প্রোফাইল সংরক্ষণ হয়নি। Firebase Database Rules পরীক্ষা করুন।"
     );
   }
 }
