@@ -41,14 +41,16 @@ function validateRegistration({
   termsAccepted
 }) {
   const name = String(fullName || "").trim();
+
   const cleanEmail = String(email || "")
     .trim()
     .toLowerCase();
 
   const cleanPassword = String(password || "");
 
-  if (name.length < 2 || name.length > 100) {
-    throw new Error("নাম ২ থেকে ১০০ অক্ষরের মধ্যে দিন।");
+  /* Must match database.rules.json: max 80 */
+  if (name.length < 2 || name.length > 80) {
+    throw new Error("নাম ২ থেকে ৮০ অক্ষরের মধ্যে দিন।");
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -168,7 +170,7 @@ export async function registerAccount({
       error
     );
 
-    /* Remove incomplete account if setup failed */
+    /* Remove incomplete profile if setup failed */
     if (user) {
       if (profileCreated) {
         try {
