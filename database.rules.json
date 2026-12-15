@@ -4,6 +4,13 @@
     ".read": false,
     ".write": false,
 
+    "aynaIds": {
+      "$aynaId": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"
+      }
+    },
+
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
@@ -12,11 +19,11 @@
         ".validate": "newData.hasChildren(['uid', 'aynaId', 'fullName', 'email', 'accountType', 'plan', 'status', 'createdAt'])",
 
         "uid": {
-          ".validate": "newData.val() === auth.uid"
+          ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
         },
 
         "aynaId": {
-          ".validate": "newData.isString() && newData.val().length <= 30"
+          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[A-F0-9]{12}$/) && (!data.exists() || newData.val() === data.val())"
         },
 
         "fullName": {
@@ -28,23 +35,31 @@
         },
 
         "accountType": {
-          ".validate": "newData.val() === 'personal' || newData.val() === 'business'"
+          ".validate": "newData.val() === 'personal' && (!data.exists() || newData.val() === data.val())"
         },
 
         "plan": {
-          ".validate": "newData.val() === 'free' || newData.val() === 'vip' || newData.val() === 'vvip'"
+          ".validate": "newData.val() === 'free' && (!data.exists() || newData.val() === data.val())"
         },
 
         "status": {
-          ".validate": "newData.val() === 'active'"
+          ".validate": "newData.val() === 'active' && (!data.exists() || newData.val() === data.val())"
+        },
+
+        "emailVerified": {
+          ".validate": "newData.val() === false"
+        },
+
+        "profileLocked": {
+          ".validate": "newData.val() === true"
         },
 
         "createdAt": {
-          ".validate": "newData.isNumber() || newData.hasChildren()"
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
         },
 
         "$other": {
-          ".validate": true
+          ".validate": false
         }
       }
     },
@@ -54,7 +69,7 @@
       ".indexOn": ["createdAt"],
 
       "$postId": {
-        ".write": "auth != null && (!data.exists() || data.child('authorUid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.exists() && data.child('authorUid').val() === auth.uid && newData.child('authorUid').val() === auth.uid))",
 
         ".validate": "newData.hasChildren(['authorUid', 'authorName', 'text', 'status', 'createdAt'])",
 
@@ -79,7 +94,7 @@
         },
 
         "createdAt": {
-          ".validate": "newData.isNumber() || newData.hasChildren()"
+          ".validate": "newData.isNumber()"
         },
 
         "media": {
@@ -113,13 +128,13 @@
             },
 
             "$other": {
-              ".validate": true
+              ".validate": false
             }
           }
         },
 
         "$other": {
-          ".validate": true
+          ".validate": false
         }
       }
     }
