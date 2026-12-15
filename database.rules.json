@@ -8,32 +8,41 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
+
         ".validate": "newData.hasChildren(['uid', 'aynaId', 'fullName', 'email', 'accountType', 'plan', 'status', 'createdAt'])",
 
         "uid": {
           ".validate": "newData.val() === auth.uid"
         },
+
         "aynaId": {
           ".validate": "newData.isString() && newData.val().length <= 30"
         },
+
         "fullName": {
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
         },
+
         "email": {
           ".validate": "newData.isString() && newData.val() === auth.token.email"
         },
+
         "accountType": {
           ".validate": "newData.val() === 'personal' || newData.val() === 'business'"
         },
+
         "plan": {
           ".validate": "newData.val() === 'free' || newData.val() === 'vip' || newData.val() === 'vvip'"
         },
+
         "status": {
           ".validate": "newData.val() === 'active'"
         },
+
         "createdAt": {
           ".validate": "newData.isNumber() || newData.hasChildren()"
         },
+
         "$other": {
           ".validate": true
         }
@@ -49,33 +58,66 @@
 
         ".validate": "newData.hasChildren(['authorUid', 'authorName', 'text', 'status', 'createdAt'])",
 
+        "postId": {
+          ".validate": "newData.isString() && newData.val() === $postId"
+        },
+
         "authorUid": {
           ".validate": "newData.val() === auth.uid"
         },
+
         "authorName": {
           ".validate": "newData.isString() && newData.val().length <= 80"
         },
+
         "text": {
           ".validate": "newData.isString() && newData.val().length <= 10000"
         },
+
         "status": {
           ".validate": "newData.val() === 'published'"
         },
+
         "createdAt": {
           ".validate": "newData.isNumber() || newData.hasChildren()"
         },
+
         "media": {
-          ".validate": "newData.hasChildren(['url', 'type'])",
-          "url": {
-            ".validate": "newData.isString()"
-          },
-          "type": {
-            ".validate": "newData.val() === 'image' || newData.val() === 'audio' || newData.val() === 'video'"
-          },
-          "$other": {
-            ".validate": true
+          ".validate": "newData.hasChildren()",
+
+          "$mediaId": {
+            ".validate": "newData.hasChildren(['url', 'type'])",
+
+            "url": {
+              ".validate": "newData.isString() && newData.val().length > 0"
+            },
+
+            "type": {
+              ".validate": "newData.val() === 'image' || newData.val() === 'audio' || newData.val() === 'video'"
+            },
+
+            "name": {
+              ".validate": "newData.isString()"
+            },
+
+            "contentType": {
+              ".validate": "newData.isString()"
+            },
+
+            "size": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+
+            "path": {
+              ".validate": "newData.isString()"
+            },
+
+            "$other": {
+              ".validate": true
+            }
           }
         },
+
         "$other": {
           ".validate": true
         }
