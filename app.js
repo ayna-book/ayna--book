@@ -1,379 +1,381 @@
 
 /* =========================================================
-   AYNA BOOK — SMART CONNECT APPLICATION
-   Version: 1.0.0
-   Works with:
-   - index.html
-   - styles.css
-   - network.js
+   AYNA BOOK — MAIN APPLICATION ENGINE
+   Version: 0.5.0
+   Firebase SDK: 13.5.0
 
-   Features:
-   1. Automatic network monitoring
-   2. Online / Offline detection
-   3. Wi-Fi / Mobile network information when supported
-   4. Low Data Mode status
-   5. Automatic status refresh
-   6. Bangladesh local clock (optional)
-   7. Network diagnostics
+   Integrated Engines:
+   1. Core Engine
+   2. Auth Engine
+   3. User Engine
+   4. Database Engine
+   5. Post Engine
+
+   File: app.js
+========================================================= */
+
+/* =========================================================
+   1. FIREBASE CONNECTION
 ========================================================= */
 
 import {
-  startAynaSmartConnect,
-  getAynaNetworkState,
-  refreshAynaNetwork
-} from "./network.js";
+  app,
+  auth,
+  database,
+  storage
+} from './firebase.js';
 
 /* =========================================================
-   1. APPLICATION CONFIGURATION
+   2. ENGINE IMPORTS
 ========================================================= */
 
-const AYNA_APP = {
-  name: "AYNA BOOK",
-  version: "1.0.0",
-  countryTimeZone: "Asia/Dhaka"
-};
+import {
+  createAynaCore
+} from './core-engine.js';
+
+import {
+  createAynaAuthEngine
+} from './auth-engine.js';
+
+import {
+  createAynaUserEngine
+} from './user-engine.js';
+
+import {
+  createAynaDatabaseEngine
+} from './database-engine.js';
+
+import {
+  createAynaPostEngine
+} from './post-engine.js';
 
 /* =========================================================
-   2. DOM HELPER
+   3. FIREBASE VALIDATION
 ========================================================= */
 
-const $ = (id) => document.getElementById(id);
-
-/* =========================================================
-   3. UI ELEMENTS
-========================================================= */
-
-const ui = {
-  networkStatus: $("networkStatus"),
-  headerStatus: $("headerStatus"),
-  connectionType: $("connectionType"),
-  networkSpeed: $("networkSpeed"),
-  dataSaverStatus: $("dataSaverStatus"),
-  internetStatus: $("internetStatus"),
-  networkMessage: $("networkMessage"),
-  clock: $("aynaClock")
-};
-
-/* =========================================================
-   4. CHECK REQUIRED ELEMENTS
-========================================================= */
-
-const requiredElements = [
-  "networkStatus",
-  "headerStatus",
-  "connectionType",
-  "networkSpeed",
-  "dataSaverStatus",
-  "internetStatus",
-  "networkMessage"
-];
-
-const missingElements = requiredElements.filter(
-  (id) => !$(id)
-);
-
-if (missingElements.length > 0) {
-  console.error(
-    "AYNA SMART CONNECT: Missing HTML elements:",
-    missingElements
-  );
-
+if (!app) {
   throw new Error(
-    "Missing elements: " +
-    missingElements.join(", ")
+    '[AYNA] Firebase App is missing.'
+  );
+}
+
+if (!auth) {
+  throw new Error(
+    '[AYNA] Firebase Authentication is missing.'
+  );
+}
+
+if (!database) {
+  throw new Error(
+    '[AYNA] Firebase Realtime Database is missing.'
   );
 }
 
 /* =========================================================
-   5. SAFE TEXT UPDATE
+   4. GLOBAL APPLICATION STATUS
 ========================================================= */
 
-function setText(element, value) {
-  if (!element) return;
+const AYNA_APP_VERSION = '0.5.0';
 
-  element.textContent = String(value);
+let startupError = null;
+
+/* =========================================================
+   5. AUTH ENGINE
+========================================================= */
+
+export const aynaAuth =
+  createAynaAuthEngine({
+    auth,
+
+    rememberUser: true,
+
+    language: 'en'
+  });
+
+/* =========================================================
+   6. CORE ENGINE
+========================================================= */
+
+export const aynaCore =
+  createAynaCore({
+    auth: aynaAuth.adapter,
+
+    navigatorRef:
+      typeof navigator !== 'undefined'
+        ? navigator
+        : null,
+
+    eventTarget:
+      typeof window !== 'undefined'
+        ? window
+        : null
+  });
+
+/* =========================================================
+   7. USER ENGINE
+========================================================= */
+
+export const aynaUser =
+  createAynaUserEngine({
+    auth,
+
+    database,
+
+    aynaAuth,
+
+    aynaCore
+  });
+
+/* =========================================================
+   8. DATABASE ENGINE
+========================================================= */
+
+export const aynaDatabase =
+  createAynaDatabaseEngine({
+    auth,
+
+    database,
+
+    aynaAuth,
+
+    aynaCore
+  });
+
+/* =========================================================
+   9. POST ENGINE
+========================================================= */
+
+export const aynaPost =
+  createAynaPostEngine({
+    auth,
+
+    database,
+
+    aynaAuth,
+
+    aynaUser,
+
+    aynaDatabase,
+
+    aynaCore
+  });
+
+/* =========================================================
+   10. APPLICATION INFORMATION
+========================================================= */
+
+export const aynaAppInfo =
+  Object.freeze({
+    name: 'AYNA BOOK',
+
+    version: AYNA_APP_VERSION,
+
+    firebaseVersion: '13.5.0',
+
+    engines: [
+      'core',
+      'auth',
+      'user',
+      'database',
+      'post'
+    ]
+  });
+
+/* =========================================================
+   11. START CORE ENGINE
+========================================================= */
+
+async function startCoreEngine() {
+  if (
+    typeof aynaCore.start === 'function'
+  ) {
+    await aynaCore.start();
+    return;
+  }
+
+  if (
+    typeof aynaCore.initialize === 'function'
+  ) {
+    await aynaCore.initialize();
+  }
 }
 
 /* =========================================================
-   6. BANGLADESH CLOCK
+   12. APPLICATION INITIALIZATION
 ========================================================= */
 
-function updateClock() {
-  if (!ui.clock) return;
+export const aynaReady = (async () => {
 
   try {
-    const time = new Intl.DateTimeFormat("en-GB", {
-      timeZone: AYNA_APP.countryTimeZone,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true
-    }).format(new Date());
-
-    setText(ui.clock, time);
-
-  } catch (error) {
-    console.warn(
-      "AYNA clock unavailable:",
-      error
-    );
-  }
-}
-
-updateClock();
-
-const clockTimer = window.setInterval(
-  updateClock,
-  1000
-);
-
-/* =========================================================
-   7. NETWORK LABELS
-========================================================= */
-
-function getConnectionLabel(state) {
-  if (!state.online) {
-    return "OFFLINE";
-  }
-
-  if (state.type === "wifi") {
-    return "WI-FI";
-  }
-
-  if (state.type === "cellular") {
-    return "MOBILE NETWORK";
-  }
-
-  return "INTERNET AVAILABLE";
-}
-
-function getSpeedLabel(state) {
-  if (!state.online) {
-    return "NOT AVAILABLE";
-  }
-
-  const labels = {
-    "slow-2g": "SLOW 2G",
-    "2g": "2G",
-    "3g": "3G",
-    "4g": "4G"
-  };
-
-  return labels[state.speed] ||
-    "NOT IDENTIFIED BY BROWSER";
-}
-
-/* =========================================================
-   8. UPDATE NETWORK DASHBOARD
-========================================================= */
-
-function updateNetworkDashboard(state) {
-  const connectionLabel =
-    getConnectionLabel(state);
-
-  const speedLabel =
-    getSpeedLabel(state);
-
-  setText(
-    ui.networkStatus,
-    state.online ? "ONLINE" : "OFFLINE"
-  );
-
-  setText(
-    ui.headerStatus,
-    state.online
-      ? "AYNA CONNECTED"
-      : "WAITING FOR INTERNET"
-  );
-
-  setText(
-    ui.connectionType,
-    connectionLabel
-  );
-
-  setText(
-    ui.networkSpeed,
-    speedLabel
-  );
-
-  setText(
-    ui.dataSaverStatus,
-    state.lowData ? "ACTIVE" : "NORMAL"
-  );
-
-  setText(
-    ui.internetStatus,
-    state.online ? "AVAILABLE" : "NOT AVAILABLE"
-  );
-
-  if (!state.online) {
-    setText(
-      ui.networkMessage,
-      "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। Wi-Fi অথবা Mobile Data পরীক্ষা করুন।"
-    );
-
-  } else if (state.lowData) {
-    setText(
-      ui.networkMessage,
-      "কম গতির সংযোগ শনাক্ত হয়েছে। Low Data Mode সুপারিশ করা হচ্ছে।"
-    );
-
-  } else {
-    setText(
-      ui.networkMessage,
-      "আপনার ডিভাইসে ইন্টারনেট সংযোগ পাওয়া যাচ্ছে। AYNA BOOK এই সংযোগ ব্যবহার করবে।"
-    );
-  }
-
-  document.documentElement.dataset.aynaNetwork =
-    state.online ? "online" : "offline";
-
-  document.documentElement.dataset.aynaLowData =
-    state.lowData ? "on" : "off";
-}
-
-/* =========================================================
-   9. NETWORK CHANGE EVENT
-========================================================= */
-
-function handleNetworkChange(event) {
-  const state = event.detail;
-
-  if (!state) return;
-
-  updateNetworkDashboard(state);
-
-  console.info(
-    "AYNA network updated:",
-    state
-  );
-}
-
-window.addEventListener(
-  "ayna:networkchange",
-  handleNetworkChange
-);
-
-/* =========================================================
-   10. DATA MODE EVENT
-========================================================= */
-
-window.addEventListener(
-  "ayna:datamode",
-  (event) => {
-    const detail = event.detail || {};
-
-    document.documentElement.dataset.aynaLowData =
-      detail.lowDataMode ? "on" : "off";
-  }
-);
-
-/* =========================================================
-   11. INITIALIZE SMART CONNECT
-========================================================= */
-
-function initializeSmartConnect() {
-  try {
-    const initialState =
-      startAynaSmartConnect();
-
-    updateNetworkDashboard(initialState);
 
     console.info(
-      `${AYNA_APP.name} Smart Connect initialized.`,
-      initialState
+      '[AYNA] Application initialization started.'
     );
 
+    /* AUTH INITIALIZATION */
+
+    await aynaAuth.initialize();
+
+    console.info(
+      '[AYNA] Authentication ready.'
+    );
+
+    /* CORE INITIALIZATION */
+
+    await startCoreEngine();
+
+    console.info(
+      '[AYNA] Core Engine ready.'
+    );
+
+    /* ENGINE REGISTRATION CHECK */
+
+    const engines = {
+      core: aynaCore,
+      auth: aynaAuth,
+      user: aynaUser,
+      database: aynaDatabase,
+      post: aynaPost
+    };
+
+    for (const [name, engine] of Object.entries(engines)) {
+
+      if (!engine) {
+        throw new Error(
+          `Engine initialization failed: ${name}`
+        );
+      }
+
+      console.info(
+        `[AYNA] ${name.toUpperCase()} ENGINE READY`
+      );
+    }
+
+    /* APPLICATION READY */
+
+    if (
+      typeof document !== 'undefined'
+    ) {
+      document.documentElement.dataset.aynaStatus =
+        'ready';
+    }
+
+    console.info(
+      '[AYNA] ALL ENGINES READY.'
+    );
+
+    return Object.freeze({
+      success: true,
+      version: AYNA_APP_VERSION,
+      engines
+    });
+
   } catch (error) {
+
+    startupError = error;
+
     console.error(
-      "AYNA Smart Connect initialization error:",
+      '[AYNA] APPLICATION STARTUP FAILED:',
       error
     );
 
-    setText(
-      ui.headerStatus,
-      "NETWORK MONITOR ERROR"
-    );
+    if (
+      typeof document !== 'undefined'
+    ) {
+      document.documentElement.dataset.aynaStatus =
+        'error';
+    }
 
-    setText(
-      ui.networkStatus,
-      navigator.onLine ? "ONLINE" : "OFFLINE"
-    );
-
-    setText(
-      ui.networkMessage,
-      "Network monitor চালু করা যায়নি। পৃষ্ঠা Reload করুন।"
-    );
+    throw error;
   }
+
+})();
+
+/* =========================================================
+   13. APPLICATION STATUS
+========================================================= */
+
+export function getAynaAppStatus() {
+
+  return Object.freeze({
+
+    name: 'AYNA BOOK',
+
+    version: AYNA_APP_VERSION,
+
+    ready:
+      typeof document !== 'undefined'
+        ? document.documentElement.dataset.aynaStatus === 'ready'
+        : false,
+
+    authenticated:
+      Boolean(auth.currentUser),
+
+    uid:
+      auth.currentUser?.uid || null,
+
+    error:
+      startupError?.message || null
+
+  });
 }
 
 /* =========================================================
-   12. MANUAL NETWORK REFRESH
+   14. SAFE LOGOUT
 ========================================================= */
 
-function refreshNetworkDashboard() {
-  try {
-    const state = refreshAynaNetwork();
+export async function aynaLogout() {
 
-    updateNetworkDashboard(state);
+  await aynaReady;
 
-    return state;
+  return aynaAuth.logout();
 
-  } catch (error) {
-    console.error(
-      "AYNA network refresh error:",
-      error
-    );
-
-    return getAynaNetworkState();
-  }
 }
 
 /* =========================================================
-   13. PUBLIC AYNA NETWORK API
+   15. PUBLIC APPLICATION API
 ========================================================= */
 
-window.AYNA_NETWORK = Object.freeze({
-  getState: getAynaNetworkState,
+export const AYNA = Object.freeze({
 
-  refresh: refreshNetworkDashboard,
+  app,
 
-  isOnline: () => navigator.onLine,
+  auth,
 
-  version: AYNA_APP.version
+  database,
+
+  storage,
+
+  core: aynaCore,
+
+  authEngine: aynaAuth,
+
+  user: aynaUser,
+
+  databaseEngine: aynaDatabase,
+
+  post: aynaPost,
+
+  info: aynaAppInfo,
+
+  ready: aynaReady,
+
+  status: getAynaAppStatus,
+
+  logout: aynaLogout
+
 });
 
 /* =========================================================
-   14. PAGE VISIBILITY RECOVERY
+   16. OPTIONAL BROWSER ACCESS
 ========================================================= */
 
-document.addEventListener(
-  "visibilitychange",
-  () => {
-    if (!document.hidden) {
-      refreshNetworkDashboard();
-    }
-  }
-);
+if (typeof window !== 'undefined') {
+
+  window.AYNA = AYNA;
+
+}
 
 /* =========================================================
-   15. START APPLICATION
-========================================================= */
-
-initializeSmartConnect();
-
-/* =========================================================
-   16. CLEANUP
-========================================================= */
-
-window.addEventListener(
-  "pagehide",
-  () => {
-    window.clearInterval(clockTimer);
-  },
-  { once: true }
-);
-
-/* =========================================================
-   END — AYNA BOOK SMART CONNECT
+   END — AYNA BOOK MAIN APPLICATION
 ========================================================= */
