@@ -4,9 +4,62 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /liveStreams/{liveId} {
+
+      allow read: if signedIn() &&
+        (
+          resource.data.visibility == "public" &&
+          resource.data.status == "live"
+          ||
+          resource.data.hostUid == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.status == "live"
+        && request.resource.data.visibility == "public"
+        && request.resource.data.roomName ==
+           "ayna_" + liveId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.endedAt == null;
+
+      allow update: if signedIn()
+        && resource.data.hostUid == request.auth.uid
+        && request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(["status", "endedAt"])
+        && request.resource.data.status == "ended"
+        && request.resource.data.endedAt == request.time;
+
+      allow delete: if false;
+
+      match /comments/{commentId} {
+
+        allow read: if signedIn();
+
+        allow create: if signedIn()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
-
   }
 }
