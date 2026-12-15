@@ -3,6 +3,7 @@
    AYNA BOOK — COMPLETE MAIN STYLESHEET
    Theme: COAL BLACK + 24K GOLD + PEARL WHITE
    Responsive: Mobile / Tablet / Desktop
+   Version: 2.1
 ===================================================== */
 
 :root {
@@ -16,50 +17,69 @@
   --gold-dark: #A87900;
   --white: #FFFDF5;
   --muted: #C9C4B5;
-  --red: #FF4545;
 
-  --gold-gradient:
-    linear-gradient(
-      135deg,
-      #8A6200 0%,
-      #FFD700 24%,
-      #FFF4B0 48%,
-      #D6A900 72%,
-      #8A6200 100%
-    );
+  --gold-gradient: linear-gradient(
+    135deg,
+    #8A6200 0%,
+    #FFD700 24%,
+    #FFF4B0 48%,
+    #D6A900 72%,
+    #8A6200 100%
+  );
 
   --gold-border: 1px solid #D8AD24;
   --radius: 14px;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
-/* RESET */
+/* ================= RESET ================= */
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
   scroll-behavior: smooth;
   background: var(--black);
+  overflow-x: clip;
 }
 
 body {
-  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at top,
-      #24200F 0,
-      #090909 38%,
-      #030303 100%
-    );
+  margin: 0;
+
+  background: radial-gradient(
+    circle at top,
+    #24200F 0,
+    #090909 38%,
+    #030303 100%
+  );
+
   color: var(--white);
+
   font-family:
     Arial,
     "Noto Sans Bengali",
     sans-serif;
+
   line-height: 1.55;
+  overflow-x: clip;
+}
+
+#app {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 }
 
 button,
@@ -79,29 +99,34 @@ button:disabled {
 }
 
 img,
-video {
+video,
+iframe {
+  display: block;
   max-width: 100%;
 }
-
-/* GLOBAL VISIBILITY */
 
 .hidden,
 [hidden] {
   display: none !important;
 }
 
-/* HEADER */
+/* ================= HEADER ================= */
 
 .app-header {
   position: sticky;
   top: 0;
   z-index: 100;
+
+  width: 100%;
+  min-width: 0;
   min-height: 68px;
+
   padding: 10px 4%;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 
   background: rgba(0, 0, 0, 0.96);
   border-bottom: 2px solid var(--gold);
@@ -109,47 +134,69 @@ video {
 }
 
 .logo {
+  min-width: 0;
   color: var(--gold);
-  font-size: clamp(20px, 4vw, 30px);
+  font-size: clamp(18px, 4vw, 30px);
   font-weight: 900;
   letter-spacing: 2px;
   text-shadow: 0 0 14px rgba(255, 215, 0, 0.4);
+  overflow-wrap: anywhere;
 }
 
 .menu-button {
+  flex: 0 0 48px;
   width: 48px;
   height: 46px;
+
   border: 1px solid var(--gold);
   border-radius: 10px;
+
   color: var(--gold);
   background: #111;
+
   font-size: 28px;
   font-weight: bold;
 }
 
 .header-actions {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 8px;
+
   color: var(--white);
   font-size: 13px;
   font-weight: bold;
+  text-align: right;
 }
 
 #headerStatus {
   color: var(--gold);
 }
 
-/* MAIN CONTENT */
+/* ================= MAIN CONTENT ================= */
 
 #mainContent {
   width: min(1180px, 94%);
+  max-width: 100%;
+  min-width: 0;
+
   margin: 0 auto;
   padding: 22px 0 50px;
 }
 
+section,
+header,
+footer,
+.card,
+article {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .welcome-section {
+  width: 100%;
   padding: 28px 16px;
   text-align: center;
 }
@@ -157,18 +204,22 @@ video {
 .welcome-section h1 {
   margin: 0 0 12px;
   color: var(--white);
+
   font-size: clamp(25px, 5vw, 42px);
   font-weight: 900;
+
   text-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+  overflow-wrap: anywhere;
 }
 
 .welcome-section p {
   color: var(--gold);
   font-weight: 800;
   letter-spacing: 1px;
+  overflow-wrap: anywhere;
 }
 
-/* CARDS */
+/* ================= CARDS ================= */
 
 .card,
 .profile-info,
@@ -176,12 +227,21 @@ video {
 .qr-box,
 .post-composer,
 .post-card {
+  min-width: 0;
+  max-width: 100%;
+
   margin: 18px 0;
   padding: 20px;
+
   border: var(--gold-border);
   border-radius: var(--radius);
-  background:
-    linear-gradient(145deg, #191919, #080808);
+
+  background: linear-gradient(
+    145deg,
+    #191919,
+    #080808
+  );
+
   box-shadow: var(--shadow);
 }
 
@@ -191,13 +251,20 @@ video {
   color: var(--gold);
   text-align: center;
   font-size: clamp(19px, 3vw, 25px);
+  overflow-wrap: anywhere;
 }
 
-/* PROFILE PHOTO + QR */
+/* ================= PROFILE + QR ================= */
 
 .profile-section {
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
+
+  margin: 18px auto;
+
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   align-items: stretch;
 }
@@ -206,9 +273,11 @@ video {
 .qr-box {
   min-width: 0;
   aspect-ratio: 1 / 1;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   overflow: hidden;
 }
 
@@ -217,7 +286,9 @@ video {
   width: 100%;
   height: 100%;
   max-height: 320px;
+
   object-fit: cover;
+
   border: 3px solid var(--gold);
   border-radius: 10px;
 }
@@ -225,16 +296,21 @@ video {
 .account-qr {
   width: min(100%, 260px);
   aspect-ratio: 1 / 1;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+
   padding: 14px;
+
   border: 2px dashed var(--gold);
   border-radius: 10px;
+
   color: var(--gold);
   background: #050505;
+
   font-weight: 900;
   text-align: center;
 }
@@ -257,9 +333,13 @@ video {
   overflow-wrap: anywhere;
 }
 
-/* GOLD NAVIGATION BUTTONS */
+/* ================= NAVIGATION ================= */
 
 .navigation {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
@@ -273,8 +353,12 @@ video {
 #closeMenu,
 #closeComposer,
 #logoutButton {
+  min-width: 0;
+  max-width: 100%;
   min-height: 66px;
-  padding: 12px 14px;
+
+  padding: 12px 10px;
+
   border: 2px solid var(--gold);
   border-radius: 11px;
 
@@ -286,6 +370,7 @@ video {
   text-align: center;
 
   text-shadow: 0 1px 3px #4D3500;
+
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.35),
     0 5px 14px rgba(0,0,0,0.45);
@@ -293,39 +378,45 @@ video {
   transition:
     transform 0.18s ease,
     filter 0.18s ease;
+
+  overflow-wrap: anywhere;
 }
 
 .navigation button:hover,
 #authSubmit:hover,
-#publishButton:hover {
-  filter: brightness(1.18);
+#publishButton:hover,
+#logoutButton:hover {
+  filter: brightness(1.15);
   transform: translateY(-2px);
 }
 
 .navigation button span {
   display: block;
-  font-size: 18px;
   color: #FFF;
+  font-size: 18px;
 }
 
 .navigation button small {
   display: block;
   margin-top: 4px;
+
   color: #FFF;
   font-size: 13px;
   font-weight: 700;
 }
 
-/* LOGOUT BUTTON */
+/* LOGOUT — GOLD THEME */
 
 #logoutButton {
-  background: linear-gradient(135deg, #8E1010, #E02B2B);
-  border-color: #FF7777;
+  background: var(--gold-gradient);
+  border-color: var(--gold);
 }
 
-/* FEATURES */
+/* ================= FEATURES ================= */
 
 .feature-section {
+  width: 100%;
+  min-width: 0;
   margin-top: 32px;
 }
 
@@ -334,7 +425,7 @@ video {
   border-bottom: 1px solid var(--gold-dark);
 }
 
-/* POST COMPOSER */
+/* ================= POST COMPOSER ================= */
 
 .post-composer {
   scroll-margin-top: 90px;
@@ -348,16 +439,20 @@ video {
 }
 
 .composer-header h2 {
+  min-width: 0;
   color: var(--gold);
+  overflow-wrap: anywhere;
 }
 
 #closeComposer {
+  flex: 0 0 48px;
   min-width: 48px;
   min-height: 44px;
   padding: 8px;
 }
 
 .form-group {
+  min-width: 0;
   margin: 16px 0;
 }
 
@@ -371,12 +466,18 @@ video {
 input,
 textarea,
 select {
+  display: block;
   width: 100%;
+  min-width: 0;
   min-height: 46px;
+
   padding: 12px;
+
   border: 1px solid #B58D15;
   border-radius: 8px;
+
   outline: none;
+
   color: var(--white);
   background: #080808;
 }
@@ -398,6 +499,7 @@ input[type="file"] {
 }
 
 input[type="checkbox"] {
+  display: inline-block;
   width: 20px;
   min-height: 20px;
   margin-right: 8px;
@@ -405,12 +507,16 @@ input[type="checkbox"] {
 }
 
 #selectedMedia {
+  min-width: 0;
   margin: 14px 0;
   padding: 12px;
+
   color: var(--white);
   background: #171717;
+
   border: 1px dashed var(--gold-dark);
   border-radius: 8px;
+
   overflow-wrap: anywhere;
 }
 
@@ -420,9 +526,11 @@ input[type="checkbox"] {
   color: #FFF;
 }
 
-/* FEED */
+/* ================= FEED ================= */
 
 .feed-section {
+  min-width: 0;
+  width: 100%;
   margin-top: 32px;
 }
 
@@ -437,6 +545,7 @@ input[type="checkbox"] {
 .post-card p {
   color: var(--white);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .post-card img,
@@ -444,15 +553,20 @@ input[type="checkbox"] {
   display: block;
   width: 100%;
   max-height: 560px;
+
   margin: 14px 0;
+
   border: 1px solid var(--gold-dark);
   border-radius: 10px;
+
   object-fit: contain;
   background: #000;
 }
 
 .post-card audio {
+  display: block;
   width: 100%;
+  max-width: 100%;
   margin: 12px 0;
 }
 
@@ -466,17 +580,22 @@ input[type="checkbox"] {
   padding: 20px;
   color: var(--muted);
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
-/* SETTINGS MENU */
+/* ================= SETTINGS MENU ================= */
 
 #settingsMenu {
   position: fixed;
   z-index: 200;
   top: 0;
   left: 0;
+
   width: min(340px, 88vw);
+  max-width: 100%;
+  height: 100vh;
   height: 100dvh;
+
   padding: 22px;
   overflow-y: auto;
 
@@ -499,14 +618,21 @@ input[type="checkbox"] {
 #settingsMenu button:not(#closeMenu) {
   display: block;
   width: 100%;
+  min-width: 0;
+
   margin: 10px 0;
   padding: 14px;
+
   border: 1px solid var(--gold-dark);
   border-radius: 9px;
+
   color: var(--white);
   background: #151515;
+
   text-align: left;
   font-weight: 800;
+
+  overflow-wrap: anywhere;
 }
 
 #settingsMenu button small {
@@ -519,17 +645,21 @@ input[type="checkbox"] {
   min-height: 45px;
 }
 
-/* AUTH MODAL */
+/* ================= AUTH MODAL ================= */
 
 .auth-modal {
   display: none;
+
   position: fixed;
   z-index: 500;
   inset: 0;
+
   align-items: center;
   justify-content: center;
-  padding: 20px;
+
+  padding: 12px;
   overflow-y: auto;
+
   background: rgba(0, 0, 0, 0.92);
 }
 
@@ -539,12 +669,21 @@ input[type="checkbox"] {
 
 .auth-box {
   width: min(480px, 100%);
+  max-width: 100%;
   max-height: 94dvh;
+
   overflow-y: auto;
   padding: 26px;
+
   border: 2px solid var(--gold);
   border-radius: 16px;
-  background: linear-gradient(145deg, #1A1A1A, #050505);
+
+  background: linear-gradient(
+    145deg,
+    #1A1A1A,
+    #050505
+  );
+
   box-shadow: 0 0 35px rgba(255, 215, 0, 0.15);
 }
 
@@ -575,9 +714,11 @@ input[type="checkbox"] {
   color: var(--white);
 }
 
-/* FOOTER */
+/* ================= FOOTER ================= */
 
 footer {
+  width: 100%;
+  min-width: 0;
   margin-top: 40px;
   text-align: center;
 }
@@ -586,17 +727,22 @@ footer h2 {
   color: var(--gold);
 }
 
-/* ACCESSIBILITY */
+footer p {
+  overflow-wrap: anywhere;
+}
+
+/* ================= ACCESSIBILITY ================= */
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--gold-light);
   outline-offset: 3px;
 }
 
-/* TABLET */
+/* ================= TABLET ================= */
 
 @media (min-width: 700px) {
   .navigation {
@@ -608,7 +754,7 @@ textarea:focus-visible {
   }
 }
 
-/* DESKTOP */
+/* ================= DESKTOP ================= */
 
 @media (min-width: 1050px) {
   .navigation {
@@ -621,7 +767,7 @@ textarea:focus-visible {
   }
 }
 
-/* MOBILE */
+/* ================= MOBILE ================= */
 
 @media (max-width: 600px) {
   .app-header {
@@ -635,6 +781,7 @@ textarea:focus-visible {
   }
 
   .menu-button {
+    flex-basis: 42px;
     width: 42px;
     height: 42px;
     font-size: 24px;
@@ -665,9 +812,9 @@ textarea:focus-visible {
   }
 
   .navigation button {
-    min-height: 70px;
-    padding: 9px 6px;
-    font-size: 14px;
+    min-height: 82px;
+    padding: 12px 6px;
+    font-size: 15px;
   }
 
   .navigation button span {
@@ -696,108 +843,52 @@ textarea:focus-visible {
     max-height: 96dvh;
     padding: 18px;
   }
-/* =========================================
-   AYNA BOOK — MOBILE OVERFLOW FIX
-========================================= */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-body {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  margin: 0;
-  overflow-x: hidden;
-}
-
-#app,
-#mainContent {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: clip;
-}
-
-section,
-header,
-footer,
-.card {
-  max-width: 100%;
-  min-width: 0;
-}
-
-.navigation {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  gap: 12px;
-}
-
-.navigation button {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-h1,
-h2,
-h3,
-p {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.profile-section {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
-img,
-video,
-iframe {
-  max-width: 100%;
-}
-
-@media (max-width: 480px) {
-  .navigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+  .card h2,
+  .feature-section h2,
+  .feed-section h2 {
+    font-size: 19px;
   }
+}
 
-  .navigation button {
-    min-height: 82px;
-    padding: 12px 6px;
-    font-size: 15px;
+/* ================= SMALL PHONES ================= */
+
+@media (max-width: 360px) {
+  #mainContent {
+    width: 96%;
   }
 
   .app-header {
-    flex-wrap: wrap;
-    max-width: 100%;
+    gap: 6px;
   }
 
-  .welcome-section,
-  .feature-section,
-  .feed-section {
-    min-width: 0;
-    max-width: 100%;
+  .logo {
+    font-size: 15px;
+  }
 
-/* REDUCED MOTION */
+  .header-actions {
+    font-size: 9px;
+  }
+
+  .navigation {
+    gap: 7px;
+  }
+
+  .navigation button {
+    padding: 9px 4px;
+    font-size: 13px;
+  }
+
+  .navigation button span {
+    font-size: 13px;
+  }
+
+  .navigation button small {
+    font-size: 10px;
+  }
+}
+
+/* ================= REDUCED MOTION ================= */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -805,7 +896,11 @@ iframe {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important
-)
-)
-)
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* =====================================================
+   END — AYNA BOOK MAIN STYLESHEET
+===================================================== */
