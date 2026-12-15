@@ -13,43 +13,33 @@
         "uid": {
           ".validate": "newData.isString() && newData.val() === $uid"
         },
-
         "aynaId": {
-          ".validate": "newData.isString() && /^AYNA-[A-F0-9]{12}$/.test(newData.val())"
+          ".validate": "newData.isString() && newData.val().matches(/^AYNA-[A-F0-9]{12}$/)"
         },
-
         "fullName": {
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
         },
-
         "email": {
           ".validate": "newData.isString() && newData.val() === auth.token.email"
         },
-
         "accountType": {
           ".validate": "newData.isString() && newData.val() === 'personal'"
         },
-
         "plan": {
           ".validate": "newData.isString() && newData.val() === 'free'"
         },
-
         "status": {
           ".validate": "newData.isString() && newData.val() === 'active' && (!data.exists() || newData.val() === data.val())"
         },
-
         "emailVerified": {
           ".validate": "newData.isBoolean() && newData.val() === false"
         },
-
         "profileLocked": {
           ".validate": "newData.isBoolean() && newData.val() === true"
         },
-
         "createdAt": {
           ".validate": "newData.isNumber() && newData.val() <= now && (!data.exists() || newData.val() === data.val())"
         },
-
         "$other": {
           ".validate": false
         }
@@ -68,26 +58,22 @@
       "$postId": {
         ".read": "auth != null && (data.child('status').val() === 'published' || data.child('authorUid').val() === auth.uid)",
 
-        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.child('authorUid').val() === auth.uid && newData.child('authorUid').val() === auth.uid))",
+        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.exists() && data.child('authorUid').val() === auth.uid && (!newData.exists() || newData.child('authorUid').val() === auth.uid)))",
 
         ".validate": "newData.hasChildren(['authorUid', 'text', 'status', 'createdAt'])",
 
         "authorUid": {
           ".validate": "newData.isString() && newData.val() === auth.uid"
         },
-
         "text": {
           ".validate": "newData.isString() && newData.val().length <= 10000"
         },
-
         "status": {
           ".validate": "newData.isString() && (newData.val() === 'published' || newData.val() === 'draft')"
         },
-
         "createdAt": {
           ".validate": "newData.isNumber() && newData.val() <= now && (!data.exists() || newData.val() === data.val())"
         },
-
         "$other": {
           ".validate": false
         }
@@ -98,22 +84,19 @@
       "$conversationId": {
         ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
 
-        ".write": "auth != null && !data.exists() && newData.child('createdBy').val() === auth.uid && newData.child('members').child(auth.uid).val() === true && ((newData.child('type').val() === 'private' && newData.child('members').numChildren() === 2) || (newData.child('type').val() === 'group' && newData.child('members').numChildren() >= 2 && newData.child('members').numChildren() <= 100))",
+        ".write": "auth != null && !data.exists() && newData.child('createdBy').val() === auth.uid && newData.child('members').child(auth.uid).val() === true",
 
         ".validate": "newData.hasChildren(['type', 'createdBy', 'createdAt', 'members'])",
 
         "type": {
           ".validate": "newData.isString() && (newData.val() === 'private' || newData.val() === 'group')"
         },
-
         "title": {
           ".validate": "newData.isString() && newData.val().length <= 100"
         },
-
         "createdBy": {
           ".validate": "newData.isString() && newData.val() === auth.uid"
         },
-
         "createdAt": {
           ".validate": "newData.isNumber() && newData.val() <= now"
         },
@@ -128,12 +111,10 @@
           ".write": "auth != null && root.child('conversations').child($conversationId).child('members').child(auth.uid).val() === true",
           ".validate": "newData.isString() && newData.val().length <= 200"
         },
-
         "lastMessageAt": {
           ".write": "auth != null && root.child('conversations').child($conversationId).child('members').child(auth.uid).val() === true",
           ".validate": "newData.isNumber() && newData.val() <= now"
         },
-
         "lastMessageSender": {
           ".write": "auth != null && root.child('conversations').child($conversationId).child('members').child(auth.uid).val() === true",
           ".validate": "newData.isString() && newData.val() === auth.uid"
@@ -150,35 +131,27 @@
             "messageId": {
               ".validate": "newData.isString() && newData.val() === $messageId"
             },
-
             "senderUid": {
               ".validate": "newData.isString() && newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
             },
-
             "text": {
               ".validate": "newData.isString() && newData.val().length <= 10000 && (newData.val().length > 0 || newData.parent().child('deleted').val() === true)"
             },
-
             "type": {
               ".validate": "newData.isString() && newData.val() === 'text'"
             },
-
             "createdAt": {
               ".validate": "newData.isNumber() && newData.val() <= now && (!data.exists() || newData.val() === data.val())"
             },
-
             "editedAt": {
               ".validate": "newData.val() === null || (newData.isNumber() && newData.val() <= now)"
             },
-
             "deleted": {
               ".validate": "newData.isBoolean() && (newData.val() === true || (!data.exists() && newData.val() === false) || (data.exists() && data.val() === false))"
             },
-
             "deletedAt": {
               ".validate": "newData.val() === null || (newData.isNumber() && newData.val() <= now)"
             },
-
             "$other": {
               ".validate": false
             }
@@ -194,7 +167,6 @@
             "lastReadAt": {
               ".validate": "newData.isNumber() && newData.val() <= now"
             },
-
             "$other": {
               ".validate": false
             }
@@ -203,6 +175,18 @@
 
         "$other": {
           ".validate": false
+        }
+      }
+    },
+
+    "userConversations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+
+        "$conversationId": {
+          ".write": "auth != null && newData.val() === true && root.child('conversations').child($conversationId).child('members').child(auth.uid).val() === true && root.child('conversations').child($conversationId).child('members').child($uid).val() === true",
+
+          ".validate": "newData.isBoolean() && newData.val() === true"
         }
       }
     },
