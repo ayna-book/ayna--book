@@ -1,115 +1,151 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
 
-body {
-  background-color: #04060b;
-  color: #f5f7fa;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-}
+/* =====================================================
+   AYNA BOOK — LIVEKIT SECURE TOKEN SERVER
+   Firebase Cloud Functions v2
+   Region: asia-southeast1
+===================================================== */
 
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px;
-}
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 
-.panel {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 14px;
-}
+import { onRequest } from "firebase-functions/v2/https";
+import { defineSecret } from "firebase-functions/params";
 
-h1, h2, p, span, div, button, textarea {
-  font-size: 18px;
-}
+import { AccessToken } from "livekit-server-sdk";
 
-p, .slogan, .tech-meta {
-  font-size: 15px;
-}
+initializeApp();
 
-.nav-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
+const db = getFirestore();
 
-.gold-btn {
-  background: linear-gradient(135deg, #d4af37, #f3d26f, #b8860b);
-  color: #04060b;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-weight: 700;
-  font-size: 18px;
-  cursor: pointer;
-}
+const LIVEKIT_API_KEY = defineSecret("LIVEKIT_API_KEY");
+const LIVEKIT_API_SECRET = defineSecret("LIVEKIT_API_SECRET");
+const LIVEKIT_URL = defineSecret("LIVEKIT_URL");
 
-.gold-btn.active {
-  outline: 2px solid #ffffff;
-}
+export const livekitToken = onRequest(
+  {
+    region: "asia-southeast1",
+    secrets: [
+      LIVEKIT_API_KEY,
+      LIVEKIT_API_SECRET,
+      LIVEKIT_URL
+    ],
+    timeoutSeconds: 30,
+    memory: "256MiB"
+  },
 
-.ai-square-btn {
-  width: 64px;
-  height: 64px;
-  aspect-ratio: 1 / 1;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 10px;
-}
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
 
-textarea {
-  width: 100%;
-  min-height: 90px;
-  background: #0c101a;
-  color: #ffffff;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  border-radius: 8px;
-  padding: 10px;
-  font-size: 18px;
-  margin-bottom: 10px;
-}
+    if (req.method !== "POST") {
+      return res.status(405).json({
+        error: "POST method required."
+      });
+    }
 
-.page {
-  display: none;
-}
+    try {
+      // 1. Verify Firebase authentication
+      const authorization = req.headers.authorization || "";
+      const match = authorization.match(/^Bearer (.+)$/);
 
-.page.active {
-  display: block;
-}
+      if (!match) {
+        return res.status(401).json({
+          error: "Authentication required."
+        });
+      }
 
-.tech-grid, .quick-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
+      const decoded = await getAuth().verifyIdToken(match[1]);
+      const uid = decoded.uid;
 
-.tech-item-btn {
-  background: #0d121d;
-  color: #f3d26f;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  border-radius: 6px;
-  padding: 10px;
-  text-align: left;
-  font-size: 15px;
-  cursor: pointer;
-}
+      // 2. Validate request
+      const { roomName, role } = req.body || {};
 
-.ai-box {
-  margin-top: 12px;
-  padding: 12px;
-  background: #0b0f19;
-  border-left: 3px solid #d4af37;
-  border-radius: 6px;
-  font-size: 18px;
-}
+      if (
+        typeof roomName !== "string" ||
+        !/^ayna_[A-Za-z0-9_-]{10,128}$/.test(roomName)
+      ) {
+        return res.status(400).json({
+          error: "Invalid room name."
+        });
+      }
+
+      if (!["publisher", "viewer"].includes(role)) {
+        return res.status(400).json({
+          error: "Invalid participant role."
+        });
+      }
+
+      // 3. Confirm the room belongs to an active live stream
+      const liveId = roomName.substring(5);
+
+      const liveRef = db.collection("liveStreams").doc(liveId);
+      const liveSnapshot = await liveRef.get();
+
+      if (!liveSnapshot.exists) {
+        return res.status(404).json({
+          error: "Live room not found."
+        });
+      }
+
+      const live = liveSnapshot.data();
+
+      if (
+        live.status !== "live" ||
+        live.roomName !== roomName
+      ) {
+        return res.status(403).json({
+          error: "This live room is not active."
+        });
+      }
+
+      // 4. Only the host may publish
+      if (role === "publisher" && live.hostUid !== uid) {
+        return res.status(403).json({
+          error: "Only the host can publish."
+        });
+      }
+
+      // 5. Viewers can join only public live streams
+      if (
+        role === "viewer" &&
+        live.visibility !== "public"
+      ) {
+        return res.status(403).json({
+          error: "This live room is not public."
+        });
+      }
+
+      // 6. Generate short-lived LiveKit token
+      const token = new AccessToken(
+        LIVEKIT_API_KEY.value(),
+        LIVEKIT_API_SECRET.value(),
+        {
+          identity: uid,
+          ttl: "10m"
+        }
+      );
+
+      token.addGrant({
+        roomJoin: true,
+        room: roomName,
+        canPublish: role === "publisher",
+        canSubscribe: true,
+        canPublishData: role === "publisher"
+      });
+
+      const jwt = await token.toJwt();
+
+      return res.status(200).json({
+        token: jwt,
+        serverUrl: LIVEKIT_URL.value()
+      });
+
+    } catch (error) {
+      console.error("AYNA LiveKit Token Error:", error);
+
+      return res.status(500).json({
+        error: "Unable to create call token."
+      });
+    }
+  }
+);
