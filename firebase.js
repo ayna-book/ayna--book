@@ -1,7 +1,8 @@
 
 /* =====================================================
    AYNA BOOK — SINGLE FIREBASE INITIALIZATION
-   All modules use Firebase SDK 13.5.0
+   Firebase SDK: 13.5.0
+   One shared app for the complete application
 ===================================================== */
 
 import {
@@ -34,50 +35,44 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
 /* Firebase project configuration */
-const firebaseConfig = {
+const firebaseConfig = Object.freeze({
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL:
-    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
   appId: "1:805601138500:web:47acdc90cb0cb521626911",
   measurementId: "G-RKHHSKNB4B"
-};
+});
 
-/* Initialize only one Firebase app */
+/* Initialize Firebase only once */
 const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-/* Shared Firebase services */
+/* Shared services */
 const auth = getAuth(app);
 const database = getDatabase(app);
+const db = database;
 const storage = getStorage(app);
 const firestore = getFirestore(app);
 
-/* Compatibility alias for old modules */
-const db = database;
-
-/* Authentication persistence */
+/* Keep login session on this browser */
 const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
 ).then(() => {
-  console.info("AYNA: Auth persistence ready");
+  console.info("AYNA BOOK: Authentication persistence ready");
   return true;
 }).catch((error) => {
-  console.error(
-    "AYNA: Auth persistence error:",
-    error
-  );
+  console.error("AYNA BOOK: Persistence error", error);
   throw error;
 });
 
 const authReady = authPersistenceReady;
 
-/* Optional Analytics */
+/* Analytics is optional */
 let analytics = null;
 
 const analyticsReady = (async () => {
@@ -87,16 +82,13 @@ const analyticsReady = (async () => {
       return analytics;
     }
   } catch (error) {
-    console.warn(
-      "AYNA Analytics unavailable:",
-      error
-    );
+    console.warn("AYNA BOOK: Analytics unavailable", error);
   }
 
   return null;
 })();
 
-/* Export all shared services */
+/* Public exports */
 export {
   app,
   auth,
