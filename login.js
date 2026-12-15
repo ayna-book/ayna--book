@@ -1,6 +1,6 @@
 
 /* =====================================================
-   AYNA BOOK — ACCOUNT LOGIN
+   AYNA BOOK — LOGIN / LOGOUT
    Firebase SDK: 13.5.0
 ===================================================== */
 
@@ -14,8 +14,9 @@ import {
 
 export async function loginAccount({ email, password }) {
   const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPassword = String(password || "");
 
-  if (!cleanEmail || !password) {
+  if (!cleanEmail || !cleanPassword) {
     throw new Error("ইমেইল ও পাসওয়ার্ড দিন।");
   }
 
@@ -23,20 +24,30 @@ export async function loginAccount({ email, password }) {
     const credential = await signInWithEmailAndPassword(
       auth,
       cleanEmail,
-      password
+      cleanPassword
     );
 
     const user = credential.user;
 
     if (!user.emailVerified) {
+      let emailSent = false;
+
       try {
         await sendEmailVerification(user);
-      } finally {
-        await signOut(auth);
+        emailSent = true;
+      } catch (emailError) {
+        console.error(
+          "Verification email could not be sent:",
+          emailError
+        );
       }
 
+      await signOut(auth);
+
       throw new Error(
-        "আপনার ইমেইল যাচাই করা হয়নি। ইমেইলে পাঠানো লিংকে ক্লিক করে আবার লগইন করুন।"
+        emailSent
+          ? "আপনার ইমেইল যাচাই করা হয়নি। ইমেইলে পাঠানো লিংকে ক্লিক করে আবার লগইন করুন।"
+          : "ইমেইল যাচাই করা হয়নি এবং যাচাইয়ের মেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।"
       );
     }
 
@@ -51,15 +62,32 @@ export async function loginAccount({ email, password }) {
     }
 
     const messages = {
-      "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড ভুল।",
-      "auth/user-disabled": "এই অ্যাকাউন্টটি বন্ধ করা হয়েছে।",
-      "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।",
-      "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-      "auth/invalid-email": "সঠিক ইমেইল ঠিকানা দিন।"
+      "auth/invalid-credential":
+        "ইমেইল অথবা পাসওয়ার্ড ভুল।",
+
+      "auth/user-disabled":
+        "এই অ্যাকাউন্টটি বন্ধ করা হয়েছে।",
+
+      "auth/too-many-requests":
+        "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+
+      "auth/network-request-failed":
+        "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+      "auth/invalid-email":
+        "সঠিক ইমেইল ঠিকানা দিন।",
+
+      "auth/user-not-found":
+        "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+
+      "auth/wrong-password":
+        "পাসওয়ার্ড সঠিক নয়।"
     };
 
     throw new Error(
-      messages[error.code] || error.message || "লগইন করা যায়নি।"
+      messages[error.code] ||
+      error.message ||
+      "লগইন করা যায়নি।"
     );
   }
 }
