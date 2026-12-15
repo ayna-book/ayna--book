@@ -9,7 +9,8 @@ import { auth, database } from "./firebase.js";
 import {
   createUserWithEmailAndPassword,
   updateProfile,
-  sendEmailVerification
+  sendEmailVerification,
+  deleteUser
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
@@ -18,20 +19,19 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
-/* Generate a unique-looking AYNA ID.
-   Database rules must prevent users from writing
-   other users' records. */
-
+/* Generate a hard-to-guess AYNA ID.
+   A database-level uniqueness check is still recommended. */
 function generateAynaId() {
-  const digits = new Uint32Array(2);
-  crypto.getRandomValues(digits);
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
 
-  const value = (
-    BigInt(digits[0]) * 4294967296n +
-    BigInt(digits[1])
-  ).toString().slice(-12).padStart(12, "0");
+  const number = Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()
+    .slice(0, 12);
 
-  return `AYNA-${value}`;
+  return `AYNA-${number}`;
 }
 
 export async function registerAccount({
@@ -42,6 +42,7 @@ export async function registerAccount({
 }) {
   const name = String(fullName || "").trim();
   const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPassword = String(password || "");
 
   if (name.length < 2 || name.length > 100) {
     throw new Error("নাম ২ থেকে ১০০ অক্ষরের মধ্যে দিন।");
@@ -51,8 +52,7 @@ export async function registerAccount({
     throw new Error("সঠিক ইমেইল ঠিকানা দিন।");
   }
 
-  if (String(password || "").length < 8 ||
-      String(password || "").length > 50) {
+  if (cleanPassword.length < 8 || cleanPassword.length > 50) {
     throw new Error("পাসওয়ার্ড ৮ থেকে ৫০ অক্ষরের মধ্যে দিন।");
   }
 
@@ -60,21 +60,24 @@ export async function registerAccount({
     throw new Error("Terms & Conditions গ্রহণ করুন।");
   }
 
-  const credential = await createUserWithEmailAndPassword(
-    auth,
-    cleanEmail,
-    password
-  );
-
-  const user = credential.user;
-  const aynaId = generateAynaId();
+  let user = null;
 
   try {
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      cleanEmail,
+      cleanPassword
+    );
+
+    user = credential.user;
+
+    const aynaId = generateAynaId();
+
     await updateProfile(user, {
       displayName: name
     });
 
-    await set(ref(database, `users/${user.uid}`), {
+    const profile = {
       uid: user.uid,
       aynaId,
       fullName: name,
@@ -85,7 +88,9 @@ export async function registerAccount({
       emailVerified: false,
       profileLocked: true,
       createdAt: serverTimestamp()
-    });
+    };
+
+    await set(ref(database, `users/${user.uid}`), profile);
 
     let verificationSent = false;
 
@@ -93,7 +98,10 @@ export async function registerAccount({
       await sendEmailVerification(user);
       verificationSent = true;
     } catch (verificationError) {
-      console.error("Verification email error:", verificationError);
+      console.error(
+        "AYNA verification email error:",
+        verificationError
+      );
     }
 
     return {
@@ -104,10 +112,42 @@ export async function registerAccount({
     };
 
   } catch (error) {
-    console.error("Registration profile error:", error);
+    console.error("AYNA registration error:", error);
+
+    /* Remove newly created Auth account if profile setup failed. */
+    if (user) {
+      try {
+        const profileRef = ref(database, `users/${user.uid}`);
+        await set(profileRef, null);
+      } catch (cleanupError) {
+        console.warn("Profile cleanup failed:", cleanupError);
+      }
+
+      try {
+        await deleteUser(user);
+      } catch (deleteError) {
+        console.warn("Auth cleanup failed:", deleteError);
+      }
+    }
+
+    if (error.code === "auth/email-already-in-use") {
+      throw new Error("এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।");
+    }
+
+    if (error.code === "auth/invalid-email") {
+      throw new Error("সঠিক ইমেইল ঠিকানা দিন।");
+    }
+
+    if (error.code === "auth/weak-password") {
+      throw new Error("আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।");
+    }
+
+    if (error.code === "auth/network-request-failed") {
+      throw new Error("ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+    }
 
     throw new Error(
-      "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু প্রোফাইল সংরক্ষণ হয়নি। Firebase Database Rules পরীক্ষা করুন।"
+      error.message || "রেজিস্ট্রেশন সম্পন্ন করা যায়নি।"
     );
   }
 }
