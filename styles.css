@@ -1,76 +1,86 @@
 
 /* =========================================================
-   AYNA BOOK — COMPLETE MAIN STYLESHEET
-   Version: 1.0
-   Theme: 24K Metallic Gold + Coal Black
-   Layout: Mobile + Tablet + Desktop
-   ========================================================= */
+   AYNA BOOK — COMPLETE MASTER STYLESHEET
+   Version: 2.0
+   Theme: 24K METALLIC GOLD + COAL BLACK
+   Text: PEARL WHITE
+   Platform: MOBILE + TABLET + PC
+========================================================= */
 
-/* =========================
+
+/* =========================================================
    01. ROOT VARIABLES
-========================= */
+========================================================= */
 
 :root {
-  --black: #050505;
+  --black: #000000;
+  --coal: #050505;
   --black-soft: #101010;
   --black-card: #151515;
-  --black-light: #202020;
+  --black-light: #222222;
 
   --gold: #FFD700;
-  --gold-light: #FFF0A6;
+  --gold-light: #FFF2A6;
+  --gold-bright: #FFE84D;
   --gold-dark: #B8860B;
   --gold-deep: #806000;
 
   --white: #FFFFFF;
+  --pearl: #FFFDF5;
   --white-soft: #FFF8E7;
+
   --gray: #BDBDBD;
-  --gray-dark: #777777;
-
-  --success: #20C878;
+  --success: #20D080;
   --danger: #FF4545;
-  --info: #46B8FF;
 
-  --border-gold: 1px solid rgba(255, 215, 0, 0.75);
+  --gold-border: 2px solid #D4AF37;
 
   --gold-gradient:
     linear-gradient(
       135deg,
       #806000 0%,
-      #D4AF37 18%,
-      #FFF0A6 35%,
-      #FFD700 52%,
-      #B8860B 75%,
+      #B8860B 18%,
+      #D4AF37 35%,
+      #FFF0A6 48%,
+      #FFD700 60%,
+      #B8860B 80%,
       #FFE28A 100%
     );
 
   --gold-button:
     linear-gradient(
       145deg,
-      #8A6500,
-      #D4AF37 28%,
-      #FFD700 55%,
-      #B8860B 100%
+      #806000,
+      #B8860B 20%,
+      #FFD700 52%,
+      #D4AF37 75%,
+      #806000
     );
 
   --gold-shadow:
-    0 0 10px rgba(255, 215, 0, 0.18),
-    0 0 22px rgba(255, 215, 0, 0.08);
+    0 0 10px rgba(255,215,0,.22),
+    0 0 25px rgba(255,215,0,.12);
 
   --radius-small: 8px;
   --radius-medium: 14px;
-  --radius-large: 20px;
+  --radius-large: 22px;
 
-  --transition: 0.25s ease;
+  --transition: .25s ease;
 }
 
-/* =========================
+
+/* =========================================================
    02. GLOBAL RESET
-========================= */
+========================================================= */
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -80,15 +90,20 @@ html {
 }
 
 body {
+  width: 100%;
   min-height: 100vh;
+
   background: var(--black);
-  color: var(--white);
+  color: var(--pearl);
+
   font-family:
     Arial,
     Helvetica,
     sans-serif;
+
   font-size: 16px;
   line-height: 1.6;
+
   overflow-x: hidden;
 }
 
@@ -96,7 +111,8 @@ button,
 input,
 textarea,
 select {
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
 }
 
 button {
@@ -105,14 +121,8 @@ button {
 }
 
 button:disabled {
-  opacity: 0.55;
+  opacity: .5;
   cursor: not-allowed;
-}
-
-input,
-textarea,
-select {
-  color: var(--white);
 }
 
 img,
@@ -120,41 +130,38 @@ video {
   max-width: 100%;
 }
 
-a {
-  color: var(--gold);
-  text-decoration: none;
-}
-
 ::selection {
-  color: var(--black);
   background: var(--gold);
+  color: var(--black);
 }
 
-/* =========================
-   03. MAIN APP CONTAINER
-========================= */
 
-#app,
-.app,
-.app-container {
+/* =========================================================
+   03. MAIN APPLICATION
+========================================================= */
+
+#app {
   width: 100%;
   min-height: 100vh;
   background: var(--black);
 }
 
-.container,
-.main-container {
+#mainContent {
   width: min(1200px, 96%);
   margin: 0 auto;
+  padding: 20px 0 45px;
 }
 
-/* =========================
-   04. HEADER
-========================= */
+section {
+  margin-bottom: 24px;
+}
 
-header,
-.app-header,
-#appHeader {
+
+/* =========================================================
+   04. HEADER
+========================================================= */
+
+.app-header {
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -162,72 +169,95 @@ header,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+
+  gap: 12px;
 
   width: 100%;
-  min-height: 72px;
-  padding: 12px 20px;
+  min-height: 76px;
+
+  padding: 10px 18px;
 
   background:
     linear-gradient(
       180deg,
-      #151515,
+      #202020,
       #050505
     );
 
-  border-bottom: 2px solid var(--gold-dark);
+  border-bottom: 3px solid var(--gold-dark);
+
   box-shadow: var(--gold-shadow);
 }
 
-.logo,
-.app-logo,
-header h1 {
-  color: var(--gold);
-  font-size: clamp(22px, 3vw, 34px);
-  font-weight: 900;
+.logo {
+  color: var(--gold-bright);
+
+  font-size: clamp(21px, 3vw, 34px);
+
+  font-weight: 1000;
   letter-spacing: 2px;
-  text-shadow: 0 0 12px rgba(255, 215, 0, 0.35);
+
+  text-shadow:
+    0 0 8px rgba(255,215,0,.5),
+    0 0 18px rgba(255,215,0,.2);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 #headerStatus {
   color: var(--success);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 #aynaClock {
-  color: var(--white);
+  color: var(--pearl);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 900;
+  white-space: nowrap;
 }
 
-/* =========================
-   05. GOLD BUTTON SYSTEM
-========================= */
+.menu-button {
+  min-width: 52px;
+  min-height: 48px;
+  padding: 8px;
+  font-size: 25px;
+}
+
+
+/* =========================================================
+   05. GLOBAL GOLD BUTTON SYSTEM
+========================================================= */
 
 button,
 .btn,
 .gold-button {
-  border: 1px solid #FFE28A;
-  border-radius: var(--radius-medium);
+  min-height: 48px;
+  padding: 11px 17px;
+
+  color: var(--white);
 
   background: var(--gold-button);
-  color: var(--white);
+
+  border: 2px solid var(--gold-light);
+  border-radius: var(--radius-medium);
 
   font-weight: 900;
   text-align: center;
 
+  text-shadow: 0 1px 3px #503800;
+
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.35),
-    0 4px 12px rgba(0, 0, 0, 0.55),
-    0 0 10px rgba(255, 215, 0, 0.12);
+    inset 0 1px 3px rgba(255,255,255,.4),
+    0 4px 12px rgba(0,0,0,.55),
+    var(--gold-shadow);
 
   transition:
     transform var(--transition),
@@ -238,173 +268,59 @@ button,
 button:hover,
 .btn:hover,
 .gold-button:hover {
-  filter: brightness(1.15);
+  filter: brightness(1.18);
+
   box-shadow:
-    inset 0 1px 3px rgba(255, 255, 255, 0.5),
-    0 0 18px rgba(255, 215, 0, 0.35);
+    inset 0 1px 4px rgba(255,255,255,.5),
+    0 0 18px rgba(255,215,0,.45);
 }
 
 button:active,
 .btn:active,
 .gold-button:active {
-  transform: scale(0.97);
+  transform: scale(.97);
 }
 
-/* =========================
-   06. MAIN NAVIGATION
-========================= */
 
-.navigation,
-.main-navigation,
-#mainNavigation {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-  margin: 18px 0;
-}
+/* =========================================================
+   06. WELCOME SECTION
+========================================================= */
 
-.navigation button,
-.main-navigation button,
-.nav-button,
-[data-feature] {
-  min-height: 86px;
-  padding: 12px 8px;
+.welcome-section {
+  padding: 28px 18px;
 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-
-  background: var(--gold-button);
-  color: var(--white);
-
-  border: 2px solid #FFE28A;
-  border-radius: 13px;
-
-  font-size: clamp(14px, 1.5vw, 18px);
-  font-weight: 900;
-  line-height: 1.3;
-
-  text-shadow: 0 1px 3px #503800;
-  overflow-wrap: anywhere;
-}
-
-.navigation button small,
-.nav-button small,
-[data-feature] small {
-  display: block;
-  color: var(--white);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* =========================
-   07. PROFILE + QR SECTION
-========================= */
-
-.profile-section,
-.profile-header,
-.account-section {
-  width: 100%;
-  margin: 20px auto;
-  padding: 18px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-
-  background: var(--black-card);
-  border: var(--border-gold);
-  border-radius: var(--radius-large);
-  box-shadow: var(--gold-shadow);
-}
-
-.profile-box,
-.photo-box,
-.qr-box,
-.account-qr-box {
-  width: 200px;
-  height: 200px;
-  flex: 0 0 200px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #090909;
-  border: 3px solid var(--gold);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: var(--gold-shadow);
-}
-
-#profilePhoto,
-.profile-photo,
-#accountQR,
-.account-qr {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.profile-info {
-  width: 100%;
   text-align: center;
-  margin-top: 12px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #171717,
+      #050505
+    );
+
+  border: 2px solid var(--gold-dark);
+  border-radius: var(--radius-large);
+
+  box-shadow: var(--gold-shadow);
 }
 
-#profileName,
-#accountNumber {
-  color: var(--white);
-  font-weight: 900;
-  overflow-wrap: anywhere;
+.welcome-section h1 {
+  color: var(--gold-bright);
+  font-size: clamp(25px, 4vw, 38px);
+  font-weight: 1000;
 }
 
-#accountStatus {
-  color: var(--success);
-  font-weight: 700;
+.welcome-section p {
+  color: var(--pearl);
+  margin-top: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
-/* =========================
-   08. PROFILE PHOTO UPLOAD
-========================= */
 
-input[type="file"] {
-  width: 100%;
-  max-width: 100%;
-  padding: 10px;
-
-  color: var(--white);
-  background: var(--black-light);
-
-  border: 1px solid var(--gold-dark);
-  border-radius: var(--radius-small);
-}
-
-.profile-upload {
-  margin-top: 12px;
-}
-
-/* =========================
-   09. PAGE CONTENT
-========================= */
-
-main,
-.main-content,
-#mainContent {
-  width: min(1200px, 96%);
-  margin: 0 auto;
-  padding: 16px 0 35px;
-}
-
-section,
-.page-section {
-  margin-bottom: 22px;
-}
+/* =========================================================
+   07. HEADINGS AND TEXT
+========================================================= */
 
 h1,
 h2,
@@ -420,156 +336,267 @@ h2 {
   margin-bottom: 14px;
 }
 
-p,
-label,
-span {
-  overflow-wrap: anywhere;
+h3 {
+  font-size: 20px;
 }
 
 p {
   color: var(--white-soft);
+  overflow-wrap: anywhere;
 }
 
-/* =========================
-   10. CARDS
-========================= */
+label {
+  color: var(--gold-light);
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   08. CARD SYSTEM
+========================================================= */
 
 .card,
 .feature-card,
 .content-card,
 .post-card {
-  padding: 18px;
-  margin-bottom: 16px;
+  width: 100%;
+
+  padding: 20px;
+  margin-bottom: 18px;
 
   background:
     linear-gradient(
       145deg,
       #191919,
-      #090909
+      #080808
     );
 
-  border: 1px solid rgba(255, 215, 0, 0.55);
+  border: 1px solid rgba(255,215,0,.65);
   border-radius: var(--radius-large);
 
   box-shadow: var(--gold-shadow);
 }
 
-.card-title {
-  color: var(--gold);
-  font-weight: 900;
-  font-size: 20px;
+.card h2 {
+  color: var(--gold-bright);
 }
 
-/* =========================
-   11. POST COMPOSER
-========================= */
 
-#composer,
-.composer,
-.post-composer {
-  padding: 18px;
+/* =========================================================
+   09. NETWORK STATUS
+========================================================= */
+
+#networkStatus {
+  color: var(--success);
+  font-weight: 800;
+  font-size: 17px;
+}
+
+
+/* =========================================================
+   10. MAIN NAVIGATION
+========================================================= */
+
+.navigation,
+#mainNavigation {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 13px;
+
+  width: 100%;
   margin: 18px 0;
+}
+
+.navigation button,
+#mainNavigation button {
+  width: 100%;
+  min-height: 100px;
+
+  padding: 13px 8px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  background: var(--gold-gradient);
+
+  color: var(--white);
+
+  border: 2px solid var(--gold-light);
+  border-radius: 15px;
+
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 1000;
+
+  line-height: 1.3;
+
+  text-shadow:
+    0 2px 3px #493500;
+
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,.35),
+    0 5px 15px rgba(0,0,0,.5),
+    var(--gold-shadow);
+}
+
+.navigation button small,
+#mainNavigation button small {
+  display: block;
+
+  color: var(--white);
+
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+
+/* =========================================================
+   11. PROFILE PHOTO AND QR CODE
+========================================================= */
+
+.profile-section {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 18px;
+
+  margin: 22px auto;
+  padding: 18px;
 
   background: var(--black-card);
-  border: 1px solid var(--gold);
+
+  border: 2px solid var(--gold-dark);
   border-radius: var(--radius-large);
+
+  box-shadow: var(--gold-shadow);
 }
 
-#postText,
-.post-textarea,
-textarea {
-  width: 100%;
-  min-height: 130px;
-  padding: 14px;
+.profile-box,
+.qr-box {
+  width: 200px;
+  height: 200px;
 
-  color: var(--white);
+  flex: 0 0 200px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
   background: #090909;
 
-  border: 1px solid var(--gold-dark);
-  border-radius: var(--radius-medium);
+  border: 3px solid var(--gold);
+  border-radius: 14px;
 
-  outline: none;
-  resize: vertical;
+  box-shadow: var(--gold-shadow);
 }
 
-textarea:focus,
-input:focus,
-select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
-}
-
-#publishButton {
-  min-width: 130px;
-  min-height: 48px;
-  padding: 12px 20px;
-  float: right;
-  margin-top: 12px;
-}
-
-#selectedMedia {
-  margin-top: 12px;
-  color: var(--gold-light);
-}
-
-/* =========================
-   12. POST FEED
-========================= */
-
-#feed,
-.feed,
-.news-feed {
-  width: 100%;
-  margin-top: 20px;
-}
-
-.post-card {
-  color: var(--white);
-}
-
-.post-card img,
-.post-card video {
+#profilePhoto {
   display: block;
+
   width: 100%;
-  max-height: 600px;
-  margin-top: 12px;
-  border-radius: var(--radius-medium);
-  object-fit: contain;
-  background: #000;
+  height: 100%;
+
+  object-fit: cover;
 }
 
-.post-card button {
-  min-height: 40px;
-  padding: 8px 14px;
-  margin: 6px 4px 0 0;
+#accountQR {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  background: #FFFFFF;
+
+  color: #000000;
+
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
 }
 
-/* =========================
-   13. FORMS
-========================= */
+#accountQR small {
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   12. PROFILE INFORMATION
+========================================================= */
+
+.profile-info {
+  width: 100%;
+  margin: 14px auto;
+
+  text-align: center;
+
+  padding: 12px;
+}
+
+#profileName {
+  color: var(--gold-bright);
+  font-size: 25px;
+  font-weight: 1000;
+}
+
+#accountNumber {
+  color: var(--pearl);
+  font-weight: 800;
+}
+
+#accountStatus {
+  color: var(--success);
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   13. FORM ELEMENTS
+========================================================= */
 
 .form-group {
-  margin-bottom: 16px;
+  width: 100%;
+  margin-bottom: 17px;
 }
 
-label {
+.form-group label {
   display: block;
-  margin-bottom: 7px;
-  color: var(--gold-light);
-  font-weight: 700;
+  margin-bottom: 8px;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-select {
+select,
+textarea {
   width: 100%;
-  min-height: 46px;
-  padding: 11px 13px;
+  min-height: 48px;
 
+  padding: 12px 14px;
+
+  color: var(--pearl);
   background: #101010;
-  color: var(--white);
 
   border: 1px solid var(--gold-dark);
-  border-radius: var(--radius-small);
+  border-radius: 10px;
+
+  outline: none;
 }
 
 input::placeholder,
@@ -577,132 +604,408 @@ textarea::placeholder {
   color: #AAAAAA;
 }
 
+input:focus,
+textarea:focus,
+select:focus {
+  border: 2px solid var(--gold);
+
+  box-shadow:
+    0 0 12px rgba(255,215,0,.25);
+}
+
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--gold);
 }
 
-.form-message,
-#authMessage {
-  color: var(--gold-light);
-  margin-top: 10px;
-  font-weight: 700;
+input[type="file"] {
+  width: 100%;
+  padding: 12px;
+
+  color: var(--white);
+  background: var(--black-light);
+
+  border: 1px solid var(--gold);
+  border-radius: 10px;
 }
 
-/* =========================
-   14. AUTHENTICATION MODAL
-========================= */
 
-#authModal,
-.auth-modal {
+/* =========================================================
+   14. AUTHENTICATION MODAL
+========================================================= */
+
+#authModal {
   position: fixed;
   inset: 0;
+
   z-index: 3000;
 
   display: none;
+
   align-items: center;
   justify-content: center;
 
-  padding: 18px;
-  background: rgba(0, 0, 0, 0.92);
+  width: 100%;
+  min-height: 100vh;
+
+  padding: 16px;
+
+  background: rgba(0,0,0,.68);
+
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 #authModal.active,
-#authModal.show,
-.auth-modal.active {
+#authModal.show {
   display: flex;
 }
 
-.auth-box,
-.auth-content {
-  width: min(480px, 100%);
+#authModal .auth-box {
+  width: min(460px, 100%);
+
   max-height: 92vh;
   overflow-y: auto;
 
-  padding: 24px;
+  padding: 28px;
 
-  background: #101010;
-  border: 2px solid var(--gold);
-  border-radius: var(--radius-large);
-  box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+  background:
+    linear-gradient(
+      145deg,
+      #151515,
+      #050505
+    );
+
+  border: 3px solid var(--gold);
+
+  border-radius: 24px;
+
+  box-shadow:
+    0 0 15px rgba(255,215,0,.4),
+    0 0 40px rgba(255,215,0,.18);
 }
 
 #authTitle {
+  color: var(--gold-bright);
+
+  font-size: 29px;
+  font-weight: 1000;
+
   text-align: center;
-  margin-bottom: 20px;
+
+  margin-bottom: 22px;
+}
+
+#authForm {
+  width: 100%;
+}
+
+#authForm .form-group {
+  margin-bottom: 16px;
+}
+
+#authForm label {
+  color: var(--gold-light);
+  font-size: 15px;
+}
+
+#authForm input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 49px;
+
+  background: #080808;
+
+  border: 1px solid #D4AF37;
+
+  color: #FFFFFF;
 }
 
 #authSubmit {
+  display: block;
+
   width: 100%;
-  min-height: 50px;
-  margin-top: 15px;
+  min-height: 56px;
+
+  margin-top: 17px;
+
+  background: var(--gold-gradient);
+
+  border: 2px solid var(--gold-light);
+
+  color: #FFFFFF;
+
+  font-size: 20px;
+  font-weight: 1000;
 }
 
-#switchAuth,
+#switchAuth {
+  display: block;
+
+  width: 100%;
+  min-height: 52px;
+
+  margin-top: 14px;
+
+  background: var(--gold-button);
+
+  color: #FFFFFF;
+
+  font-size: 16px;
+}
+
 #closeAuth {
+  display: block;
+
+  width: 100%;
+  min-height: 46px;
+
   margin-top: 12px;
-  padding: 10px 14px;
+
+  background: #222222;
+
+  border: 1px solid var(--gold);
+
+  color: var(--white);
+
+  font-size: 15px;
 }
 
-/* =========================
-   15. SETTINGS MENU
-========================= */
+#authMessage {
+  min-height: 20px;
 
-#settingsMenu,
-.settings-menu {
+  margin-top: 12px;
+
+  color: var(--gold-light);
+
+  text-align: center;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   15. FULL SCREEN REGISTRATION SUPPORT
+========================================================= */
+
+#authModal.register-mode {
+  padding: 0;
+}
+
+#authModal.register-mode .auth-box {
+  width: 100%;
+  max-width: 700px;
+
+  max-height: 100vh;
+  min-height: 100vh;
+
+  border-radius: 0;
+  border-width: 2px;
+
+  padding:
+    max(25px, env(safe-area-inset-top))
+    24px
+    max(25px, env(safe-area-inset-bottom));
+}
+
+#authModal.register-mode #authTitle {
+  font-size: 30px;
+}
+
+
+/* =========================================================
+   16. SETTINGS MENU
+========================================================= */
+
+#settingsMenu {
   position: fixed;
+
   top: 0;
   left: 0;
+
   z-index: 2000;
 
-  width: min(320px, 85vw);
+  width: min(340px, 88vw);
   height: 100vh;
-  padding: 20px;
 
-  background: #101010;
-  border-right: 2px solid var(--gold);
+  padding: 22px;
+
+  overflow-y: auto;
+
+  background: #090909;
+
+  border-right: 3px solid var(--gold);
+
+  box-shadow: 8px 0 30px rgba(0,0,0,.6);
 
   transform: translateX(-110%);
-  transition: transform 0.3s ease;
-  overflow-y: auto;
+
+  transition: transform .3s ease;
 }
 
 #settingsMenu.active,
-#settingsMenu.open,
-.settings-menu.active {
+#settingsMenu.open {
   transform: translateX(0);
 }
 
-#menuButton,
-.menu-button {
+#settingsMenu h2 {
+  color: var(--gold-bright);
+  margin-bottom: 20px;
+}
+
+#settingsMenu button {
+  display: block;
+
+  width: 100%;
+  min-height: 52px;
+
+  margin: 10px 0;
+
+  padding: 12px;
+
+  text-align: left;
+}
+
+#closeMenu {
+  text-align: center !important;
+}
+
+
+/* =========================================================
+   17. POST COMPOSER
+========================================================= */
+
+#composer {
+  width: 100%;
+
+  padding: 22px;
+
+  margin: 22px 0;
+
+  background: #111111;
+
+  border: 2px solid var(--gold);
+
+  border-radius: var(--radius-large);
+
+  box-shadow: var(--gold-shadow);
+}
+
+.composer-header {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-bottom: 18px;
+}
+
+#closeComposer {
   min-width: 48px;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 48px;
 }
 
-/* =========================
-   16. LIVE VIDEO
-========================= */
+#postText {
+  width: 100%;
+  min-height: 150px;
 
-#liveButton,
-.live-button {
-  min-height: 50px;
-  padding: 12px 22px;
+  margin-bottom: 18px;
+
+  resize: vertical;
 }
 
-.live-indicator {
-  color: var(--danger);
-  font-weight: 900;
+#selectedMedia {
+  margin-top: 15px;
+
+  color: var(--gold-light);
+
+  font-weight: 700;
 }
 
-.live-video,
-video {
-  background: #000;
+#publishButton {
+  display: block;
+
+  float: right;
+
+  min-width: 160px;
+  min-height: 54px;
+
+  margin-top: 16px;
+
+  font-size: 19px;
+  font-weight: 1000;
 }
 
-/* =========================
-   17. STATUS COLORS
-========================= */
+#composer::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+
+/* =========================================================
+   18. NEWS FEED
+========================================================= */
+
+.feed-section {
+  width: 100%;
+}
+
+#feed {
+  width: 100%;
+  margin-top: 18px;
+}
+
+#feed .card {
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+#feed img,
+#feed video {
+  width: 100%;
+  max-height: 600px;
+
+  display: block;
+
+  margin-top: 14px;
+
+  object-fit: contain;
+
+  background: #000000;
+
+  border-radius: 14px;
+}
+
+
+/* =========================================================
+   19. FOOTER
+========================================================= */
+
+footer.card {
+  margin-top: 35px;
+  padding: 25px;
+
+  text-align: center;
+
+  border: 2px solid var(--gold-dark);
+}
+
+footer h2 {
+  color: var(--gold-bright);
+  font-size: 27px;
+}
+
+footer p {
+  color: var(--pearl);
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   20. STATUS COLORS
+========================================================= */
 
 .status-online {
   color: var(--success);
@@ -716,94 +1019,52 @@ video {
   color: var(--gold);
 }
 
-/* =========================
-   18. MODAL CLOSE BUTTON
-========================= */
 
-#closeComposer,
-#closeMenu {
-  min-width: 42px;
-  min-height: 42px;
-  padding: 8px;
-}
+/* =========================================================
+   21. SWIPE AND TOUCH SUPPORT
+========================================================= */
 
-/* =========================
-   19. SCROLLBAR
-========================= */
-
-::-webkit-scrollbar {
-  width: 9px;
-}
-
-::-webkit-scrollbar-track {
-  background: #080808;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    #FFD700,
-    #8A6500
-  );
-  border-radius: 20px;
-}
-
-/* =========================
-   20. SWIPE NAVIGATION SUPPORT
-========================= */
-
-.swipe-area,
-.page-container,
 #mainContent {
   touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
+button,
 input,
 textarea,
-select,
-button,
-video,
-audio,
-canvas,
-iframe,
-[contenteditable="true"] {
+select {
   -webkit-user-select: auto;
   user-select: auto;
 }
 
-/* =========================
-   21. RESPONSIVE TABLET
-========================= */
+
+/* =========================================================
+   22. TABLET RESPONSIVE
+========================================================= */
 
 @media (max-width: 900px) {
 
-  .container,
-  .main-container,
-  main,
-  .main-content,
   #mainContent {
     width: 96%;
   }
 
   .navigation,
-  .main-navigation,
   #mainNavigation {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
   }
 
   .navigation button,
-  .main-navigation button,
-  .nav-button,
-  [data-feature] {
-    min-height: 78px;
-    font-size: 15px;
+  #mainNavigation button {
+    min-height: 92px;
   }
+
 }
 
-/* =========================
-   22. RESPONSIVE MOBILE
-========================= */
+
+/* =========================================================
+   23. MOBILE RESPONSIVE
+========================================================= */
 
 @media (max-width: 600px) {
 
@@ -811,162 +1072,171 @@ iframe,
     font-size: 15px;
   }
 
-  header,
-  .app-header,
-  #appHeader {
-    min-height: 60px;
-    padding: 10px 12px;
-    gap: 8px;
+  .app-header {
+    min-height: 62px;
+    padding: 8px 10px;
+    gap: 7px;
   }
 
-  .logo,
-  .app-logo,
-  header h1 {
-    font-size: 21px;
+  .logo {
+    font-size: 20px;
     letter-spacing: 1px;
   }
 
-  main,
-  .main-content,
+  .header-actions {
+    gap: 5px;
+  }
+
+  #headerStatus {
+    font-size: 10px;
+  }
+
+  #aynaClock {
+    font-size: 12px;
+  }
+
   #mainContent {
     width: 94%;
-    padding-top: 12px;
+    padding-top: 13px;
+  }
+
+  .welcome-section {
+    padding: 22px 12px;
   }
 
   .navigation,
-  .main-navigation,
   #mainNavigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
     gap: 10px;
-    margin: 14px 0;
   }
 
   .navigation button,
-  .main-navigation button,
-  .nav-button,
-  [data-feature] {
-    min-height: 78px;
-    padding: 10px 6px;
-    font-size: 15px;
-    border-radius: 11px;
-  }
+  #mainNavigation button {
+    min-height: 92px;
+    padding: 11px 5px;
 
-  .navigation button small,
-  .nav-button small,
-  [data-feature] small {
-    font-size: 11px;
-  }
+    font-size: 16px;
 
-  .profile-section,
-  .profile-header,
-  .account-section {
-    gap: 10px;
-    padding: 12px;
-    flex-wrap: nowrap;
-  }
-
-  .profile-box,
-  .photo-box,
-  .qr-box,
-  .account-qr-box {
-    width: 48%;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .profile-info {
-    font-size: 14px;
-  }
-
-  .card,
-  .feature-card,
-  .content-card,
-  .post-card {
-    padding: 13px;
     border-radius: 13px;
   }
 
-  #composer,
-  .composer,
-  .post-composer {
-    padding: 13px;
+  .navigation button small,
+  #mainNavigation button small {
+    font-size: 12px;
   }
 
-  #postText,
-  textarea {
-    min-height: 115px;
+  .profile-section {
+    gap: 10px;
+    padding: 12px;
   }
 
-  .auth-box,
-  .auth-content {
-    padding: 18px;
+  .profile-box,
+  .qr-box {
+    width: 48%;
+    height: auto;
+
+    aspect-ratio: 1 / 1;
+
+    flex: 1 1 0;
+
+    min-width: 0;
   }
+
+  #profileName {
+    font-size: 21px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  #composer {
+    padding: 14px;
+  }
+
+  #authModal {
+    padding: 12px;
+  }
+
+  #authModal .auth-box {
+    width: 100%;
+    max-height: 94vh;
+    padding: 20px;
+  }
+
+  #authTitle {
+    font-size: 25px;
+  }
+
 }
 
-/* =========================
-   23. SMALL MOBILE
-========================= */
+
+/* =========================================================
+   24. SMALL MOBILE
+========================================================= */
 
 @media (max-width: 360px) {
 
+  .logo {
+    font-size: 17px;
+  }
+
+  .menu-button {
+    min-width: 42px;
+    padding: 5px;
+  }
+
   .navigation,
-  .main-navigation,
   #mainNavigation {
     gap: 7px;
   }
 
   .navigation button,
-  .main-navigation button,
-  .nav-button,
-  [data-feature] {
-    min-height: 70px;
-    font-size: 13px;
+  #mainNavigation button {
+    min-height: 82px;
     padding: 8px 4px;
+    font-size: 14px;
   }
 
-  .profile-section,
-  .profile-header,
-  .account-section {
+  .navigation button small,
+  #mainNavigation button small {
+    font-size: 10px;
+  }
+
+  .profile-section {
     gap: 7px;
     padding: 8px;
   }
 
-  .logo,
-  .app-logo,
-  header h1 {
-    font-size: 18px;
-  }
 }
 
-/* =========================
-   24. DESKTOP LARGE SCREEN
-========================= */
+
+/* =========================================================
+   25. DESKTOP RESPONSIVE
+========================================================= */
 
 @media (min-width: 1200px) {
 
-  .container,
-  .main-container,
-  main,
-  .main-content,
   #mainContent {
     width: min(1200px, 94%);
   }
 
   .navigation,
-  .main-navigation,
   #mainNavigation {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
   }
+
 }
 
-/* =========================
-   25. ACCESSIBILITY
-========================= */
+
+/* =========================================================
+   26. ACCESSIBILITY
+========================================================= */
 
 button:focus-visible,
-a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
@@ -975,15 +1245,49 @@ select:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
   }
+
 }
 
-/* =========================
-   END OF AYNA BOOK STYLESHEET
-========================= */
+
+/* =========================================================
+   27. FINAL VISUAL PROTECTION
+========================================================= */
+
+#authModal,
+#settingsMenu {
+  isolation: isolate;
+}
+
+#authModal .auth-box {
+  position: relative;
+}
+
+#authModal button {
+  font-weight: 900;
+}
+
+#authModal input {
+  color: #FFFFFF;
+}
+
+#authModal input::placeholder {
+  color: #BDBDBD;
+}
+
+#authModal label {
+  color: var(--gold-light);
+}
+
+
+/* =========================================================
+   END — AYNA BOOK MASTER CSS
+   24K GOLD • COAL BLACK • PEARL WHITE
+========================================================= */
