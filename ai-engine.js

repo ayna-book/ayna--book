@@ -1,0 +1,492 @@
+
+/* =========================================================
+   AYNA BOOK — AI ENGINE
+   File: ai-engine.js
+   Version: 1.0.0
+   Firebase SDK: 13.5.0
+   Region: asia-southeast1
+
+   FEATURES:
+   1. AI Chat Assistant
+   2. Text Generation
+   3. Post Generation
+   4. Text Summarization
+   5. Translation
+   6. Writing Improvement
+   7. Question Answering
+   8. AI Content Moderation
+   9. Language Selection
+   10. Secure Firebase Callable Backend
+
+   SECURITY:
+   No AI API key in browser.
+   AI requests go through Cloud Functions.
+========================================================= */
+
+import {
+  getFunctions,
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-functions.js";
+
+import {
+  app,
+  auth
+} from "./firebase.js";
+
+/* =========================================================
+   1. CONFIGURATION
+========================================================= */
+
+const CONFIG = Object.freeze({
+  ENGINE_NAME: "AYNA AI Engine",
+  VERSION: "1.0.0",
+  REGION: "asia-southeast1",
+
+  FUNCTION_NAME: "aynaAIRequest",
+
+  MAX_INPUT_LENGTH: 12000,
+  MAX_CONTEXT_LENGTH: 4000,
+
+  DEFAULT_LANGUAGE: "bn",
+
+  SUPPORTED_LANGUAGES: [
+    "bn",
+    "en",
+    "ar",
+    "hi",
+    "ur",
+    "zh",
+    "fr",
+    "es",
+    "pt",
+    "sw"
+  ],
+
+  TASKS: [
+    "chat",
+    "generate",
+    "generate_post",
+    "summarize",
+    "translate",
+    "improve",
+    "answer",
+    "moderate"
+  ]
+});
+
+/* =========================================================
+   2. ERROR HANDLER
+========================================================= */
+
+function createError(message, code = "AI_ERROR") {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+/* =========================================================
+   3. INPUT VALIDATION
+========================================================= */
+
+function validateText(value, fieldName = "Input") {
+  if (typeof value !== "string") {
+    throw createError(
+      `${fieldName} must be text.`,
+      "INVALID_INPUT"
+    );
+  }
+
+  const text = value.trim();
+
+  if (!text) {
+    throw createError(
+      `${fieldName} cannot be empty.`,
+      "EMPTY_INPUT"
+    );
+  }
+
+  if (text.length > CONFIG.MAX_INPUT_LENGTH) {
+    throw createError(
+      `${fieldName} exceeds the maximum length.`,
+      "INPUT_TOO_LONG"
+    );
+  }
+
+  return text;
+}
+
+function validateLanguage(language) {
+  if (
+    typeof language !== "string" ||
+    !CONFIG.SUPPORTED_LANGUAGES.includes(language)
+  ) {
+    throw createError(
+      "Unsupported language.",
+      "INVALID_LANGUAGE"
+    );
+  }
+
+  return language;
+}
+
+function validateTask(task) {
+  if (!CONFIG.TASKS.includes(task)) {
+    throw createError(
+      "Unsupported AI task.",
+      "INVALID_TASK"
+    );
+  }
+
+  return task;
+}
+
+/* =========================================================
+   4. AI ENGINE FACTORY
+========================================================= */
+
+export function createAynaAIEngine({
+  appInstance = app,
+  authInstance = auth,
+  region = CONFIG.REGION,
+  language = CONFIG.DEFAULT_LANGUAGE
+} = {}) {
+
+  if (!appInstance || !authInstance) {
+    throw createError(
+      "Firebase application is not initialized.",
+      "FIREBASE_NOT_READY"
+    );
+  }
+
+  const functions = getFunctions(
+    appInstance,
+    region
+  );
+
+  const aiRequest = httpsCallable(
+    functions,
+    CONFIG.FUNCTION_NAME
+  );
+
+  let currentLanguage = validateLanguage(language);
+
+  let busy = false;
+
+  /* =======================================================
+     5. AUTHENTICATION
+  ======================================================= */
+
+  function requireUser() {
+    const user = authInstance.currentUser;
+
+    if (!user) {
+      throw createError(
+        "Please log in to use AYNA AI.",
+        "AUTH_REQUIRED"
+      );
+    }
+
+    return user;
+  }
+
+  /* =======================================================
+     6. MAIN AI REQUEST
+  ======================================================= */
+
+  async function request({
+    task,
+    input,
+    language: requestedLanguage = currentLanguage,
+    context = "",
+    options = {}
+  } = {}) {
+
+    requireUser();
+
+    validateTask(task);
+
+    const cleanInput = validateText(
+      input,
+      "AI input"
+    );
+
+    const cleanLanguage = validateLanguage(
+      requestedLanguage
+    );
+
+    if (typeof context !== "string") {
+      throw createError(
+        "Context must be text.",
+        "INVALID_CONTEXT"
+      );
+    }
+
+    if (context.length > CONFIG.MAX_CONTEXT_LENGTH) {
+      throw createError(
+        "Context is too long.",
+        "CONTEXT_TOO_LONG"
+      );
+    }
+
+    if (
+      options === null ||
+      typeof options !== "object" ||
+      Array.isArray(options)
+    ) {
+      throw createError(
+        "Invalid AI options.",
+        "INVALID_OPTIONS"
+      );
+    }
+
+    if (busy) {
+      throw createError(
+        "An AI request is already running.",
+        "REQUEST_BUSY"
+      );
+    }
+
+    busy = true;
+
+    try {
+
+      const response = await aiRequest({
+        task,
+        input: cleanInput,
+        language: cleanLanguage,
+        context: context.trim(),
+        options: {
+          temperature: 0.7,
+          maxOutputTokens: 1500,
+          ...options
+        }
+      });
+
+      const result = response.data;
+
+      if (
+        !result ||
+        typeof result.text !== "string"
+      ) {
+        throw createError(
+          "Invalid response from AI server.",
+          "INVALID_RESPONSE"
+        );
+      }
+
+      return {
+        success: true,
+        task,
+        text: result.text,
+        language: cleanLanguage,
+        requestId: result.requestId || null,
+        usage: result.usage || null
+      };
+
+    } catch (error) {
+
+      console.error(
+        "[AYNA AI] Request failed:",
+        error
+      );
+
+      if (error.code) {
+        throw error;
+      }
+
+      throw createError(
+        error.message || "AI service unavailable.",
+        "AI_SERVICE_ERROR"
+      );
+
+    } finally {
+      busy = false;
+    }
+  }
+
+  /* =======================================================
+     7. AI CHAT
+  ======================================================= */
+
+  async function chat(message, options = {}) {
+
+    return request({
+      task: "chat",
+      input: message,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     8. TEXT GENERATION
+  ======================================================= */
+
+  async function generateText(prompt, options = {}) {
+
+    return request({
+      task: "generate",
+      input: prompt,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     9. POST GENERATION
+  ======================================================= */
+
+  async function generatePost(topic, options = {}) {
+
+    return request({
+      task: "generate_post",
+      input: topic,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     10. SUMMARIZATION
+  ======================================================= */
+
+  async function summarize(text, options = {}) {
+
+    return request({
+      task: "summarize",
+      input: text,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     11. TRANSLATION
+  ======================================================= */
+
+  async function translate(
+    text,
+    targetLanguage = "bn",
+    options = {}
+  ) {
+
+    validateLanguage(targetLanguage);
+
+    return request({
+      task: "translate",
+      input: text,
+      language: targetLanguage,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     12. WRITING IMPROVEMENT
+  ======================================================= */
+
+  async function improveWriting(text, options = {}) {
+
+    return request({
+      task: "improve",
+      input: text,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     13. QUESTION ANSWERING
+  ======================================================= */
+
+  async function answerQuestion(question, options = {}) {
+
+    return request({
+      task: "answer",
+      input: question,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     14. CONTENT MODERATION
+  ======================================================= */
+
+  async function moderateContent(text, options = {}) {
+
+    return request({
+      task: "moderate",
+      input: text,
+      ...options
+    });
+
+  }
+
+  /* =======================================================
+     15. LANGUAGE SETTINGS
+  ======================================================= */
+
+  function setLanguage(language) {
+
+    currentLanguage = validateLanguage(language);
+
+    return currentLanguage;
+
+  }
+
+  function getLanguage() {
+    return currentLanguage;
+  }
+
+  /* =======================================================
+     16. ENGINE STATUS
+  ======================================================= */
+
+  function getStatus() {
+
+    return {
+      name: CONFIG.ENGINE_NAME,
+      version: CONFIG.VERSION,
+      region: CONFIG.REGION,
+      authenticated: Boolean(authInstance.currentUser),
+      busy,
+      language: currentLanguage,
+      backend: CONFIG.FUNCTION_NAME
+    };
+
+  }
+
+  /* =======================================================
+     17. PUBLIC API
+  ======================================================= */
+
+  return Object.freeze({
+
+    request,
+    chat,
+    generateText,
+    generatePost,
+    summarize,
+    translate,
+    improveWriting,
+    answerQuestion,
+    moderateContent,
+
+    setLanguage,
+    getLanguage,
+    getStatus
+
+  });
+
+}
+
+/* =========================================================
+   18. DEFAULT ENGINE INSTANCE
+========================================================= */
+
+export const aynaAI = createAynaAIEngine();
+
+/* =========================================================
+   END — AYNA BOOK AI ENGINE
+========================================================= */
