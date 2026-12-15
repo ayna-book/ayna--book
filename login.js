@@ -1,4 +1,9 @@
 
+/* =====================================================
+   AYNA BOOK — ACCOUNT LOGIN
+   Firebase SDK: 13.5.0
+===================================================== */
+
 import { auth } from "./firebase.js";
 
 import {
@@ -7,7 +12,7 @@ import {
   sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-export async function loginUser(email, password) {
+export async function loginAccount({ email, password }) {
   const cleanEmail = String(email || "").trim().toLowerCase();
 
   if (!cleanEmail || !password) {
@@ -24,11 +29,14 @@ export async function loginUser(email, password) {
     const user = credential.user;
 
     if (!user.emailVerified) {
-      await sendEmailVerification(user);
-      await signOut(auth);
+      try {
+        await sendEmailVerification(user);
+      } finally {
+        await signOut(auth);
+      }
 
       throw new Error(
-        "আপনার ইমেইল এখনো যাচাই হয়নি। ইমেইলে পাঠানো লিংকে ক্লিক করুন।"
+        "আপনার ইমেইল যাচাই করা হয়নি। ইমেইলে পাঠানো লিংকে ক্লিক করে আবার লগইন করুন।"
       );
     }
 
@@ -38,20 +46,21 @@ export async function loginUser(email, password) {
     };
 
   } catch (error) {
-    if (error.code) {
-      const messages = {
-        "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড ভুল।",
-        "auth/user-disabled": "এই অ্যাকাউন্টটি বন্ধ করা হয়েছে।",
-        "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।",
-        "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
-      };
-
-      throw new Error(
-        messages[error.code] || "লগইন করা যায়নি। আবার চেষ্টা করুন।"
-      );
+    if (error.message?.includes("ইমেইল যাচাই")) {
+      throw error;
     }
 
-    throw error;
+    const messages = {
+      "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড ভুল।",
+      "auth/user-disabled": "এই অ্যাকাউন্টটি বন্ধ করা হয়েছে।",
+      "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।",
+      "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+      "auth/invalid-email": "সঠিক ইমেইল ঠিকানা দিন।"
+    };
+
+    throw new Error(
+      messages[error.code] || error.message || "লগইন করা যায়নি।"
+    );
   }
 }
 
