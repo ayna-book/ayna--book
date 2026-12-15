@@ -1,14 +1,15 @@
 
 /* =====================================================
-   AYNA BOOK — PROGRESSIVE WEB APP SERVICE WORKER
-   Cache Version: v5
+   AYNA BOOK — SERVICE WORKER
+   Version: 2.0
+   GitHub Pages / PWA
 ===================================================== */
 
 "use strict";
 
-const CACHE_NAME = "ayna-book-cache-v5";
+const CACHE_NAME = "ayna-book-cache-v6";
 
-const APP_FILES = [
+const CORE_FILES = [
   "./",
   "./index.html",
   "./styles.css",
@@ -22,17 +23,21 @@ const APP_FILES = [
 ];
 
 /* INSTALL */
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
 
-      for (const file of APP_FILES) {
+      for (const file of CORE_FILES) {
         try {
           await cache.add(file);
         } catch (error) {
-          /* Missing optional assets must not stop installation. */
-          console.warn("Cache skipped:", file, error);
+          console.warn(
+            "AYNA: Could not cache:",
+            file,
+            error
+          );
         }
       }
 
@@ -42,18 +47,17 @@ self.addEventListener("install", (event) => {
 });
 
 /* ACTIVATE */
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const cacheKeys = await caches.keys();
+      const cacheNames = await caches.keys();
 
       await Promise.all(
-        cacheKeys
-          .filter((key) =>
-            key.startsWith("ayna-book-cache-") &&
-            key !== CACHE_NAME
-          )
-          .map((key) => caches.delete(key))
+        cacheNames
+          .filter((name) => name.startsWith("ayna-book-cache-"))
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
       );
 
       await self.clients.claim();
@@ -62,17 +66,18 @@ self.addEventListener("activate", (event) => {
 });
 
 /* FETCH */
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
   if (request.method !== "GET") return;
 
-  const requestURL = new URL(request.url);
+  const url = new URL(request.url);
 
-  /* Do not intercept external Firebase or third-party requests. */
-  if (requestURL.origin !== self.location.origin) return;
+  /* Do not cache external services or Firebase requests. */
+  if (url.origin !== self.location.origin) return;
 
-  /* HTML navigation: network first, cached page as fallback. */
+  /* Navigation: network first, cached page as fallback. */
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
@@ -81,20 +86,17 @@ self.addEventListener("fetch", (event) => {
 
           if (response && response.ok) {
             const cache = await caches.open(CACHE_NAME);
-            await cache.put(request, response.clone());
+            await cache.put("./index.html", response.clone());
           }
 
           return response;
-
         } catch (error) {
-          const cachedPage =
-            await caches.match(request) ||
-            await caches.match("./index.html");
+          const cached = await caches.match("./index.html");
 
-          if (cachedPage) return cachedPage;
+          if (cached) return cached;
 
           return new Response(
-            "AYNA BOOK is offline. Please connect to the internet.",
+            "AYNA BOOK is offline. Please reconnect to the internet.",
             {
               status: 503,
               headers: {
@@ -109,7 +111,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* Static files: cache first, then network. */
+  /* Same-origin static files: cache first. */
   event.respondWith(
     (async () => {
       const cached = await caches.match(request);
@@ -119,16 +121,15 @@ self.addEventListener("fetch", (event) => {
       try {
         const response = await fetch(request);
 
-        if (response && response.ok) {
+        if (response && response.ok && response.type === "basic") {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(request, response.clone());
         }
 
         return response;
-
       } catch (error) {
         return new Response(
-          "Offline: resource unavailable.",
+          "This resource is unavailable offline.",
           {
             status: 503,
             headers: {
@@ -139,4 +140,12 @@ self.addEventListener("fetch", (event) => {
       }
     })()
   );
+});
+
+/* MESSAGE */
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
