@@ -1,7 +1,7 @@
 
 /* =====================================================
    AYNA BOOK — MAIN APPLICATION ENGINE
-   Version: 3.0
+   Version: 4.0
    Firebase SDK: 13.5.0
    Platform: GitHub Pages
 ===================================================== */
@@ -94,10 +94,11 @@ const ui = {
   feed: $("feed")
 };
 
-const DEFAULT_PROFILE = "./assets/default-profile.svg";
+const DEFAULT_PROFILE =
+  "./assets/default-profile.svg";
 
 /* =====================================================
-   2. REQUIRED ELEMENT CHECK
+   2. REQUIRED HTML CHECK
 ===================================================== */
 
 const requiredElements = [
@@ -144,7 +145,7 @@ const missingElements = requiredElements.filter(
   (id) => !$(id)
 );
 
-if (missingElements.length > 0) {
+if (missingElements.length) {
   console.error(
     "AYNA BOOK missing HTML elements:",
     missingElements
@@ -157,8 +158,18 @@ if (missingElements.length > 0) {
 }
 
 /* =====================================================
-   3. INITIAL STATE
+   3. APPLICATION STATE
 ===================================================== */
+
+let currentUser = null;
+let currentProfile = null;
+
+let authMode = "login";
+let registrationInProgress = false;
+
+let selectedFiles = [];
+let feedUnsubscribe = null;
+let stopNetworkMonitor = null;
 
 ui.authModal.classList.add("hidden");
 ui.settingsMenu.classList.add("hidden");
@@ -168,15 +179,8 @@ ui.authModal.setAttribute("aria-hidden", "true");
 ui.settingsMenu.setAttribute("aria-hidden", "true");
 ui.menuButton.setAttribute("aria-expanded", "false");
 
-let currentUser = null;
-let currentProfile = null;
-let authMode = "login";
-let selectedFiles = [];
-let feedUnsubscribe = null;
-let stopNetworkMonitor = null;
-
 /* =====================================================
-   4. MESSAGE HELPERS
+   4. MESSAGE AND BUTTON HELPERS
 ===================================================== */
 
 function showMessage(message = "", isError = false) {
@@ -201,6 +205,7 @@ function setButtonBusy(
 
     button.textContent = busyText;
     button.disabled = true;
+
   } else {
     button.textContent =
       button.dataset.oldText || button.textContent;
@@ -215,23 +220,21 @@ function setButtonBusy(
 ===================================================== */
 
 function updateClock() {
-  ui.clock.textContent = new Intl.DateTimeFormat(
-    "en-GB",
-    {
+  ui.clock.textContent =
+    new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Dhaka",
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
       hour12: true
-    }
-  ).format(new Date());
+    }).format(new Date());
 }
 
 updateClock();
 setInterval(updateClock, 1000);
 
 /* =====================================================
-   6. NETWORK MONITOR
+   6. INTERNET / NETWORK MONITOR
 ===================================================== */
 
 function startNetwork() {
@@ -241,15 +244,12 @@ function startNetwork() {
     stopNetworkMonitor = startStarlinkMonitor({
       elementId: "headerStatus"
     });
-  } catch (error) {
-    console.warn(
-      "AYNA network monitor error:",
-      error
-    );
 
-    ui.headerStatus.textContent = navigator.onLine
-      ? "INTERNET AVAILABLE"
-      : "OFFLINE";
+  } catch (error) {
+    console.warn("Network monitor error:", error);
+
+    ui.headerStatus.textContent =
+      navigator.onLine ? "ONLINE" : "OFFLINE";
 
     ui.networkStatus.textContent =
       ui.headerStatus.textContent;
@@ -257,7 +257,7 @@ function startNetwork() {
 }
 
 /* =====================================================
-   7. AUTH MODAL
+   7. AUTHENTICATION MODAL
 ===================================================== */
 
 function setAuthMode(mode) {
@@ -279,12 +279,6 @@ function setAuthMode(mode) {
     ? "Already have an account? Login"
     : "Create a new account";
 
-  /*
-    Both the hidden attribute and CSS class
-    must be updated. Otherwise the fields
-    remain hidden during registration.
-  */
-
   ui.nameField.hidden = !registering;
   ui.termsRow.hidden = !registering;
 
@@ -304,7 +298,9 @@ function openAuth(mode = "login") {
   ui.authModal.classList.remove("hidden");
   ui.authModal.setAttribute("aria-hidden", "false");
 
-  setTimeout(() => ui.authEmail.focus(), 50);
+  setTimeout(() => {
+    ui.authEmail.focus();
+  }, 50);
 }
 
 function closeAuth() {
@@ -313,10 +309,7 @@ function closeAuth() {
 
   ui.authForm.reset();
 
-  ui.nameField.hidden = authMode !== "register";
-  ui.termsRow.hidden = authMode !== "register";
-
-  showMessage("");
+  setAuthMode("login");
 }
 
 ui.loginButton.addEventListener("click", () => {
@@ -344,23 +337,19 @@ ui.authModal.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Escape" &&
-    !ui.authModal.classList.contains("hidden")
-  ) {
+  if (event.key !== "Escape") return;
+
+  if (!ui.authModal.classList.contains("hidden")) {
     closeAuth();
   }
 
-  if (
-    event.key === "Escape" &&
-    !ui.settingsMenu.classList.contains("hidden")
-  ) {
+  if (!ui.settingsMenu.classList.contains("hidden")) {
     closeMenu();
   }
 });
 
 /* =====================================================
-   8. LOGIN / REGISTRATION
+   8. LOGIN AND REGISTRATION
 ===================================================== */
 
 ui.authForm.addEventListener(
@@ -383,29 +372,36 @@ ui.authForm.addEventListener(
       await authPersistenceReady;
 
       if (authMode === "register") {
-        const result = await registerAccount({
-          fullName: ui.authName.value,
-          email: ui.authEmail.value,
-          password: ui.authPassword.value,
-          termsAccepted: ui.termsAccepted.checked
-        });
+        registrationInProgress = true;
+
+        let result;
+
+        try {
+          result = await registerAccount({
+            fullName: ui.authName.value,
+            email: ui.authEmail.value,
+            password: ui.authPassword.value,
+            termsAccepted: ui.termsAccepted.checked
+          });
+
+        } finally {
+          registrationInProgress = false;
+        }
 
         /*
-          Registration sends a verification email.
-          Sign out so an unverified account cannot
-          enter the normal authenticated app session.
+          Registration has completed.
+          Sign out the unverified account now.
         */
 
         await signOut(auth);
 
         ui.authForm.reset();
-
         setAuthMode("login");
 
         showMessage(
           result.verificationSent
-            ? `অ্যাকাউন্ট তৈরি হয়েছে। আপনার AYNA ID: ${result.aynaId}। ইমেইলে পাঠানো যাচাই লিংকে ক্লিক করে লগইন করুন।`
-            : `অ্যাকাউন্ট তৈরি হয়েছে। AYNA ID: ${result.aynaId}। যাচাইয়ের ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।`,
+            ? `অ্যাকাউন্ট তৈরি হয়েছে। আপনার AYNA ID: ${result.aynaId}। ইমেইলের যাচাই লিংকে ক্লিক করে লগইন করুন।`
+            : `অ্যাকাউন্ট তৈরি হয়েছে। AYNA ID: ${result.aynaId}। যাচাইয়ের ইমেইল পাঠানো যায়নি।`,
           !result.verificationSent
         );
 
@@ -430,6 +426,7 @@ ui.authForm.addEventListener(
       );
 
     } finally {
+      registrationInProgress = false;
       setButtonBusy(ui.authSubmit, false);
     }
   }
@@ -447,10 +444,7 @@ ui.logoutButton.addEventListener(
       closeAuth();
 
     } catch (error) {
-      console.error(
-        "AYNA logout error:",
-        error
-      );
+      console.error("Logout error:", error);
 
       alert(
         error.message || "লগআউট করা যায়নি।"
@@ -483,7 +477,8 @@ function showGuestProfile() {
   ui.registerButton.hidden = false;
   ui.logoutButton.hidden = true;
 
-  ui.accountQR.textContent = "QR CODE — LOGIN REQUIRED";
+  ui.accountQR.textContent =
+    "QR CODE — LOGIN REQUIRED";
 }
 
 function showUserProfile(user, profile) {
@@ -522,6 +517,10 @@ function showUserProfile(user, profile) {
 }
 
 ui.profilePhoto.addEventListener("error", () => {
+  if (ui.profilePhoto.src.endsWith("default-profile.svg")) {
+    return;
+  }
+
   ui.profilePhoto.src = DEFAULT_PROFILE;
 });
 
@@ -547,15 +546,15 @@ function makePostElement(post) {
   article.className = "post-card";
 
   const heading = document.createElement("h3");
+
   heading.textContent =
     post.authorName || "AYNA Member";
 
   article.appendChild(heading);
 
-  const paragraph = document.createElement("p");
-  paragraph.textContent = post.text || "";
-
   if (post.text) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = post.text;
     article.appendChild(paragraph);
   }
 
@@ -605,7 +604,7 @@ function makePostElement(post) {
 }
 
 /* =====================================================
-   13. LOAD REALTIME FEED
+   13. REALTIME FEED
 ===================================================== */
 
 function startFeed() {
@@ -627,7 +626,6 @@ function startFeed() {
         const empty = document.createElement("p");
 
         empty.className = "empty-feed";
-
         empty.textContent =
           "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই প্রকাশ করুন।";
 
@@ -651,10 +649,13 @@ function startFeed() {
         );
       });
 
-      if (posts.length === 0) {
+      if (!posts.length) {
         const empty = document.createElement("p");
+
         empty.className = "empty-feed";
-        empty.textContent = "এখনো কোনো প্রকাশিত পোস্ট নেই।";
+        empty.textContent =
+          "এখনো কোনো প্রকাশিত পোস্ট নেই।";
+
         ui.feed.appendChild(empty);
       }
     },
@@ -668,13 +669,13 @@ function startFeed() {
 
       ui.feed.replaceChildren();
 
-      const errorMessage = document.createElement("p");
-      errorMessage.className = "empty-feed";
+      const message = document.createElement("p");
+      message.className = "empty-feed";
 
-      errorMessage.textContent =
+      message.textContent =
         `Feed Error: ${error.code || error.message}`;
 
-      ui.feed.appendChild(errorMessage);
+      ui.feed.appendChild(message);
     }
   );
 }
@@ -699,8 +700,18 @@ onAuthStateChanged(
     }
 
     /*
-      Do not allow an unverified account
-      to use the authenticated app session.
+      Do not interrupt registration.
+      The registration handler signs out after
+      the profile and verification email are handled.
+    */
+
+    if (registrationInProgress) {
+      return;
+    }
+
+    /*
+      Unverified accounts cannot access the app.
+      On a later page visit, sign them out.
     */
 
     if (!user.emailVerified) {
@@ -772,7 +783,7 @@ function setSelectedFile(file, type) {
     file.size > maxSizes[type]
   ) {
     alert(
-      `${type} ফাইলের সর্বোচ্চ অনুমোদিত সাইজ ${
+      `${type} ফাইলের সর্বোচ্চ সাইজ ${
         maxSizes[type] / (1024 * 1024)
       } MB।`
     );
@@ -816,7 +827,7 @@ ui.videoInput.addEventListener("change", () => {
 });
 
 /* =====================================================
-   16. UPLOAD POST MEDIA
+   16. UPLOAD POST MEDIA TO FIREBASE STORAGE
 ===================================================== */
 
 async function uploadPostMedia(
@@ -924,12 +935,6 @@ async function publishPost() {
       uploadedPaths
     );
 
-    /*
-      IMPORTANT:
-      authorUid is used to match the
-      Database Rules validation field.
-    */
-
     const post = {
       postId: postRef.key,
       authorUid: currentUser.uid,
@@ -971,11 +976,7 @@ async function publishPost() {
       error.message
     );
 
-    /*
-      Delete uploaded files if the
-      database write fails.
-    */
-
+    /* Remove uploaded files if post saving fails */
     const cleanupTasks = uploadedPaths.map(
       (path) =>
         deleteObject(storageRef(storage, path))
@@ -1155,19 +1156,16 @@ function closeMenu() {
   );
 }
 
-ui.menuButton.addEventListener(
-  "click",
-  () => {
-    const isOpen =
-      !ui.settingsMenu.classList.contains("hidden");
+ui.menuButton.addEventListener("click", () => {
+  const isOpen =
+    !ui.settingsMenu.classList.contains("hidden");
 
-    if (isOpen) {
-      closeMenu();
-    } else {
-      openMenu();
-    }
+  if (isOpen) {
+    closeMenu();
+  } else {
+    openMenu();
   }
-);
+});
 
 ui.closeMenu.addEventListener(
   "click",
@@ -1200,7 +1198,8 @@ async function initializeApp() {
       "INITIALIZATION ERROR";
 
     ui.networkStatus.textContent =
-      error.message || "Application initialization failed.";
+      error.message ||
+      "Application initialization failed.";
   }
 }
 
