@@ -1,8 +1,6 @@
 
 /* =====================================================
    AYNA BOOK — FIREBASE COMPATIBILITY BRIDGE
-   Version: 1.0
-   Purpose: Share Firebase services from firebase.js
    Do not initialize Firebase again in this file.
 ===================================================== */
 
