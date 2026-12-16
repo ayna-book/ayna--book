@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>AYNA BOOK — Smart Traffic GPS</title>
+
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #050505;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 16px;
+      color: #FFD700;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      border-bottom: 1px solid #806500;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      padding: 12px;
+    }
+    button {
+      min-height: 48px;
+      padding: 10px;
+      background: #171717;
+      color: #FFD700;
+      border: 1px solid #B8860B;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    button:active { background: #463900; }
+    input {
+      width: calc(100% - 24px);
+      margin: 0 12px 10px;
+      padding: 13px;
+      background: #171717;
+      color: white;
+      border: 1px solid #806500;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    #map {
+      width: 100%;
+      height: 58vh;
+      min-height: 360px;
+      background: #222;
+    }
+    #status {
+      padding: 12px;
+      color: #eee;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .gold { color: #FFD700; }
+    .note {
+      color: #aaa;
+      font-size: 12px;
+      padding: 0 12px 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>AYNA BOOK — SMART TRAFFIC GPS</header>
+
+  <div class="controls">
+    <button id="gpsBtn">📍 আমার GPS</button>
+    <button id="satelliteBtn">🛰️ স্যাটেলাইট ছবি</button>
+  </div>
+
+  <input id="destination"
+    type="text"
+    placeholder="গন্তব্যের Latitude,Longitude লিখুন">
+
+  <div class="controls">
+    <button id="routeBtn">🛣️ বিকল্প রাস্তা</button>
+    <button id="trafficBtn">🚦 ট্রাফিক পরীক্ষা</button>
+  </div>
+
+  <div id="map"></div>
+
+  <div id="status">
+    <span class="gold">অবস্থা:</span> GPS চালু করার অপেক্ষায়।
+  </div>
+
+  <p class="note">
+    GPS ব্যবহারের জন্য HTTPS ও Location permission প্রয়োজন।
+    লাইভ ট্রাফিক ও রুটের জন্য নিজস্ব API সার্ভার সংযুক্ত করতে হবে।
+  </p>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script type="module">
+    import {
+      createAynaTrafficEngine
+    } from "./ayna-smart-traffic-gps-engine.js";
+
+    // নিজের নিরাপদ API সার্ভারের ঠিকানা বসান।
+    const API_BASE = "";
+
+    const engine = createAynaTrafficEngine({
+      apiBaseUrl: API_BASE
+    });
+
+    const statusBox = document.getElementById("status");
+
+    const map = L.map("map").setView([23.8103, 90.4125], 12);
+
+    const streetLayer = L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }
+    );
+
+    // স্যাটেলাইট লেয়ার: provider-এর শর্ত ও attribution মেনে ব্যবহার করুন।
+    const satelliteLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri"
+      }
+    );
+
+    streetLayer.addTo(map);
+
+    L.control.layers({
+      "রাস্তার মানচিত্র": streetLayer,
+      "স্যাটেলাইট ছবি": satelliteLayer
+    }).addTo(map);
+
+    let gpsMarker = null;
+    let routeLines = [];
+
+    function showStatus(message) {
+      statusBox.textContent = message;
+    }
+
+    function clearRoutes() {
+      routeLines.forEach(line => map.removeLayer(line));
+      routeLines = [];
+    }
+
+    document.getElementById("gpsBtn").onclick = async () => {
+      try {
+        showStatus("GPS অবস্থান খোঁজা হচ্ছে...");
+        const gps = await engine.getGPS();
+
+        const point = [gps.latitude, gps.longitude];
+
+        map.setView(point, 16);
+
+        if (gpsMarker) map.removeLayer(gpsMarker);
+
+        gpsMarker = L.marker(point)
+          .addTo(map)
+          .bindPopup("আপনার বর্তমান GPS অবস্থান")
+          .openPopup();
+
+        showStatus(
+          `GPS পাওয়া গেছে। Latitude: ${gps.latitude.toFixed(6)}, ` +
+          `Longitude: ${gps.longitude.toFixed(6)}, ` +
+          `Accuracy: ${Math.round(gps.accuracy)} মিটার`
+        );
+      } catch (error) {
+        showStatus("GPS পাওয়া যায়নি: " + error.message);
+      }
+    };
+
+    document.getElementById("satelliteBtn").onclick = () => {
+      if (map.hasLayer(satelliteLayer)) {
+        map.removeLayer(satelliteLayer);
+        streetLayer.addTo(map);
+        showStatus("রাস্তার মানচিত্র চালু হয়েছে।");
+      } else {
+        map.removeLayer(streetLayer);
+        satelliteLayer.addTo(map);
+        showStatus("স্যাটেলাইট মানচিত্র চালু হয়েছে।");
+      }
+    };
+
+    document.getElementById("routeBtn").onclick = async () => {
+      try {
+        const value = document.getElementById("destination").value.trim();
+        const parts = value.split(",").map(Number);
+
+        if (parts.length !== 2 ||
+            !Number.isFinite(parts[0]) ||
+            !Number.isFinite(parts[1]) ||
+            Math.abs(parts[0]) > 90 ||
+            Math.abs(parts[1]) > 180) {
+          throw new Error("Latitude,Longitude সঠিকভাবে লিখুন।");
+        }
+
+        showStatus("বিকল্প রাস্তা খোঁজা হচ্ছে...");
+
+        const result = await engine.getRoutes({
+          latitude: parts[0],
+          longitude: parts[1]
+        });
+
+        clearRoutes();
+
+        result.routes.forEach((route, index) => {
+          if (!Array.isArray(route.coordinates)) return;
+
+          const line = L.polyline(route.coordinates, {
+            color: index === 0 ? "#FFD700" : "#00AEEF",
+            weight: index === 0 ? 6 : 4
+          }).addTo(map);
+
+          routeLines.push(line);
+        });
+
+        if (routeLines.length) {
+          map.fitBounds(
+            L.featureGroup(routeLines).getBounds(),
+            { padding: [25, 25] }
+          );
+        }
+
+        const summary = result.routes.map((route, index) =>
+          `রাস্তা ${index + 1}: ${route.distanceKm ?? "?"} কিমি, ` +
+          `${route.durationMinutes ?? "?"} মিনিট`
+        ).join(" | ");
+
+        showStatus(summary || "কোনো রুট পাওয়া যায়নি।");
+      } catch (error) {
+        showStatus("রুট পাওয়া যায়নি: " + error.message);
+      }
+    };
+
+    document.getElementById("trafficBtn").onclick = async () => {
+      try {
+        showStatus("ট্রাফিক তথ্য আনা হচ্ছে...");
+        const result = await engine.getTraffic();
+
+        const jamKm = engine.getJamDistance(result.segments || []);
+
+        showStatus(
+          `ট্রাফিক আপডেট পাওয়া গেছে। ` +
+          `জ্যাম/বন্ধ রাস্তার মোট দৈর্ঘ্য: ${jamKm} কিমি।`
+        );
+      } catch (error) {
+        showStatus("লাইভ ট্রাফিক পাওয়া যায়নি: " + error.message);
+      }
+    };
+
+    engine.on("gps-error", error => {
+      showStatus("GPS সমস্যা: " + error.message);
+    });
+
+    window.addEventListener("beforeunload", () => {
+      engine.destroy();
+    });
+  </script>
+</body>
+</html>
