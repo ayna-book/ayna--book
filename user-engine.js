@@ -1,24 +1,18 @@
 
 /* =========================================================
    AYNA BOOK — USER & IDENTITY ENGINE
-   Version: 2.0.0
+   Version: 3.0.0
    Firebase SDK: 13.5.0
 
-   Compatible with:
-   - firebase.js
-   - app.js
-   - auth-engine.js
-   - register.js
-   - login.js
-
-   Features:
-   - Secure unique AYNA ID
-   - Atomic ID reservation
-   - User profile creation
-   - Duplicate profile protection
-   - Profile retrieval
-   - Safe name update
-   - ID rollback after failed creation
+   FEATURES:
+   1. Secure AYNA ID generation
+   2. Unique ID reservation
+   3. Atomic profile creation
+   4. Duplicate profile protection
+   5. Profile retrieval
+   6. Profile name update
+   7. Firebase Auth synchronization
+   8. Authentication observer
 ========================================================= */
 
 import {
@@ -27,11 +21,17 @@ import {
   set,
   update,
   runTransaction
-} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js';
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+import {
+  updateProfile as updateAuthProfile
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 /* =========================================================
    1. CONSTANTS
 ========================================================= */
+
+const VERSION = "3.0.0";
 
 const AYNA_ID_PATTERN = /^AYNA-[A-F0-9]{12}$/;
 
@@ -43,19 +43,19 @@ const MAX_ID_ATTEMPTS = 10;
 
 function validateName(value) {
 
-  const name = String(value ?? '')
+  const name = String(value ?? "")
     .trim()
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, " ");
 
   if (name.length < 2 || name.length > 80) {
     throw new Error(
-      'নাম ২ থেকে ৮০ অক্ষরের মধ্যে হতে হবে।'
+      "নাম ২ থেকে ৮০ অক্ষরের মধ্যে হতে হবে।"
     );
   }
 
   if (/[<>\u0000-\u001F]/.test(name)) {
     throw new Error(
-      'নামে অসমর্থিত অক্ষর রয়েছে।'
+      "নামে অসমর্থিত অক্ষর রয়েছে।"
     );
   }
 
@@ -70,10 +70,10 @@ function generateAynaId() {
 
   if (
     !globalThis.crypto ||
-    typeof globalThis.crypto.getRandomValues !== 'function'
+    typeof globalThis.crypto.getRandomValues !== "function"
   ) {
     throw new Error(
-      'নিরাপদ AYNA ID তৈরির ব্যবস্থা পাওয়া যায়নি। HTTPS ব্যবহার করুন।'
+      "নিরাপদ AYNA ID তৈরির জন্য HTTPS প্রয়োজন।"
     );
   }
 
@@ -82,8 +82,10 @@ function generateAynaId() {
   globalThis.crypto.getRandomValues(bytes);
 
   const hex = Array.from(bytes)
-    .map(byte => byte.toString(16).padStart(2, '0'))
-    .join('')
+    .map(byte =>
+      byte.toString(16).padStart(2, "0")
+    )
+    .join("")
     .toUpperCase();
 
   return `AYNA-${hex}`;
@@ -99,25 +101,25 @@ function publicProfile(data) {
 
   return Object.freeze({
 
-    uid: data.uid,
+    uid: data.uid || null,
 
-    aynaId: data.aynaId,
+    aynaId: data.aynaId || null,
 
-    fullName: data.fullName,
+    fullName: data.fullName || "",
 
-    email: data.email,
+    email: data.email || null,
 
-    accountType: data.accountType,
+    accountType: data.accountType || "personal",
 
-    plan: data.plan,
+    plan: data.plan || "free",
 
-    status: data.status,
+    status: data.status || "active",
 
     emailVerified: Boolean(data.emailVerified),
 
     profileLocked: Boolean(data.profileLocked),
 
-    createdAt: data.createdAt
+    createdAt: data.createdAt || null
 
   });
 }
@@ -140,13 +142,13 @@ export function createAynaUserEngine({
 
   if (!auth) {
     throw new Error(
-      'AYNA User Engine: Firebase Auth is required.'
+      "AYNA User Engine: Firebase Auth is required."
     );
   }
 
   if (!database) {
     throw new Error(
-      'AYNA User Engine: Firebase Database is required.'
+      "AYNA User Engine: Firebase Database is required."
     );
   }
 
@@ -158,15 +160,9 @@ export function createAynaUserEngine({
 
     const user = auth.currentUser;
 
-    if (!user) {
+    if (!user || !user.uid || !user.email) {
       throw new Error(
-        'আগে AYNA BOOK-এ Login করুন।'
-      );
-    }
-
-    if (!user.uid || !user.email) {
-      throw new Error(
-        'Firebase UID অথবা Email পাওয়া যায়নি।'
+        "আগে AYNA BOOK-এ Login করুন।"
       );
     }
 
@@ -217,16 +213,15 @@ export function createAynaUserEngine({
       ) {
         return aynaId;
       }
-
     }
 
     throw new Error(
-      'ইউনিক AYNA ID তৈরি করা যায়নি। আবার চেষ্টা করুন।'
+      "ইউনিক AYNA ID তৈরি করা যায়নি। আবার চেষ্টা করুন।"
     );
   }
 
   /* =======================================================
-     8. RELEASE AYNA ID
+     8. RELEASE RESERVED ID
   ======================================================= */
 
   async function releaseAynaId(aynaId, uid) {
@@ -262,7 +257,7 @@ export function createAynaUserEngine({
   }
 
   /* =======================================================
-     9. GET MY PROFILE
+     9. GET PROFILE
   ======================================================= */
 
   async function getProfile(uid = null) {
@@ -273,7 +268,7 @@ export function createAynaUserEngine({
 
     if (targetUid !== user.uid) {
       throw new Error(
-        'অন্য ব্যবহারকারীর Private Profile পড়ার অনুমতি নেই।'
+        "অন্য ব্যবহারকারীর Private Profile পড়ার অনুমতি নেই।"
       );
     }
 
@@ -288,13 +283,14 @@ export function createAynaUserEngine({
     const data = snapshot.val();
 
     if (
+      !data ||
       data.uid !== user.uid ||
-      !AYNA_ID_PATTERN.test(data.aynaId || '') ||
-      typeof data.fullName !== 'string' ||
-      typeof data.email !== 'string'
+      !AYNA_ID_PATTERN.test(data.aynaId || "") ||
+      typeof data.fullName !== "string" ||
+      typeof data.email !== "string"
     ) {
       throw new Error(
-        'AYNA Profile-এর তথ্য সঠিক নয়।'
+        "AYNA Profile-এর তথ্য সঠিক নয়।"
       );
     }
 
@@ -317,33 +313,23 @@ export function createAynaUserEngine({
       fullName || user.displayName
     );
 
-    /* Check existing profile first */
-
     const existing = await getProfile(user.uid);
 
     if (existing) {
 
       return {
-
         success: true,
-
         created: false,
-
         profile: existing
-
       };
-
     }
 
     let reservedId = null;
+    let profileCommitted = false;
 
     try {
 
-      /* Reserve one unique AYNA ID */
-
       reservedId = await reserveAynaId(user.uid);
-
-      /* Profile data */
 
       const profile = {
 
@@ -355,11 +341,11 @@ export function createAynaUserEngine({
 
         email: user.email,
 
-        accountType: 'personal',
+        accountType: "personal",
 
-        plan: 'free',
+        plan: "free",
 
-        status: 'active',
+        status: "active",
 
         emailVerified: Boolean(user.emailVerified),
 
@@ -369,27 +355,68 @@ export function createAynaUserEngine({
 
       };
 
-      /* Create profile only once */
+      /* Atomic creation: do not overwrite an existing profile */
 
-      await set(
-        ref(database, `users/${user.uid}`),
-        profile
+      const profileRef = ref(
+        database,
+        `users/${user.uid}`
       );
 
-      /* Read back and verify */
+      const result = await runTransaction(
+
+        profileRef,
+
+        currentValue => {
+
+          if (currentValue === null) {
+            return profile;
+          }
+
+          return undefined;
+        },
+
+        {
+          applyLocally: false
+        }
+
+      );
+
+      if (!result.committed) {
+
+        const existingProfile = await getProfile(user.uid);
+
+        if (existingProfile) {
+
+          await releaseAynaId(
+            reservedId,
+            user.uid
+          );
+
+          reservedId = null;
+
+          return {
+            success: true,
+            created: false,
+            profile: existingProfile
+          };
+        }
+
+        throw new Error(
+          "Profile তৈরি করা যায়নি। আবার চেষ্টা করুন।"
+        );
+      }
+
+      profileCommitted = true;
 
       const savedProfile = await getProfile(user.uid);
 
       if (
         !savedProfile ||
-        savedProfile.uid !== user.uid ||
         savedProfile.aynaId !== reservedId
       ) {
-
         throw new Error(
-          'AYNA Profile সংরক্ষণ যাচাই করা যায়নি।'
+          "Profile সংরক্ষণ যাচাই করা যায়নি।"
         );
-
       }
 
       return {
@@ -404,9 +431,9 @@ export function createAynaUserEngine({
 
     } catch (error) {
 
-      /* Release reserved ID if profile creation failed */
+      /* Never release an ID after profile commit */
 
-      if (reservedId) {
+      if (reservedId && !profileCommitted) {
 
         try {
 
@@ -418,30 +445,27 @@ export function createAynaUserEngine({
         } catch (rollbackError) {
 
           console.error(
-            '[AYNA] ID rollback failed:',
+            "[AYNA USER] ID rollback failed:",
             rollbackError
           );
-
         }
-
       }
 
       console.error(
-        '[AYNA] Profile creation failed:',
+        "[AYNA USER] Profile creation failed:",
         error
       );
 
-      const result = new Error(
-        error?.code === 'PERMISSION_DENIED'
-          ? 'Firebase RTDB Rules অনুমতি দেয়নি। Rules পরীক্ষা করুন।'
-          : error?.message ||
-            'AYNA Profile তৈরি করা যায়নি।'
-      );
+      if (
+        error?.code === "PERMISSION_DENIED" ||
+        error?.code === "database/permission-denied"
+      ) {
+        throw new Error(
+          "Firebase RTDB Rules অনুমতি দেয়নি। Rules পরীক্ষা করুন।"
+        );
+      }
 
-      result.code = error?.code || 'AYNA_PROFILE_ERROR';
-
-      throw result;
-
+      throw error;
     }
   }
 
@@ -462,15 +486,10 @@ export function createAynaUserEngine({
     if (existing) {
 
       return {
-
         success: true,
-
         created: false,
-
         profile: existing
-
       };
-
     }
 
     return createProfile({
@@ -478,7 +497,6 @@ export function createAynaUserEngine({
       fullName: fullName || user.displayName
 
     });
-
   }
 
   /* =======================================================
@@ -494,12 +512,18 @@ export function createAynaUserEngine({
     const existing = await getProfile(user.uid);
 
     if (!existing) {
-
       throw new Error(
-        'আপনার AYNA Profile পাওয়া যায়নি।'
+        "আপনার AYNA Profile পাওয়া যায়নি।"
       );
-
     }
+
+    /* Update Firebase Auth display name first */
+
+    await updateAuthProfile(user, {
+      displayName: cleanName
+    });
+
+    /* Then update database profile */
 
     await update(
 
@@ -512,7 +536,6 @@ export function createAynaUserEngine({
     );
 
     return getProfile(user.uid);
-
   }
 
   /* =======================================================
@@ -524,7 +547,6 @@ export function createAynaUserEngine({
     const profile = await getProfile();
 
     return profile?.aynaId || null;
-
   }
 
   /* =======================================================
@@ -533,14 +555,9 @@ export function createAynaUserEngine({
 
   async function profileExists() {
 
-    const user = getFirebaseUser();
+    const profile = await getProfile();
 
-    const snapshot = await get(
-      ref(database, `users/${user.uid}`)
-    );
-
-    return snapshot.exists();
-
+    return profile !== null;
   }
 
   /* =======================================================
@@ -550,19 +567,15 @@ export function createAynaUserEngine({
   function observeUser(callback, onError) {
 
     if (!aynaAuth) {
-
       throw new Error(
-        'AYNA Auth Engine instance is required.'
+        "AYNA Auth Engine instance is required."
       );
-
     }
 
-    if (typeof callback !== 'function') {
-
+    if (typeof callback !== "function") {
       throw new TypeError(
-        'User callback must be a function.'
+        "User callback is required."
       );
-
     }
 
     return aynaAuth.observeAuth(
@@ -570,11 +583,8 @@ export function createAynaUserEngine({
       async user => {
 
         if (!user) {
-
           callback(null);
-
           return;
-
         }
 
         try {
@@ -585,23 +595,19 @@ export function createAynaUserEngine({
 
         } catch (error) {
 
-          if (typeof onError === 'function') {
+          if (typeof onError === "function") {
             onError(error);
           } else {
             console.error(
-              '[AYNA] User observer error:',
+              "[AYNA USER] Observer error:",
               error
             );
           }
-
         }
-
       },
 
       onError
-
     );
-
   }
 
   /* =======================================================
@@ -609,6 +615,8 @@ export function createAynaUserEngine({
   ======================================================= */
 
   return Object.freeze({
+
+    version: VERSION,
 
     createProfile,
 
@@ -625,9 +633,8 @@ export function createAynaUserEngine({
     observeUser
 
   });
-
 }
 
 /* =========================================================
-   END — AYNA BOOK USER ENGINE 2.0.0
+   END — AYNA BOOK USER ENGINE 3.0.0
 ========================================================= */
