@@ -2,661 +2,256 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="AYNA BOOK System Diagnostics">
-  <title>AYNA BOOK — System Diagnostics</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>AYNA BOOK Diagnostics</title>
 
-  <style>
-    :root {
-      --black: #050505;
-      --panel: #111111;
-      --gold: #FFD700;
-      --gold2: #B8860B;
-      --white: #FFFFFF;
-      --muted: #BBBBBB;
-      --green: #20D878;
-      --red: #FF5252;
-      --orange: #FFB300;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--black);
-      color: var(--white);
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 850px;
-      margin: auto;
-    }
-
-    header {
-      text-align: center;
-      padding: 22px 10px;
-      border: 1px solid var(--gold2);
-      border-radius: 14px;
-      background: linear-gradient(145deg, #171717, #050505);
-    }
-
-    header h1 {
-      color: var(--gold);
-      font-size: 29px;
-      margin: 0 0 8px;
-      letter-spacing: 2px;
-    }
-
-    header p {
-      color: var(--muted);
-      margin: 0;
-      line-height: 1.6;
-    }
-
-    .main-panel {
-      margin-top: 18px;
-      padding: 17px;
-      border: 1px solid #665000;
-      border-radius: 14px;
-      background: var(--panel);
-    }
-
-    h2 {
-      color: var(--gold);
-      font-size: 20px;
-      margin: 0 0 14px;
-    }
-
-    .status {
-      padding: 13px;
-      border-radius: 9px;
-      background: #202020;
-      margin-bottom: 12px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .status strong {
-      color: var(--gold);
-    }
-
-    .status.ok {
-      border-left: 4px solid var(--green);
-    }
-
-    .status.fail {
-      border-left: 4px solid var(--red);
-    }
-
-    .status.warn {
-      border-left: 4px solid var(--orange);
-    }
-
-    .buttons {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 15px;
-    }
-
-    button {
-      min-height: 54px;
-      padding: 12px 9px;
-      border: 1px solid var(--gold);
-      border-radius: 9px;
-      background: #171717;
-      color: var(--gold);
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:active {
-      background: var(--gold);
-      color: #000;
-    }
-
-    button.primary {
-      grid-column: 1 / -1;
-      background: var(--gold);
-      color: #000;
-      font-size: 17px;
-    }
-
-    button.danger {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    #report {
-      min-height: 100px;
-      max-height: 500px;
-      overflow: auto;
-      padding: 14px;
-      background: #000;
-      border: 1px solid #444;
-      border-radius: 9px;
-      color: #D8FFD8;
-      font-family: monospace;
-      font-size: 12px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .note {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .gold {
-      color: var(--gold);
-    }
-
-    .back-link {
-      display: block;
-      text-align: center;
-      margin-top: 18px;
-      padding: 14px;
-      color: var(--gold);
-      border: 1px solid var(--gold2);
-      border-radius: 9px;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    #appFrame {
-      position: fixed;
-      left: -10000px;
-      top: 0;
-      width: 1000px;
-      height: 800px;
-      border: 0;
-      visibility: hidden;
-    }
-
-    @media (max-width: 420px) {
-      body {
-        padding: 10px;
-      }
-
-      header h1 {
-        font-size: 24px;
-      }
-
-      .buttons {
-        grid-template-columns: 1fr;
-      }
-
-      button.primary {
-        grid-column: auto;
-      }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:16px;
+ background:#050505;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+h1{
+ color:#FFD700;
+ text-align:center;
+ font-size:25px;
+}
+.sub{
+ text-align:center;
+ color:#ccc;
+}
+.panel{
+ background:#151515;
+ border:1px solid #806900;
+ border-radius:12px;
+ padding:15px;
+ margin:14px 0;
+}
+.item{
+ padding:12px 5px;
+ border-bottom:1px solid #333;
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+}
+.status{font-weight:bold}
+.pass{color:#00e676}
+.fail{color:#ff5252}
+.warn{color:#ffd740}
+button{
+ width:100%;
+ padding:15px;
+ margin:7px 0;
+ border:1px solid #FFD700;
+ border-radius:9px;
+ background:#FFD700;
+ color:#000;
+ font-weight:bold;
+ font-size:16px;
+}
+pre{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ color:#fff;
+ font-size:13px;
+}
+small{color:#bbb}
+</style>
 </head>
 
 <body>
-<div class="container">
 
-  <header>
-    <h1>AYNA BOOK</h1>
-    <p>MASTER CONTROL & SYSTEM DIAGNOSTICS</p>
-    <p>Connect · Create · Share · Protect</p>
-  </header>
+<h1>AYNA BOOK</h1>
+<p class="sub">SYSTEM DIAGNOSTICS • 24K GOLD</p>
 
-  <section class="main-panel">
-    <h2>01. SYSTEM CONNECTION</h2>
-
-    <div id="connectionStatus" class="status warn">
-      <strong>STATUS:</strong> AYNA BOOK পরীক্ষা করার প্রস্তুতি চলছে...
-    </div>
-
-    <div id="appStatus" class="status">
-      <strong>APP:</strong> Waiting...
-    </div>
-
-    <div id="masterStatus" class="status">
-      <strong>MASTER:</strong> Waiting...
-    </div>
-
-    <button class="primary" id="startTest">
-      ▶ START FULL SYSTEM TEST
-    </button>
-  </section>
-
-  <section class="main-panel">
-    <h2>02. ENGINE & SERVICE TEST</h2>
-
-    <div id="engineStatus" class="status">
-      <strong>ENGINES:</strong> Not tested
-    </div>
-
-    <div id="serviceStatus" class="status">
-      <strong>SERVICES:</strong> Not tested
-    </div>
-
-    <div id="firebaseStatus" class="status">
-      <strong>FIREBASE:</strong> Not tested
-    </div>
-
-    <div class="buttons">
-      <button id="testEngines">TEST ENGINES</button>
-      <button id="testServices">TEST SERVICES</button>
-      <button id="testFirebase">TEST FIREBASE</button>
-      <button id="testMaster">TEST MASTER</button>
-    </div>
-  </section>
-
-  <section class="main-panel">
-    <h2>03. BUTTON AUDIT</h2>
-
-    <div id="buttonStatus" class="status">
-      <strong>BUTTONS:</strong> Not tested
-    </div>
-
-    <button class="primary" id="auditButtons">
-      CHECK BUTTONS
-    </button>
-
-    <p class="note">
-      এই পরীক্ষা Master Engine-এর auditButtons() ফলাফল দেখাবে।
-      এটি প্রতিটি বাটনের বাস্তব কাজ সম্পন্ন হচ্ছে কি না, তা নিশ্চিত করে না।
-    </p>
-  </section>
-
-  <section class="main-panel">
-    <h2>04. COMPLETE DIAGNOSTIC REPORT</h2>
-
-    <div id="report">এখনো পরীক্ষা চালানো হয়নি।</div>
-
-    <div class="buttons">
-      <button id="generateReport">GENERATE REPORT</button>
-      <button id="copyReport">COPY REPORT</button>
-      <button class="danger" id="clearReport">CLEAR REPORT</button>
-    </div>
-  </section>
-
-  <p class="note">
-    সতর্কতা: এই পেজ শুধু উপলব্ধ অ্যাপ ও ইঞ্জিনের অবস্থা পরীক্ষা করে।
-    এটি নিজে থেকে Firebase Rules, API, Messenger, AI বা Live Video
-    ঠিক করে না।
-  </p>
-
-  <a class="back-link" href="./index.html">
-    ← BACK TO AYNA BOOK
-  </a>
-
+<div class="panel">
+ <h3>পরীক্ষার ফলাফল</h3>
+ <div id="results">পরীক্ষা শুরু হয়নি।</div>
 </div>
 
-<iframe id="appFrame" title="AYNA BOOK application"></iframe>
+<button id="runTest">সম্পূর্ণ পরীক্ষা শুরু করুন</button>
+<button id="testButtons">বাটন ও পেজ পরীক্ষা করুন</button>
+<button id="copyReport">রিপোর্ট কপি করুন</button>
 
-<script>
-"use strict";
+<div class="panel">
+ <h3>সমস্যার বিস্তারিত</h3>
+ <pre id="details">এখনো কোনো রিপোর্ট নেই।</pre>
+</div>
 
-const $ = (id) => document.getElementById(id);
+<div class="panel">
+ <h3>পরীক্ষার সীমাবদ্ধতা</h3>
+ <small>
+ এই ফাইল HTML, CSS, JavaScript, Firebase-এর প্রাথমিক সংযোগ
+ এবং পেজের বাটন শনাক্ত করবে। এটি নিজে থেকে লগইন,
+ পোস্ট সংরক্ষণ বা অন্য সার্ভার-ভিত্তিক কাজ সফল হয়েছে
+ বলে নিশ্চিত করতে পারবে না।
+ </small>
+</div>
 
-let appWindow = null;
-let appObject = null;
-let latestReport = "";
+<script type="module">
+const results = document.getElementById("results");
+const details = document.getElementById("details");
 
-function display(id, title, value, type = "warn") {
-  const element = $(id);
-  element.className = "status " + type;
+let report = [];
 
-  let output;
-
-  try {
-    output = typeof value === "string"
-      ? value
-      : JSON.stringify(value, null, 2);
-  } catch {
-    output = String(value);
-  }
-
-  element.innerHTML = "";
-  const heading = document.createElement("strong");
-  heading.textContent = title + ": ";
-  element.appendChild(heading);
-  element.appendChild(document.createTextNode(output || "No data"));
+function add(name,status,message){
+ report.push({name,status,message});
+ render();
 }
 
-function safeString(value) {
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch {
-    return String(value);
-  }
+function render(){
+ results.innerHTML = report.map(x => `
+ <div class="item">
+ <span>${x.name}</span>
+ <span class="status ${
+ x.status==="PASS"?"pass":
+ x.status==="FAIL"?"fail":"warn"
+ }">${x.status}</span>
+ </div>
+ `).join("");
+
+ details.textContent = report.map(x =>
+ `${x.status} | ${x.name}\n${x.message}`
+ ).join("\n\n");
 }
 
-function getAYNA() {
-  if (!appWindow) {
-    throw new Error("মূল AYNA BOOK পেজ এখনো লোড হয়নি।");
-  }
-
-  const instance = appWindow.AYNA;
-
-  if (!instance) {
-    throw new Error(
-      "window.AYNA পাওয়া যায়নি। app.js লোড হয়েছে কি না পরীক্ষা করুন।"
-    );
-  }
-
-  appObject = instance;
-  return instance;
+async function testFile(path){
+ try{
+  const response = await fetch(path,{cache:"no-store"});
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  return await response.text();
+ }catch(error){
+  throw error;
+ }
 }
 
-async function loadMainApp() {
-  display(
-    "connectionStatus",
-    "STATUS",
-    "মূল AYNA BOOK লোড হচ্ছে...",
-    "warn"
+async function runTests(){
+ report=[];
+ add("Diagnostics","PASS","পরীক্ষা চালু হয়েছে।");
+
+ const base = new URL("./",location.href);
+
+ try{
+  const html = await testFile(
+   new URL("index.html",base)
   );
+  add("index.html","PASS","মূল HTML ফাইল পাওয়া গেছে।");
 
-  const frame = $("appFrame");
-
-  if (!frame.src) {
-    frame.src = "./index.html";
+  if(html.includes('id="home"')){
+   add("Home Page","PASS","Home section পাওয়া গেছে।");
+  }else{
+   add("Home Page","FAIL","id=home পাওয়া যায়নি।");
   }
 
-  if (!appWindow || !appWindow.AYNA) {
-    await new Promise((resolve, reject) => {
-      let finished = false;
+  const cssFiles = [
+   ...html.matchAll(/<link[^>]+href=["']([^"']+\.css[^"']*)["']/gi)
+  ].map(x=>x[1]);
 
-      const finish = (error) => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        frame.removeEventListener("load", onLoad);
-
-        if (error) reject(error);
-        else resolve();
-      };
-
-      const onLoad = () => {
-        try {
-          appWindow = frame.contentWindow;
-          finish();
-        } catch (error) {
-          finish(error);
-        }
-      };
-
-      const timer = setTimeout(() => {
-        finish(new Error("মূল অ্যাপ লোড হতে সময় শেষ হয়েছে।"));
-      }, 25000);
-
-      frame.addEventListener("load", onLoad);
-    });
+  if(cssFiles.length===0){
+   add("CSS","WARN","index.html-এ CSS link পাওয়া যায়নি।");
   }
 
-  appWindow = frame.contentWindow;
-
-  if (!appWindow || !appWindow.AYNA) {
-    throw new Error(
-      "AYNA object পাওয়া যায়নি। app.js বা Master Engine সংযুক্ত নেই।"
-    );
+  for(const file of cssFiles){
+   try{
+    const css = await testFile(new URL(file,base));
+    add("CSS: "+file,css.trim()?"PASS":"WARN",
+     css.trim()?"CSS ফাইল পাওয়া গেছে।":"CSS ফাইল ফাঁকা।");
+   }catch(e){
+    add("CSS: "+file,"FAIL",e.message);
+   }
   }
 
-  appObject = appWindow.AYNA;
+  const jsFiles = [
+   ...html.matchAll(/<script[^>]+src=["']([^"']+\.js[^"']*)["']/gi)
+  ].map(x=>x[1]);
 
-  if (appObject.ready) {
-    await appObject.ready;
+  for(const file of jsFiles){
+   try{
+    const js = await testFile(new URL(file,base));
+    add("JavaScript: "+file,js.trim()?"PASS":"WARN",
+     js.trim()?"JS ফাইল পাওয়া গেছে।":"JS ফাইল ফাঁকা।");
+   }catch(e){
+    add("JavaScript: "+file,"FAIL",e.message);
+   }
   }
 
-  display(
-    "connectionStatus",
-    "STATUS",
-    "AYNA BOOK loaded successfully",
-    "ok"
-  );
+ }catch(error){
+  add("মূল ওয়েবসাইট","FAIL",error.message);
+ }
 
-  return appObject;
+ try{
+  const firebase = await import("./firebase.js");
+  await firebase.authReady;
+  add("Firebase Module","PASS","firebase.js লোড হয়েছে।");
+  add("Firebase Auth","PASS",
+   firebase.auth?"Auth object পাওয়া গেছে।":"Auth পাওয়া যায়নি।");
+  add("Firebase Database","PASS",
+   firebase.database?"Database object পাওয়া গেছে।":"Database পাওয়া যায়নি।");
+  add("Firebase Storage",
+   firebase.storage?"PASS":"WARN",
+   firebase.storage?"Storage object পাওয়া গেছে।":"Storage পাওয়া যায়নি।");
+ }catch(error){
+  add("Firebase Module","FAIL",error.message);
+ }
+
+ add("শেষ","PASS","প্রাথমিক পরীক্ষা শেষ হয়েছে।");
 }
 
-async function safeTest(id, title, callback) {
-  try {
-    const result = await callback();
-    display(id, title, result, "ok");
-    return { success: true, result };
-  } catch (error) {
-    display(id, title, error.message || String(error), "fail");
-    return { success: false, error: error.message || String(error) };
+function testButtons(){
+ report=[];
+ try{
+  const response = document.querySelectorAll("button");
+  add("Diagnostics Buttons","PASS",
+   "এই পরীক্ষার পেজে "+response.length+"টি বাটন পাওয়া গেছে।");
+
+  const site = await testFile("./index.html");
+  const doc = new DOMParser().parseFromString(site,"text/html");
+  const buttons = doc.querySelectorAll("button");
+
+  add("AYNA Buttons","PASS",
+   "index.html-এ মোট "+buttons.length+"টি button পাওয়া গেছে।");
+
+  const actions = doc.querySelectorAll("[data-action]");
+  add("Action Elements",actions.length?"PASS":"WARN",
+   actions.length+"টি data-action element পাওয়া গেছে।");
+
+  const pages = doc.querySelectorAll("[data-page]");
+  add("Navigation Elements",pages.length?"PASS":"WARN",
+   pages.length+"টি data-page element পাওয়া গেছে।");
+
+ }catch(error){
+  add("Button Test","FAIL",error.message);
+ }
+}
+
+document.getElementById("runTest")
+ .addEventListener("click",runTests);
+
+document.getElementById("testButtons")
+ .addEventListener("click",testButtons);
+
+document.getElementById("copyReport")
+ .addEventListener("click",async()=>{
+  try{
+   await navigator.clipboard.writeText(details.textContent);
+   alert("রিপোর্ট কপি হয়েছে।");
+  }catch(e){
+   alert("কপি করা যায়নি। স্ক্রিনশট পাঠান।");
   }
-}
+ });
 
-async function testApp() {
-  const AYNA = await loadMainApp();
-
-  return safeTest("appStatus", "APP", () => {
-    return typeof AYNA.status === "function"
-      ? AYNA.status()
-      : "AYNA.status() পাওয়া যায়নি";
-  });
-}
-
-async function testMaster() {
-  return safeTest("masterStatus", "MASTER", async () => {
-    const AYNA = getAYNA();
-
-    if (!AYNA.master) {
-      throw new Error("AYNA.master পাওয়া যায়নি।");
-    }
-
-    if (typeof AYNA.master.getStatus !== "function") {
-      throw new Error("master.getStatus() পাওয়া যায়নি।");
-    }
-
-    return AYNA.master.getStatus();
-  });
-}
-
-async function testEngines() {
-  return safeTest("engineStatus", "ENGINES", () => {
-    const AYNA = getAYNA();
-
-    if (!AYNA.master ||
-        typeof AYNA.master.checkEngines !== "function") {
-      throw new Error("Master Engine checkEngines() পাওয়া যায়নি।");
-    }
-
-    return AYNA.master.checkEngines();
-  });
-}
-
-async function testServices() {
-  return safeTest("serviceStatus", "SERVICES", () => {
-    const AYNA = getAYNA();
-
-    if (!AYNA.master ||
-        typeof AYNA.master.checkServices !== "function") {
-      throw new Error("Master Engine checkServices() পাওয়া যায়নি।");
-    }
-
-    return AYNA.master.checkServices();
-  });
-}
-
-async function testFirebase() {
-  return safeTest("firebaseStatus", "FIREBASE", () => {
-    const AYNA = getAYNA();
-
-    return {
-      app: !!AYNA.app,
-      authentication: !!AYNA.auth,
-      database: !!AYNA.database,
-      storage: !!AYNA.storage,
-      firestore: !!AYNA.firestore,
-      note: "এটি শুধু object উপস্থিতি পরীক্ষা করে; সার্ভারের সঙ্গে সফল সংযোগ প্রমাণ করে না।"
-    };
-  });
-}
-
-async function testButtons() {
-  return safeTest("buttonStatus", "BUTTONS", () => {
-    const AYNA = getAYNA();
-
-    if (!AYNA.master ||
-        typeof AYNA.master.auditButtons !== "function") {
-      throw new Error("auditButtons() পাওয়া যায়নি।");
-    }
-
-    return AYNA.master.auditButtons();
-  });
-}
-
-async function generateReport() {
-  const AYNA = await loadMainApp();
-
-  const report = {
-    application: null,
-    master: null,
-    engines: null,
-    services: null,
-    firebase: null,
-    buttons: null,
-    generatedAt: new Date().toISOString()
-  };
-
-  const run = (callback) => {
-    try {
-      return callback();
-    } catch (error) {
-      return { error: error.message || String(error) };
-    }
-  };
-
-  report.application = run(() =>
-    typeof AYNA.status === "function"
-      ? AYNA.status()
-      : "status() unavailable"
-  );
-
-  report.master = run(() =>
-    AYNA.master && typeof AYNA.master.getStatus === "function"
-      ? AYNA.master.getStatus()
-      : "Master unavailable"
-  );
-
-  report.engines = run(() =>
-    AYNA.master && typeof AYNA.master.checkEngines === "function"
-      ? AYNA.master.checkEngines()
-      : "Engine check unavailable"
-  );
-
-  report.services = run(() =>
-    AYNA.master && typeof AYNA.master.checkServices === "function"
-      ? AYNA.master.checkServices()
-      : "Service check unavailable"
-  );
-
-  report.buttons = run(() =>
-    AYNA.master && typeof AYNA.master.auditButtons === "function"
-      ? AYNA.master.auditButtons()
-      : "Button audit unavailable"
-  );
-
-  report.firebase = {
-    app: !!AYNA.app,
-    auth: !!AYNA.auth,
-    database: !!AYNA.database,
-    storage: !!AYNA.storage,
-    firestore: !!AYNA.firestore
-  };
-
-  if (typeof AYNA.diagnostics === "function") {
-    report.fullDiagnostics = run(() => AYNA.diagnostics());
-  } else {
-    report.fullDiagnostics = "AYNA.diagnostics() unavailable";
-  }
-
-  latestReport = safeString(report);
-  $("report").textContent = latestReport;
-
-  return report;
-}
-
-$("startTest").addEventListener("click", async () => {
-  $("startTest").disabled = true;
-  $("startTest").textContent = "TESTING...";
-
-  try {
-    await testApp();
-    await testMaster();
-    await testEngines();
-    await testServices();
-    await testFirebase();
-    await testButtons();
-    await generateReport();
-
-    display(
-      "connectionStatus",
-      "RESULT",
-      "পরীক্ষা সম্পন্ন। রিপোর্ট দেখুন।",
-      "ok"
-    );
-  } catch (error) {
-    display(
-      "connectionStatus",
-      "ERROR",
-      error.message || String(error),
-      "fail"
-    );
-  } finally {
-    $("startTest").disabled = false;
-    $("startTest").textContent = "▶ START FULL SYSTEM TEST";
-  }
+window.addEventListener("error",e=>{
+ add("JavaScript Error","FAIL",
+ e.message+" | "+e.filename+":"+e.lineno);
 });
 
-$("testEngines").addEventListener("click", testEngines);
-$("testServices").addEventListener("click", testServices);
-$("testFirebase").addEventListener("click", testFirebase);
-$("testMaster").addEventListener("click", testMaster);
-$("auditButtons").addEventListener("click", testButtons);
-
-$("generateReport").addEventListener("click", async () => {
-  try {
-    await generateReport();
-  } catch (error) {
-    $("report").textContent = "REPORT ERROR: " + error.message;
-  }
-});
-
-$("copyReport").addEventListener("click", async () => {
-  if (!latestReport) {
-    $("report").textContent = "প্রথমে Generate Report চাপুন।";
-    return;
-  }
-
-  try {
-    await navigator.clipboard.writeText(latestReport);
-    $("report").textContent += "\n\nREPORT COPIED SUCCESSFULLY.";
-  } catch {
-    $("report").textContent +=
-      "\n\nClipboard access পাওয়া যায়নি। রিপোর্টটি নির্বাচন করে Copy করুন।";
-  }
-});
-
-$("clearReport").addEventListener("click", () => {
-  latestReport = "";
-  $("report").textContent = "রিপোর্ট পরিষ্কার করা হয়েছে।";
-});
-
-loadMainApp().catch(error => {
-  display(
-    "connectionStatus",
-    "LOAD ERROR",
-    error.message || String(error),
-    "fail"
-  );
+window.addEventListener("unhandledrejection",e=>{
+ add("Promise Error","FAIL",String(e.reason));
 });
 </script>
 
