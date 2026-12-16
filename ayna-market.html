@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+
+<title>AYNA BOOK — Global Market</title>
+
+<style>
+:root {
+  --black:#050505;
+  --gold:#FFD700;
+  --gold2:#B8860B;
+  --white:#FFFFFF;
+  --panel:#151515;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--black);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+
+header {
+  padding:18px 12px;
+  text-align:center;
+  background:#090909;
+  border-bottom:2px solid var(--gold2);
+}
+
+header h1 {
+  margin:0;
+  color:var(--gold);
+  font-size:25px;
+}
+
+header p {
+  margin:8px 0 0;
+  color:white;
+}
+
+.container {
+  width:100%;
+  max-width:1200px;
+  margin:auto;
+  padding:14px;
+}
+
+.search {
+  display:flex;
+  gap:8px;
+  margin-bottom:14px;
+}
+
+input, select {
+  background:#171717;
+  color:white;
+  border:1px solid var(--gold2);
+  border-radius:8px;
+  padding:13px;
+  font-size:15px;
+  min-width:0;
+}
+
+.search input {
+  flex:1;
+}
+
+button {
+  background:#171717;
+  color:var(--gold);
+  border:1px solid var(--gold);
+  border-radius:8px;
+  padding:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:active {
+  background:#4a3b00;
+}
+
+.categories {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.category {
+  min-height:100px;
+  font-size:18px;
+  line-height:1.5;
+}
+
+.category.active {
+  background:#453800;
+  border:2px solid var(--gold);
+}
+
+h2 {
+  color:var(--gold);
+  font-size:20px;
+}
+
+.products {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.product {
+  background:var(--panel);
+  border:1px solid #806500;
+  border-radius:10px;
+  overflow:hidden;
+  padding-bottom:12px;
+}
+
+.product img {
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  background:#222;
+}
+
+.product h3 {
+  font-size:16px;
+  padding:0 10px;
+  margin:10px 0;
+}
+
+.product p {
+  padding:0 10px;
+  color:#ddd;
+  font-size:13px;
+}
+
+.price {
+  color:var(--gold)!important;
+  font-weight:bold;
+  font-size:18px!important;
+}
+
+.product button {
+  margin:0 10px;
+  width:calc(100% - 20px);
+}
+
+.cart {
+  background:#111;
+  border:1px solid var(--gold);
+  border-radius:10px;
+  margin-top:22px;
+  padding:15px;
+}
+
+.cart-item {
+  padding:10px 0;
+  border-bottom:1px solid #444;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.cart-item button {
+  padding:7px 11px;
+}
+
+.total {
+  color:var(--gold);
+  font-size:22px;
+  font-weight:bold;
+}
+
+.cart-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:12px;
+}
+
+.status {
+  color:#ddd;
+  font-size:13px;
+  margin-top:10px;
+  overflow-wrap:anywhere;
+}
+
+footer {
+  text-align:center;
+  color:#aaa;
+  padding:25px 10px;
+  font-size:12px;
+}
+
+@media(min-width:700px) {
+  .products {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  .categories {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AYNA BOOK</h1>
+  <p>GLOBAL GROCERY & COSMETICS MARKET</p>
+</header>
+
+<main class="container">
+
+  <h2>বিশ্ব বাজার অনুসন্ধান</h2>
+
+  <div class="search">
+    <input id="searchInput"
+      type="search"
+      placeholder="পণ্যের নাম লিখুন...">
+    <button id="searchBtn">SEARCH</button>
+  </div>
+
+  <div class="search">
+    <select id="currency">
+      <option value="BDT">BDT ৳</option>
+      <option value="USD">USD $</option>
+      <option value="EUR">EUR €</option>
+    </select>
+
+    <select id="country">
+      <option value="Bangladesh">Bangladesh</option>
+      <option value="India">India</option>
+      <option value="United States">USA</option>
+      <option value="United Kingdom">UK</option>
+      <option value="Global">Global</option>
+    </select>
+  </div>
+
+  <h2>বাজার বিভাগ</h2>
+
+  <div class="categories">
+    <button class="category active"
+      data-category="all">
+      🌍<br>ALL MARKET
+    </button>
+
+    <button class="category"
+      data-category="grocery">
+      🛒<br>মুদি বাজার
+    </button>
+
+    <button class="category"
+      data-category="cosmetics">
+      💄<br>কসমেটিক
+    </button>
+
+    <button class="category"
+      data-category="food">
+      🍎<br>খাদ্য বাজার
+    </button>
+  </div>
+
+  <h2>পণ্যের তালিকা</h2>
+
+  <div class="products" id="products"></div>
+
+  <section class="cart">
+    <h2>🛒 আমার বাজারের ব্যাগ</h2>
+
+    <div id="cartItems">
+      এখনো কোনো পণ্য যোগ করা হয়নি।
+    </div>
+
+    <p class="total" id="cartTotal">মোট: ৳0</p>
+
+    <div class="cart-actions">
+      <button id="clearCart">কার্ট খালি করুন</button>
+      <button id="orderBtn">অর্ডার তৈরি করুন</button>
+    </div>
+
+    <div class="status" id="status">
+      বাজার প্রস্তুত।
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  AYNA BOOK GLOBAL MARKET<br>
+  Connect • Create • Share • Protect
+</footer>
+
+<script type="module">
+import {
+  createAynaGlobalMarketEngine
+} from "./ayna-global-market-engine.js";
+
+const market = createAynaGlobalMarketEngine({
+  country:"Bangladesh",
+  currency:"BDT"
+});
+
+const productsElement = document.getElementById("products");
+const cartElement = document.getElementById("cartItems");
+const totalElement = document.getElementById("cartTotal");
+const statusElement = document.getElementById("status");
+
+let activeCategory = "all";
+let selectedCurrency = "BDT";
+let searchText = "";
+
+// নমুনা পণ্য। প্রকৃত বাজারদর হিসেবে যাচাই করা হয়নি।
+const sampleProducts = [
+  {
+    id:"g001",
+    name:"বাংলাদেশি চাল",
+    category:"grocery",
+    price:70,
+    currency:"BDT",
+    stock:100,
+    unit:"kg",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500"
+  },
+  {
+    id:"g002",
+    name:"মসুর ডাল",
+    category:"grocery",
+    price:120,
+    currency:"BDT",
+    stock:50,
+    unit:"kg",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"
+  },
+  {
+    id:"g003",
+    name:"তাজা ফল",
+    category:"food",
+    price:150,
+    currency:"BDT",
+    stock:40,
+    unit:"kg",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=500"
+  },
+  {
+    id:"g004",
+    name:"খাদ্য তেল",
+    category:"grocery",
+    price:180,
+    currency:"BDT",
+    stock:60,
+    unit:"liter",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500"
+  },
+  {
+    id:"c001",
+    name:"স্কিন কেয়ার",
+    category:"cosmetics",
+    price:350,
+    currency:"BDT",
+    stock:30,
+    unit:"piece",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500"
+  },
+  {
+    id:"c002",
+    name:"ফেস ওয়াশ",
+    category:"cosmetics",
+    price:250,
+    currency:"BDT",
+    stock:25,
+    unit:"piece",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?w=500"
+  },
+  {
+    id:"c003",
+    name:"মেকআপ পণ্য",
+    category:"cosmetics",
+    price:500,
+    currency:"BDT",
+    stock:20,
+    unit:"piece",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=500"
+  },
+  {
+    id:"c004",
+    name:"হেয়ার কেয়ার",
+    category:"cosmetics",
+    price:300,
+    currency:"BDT",
+    stock:35,
+    unit:"piece",
+    country:"Bangladesh",
+    imageUrl:"https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=500"
+  }
+];
+
+sampleProducts.forEach(product => market.addProduct(product));
+
+function money(amount, currency) {
+  const symbols = {
+    BDT:"৳",
+    USD:"$",
+    EUR:"€"
+  };
+
+  return `${symbols[currency] || ""}${Number(amount).toFixed(2)}`;
+}
+
+function getVisibleProducts() {
+  return market.getProducts().filter(product => {
+    const categoryMatch =
+      activeCategory === "all" ||
+      product.category === activeCategory;
+
+    const searchMatch =
+      !searchText ||
+      product.name.toLowerCase().includes(searchText) ||
+      product.brand.toLowerCase().includes(searchText);
+
+    return categoryMatch && searchMatch;
+  });
+}
+
+function renderProducts() {
+  productsElement.replaceChildren();
+
+  const list = getVisibleProducts();
+
+  if (!list.length) {
+    productsElement.textContent = "কোনো পণ্য পাওয়া যায়নি।";
+    return;
+  }
+
+  list.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    const image = document.createElement("img");
+    image.src = product.imageUrl || "";
+    image.alt = product.name;
+    image.loading = "lazy";
+    image.onerror = () => {
+      image.style.display = "none";
+    };
+
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+
+    const category = document.createElement("p");
+    category.textContent =
+      product.category === "cosmetics"
+        ? "কসমেটিক"
+        : "মুদি / খাদ্য";
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent =
+      money(product.price, product.currency);
+
+    const stock = document.createElement("p");
+    stock.textContent = `স্টক: ${product.stock} ${product.unit}`;
+
+    const button = document.createElement("button");
+    button.textContent = "কার্টে যোগ করুন";
+
+    button.addEventListener("click", () => {
+      try {
+        market.addToCart(product.id, 1);
+        statusElement.textContent =
+          product.name + " কার্টে যোগ হয়েছে।";
+        renderCart();
+      } catch (error) {
+        statusElement.textContent = error.message;
+      }
+    });
+
+    card.append(image, name, category, price, stock, button);
+    productsElement.appendChild(card);
+  });
+}
+
+function renderCart() {
+  const cart = market.getCart();
+
+  cartElement.replaceChildren();
+
+  if (!cart.items.length) {
+    cartElement.textContent =
+      "এখনো কোনো পণ্য যোগ করা হয়নি।";
+  }
+
+  cart.items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "cart-item";
+
+    const info = document.createElement("span");
+    info.textContent =
+      `${item.name} × ${item.quantity} = ` +
+      money(item.subtotal, item.currency);
+
+    const controls = document.createElement("div");
+
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = () => {
+      market.updateQuantity(
+        item.id,
+        item.quantity - 1
+      );
+      renderCart();
+    };
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => {
+      try {
+        market.updateQuantity(
+          item.id,
+          item.quantity + 1
+        );
+        renderCart();
+      } catch (error) {
+        statusElement.textContent = error.message;
+      }
+    };
+
+    controls.append(minus, plus);
+    row.append(info, controls);
+    cartElement.appendChild(row);
+  });
+
+  totalElement.textContent =
+    "মোট: " + money(cart.total, cart.currency);
+}
+
+document.querySelectorAll(".category").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".category")
+      .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+    activeCategory = button.dataset.category;
+    renderProducts();
+  });
+});
+
+document.getElementById("searchBtn").onclick = () => {
+  searchText =
+    document.getElementById("searchInput")
+      .value.trim().toLowerCase();
+
+  renderProducts();
+};
+
+document.getElementById("searchInput")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      document.getElementById("searchBtn").click();
+    }
+  });
+
+document.getElementById("currency").onchange = event => {
+  selectedCurrency = event.target.value;
+
+  if (selectedCurrency !== "BDT") {
+    statusElement.textContent =
+      "অন্য মুদ্রায় সঠিক মূল্য দেখাতে লাইভ বিনিময় হার API প্রয়োজন।";
+    return;
+  }
+
+  renderProducts();
+  renderCart();
+};
+
+document.getElementById("country").onchange = event => {
+  statusElement.textContent =
+    "নির্বাচিত বাজার: " + event.target.value +
+    ". দেশভিত্তিক পণ্য পেতে Market API প্রয়োজন।";
+};
+
+document.getElementById("clearCart").onclick = () => {
+  market.clearCart();
+  renderCart();
+  statusElement.textContent = "কার্ট খালি করা হয়েছে।";
+};
+
+document.getElementById("orderBtn").onclick = () => {
+  const cart = market.getCart();
+
+  if (!cart.items.length) {
+    statusElement.textContent =
+      "প্রথমে কার্টে পণ্য যোগ করুন।";
+    return;
+  }
+
+  // এটি কেবল অর্ডারের খসড়া তৈরি করে।
+  // বাস্তব অর্ডারের জন্য নিরাপদ Backend প্রয়োজন।
+  const order = {
+    items: cart.items.map(item => ({
+      productId: item.id,
+      quantity: item.quantity
+    })),
+    total: cart.total,
+    currency: cart.currency
+  };
+
+  statusElement.textContent =
+    "অর্ডারের খসড়া তৈরি হয়েছে। নিরাপদ সার্ভার সংযুক্ত না থাকায় অর্ডার পাঠানো হয়নি।";
+
+  console.log("AYNA Order Draft:", order);
+};
+
+market.on("cart-updated", renderCart);
+
+renderProducts();
+renderCart();
+</script>
+
+</body>
+</html>
