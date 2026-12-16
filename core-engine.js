@@ -1,17 +1,17 @@
 
-/* =====================================================
+/* =========================================================
    AYNA BOOK — HUMANITY-FIRST CORE ENGINE
-   Version: 0.1.0
-   Technology: Framework-free ES Module
-   Purpose: Core State, Events, Authentication,
-            Network Monitoring & Low-Data Detection
-===================================================== */
+   Version: 1.0.0
+   Framework-free ES Module
+========================================================= */
 
-export const AYNA_CORE_VERSION = '0.1.0';
+export const AYNA_CORE_VERSION = "1.0.0";
+
+/* 1. DEFAULT STATE */
 
 const DEFAULT_STATE = Object.freeze({
-  phase: 'idle',
-  online: typeof navigator === 'undefined'
+  phase: "idle",
+  online: typeof navigator === "undefined"
     ? null
     : Boolean(navigator.onLine),
   lowData: false,
@@ -21,48 +21,54 @@ const DEFAULT_STATE = Object.freeze({
 });
 
 const ALLOWED_PHASES = new Set([
-  'idle',
-  'starting',
-  'ready',
-  'degraded',
-  'stopped'
+  "idle",
+  "starting",
+  "ready",
+  "degraded",
+  "stopped"
 ]);
 
-/* ===============================
-   1. CENTRAL STATE STORE
-================================ */
+/* 2. CENTRAL STATE STORE */
 
 export function createAynaStore(initialState = {}) {
-  let state = { ...DEFAULT_STATE, ...initialState };
+  let state = {
+    ...DEFAULT_STATE,
+    ...initialState
+  };
+
   const listeners = new Set();
 
-  const snapshot = () =>
-    Object.freeze({ ...state });
+  function snapshot() {
+    return Object.freeze({ ...state });
+  }
 
-  const subscribe = (listener) => {
-    if (typeof listener !== 'function') {
-      throw new TypeError('Listener must be a function');
+  function subscribe(listener) {
+    if (typeof listener !== "function") {
+      throw new TypeError("Listener must be a function.");
     }
 
     listeners.add(listener);
     listener(snapshot());
 
     return () => listeners.delete(listener);
-  };
+  }
 
-  const update = (patch) => {
+  function update(patch) {
     if (
       !patch ||
-      typeof patch !== 'object' ||
+      typeof patch !== "object" ||
       Array.isArray(patch)
     ) {
-      throw new TypeError('State update must be an object');
+      throw new TypeError("State update must be an object.");
     }
 
-    const next = { ...state, ...patch };
+    const next = {
+      ...state,
+      ...patch
+    };
 
     if (!ALLOWED_PHASES.has(next.phase)) {
-      throw new TypeError('Invalid application phase');
+      throw new TypeError("Invalid application phase.");
     }
 
     state = {
@@ -76,15 +82,12 @@ export function createAynaStore(initialState = {}) {
       try {
         listener(current);
       } catch (error) {
-        console.error(
-          '[AYNA] Store subscriber failed',
-          error
-        );
+        console.error("[AYNA] Store subscriber failed:", error);
       }
     }
 
     return current;
-  };
+  }
 
   return Object.freeze({
     getState: snapshot,
@@ -93,72 +96,78 @@ export function createAynaStore(initialState = {}) {
   });
 }
 
-/* ===============================
-   2. EVENT BUS
-================================ */
+/* 3. EVENT BUS */
 
 export function createAynaEventBus() {
   const handlers = new Map();
 
-  return Object.freeze({
+  function on(name, callback) {
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      typeof callback !== "function"
+    ) {
+      throw new TypeError(
+        "A valid event name and callback are required."
+      );
+    }
 
-    on(name, callback) {
-      if (
-        typeof name !== 'string' ||
-        !name.trim() ||
-        typeof callback !== 'function'
-      ) {
-        throw new TypeError(
-          'A valid event name and callback are required'
+    if (!handlers.has(name)) {
+      handlers.set(name, new Set());
+    }
+
+    handlers.get(name).add(callback);
+
+    return () => {
+      const group = handlers.get(name);
+      if (!group) return;
+
+      group.delete(callback);
+
+      if (group.size === 0) {
+        handlers.delete(name);
+      }
+    };
+  }
+
+  function emit(name, detail) {
+    const group = handlers.get(name);
+
+    for (const callback of [...(group || [])]) {
+      try {
+        callback(detail);
+      } catch (error) {
+        console.error(
+          `[AYNA] Event handler failed: ${name}`,
+          error
         );
       }
-
-      if (!handlers.has(name)) {
-        handlers.set(name, new Set());
-      }
-
-      handlers.get(name).add(callback);
-
-      return () => handlers.get(name)?.delete(callback);
-    },
-
-    emit(name, detail) {
-      for (
-        const callback of [
-          ...(handlers.get(name) || [])
-        ]
-      ) {
-        try {
-          callback(detail);
-        } catch (error) {
-          console.error(
-            `[AYNA] Event handler failed: ${name}`,
-            error
-          );
-        }
-      }
-    },
-
-    clear() {
-      handlers.clear();
     }
+  }
+
+  function clear() {
+    handlers.clear();
+  }
+
+  return Object.freeze({
+    on,
+    emit,
+    clear
   });
 }
 
-/* ===============================
-   3. DISPLAY NAME VALIDATION
-================================ */
+/* 4. DISPLAY NAME VALIDATION */
 
 export function validateDisplayName(value) {
-  const name = String(value ?? '')
+  const name = String(value ?? "")
     .trim()
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, " ");
 
   if (name.length < 2 || name.length > 80) {
     return {
       valid: false,
       value: name,
-      reason: 'Name must contain 2–80 characters.'
+      reason: "Name must contain 2–80 characters."
     };
   }
 
@@ -166,7 +175,7 @@ export function validateDisplayName(value) {
     return {
       valid: false,
       value: name,
-      reason: 'Name contains unsupported characters.'
+      reason: "Name contains unsupported characters."
     };
   }
 
@@ -177,15 +186,10 @@ export function validateDisplayName(value) {
   };
 }
 
-/* ===============================
-   4. POST TEXT VALIDATION
-================================ */
+/* 5. POST TEXT VALIDATION */
 
-export function validatePostText(
-  value,
-  maxLength = 10000
-) {
-  const text = String(value ?? '').trim();
+export function validatePostText(value, maxLength = 10000) {
+  const text = String(value ?? "").trim();
 
   if (
     !Number.isInteger(maxLength) ||
@@ -193,7 +197,7 @@ export function validatePostText(
     maxLength > 10000
   ) {
     throw new RangeError(
-      'maxLength must be an integer from 1 to 10000'
+      "maxLength must be an integer from 1 to 10000."
     );
   }
 
@@ -201,7 +205,7 @@ export function validatePostText(
     return {
       valid: false,
       value: text,
-      reason: 'Post text is empty.'
+      reason: "Post text is empty."
     };
   }
 
@@ -220,9 +224,7 @@ export function validatePostText(
   };
 }
 
-/* ===============================
-   5. NETWORK & LOW-DATA DETECTION
-================================ */
+/* 6. NETWORK SNAPSHOT */
 
 export function getAynaNetworkSnapshot(
   nav = globalThis.navigator
@@ -231,7 +233,7 @@ export function getAynaNetworkSnapshot(
     return Object.freeze({
       online: null,
       lowData: false,
-      effectiveType: 'unknown',
+      effectiveType: "unknown",
       downlink: null,
       rtt: null
     });
@@ -244,11 +246,11 @@ export function getAynaNetworkSnapshot(
     null;
 
   const effectiveType =
-    connection?.effectiveType || 'unknown';
+    connection?.effectiveType || "unknown";
 
   const lowData =
     connection?.saveData === true ||
-    ['slow-2g', '2g', '3g'].includes(effectiveType);
+    ["slow-2g", "2g", "3g"].includes(effectiveType);
 
   return Object.freeze({
     online: Boolean(nav.onLine),
@@ -265,9 +267,7 @@ export function getAynaNetworkSnapshot(
   });
 }
 
-/* ===============================
-   6. AYNA CORE ENGINE
-================================ */
+/* 7. CORE ENGINE */
 
 export function createAynaCore({
   auth = null,
@@ -275,7 +275,6 @@ export function createAynaCore({
   eventTarget = globalThis.window,
   onStateChange = () => {}
 } = {}) {
-
   const store = createAynaStore();
   const events = createAynaEventBus();
 
@@ -283,26 +282,25 @@ export function createAynaCore({
   let unsubscribeAuth = null;
   let removeNetworkListeners = [];
 
-  const publish = (patch) => {
+  /* 8. STATE PUBLISHER */
+
+  function publish(patch) {
     const state = store.update(patch);
 
     try {
       onStateChange(state);
     } catch (error) {
-      console.error(
-        '[AYNA] State callback failed',
-        error
-      );
+      console.error("[AYNA] State callback failed:", error);
     }
 
-    events.emit('state:change', state);
+    events.emit("state:change", state);
 
     return state;
-  };
+  }
 
-  /* Network refresh */
+  /* 9. NETWORK REFRESH */
 
-  const refreshNetwork = () => {
+  function refreshNetwork() {
     const network =
       getAynaNetworkSnapshot(navigatorRef);
 
@@ -311,12 +309,12 @@ export function createAynaCore({
       lowData: network.lowData
     });
 
-    events.emit('network:change', network);
+    events.emit("network:change", network);
 
     return network;
-  };
+  }
 
-  /* Start engine */
+  /* 10. START ENGINE */
 
   async function start() {
     if (started) {
@@ -326,7 +324,7 @@ export function createAynaCore({
     started = true;
 
     publish({
-      phase: 'starting',
+      phase: "starting",
       lastError: null
     });
 
@@ -334,95 +332,85 @@ export function createAynaCore({
       const online = () => refreshNetwork();
       const offline = () => refreshNetwork();
 
-      eventTarget.addEventListener(
-        'online',
-        online
-      );
+      eventTarget.addEventListener("online", online);
+      eventTarget.addEventListener("offline", offline);
 
-      eventTarget.addEventListener(
-        'offline',
-        offline
-      );
+      removeNetworkListeners.push(() => {
+        eventTarget.removeEventListener("online", online);
+      });
 
-      removeNetworkListeners.push(() =>
-        eventTarget.removeEventListener(
-          'online',
-          online
-        )
-      );
-
-      removeNetworkListeners.push(() =>
-        eventTarget.removeEventListener(
-          'offline',
-          offline
-        )
-      );
+      removeNetworkListeners.push(() => {
+        eventTarget.removeEventListener("offline", offline);
+      });
     }
 
     refreshNetwork();
 
-    /* Authentication observer */
+    /* AUTHENTICATION OBSERVER */
 
     if (auth) {
       if (
-        typeof auth.onAuthStateChanged !== 'function'
+        typeof auth.onAuthStateChanged !== "function"
       ) {
         publish({
-          phase: 'degraded',
+          phase: "degraded",
           lastError:
-            'Invalid auth adapter: onAuthStateChanged is missing.'
+            "Invalid auth adapter: onAuthStateChanged is missing."
         });
 
         return store.getState();
       }
 
-      unsubscribeAuth = auth.onAuthStateChanged(
+      try {
+        unsubscribeAuth = auth.onAuthStateChanged(
+          user => {
+            publish({
+              user: user
+                ? {
+                    uid: user.uid,
+                    displayName: user.displayName || null,
+                    emailVerified: Boolean(user.emailVerified)
+                  }
+                : null
+            });
+          },
 
-        (user) => {
-          publish({
-            user: user
-              ? {
-                  uid: user.uid,
-                  displayName:
-                    user.displayName || null,
-                  emailVerified:
-                    Boolean(user.emailVerified)
-                }
-              : null
-          });
-        },
+          error => {
+            publish({
+              phase: "degraded",
+              lastError:
+                error?.message ||
+                "Authentication state unavailable."
+            });
+          }
+        );
+      } catch (error) {
+        publish({
+          phase: "degraded",
+          lastError: error?.message || "Auth observer failed."
+        });
 
-        (error) => {
-          publish({
-            phase: 'degraded',
-            lastError:
-              error?.message ||
-              'Authentication state unavailable.'
-          });
-        }
-      );
+        return store.getState();
+      }
     }
 
     publish({
-      phase: 'ready'
+      phase: "ready"
     });
 
-    events.emit(
-      'core:ready',
-      store.getState()
-    );
+    events.emit("core:ready", store.getState());
 
     return store.getState();
   }
 
-  /* Stop engine and clean listeners */
+  /* 11. STOP ENGINE */
 
   function stop() {
     if (!started) return;
 
     started = false;
 
-    if (typeof unsubscribeAuth === 'function') {
+    if (typeof unsubscribeAuth === "function") {
       unsubscribeAuth();
     }
 
@@ -435,9 +423,11 @@ export function createAynaCore({
     removeNetworkListeners = [];
 
     publish({
-      phase: 'stopped'
+      phase: "stopped"
     });
   }
+
+  /* 12. PUBLIC API */
 
   return Object.freeze({
     version: AYNA_CORE_VERSION,
@@ -451,8 +441,6 @@ export function createAynaCore({
   });
 }
 
-/* =====================================================
-   IMPORTANT:
-   No automatic boot.
-   The main application must initialize this engine.
-===================================================== */
+/* =========================================================
+   END — AYNA BOOK CORE ENGINE
+========================================================= */
