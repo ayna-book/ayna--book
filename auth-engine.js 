@@ -1,22 +1,24 @@
 
 /* =========================================================
    AYNA BOOK — AUTHENTICATION ENGINE
-   Version: 2.0.0
+   Version: 3.0.0
    Firebase SDK: 13.5.0
 
-   Compatible:
-   - firebase.js
-   - app.js
-   - register.js
-   - login.js
-   - user-engine.js
+   Requires:
+   - firebase.js (central Firebase configuration)
 
-   Persistence is managed ONLY by firebase.js
+   Features:
+   - Register
+   - Login
+   - Logout
+   - Email verification
+   - Password reset
+   - Refresh current user
+   - Observe authentication state
+
+   IMPORTANT:
+   Persistence is managed only by firebase.js.
 ========================================================= */
-
-import {
-  authReady
-} from './firebase.js';
 
 import {
   createUserWithEmailAndPassword,
@@ -27,131 +29,119 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   reload
-} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 /* =========================================================
-   1. ERROR HANDLING
+   1. ERROR HANDLER
 ========================================================= */
 
 function getAuthError(error) {
-
   const messages = {
+    "auth/email-already-in-use":
+      "এই Email দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি হয়েছে।",
 
-    'auth/email-already-in-use':
-      'এই Email দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি হয়েছে।',
+    "auth/invalid-email":
+      "সঠিক Email Address লিখুন।",
 
-    'auth/invalid-email':
-      'সঠিক Email Address লিখুন।',
+    "auth/weak-password":
+      "Password কমপক্ষে ৮ অক্ষরের হতে হবে।",
 
-    'auth/weak-password':
-      'Password আরও শক্তিশালী করুন।',
+    "auth/invalid-credential":
+      "Email অথবা Password সঠিক নয়।",
 
-    'auth/invalid-credential':
-      'Email অথবা Password সঠিক নয়।',
+    "auth/user-not-found":
+      "এই Email দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
 
-    'auth/user-disabled':
-      'এই অ্যাকাউন্টটি বন্ধ রয়েছে।',
+    "auth/wrong-password":
+      "Password সঠিক নয়।",
 
-    'auth/too-many-requests':
-      'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+    "auth/user-disabled":
+      "এই অ্যাকাউন্টটি বন্ধ রয়েছে।",
 
-    'auth/network-request-failed':
-      'ইন্টারনেট সংযোগ পরীক্ষা করুন।',
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
 
-    'auth/operation-not-allowed':
-      'Firebase Console-এ Email/Password Login চালু করুন।',
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
 
-    'auth/requires-recent-login':
-      'এই কাজের জন্য আবার Login করতে হবে।',
+    "auth/operation-not-allowed":
+      "Firebase Console-এ Email/Password Login চালু করুন।",
 
-    'auth/invalid-api-key':
-      'Firebase API Key পরীক্ষা করুন।',
+    "auth/requires-recent-login":
+      "এই কাজের জন্য আবার Login করতে হবে।",
 
-    'auth/app-not-authorized':
-      'এই অ্যাপ Firebase-এ অনুমোদিত নয়।'
+    "auth/invalid-action-code":
+      "Verification Code ভুল অথবা মেয়াদ শেষ হয়েছে।",
 
+    "auth/email-already-verified":
+      "আপনার Email ইতিমধ্যে Verified হয়েছে।",
+
+    "auth/weak-password":
+      "Password আরও শক্তিশালী করুন."
   };
 
   return {
-    code: error?.code || 'auth/unknown',
-
+    code: error?.code || "auth/unknown",
     message:
       messages[error?.code] ||
       error?.message ||
-      'Authentication সম্পন্ন হয়নি। আবার চেষ্টা করুন।'
+      "Authentication সম্পন্ন হয়নি। আবার চেষ্টা করুন।"
   };
 }
 
 /* =========================================================
-   2. INPUT VALIDATION
+   2. VALIDATION
 ========================================================= */
 
 function normalizeEmail(email) {
-
-  return String(email ?? '')
+  return String(email ?? "")
     .trim()
     .toLowerCase();
-
 }
 
 function validateEmail(email) {
-
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
 }
 
 function validatePassword(password) {
-
   return (
-    typeof password === 'string' &&
+    typeof password === "string" &&
     password.length >= 8 &&
     password.length <= 50
   );
-
 }
 
 function validateName(name) {
-
-  const value = String(name ?? '')
+  const value = String(name ?? "")
     .trim()
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, " ");
 
-  if (value.length < 2 || value.length > 80) {
-    return null;
-  }
-
-  if (/[<>\u0000-\u001F]/.test(value)) {
+  if (
+    value.length < 2 ||
+    value.length > 80 ||
+    /[<>\u0000-\u001F]/.test(value)
+  ) {
     return null;
   }
 
   return value;
-
 }
 
 /* =========================================================
-   3. SAFE USER OBJECT
+   3. SAFE USER DATA
 ========================================================= */
 
 function publicUser(user) {
-
   if (!user) return null;
 
   return Object.freeze({
-
     uid: user.uid,
-
     email: user.email || null,
-
     displayName: user.displayName || null,
-
     photoURL: user.photoURL || null,
-
     emailVerified: Boolean(user.emailVerified),
-
     isAnonymous: Boolean(user.isAnonymous)
-
   });
-
 }
 
 /* =========================================================
@@ -159,66 +149,30 @@ function publicUser(user) {
 ========================================================= */
 
 export function createAynaAuthEngine({
-
   auth,
-
-  language = 'en'
-
+  language = "bn"
 } = {}) {
 
   if (!auth) {
-
     throw new Error(
-      'AYNA Auth: Firebase Auth instance is required.'
+      "AYNA Auth: Firebase Auth instance প্রয়োজন।"
     );
-
   }
+
+  auth.languageCode = language;
 
   let initialized = false;
 
-  let initializePromise = null;
-
   /* =======================================================
      5. INITIALIZE
-
-     firebase.js already handles Persistence.
-     This engine only waits for that operation.
   ======================================================= */
 
   async function initialize() {
-
     if (initialized) return true;
 
-    if (initializePromise) {
-      return initializePromise;
-    }
+    initialized = true;
 
-    initializePromise = (async () => {
-
-      await authReady;
-
-      auth.languageCode = language;
-
-      initialized = true;
-
-      return true;
-
-    })();
-
-    try {
-
-      return await initializePromise;
-
-    } catch (error) {
-
-      initializePromise = null;
-
-      throw new Error(
-        getAuthError(error).message
-      );
-
-    }
-
+    return true;
   }
 
   /* =======================================================
@@ -226,47 +180,35 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   async function register({
-
     email,
-
     password,
-
     displayName
-
   } = {}) {
 
     await initialize();
 
     const cleanEmail = normalizeEmail(email);
-
     const cleanName = validateName(displayName);
 
     if (!validateEmail(cleanEmail)) {
-
       throw new Error(
-        'সঠিক Email Address লিখুন।'
+        "সঠিক Email Address লিখুন।"
       );
-
     }
 
     if (!validatePassword(password)) {
-
       throw new Error(
-        'Password ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।'
+        "Password ৮ থেকে ৫০ অক্ষরের মধ্যে হতে হবে।"
       );
-
     }
 
     if (!cleanName) {
-
       throw new Error(
-        'নাম ২ থেকে ৮০ অক্ষরের মধ্যে লিখুন।'
+        "নাম ২ থেকে ৮০ অক্ষরের মধ্যে লিখুন।"
       );
-
     }
 
     try {
-
       const credential =
         await createUserWithEmailAndPassword(
           auth,
@@ -283,42 +225,31 @@ export function createAynaAuthEngine({
       let verificationSent = false;
 
       try {
-
         await sendEmailVerification(user);
-
         verificationSent = true;
-
-      } catch (verificationError) {
-
+      } catch (error) {
         console.error(
-          '[AYNA] Verification email error:',
-          verificationError
+          "[AYNA AUTH] Verification email failed:",
+          error
         );
-
       }
 
-      return {
-
+      return Object.freeze({
         success: true,
-
         user: publicUser(user),
-
         verificationSent
-
-      };
+      });
 
     } catch (error) {
-
       const result = getAuthError(error);
 
-      const authError = new Error(result.message);
+      console.error(
+        "[AYNA AUTH] Registration failed:",
+        error
+      );
 
-      authError.code = result.code;
-
-      throw authError;
-
+      throw new Error(result.message);
     }
-
   }
 
   /* =======================================================
@@ -326,11 +257,8 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   async function login({
-
     email,
-
     password
-
   } = {}) {
 
     await initialize();
@@ -338,23 +266,18 @@ export function createAynaAuthEngine({
     const cleanEmail = normalizeEmail(email);
 
     if (!validateEmail(cleanEmail)) {
-
       throw new Error(
-        'সঠিক Email Address লিখুন।'
+        "সঠিক Email Address লিখুন।"
       );
-
     }
 
     if (!validatePassword(password)) {
-
       throw new Error(
-        'সঠিক Password লিখুন।'
+        "Password ৮ থেকে ৫০ অক্ষরের মধ্যে লিখুন।"
       );
-
     }
 
     try {
-
       const credential =
         await signInWithEmailAndPassword(
           auth,
@@ -362,26 +285,21 @@ export function createAynaAuthEngine({
           password
         );
 
-      return {
-
+      return Object.freeze({
         success: true,
-
         user: publicUser(credential.user)
-
-      };
+      });
 
     } catch (error) {
-
       const result = getAuthError(error);
 
-      const authError = new Error(result.message);
+      console.error(
+        "[AYNA AUTH] Login failed:",
+        error
+      );
 
-      authError.code = result.code;
-
-      throw authError;
-
+      throw new Error(result.message);
     }
-
   }
 
   /* =======================================================
@@ -389,29 +307,18 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   async function logout() {
-
-    await initialize();
-
     try {
-
       await signOut(auth);
 
       return {
-
         success: true,
-
-        message: 'Logout successful.'
-
+        message: "Logout successful."
       };
 
     } catch (error) {
-
       const result = getAuthError(error);
-
       throw new Error(result.message);
-
     }
-
   }
 
   /* =======================================================
@@ -419,51 +326,34 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   async function sendVerification() {
-
-    await initialize();
-
     const user = auth.currentUser;
 
     if (!user) {
-
       throw new Error(
-        'আগে Login করুন।'
+        "আগে Login করুন।"
       );
-
     }
 
     if (user.emailVerified) {
-
       return {
-
         success: true,
-
-        alreadyVerified: true
-
+        alreadyVerified: true,
+        message: "Email ইতিমধ্যে Verified হয়েছে।"
       };
-
     }
 
     try {
-
       await sendEmailVerification(user);
 
       return {
-
         success: true,
-
-        message: 'Verification email পাঠানো হয়েছে।'
-
+        message: "Verification email পাঠানো হয়েছে।"
       };
 
     } catch (error) {
-
       const result = getAuthError(error);
-
       throw new Error(result.message);
-
     }
-
   }
 
   /* =======================================================
@@ -471,42 +361,29 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   async function resetPassword(email) {
-
-    await initialize();
-
     const cleanEmail = normalizeEmail(email);
 
     if (!validateEmail(cleanEmail)) {
-
       throw new Error(
-        'সঠিক Email Address লিখুন।'
+        "সঠিক Email Address লিখুন।"
       );
-
     }
 
     try {
-
       await sendPasswordResetEmail(
         auth,
         cleanEmail
       );
 
       return {
-
         success: true,
-
-        message: 'Password reset email পাঠানো হয়েছে।'
-
+        message: "Password reset email পাঠানো হয়েছে।"
       };
 
     } catch (error) {
-
       const result = getAuthError(error);
-
       throw new Error(result.message);
-
     }
-
   }
 
   /* =======================================================
@@ -514,72 +391,58 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   async function refreshUser() {
-
-    await initialize();
-
     const user = auth.currentUser;
 
     if (!user) return null;
 
-    await reload(user);
+    try {
+      await reload(user);
 
-    return publicUser(auth.currentUser);
+      return publicUser(auth.currentUser);
 
+    } catch (error) {
+      const result = getAuthError(error);
+      throw new Error(result.message);
+    }
   }
 
   /* =======================================================
-     12. GET CURRENT USER
+     12. CURRENT USER
   ======================================================= */
 
   function getCurrentUser() {
-
     return publicUser(auth.currentUser);
-
   }
 
   /* =======================================================
-     13. AUTH STATE OBSERVER
+     13. AUTH OBSERVER
   ======================================================= */
 
   function observeAuth(callback, onError) {
-
-    if (typeof callback !== 'function') {
-
+    if (typeof callback !== "function") {
       throw new TypeError(
-        'Auth callback must be a function.'
+        "Auth callback অবশ্যই function হতে হবে।"
       );
-
     }
 
     return onAuthStateChanged(
-
       auth,
 
       user => {
-
         callback(publicUser(user));
-
       },
 
       error => {
-
-        if (typeof onError === 'function') {
-
+        if (typeof onError === "function") {
           onError(getAuthError(error));
-
         } else {
-
           console.error(
-            '[AYNA] Auth observer error:',
+            "[AYNA AUTH] Observer error:",
             error
           );
-
         }
-
       }
-
     );
-
   }
 
   /* =======================================================
@@ -587,17 +450,13 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   const adapter = Object.freeze({
-
     onAuthStateChanged(next, error) {
-
       return onAuthStateChanged(
         auth,
         next,
         error
       );
-
     }
-
   });
 
   /* =======================================================
@@ -605,31 +464,19 @@ export function createAynaAuthEngine({
   ======================================================= */
 
   return Object.freeze({
-
     initialize,
-
     register,
-
     login,
-
     logout,
-
     sendVerification,
-
     resetPassword,
-
     refreshUser,
-
     getCurrentUser,
-
     observeAuth,
-
     adapter
-
   });
-
 }
 
 /* =========================================================
-   END — AYNA BOOK AUTH ENGINE 2.0.0
+   END — AYNA BOOK AUTH ENGINE 3.0.0
 ========================================================= */
