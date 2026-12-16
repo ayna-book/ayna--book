@@ -3,9 +3,6 @@
    AYNA BOOK — MAIN APPLICATION ENGINE
    Version: 2.2.0
    Firebase SDK: 13.5.0
-
-   Existing engines:
-   Firebase, Core, Auth, User, Database, Post
 ===================================================== */
 
 import {
