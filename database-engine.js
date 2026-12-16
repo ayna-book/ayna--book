@@ -1,20 +1,20 @@
 
 /* =========================================================
    AYNA BOOK — DATABASE ENGINE
-   Version: 0.1.0
+   Version: 1.0.0
    Firebase SDK: 13.5.0
    Database: Realtime Database
 
-   Compatible with:
-   - core-engine.js
-   - auth-engine.js
-   - user-engine.js
+   Features:
+   - Read own profile
+   - Update own profile name
+   - Read posts
+   - Read single post
+   - Check profile existence
+   - Observe authenticated user
 
-   Security:
-   - Authenticated access required
-   - Own profile access only
-   - No unrestricted database paths
-   - Posts are read-only in this version
+   Note:
+   Post creation/edit/delete belongs to post-engine.js
 ========================================================= */
 
 import {
@@ -24,7 +24,7 @@ import {
   query,
   orderByChild,
   limitToLast
-} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js';
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 /* =========================================================
    1. CONFIGURATION
@@ -38,17 +38,18 @@ const MAX_POST_LIMIT = 50;
 ========================================================= */
 
 function databaseError(error) {
-  const code = error?.code || 'database/unknown';
+
+  const code = error?.code || "database/unknown";
 
   const messages = {
-    'PERMISSION_DENIED':
-      'Firebase Database Rules অনুমতি দেয়নি।',
+    "PERMISSION_DENIED":
+      "Firebase Database Rules অনুমতি দেয়নি।",
 
-    'NETWORK_ERROR':
-      'ইন্টারনেট সংযোগ পরীক্ষা করুন।',
+    "NETWORK_ERROR":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
 
-    'database/unknown':
-      'Database কাজটি সম্পন্ন করা যায়নি।'
+    "database/unknown":
+      "Database কাজটি সম্পন্ন করা যায়নি।"
   };
 
   return {
@@ -56,41 +57,29 @@ function databaseError(error) {
     message:
       messages[code] ||
       error?.message ||
-      'Database operation failed.'
+      "Database operation failed."
   };
 }
 
 /* =========================================================
-   3. INPUT VALIDATION
+   3. VALIDATION
 ========================================================= */
 
-function validateUid(uid) {
-  if (
-    typeof uid !== 'string' ||
-    !uid.trim() ||
-    uid.includes('/') ||
-    uid.includes('.')
-  ) {
-    throw new Error('Invalid Firebase UID.');
-  }
-
-  return uid;
-}
-
 function validateName(value) {
-  const name = String(value ?? '')
+
+  const name = String(value ?? "")
     .trim()
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, " ");
 
   if (name.length < 2 || name.length > 80) {
     throw new Error(
-      'নাম ২ থেকে ৮০ অক্ষরের মধ্যে হতে হবে।'
+      "নাম ২ থেকে ৮০ অক্ষরের মধ্যে হতে হবে।"
     );
   }
 
   if (/[<>\u0000-\u001F]/.test(name)) {
     throw new Error(
-      'নামে অসমর্থিত অক্ষর রয়েছে।'
+      "নামে অসমর্থিত অক্ষর রয়েছে।"
     );
   }
 
@@ -98,6 +87,7 @@ function validateName(value) {
 }
 
 function validateLimit(value) {
+
   const limit = Number(value);
 
   if (
@@ -113,26 +103,41 @@ function validateLimit(value) {
   return limit;
 }
 
+function validatePostId(postId) {
+
+  if (
+    typeof postId !== "string" ||
+    !postId.trim() ||
+    /[.#$\/\[\]\u0000-\u001F]/.test(postId)
+  ) {
+    throw new Error("Invalid Post ID.");
+  }
+
+  return postId.trim();
+}
+
 /* =========================================================
-   4. DATABASE ENGINE FACTORY
+   4. CREATE DATABASE ENGINE
 ========================================================= */
 
 export function createAynaDatabaseEngine({
+
   auth,
   database,
   aynaCore = null,
   aynaAuth = null
+
 } = {}) {
 
   if (!auth) {
     throw new Error(
-      'AYNA Database Engine: Firebase Auth is required.'
+      "AYNA Database Engine: Firebase Auth is required."
     );
   }
 
   if (!database) {
     throw new Error(
-      'AYNA Database Engine: Firebase Database is required.'
+      "AYNA Database Engine: Firebase Database is required."
     );
   }
 
@@ -141,17 +146,12 @@ export function createAynaDatabaseEngine({
   ======================================================= */
 
   function requireUser() {
+
     const user = auth.currentUser;
 
-    if (!user) {
+    if (!user || !user.uid) {
       throw new Error(
-        'Database ব্যবহার করতে আগে Login করুন।'
-      );
-    }
-
-    if (!user.uid) {
-      throw new Error(
-        'Authenticated UID পাওয়া যায়নি।'
+        "Database ব্যবহার করতে আগে Login করুন।"
       );
     }
 
@@ -163,9 +163,11 @@ export function createAynaDatabaseEngine({
   ======================================================= */
 
   async function readMyProfile() {
+
     const user = requireUser();
 
     try {
+
       const snapshot = await get(
         ref(database, `users/${user.uid}`)
       );
@@ -174,11 +176,28 @@ export function createAynaDatabaseEngine({
         return null;
       }
 
-      return Object.freeze(snapshot.val());
+      const profile = snapshot.val();
+
+      if (
+        !profile ||
+        profile.uid !== user.uid
+      ) {
+        throw new Error(
+          "Profile-এর UID যাচাই করা যায়নি।"
+        );
+      }
+
+      return Object.freeze(profile);
 
     } catch (error) {
-      const safeError = databaseError(error);
-      throw new Error(safeError.message);
+
+      if (error?.message?.includes("UID যাচাই")) {
+        throw error;
+      }
+
+      throw new Error(
+        databaseError(error).message
+      );
     }
   }
 
@@ -187,16 +206,18 @@ export function createAynaDatabaseEngine({
   ======================================================= */
 
   async function updateMyProfileName(fullName) {
+
     const user = requireUser();
 
     const cleanName = validateName(fullName);
 
     try {
+
       const profile = await readMyProfile();
 
       if (!profile) {
         throw new Error(
-          'আগে AYNA Profile তৈরি করুন।'
+          "আগে AYNA Profile তৈরি করুন।"
         );
       }
 
@@ -210,20 +231,22 @@ export function createAynaDatabaseEngine({
       return await readMyProfile();
 
     } catch (error) {
-      const safeError = databaseError(error);
+
+      if (
+        error?.message ===
+        "আগে AYNA Profile তৈরি করুন।"
+      ) {
+        throw error;
+      }
 
       throw new Error(
-        error?.message ===
-        'আগে AYNA Profile তৈরি করুন।'
-          ? error.message
-          : safeError.message
+        databaseError(error).message
       );
     }
   }
 
   /* =======================================================
      8. READ POSTS
-     Posts are read-only in this engine.
   ======================================================= */
 
   async function readPosts({
@@ -235,9 +258,10 @@ export function createAynaDatabaseEngine({
     const safeLimit = validateLimit(limit);
 
     try {
+
       const postsQuery = query(
-        ref(database, 'posts'),
-        orderByChild('createdAt'),
+        ref(database, "posts"),
+        orderByChild("createdAt"),
         limitToLast(safeLimit)
       );
 
@@ -250,23 +274,32 @@ export function createAynaDatabaseEngine({
       const posts = [];
 
       snapshot.forEach(child => {
+
         const post = child.val();
 
-        posts.push(
-          Object.freeze({
-            postId: child.key,
-            ...post
-          })
-        );
-      });
+        if (
+          post &&
+          typeof post === "object"
+        ) {
 
-      /* Newest first */
+          posts.push(
+            Object.freeze({
+              ...post,
+              postId: child.key
+            })
+          );
+
+        }
+
+      });
 
       return posts.reverse();
 
     } catch (error) {
-      const safeError = databaseError(error);
-      throw new Error(safeError.message);
+
+      throw new Error(
+        databaseError(error).message
+      );
     }
   }
 
@@ -275,33 +308,37 @@ export function createAynaDatabaseEngine({
   ======================================================= */
 
   async function readPost(postId) {
+
     requireUser();
 
-    if (
-      typeof postId !== 'string' ||
-      !postId.trim() ||
-      postId.includes('/')
-    ) {
-      throw new Error('Invalid Post ID.');
-    }
+    const safePostId = validatePostId(postId);
 
     try {
+
       const snapshot = await get(
-        ref(database, `posts/${postId}`)
+        ref(database, `posts/${safePostId}`)
       );
 
       if (!snapshot.exists()) {
         return null;
       }
 
+      const post = snapshot.val();
+
+      if (!post || typeof post !== "object") {
+        return null;
+      }
+
       return Object.freeze({
-        postId: snapshot.key,
-        ...snapshot.val()
+        ...post,
+        postId: snapshot.key
       });
 
     } catch (error) {
-      const safeError = databaseError(error);
-      throw new Error(safeError.message);
+
+      throw new Error(
+        databaseError(error).message
+      );
     }
   }
 
@@ -310,6 +347,7 @@ export function createAynaDatabaseEngine({
   ======================================================= */
 
   async function profileExists() {
+
     const profile = await readMyProfile();
 
     return profile !== null;
@@ -320,14 +358,16 @@ export function createAynaDatabaseEngine({
   ======================================================= */
 
   function getCurrentUid() {
+
     return requireUser().uid;
   }
 
   /* =======================================================
-     12. CONNECTION INFORMATION
+     12. CORE ENGINE STATE
   ======================================================= */
 
   function getCoreState() {
+
     return aynaCore?.getState?.() || null;
   }
 
@@ -336,26 +376,43 @@ export function createAynaDatabaseEngine({
   ======================================================= */
 
   function observeDatabaseUser(callback, onError) {
+
     if (!aynaAuth) {
       throw new Error(
-        'AYNA Auth Engine instance is required.'
+        "AYNA Auth Engine instance is required."
+      );
+    }
+
+    if (typeof callback !== "function") {
+      throw new TypeError(
+        "Database observer callback is required."
       );
     }
 
     return aynaAuth.observeAuth(
+
       async user => {
+
         if (!user) {
           callback(null);
           return;
         }
 
         try {
+
           const profile = await readMyProfile();
+
           callback(profile);
 
         } catch (error) {
-          if (typeof onError === 'function') {
+
+          if (typeof onError === "function") {
             onError(error);
+          } else {
+            console.error(
+              "[AYNA DATABASE] Observer error:",
+              error
+            );
           }
         }
       },
@@ -365,12 +422,12 @@ export function createAynaDatabaseEngine({
   }
 
   /* =======================================================
-     14. PUBLIC DATABASE API
+     14. PUBLIC API
   ======================================================= */
 
   return Object.freeze({
 
-    version: '0.1.0',
+    version: "1.0.0",
 
     getCurrentUid,
 
