@@ -1,30 +1,19 @@
 
 /* =========================================================
-   AYNA BOOK — CENTRAL FIREBASE INITIALIZATION
+   AYNA BOOK — CENTRAL FIREBASE ENGINE
    File: firebase.js
    Firebase SDK: 13.5.0
+   ========================================================= */
 
-   Services:
-   Authentication
-   Realtime Database
-   Cloud Storage
-   Firestore
-   Optional Analytics
-========================================================= */
+"use strict";
 
-/* =========================================================
-   1. FIREBASE APP
-========================================================= */
+/* ---------- FIREBASE SDK IMPORTS ---------- */
 
 import {
   initializeApp,
   getApps,
   getApp
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-
-/* =========================================================
-   2. AUTHENTICATION
-========================================================= */
 
 import {
   getAuth,
@@ -33,79 +22,50 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-/* =========================================================
-   3. REALTIME DATABASE
-========================================================= */
-
 import {
   getDatabase
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-
-/* =========================================================
-   4. CLOUD STORAGE
-========================================================= */
 
 import {
   getStorage
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
-/* =========================================================
-   5. FIRESTORE
-========================================================= */
-
 import {
   getFirestore
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-
-/* =========================================================
-   6. ANALYTICS
-========================================================= */
 
 import {
   getAnalytics,
   isSupported
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 
-/* =========================================================
-   7. PROJECT CONFIGURATION
-========================================================= */
+
+/* ---------- FIREBASE PROJECT CONFIG ---------- */
+
+// Existing configuration read from the AYNA BOOK repository.
+// Keep these values matched with Firebase Console > Project settings.
 
 const firebaseConfig = Object.freeze({
-
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-
   authDomain: "ayna-book.firebaseapp.com",
-
   databaseURL:
     "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-
   projectId: "ayna-book",
-
   storageBucket: "ayna-book.firebasestorage.app",
-
   messagingSenderId: "805601138500",
-
   appId: "1:805601138500:web:47acdc90cb0cb521626911",
-
   measurementId: "G-RKHHSKNB4B"
-
 });
 
-/* =========================================================
-   8. INITIALIZE ONE DEFAULT APP
-========================================================= */
 
-const existingApps = getApps();
+/* ---------- INITIALIZE ONE FIREBASE APP ---------- */
 
-const app = existingApps.some(
-  item => item.name === "[DEFAULT]"
-)
+const app = getApps().length > 0
   ? getApp()
   : initializeApp(firebaseConfig);
 
-/* =========================================================
-   9. INITIALIZE FIREBASE SERVICES
-========================================================= */
+
+/* ---------- INITIALIZE FIREBASE SERVICES ---------- */
 
 const auth = getAuth(app);
 
@@ -117,125 +77,108 @@ const storage = getStorage(app);
 
 const firestore = getFirestore(app);
 
-/* =========================================================
-   10. AUTHENTICATION PERSISTENCE
-========================================================= */
+
+/* ---------- AUTHENTICATION PERSISTENCE ---------- */
 
 const authPersistenceReady = setPersistence(
   auth,
   browserLocalPersistence
 ).then(() => {
-
   console.info(
-    "[AYNA FIREBASE] Local authentication persistence ready."
+    "[AYNA FIREBASE] Authentication persistence ready."
   );
 
   return true;
 
 }).catch(error => {
-
   console.error(
-    "[AYNA FIREBASE] Persistence initialization failed:",
+    "[AYNA FIREBASE] Persistence error:",
     error
   );
 
   throw error;
-
 });
 
-/* =========================================================
-   11. INITIAL AUTH STATE READY
-========================================================= */
 
-const initialAuthReady = new Promise((resolve, reject) => {
+/* ---------- INITIAL AUTH STATE ---------- */
 
-  let unsubscribe = null;
+const initialAuthReady = authPersistenceReady.then(() => {
 
-  const timeout = setTimeout(() => {
+  return new Promise((resolve, reject) => {
 
-    unsubscribe?.();
+    let unsubscribe = () => {};
 
-    reject(
-      new Error(
-        "Firebase Authentication initial state timed out."
-      )
+    const timeout = setTimeout(() => {
+      unsubscribe();
+
+      reject(
+        new Error(
+          "Firebase authentication timed out."
+        )
+      );
+    }, 15000);
+
+    unsubscribe = onAuthStateChanged(
+      auth,
+
+      user => {
+        clearTimeout(timeout);
+        unsubscribe();
+
+        console.info(
+          "[AYNA FIREBASE] Initial auth state:",
+          user ? "SIGNED IN" : "SIGNED OUT"
+        );
+
+        resolve(user || null);
+      },
+
+      error => {
+        clearTimeout(timeout);
+        unsubscribe();
+
+        console.error(
+          "[AYNA FIREBASE] Auth state error:",
+          error
+        );
+
+        reject(error);
+      }
     );
 
-  }, 15000);
-
-  unsubscribe = onAuthStateChanged(
-    auth,
-
-    user => {
-
-      clearTimeout(timeout);
-
-      unsubscribe?.();
-
-      console.info(
-        "[AYNA FIREBASE] Initial authentication state ready:",
-        user ? "SIGNED IN" : "SIGNED OUT"
-      );
-
-      resolve(user || null);
-
-    },
-
-    error => {
-
-      clearTimeout(timeout);
-
-      unsubscribe?.();
-
-      console.error(
-        "[AYNA FIREBASE] Authentication state error:",
-        error
-      );
-
-      reject(error);
-
-    }
-  );
-
-});
-
-/* =========================================================
-   12. CENTRAL AUTH READY
-========================================================= */
-
-const authReady = Promise.all([
-  authPersistenceReady,
-  initialAuthReady
-]).then(([persistence, user]) => {
-
-  return Object.freeze({
-    persistenceReady: persistence,
-    user,
-    ready: true
   });
 
 });
 
-/* =========================================================
-   13. OPTIONAL ANALYTICS
-========================================================= */
+
+/* ---------- CENTRAL AUTH READY ---------- */
+
+const authReady = initialAuthReady.then(user => {
+
+  return Object.freeze({
+    ready: true,
+    user,
+    persistenceReady: true
+  });
+
+});
+
+
+/* ---------- OPTIONAL ANALYTICS ---------- */
 
 let analytics = null;
 
 const analyticsReady = (async () => {
 
   try {
-
     const supported = await isSupported();
 
     if (!supported) {
-
       console.info(
-        "[AYNA FIREBASE] Analytics not supported in this browser."
+        "[AYNA FIREBASE] Analytics not supported."
       );
 
       return null;
-
     }
 
     analytics = getAnalytics(app);
@@ -247,80 +190,62 @@ const analyticsReady = (async () => {
     return analytics;
 
   } catch (error) {
-
     console.warn(
       "[AYNA FIREBASE] Analytics unavailable:",
       error
     );
 
     return null;
-
   }
 
 })();
 
-/* =========================================================
-   14. FIREBASE SERVICE STATUS
-========================================================= */
+
+/* ---------- FIREBASE STATUS ---------- */
 
 function getFirebaseStatus() {
 
   return Object.freeze({
-
     app: Boolean(app),
-
     auth: Boolean(auth),
-
     database: Boolean(database),
-
     storage: Boolean(storage),
-
     firestore: Boolean(firestore),
-
     analytics: Boolean(analytics),
-
     projectId: firebaseConfig.projectId,
-
     sdkVersion: "13.5.0"
-
   });
 
 }
 
-/* =========================================================
-   15. PUBLIC EXPORTS
-========================================================= */
+
+/* ---------- EXPORT ALL SERVICES ---------- */
 
 export {
-
   app,
-
   auth,
-
   database,
-
   db,
-
   storage,
-
   firestore,
-
   analytics,
-
   analyticsReady,
-
   authReady,
-
   authPersistenceReady,
-
   initialAuthReady,
-
   firebaseConfig,
-
   getFirebaseStatus
-
 };
 
-/* =========================================================
-   END — AYNA BOOK FIREBASE
-========================================================= */
+
+/* ---------- GLOBAL DIAGNOSTIC ACCESS ---------- */
+
+if (typeof window !== "undefined") {
+  window.AYNA_FIREBASE_STATUS = getFirebaseStatus;
+}
+
+console.info(
+  "[AYNA FIREBASE] Central Firebase module loaded."
+);
+
+/* ================= END FIREBASE.JS ================= */
