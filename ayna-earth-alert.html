@@ -1,0 +1,661 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+
+<title>AYNA BOOK — Earth Intelligence 150 Alerts</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --black:#050505;
+  --panel:#111111;
+  --gold:#FFD700;
+  --gold2:#B8860B;
+  --white:#FFFFFF;
+  --gray:#AAAAAA;
+  --red:#ff3434;
+  --orange:#ff9900;
+  --green:#00d68f;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  background:var(--black);
+  color:var(--white);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+
+header {
+  padding:17px 12px;
+  background:#080808;
+  border-bottom:2px solid var(--gold);
+  text-align:center;
+}
+
+.logo {
+  color:var(--gold);
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+.subtitle {
+  color:white;
+  font-size:13px;
+  margin-top:7px;
+}
+
+.container {
+  width:100%;
+  max-width:1400px;
+  margin:auto;
+  padding:12px;
+}
+
+.topbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
+}
+
+button,select,input {
+  font-size:14px;
+  border-radius:8px;
+}
+
+button {
+  border:1px solid var(--gold);
+  background:#181818;
+  color:var(--gold);
+  padding:12px 15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:active {
+  transform:scale(.97);
+}
+
+button.primary {
+  background:var(--gold);
+  color:#000;
+}
+
+select,input {
+  padding:12px;
+  background:#171717;
+  border:1px solid #806b18;
+  color:white;
+  min-width:0;
+}
+
+.status {
+  background:#111;
+  border:1px solid #695711;
+  border-radius:9px;
+  padding:13px;
+  margin-bottom:13px;
+  color:var(--gold);
+  font-size:14px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.stat {
+  background:var(--panel);
+  border:1px solid #725d15;
+  border-radius:10px;
+  padding:14px 8px;
+  text-align:center;
+}
+
+.stat strong {
+  display:block;
+  font-size:29px;
+  color:var(--gold);
+  margin-bottom:7px;
+}
+
+.stat span {
+  font-size:13px;
+  color:white;
+  font-weight:bold;
+}
+
+.section {
+  background:var(--panel);
+  border:1px solid #51450f;
+  border-radius:10px;
+  padding:13px;
+  margin-top:14px;
+}
+
+h2 {
+  color:var(--gold);
+  font-size:19px;
+  margin-bottom:12px;
+}
+
+.filters {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:12px;
+}
+
+.filters input,
+.filters select {
+  width:100%;
+}
+
+#map {
+  height:350px;
+  width:100%;
+  border-radius:9px;
+  z-index:1;
+  background:#151515;
+}
+
+.alert-list {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+
+.alert {
+  background:#090909;
+  border:1px solid #484848;
+  border-left:5px solid var(--gold);
+  border-radius:8px;
+  padding:12px;
+}
+
+.alert.critical { border-left-color:var(--red); }
+.alert.high { border-left-color:#ff6500; }
+.alert.warning { border-left-color:var(--orange); }
+.alert.information { border-left-color:var(--green); }
+
+.alert-title {
+  font-size:16px;
+  font-weight:bold;
+  margin-bottom:8px;
+}
+
+.alert-meta {
+  font-size:12px;
+  color:#bbb;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+
+.tag {
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:5px;
+  font-size:11px;
+  font-weight:bold;
+  background:#292929;
+  color:var(--gold);
+  margin-bottom:8px;
+}
+
+.empty {
+  padding:20px;
+  text-align:center;
+  color:#bbb;
+}
+
+.catalog {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+}
+
+.catalog-item {
+  padding:10px;
+  border:1px solid #554613;
+  border-radius:7px;
+  color:#eee;
+  background:#090909;
+  font-size:12px;
+}
+
+footer {
+  text-align:center;
+  padding:22px 10px;
+  color:#aaa;
+  font-size:12px;
+  line-height:2;
+}
+
+@media(min-width:800px) {
+  .grid {
+    grid-template-columns:repeat(4,1fr);
+  }
+
+  .filters {
+    grid-template-columns:repeat(4,1fr);
+  }
+
+  #map {
+    height:500px;
+  }
+
+  .catalog {
+    grid-template-columns:repeat(5,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">AYNA BOOK</div>
+  <div class="subtitle">
+    EARTH INTELLIGENCE • 150 ALERT TECHNOLOGY
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="topbar">
+    <button class="primary" id="refreshBtn">
+      ↻ UPDATE NOW
+    </button>
+
+    <button id="startBtn">AUTO START</button>
+    <button id="stopBtn">STOP</button>
+    <button id="worldBtn">WORLD VIEW</button>
+  </div>
+
+  <div class="status" id="status">
+    SYSTEM: INITIALIZING...
+  </div>
+
+  <div class="grid">
+
+    <div class="stat">
+      <strong id="totalAlerts">0</strong>
+      <span>ACTIVE ALERTS</span>
+    </div>
+
+    <div class="stat">
+      <strong id="criticalAlerts">0</strong>
+      <span>CRITICAL</span>
+    </div>
+
+    <div class="stat">
+      <strong id="highAlerts">0</strong>
+      <span>HIGH RISK</span>
+    </div>
+
+    <div class="stat">
+      <strong id="catalogCount">150</strong>
+      <span>ALERT TYPES</span>
+    </div>
+
+  </div>
+
+  <section class="section">
+    <h2>🌍 EARTH MONITORING MAP</h2>
+    <div id="map"></div>
+  </section>
+
+  <section class="section">
+    <h2>🔎 ALERT SEARCH & FILTER</h2>
+
+    <div class="filters">
+
+      <input id="searchInput"
+        placeholder="Search alert / location">
+
+      <select id="groupFilter">
+        <option value="">All Categories</option>
+        <option value="earthquake">Earthquake</option>
+        <option value="tsunami">Tsunami</option>
+        <option value="cyclone">Cyclone & Storm</option>
+        <option value="weather">Weather</option>
+        <option value="flood">Flood</option>
+        <option value="wildfire">Wildfire</option>
+        <option value="volcano">Volcano</option>
+        <option value="landslide">Landslide</option>
+        <option value="climate">Climate</option>
+        <option value="atmosphere">Atmosphere</option>
+        <option value="ice">Ice & Glacier</option>
+        <option value="space">Space</option>
+        <option value="environment">Environment</option>
+        <option value="infrastructure">Infrastructure</option>
+        <option value="publicSafety">Public Safety</option>
+      </select>
+
+      <select id="riskFilter">
+        <option value="">All Risk Levels</option>
+        <option value="critical">Critical</option>
+        <option value="high">High</option>
+        <option value="warning">Warning</option>
+        <option value="information">Information</option>
+      </select>
+
+      <select id="sourceFilter">
+        <option value="">All Sources</option>
+        <option value="USGS">USGS</option>
+        <option value="NOAA-NWS">NOAA / NWS</option>
+        <option value="NASA-EONET">NASA EONET</option>
+      </select>
+
+    </div>
+
+    <div id="alertList" class="alert-list">
+      <div class="empty">Loading Earth Alerts...</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>📡 150 ALERT TECHNOLOGY CATALOGUE</h2>
+    <div class="catalog" id="catalog"></div>
+  </section>
+
+  <section class="section">
+    <h2>🛰️ SYSTEM INFORMATION</h2>
+    <div class="alert-meta" id="systemInfo">
+      Waiting for data...
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  MY WORLD. MY STORY. MY AYNA BOOK.<br>
+  CONNECT • CREATE • SHARE • PROTECT<br>
+  AYNA EARTH INTELLIGENCE SYSTEM
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module">
+
+import {
+  createAynaEarth150AlertEngine
+} from "./ayna-usa-earth-150-alert-engine.js";
+
+/* ENGINE INITIALIZATION */
+
+const engine = createAynaEarth150AlertEngine({
+  refreshMs: 5 * 60 * 1000
+});
+
+/* MAP INITIALIZATION */
+
+const map = L.map("map").setView([20, 0], 2);
+
+L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    maxZoom: 18,
+    attribution: "&copy; OpenStreetMap contributors"
+  }
+).addTo(map);
+
+const markerLayer = L.layerGroup().addTo(map);
+
+const $ = id => document.getElementById(id);
+
+/* SAFE HTML OUTPUT */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+/* RISK LABEL */
+
+function riskName(risk) {
+  return {
+    critical: "CRITICAL",
+    high: "HIGH RISK",
+    warning: "WARNING",
+    information: "INFORMATION"
+  }[risk] || "INFORMATION";
+}
+
+/* DASHBOARD */
+
+function renderDashboard() {
+  const dashboard = engine.getDashboard();
+
+  $("totalAlerts").textContent =
+    dashboard.activeAlertCount;
+
+  $("criticalAlerts").textContent =
+    dashboard.riskCounts.critical;
+
+  $("highAlerts").textContent =
+    dashboard.riskCounts.high;
+
+  $("catalogCount").textContent =
+    dashboard.catalogueCount;
+
+  $("systemInfo").textContent =
+    `Last update: ${dashboard.lastUpdate || "Not available"}
+     | Engine: ${dashboard.running ? "RUNNING" : "STOPPED"}
+     | Sources: USGS, NOAA/NWS, NASA EONET
+     | Source errors: ${dashboard.sourceErrors.length}`;
+
+  $("status").textContent =
+    dashboard.activeAlertCount
+      ? `SYSTEM ONLINE • ${dashboard.activeAlertCount} ALERTS RECEIVED`
+      : "SYSTEM ONLINE • NO ACTIVE ALERT DATA RECEIVED";
+}
+
+/* ALERT LIST */
+
+function renderAlerts() {
+  const filters = {
+    keyword: $("searchInput").value.trim(),
+    group: $("groupFilter").value,
+    risk: $("riskFilter").value,
+    source: $("sourceFilter").value
+  };
+
+  const alerts = engine.getAlerts(filters);
+
+  if (!alerts.length) {
+    $("alertList").innerHTML =
+      '<div class="empty">No matching alerts found.</div>';
+    return;
+  }
+
+  $("alertList").innerHTML = alerts.map(alert => `
+    <article class="alert ${escapeHTML(alert.risk)}">
+
+      <div class="tag">
+        ${escapeHTML(riskName(alert.risk))}
+      </div>
+
+      <div class="alert-title">
+        ${escapeHTML(alert.title)}
+      </div>
+
+      <div class="alert-meta">
+        Category: ${escapeHTML(alert.group)}<br>
+        Location: ${escapeHTML(alert.location)}<br>
+        Source: ${escapeHTML(alert.source)}<br>
+        Event time: ${escapeHTML(alert.eventTime || "Unknown")}
+      </div>
+
+      <p class="alert-meta">
+        ${escapeHTML(alert.description)}
+      </p>
+
+      ${
+        alert.url
+          ? `<p><a href="${escapeHTML(alert.url)}"
+             target="_blank" rel="noopener noreferrer"
+             style="color:#FFD700">
+             Official Information ↗
+             </a></p>`
+          : ""
+      }
+
+    </article>
+  `).join("");
+}
+
+/* MAP MARKERS */
+
+function renderMap() {
+  markerLayer.clearLayers();
+
+  engine.getAlerts().forEach(alert => {
+    if (
+      typeof alert.latitude !== "number" ||
+      typeof alert.longitude !== "number" ||
+      !Number.isFinite(alert.latitude) ||
+      !Number.isFinite(alert.longitude) ||
+      Math.abs(alert.latitude) > 90 ||
+      Math.abs(alert.longitude) > 180
+    ) return;
+
+    const color = {
+      critical: "#ff3434",
+      high: "#ff6500",
+      warning: "#ff9900",
+      information: "#00d68f"
+    }[alert.risk] || "#FFD700";
+
+    L.circleMarker(
+      [alert.latitude, alert.longitude],
+      {
+        radius: alert.risk === "critical" ? 9 : 6,
+        color,
+        fillColor: color,
+        fillOpacity: 0.8
+      }
+    )
+    .bindPopup(`
+      <b>${escapeHTML(alert.title)}</b><br>
+      ${escapeHTML(alert.location)}<br>
+      ${escapeHTML(alert.source)}
+    `)
+    .addTo(markerLayer);
+  });
+}
+
+/* CATALOGUE */
+
+function renderCatalog() {
+  const catalog = engine.getCatalog();
+
+  $("catalog").innerHTML = catalog.map(item => `
+    <div class="catalog-item">
+      ${String(item.number).padStart(2, "0")}.
+      ${escapeHTML(item.name)}
+      <br>
+      <small style="color:#FFD700">
+        ${escapeHTML(item.group)}
+      </small>
+    </div>
+  `).join("");
+}
+
+/* COMPLETE RENDER */
+
+function renderAll() {
+  renderDashboard();
+  renderAlerts();
+  renderMap();
+}
+
+/* EVENTS */
+
+engine.subscribe(({ event, data }) => {
+  if (event === "update-completed") {
+    renderAll();
+
+    $("status").textContent =
+      `UPDATE COMPLETE • ${data.totalAlerts} ALERTS • ${
+        data.results.filter(r => r.success).length
+      } SOURCES OK`;
+  }
+
+  if (event === "source-error") {
+    console.error("Earth source error:", data);
+  }
+
+  if (event === "update-started") {
+    $("status").textContent = "FETCHING OFFICIAL EARTH DATA...";
+  }
+});
+
+/* FILTER EVENTS */
+
+[
+  "searchInput",
+  "groupFilter",
+  "riskFilter",
+  "sourceFilter"
+].forEach(id => {
+  $(id).addEventListener("input", renderAlerts);
+  $(id).addEventListener("change", renderAlerts);
+});
+
+/* BUTTON EVENTS */
+
+$("refreshBtn").addEventListener("click", async () => {
+  $("status").textContent = "MANUAL UPDATE RUNNING...";
+
+  await engine.updateAll();
+  renderAll();
+});
+
+$("startBtn").addEventListener("click", () => {
+  engine.start();
+  renderAll();
+});
+
+$("stopBtn").addEventListener("click", () => {
+  engine.stop();
+  renderAll();
+});
+
+$("worldBtn").addEventListener("click", () => {
+  map.setView([20, 0], 2);
+});
+
+/* START */
+
+renderCatalog();
+renderAll();
+
+engine.start();
+
+window.addEventListener("pagehide", () => {
+  engine.destroy();
+});
+
+</script>
+
+</body>
+</html>
