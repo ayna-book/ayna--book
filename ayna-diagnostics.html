@@ -5,73 +5,109 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
-<title>AYNA BOOK Diagnostics</title>
+<title>AYNA BOOK - System Diagnostics</title>
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  padding:16px;
  background:#050505;
- color:white;
+ color:#fff;
  font-family:Arial,sans-serif;
 }
+
 h1{
  color:#FFD700;
  text-align:center;
- font-size:25px;
+ font-size:27px;
+ margin-bottom:5px;
 }
+
 .sub{
  text-align:center;
  color:#ccc;
+ font-size:13px;
 }
+
 .panel{
  background:#151515;
- border:1px solid #806900;
+ border:1px solid #B8860B;
  border-radius:12px;
  padding:15px;
  margin:14px 0;
 }
+
+.panel h3{
+ color:#FFD700;
+ margin-top:0;
+}
+
 .item{
  padding:12px 5px;
  border-bottom:1px solid #333;
  display:flex;
  justify-content:space-between;
+ align-items:flex-start;
  gap:8px;
 }
-.status{font-weight:bold}
+
+.status{
+ font-weight:bold;
+ white-space:nowrap;
+}
+
 .pass{color:#00e676}
 .fail{color:#ff5252}
 .warn{color:#ffd740}
+
 button{
  width:100%;
  padding:15px;
  margin:7px 0;
- border:1px solid #FFD700;
+ border:2px solid #FFD700;
  border-radius:9px;
  background:#FFD700;
  color:#000;
  font-weight:bold;
  font-size:16px;
 }
+
+button:disabled{
+ opacity:.5;
+}
+
 pre{
  white-space:pre-wrap;
  overflow-wrap:anywhere;
  color:#fff;
  font-size:13px;
+ line-height:1.6;
 }
-small{color:#bbb}
+
+small{
+ color:#bbb;
+ line-height:1.7;
+}
+
+#summary{
+ color:#FFD700;
+ font-weight:bold;
+ text-align:center;
+}
 </style>
 </head>
 
 <body>
 
 <h1>AYNA BOOK</h1>
-<p class="sub">SYSTEM DIAGNOSTICS • 24K GOLD</p>
+<p class="sub">24K GOLD • SYSTEM DIAGNOSTICS</p>
 
 <div class="panel">
- <h3>পরীক্ষার ফলাফল</h3>
- <div id="results">পরীক্ষা শুরু হয়নি।</div>
+ <h3>পরীক্ষার সারসংক্ষেপ</h3>
+ <p id="summary">পরীক্ষা শুরু হয়নি।</p>
+ <div id="results">ফলাফল এখানে দেখা যাবে।</div>
 </div>
 
 <button id="runTest">সম্পূর্ণ পরীক্ষা শুরু করুন</button>
@@ -79,180 +115,500 @@ small{color:#bbb}
 <button id="copyReport">রিপোর্ট কপি করুন</button>
 
 <div class="panel">
- <h3>সমস্যার বিস্তারিত</h3>
+ <h3>বিস্তারিত রিপোর্ট</h3>
  <pre id="details">এখনো কোনো রিপোর্ট নেই।</pre>
 </div>
 
 <div class="panel">
  <h3>পরীক্ষার সীমাবদ্ধতা</h3>
  <small>
- এই ফাইল HTML, CSS, JavaScript, Firebase-এর প্রাথমিক সংযোগ
- এবং পেজের বাটন শনাক্ত করবে। এটি নিজে থেকে লগইন,
- পোস্ট সংরক্ষণ বা অন্য সার্ভার-ভিত্তিক কাজ সফল হয়েছে
- বলে নিশ্চিত করতে পারবে না।
+ এই টুল HTML, CSS, JavaScript ফাইলের উপস্থিতি,
+ Firebase Module-এর প্রাথমিক সংযোগ এবং পেজ ও বাটনের
+ HTML কাঠামো পরীক্ষা করে। শুধু বাটন পাওয়া গেলেই
+ তার বাস্তব কাজ নিশ্চিত হয় না। Firebase-এর
+ ডেটা লেখা, লগইন এবং নিরাপত্তা আলাদাভাবে পরীক্ষা করতে হবে।
  </small>
 </div>
 
 <script type="module">
-const results = document.getElementById("results");
-const details = document.getElementById("details");
+
+const resultsBox =
+ document.getElementById("results");
+
+const detailsBox =
+ document.getElementById("details");
+
+const summaryBox =
+ document.getElementById("summary");
+
+const runButton =
+ document.getElementById("runTest");
+
+const buttonTest =
+ document.getElementById("testButtons");
 
 let report = [];
+let running = false;
 
 function add(name,status,message){
- report.push({name,status,message});
+
+ report.push({
+  name,
+  status,
+  message
+ });
+
  render();
 }
 
 function render(){
- results.innerHTML = report.map(x => `
+
+ const pass =
+ report.filter(x=>x.status==="PASS").length;
+
+ const fail =
+ report.filter(x=>x.status==="FAIL").length;
+
+ const warn =
+ report.filter(x=>x.status==="WARN").length;
+
+ summaryBox.textContent =
+ `PASS: ${pass} | FAIL: ${fail} | WARN: ${warn}`;
+
+ resultsBox.innerHTML =
+ report.map(x=>`
  <div class="item">
- <span>${x.name}</span>
- <span class="status ${
- x.status==="PASS"?"pass":
- x.status==="FAIL"?"fail":"warn"
- }">${x.status}</span>
+  <span>${escapeHTML(x.name)}</span>
+  <span class="status ${
+   x.status==="PASS"?"pass":
+   x.status==="FAIL"?"fail":"warn"
+  }">${x.status}</span>
  </div>
  `).join("");
 
- details.textContent = report.map(x =>
+ detailsBox.textContent =
+ report.map(x=>
  `${x.status} | ${x.name}\n${x.message}`
  ).join("\n\n");
 }
 
+function escapeHTML(value){
+
+ return String(value).replace(
+  /[&<>"']/g,
+  char=>({
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  })[char]
+ );
+}
+
 async function testFile(path){
+
+ const response =
+  await fetch(path,{
+   cache:"no-store"
+  });
+
+ if(!response.ok){
+  throw new Error(
+   "HTTP "+response.status
+  );
+ }
+
+ return await response.text();
+}
+
+async function checkFiles(){
+
+ const html =
+  await testFile("./index.html");
+
+ add(
+  "index.html",
+  "PASS",
+  "মূল HTML ফাইল পাওয়া গেছে।"
+ );
+
+ const doc =
+  new DOMParser().parseFromString(
+   html,
+   "text/html"
+  );
+
+ const cssFiles = [
+  ...doc.querySelectorAll(
+   'link[rel="stylesheet"][href]'
+  )
+ ].map(x=>x.getAttribute("href"));
+
+ if(cssFiles.length===0){
+
+  add(
+   "CSS",
+   "WARN",
+   "কোনো stylesheet link পাওয়া যায়নি।"
+  );
+
+ }else{
+
+  for(const file of cssFiles){
+
+   try{
+
+    const css =
+     await testFile(file);
+
+    add(
+     "CSS: "+file,
+     css.trim()?"PASS":"WARN",
+     css.trim()?
+      "CSS ফাইল পাওয়া গেছে।":
+      "CSS ফাইল ফাঁকা।"
+    );
+
+   }catch(error){
+
+    add(
+     "CSS: "+file,
+     "FAIL",
+     error.message
+    );
+
+   }
+  }
+ }
+
+ const jsFiles = [
+  ...doc.querySelectorAll(
+   'script[src]'
+  )
+ ].map(x=>x.getAttribute("src"));
+
+ if(jsFiles.length===0){
+
+  add(
+   "JavaScript",
+   "WARN",
+   "External JavaScript file পাওয়া যায়নি।"
+  );
+
+ }else{
+
+  for(const file of jsFiles){
+
+   try{
+
+    const js =
+     await testFile(file);
+
+    add(
+     "JavaScript: "+file,
+     js.trim()?"PASS":"WARN",
+     js.trim()?
+      "JavaScript ফাইল পাওয়া গেছে।":
+      "JavaScript ফাইল ফাঁকা।"
+    );
+
+   }catch(error){
+
+    add(
+     "JavaScript: "+file,
+     "FAIL",
+     error.message
+    );
+
+   }
+  }
+ }
+
+ const requiredPages = [
+  "home",
+  "explore",
+  "create",
+  "chat",
+  "profile",
+  "education",
+  "ai",
+  "satellite",
+  "humanity",
+  "news",
+  "safety"
+ ];
+
+ for(const id of requiredPages){
+
+  const found =
+   doc.getElementById(id);
+
+  add(
+   "Page: "+id,
+   found?"PASS":"WARN",
+   found?
+    "পেজের ID পাওয়া গেছে।":
+    "পেজের ID পাওয়া যায়নি।"
+  );
+ }
+
+ return doc;
+}
+
+async function checkFirebase(){
+
  try{
-  const response = await fetch(path,{cache:"no-store"});
-  if(!response.ok) throw new Error("HTTP "+response.status);
-  return await response.text();
+
+  const firebase =
+   await import("./firebase.js");
+
+  if(firebase.authReady){
+   await firebase.authReady;
+  }
+
+  add(
+   "Firebase Module",
+   "PASS",
+   "firebase.js সফলভাবে Import হয়েছে।"
+  );
+
+  add(
+   "Firebase Auth",
+   firebase.auth?"PASS":"FAIL",
+   firebase.auth?
+    "Auth object পাওয়া গেছে।":
+    "Auth object পাওয়া যায়নি।"
+  );
+
+  add(
+   "Firebase Database",
+   firebase.database?"PASS":"FAIL",
+   firebase.database?
+    "Database object পাওয়া গেছে।":
+    "Database object পাওয়া যায়নি।"
+  );
+
+  add(
+   "Firebase Storage",
+   firebase.storage?"PASS":"WARN",
+   firebase.storage?
+    "Storage object পাওয়া গেছে।":
+    "Storage পাওয়া যায়নি।"
+  );
+
+  add(
+   "Firebase Firestore",
+   firebase.firestore?"PASS":"WARN",
+   firebase.firestore?
+    "Firestore object পাওয়া গেছে।":
+    "Firestore পাওয়া যায়নি।"
+  );
+
  }catch(error){
-  throw error;
+
+  add(
+   "Firebase Module",
+   "FAIL",
+   error.message
+  );
+
  }
 }
 
 async function runTests(){
- report=[];
- add("Diagnostics","PASS","পরীক্ষা চালু হয়েছে।");
 
- const base = new URL("./",location.href);
+ if(running)return;
+
+ running=true;
+ runButton.disabled=true;
+ buttonTest.disabled=true;
+
+ report=[];
+
+ add(
+  "Diagnostics",
+  "PASS",
+  "পরীক্ষা শুরু হয়েছে।"
+ );
 
  try{
-  const html = await testFile(
-   new URL("index.html",base)
+
+  await checkFiles();
+
+ }catch(error){
+
+  add(
+   "Website Files",
+   "FAIL",
+   error.message
   );
-  add("index.html","PASS","মূল HTML ফাইল পাওয়া গেছে।");
 
-  if(html.includes('id="home"')){
-   add("Home Page","PASS","Home section পাওয়া গেছে।");
-  }else{
-   add("Home Page","FAIL","id=home পাওয়া যায়নি।");
-  }
-
-  const cssFiles = [
-   ...html.matchAll(/<link[^>]+href=["']([^"']+\.css[^"']*)["']/gi)
-  ].map(x=>x[1]);
-
-  if(cssFiles.length===0){
-   add("CSS","WARN","index.html-এ CSS link পাওয়া যায়নি।");
-  }
-
-  for(const file of cssFiles){
-   try{
-    const css = await testFile(new URL(file,base));
-    add("CSS: "+file,css.trim()?"PASS":"WARN",
-     css.trim()?"CSS ফাইল পাওয়া গেছে।":"CSS ফাইল ফাঁকা।");
-   }catch(e){
-    add("CSS: "+file,"FAIL",e.message);
-   }
-  }
-
-  const jsFiles = [
-   ...html.matchAll(/<script[^>]+src=["']([^"']+\.js[^"']*)["']/gi)
-  ].map(x=>x[1]);
-
-  for(const file of jsFiles){
-   try{
-    const js = await testFile(new URL(file,base));
-    add("JavaScript: "+file,js.trim()?"PASS":"WARN",
-     js.trim()?"JS ফাইল পাওয়া গেছে।":"JS ফাইল ফাঁকা।");
-   }catch(e){
-    add("JavaScript: "+file,"FAIL",e.message);
-   }
-  }
-
- }catch(error){
-  add("মূল ওয়েবসাইট","FAIL",error.message);
  }
 
- try{
-  const firebase = await import("./firebase.js");
-  await firebase.authReady;
-  add("Firebase Module","PASS","firebase.js লোড হয়েছে।");
-  add("Firebase Auth","PASS",
-   firebase.auth?"Auth object পাওয়া গেছে।":"Auth পাওয়া যায়নি।");
-  add("Firebase Database","PASS",
-   firebase.database?"Database object পাওয়া গেছে।":"Database পাওয়া যায়নি।");
-  add("Firebase Storage",
-   firebase.storage?"PASS":"WARN",
-   firebase.storage?"Storage object পাওয়া গেছে।":"Storage পাওয়া যায়নি।");
- }catch(error){
-  add("Firebase Module","FAIL",error.message);
- }
+ await checkFirebase();
 
- add("শেষ","PASS","প্রাথমিক পরীক্ষা শেষ হয়েছে।");
+ add(
+  "পরীক্ষা সমাপ্ত",
+  "PASS",
+  "প্রাথমিক পরীক্ষা শেষ হয়েছে।"
+ );
+
+ running=false;
+ runButton.disabled=false;
+ buttonTest.disabled=false;
 }
 
-function testButtons(){
+async function testButtons(){
+
+ if(running)return;
+
+ running=true;
+ buttonTest.disabled=true;
+ runButton.disabled=true;
+
  report=[];
+
  try{
-  const response = document.querySelectorAll("button");
-  add("Diagnostics Buttons","PASS",
-   "এই পরীক্ষার পেজে "+response.length+"টি বাটন পাওয়া গেছে।");
 
-  const site = await testFile("./index.html");
-  const doc = new DOMParser().parseFromString(site,"text/html");
-  const buttons = doc.querySelectorAll("button");
+  const html =
+   await testFile("./index.html");
 
-  add("AYNA Buttons","PASS",
-   "index.html-এ মোট "+buttons.length+"টি button পাওয়া গেছে।");
+  const doc =
+   new DOMParser().parseFromString(
+    html,
+    "text/html"
+   );
 
-  const actions = doc.querySelectorAll("[data-action]");
-  add("Action Elements",actions.length?"PASS":"WARN",
-   actions.length+"টি data-action element পাওয়া গেছে।");
+  const buttons =
+   doc.querySelectorAll("button");
 
-  const pages = doc.querySelectorAll("[data-page]");
-  add("Navigation Elements",pages.length?"PASS":"WARN",
-   pages.length+"টি data-page element পাওয়া গেছে।");
+  const actions =
+   doc.querySelectorAll("[data-action]");
+
+  const pages =
+   doc.querySelectorAll("[data-page]");
+
+  add(
+   "AYNA Buttons",
+   buttons.length?"PASS":"WARN",
+   buttons.length+
+   "টি button পাওয়া গেছে।"
+  );
+
+  add(
+   "Action Elements",
+   actions.length?"PASS":"WARN",
+   actions.length+
+   "টি data-action element পাওয়া গেছে।"
+  );
+
+  add(
+   "Navigation Elements",
+   pages.length?"PASS":"WARN",
+   pages.length+
+   "টি data-page element পাওয়া গেছে।"
+  );
+
+  for(const button of buttons){
+
+   const label =
+    button.innerText.trim() ||
+    button.id ||
+    "নামহীন বাটন";
+
+   add(
+    "Button: "+label,
+    button.disabled?"WARN":"PASS",
+    button.disabled?
+     "HTML-এ বাটন disabled।":
+     "HTML-এ বাটন সক্রিয়।"
+   );
+
+  }
 
  }catch(error){
-  add("Button Test","FAIL",error.message);
+
+  add(
+   "Button Test",
+   "FAIL",
+   error.message
+  );
+
  }
+
+ running=false;
+ runButton.disabled=false;
+ buttonTest.disabled=false;
 }
 
-document.getElementById("runTest")
- .addEventListener("click",runTests);
+document
+ .getElementById("runTest")
+ .addEventListener(
+  "click",
+  runTests
+ );
 
-document.getElementById("testButtons")
- .addEventListener("click",testButtons);
+document
+ .getElementById("testButtons")
+ .addEventListener(
+  "click",
+  testButtons
+ );
 
-document.getElementById("copyReport")
- .addEventListener("click",async()=>{
-  try{
-   await navigator.clipboard.writeText(details.textContent);
-   alert("রিপোর্ট কপি হয়েছে।");
-  }catch(e){
-   alert("কপি করা যায়নি। স্ক্রিনশট পাঠান।");
+document
+ .getElementById("copyReport")
+ .addEventListener(
+  "click",
+  async()=>{
+
+   try{
+
+    await navigator.clipboard.writeText(
+     detailsBox.textContent
+    );
+
+    alert("রিপোর্ট কপি হয়েছে।");
+
+   }catch(error){
+
+    alert(
+     "কপি করা যায়নি। স্ক্রিনশট পাঠান।"
+    );
+
+   }
+
   }
- });
+ );
 
-window.addEventListener("error",e=>{
- add("JavaScript Error","FAIL",
- e.message+" | "+e.filename+":"+e.lineno);
-});
+window.addEventListener(
+ "error",
+ event=>{
 
-window.addEventListener("unhandledrejection",e=>{
- add("Promise Error","FAIL",String(e.reason));
-});
+  add(
+   "JavaScript Error",
+   "FAIL",
+   event.message+
+   " | "+event.filename+
+   " | Line: "+event.lineno
+  );
+
+ }
+);
+
+window.addEventListener(
+ "unhandledrejection",
+ event=>{
+
+  add(
+   "Promise Error",
+   "FAIL",
+   String(event.reason)
+  );
+
+ }
+);
+
 </script>
 
 </body>
