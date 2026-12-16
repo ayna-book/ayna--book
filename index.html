@@ -3,559 +3,616 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
   <meta name="theme-color" content="#050505">
-  <meta name="description" content="AYNA BOOK - Connect, Create, Share and Protect.">
-  <title>AYNA BOOK — ULTRA 3D</title>
+
+  <meta name="description"
+        content="AYNA BOOK - Connect, Create, Share and Protect.">
+
+  <title>AYNA BOOK — 24K GOLD</title>
+
   <link rel="stylesheet" href="./styles.css">
+
+  <style>
+    /* Prevent page pinch zoom gestures */
+    html, body {
+      touch-action: pan-x pan-y;
+      overscroll-behavior: contain;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .feed-post {
+      padding: 14px;
+      margin: 12px 0;
+      border: 1px solid #B8860B;
+      border-radius: 10px;
+      color: #fff;
+      overflow-wrap: anywhere;
+    }
+
+    .feed-post p {
+      white-space: pre-wrap;
+    }
+
+    .profile-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+    }
+
+    #postText, #aiPrompt {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      color: white;
+      background: #111;
+      border: 1px solid #B8860B;
+      border-radius: 10px;
+      font-size: 16px;
+      resize: vertical;
+    }
+
+    .network-item strong {
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 
 <body>
-  <div class="app-shell">
 
-    <!-- HEADER -->
-    <header class="top-header">
-      <button class="menu-button gold-3d" id="menuToggle"
-              aria-label="Open menu">☰</button>
+<div class="app-shell">
 
-      <div class="brand">
-        <h1>AYNA BOOK</h1>
-        <span id="connectionLabel">● CONNECTING...</span>
-      </div>
+  <!-- HEADER -->
 
-      <button class="header-action gold-3d" id="notificationButton"
-              aria-label="Notifications">♧</button>
-    </header>
+  <header class="top-header">
 
-    <!-- SIDE MENU -->
-    <aside class="side-menu" id="sideMenu">
-      <div class="side-brand">AYNA BOOK</div>
-      <button data-page="home">⌂ HOME</button>
-      <button data-page="explore">🌍 EXPLORE WORLD</button>
-      <button data-page="create">✍ CREATE POST</button>
-      <button data-page="chat">💬 MESSENGER</button>
-      <button data-page="profile">👤 MY PROFILE</button>
-      <button data-page="education">📚 EDUCATION</button>
-      <button data-page="ai">🤖 AI CENTER</button>
-      <button data-page="satellite">🛰 SATELLITE</button>
-      <button data-page="safety">🛡 SAFETY CENTER</button>
-    </aside>
+    <button class="menu-button gold-3d"
+            id="menuToggle"
+            aria-label="Open menu">
+      ☰
+    </button>
 
-    <main class="main-content">
-
-      <!-- HOME -->
-      <section class="page active" id="home">
-        <div class="hero-panel">
-          <h2>MY WORLD. MY STORY.</h2>
-          <h4>MY AYNA BOOK</h4>
-          <p>CONNECT · CREATE · SHARE · PROTECT</p>
-          <div class="hero-divider">✦ ───────── ✦</div>
-          <p>Humanity First · Technology for Everyone</p>
-        </div>
-
-        <!-- PROFILE AND QR -->
-        <div class="account-grid">
-          <button class="account-card gold-3d" id="profilePhotoButton">
-            <span class="account-icon">👤</span>
-            <strong>PROFILE PHOTO</strong>
-            <small>My account picture</small>
-          </button>
-
-          <button class="account-card gold-3d" id="qrButton">
-            <span class="account-icon">▦</span>
-            <strong>ACCOUNT QR CODE</strong>
-            <small>My AYNA QR</small>
-          </button>
-        </div>
-
-        <input type="file" id="photoInput"
-               accept="image/png,image/jpeg,image/webp" hidden>
-
-        <!-- SMART CONNECT -->
-        <h2 class="section-title">SMART CONNECT</h2>
-
-        <div class="network-panel">
-          <div class="network-grid">
-            <div class="network-item">
-              <small>NETWORK STATUS</small>
-              <strong id="networkStatus">CHECKING</strong>
-            </div>
-            <div class="network-item">
-              <small>CONNECTION TYPE</small>
-              <strong id="connectionType">UNKNOWN</strong>
-            </div>
-            <div class="network-item">
-              <small>NETWORK SPEED</small>
-              <strong id="networkSpeed">NOT AVAILABLE</strong>
-            </div>
-            <div class="network-item">
-              <small>DATA SAVER</small>
-              <strong id="dataSaverStatus">NORMAL</strong>
-            </div>
-            <div class="network-item">
-              <small>INTERNET</small>
-              <strong id="internetStatus">CHECKING</strong>
-            </div>
-            <div class="network-item">
-              <small>SATELLITE STATUS</small>
-              <strong id="satelliteStatus">NOT VERIFIED</strong>
-            </div>
-          </div>
-
-          <p class="network-message" id="networkMessage">
-            নেটওয়ার্ক পরীক্ষা করা হচ্ছে।
-          </p>
-
-          <div class="network-actions">
-            <button class="gold-3d" id="refreshNetwork">
-              ↻ REFRESH NETWORK
-            </button>
-            <button class="gold-3d" id="checkSatellite">
-              🛰 CHECK SATELLITE
-            </button>
-          </div>
-        </div>
-
-        <!-- FEATURES -->
-        <h2 class="section-title">AYNA BOOK FEATURES</h2>
-
-        <div class="feature-grid">
-          <button class="feature-card gold-3d" data-page="explore">
-            <span>🌍</span>
-            <strong>EXPLORE<br>WORLD</strong>
-            <small>Discover and learn</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="create">
-            <span>✍️</span>
-            <strong>CREATE<br>POST</strong>
-            <small>Share your story</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="chat">
-            <span>💬</span>
-            <strong>MESSENGER<br>CHAT</strong>
-            <small>Connect with people</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="profile">
-            <span>👤</span>
-            <strong>MY<br>PROFILE</strong>
-            <small>Your account space</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="education">
-            <span>📚</span>
-            <strong>EDUCATION<br>WORLD</strong>
-            <small>Knowledge for all</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="humanity">
-            <span>🛰️</span>
-            <strong>HUMANITY<br>CONNECT</strong>
-            <small>Connectivity project</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="news">
-            <span>📰</span>
-            <strong>WORLD<br>NEWS</strong>
-            <small>Information and updates</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="safety">
-            <span>🛡️</span>
-            <strong>SAFETY<br>CENTER</strong>
-            <small>Privacy and protection</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="ai">
-            <span>🤖</span>
-            <strong>AI SMART<br>CENTER</strong>
-            <small>Artificial intelligence</small>
-          </button>
-
-          <button class="feature-card gold-3d" data-page="satellite">
-            <span>🛰️</span>
-            <strong>SATELLITE<br>WORLD</strong>
-            <small>Network information</small>
-          </button>
-        </div>
-      </section>
-
-      <!-- EXPLORE -->
-      <section class="page" id="explore">
-        <h2 class="section-title">🌍 EXPLORE WORLD</h2>
-        <div class="content-panel">
-          <h3>Discover the World</h3>
-          <p>Explore the AYNA BOOK community.</p>
-          <button class="gold-3d action-button"
-                  data-action="load-explore">EXPLORE NOW</button>
-        </div>
-      </section>
-
-      <!-- CREATE -->
-      <section class="page" id="create">
-        <div class="page-heading">
-          <h2>CREATE YOUR STORY</h2>
-          <button class="gold-3d" id="publishButton">PUBLISH</button>
-        </div>
-
-        <div class="content-panel">
-          <textarea id="postText"
-            placeholder="What is happening in your world?"></textarea>
-          <div class="media-actions">
-            <button class="gold-3d" data-action="photo">📷 PHOTO</button>
-            <button class="gold-3d" data-action="video">🎬 VIDEO</button>
-            <button class="gold-3d" data-action="audio">🎵 AUDIO</button>
-            <button class="gold-3d" data-action="live">🔴 LIVE</button>
-          </div>
-          <p id="publishStatus" class="status-message"></p>
-        </div>
-      </section>
-
-      <!-- CHAT -->
-      <section class="page" id="chat">
-        <h2 class="section-title">MESSENGER CHAT</h2>
-        <div class="content-panel">
-          <p>Connect with friends and community.</p>
-          <button class="gold-3d action-button"
-                  data-action="open-messenger">OPEN MESSENGER</button>
-        </div>
-      </section>
-
-      <!-- PROFILE -->
-      <section class="page" id="profile">
-        <h2 class="section-title">MY PROFILE</h2>
-        <div class="content-panel">
-          <div class="profile-preview" id="profilePreview">👤</div>
-          <h3 id="profileName">AYNA BOOK MEMBER</h3>
-          <p>Your personal account space.</p>
-          <button class="gold-3d action-button"
-                  id="changePhotoButton">CHANGE PHOTO</button>
-          <button class="gold-3d action-button"
-                  data-action="open-account">ACCOUNT SETTINGS</button>
-        </div>
-      </section>
-
-      <!-- EDUCATION -->
-      <section class="page" id="education">
-        <h2 class="section-title">EDUCATION WORLD</h2>
-        <div class="content-panel">
-          <p>Knowledge, learning and education for everyone.</p>
-          <button class="gold-3d action-button"
-                  data-action="open-education">OPEN EDUCATION</button>
-        </div>
-      </section>
-
-      <!-- AI -->
-      <section class="page" id="ai">
-        <h2 class="section-title">AYNA AI CENTER</h2>
-        <div class="content-panel">
-          <h3>SMART AI ASSISTANT</h3>
-          <textarea id="aiPrompt"
-                    placeholder="Write your question..."></textarea>
-          <button class="gold-3d action-button" id="aiSubmit">
-            ASK AI
-          </button>
-          <div id="aiResponse" class="status-message">
-            AI service connection required.
-          </div>
-        </div>
-      </section>
-
-      <!-- SATELLITE -->
-      <section class="page" id="satellite">
-        <h2 class="section-title">SATELLITE CONNECT</h2>
-        <div class="content-panel">
-          <h3>SMART NETWORK MONITOR</h3>
-          <p>Check available internet connectivity.</p>
-          <p>Satellite provider: Not configured</p>
-          <p id="satelliteDetails">Satellite connection not verified.</p>
-          <button class="gold-3d action-button" id="satellitePageCheck">
-            CHECK CONNECTION
-          </button>
-        </div>
-      </section>
-
-      <!-- HUMANITY -->
-      <section class="page" id="humanity">
-        <h2 class="section-title">HUMANITY CONNECT</h2>
-        <div class="content-panel">
-          <p>Humanity First · Technology for Everyone</p>
-        </div>
-      </section>
-
-      <!-- NEWS -->
-      <section class="page" id="news">
-        <h2 class="section-title">WORLD NEWS</h2>
-        <div class="content-panel">
-          <p>World information and updates.</p>
-          <button class="gold-3d action-button"
-                  data-action="load-news">LOAD NEWS</button>
-        </div>
-      </section>
-
-      <!-- SAFETY -->
-      <section class="page" id="safety">
-        <h2 class="section-title">SAFETY CENTER</h2>
-        <div class="content-panel">
-          <p>Privacy, account protection and safety.</p>
-          <button class="gold-3d action-button"
-                  data-action="security-settings">SECURITY SETTINGS</button>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="bottom-navigation">
-      <button class="nav-button gold-3d active" data-page="home">
-        <span>⌂</span><strong>HOME</strong>
-      </button>
-      <button class="nav-button gold-3d" data-page="explore">
-        <span>🌍</span><strong>EXPLORE</strong>
-      </button>
-      <button class="nav-button gold-3d" data-page="create">
-        <span>＋</span><strong>CREATE</strong>
-      </button>
-      <button class="nav-button gold-3d" data-page="chat">
-        <span>▣</span><strong>CHAT</strong>
-      </button>
-      <button class="nav-button gold-3d" data-page="profile">
-        <span>👤</span><strong>PROFILE</strong>
-      </button>
-    </nav>
-
-    <!-- QR MODAL -->
-    <div class="modal" id="qrModal">
-      <div class="modal-box">
-        <button class="modal-close" id="closeQr">✕</button>
-        <h2>AYNA ACCOUNT QR</h2>
-        <div id="qrDisplay">QR SERVICE NOT CONFIGURED</div>
-        <p>Connect QR generation service to display your account QR.</p>
-      </div>
+    <div class="brand">
+      <h1>AYNA BOOK</h1>
+      <span id="connectionLabel">● CONNECTING...</span>
     </div>
 
-    <!-- TOAST -->
-    <div class="toast" id="toast"></div>
+    <button class="header-action gold-3d"
+            id="notificationButton"
+            aria-label="Notifications">
+      ♧
+    </button>
+
+  </header>
+
+  <!-- SIDE MENU -->
+
+  <aside class="side-menu" id="sideMenu">
+
+    <div class="side-brand">AYNA BOOK</div>
+
+    <button data-page="home">⌂ HOME</button>
+    <button data-page="explore">🌍 EXPLORE WORLD</button>
+    <button data-page="create">✍ CREATE POST</button>
+    <button data-page="chat">💬 MESSENGER</button>
+    <button data-page="profile">👤 MY PROFILE</button>
+    <button data-page="education">📚 EDUCATION</button>
+    <button data-page="ai">🤖 AI CENTER</button>
+    <button data-page="satellite">🛰 SATELLITE</button>
+    <button data-page="humanity">🌐 HUMANITY</button>
+    <button data-page="news">📰 WORLD NEWS</button>
+    <button data-page="safety">🛡 SAFETY CENTER</button>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="main-content">
+
+    <!-- HOME -->
+
+    <section class="page active" id="home">
+
+      <div class="hero-panel">
+
+        <h2>MY WORLD. MY STORY.</h2>
+
+        <h4>MY AYNA BOOK</h4>
+
+        <p>CONNECT · CREATE · SHARE · PROTECT</p>
+
+        <div class="hero-divider">✦ ───────── ✦</div>
+
+        <p>Humanity First · Technology for Everyone</p>
+
+      </div>
+
+      <!-- ACCOUNT -->
+
+      <div class="account-grid">
+
+        <button class="account-card gold-3d"
+                id="profilePhotoButton">
+
+          <span class="account-icon">👤</span>
+
+          <strong>PROFILE PHOTO</strong>
+
+          <small>My account picture</small>
+
+        </button>
+
+        <button class="account-card gold-3d"
+                id="qrButton">
+
+          <span class="account-icon">▦</span>
+
+          <strong>ACCOUNT QR CODE</strong>
+
+          <small>My AYNA QR</small>
+
+        </button>
+
+      </div>
+
+      <input type="file"
+             id="photoInput"
+             accept="image/jpeg,image/png,image/webp"
+             hidden>
+
+      <!-- SMART CONNECT -->
+
+      <h2 class="section-title">SMART CONNECT</h2>
+
+      <div class="network-panel">
+
+        <div class="network-grid">
+
+          <div class="network-item">
+            <small>NETWORK STATUS</small>
+            <strong id="networkStatus">CHECKING</strong>
+          </div>
+
+          <div class="network-item">
+            <small>CONNECTION TYPE</small>
+            <strong id="connectionType">UNKNOWN</strong>
+          </div>
+
+          <div class="network-item">
+            <small>NETWORK SPEED</small>
+            <strong id="networkSpeed">CHECKING</strong>
+          </div>
+
+          <div class="network-item">
+            <small>DATA SAVER</small>
+            <strong id="dataSaverStatus">NORMAL</strong>
+          </div>
+
+          <div class="network-item">
+            <small>INTERNET</small>
+            <strong id="internetStatus">CHECKING</strong>
+          </div>
+
+          <div class="network-item">
+            <small>SATELLITE STATUS</small>
+            <strong id="satelliteStatus">NOT VERIFIED</strong>
+          </div>
+
+        </div>
+
+        <p class="network-message" id="networkMessage">
+          নেটওয়ার্ক পরীক্ষা করা হচ্ছে।
+        </p>
+
+        <div class="network-actions">
+
+          <button class="gold-3d" id="refreshNetwork">
+            ↻ REFRESH NETWORK
+          </button>
+
+          <button class="gold-3d" id="checkSatellite">
+            🛰 CHECK SATELLITE
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- FEATURE GRID -->
+
+      <h2 class="section-title">AYNA BOOK FEATURES</h2>
+
+      <div class="feature-grid">
+
+        <button class="feature-card gold-3d" data-page="explore">
+          <span>🌍</span>
+          <strong>EXPLORE<br>WORLD</strong>
+          <small>Discover and learn</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="create">
+          <span>✍️</span>
+          <strong>CREATE<br>POST</strong>
+          <small>Share your story</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="chat">
+          <span>💬</span>
+          <strong>MESSENGER<br>CHAT</strong>
+          <small>Connect with people</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="profile">
+          <span>👤</span>
+          <strong>MY<br>PROFILE</strong>
+          <small>Your account space</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="education">
+          <span>📚</span>
+          <strong>EDUCATION<br>WORLD</strong>
+          <small>Knowledge for all</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="humanity">
+          <span>🛰️</span>
+          <strong>HUMANITY<br>CONNECT</strong>
+          <small>Connectivity project</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="news">
+          <span>📰</span>
+          <strong>WORLD<br>NEWS</strong>
+          <small>Information and updates</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="safety">
+          <span>🛡️</span>
+          <strong>SAFETY<br>CENTER</strong>
+          <small>Privacy and protection</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="ai">
+          <span>🤖</span>
+          <strong>AI SMART<br>CENTER</strong>
+          <small>Artificial intelligence</small>
+        </button>
+
+        <button class="feature-card gold-3d" data-page="satellite">
+          <span>🛰️</span>
+          <strong>SATELLITE<br>WORLD</strong>
+          <small>Network information</small>
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- EXPLORE -->
+
+    <section class="page" id="explore">
+
+      <h2 class="section-title">🌍 EXPLORE WORLD</h2>
+
+      <div class="content-panel">
+
+        <h3>Discover the World</h3>
+
+        <p>Explore the AYNA BOOK community.</p>
+
+        <button class="gold-3d action-button"
+                data-action="load-explore">
+          EXPLORE NOW
+        </button>
+
+        <div id="aynaExploreFeed"></div>
+
+      </div>
+
+    </section>
+
+    <!-- CREATE POST -->
+
+    <section class="page" id="create">
+
+      <div class="page-heading">
+
+        <h2>CREATE YOUR STORY</h2>
+
+        <button class="gold-3d" id="publishButton">
+          PUBLISH
+        </button>
+
+      </div>
+
+      <div class="content-panel">
+
+        <textarea id="postText"
+          maxlength="10000"
+          placeholder="What is happening in your world?"></textarea>
+
+        <div class="media-actions">
+
+          <button class="gold-3d" data-action="photo">
+            📷 PHOTO
+          </button>
+
+          <button class="gold-3d" data-action="video">
+            🎬 VIDEO
+          </button>
+
+          <button class="gold-3d" data-action="audio">
+            🎵 AUDIO
+          </button>
+
+          <button class="gold-3d" data-action="live">
+            🔴 LIVE
+          </button>
+
+        </div>
+
+        <p id="publishStatus" class="status-message"></p>
+
+      </div>
+
+    </section>
+
+    <!-- MESSENGER -->
+
+    <section class="page" id="chat">
+
+      <h2 class="section-title">MESSENGER CHAT</h2>
+
+      <div class="content-panel">
+
+        <p>Connect with friends and community.</p>
+
+        <button class="gold-3d action-button"
+                data-action="open-messenger">
+          OPEN MESSENGER
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- PROFILE -->
+
+    <section class="page" id="profile">
+
+      <h2 class="section-title">MY PROFILE</h2>
+
+      <div class="content-panel">
+
+        <div class="profile-preview" id="profilePreview">
+          👤
+        </div>
+
+        <h3 id="profileName">AYNA BOOK MEMBER</h3>
+
+        <p>Your personal account space.</p>
+
+        <button class="gold-3d action-button"
+                id="changePhotoButton">
+          CHANGE PHOTO
+        </button>
+
+        <button class="gold-3d action-button"
+                data-action="open-account">
+          ACCOUNT SETTINGS
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- EDUCATION -->
+
+    <section class="page" id="education">
+
+      <h2 class="section-title">EDUCATION WORLD</h2>
+
+      <div class="content-panel">
+
+        <p>Knowledge, learning and education for everyone.</p>
+
+        <button class="gold-3d action-button"
+                data-action="open-education">
+          OPEN EDUCATION
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- AI -->
+
+    <section class="page" id="ai">
+
+      <h2 class="section-title">AYNA AI CENTER</h2>
+
+      <div class="content-panel">
+
+        <h3>SMART AI ASSISTANT</h3>
+
+        <textarea id="aiPrompt"
+                  placeholder="Write your question..."></textarea>
+
+        <button class="gold-3d action-button" id="aiSubmit">
+          ASK AI
+        </button>
+
+        <div id="aiResponse" class="status-message">
+          AI service connection required.
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SATELLITE -->
+
+    <section class="page" id="satellite">
+
+      <h2 class="section-title">SATELLITE CONNECT</h2>
+
+      <div class="content-panel">
+
+        <h3>SMART NETWORK MONITOR</h3>
+
+        <p>Check available internet connectivity.</p>
+
+        <p>Satellite provider: Not configured</p>
+
+        <p id="satelliteDetails">
+          Satellite connection not verified.
+        </p>
+
+        <button class="gold-3d action-button"
+                id="satellitePageCheck">
+          CHECK CONNECTION
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- HUMANITY -->
+
+    <section class="page" id="humanity">
+
+      <h2 class="section-title">HUMANITY CONNECT</h2>
+
+      <div class="content-panel">
+
+        <h3>Humanity First</h3>
+
+        <p>Technology for Everyone.</p>
+
+      </div>
+
+    </section>
+
+    <!-- NEWS -->
+
+    <section class="page" id="news">
+
+      <h2 class="section-title">WORLD NEWS</h2>
+
+      <div class="content-panel">
+
+        <p>World information and updates.</p>
+
+        <button class="gold-3d action-button"
+                data-action="load-news">
+          LOAD NEWS
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- SAFETY -->
+
+    <section class="page" id="safety">
+
+      <h2 class="section-title">SAFETY CENTER</h2>
+
+      <div class="content-panel">
+
+        <p>Privacy, account protection and safety.</p>
+
+        <button class="gold-3d action-button"
+                data-action="security-settings">
+          SECURITY SETTINGS
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+
+  <nav class="bottom-navigation">
+
+    <button class="nav-button gold-3d active"
+            data-page="home">
+      <span>⌂</span>
+      <strong>HOME</strong>
+    </button>
+
+    <button class="nav-button gold-3d"
+            data-page="explore">
+      <span>🌍</span>
+      <strong>EXPLORE</strong>
+    </button>
+
+    <button class="nav-button gold-3d"
+            data-page="create">
+      <span>＋</span>
+      <strong>CREATE</strong>
+    </button>
+
+    <button class="nav-button gold-3d"
+            data-page="chat">
+      <span>▣</span>
+      <strong>CHAT</strong>
+    </button>
+
+    <button class="nav-button gold-3d"
+            data-page="profile">
+      <span>👤</span>
+      <strong>PROFILE</strong>
+    </button>
+
+  </nav>
+
+  <!-- QR MODAL -->
+
+  <div class="modal" id="qrModal">
+
+    <div class="modal-box">
+
+      <button class="modal-close" id="closeQr">
+        ✕
+      </button>
+
+      <h2>AYNA ACCOUNT QR</h2>
+
+      <div id="qrDisplay">
+        QR SERVICE NOT CONFIGURED
+      </div>
+
+      <p>QR generation service is not yet connected.</p>
+
+    </div>
 
   </div>
 
-  <!-- BASIC INTERACTION AND NETWORK STATUS -->
-  <script>
-    (() => {
-      const $ = id => document.getElementById(id);
+  <!-- TOAST -->
 
-      function notify(message) {
-        const toast = $("toast");
-        toast.textContent = message;
-        toast.classList.add("show");
-        clearTimeout(notify.timer);
-        notify.timer = setTimeout(() => toast.classList.remove("show"), 3000);
-      }
+  <div class="toast" id="toast"></div>
 
-      function sendAction(action, detail = {}) {
-        window.dispatchEvent(new CustomEvent("ayna:action", {
-          detail: { action, ...detail }
-        }));
-      }
+</div>
 
-      function navigate(page) {
-        const target = $(page);
-        if (!target || !target.classList.contains("page")) return;
+<!-- MAIN APPLICATION ENGINE -->
 
-        document.querySelectorAll(".page").forEach(p =>
-          p.classList.remove("active")
-        );
+<script type="module" src="./app.js"></script>
 
-        target.classList.add("active");
-
-        document.querySelectorAll("[data-page]").forEach(button => {
-          button.classList.toggle("active", button.dataset.page === page);
-        });
-
-        $("sideMenu").classList.remove("open");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-
-        sendAction("navigate", { page });
-      }
-
-      document.querySelectorAll("[data-page]").forEach(button => {
-        button.addEventListener("click", () => navigate(button.dataset.page));
-      });
-
-      $("menuToggle").addEventListener("click", () =>
-        $("sideMenu").classList.toggle("open")
-      );
-
-      // Network status: online does not prove satellite connectivity.
-      function refreshNetwork() {
-        const online = navigator.onLine;
-        const connection = navigator.connection ||
-                           navigator.mozConnection ||
-                           navigator.webkitConnection;
-
-        $("networkStatus").textContent = online ? "ONLINE" : "OFFLINE";
-        $("internetStatus").textContent = online ? "AVAILABLE" : "OFFLINE";
-        $("connectionLabel").textContent =
-          online ? "● INTERNET AVAILABLE" : "● OFFLINE";
-
-        $("connectionType").textContent =
-          connection?.type || connection?.effectiveType || "NOT REPORTED";
-
-        $("networkSpeed").textContent =
-          connection?.downlink
-            ? connection.downlink + " Mbps (ESTIMATED)"
-            : "NOT REPORTED";
-
-        $("networkMessage").textContent = online
-          ? "ইন্টারনেট সংযোগ পাওয়া গেছে।"
-          : "ইন্টারনেট সংযোগ পাওয়া যায়নি।";
-
-        $("satelliteStatus").textContent = "NOT VERIFIED";
-        $("dataSaverStatus").textContent =
-          connection?.saveData ? "ENABLED" : "NORMAL";
-      }
-
-      $("refreshNetwork").addEventListener("click", () => {
-        refreshNetwork();
-        notify("Network status refreshed.");
-        sendAction("refresh-network");
-      });
-
-      function checkSatellite() {
-        $("satelliteStatus").textContent = "NOT VERIFIED";
-        $("networkMessage").textContent =
-          "Satellite provider integration required. Internet status alone cannot verify satellite.";
-        $("satelliteDetails").textContent =
-          "No satellite provider API configured.";
-        notify("Satellite connection cannot yet be verified.");
-        sendAction("check-satellite");
-      }
-
-      $("checkSatellite").addEventListener("click", checkSatellite);
-      $("satellitePageCheck").addEventListener("click", checkSatellite);
-
-      window.addEventListener("online", refreshNetwork);
-      window.addEventListener("offline", refreshNetwork);
-
-      // Profile photo preview
-      $("profilePhotoButton").addEventListener("click", () =>
-        $("photoInput").click()
-      );
-      $("changePhotoButton").addEventListener("click", () =>
-        $("photoInput").click()
-      );
-
-      $("photoInput").addEventListener("change", event => {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-          notify("Select an image under 5 MB.");
-          event.target.value = "";
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-          const image = document.createElement("img");
-          image.src = reader.result;
-          image.alt = "Profile preview";
-          $("profilePreview").replaceChildren(image);
-          notify("Photo preview updated. Save it to your account separately.");
-          sendAction("profile-photo-selected", { file });
-        };
-        reader.readAsDataURL(file);
-      });
-
-      // QR modal
-      $("qrButton").addEventListener("click", () =>
-        $("qrModal").classList.add("show")
-      );
-      $("closeQr").addEventListener("click", () =>
-        $("qrModal").classList.remove("show")
-      );
-
-      $("qrModal").addEventListener("click", event => {
-        if (event.target === $("qrModal")) {
-          $("qrModal").classList.remove("show");
-        }
-      });
-
-      // Create post
-      $("publishButton").addEventListener("click", () => {
-        const content = $("postText").value.trim();
-
-        if (!content) {
-          notify("Please write something before publishing.");
-          return;
-        }
-
-        sendAction("publish-post", { content });
-        $("publishStatus").textContent =
-          "Post submitted to application handler. Database publishing requires backend integration.";
-        notify("Post action sent.");
-      });
-
-      // Feature actions
-      document.querySelectorAll("[data-action]").forEach(button => {
-        button.addEventListener("click", () => {
-          const action = button.dataset.action;
-          sendAction(action);
-          notify("Action requested: " + action);
-        });
-      });
-
-      // AI request: requires an actual AI service handler
-      $("aiSubmit").addEventListener("click", () => {
-        const prompt = $("aiPrompt").value.trim();
-        if (!prompt) {
-          notify("Please write your AI question.");
-          return;
-        }
-        $("aiResponse").textContent =
-          "AI request sent. Connect a secure AI backend to receive an answer.";
-        sendAction("ai-request", { prompt });
-      });
-
-      // Notifications
-      $("notificationButton").addEventListener("click", () => {
-        sendAction("notifications");
-        notify("Notification service integration required.");
-      });
-
-      // Optional touch swipe navigation
-      let startX = 0;
-      let startY = 0;
-      const pages = ["home", "explore", "create", "chat", "profile"];
-
-      document.addEventListener("touchstart", event => {
-        startX = event.changedTouches[0].clientX;
-        startY = event.changedTouches[0].clientY;
-      }, { passive: true });
-
-      document.addEventListener("touchend", event => {
-        const dx = event.changedTouches[0].clientX - startX;
-        const dy = event.changedTouches[0].clientY - startY;
-
-        if (Math.abs(dx) < 100 || Math.abs(dx) < Math.abs(dy)) return;
-
-        const current = pages.findIndex(p => $(p).classList.contains("active"));
-        if (current < 0) return;
-
-        const next = Math.max(0, Math.min(
-          pages.length - 1, current + (dx < 0 ? 1 : -1)
-        ));
-        if (next !== current) navigate(pages[next]);
-      }, { passive: true });
-
-      refreshNetwork();
-      window.addEventListener("load", refreshNetwork);
-    })();
-  </script>
-
-  <!-- Your existing Firebase application module -->
-  <script type="module" src="./app.js"></script>
 </body>
 </html>
