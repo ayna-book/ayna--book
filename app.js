@@ -1,10 +1,9 @@
 
-/* =========================================================
+/* =====================================================
    AYNA BOOK — CENTRAL APPLICATION ENGINE
-   File: app.js
-   Version: 3.0.0
-   Firebase SDK: Existing firebase.js configuration
-   ========================================================= */
+   Version: 4.0.0
+   Master Control Integration
+===================================================== */
 
 import {
   app,
@@ -14,25 +13,63 @@ import {
   authReady
 } from "./firebase.js";
 
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
 import { createAynaCore } from "./core-engine.js";
 import { createAynaAuthEngine } from "./auth-engine.js";
 import { createAynaUserEngine } from "./user-engine.js";
 import { createAynaDatabaseEngine } from "./database-engine.js";
 import { createAynaPostEngine } from "./post-engine.js";
 
-/* ---------------------------------------------------------
+import {
+  createAynaMasterControlEngine
+} from "./ayna-master-control-engine.js";
+
+/* =====================================================
    1. FIREBASE VALIDATION
---------------------------------------------------------- */
+===================================================== */
 
 if (!app || !auth || !database || !storage) {
-  throw new Error("AYNA: Firebase services are unavailable.");
+  throw new Error("AYNA: Firebase services unavailable.");
 }
 
-export const AYNA_APP_VERSION = "3.0.0";
+export const AYNA_APP_VERSION = "4.0.0";
 
-/* ---------------------------------------------------------
-   2. CREATE ENGINES
---------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+
+function setText(id, value) {
+  const element = $(id);
+  if (element) element.textContent = String(value ?? "");
+}
+
+/* =====================================================
+   2. TOAST
+===================================================== */
+
+let toastTimer = null;
+
+function showToast(message) {
+  const toast = $("toast");
+  if (!toast) {
+    console.info("[AYNA]", message);
+    return;
+  }
+
+  toast.textContent = String(message);
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3200);
+}
+
+/* =====================================================
+   3. CREATE ENGINES
+===================================================== */
 
 export const aynaAuth = createAynaAuthEngine({
   auth,
@@ -42,12 +79,14 @@ export const aynaAuth = createAynaAuthEngine({
 
 export const aynaCore = createAynaCore({
   auth: aynaAuth.adapter,
-  navigatorRef: typeof navigator !== "undefined" ? navigator : null,
-  eventTarget: typeof window !== "undefined" ? window : null,
+  navigatorRef: globalThis.navigator,
+  eventTarget: globalThis.window,
 
   onStateChange(state) {
-    document.documentElement.dataset.aynaPhase =
-      state.phase || "unknown";
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.aynaPhase =
+        state.phase || "unknown";
+    }
   }
 });
 
@@ -82,9 +121,79 @@ export const aynaEngines = Object.freeze({
   post: aynaPost
 });
 
-/* ---------------------------------------------------------
-   3. APPLICATION STATE
---------------------------------------------------------- */
+/* =====================================================
+   4. MASTER CONTROL ENGINE
+===================================================== */
+
+export const aynaMaster = createAynaMasterControlEngine({
+  appName: "AYNA BOOK",
+  version: "1.1.0",
+  getCoreState: () => aynaCore.getState(),
+
+  services: {
+    auth,
+    database,
+    storage
+  }
+});
+
+aynaMaster.registerEngine(
+  "core",
+  aynaCore,
+  ["start", "stop", "getState", "subscribe"]
+);
+
+aynaMaster.registerEngine(
+  "auth",
+  aynaAuth,
+  [
+    "initialize",
+    "register",
+    "login",
+    "logout",
+    "getCurrentUser",
+    "observeAuth"
+  ]
+);
+
+aynaMaster.registerEngine(
+  "user",
+  aynaUser,
+  [
+    "createProfile",
+    "ensureProfile",
+    "getProfile",
+    "updateProfileName"
+  ]
+);
+
+aynaMaster.registerEngine(
+  "database",
+  aynaDatabase,
+  [
+    "readMyProfile",
+    "readPosts",
+    "readPost",
+    "updateMyProfileName"
+  ]
+);
+
+aynaMaster.registerEngine(
+  "post",
+  aynaPost,
+  [
+    "createPost",
+    "getFeed",
+    "getPost",
+    "editPost",
+    "deletePost",
+    "observeFeed"
+  ]
+);
+
+/* =====================================================
+   5. APPLICATION STATE
+===================================================== */
 
 const startup = {
   ready: false,
@@ -93,91 +202,45 @@ const startup = {
   startedAt: null
 };
 
-const $ = id => document.getElementById(id);
-
-function setText(id, value) {
-  const element = $(id);
-  if (element) element.textContent = String(value);
-}
-
-function showToast(message) {
-  const toast = $("toast");
-  if (!toast) return;
-
-  toast.textContent = String(message);
-  toast.classList.add("show");
-
-  clearTimeout(showToast.timer);
-
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3200);
-}
-
-/* ---------------------------------------------------------
-   4. VALIDATE ENGINE METHODS
---------------------------------------------------------- */
+/* =====================================================
+   6. ENGINE VALIDATION
+===================================================== */
 
 function validateEngines() {
-  const required = {
-    auth: [
-      "initialize",
-      "register",
-      "login",
-      "logout",
-      "getCurrentUser"
-    ],
-    user: [
-      "createProfile",
-      "getProfile",
-      "ensureProfile"
-    ],
-    database: [
-      "readMyProfile",
-      "readPosts",
-      "readPost"
-    ],
-    post: [
-      "createPost",
-      "getFeed",
-      "editPost",
-      "deletePost"
-    ]
-  };
+  const report = aynaMaster.runDiagnostics({
+    documentRef: null
+  });
 
-  for (const [engineName, methods] of Object.entries(required)) {
-    const engine = aynaEngines[engineName];
+  const failed = report.engines.filter(
+    item => !item.healthy
+  );
 
-    if (!engine) {
-      throw new Error("Missing engine: " + engineName);
-    }
-
-    for (const method of methods) {
-      if (typeof engine[method] !== "function") {
-        throw new Error(
-          `Missing method: ${engineName}.${method}`
-        );
-      }
-    }
+  if (failed.length) {
+    throw new Error(
+      "AYNA Engine validation failed: " +
+      failed.map(item => item.name).join(", ")
+    );
   }
 
   return true;
 }
 
-/* ---------------------------------------------------------
-   5. STARTUP
---------------------------------------------------------- */
+/* =====================================================
+   7. STARTUP
+===================================================== */
 
 export const aynaReady = (async () => {
   startup.starting = true;
 
   try {
-    console.info("[AYNA] Starting application...");
+    console.info("[AYNA] Starting...");
 
     await authReady;
+
     validateEngines();
 
     await aynaAuth.initialize();
+
     await aynaCore.start();
 
     startup.ready = true;
@@ -185,13 +248,18 @@ export const aynaReady = (async () => {
     startup.error = null;
     startup.startedAt = new Date().toISOString();
 
-    document.documentElement.dataset.aynaStatus = "ready";
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.aynaStatus = "ready";
+    }
 
-    console.info("[AYNA] Application ready.");
+    const report = aynaMaster.start();
+
+    console.info("[AYNA MASTER] Diagnostics:", report);
 
     return {
       success: true,
-      version: AYNA_APP_VERSION
+      version: AYNA_APP_VERSION,
+      diagnostics: report
     };
 
   } catch (error) {
@@ -199,17 +267,18 @@ export const aynaReady = (async () => {
     startup.starting = false;
     startup.error = error;
 
-    document.documentElement.dataset.aynaStatus = "error";
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.aynaStatus = "error";
+    }
 
     console.error("[AYNA] Startup failed:", error);
-
     throw error;
   }
 })();
 
-/* ---------------------------------------------------------
-   6. STATUS API
---------------------------------------------------------- */
+/* =====================================================
+   8. STATUS API
+===================================================== */
 
 export function getAynaAppStatus() {
   return {
@@ -223,24 +292,25 @@ export function getAynaAppStatus() {
   };
 }
 
-/* ---------------------------------------------------------
-   7. NETWORK CHECK
---------------------------------------------------------- */
+/* =====================================================
+   9. NETWORK CHECK
+===================================================== */
 
 export async function refreshNetworkDisplay() {
   setText("networkStatus", "CHECKING");
   setText("internetStatus", "CHECKING");
 
+  const nav = globalThis.navigator;
   const connection =
-    navigator.connection ||
-    navigator.mozConnection ||
-    navigator.webkitConnection ||
+    nav?.connection ||
+    nav?.mozConnection ||
+    nav?.webkitConnection ||
     null;
 
   let reachable = false;
   let ping = null;
 
-  const start = performance.now();
+  const startedAt = performance.now();
   const controller = new AbortController();
 
   const timer = setTimeout(
@@ -257,29 +327,23 @@ export async function refreshNetworkDisplay() {
     });
 
     reachable = response.ok;
-    ping = Math.round(performance.now() - start);
+    ping = Math.round(performance.now() - startedAt);
 
-  } catch (error) {
+  } catch {
     reachable = false;
 
   } finally {
     clearTimeout(timer);
   }
 
-  const online = navigator.onLine && reachable;
+  const online = Boolean(nav?.onLine && reachable);
 
   setText("networkStatus", online ? "ONLINE" : "NOT VERIFIED");
-
-  setText(
-    "internetStatus",
-    online ? "SERVER REACHABLE" : "UNAVAILABLE"
-  );
+  setText("internetStatus", online ? "SERVER REACHABLE" : "UNAVAILABLE");
 
   setText(
     "connectionType",
-    connection?.effectiveType ||
-    connection?.type ||
-    "NOT REPORTED"
+    connection?.effectiveType || connection?.type || "NOT REPORTED"
   );
 
   setText(
@@ -304,22 +368,21 @@ export async function refreshNetworkDisplay() {
   setText(
     "networkMessage",
     online
-      ? `AYNA সার্ভারে সংযোগ পাওয়া গেছে। আনুমানিক Ping: ${ping} ms।`
-      : "AYNA সার্ভারে সংযোগ পাওয়া যায়নি। Internet পরীক্ষা করুন।"
+      ? `AYNA সার্ভারে সংযোগ পাওয়া গেছে। Ping: ${ping} ms।`
+      : "AYNA সার্ভারে সংযোগ যাচাই করা যায়নি।"
   );
 
   return { online, reachable, ping };
 }
 
-/* ---------------------------------------------------------
-   8. PAGE NAVIGATION
---------------------------------------------------------- */
+/* =====================================================
+   10. PAGE NAVIGATION
+===================================================== */
 
 function navigatePage(page) {
   const target = $(page);
 
   if (!target || !target.classList.contains("page")) {
-    console.warn("[AYNA] Page not found:", page);
     showToast("এই পেজ পাওয়া যায়নি।");
     return false;
   }
@@ -347,9 +410,9 @@ function navigatePage(page) {
   return true;
 }
 
-/* ---------------------------------------------------------
-   9. SATELLITE STATUS
---------------------------------------------------------- */
+/* =====================================================
+   11. SATELLITE STATUS
+===================================================== */
 
 function checkSatellite() {
   setText("satelliteStatus", "NOT VERIFIED");
@@ -361,17 +424,15 @@ function checkSatellite() {
 
   setText(
     "networkMessage",
-    "সাধারণ Internet পরীক্ষা করা যায়; Starlink সক্রিয় করা যায় না।"
+    "সাধারণ Internet পরীক্ষা করা যায়; Starlink চালু করা যায় না।"
   );
 
-  showToast(
-    "Satellite পরিষেবা Provider-এর মাধ্যমে যাচাই করতে হবে।"
-  );
+  showToast("Satellite Provider-এর মাধ্যমে সংযোগ যাচাই করতে হবে।");
 }
 
-/* ---------------------------------------------------------
-   10. EXPLORE FEED
---------------------------------------------------------- */
+/* =====================================================
+   12. EXPLORE FEED
+===================================================== */
 
 async function loadExplore() {
   await aynaReady;
@@ -383,15 +444,17 @@ async function loadExplore() {
   const posts = await aynaPost.getFeed({ limit: 20 });
 
   const panel = $("aynaExploreFeed");
-  if (!panel) return;
+  if (!panel) {
+    throw new Error("Explore Feed HTML পাওয়া যায়নি।");
+  }
 
   panel.replaceChildren();
 
-  if (!Array.isArray(posts) || posts.length === 0) {
+  if (!posts.length) {
     const empty = document.createElement("p");
     empty.textContent = "এখনো কোনো পোস্ট পাওয়া যায়নি।";
     panel.append(empty);
-    return;
+    return [];
   }
 
   posts.forEach(post => {
@@ -409,11 +472,13 @@ async function loadExplore() {
   });
 
   showToast(`${posts.length}টি পোস্ট পাওয়া গেছে।`);
+
+  return posts;
 }
 
-/* ---------------------------------------------------------
-   11. PUBLISH TEXT POST
---------------------------------------------------------- */
+/* =====================================================
+   13. TEXT POST
+===================================================== */
 
 async function publishPost() {
   const button = $("publishButton");
@@ -441,7 +506,7 @@ async function publishPost() {
       text: content
     });
 
-    if (input) input.value = "";
+    input.value = "";
 
     if (status) {
       status.textContent = "পোস্ট প্রকাশ সফল হয়েছে।";
@@ -449,40 +514,39 @@ async function publishPost() {
 
     showToast("পোস্ট প্রকাশিত হয়েছে।");
 
-    console.info("[AYNA] Post created:", result);
+    console.info("[AYNA] Post:", result);
+
+    return result;
 
   } catch (error) {
-    console.error("[AYNA] Publish error:", error);
-
     if (status) {
       status.textContent = error.message || "পোস্ট প্রকাশ হয়নি।";
     }
 
     showToast(error.message || "পোস্ট প্রকাশ করা যায়নি।");
+    throw error;
 
   } finally {
     if (button) button.disabled = false;
   }
 }
 
-/* ---------------------------------------------------------
-   12. MEDIA PREVIEW
-   This selects and previews local files only.
-   It does NOT upload them to Firebase Storage.
---------------------------------------------------------- */
+/* =====================================================
+   14. MEDIA PREVIEW
+   Preview only — not Firebase upload.
+===================================================== */
 
 let selectedMediaType = null;
 let previewObjectURL = null;
 
 function openMediaPicker(type) {
   if (type === "live") {
-    showToast(
-      "Live Video চালাতে Streaming Server ও Token API প্রয়োজন।"
-    );
+    showToast("Live Video-এর জন্য Streaming Server ও Token API প্রয়োজন।");
     return;
   }
 
   const input = $("mediaInput");
+
   if (!input) {
     showToast("Media input পাওয়া যায়নি।");
     return;
@@ -503,7 +567,7 @@ function openMediaPicker(type) {
 
 function renderMediaPreview(file) {
   const preview = $("mediaPreview");
-  if (!preview) return;
+  if (!preview || !file) return;
 
   if (previewObjectURL) {
     URL.revokeObjectURL(previewObjectURL);
@@ -547,10 +611,12 @@ function renderMediaPreview(file) {
   if (selectedMediaType === "photo") {
     media = document.createElement("img");
     media.alt = "Selected photo preview";
+
   } else if (selectedMediaType === "video") {
     media = document.createElement("video");
     media.controls = true;
     media.playsInline = true;
+
   } else {
     media = document.createElement("audio");
     media.controls = true;
@@ -562,9 +628,9 @@ function renderMediaPreview(file) {
   showToast("Media Preview তৈরি হয়েছে। Upload এখনো সংযুক্ত নয়।");
 }
 
-/* ---------------------------------------------------------
-   13. PROFILE PHOTO PREVIEW
---------------------------------------------------------- */
+/* =====================================================
+   15. PROFILE PHOTO PREVIEW
+===================================================== */
 
 function previewProfilePhoto(file) {
   if (!file) return;
@@ -598,69 +664,52 @@ function previewProfilePhoto(file) {
   };
 
   reader.onerror = () => {
-    showToast("ছবি পড়া যায়নি। আবার চেষ্টা করুন।");
+    showToast("ছবি পড়া যায়নি।");
   };
 
   reader.readAsDataURL(file);
 }
 
-/* ---------------------------------------------------------
-   14. ACTION HANDLER
---------------------------------------------------------- */
+/* =====================================================
+   16. ACTION HANDLERS
+===================================================== */
 
 async function handleAction(action) {
-  try {
-    switch (action) {
+  switch (action) {
+    case "load-explore":
+      return loadExplore();
 
-      case "load-explore":
-        await loadExplore();
-        break;
+    case "open-messenger":
+      setText("chatStatus", "Messaging Backend এখনো সংযুক্ত হয়নি।");
+      showToast("Messenger Backend প্রয়োজন।");
+      return false;
 
-      case "open-messenger":
-        setText(
-          "chatStatus",
-          "Messaging Backend এখনো সংযুক্ত হয়নি।"
-        );
-        showToast("Messenger Backend প্রয়োজন।");
-        break;
+    case "load-news":
+      setText("newsStatus", "News API এখনো সংযুক্ত হয়নি।");
+      showToast("News API প্রয়োজন।");
+      return false;
 
-      case "load-news":
-        setText(
-          "newsStatus",
-          "News API এখনো সংযুক্ত হয়নি।"
-        );
-        showToast("News API প্রয়োজন।");
-        break;
+    case "open-account":
+      showToast("Account Settings পেজ এখনো তৈরি হয়নি।");
+      return false;
 
-      case "open-account":
-        showToast("Account Settings পেজ এখনো তৈরি হয়নি।");
-        break;
+    case "security-settings":
+      setText("securityStatus", "Security Settings Backend প্রয়োজন।");
+      showToast("Security service সংযুক্ত হয়নি।");
+      return false;
 
-      case "security-settings":
-        setText(
-          "securityStatus",
-          "Security Settings Backend প্রয়োজন।"
-        );
-        showToast("Security service সংযুক্ত হয়নি।");
-        break;
+    case "notifications":
+      showToast("Notification service এখনো সংযুক্ত হয়নি।");
+      return false;
 
-      case "notifications":
-        showToast("Notification service এখনো সংযুক্ত হয়নি।");
-        break;
-
-      default:
-        showToast("এই Action এখনো তৈরি করা হয়নি।");
-    }
-
-  } catch (error) {
-    console.error("[AYNA] Action error:", action, error);
-    showToast(error.message || "কাজটি সম্পন্ন হয়নি।");
+    default:
+      throw new Error("Action পাওয়া যায়নি: " + action);
   }
 }
 
-/* ---------------------------------------------------------
-   15. PROFILE STATUS
---------------------------------------------------------- */
+/* =====================================================
+   17. PROFILE STATUS
+===================================================== */
 
 async function updateProfileStatus() {
   try {
@@ -692,9 +741,29 @@ async function updateProfileStatus() {
   }
 }
 
-/* ---------------------------------------------------------
-   16. UI INITIALIZATION
---------------------------------------------------------- */
+/* =====================================================
+   18. REGISTER MASTER ACTIONS
+===================================================== */
+
+const masterActionNames = [
+  "load-explore",
+  "open-messenger",
+  "load-news",
+  "open-account",
+  "security-settings",
+  "notifications"
+];
+
+for (const action of masterActionNames) {
+  aynaMaster.registerAction(
+    action,
+    () => handleAction(action)
+  );
+}
+
+/* =====================================================
+   19. UI INITIALIZATION
+===================================================== */
 
 function initializeUI() {
   if (document.documentElement.dataset.aynaUIReady === "true") {
@@ -734,7 +803,7 @@ function initializeUI() {
 
   $("refreshNetwork")?.addEventListener("click", async () => {
     const button = $("refreshNetwork");
-    button.disabled = true;
+    if (button) button.disabled = true;
 
     try {
       const result = await refreshNetworkDisplay();
@@ -746,7 +815,7 @@ function initializeUI() {
       );
 
     } finally {
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
   });
 
@@ -788,7 +857,13 @@ function initializeUI() {
 
   /* PUBLISH */
 
-  $("publishButton")?.addEventListener("click", publishPost);
+  $("publishButton")?.addEventListener("click", async () => {
+    try {
+      await publishPost();
+    } catch (error) {
+      console.error("[AYNA] Publish:", error);
+    }
+  });
 
   /* QR MODAL */
 
@@ -798,16 +873,16 @@ function initializeUI() {
     showToast("QR Generator এখনো সংযুক্ত নয়।");
   });
 
+  function closeQrModal() {
+    $("qrModal")?.classList.remove("show");
+    $("qrModal")?.setAttribute("aria-hidden", "true");
+  }
+
   $("closeQr")?.addEventListener("click", closeQrModal);
 
   $("qrModal")?.addEventListener("click", event => {
     if (event.target === $("qrModal")) closeQrModal();
   });
-
-  function closeQrModal() {
-    $("qrModal")?.classList.remove("show");
-    $("qrModal")?.setAttribute("aria-hidden", "true");
-  }
 
   /* AI */
 
@@ -830,16 +905,35 @@ function initializeUI() {
   /* DATA ACTIONS */
 
   document.querySelectorAll("[data-action]").forEach(button => {
-    button.addEventListener("click", () => {
-      handleAction(button.dataset.action);
+    const action = button.dataset.action;
+
+    button.dataset.masterAction = action;
+
+    button.addEventListener("click", async () => {
+      try {
+        await aynaMaster.runAction(action);
+      } catch (error) {
+        console.error("[AYNA MASTER]", error);
+        showToast(error.message || "কাজটি সম্পন্ন হয়নি।");
+      }
     });
   });
 
-  /* NOTIFICATION */
+  /* NOTIFICATIONS */
 
-  $("notificationButton")?.addEventListener("click", () => {
-    handleAction("notifications");
-  });
+  const notificationButton = $("notificationButton");
+
+  if (notificationButton) {
+    notificationButton.dataset.masterAction = "notifications";
+
+    notificationButton.addEventListener("click", async () => {
+      try {
+        await aynaMaster.runAction("notifications");
+      } catch (error) {
+        showToast(error.message || "Notification কাজ করেনি।");
+      }
+    });
+  }
 
   /* LOGOUT */
 
@@ -869,21 +963,27 @@ function initializeUI() {
     }
   });
 
+  /* AUTH OBSERVER */
+
+  onAuthStateChanged(auth, () => {
+    updateProfileStatus();
+  });
+
   /* INITIAL STATUS */
 
   refreshNetworkDisplay();
   updateProfileStatus();
 
-  if (auth.onAuthStateChanged) {
-    auth.onAuthStateChanged(() => {
-      updateProfileStatus();
-    });
-  }
+  /* MASTER BUTTON AUDIT */
+
+  const report = aynaMaster.runDiagnostics();
+
+  console.info("[AYNA MASTER] UI audit:", report.buttons);
 }
 
-/* ---------------------------------------------------------
-   17. PUBLIC AYNA API
---------------------------------------------------------- */
+/* =====================================================
+   20. PUBLIC AYNA API
+===================================================== */
 
 export const AYNA = Object.freeze({
   app,
@@ -896,11 +996,13 @@ export const AYNA = Object.freeze({
   user: aynaUser,
   databaseEngine: aynaDatabase,
   post: aynaPost,
+  master: aynaMaster,
 
   engines: aynaEngines,
   ready: aynaReady,
 
   status: getAynaAppStatus,
+  diagnostics: () => aynaMaster.runDiagnostics(),
   refreshNetwork: refreshNetworkDisplay,
 
   logout: () => aynaAuth.logout()
@@ -910,18 +1012,20 @@ if (typeof window !== "undefined") {
   window.AYNA = AYNA;
 }
 
-/* ---------------------------------------------------------
-   18. BOOT
---------------------------------------------------------- */
+/* =====================================================
+   21. BOOT
+===================================================== */
 
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initializeUI,
-    { once: true }
-  );
-} else {
-  initializeUI();
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeUI,
+      { once: true }
+    );
+  } else {
+    initializeUI();
+  }
 }
 
 aynaReady
@@ -931,7 +1035,9 @@ aynaReady
   })
   .catch(error => {
     console.error("[AYNA] Startup failed:", error);
-    showToast("AYNA চালু হতে সমস্যা হয়েছে। Firebase ও Console পরীক্ষা করুন।");
+    showToast(
+      "AYNA চালু হতে সমস্যা হয়েছে। Firebase ও Console পরীক্ষা করুন।"
+    );
   });
 
 /* END AYNA BOOK APPLICATION */
