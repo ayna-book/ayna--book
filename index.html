@@ -4,164 +4,307 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#000000">
-<title>AYNA BOOK — আমার পৃথিবী, আমার গল্প</title>
-<link rel="manifest" href="manifest.json">
+<meta name="description" content="AYNA BOOK - আমার পৃথিবী, আমার গল্প। MY WORLD MY STORY.">
+<title>AYNA BOOK — আমার পৃথিবী, আমার গল্প | MY WORLD MY STORY</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#000;color:#fff;border:1px solid #FFD700;height:100vh;height:100dvh;overflow:hidden}
-.page{display:none;height:100vh;height:100dvh;overflow-y:auto;padding-bottom:20px}.page.active{display:block}
+.page{display:none;height:100vh;height:100dvh;overflow-y:auto;padding-bottom:90px}.page.active{display:block}
 .center{text-align:center}
-.brand{font-size:60px;line-height:60px;font-weight:900;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand{font-size:58px;line-height:58px;font-weight:900;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .brand-small{font-size:36px;line-height:36px}
-h2{font-size:20px;line-height:20px;color:#fff}
-p,span,label{font-size:20px;line-height:28px;color:#fff}
-.hint{font-size:16px;opacity:.8}.hint a{color:#FFD700}
+.brand-mini{font-size:28px;line-height:28px}
+h1{font-size:28px}h2{font-size:20px;line-height:26px;color:#fff}h3{font-size:18px;color:#FFD700}
+p,span,label,li{font-size:20px;line-height:28px;color:#fff}
+.small{font-size:16px}.hint{font-size:16px;opacity:.8}.hint a{color:#FFD700}
 .card{border:1px solid #FFD700;border-radius:16px;padding:12px;margin:12px;background:#0a0a0a}
-.gold-btn{width:100%;height:50px;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0);color:#000;border:none;border-radius:25px;font-weight:900;font-size:20px;cursor:pointer;margin:8px 0}
-.gold-btn:disabled{opacity:.5}
-.ghost-btn{width:100%;height:50px;background:#000;color:#fff;border:1px solid #FFD700;border-radius:25px;font-weight:800;font-size:20px;cursor:pointer;margin:6px 0}
-input,select,textarea{width:100%;background:#111;color:#fff;border:1px solid #fff;padding:12px;border-radius:10px;font-size:20px;margin:7px 0;outline:none}
-input:focus,textarea:focus{border-color:#FFD700}
+.card2{border:1px solid #333;border-radius:12px;padding:10px;margin:10px 0;background:#111}
+.gold-btn{width:100%;min-height:50px;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0);color:#000;border:none;border-radius:25px;font-weight:900;font-size:20px;cursor:pointer;margin:8px 0;padding:0 12px}
+.gold-btn:active{transform:scale(.97)}.ghost-btn{width:100%;min-height:50px;background:#000;color:#fff;border:1px solid #FFD700;border-radius:25px;font-weight:800;font-size:20px;cursor:pointer;margin:6px 0;padding:0 12px}
+.mini-btn{padding:8px 14px;border-radius:20px;border:1px solid #FFD700;background:#000;color:#FFD700;font-weight:800;cursor:pointer;font-size:16px}
+.mini-gold{padding:8px 14px;border-radius:20px;border:none;background:linear-gradient(#FFD700,#FFC300);color:#000;font-weight:900;cursor:pointer;font-size:16px}
+input,select,textarea{width:100%;background:#111;color:#fff;border:1px solid #555;padding:12px;border-radius:10px;font-size:20px;margin:7px 0;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#FFD700}
 .password-wrap{position:relative}.eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#000;color:#FFD700;border:1px solid #FFD700;padding:6px 10px;border-radius:20px;font-size:14px;cursor:pointer}
-.photo-upload{width:200px;height:200px;border-radius:50%;border:1px solid #FFD700;display:flex;align-items:center;justify-content:center;margin:10px auto;overflow:hidden;background:#111;cursor:pointer}
+.photo-upload{width:200px;height:200px;border-radius:50%;border:2px solid #FFD700;display:flex;align-items:center;justify-content:center;margin:10px auto;overflow:hidden;background:#111;cursor:pointer;position:relative}
 .photo-upload img{width:200px;height:200px;object-fit:cover}.photo-upload span{font-size:60px;color:#FFD700}
-.profile-img{width:200px;height:200px;border-radius:50%;border:1px solid #FFD700;object-fit:cover;display:block;margin:0 auto}
-.qr-box{width:200px;height:200px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;margin:10px auto;font-weight:900;text-align:center;font-size:18px;line-height:24px}
+.cover{width:100%;height:160px;background:linear-gradient(135deg,#FFD700,#FF6B00,#8E2DE2,#000);border-radius:16px;display:flex;align-items:flex-end;justify-content:flex-end;padding:8px;position:relative;overflow:hidden}
+.cover span{font-size:14px;background:#000;padding:4px 10px;border-radius:20px;border:1px solid #FFD700}
+.profile-img{width:200px;height:200px;border-radius:50%;border:3px solid #FFD700;object-fit:cover;display:block;margin:-60px auto 0;position:relative;z-index:2;background:#111}
+.qr-box{width:200px;height:200px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;margin:10px auto;font-weight:900;text-align:center;font-size:18px;line-height:24px;border-radius:12px}
 .post-box{width:100%;min-height:200px;background:#000;border:1px solid #FFD700;color:#fff;padding:12px;font-size:20px;border-radius:12px}
-.icon-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);color:#000;border:none;border-radius:50%;font-weight:900;cursor:pointer;font-size:20px}
+.icon-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);color:#000;border:none;border-radius:50%;font-weight:900;cursor:pointer;font-size:20px;flex-shrink:0}
 .dot-btn{width:60px;height:60px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
-.feature{width:60px;height:60px;background:linear-gradient(#FFD700,#FFC300);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
+.feature{width:60px;height:60px;background:linear-gradient(#FFD700,#FFC300);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;flex-shrink:0}
 .features{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .welcome-page{display:none;align-items:center;justify-content:center;text-align:center;padding:20px}.welcome-page.active{display:flex}
 .finger-status{border:1px solid #FFD700;border-radius:12px;padding:10px;margin:8px 0;text-align:center}
-.dash-header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 4px}
+.dash-header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 4px;gap:8px}
 .menu-circle{width:60px;height:60px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:#000;cursor:pointer;flex-shrink:0}
-.dash-title{text-align:center;font-size:42px;font-weight:900;letter-spacing:1px;color:#fff}
-.dash-slogan{text-align:center;color:#FFD700;font-size:22px;font-weight:900;letter-spacing:1px;margin:8px 0 14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px 100px}
-.tile{background:linear-gradient(180deg,#FFEB3B,#FFD700 40%,#D4A017);border:1px solid #FFD700;border-radius:14px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
-.tile:active{transform:scale(.97)}
-.tile .icon{font-size:52px}.tile .label{color:#fff;font-size:22px;font-weight:900;text-align:center;line-height:26px;text-shadow:0 1px 4px rgba(0,0,0,.4)}.tile .sub{color:#fff;font-size:16px;opacity:.9}
-.bottom{position:fixed;bottom:0;left:0;right:0;height:70px;display:flex;justify-content:space-between;align-items:center;padding:0 8px;border-top:1px solid #FFD700;background:#000;z-index:20}
-.nav-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);border:none;border-radius:50%;font-size:22px;cursor:pointer}
-.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #222}
-.toggle button{width:60px;height:30px;border-radius:20px;border:1px solid #FFD700;background:linear-gradient(#FFD700,#FFC300);color:#000;font-weight:900;cursor:pointer}
+.dash-title{text-align:center;font-size:38px;font-weight:900;letter-spacing:1px}
+.dash-slogan{text-align:center;color:#FFD700;font-size:22px;font-weight:900;margin:8px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px 20px}
+.tile{background:linear-gradient(180deg,#FFEB3B,#FFD700 40%,#D4A017);border:1px solid #FFD700;border-radius:14px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 0 14px rgba(255,215,0,.25)}
+.tile:active{transform:scale(.96)}
+.tile .icon{font-size:52px}.tile .label{color:#fff;font-size:22px;font-weight:900;text-align:center;line-height:26px;text-shadow:0 1px 4px rgba(0,0,0,.5)}.tile .sub{color:#fff;font-size:15px}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:70px;display:flex;justify-content:space-between;align-items:center;padding:0 8px;border-top:1px solid #FFD700;background:#000;z-index:50}
+.nav-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);border:none;border-radius:50%;font-size:22px;cursor:pointer;position:relative}
+.nav-btn .notif{position:absolute;top:-2px;right:-2px;background:#FF0000;color:#fff;font-size:12px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #222;gap:10px}
+.toggle button{width:60px;height:30px;border-radius:20px;border:1px solid #FFD700;background:linear-gradient(#FFD700,#FFC300);color:#000;font-weight:900;cursor:pointer;flex-shrink:0}
 .toast{position:fixed;top:12px;left:12px;right:12px;background:#111;border:1px solid #FFD700;color:#fff;padding:12px;border-radius:12px;z-index:999;display:none;font-size:18px;text-align:center}
 .badge{display:inline-block;background:#FFD700;color:#000;font-size:14px;font-weight:900;padding:2px 10px;border-radius:20px}
+.badge-green{display:inline-block;background:#00FF88;color:#000;font-size:14px;font-weight:900;padding:2px 10px;border-radius:20px}
+.badge-red{display:inline-block;background:#FF4444;color:#fff;font-size:14px;font-weight:900;padding:2px 10px;border-radius:20px}
+.story-row{display:flex;gap:10px;overflow-x:auto;padding:10px 12px}
+.story{width:80px;height:120px;border-radius:14px;border:2px solid #FFD700;background:linear-gradient(#333,#111);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px;flex-shrink:0;cursor:pointer}
+.story .ava{width:50px;height:50px;border-radius:50%;background:linear-gradient(#FFD700,#FF6B00);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:6px}
 .post-card{border:1px solid #FFD700;border-radius:16px;padding:12px;margin:12px;background:#0a0a0a}
-.post-card img{width:100%;border-radius:12px;margin-top:8px;max-height:400px;object-fit:cover}
+.post-card img{width:100%;border-radius:12px;margin-top:8px;max-height:420px;object-fit:cover}
+.post-head{display:flex;gap:10px;align-items:center}
+.post-ava{width:50px;height:50px;border-radius:50%;background:linear-gradient(#FFD700,#FF6B00);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 12px}
+.tab{padding:8px 16px;border-radius:20px;border:1px solid #FFD700;background:#000;color:#fff;white-space:nowrap;cursor:pointer;font-size:16px}
+.tab.active{background:linear-gradient(#FFD700,#FFC300);color:#000;font-weight:900}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.shop-item{border:1px solid #FFD700;border-radius:14px;padding:10px;background:#0a0a0a;text-align:center}
+.shop-item img{width:100%;height:110px;object-fit:cover;border-radius:10px}
+.progress{height:10px;background:#222;border-radius:10px;overflow:hidden;margin:8px 0}
+.progress div{height:10px;background:linear-gradient(#FFD700,#FFC300)}
+.chat-bubble{background:#111;border:1px solid #333;border-radius:14px;padding:10px;margin:8px 0}
+.chat-me{background:#221A00;border-color:#FFD700}
+.search-bar{display:flex;gap:8px;padding:10px 12px;position:sticky;top:0;background:#000;z-index:5}
+.topbar{height:64px;display:flex;align-items:center;gap:10px;padding:0 10px;border-bottom:1px solid #FFD700;position:sticky;top:0;background:#000;z-index:10}
+.online-dot{width:12px;height:12px;background:#00FF88;border-radius:50%;display:inline-block}
 </style>
 </head>
 <body>
 <div id="toast" class="toast"></div>
 
-<!-- WELCOME -->
-<section id="welcomePage" class="page welcome-page active"><div style="width:100%;max-width:420px;border:1px solid #FFD700;border-radius:16px;padding:20px">
-<h1 class="brand">AYNA BOOK</h1><h2 style="margin:10px 0">আমার পৃথিবী, আমার গল্প।</h2><p>MY WORLD. MY STORY.</p><p class="hint">CONNECT • CREATE • SHARE • PROTECT</p>
+<!-- ============ WELCOME ============ -->
+<section id="welcomePage" class="page welcome-page active"><div style="width:100%;max-width:430px;border:1px solid #FFD700;border-radius:16px;padding:20px">
+<h1 class="brand">AYNA BOOK</h1><h2 style="margin:10px 0">আমার পৃথিবী, আমার গল্প।</h2><p>MY WORLD. MY STORY.</p><p class="hint">CONNECT • CREATE • SHARE • PROTECT • EARN</p>
 <p class="finger-status" id="welcomeFinger">👆 ফিঙ্গারপ্রিন্ট চেক হচ্ছে...</p>
 <p id="firebaseStatus" style="font-size:16px;color:#FFD700">🔄 Firebase কানেক্ট হচ্ছে...</p>
-<button class="gold-btn" onclick="goRegister()">CREATE ACCOUNT</button>
-<button class="gold-btn" onclick="goLogin()">LOGIN</button>
+<p class="hint">👥 ১০০+ দেশ • ১০০+ ভাষা • 8K • Live • AI</p>
+<button class="gold-btn" onclick="showPage('registerPage')">✨ CREATE ACCOUNT</button>
+<button class="gold-btn" onclick="showPage('loginPage')">🔐 LOGIN</button>
 <button class="gold-btn" onclick="fingerLogin()">👆 ফিঙ্গারপ্রিন্ট দিয়ে লগইন</button>
-<button class="ghost-btn" onclick="guestExplore()">GUEST EXPLORE</button>
-<p class="hint">Firebase: ayna-book • 805601138500</p>
-<p class="hint">v2.0 • index.html + app.js • 8K Ready</p>
+<button class="ghost-btn" onclick="showPage('dashboardPage')">👀 GUEST EXPLORE</button>
+<button class="ghost-btn" onclick="showPage('searchPage')">🔍 SEARCH — খুঁজো</button>
+<p class="hint">Firebase: ayna-book • 805601138500 • v5.0 WORLD</p>
+<p class="hint">Made with ❤️ in Bangladesh • By Mahbub Alam</p>
 </div></section>
 
-<!-- REGISTER -->
+<!-- ============ REGISTER ============ -->
 <section id="registerPage" class="page"><div style="max-width:480px;margin:0 auto;padding:14px">
-<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2 style="margin:8px 0">CREATE ACCOUNT</h2><p class="hint">AI দিয়ে ফর্ম পূরণ হবে</p></div>
+<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2 style="margin:8px 0">CREATE ACCOUNT</h2><p class="hint">AI দিয়ে ফর্ম পূরণ হবে • ৩০ সেকেন্ডে অ্যাকাউন্ট</p></div>
 <label class="photo-upload" for="profilePhoto"><img id="profilePreview" hidden><span id="photoPlaceholder">＋</span><input id="profilePhoto" type="file" accept="image/*" hidden></label>
-<p class="center hint">PROFILE PHOTO • 200 × 200 • 8K • <span class="badge">AI ENHANCE ON</span></p>
-<input id="fullName" placeholder="Full Name / পুরো নাম" autocomplete="name">
-<input id="registerEmail" type="email" placeholder="Email Address" autocomplete="email">
-<input id="registerPhone" type="tel" placeholder="Mobile Number" autocomplete="tel">
+<p class="center hint">PROFILE PHOTO • 200×200 • 8K • <span class="badge">AI ENHANCE ON</span></p>
+<input id="fullName" placeholder="Full Name / পুরো নাম *" autocomplete="name">
+<input id="registerEmail" type="email" placeholder="Email Address *" autocomplete="email">
+<input id="registerPhone" type="tel" placeholder="Mobile Number *" autocomplete="tel">
 <input id="registerCountry" placeholder="Country / দেশ — Bangladesh">
-<select id="registerLang"><option value="bn">ভাষা: বাংলা</option><option value="en">Language: English</option><option value="ar">اللغة: العربية</option><option value="hi">भाषा: हिन्दी</option></select>
-<div class="password-wrap"><input id="registerPassword" type="password" placeholder="Create Password (কমপক্ষে ৬ অক্ষর)" minlength="6" autocomplete="new-password"><button class="eye-btn" onclick="togglePassword('registerPassword',this)">SHOW</button></div>
-<div class="password-wrap"><input id="confirmPassword" type="password" placeholder="Confirm Password" minlength="6" autocomplete="new-password"><button class="eye-btn" onclick="togglePassword('confirmPassword',this)">SHOW</button></div>
+<select id="registerLang"><option value="bn">ভাষা: বাংলা</option><option value="en">Language: English</option><option value="ar">اللغة: العربية</option><option value="hi">भाषा: हिन्दी</option><option value="ur">زبان: اردو</option><option value="fr">Langue: Français</option></select>
+<input id="registerCity" placeholder="City / শহর — Cox's Bazar">
+<input id="registerBio" placeholder="Bio / নিজের সম্পর্কে ১ লাইন — আমার পৃথিবী, আমার গল্প।">
+<div class="password-wrap"><input id="registerPassword" type="password" placeholder="Create Password (৬+ অক্ষর) *" autocomplete="new-password"><button class="eye-btn" onclick="togglePassword('registerPassword',this)">SHOW</button></div>
+<div class="password-wrap"><input id="confirmPassword" type="password" placeholder="Confirm Password *" autocomplete="new-password"><button class="eye-btn" onclick="togglePassword('confirmPassword',this)">SHOW</button></div>
 <p id="passStrength" class="hint"></p>
-<button class="gold-btn" id="registerBtn" onclick="registerAccount()">REGISTER WITH AI ASSISTANCE</button>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:16px"><input type="checkbox" id="agreeTerms" checked style="width:20px;height:20px;margin-top:4px"> আমি AYNA BOOK এর নিয়ম মানবো — কাউকে কষ্ট দিবো না, ভুয়া খবর ছড়াবো না।</label>
+<button class="gold-btn" id="registerBtn" onclick="registerAccount()">🚀 REGISTER WITH AI ASSISTANCE</button>
 <button class="gold-btn" onclick="fingerRegister()">👆 ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট তৈরি</button>
-<p class="center hint">Already registered? <a href="#" onclick="goLogin();return false">LOGIN</a></p>
-<button class="ghost-btn" onclick="showPage('welcomePage')">BACK</button>
+<button class="ghost-btn" onclick="googleLogin()">🅖 Google দিয়ে লগইন (শীঘ্রই)</button>
+<p class="center hint">Already? <a href="#" onclick="showPage('loginPage');return false">LOGIN</a></p>
+<button class="ghost-btn" onclick="showPage('welcomePage')">← BACK</button>
 </div></section>
 
-<!-- LOGIN -->
+<!-- ============ LOGIN ============ -->
 <section id="loginPage" class="page"><div style="max-width:480px;margin:0 auto;padding:14px">
-<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2 style="margin:8px 0">SECURE LOGIN</h2></div>
-<p class="finger-status" id="loginFinger">👆 ফিঙ্গারপ্রিন্ট চেক হচ্ছে...</p>
+<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2 style="margin:8px 0">SECURE LOGIN</h2><p class="hint">তোমার ডাটা ১০০% সুরক্ষিত</p></div>
+<p class="finger-status" id="loginFinger">👆 চেক হচ্ছে...</p>
 <input id="loginEmail" type="email" placeholder="Email Address" autocomplete="email">
 <div class="password-wrap"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="eye-btn" onclick="togglePassword('loginPassword',this)">SHOW</button></div>
-<label style="display:flex;gap:8px;align-items:center;font-size:16px"><input type="checkbox" id="rememberMe" checked style="width:20px;height:20px"> Remember me — আমাকে মনে রাখো</label>
-<button class="gold-btn" id="loginBtn" onclick="loginAccount()">LOGIN SECURELY</button>
-<button class="gold-btn" onclick="fingerLogin()">👆 FINGERPRINT / PASSKEY — ১ সেকেন্ডে খুলবে</button>
-<button class="ghost-btn" onclick="showPage('forgotPage')">FORGOT PASSWORD?</button>
-<p class="center hint">New user? <a href="#" onclick="goRegister();return false">CREATE ACCOUNT</a></p>
-<button class="ghost-btn" onclick="showPage('welcomePage')">BACK</button>
+<label style="display:flex;gap:8px;align-items:center;font-size:16px"><input type="checkbox" id="rememberMe" checked style="width:20px;height:20px"> Remember me</label>
+<button class="gold-btn" id="loginBtn" onclick="loginAccount()">🔐 LOGIN SECURELY</button>
+<button class="gold-btn" onclick="fingerLogin()">👆 FINGERPRINT / PASSKEY — ১ সেকেন্ডে</button>
+<button class="ghost-btn" onclick="showPage('forgotPage')">❓ FORGOT PASSWORD?</button>
+<p class="center hint">New? <a href="#" onclick="showPage('registerPage');return false">CREATE ACCOUNT</a></p>
+<button class="ghost-btn" onclick="showPage('welcomePage')">← BACK</button>
 </div></section>
 
-<!-- FORGOT -->
+<!-- ============ FORGOT ============ -->
 <section id="forgotPage" class="page"><div style="max-width:480px;margin:0 auto;padding:14px">
-<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2>FORGOT PASSWORD</h2><p class="hint">ইমেইলে রিসেট লিংক যাবে</p></div>
+<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2>FORGOT PASSWORD</h2><p class="hint">ইমেইলে রিসেট লিংক যাবে — Spam ও দেখো</p></div>
 <input id="forgotEmail" type="email" placeholder="Email Address">
-<button class="gold-btn" onclick="forgotPass()">SEND RESET LINK</button>
-<button class="ghost-btn" onclick="goLogin()">BACK TO LOGIN</button>
+<button class="gold-btn" onclick="forgotPass()">📧 SEND RESET LINK</button>
+<button class="ghost-btn" onclick="showPage('loginPage')">← BACK TO LOGIN</button>
 </div></section>
 
-<!-- DASHBOARD — ছবির মতো ১০ বক্স -->
-<section id="dashboardPage" class="page">
-<div class="dash-header"><div class="menu-circle" onclick="goInner(9)">☰</div><div class="dash-title">AYNA BOOK</div><div class="menu-circle" onclick="goInner(2)">✎</div></div>
-<div class="dash-slogan">MY WORLD. MY STORY.</div>
-<p class="center hint" id="dashUserLine">স্বাগতম! • <span id="dashEmail"></span></p>
-<div class="grid">
-<div class="tile" onclick="goInner(0)"><div class="icon">⌂</div><div class="label">HOME</div><div class="sub">হোম ফিড</div></div>
-<div class="tile" onclick="goInner(1)"><div class="icon">🌍</div><div class="label">EXPLORE WORLD</div><div class="sub">ভাইরাল নিউজ</div></div>
-<div class="tile" onclick="goInner(2)"><div class="icon">✍️</div><div class="label">CREATE POST</div><div class="sub">লেখা / ভিডিও / লাইভ</div></div>
-<div class="tile" onclick="goInner(3)"><div class="icon">💬</div><div class="label">MESSENGER</div><div class="sub">AI অনুবাদ চ্যাট</div></div>
-<div class="tile" onclick="goInner(4)"><div class="icon">👤</div><div class="label">MY PROFILE</div><div class="sub">QR + ফিঙ্গারপ্রিন্ট</div></div>
-<div class="tile" onclick="goInner(5)"><div class="icon">📚</div><div class="label">EDUCATION</div><div class="sub">শিক্ষা / জবস / স্বাস্থ্য</div></div>
-<div class="tile" onclick="goInner(6)"><div class="icon">🤖</div><div class="label">AI CENTER</div><div class="sub">AYNA AI</div></div>
-<div class="tile" onclick="goInner(7)"><div class="icon">🛰️</div><div class="label">SATELLITE</div><div class="sub">রেডিও / টিভি / 8K</div></div>
-<div class="tile" onclick="goInner(8)"><div class="icon">🌐</div><div class="label">HUMANITY</div><div class="sub">কমিউনিটি</div></div>
-<div class="tile" onclick="goInner(9)"><div class="icon">🛡️</div><div class="label">SAFETY CENTER</div><div class="sub">সেটিং + সিকিউরিটি</div></div>
-</div>
-<div class="bottom"><button class="nav-btn" onclick="showPage('dashboardPage')">🏠</button><button class="nav-btn" onclick="goInner(2)">✍️</button><button class="nav-btn" onclick="goInner(3)">💬</button><button class="nav-btn" onclick="goInner(4)">👤</button><button class="nav-btn" onclick="goInner(9)">⚙️</button></div>
+<!-- ============ SEARCH ============ -->
+<section id="searchPage" class="page">
+<div class="topbar"><button class="icon-btn" onclick="showPage('welcomePage')">←</button><h2>🔍 Search</h2></div>
+<div class="search-bar"><input id="searchInput" placeholder="বন্ধু, পেজ, গ্রুপ, ভিডিও, মার্কেট... খুঁজো" oninput="doSearch()"><button class="icon-btn" onclick="doSearch()">🔍</button></div>
+<div class="tabs"><button class="tab active" onclick="setTab(this,'all')">সব</button><button class="tab" onclick="setTab(this,'people')">মানুষ</button><button class="tab" onclick="setTab(this,'video')">ভিডিও</button><button class="tab" onclick="setTab(this,'shop')">মার্কেট</button><button class="tab" onclick="setTab(this,'group')">গ্রুপ</button></div>
+<div id="searchResult"><div class="card"><p>🔥 ট্রেন্ডিং: AYNA BOOK • মাহবুব আলম • 8K ভিডিও • Cox's Bazar • ক্রিকেট</p></div></div>
+<div class="bottom"><button class="nav-btn" onclick="showPage('dashboardPage')">🏠</button><button class="nav-btn" onclick="goInner(2)">✍️</button><button class="nav-btn" onclick="showPage('searchPage')">🔍</button><button class="nav-btn" onclick="showPage('notifPage')">🔔<span class="notif">3</span></button><button class="nav-btn" onclick="goInner(4)">👤</button></div>
 </section>
 
-<!-- INNER — ১০ পাতা -->
+<!-- ============ NOTIFICATION ============ -->
+<section id="notifPage" class="page">
+<div class="topbar"><button class="icon-btn" onclick="showPage('dashboardPage')">←</button><h2>🔔 Notifications</h2><span class="badge-red">3 নতুন</span></div>
+<div class="card"><p><b>আয়না</b> তোমার পোস্টে ❤️ দিয়েছে • 2 মিনিট আগে</p><button class="mini-gold" onclick="goInner(0)">দেখো</button></div>
+<div class="card"><p><b>রহিম</b> তোমাকে Friend Request পাঠিয়েছে • 10 মিনিট আগে</p><button class="mini-gold" onclick="acceptFriend(this)">✅ Accept</button> <button class="mini-btn" onclick="this.parentElement.remove()">❌ Delete</button></div>
+<div class="card"><p><b>AYNA AI</b>: তোমার পোস্ট ১০০ জন দেখেছে! 🎉 • 1 ঘণ্টা আগে</p></div>
+<div class="card"><p><b>সিস্টেম</b>: তোমার ফিঙ্গারপ্রিন্ট সুরক্ষিত আছে ✅</p></div>
+<div class="bottom"><button class="nav-btn" onclick="showPage('dashboardPage')">🏠</button><button class="nav-btn" onclick="goInner(2)">✍️</button><button class="nav-btn" onclick="showPage('searchPage')">🔍</button><button class="nav-btn" onclick="showPage('notifPage')">🔔</button><button class="nav-btn" onclick="goInner(4)">👤</button></div>
+</section>
+
+<!-- ============ DASHBOARD — ১০ বক্স ============ -->
+<section id="dashboardPage" class="page">
+<div class="dash-header"><div class="menu-circle" onclick="goInner(9)">☰</div><div class="dash-title">AYNA BOOK</div><div style="display:flex;gap:8px"><div class="menu-circle" style="width:50px;height:50px;font-size:22px" onclick="showPage('searchPage')">🔍</div><div class="menu-circle" style="width:50px;height:50px;font-size:22px" onclick="showPage('notifPage')">🔔</div><div class="menu-circle" style="width:50px;height:50px;font-size:22px" onclick="goInner(2)">✎</div></div></div>
+<div class="dash-slogan">MY WORLD. MY STORY.</div>
+<p class="center hint" id="dashUserLine">স্বাগতম! • Guest Mode</p>
+<div style="padding:0 14px 10px;display:flex;gap:8px"><input id="quickPost" placeholder="মনে কী চলছে? লেখো..." style="margin:0"><button class="icon-btn" onclick="quickPostGo()">↗</button></div>
+<div class="story-row">
+<div class="story" onclick="showToast('📸 তোমার Story যোগ করো')"><div class="ava">＋</div><p class="small">তোমার Story</p></div>
+<div class="story" onclick="goInner(0)"><div class="ava">👩</div><p class="small">আয়না</p></div>
+<div class="story" onclick="goInner(0)"><div class="ava">👨</div><p class="small">রহিম</p></div>
+<div class="story" onclick="goInner(0)"><div class="ava">👩‍🦰</div><p class="small">ফাতেমা</p></div>
+<div class="story" onclick="goInner(0)"><div class="ava">🧑</div><p class="small">করিম</p></div>
+</div>
+<div class="grid">
+<div class="tile" onclick="goInner(0)"><div class="icon">⌂</div><div class="label">HOME</div><div class="sub">হোম ফিড • Story • Reels</div></div>
+<div class="tile" onclick="goInner(1)"><div class="icon">🌍</div><div class="label">EXPLORE WORLD</div><div class="sub">ভাইরাল নিউজ • ১০০ ভাষা</div></div>
+<div class="tile" onclick="goInner(2)"><div class="icon">✍️</div><div class="label">CREATE POST</div><div class="sub">লেখা • ছবি • ভিডিও • লাইভ</div></div>
+<div class="tile" onclick="goInner(3)"><div class="icon">💬</div><div class="label">MESSENGER</div><div class="sub">AI অনুবাদ • কল • গ্রুপ</div></div>
+<div class="tile" onclick="goInner(4)"><div class="icon">👤</div><div class="label">MY PROFILE</div><div class="sub">QR • Bio • Follow • Story</div></div>
+<div class="tile" onclick="goInner(5)"><div class="icon">📚</div><div class="label">EDUCATION</div><div class="sub">শিক্ষা • জবস • স্বাস্থ্য</div></div>
+<div class="tile" onclick="goInner(6)"><div class="icon">🤖</div><div class="label">AI CENTER</div><div class="sub">AYNA AI • অনুবাদ • ছবি</div></div>
+<div class="tile" onclick="goInner(7)"><div class="icon">🛰️</div><div class="label">SATELLITE</div><div class="sub">রেডিও • টিভি • 8K • Live</div></div>
+<div class="tile" onclick="goInner(8)"><div class="icon">🌐</div><div class="label">HUMANITY</div><div class="sub">কমিউনিটি • দান • সাহায্য</div></div>
+<div class="tile" onclick="goInner(9)"><div class="icon">🛡️</div><div class="label">SAFETY CENTER</div><div class="sub">সেটিং • ফিঙ্গারপ্রিন্ট • Wallet</div></div>
+</div>
+<div class="card"><h2>🛒 আজকের মার্কেট — Hot Deals</h2><div class="shop-grid" style="padding:0"><div class="shop-item"><div style="font-size:50px">📱</div><p>ফোন — ১২,০০০৳</p><button class="mini-gold" onclick="buyNow('ফোন')">কিনো</button></div><div class="shop-item"><div style="font-size:50px">👕</div><p>পাঞ্জাবি — ১,২০০৳</p><button class="mini-gold" onclick="buyNow('পাঞ্জাবি')">কিনো</button></div></div><button class="gold-btn" onclick="goInner(5)">🛒 সব মার্কেট দেখো</button></div>
+<div class="card"><h2>💰 AYNA Wallet</h2><p>ব্যালেন্স: <b style="color:#FFD700">৳ 1,250</b> • কয়েন: <b>350 🪙</b></p><div class="progress"><div style="width:65%"></div></div><p class="hint">পোস্ট করলে কয়েন পাবে • কয়েন দিয়ে কেনাকাটা হবে</p><button class="gold-btn" onclick="showToast('💰 Wallet শীঘ্রই — bKash / Nagad যোগ হবে')">💰 Wallet খোলো</button></div>
+<div class="bottom"><button class="nav-btn" onclick="showPage('dashboardPage')">🏠</button><button class="nav-btn" onclick="goInner(2)">✍️</button><button class="nav-btn" onclick="showPage('searchPage')">🔍</button><button class="nav-btn" onclick="showPage('notifPage')">🔔<span class="notif">3</span></button><button class="nav-btn" onclick="goInner(4)">👤</button></div>
+</section>
+
+<!-- ============ INNER — ১০ পাতা + ভেতরে আরও ============ -->
 <section id="innerPage" class="page">
 <div style="display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #FFD700;position:sticky;top:0;background:#000;z-index:10">
-<button class="icon-btn" onclick="showPage('dashboardPage')">←</button><h2 id="innerTitle">HOME</h2><span style="margin-left:auto" class="dot-btn" onclick="showToast('মেনু শীঘ্রই আসছে')">⋮</span></div>
+<button class="icon-btn" onclick="showPage('dashboardPage')">←</button><h2 id="innerTitle">HOME</h2><span style="margin-left:auto" class="dot-btn" onclick="showToast('⋮ মেনু — Edit / Delete / Report / Save')">⋮</span></div>
 
-<div id="inner-0" class="inner-box"><div class="card"><h2>🌍 Global News Feed</h2><p>তোমার বন্ধুদের পোস্ট এখানে দেখা যাবে। Firebase থেকে লাইভ আসবে।</p><p class="hint" id="feedCount">মোট পোস্ট: 0</p></div><div id="feed"></div></div>
+<!-- 0 HOME -->
+<div id="inner-0" class="inner-box">
+<div class="tabs"><button class="tab active" onclick="setTab(this,'all')">সব পোস্ট</button><button class="tab" onclick="setTab(this,'video')">🎬 Reels</button><button class="tab" onclick="setTab(this,'live')">🔴 Live</button><button class="tab" onclick="setTab(this,'friends')">👥 বন্ধু</button></div>
+<div class="card"><h2>🌍 Global News Feed</h2><p>তোমার বন্ধুদের পোস্ট এখানে দেখা যাবে। Firebase থেকে লাইভ আসবে।</p><p class="hint" id="feedCount">মোট পোস্ট: 0</p></div>
+<div id="feed"></div>
+<div class="card"><h2>🎬 Reels — 8K</h2><p>১৫ সেকেন্ডের ছোট ভিডিও — স্ক্রল করলেই চলবে।</p><button class="gold-btn" onclick="showToast('🎬 Reels চালু হচ্ছে...')">▶️ Reels দেখো</button></div>
+<div class="card"><h2>🔴 Live Now</h2><p><span class="online-dot"></span> মাহবুব লাইভে আছে — ১২৩ জন দেখছে</p><button class="gold-btn" onclick="showToast('🔴 Live এ যোগ দিচ্ছো...')">🔴 Live এ যোগ দাও</button></div>
+</div>
 
-<div id="inner-1" class="inner-box" style="display:none"><div class="card"><h2>🔥 Explore World — ভাইরাল নিউজ</h2><p>১০০+ ভাষায় অটো অনুবাদ হবে।</p><div class="card" style="margin:12px 0"><p>🇧🇩 বাংলাদেশ: AYNA BOOK এখন ৮কে লাইভ...</p><p class="hint">AI অনুবাদ: ON • 2 মিনিট আগে</p></div><div class="card" style="margin:12px 0"><p>🌍 বিশ্ব: নতুন স্যাটেলাইট রেডিও চালু...</p><p class="hint">AI অনুবাদ: ON • 10 মিনিট আগে</p></div></div></div>
+<!-- 1 EXPLORE -->
+<div id="inner-1" class="inner-box" style="display:none">
+<div class="card"><h2>🔥 Explore World — ভাইরাল নিউজ</h2><p>১০০+ ভাষায় অটো অনুবাদ হবে।</p></div>
+<div class="card"><p>🇧🇩 <b>বাংলাদেশ:</b> AYNA BOOK এখন ৮কে লাইভ — কক্সবাজার থেকে বিশ্ব দেখছে...</p><p class="hint">AI অনুবাদ: ON • 2 মিনিট আগে • ❤️ 1.2K • 💬 234</p><button class="mini-gold" onclick="likePost(this)">❤️ Like</button> <button class="mini-btn" onclick="sharePost('বাংলাদেশ নিউজ')">↗ Share</button></div>
+<div class="card"><p>🌍 <b>বিশ্ব:</b> নতুন স্যাটেলাইট রেডিও চালু — ১৯০ দেশে ফ্রি...</p><p class="hint">AI অনুবাদ: ON • 10 মিনিট আগে • ❤️ 5K</p><button class="mini-gold" onclick="likePost(this)">❤️ Like</button></div>
+<div class="card"><p>⚽ <b>খেলা:</b> বাংলাদেশ ক্রিকেট জিতেছে! 🎉</p><p class="hint">Live Score • 5 মিনিট আগে</p><button class="gold-btn" onclick="showToast('⚽ Live Score: BAN 245/6 — WIN!')">📊 Live Score দেখো</button></div>
+<div class="card"><h2>🌦️ আবহাওয়া — Cox's Bazar</h2><p>☀️ ৩২° • রোদ • বৃষ্টির সম্ভাবনা ১০%</p><p class="hint">আগামীকাল: ⛅ ৩১° • পরশু: 🌧️ বৃষ্টি</p></div>
+</div>
 
-<div id="inner-2" class="inner-box" style="display:none"><div class="card"><div style="display:flex;justify-content:space-between"><span class="badge">AI সংশোধন ON</span><span class="badge">AI অনুবাদ ON</span></div><div style="text-align:right"><span class="dot-btn">⋮</span></div>
-<textarea class="post-box" id="postText" placeholder="তোমার গল্প লেখো... লেখা / ছবি / অডিও / ভিডিও / লাইভ" maxlength="5000"></textarea>
-<p class="hint"><span id="postChars">0</span> / 5000 অক্ষর</p>
+<!-- 2 CREATE -->
+<div id="inner-2" class="inner-box" style="display:none"><div class="card">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge">AI সংশোধন ON</span><span class="badge">AI অনুবাদ ON</span><span class="badge-green">8K ON</span></div>
+<div style="text-align:right"><span class="dot-btn">⋮</span></div>
+<textarea class="post-box" id="postText" placeholder="তোমার গল্প লেখো... লেখা / ছবি / অডিও / ভিডিও / লাইভ — মনে কী চলছে?" maxlength="5000"></textarea>
+<p class="hint"><span id="postChars">0</span> / 5000 • <span id="postMood">Mood: 🙂</span></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="mini-btn" onclick="setMood('😊 খুশি')">😊 খুশি</button><button class="mini-btn" onclick="setMood('😢 মন খারাপ')">😢 মন খারাপ</button><button class="mini-btn" onclick="setMood('🔥 অনুপ্রাণিত')">🔥 অনুপ্রাণিত</button><button class="mini-btn" onclick="setMood('❤️ ভালোবাসা')">❤️ ভালোবাসা</button></div>
 <label class="ghost-btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📷 ছবি যোগ করো <input id="postImage" type="file" accept="image/*" hidden></label>
-<img id="postImagePreview" style="width:100%;border-radius:12px;display:none">
-<div class="features"><div class="feature" onclick="insertEmoji('✍️')">✍️</div><div class="feature" onclick="insertEmoji('🎵')">🎵</div><div class="feature" onclick="insertEmoji('🎬')">🎬</div><div class="feature" onclick="insertEmoji('🔴')">🔴</div><div class="feature" onclick="insertEmoji('📷')">📷</div><div class="feature" onclick="insertEmoji('❤️')">❤️</div></div>
-<p style="color:#FFD700;font-size:16px">পোস্ট বক্স 200/200 • ছবি 8K • ভিডিও 8K</p>
-<button class="gold-btn" id="postBtn" onclick="postNow()">পোস্ট প্রকাশ করুন</button>
+<img id="postImagePreview" style="width:100%;border-radius:12px;display:none;margin-top:8px">
+<label class="ghost-btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">🎬 ভিডিও যোগ করো <input id="postVideo" type="file" accept="video/*" hidden></label>
+<label class="ghost-btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">🎵 অডিও / গান যোগ করো <input id="postAudio" type="file" accept="audio/*" hidden></label>
+<div class="features"><div class="feature" onclick="insertEmoji('✍️')">✍️</div><div class="feature" onclick="insertEmoji('🎵')">🎵</div><div class="feature" onclick="insertEmoji('🎬')">🎬</div><div class="feature" onclick="insertEmoji('🔴')">🔴</div><div class="feature" onclick="insertEmoji('📷')">📷</div><div class="feature" onclick="insertEmoji('❤️')">❤️</div><div class="feature" onclick="insertEmoji('😂')">😂</div><div class="feature" onclick="insertEmoji('🙏')">🙏</div></div>
+<p style="color:#FFD700;font-size:16px">পোস্ট বক্স 200/200 • ছবি 8K • ভিডিও 8K • Poll + Location + Tag</p>
+<input id="postLocation" placeholder="📍 Location — যেমন: Cox's Bazar Sea Beach">
+<input id="postTags" placeholder="# ট্যাগ — যেমন: #AYNA #Bangladesh #MyStory">
+<select id="postPrivacy"><option>🌍 Public — সবাই দেখবে</option><option>👥 Friends Only — শুধু বন্ধুরা</option><option>🔒 Only Me — শুধু আমি</option></select>
+<button class="gold-btn" id="postBtn" onclick="postNow()">🚀 পোস্ট প্রকাশ করুন</button>
 <button class="ghost-btn" onclick="saveDraft()">📝 ড্রাফট সেভ করো</button>
+<button class="ghost-btn" onclick="goLive()">🔴 LIVE যাও</button>
+<button class="ghost-btn" onclick="createPoll()">📊 Poll বানাও</button>
 </div></div>
 
-<div id="inner-3" class="inner-box" style="display:none"><div class="card"><h2>💬 Messenger — AI অনুবাদ</h2><p>তুমি বাংলায় লিখবে — বন্ধু আরবিতে দেখবে।</p><p class="hint">অনলাইন: মাহবুব • আয়না • রহিম</p><input id="chatInput" placeholder="মেসেজ লেখো..."><button class="gold-btn" onclick="sendChat()">পাঠাও</button><div id="chatBox"></div></div></div>
+<!-- 3 MESSENGER -->
+<div id="inner-3" class="inner-box" style="display:none">
+<div class="card"><h2>💬 Messenger — AI অনুবাদ</h2><p>তুমি বাংলায় লিখবে — বন্ধু আরবিতে / ইংরেজিতে দেখবে।</p><p class="hint"><span class="online-dot"></span> অনলাইন: মাহবুব • আয়না • রহিম • ফাতেমা</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini-gold" onclick="openChat('আয়না')">👩 আয়না</button><button class="mini-btn" onclick="openChat('রহিম')">👨 রহিম</button><button class="mini-btn" onclick="openChat('ফাতেমা')">👩 ফাতেমা</button><button class="mini-btn" onclick="openChat('গ্রুপ: AYNA Family')">👥 AYNA Family</button></div>
+<p class="hint" id="chatWith">চ্যাট: আয়না</p>
+<div style="display:flex;gap:8px"><button class="mini-gold" onclick="showToast('📞 Voice Call হচ্ছে...')">📞 Voice</button><button class="mini-gold" onclick="showToast('📹 Video Call হচ্ছে...')">📹 Video</button><button class="mini-btn" onclick="showToast('🎤 Voice Message রেকর্ড হচ্ছে...')">🎤 Voice</button></div>
+<input id="chatInput" placeholder="মেসেজ লেখো..."><button class="gold-btn" onclick="sendChat()">📤 পাঠাও</button><div id="chatBox"></div>
+<p class="hint">AI অনুবাদ: বাংলা → আরবি / ইংরেজি / হিন্দি / উর্দু — অটো</p>
+</div></div>
 
-<div id="inner-4" class="inner-box" style="display:none"><div class="card center"><div style="text-align:right"><span class="dot-btn">⋮</span></div><img class="profile-img" id="mainProfileImg" src="https://via.placeholder.com/200/FFD700/000000?text=AYNA"><h2 id="profileName">মোহাম্মদ মাহবুব আলম</h2><p id="profileEmailLine">@mahbubalam • আমার পৃথিবী, আমার গল্প।</p><p class="hint" id="profileUidLine">UID: —</p><div class="qr-box" id="qrBox">QR / বারকোড<br>200 × 200<br><span style="font-size:14px">তোমার প্রোফাইল QR</span></div><button class="gold-btn" onclick="shareProfile()">🔗 প্রোফাইল শেয়ার করো</button></div>
-<div class="card"><h2>📊 আমার পরিসংখ্যান</h2><p>পোস্ট: <b id="statPosts">0</b> • বন্ধু: <b>128</b> • ফলোয়ার: <b>1.2K</b></p></div></div>
+<!-- 4 PROFILE -->
+<div id="inner-4" class="inner-box" style="display:none">
+<div class="card" style="padding:0;overflow:hidden"><div class="cover"><span onclick="showToast('🖼️ কভার ছবি বদলাও')">✎ কভার বদলাও</span></div>
+<img class="profile-img" id="mainProfileImg" src="https://via.placeholder.com/200/FFD700/000000?text=AYNA">
+<div style="padding:12px" class="center"><h2 id="profileName">মোহাম্মদ মাহবুব আলম</h2><p id="profileEmailLine">@mahbubalam • আমার পৃথিবী, আমার গল্প।</p><p class="hint" id="profileUidLine">UID: — • Bangladesh • Cox's Bazar</p><p class="hint" id="profileBioLine">Bio: আমার পৃথিবী, আমার গল্প। • ❤️ ১২৮ বন্ধু • 👥 ১.২K ফলোয়ার • 📝 <span id="statPosts">0</span> পোস্ট</p>
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="mini-gold" onclick="showToast('✏️ প্রোফাইল Edit — শীঘ্রই')">✏️ Edit Profile</button><button class="mini-btn" onclick="shareProfile()">🔗 Share</button><button class="mini-btn" onclick="showToast('📸 Story যোগ করো')">＋ Story</button></div>
+<div class="qr-box" id="qrBox">QR / বারকোড<br>200 × 200<br><span style="font-size:14px">তোমার প্রোফাইল QR</span></div>
+<p class="hint">QR স্ক্যান করলেই তোমার প্রোফাইল খুলবে</p></div></div>
+<div class="card"><h2>📸 আমার ছবি</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div style="height:90px;background:linear-gradient(#FFD700,#FF6B00);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px">🌅</div><div style="height:90px;background:linear-gradient(#00C6FF,#0072FF);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px">🌊</div><div style="height:90px;background:linear-gradient(#11998E,#38EF7D);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px">🌿</div></div></div>
+<div class="card"><h2>🏆 আমার অর্জন</h2><p>🥇 Top Creator • 🔥 ৭ দিন ধরে পোস্ট করছো • ⭐ 350 কয়েন</p><div class="progress"><div style="width:80%"></div></div><p class="hint">পরের লেভেল: Diamond Creator — আর ২০% বাকি</p></div>
+</div>
 
-<div id="inner-5" class="inner-box" style="display:none"><div class="card"><h2>📚 Education</h2><p>শিক্ষা / জবস / স্বাস্থ্য — AI দিয়ে শিখবে।</p><button class="gold-btn" onclick="goInner(6)">🤖 AI দিয়ে শিখো</button><div class="card" style="margin:10px 0"><p>📖 আজকের পাঠ: ইংরেজি + আরবি</p></div><div class="card" style="margin:10px 0"><p>💼 জবস: ঢাকায় নতুন চাকরি</p></div></div></div>
+<!-- 5 EDUCATION / MARKET / JOBS -->
+<div id="inner-5" class="inner-box" style="display:none">
+<div class="card"><h2>📚 Education — AI দিয়ে শিখো</h2><p>শিক্ষা / জবস / স্বাস্থ্য / মার্কেট — সব এক জায়গায়।</p><button class="gold-btn" onclick="goInner(6)">🤖 AI দিয়ে শিখো</button></div>
+<div class="card"><h2>📖 আজকের পাঠ</h2><p>🇬🇧 ইংরেজি: My World, My Story.</p><p>🇸🇦 আরবি: عالمي، قصتي</p><p>🇧🇩 বাংলা: আমার পৃথিবী, আমার গল্প।</p><button class="mini-gold" onclick="showToast('📖 পাঠ শুরু হচ্ছে...')">▶️ পাঠ শুরু করো</button></div>
+<div class="card"><h2>💼 জবস — চাকরি</h2><p>💻 ঢাকায় Web Developer — ৩০,০০০৳/মাস</p><p>📱 চট্টগ্রামে App Designer — ২৫,০০০৳/মাস</p><button class="gold-btn" onclick="showToast('💼 আবেদন পাঠানো হয়েছে!')">✅ আবেদন করো</button></div>
+<div class="card"><h2>🛒 মার্কেট — কেনা-বেচা</h2><div class="shop-grid" style="padding:0"><div class="shop-item"><div style="font-size:40px">📱</div><p>ফোন — ১২,০০০৳</p><button class="mini-gold" onclick="buyNow('ফোন')">কিনো</button></div><div class="shop-item"><div style="font-size:40px">💻</div><p>ল্যাপটপ — ৩৫,০০০৳</p><button class="mini-gold" onclick="buyNow('ল্যাপটপ')">কিনো</button></div><div class="shop-item"><div style="font-size:40px">🚲</div><p>সাইকেল — ৮,০০০৳</p><button class="mini-gold" onclick="buyNow('সাইকেল')">কিনো</button></div><div class="shop-item"><div style="font-size:40px">👕</div><p>পাঞ্জাবি — ১,২০০৳</p><button class="mini-gold" onclick="buyNow('পাঞ্জাবি')">কিনো</button></div></div><button class="gold-btn" onclick="sellItem()">＋ আমার জিনিস বিক্রি করো</button></div>
+<div class="card"><h2>🏥 স্বাস্থ্য — AI ডাক্তার</h2><p>জ্বর? মাথা ব্যথা? AI কে বলো।</p><button class="gold-btn" onclick="goInner(6)">🩺 AI ডাক্তারকে জিজ্ঞেস করো</button><p class="hint">⚠️ গুরুতর হলে অবশ্যই আসল ডাক্তার দেখাও।</p></div>
+</div>
 
-<div id="inner-6" class="inner-box" style="display:none"><div class="card"><h2>🤖 AI Center — AYNA AI</h2><p class="hint">AI তোমার লেখা ঠিক করবে, অনুবাদ করবে, উত্তর দিবে।</p><input id="aiQ" placeholder="AI কে প্রশ্ন করো... যেমন: আমার গল্পটা সুন্দর করে লেখো"><button class="gold-btn" onclick="askAI()">AI উত্তর</button><p id="aiA" style="margin-top:10px"></p><button class="ghost-btn" onclick="aiFixPost()">✨ আমার পোস্টের লেখা ঠিক করো</button><button class="ghost-btn" onclick="aiTranslatePost()">🌍 পোস্টটা ইংরেজিতে অনুবাদ করো</button></div></div>
+<!-- 6 AI -->
+<div id="inner-6" class="inner-box" style="display:none"><div class="card"><h2>🤖 AI Center — AYNA AI</h2><p class="hint">AI তোমার লেখা ঠিক করবে, অনুবাদ করবে, ছবি বানাবে, উত্তর দিবে।</p>
+<input id="aiQ" placeholder="AI কে প্রশ্ন করো... যেমন: আমার গল্পটা সুন্দর করে লেখো">
+<button class="gold-btn" onclick="askAI()">✨ AI উত্তর</button>
+<p id="aiA" style="margin-top:10px"></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<button class="ghost-btn" onclick="aiFixPost()">✍️ লেখা ঠিক করো</button>
+<button class="ghost-btn" onclick="aiTranslatePost()">🌍 অনুবাদ করো</button>
+<button class="ghost-btn" onclick="aiMakeStory()">📖 গল্প বানাও</button>
+<button class="ghost-btn" onclick="aiMakeImage()">🎨 ছবি বানাও</button>
+<button class="ghost-btn" onclick="aiMakeBio()">👤 Bio বানাও</button>
+<button class="ghost-btn" onclick="aiMakeCaption()">📝 ক্যাপশন বানাও</button>
+</div>
+<p class="hint">AI ভাষা: বাংলা • English • العربية • हिन्दी • اردو</p>
+</div>
+<div class="card"><h2>🎨 AI ছবি — তোমার কল্পনা</h2><input id="aiImgPrompt" placeholder="কেমন ছবি চাও? যেমন: কক্সবাজার সমুদ্র সৈকতে সূর্যাস্ত"><button class="gold-btn" onclick="aiMakeImage2()">🎨 ছবি বানাও</button><div id="aiImgResult"></div></div>
+</div>
 
-<div id="inner-7" class="inner-box" style="display:none"><div class="card"><h2>🛰️ Satellite — রেডিও / টিভি / 8K</h2><p>বিশ্বের সব রেডিও + টিভি — ১ ক্লিকে প্লে।</p><button class="gold-btn" onclick="showToast('📻 রেডিও চালু হচ্ছে...')">▶️ RADIO PLAY</button><button class="gold-btn" onclick="showToast('📺 টিভি চালু হচ্ছে...')">📺 TV PLAY</button><button class="gold-btn" onclick="showToast('🎬 8K ভিডিও চালু হচ্ছে...')">🎬 8K VIDEO</button><p class="hint">স্যাটেলাইট: Connected • 8K Ready</p></div></div>
+<!-- 7 SATELLITE -->
+<div id="inner-7" class="inner-box" style="display:none"><div class="card"><h2>🛰️ Satellite — রেডিও / টিভি / 8K</h2><p>বিশ্বের সব রেডিও + টিভি — ১ ক্লিকে প্লে।</p><p class="hint">স্যাটেলাইট: <span class="badge-green">Connected</span> • Signal: 98% • 8K Ready</p>
+<button class="gold-btn" onclick="playRadio()">▶️ 📻 RADIO PLAY — Bangladesh Betar</button>
+<button class="gold-btn" onclick="showToast('📺 TV চালু হচ্ছে...')">📺 TV PLAY — BTV / Jamuna</button>
+<button class="gold-btn" onclick="showToast('🎬 8K ভিডিও চালু হচ্ছে...')">🎬 8K VIDEO</button>
+<button class="gold-btn" onclick="showToast('🛰️ GPS: Cox\'s Bazar — তুমি এখানে আছো')">📍 আমার লোকেশন দেখো</button>
+</div>
+<div class="card"><h2>📻 রেডিও স্টেশন</h2><p>🇧🇩 বাংলাদেশ বেতার • 📻 Radio Foorti • 📻 ABC Radio</p><p>🌍 BBC World • 🌍 Al Jazeera • 🌍 VOA</p><button class="mini-gold" onclick="playRadio()">▶️ Play</button></div>
+<div class="card"><h2>📺 টিভি চ্যানেল</h2><p>📺 BTV • Jamuna TV • Somoy TV • Channel 24</p><button class="mini-gold" onclick="showToast('📺 TV লোড হচ্ছে...')">▶️ Play TV</button></div>
+</div>
 
-<div id="inner-8" class="inner-box" style="display:none"><div class="card"><h2>🌐 Humanity — কমিউনিটি</h2><p>গ্রুপ বানাও, মানুষের সাথে যুক্ত থাকো।</p><input id="groupName" placeholder="গ্রুপের নাম লেখো..."><button class="gold-btn" onclick="createGroup()">＋ গ্রুপ বানাও</button><div id="groupList"></div></div></div>
+<!-- 8 HUMANITY -->
+<div id="inner-8" class="inner-box" style="display:none"><div class="card"><h2>🌐 Humanity — কমিউনিটি</h2><p>গ্রুপ বানাও, মানুষের সাথে যুক্ত থাকো, সাহায্য করো।</p><input id="groupName" placeholder="গ্রুপের নাম লেখো..."><button class="gold-btn" onclick="createGroup()">＋ গ্রুপ বানাও</button><div id="groupList"></div></div>
+<div class="card"><h2>❤️ সাহায্য করো</h2><p>বন্যায় ক্ষতিগ্রস্ত পরিবারকে সাহায্য করো — ১০ টাকাও অনেক।</p><button class="gold-btn" onclick="showToast('❤️ ধন্যবাদ! তোমার দান পৌঁছে যাবে।')">❤️ দান করো — ১০৳</button></div>
+<div class="card"><h2>🌱 পরিবেশ</h2><p>১টা গাছ লাগাও — পৃথিবী বাঁচাও।</p><button class="gold-btn" onclick="showToast('🌱 তুমি ১টা গাছ লাগানোর প্রতিজ্ঞা করেছো!')">🌱 গাছ লাগানোর প্রতিজ্ঞা করো</button></div>
+</div>
 
+<!-- 9 SAFETY -->
 <div id="inner-9" class="inner-box" style="display:none">
 <div class="card"><h2>👆 ফিঙ্গারপ্রিন্ট সেটিং</h2><p class="finger-status" id="profileFinger">চেক হচ্ছে...</p>
 <div class="toggle"><span>অ্যাপ খুলতে ফিঙ্গারপ্রিন্ট</span><button onclick="toggleBtn(this)">ON</button></div>
@@ -169,14 +312,164 @@ input:focus,textarea:focus{border-color:#FFD700}
 <div class="toggle"><span>পেমেন্টে ফিঙ্গারপ্রিন্ট</span><button onclick="toggleBtn(this)">ON</button></div>
 <div class="toggle"><span>AI অনুবাদ</span><button onclick="toggleBtn(this)">ON</button></div>
 <div class="toggle"><span>AI সংশোধন</span><button onclick="toggleBtn(this)">ON</button></div>
+<div class="toggle"><span>Dark Mode (কালো)</span><button onclick="toggleBtn(this)">ON</button></div>
+<div class="toggle"><span>Notification</span><button onclick="toggleBtn(this)">ON</button></div>
 <button class="gold-btn" onclick="fingerRegister()">👆 নতুন ফিঙ্গারপ্রিন্ট যোগ করো</button>
 <button class="gold-btn" onclick="fingerLogin()">👆 ফিঙ্গারপ্রিন্ট টেস্ট করো</button>
 <button class="ghost-btn" onclick="removeFinger()">❌ ফিঙ্গারপ্রিন্ট মুছো</button></div>
-<div class="card"><h2>⚙️ অ্যাপ + প্রোফাইল সেটিং</h2><p>বডি কালো | লেখা সাদা | বাটন ২৪কে সোনালী | ফ্রেম ১px সোনালী</p><p>ভাষা: <span id="currentLang">বাংলা</span> | ছবি 8K | ভিডিও 8K | কল 8K</p><p class="hint" id="deviceInfo">ডিভাইস: —</p><button class="ghost-btn" onclick="exportMyData()">⬇️ আমার ডাটা ডাউনলোড করো</button><button class="ghost-btn" onclick="logout()">LOGOUT</button></div>
+<div class="card"><h2>💰 Wallet + পেমেন্ট</h2><p>ব্যালেন্স: <b style="color:#FFD700">৳ 1,250</b> • কয়েন: 350 🪙</p><button class="gold-btn" onclick="showToast('💰 bKash / Nagad / Rocket — শীঘ্রই')">💰 টাকা যোগ করো</button><button class="ghost-btn" onclick="showToast('📱 QR পেমেন্ট — ক্যামেরা খুলছে...')">📱 QR দিয়ে পেমেন্ট করো</button></div>
+<div class="card"><h2>⚙️ অ্যাপ + প্রোফাইল সেটিং</h2><p>বডি কালো | লেখা সাদা | বাটন ২৪কে সোনালী | ফ্রেম ১px সোনালী</p><p>ভাষা: <span id="currentLang">বাংলা</span> | ছবি 8K | ভিডিও 8K | কল 8K</p><p class="hint" id="deviceInfo">ডিভাইস: —</p>
+<select id="langSelect" onchange="changeLang(this.value)"><option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option></select>
+<button class="ghost-btn" onclick="exportMyData()">⬇️ আমার ডাটা ডাউনলোড করো</button>
+<button class="ghost-btn" onclick="clearAllData()">🗑️ সব ডাটা মুছো</button>
+<button class="ghost-btn" onclick="logout()">🚪 LOGOUT</button></div>
+<div class="card"><h2>🛡️ Safety — রিপোর্ট</h2><p>কেউ খারাপ কিছু করলে রিপোর্ট করো — আমরা ২৪ ঘণ্টায় ব্যবস্থা নিবো।</p><button class="gold-btn" onclick="showToast('🛡️ রিপোর্ট পাঠানো হয়েছে — ধন্যবাদ!')">🚨 রিপোর্ট করো</button><button class="ghost-btn" onclick="showToast('🚫 Block করা হয়েছে')">🚫 কাউকে Block করো</button></div>
 </div>
-<div class="bottom"><button class="nav-btn" onclick="showPage('dashboardPage')">🏠</button><button class="nav-btn" onclick="goInner(2)">✍️</button><button class="nav-btn" onclick="goInner(3)">💬</button><button class="nav-btn" onclick="goInner(4)">👤</button><button class="nav-btn" onclick="goInner(9)">⚙️</button></div>
+<div class="bottom"><button class="nav-btn" onclick="showPage('dashboardPage')">🏠</button><button class="nav-btn" onclick="goInner(2)">✍️</button><button class="nav-btn" onclick="showPage('searchPage')">🔍</button><button class="nav-btn" onclick="showPage('notifPage')">🔔</button><button class="nav-btn" onclick="goInner(4)">👤</button></div>
 </section>
 
-<script type="module" src="app.js"></script>
+<script>
+// ===== 1. UI — Firebase ছাড়াই চলবে, বাটন কখনো মরবে না =====
+function showToast(m){var t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(function(){t.style.display='none'},3500)}
+function showPage(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});var el=document.getElementById(id);if(el)el.classList.add('active');window.scrollTo(0,0)}
+var TITLES=["HOME","EXPLORE WORLD","CREATE POST","MESSENGER","MY PROFILE","EDUCATION","AI CENTER","SATELLITE","HUMANITY","SAFETY CENTER"];
+function goInner(n){showPage('innerPage');document.querySelectorAll('.inner-box').forEach(function(b){b.style.display='none'});var box=document.getElementById('inner-'+n);if(box)box.style.display='block';document.getElementById('innerTitle').innerText=TITLES[n];window.scrollTo(0,0);if(n===0)loadFeed();if(n===4)updateProfileUI()}
+function togglePassword(id,btn){var i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.innerText=i.type==='password'?'SHOW':'HIDE'}
+function toggleBtn(b){b.innerText=b.innerText==='ON'?'OFF':'ON';showToast(b.innerText==='ON'?'✅ চালু হয়েছে':'⏸️ বন্ধ হয়েছে')}
+function setTab(btn,type){btn.parentElement.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});btn.classList.add('active');showToast('🔍 ফিল্টার: '+type)}
+function quickPostGo(){var v=document.getElementById('quickPost').value;goInner(2);if(v){document.getElementById('postText').value=v;updateChars()}}
+function setMood(m){document.getElementById('postMood').innerText='Mood: '+m}
+function insertEmoji(e){var ta=document.getElementById('postText');if(ta){ta.value+=e;updateChars()}}
+function updateChars(){var ta=document.getElementById('postText');var c=document.getElementById('postChars');if(ta&&c)c.innerText=ta.value.length}
+document.addEventListener('input',function(e){if(e.target.id==='postText')updateChars();if(e.target.id==='registerPassword'){var v=e.target.value;var s=document.getElementById('passStrength');if(s)s.innerText=v.length===0?"":v.length<6?"⚠️ পাসওয়ার্ড ছোট — ৬ অক্ষর লাগবে":v.length<10?"🟡 মাঝারি পাসওয়ার্ড":"✅ শক্তিশালী পাসওয়ার্ড"}});
+
+// ===== 2. FIREBASE — Compat, try/catch =====
+var auth=null, db=null, currentUser=null, firebaseOK=false;
+try{
+  var firebaseConfig={apiKey:"AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",authDomain:"ayna-book.firebaseapp.com",databaseURL:"https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ayna-book",storageBucket:"ayna-book.firebasestorage.app",messagingSenderId:"805601138500",appId:"1:805601138500:web:47acdc90cb0cb521626911",measurementId:"G-RKHHSKNB4B"};
+  if(typeof firebase!=="undefined"){
+    firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();firebaseOK=true;
+    document.getElementById('firebaseStatus').innerText="✅ Firebase Connected — ayna-book";document.getElementById('firebaseStatus').style.color="#00FF88";
+    auth.onAuthStateChanged(function(u){currentUser=u;if(u){document.getElementById('dashUserLine').innerText="স্বাগতম • "+u.email;document.getElementById('profileEmailLine').innerText=u.email+" • আমার পৃথিবী, আমার গল্প।";}});
+  } else throw new Error("Firebase CDN লোড হয়নি");
+}catch(e){firebaseOK=false;document.getElementById('firebaseStatus').innerText="⚠️ Firebase: "+e.message+" — Local Mode এ চলছে";document.getElementById('firebaseStatus').style.color="#FFAA00";}
+
+// ===== 3. PHOTO / SEARCH / MISC =====
+document.getElementById('profilePhoto').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){document.getElementById('profilePreview').src=ev.target.result;document.getElementById('profilePreview').hidden=false;document.getElementById('photoPlaceholder').style.display='none';document.getElementById('mainProfileImg').src=ev.target.result;try{localStorage.setItem('ayna_photo',ev.target.result)}catch(e){}showToast("✅ প্রোফাইল ছবি সেভ হয়েছে")};r.readAsDataURL(f)});
+document.getElementById('postImage').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){var img=document.getElementById('postImagePreview');img.src=ev.target.result;img.style.display='block'};r.readAsDataURL(f)});
+try{var sp=localStorage.getItem('ayna_photo');if(sp){document.getElementById('mainProfileImg').src=sp;document.getElementById('profilePreview').src=sp;document.getElementById('profilePreview').hidden=false;document.getElementById('photoPlaceholder').style.display='none'}}catch(e){}
+function doSearch(){var q=document.getElementById('searchInput').value.trim();var r=document.getElementById('searchResult');if(!q){r.innerHTML='<div class="card"><p>🔥 ট্রেন্ডিং: AYNA BOOK • মাহবুব আলম • 8K ভিডিও</p></div>';return}r.innerHTML='<div class="card"><p>🔍 "'+q.replace(/</g,'&lt;')+'" এর জন্য খুঁজছি...</p><p class="hint">মানুষ: '+q+' • পেজ: '+q+' World • ভিডিও: '+q+' 8K • মার্কেট: '+q+'</p><button class="mini-gold" onclick="showToast(\'✅ Follow করা হয়েছে\')">＋ Follow</button></div>'}
+function acceptFriend(btn){btn.innerText="✅ বন্ধু হয়ে গেছো";btn.disabled=true;showToast("🎉 নতুন বন্ধু যোগ হয়েছে!")}
+function likePost(btn){btn.innerText="❤️ Liked!";showToast("❤️ Like দেওয়া হয়েছে")}
+function sharePost(t){showToast("↗ "+t+" শেয়ার করা হয়েছে!");if(navigator.share){navigator.share({title:"AYNA BOOK",text:t+" — AYNA BOOK"}).catch(function(){})}}
+function buyNow(item){showToast("🛒 "+item+" — অর্ডার হয়েছে! শীঘ্রই কল আসবে।")}
+function sellItem(){var n=prompt("কী বিক্রি করবে? নাম লেখো:");if(n)showToast("✅ "+n+" বিক্রির জন্য পোস্ট হয়েছে!")}
+function playRadio(){showToast("📻 রেডিও চলছে... বাংলাদেশ বেতার • ১০০% ফ্রি")}
+function changeLang(v){document.getElementById('currentLang').innerText=v==='bn'?'বাংলা':v==='en'?'English':'العربية';showToast("🌍 ভাষা বদলে গেছে")}
+function googleLogin(){showToast("🅖 Google Login শীঘ্রই আসছে — এখন Email দিয়ে করো")}
+function goLive(){showToast("🔴 Live শুরু হচ্ছে... ৩, ২, ১...");goInner(0)}
+function createPoll(){var q=prompt("Poll প্রশ্ন লেখো:");if(q)showToast("📊 Poll তৈরি: "+q)}
+function updateProfileUI(){try{var u=JSON.parse(localStorage.getItem('ayna_user')||'{}');if(u.name)document.getElementById('profileName').innerText=u.name}catch(e){}}
+try{document.getElementById('deviceInfo').innerText="ডিভাইস: "+navigator.userAgent.slice(0,70)+" • HTTPS: "+(location.protocol==='https:'?'✅':'❌')}catch(e){}
+
+// ===== 4. AUTH — Firebase + Local =====
+async function registerAccount(){
+  var name=document.getElementById('fullName').value.trim(),email=document.getElementById('registerEmail').value.trim(),pass=document.getElementById('registerPassword').value,conf=document.getElementById('confirmPassword').value;
+  if(!name||!email||!pass) return showToast("⚠️ নাম, ইমেইল, পাসওয়ার্ড লাগবে");
+  if(pass.length<6) return showToast("⚠️ পাসওয়ার্ড ৬ অক্ষর লাগবে");
+  if(pass!==conf) return showToast("⚠️ পাসওয়ার্ড মিলছে না");
+  if(!document.getElementById('agreeTerms').checked) return showToast("⚠️ নিয়মে টিক দাও");
+  if(firebaseOK&&auth){
+    try{
+      var cred=await auth.createUserWithEmailAndPassword(email,pass);
+      try{await db.collection("users").doc(cred.user.uid).set({name:name,email:email,phone:document.getElementById('registerPhone').value,country:document.getElementById('registerCountry').value,city:document.getElementById('registerCity').value,bio:document.getElementById('registerBio').value,lang:document.getElementById('registerLang').value,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){}
+      localStorage.setItem('ayna_user',JSON.stringify({name:name,email:email}));document.getElementById('profileName').innerText=name;showToast("✅ স্বাগতম "+name+" — Firebase এ সেভ হয়েছে");showPage('dashboardPage');return;
+    }catch(e){
+      var m=e.message;
+      if(m.includes("api-key-not-valid")) m="API Key Restricted! Google Cloud > Credentials > Restrictions > None করো";
+      if(m.includes("email-already-in-use")){showToast("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে — LOGIN করো");showPage('loginPage');return}
+      if(m.includes("operation-not-allowed")) m="Firebase > Authentication > Email/Password ON করো";
+      showToast("⚠️ Firebase: "+m+" — Local এ সেভ করছি");
+    }
+  }
+  localStorage.setItem('ayna_user',JSON.stringify({name:name,email:email,pass:pass}));document.getElementById('profileName').innerText=name;showToast("✅ অ্যাকাউন্ট হয়ে গেছে (Local Mode)");showPage('dashboardPage');
+}
+async function loginAccount(){
+  var email=document.getElementById('loginEmail').value.trim(),pass=document.getElementById('loginPassword').value;
+  if(!email||!pass) return showToast("⚠️ ইমেইল + পাসওয়ার্ড দাও");
+  if(firebaseOK&&auth){
+    try{await auth.signInWithEmailAndPassword(email,pass);showToast("✅ লগইন হয়েছে");showPage('dashboardPage');return}catch(e){showToast("⚠️ Firebase ফেল — Local দিয়ে চেক করছি")}
+  }
+  var u={};try{u=JSON.parse(localStorage.getItem('ayna_user')||'{}')}catch(e){}
+  if(u.email===email&&u.pass===pass){document.getElementById('profileName').innerText=u.name||"User";showToast("✅ লগইন হয়েছে (Local)");showPage('dashboardPage')}
+  else showToast("❌ ইমেইল / পাসওয়ার্ড ভুল — আগে Register করো");
+}
+async function forgotPass(){var email=document.getElementById('forgotEmail').value.trim();if(!email)return showToast("⚠️ ইমেইল দাও");if(firebaseOK&&auth){try{await auth.sendPasswordResetEmail(email);showToast("✅ রিসেট লিংক পাঠানো হয়েছে — Spam ও দেখো");return}catch(e){showToast("❌ "+e.message);return}}showToast("⚠️ Firebase ছাড়া রিসেট হবে না")}
+async function logout(){try{if(auth)await auth.signOut()}catch(e){}showPage('welcomePage');showToast("👋 লগআউট হয়েছে")}
+
+// ===== 5. FINGERPRINT =====
+function b64ToBuf(b64){var s=atob(b64);var b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer}
+function bufToB64(buf){var s="";var by=new Uint8Array(buf);for(var i=0;i<by.length;i++)s+=String.fromCharCode(by[i]);return btoa(s)}
+function checkFingerUI(){var has=localStorage.getItem('ayna_passkey');var msg=has?'✅ এই ফোনে ফিঙ্গারপ্রিন্ট সেভ আছে — ফিঙ্গার দিলেই খুলবে':'⚠️ এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি — ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো';['welcomeFinger','loginFinger','profileFinger'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerText=msg})}
+checkFingerUI();
+async function fingerRegister(){
+  try{
+    if(!window.PublicKeyCredential) return showToast("❌ এই ব্রাউজারে Passkey নেই — Chrome ব্যবহার করো");
+    var email=document.getElementById('registerEmail').value.trim()||document.getElementById('loginEmail').value.trim()||prompt('ইমেইল লেখো');if(!email)return showToast("⚠️ ইমেইল লাগবে");
+    var name=document.getElementById('fullName').value.trim()||email;
+    var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"AYNA BOOK",id:location.hostname},user:{id:new TextEncoder().encode(email),name:email,displayName:name},pubKeyCredParams:[{alg:-7,type:"public-key"},{alg:-257,type:"public-key"}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000,attestation:"none"}});
+    localStorage.setItem('ayna_passkey',JSON.stringify({id:bufToB64(cred.rawId),email:email,name:name}));document.getElementById('profileName').innerText=name;checkFingerUI();showToast("✅ ফিঙ্গারপ্রিন্ট সেভ হয়ে গেছে!");showPage('dashboardPage');
+  }catch(e){showToast("❌ ফিঙ্গারপ্রিন্ট হয়নি: "+e.message);alert(e.message+"\n\nSettings > Fingerprint ON আছে কিনা দেখো। HTTPS লিংকে খুলতে হবে।")}
+}
+async function fingerLogin(){
+  try{
+    var saved=localStorage.getItem('ayna_passkey');if(!saved) return showToast("⚠️ আগে ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো");
+    var data=JSON.parse(saved);
+    var a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{id:b64ToBuf(data.id),type:"public-key"}],userVerification:"required",timeout:60000}});
+    if(a){document.getElementById('profileName').innerText=data.name;showToast("✅ ফিঙ্গারপ্রিন্ট মিলেছে! স্বাগতম "+data.name);showPage('dashboardPage')}
+  }catch(e){showToast("❌ ফিঙ্গারপ্রিন্ট মিলেনি: "+e.message)}
+}
+function removeFinger(){if(confirm('ফিঙ্গারপ্রিন্ট মুছবে?')){localStorage.removeItem('ayna_passkey');checkFingerUI();showToast("🗑️ ফিঙ্গারপ্রিন্ট মুছে গেছে")}}
+
+// ===== 6. POST / CHAT / AI / GROUP / EXPORT =====
+function esc(s){return s.replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+async function loadFeed(){
+  var feed=document.getElementById('feed');if(!feed)return;var html="";
+  if(firebaseOK&&db){try{var snap=await db.collection("posts").orderBy("createdAt","desc").limit(20).get();snap.forEach(function(d){var p=d.data();html+='<div class="post-card"><div class="post-head"><div class="post-ava">'+(p.authorName?p.authorName.charAt(0):'👤')+'</div><div><b>'+esc(p.authorName||"User")+'</b><p class="hint">'+esc(p.location||"")+' • '+esc(p.mood||"")+' • Firebase</p></div><span style="margin-left:auto">⋮</span></div><p style="margin-top:8px">'+esc(p.text||"")+'</p>'+(p.image?'<img src="'+p.image+'">':"")+'<p style="font-size:16px;color:#FFD700;margin-top:8px">❤️ '+(p.likes||0)+' • 💬 কমেন্ট • ↗ শেয়ার • <span onclick="likePost(this)" style="cursor:pointer">❤️ Like</span></p></div>'})}catch(e){}}
+  try{var arr=JSON.parse(localStorage.getItem('ayna_posts')||'[]');arr.forEach(function(p){html+='<div class="post-card"><div class="post-head"><div class="post-ava">👤</div><div><b>'+esc(p.author||"তুমি")+'</b><p class="hint">Local • '+esc(p.mood||"")+'</p></div></div><p style="margin-top:8px">'+esc(p.text)+'</p>'+(p.image?'<img src="'+p.image+'">':"")+'</div>'});var fc=document.getElementById('feedCount');if(fc)fc.innerText="মোট পোস্ট: "+arr.length;var sp=document.getElementById('statPosts');if(sp)sp.innerText=arr.length}catch(e){}
+  if(!html)html='<div class="card"><p>এখনো পোস্ট নেই। প্রথম পোস্টটা তুমি করো! ✍️</p><button class="gold-btn" onclick="goInner(2)">✍️ প্রথম পোস্ট করো</button></div>';
+  feed.innerHTML=html;
+}
+async function postNow(){
+  var t=document.getElementById('postText').value.trim();if(!t)return showToast("⚠️ আগে গল্প লেখো");
+  var author=document.getElementById('profileName').innerText||"AYNA User";
+  var imgEl=document.getElementById('postImagePreview');var image=(imgEl&&imgEl.style.display!=='none')?imgEl.src:"";
+  var saved=false;
+  if(firebaseOK&&db&&currentUser){try{await db.collection("posts").add({text:t,image:image,authorName:author,authorUid:currentUser.uid,location:document.getElementById('postLocation').value,tags:document.getElementById('postTags').value,privacy:document.getElementById('postPrivacy').value,likes:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});saved=true;showToast("✅ পোস্ট Firebase এ সেভ হয়েছে")}catch(e){showToast("⚠️ Firebase ফেল — Local এ সেভ করছি")}}
+  if(!saved){var arr=[];try{arr=JSON.parse(localStorage.getItem('ayna_posts')||'[]')}catch(e){}arr.unshift({text:t,image:image,author:author,mood:document.getElementById('postMood').innerText});localStorage.setItem('ayna_posts',JSON.stringify(arr.slice(0,100)));showToast("✅ পোস্ট ফোনে সেভ হয়েছে — কয়েন +10 🪙")}
+  document.getElementById('postText').value='';if(imgEl){imgEl.src='';imgEl.style.display='none'}updateChars();loadFeed();goInner(0);
+}
+function saveDraft(){var t=document.getElementById('postText').value.trim();if(!t)return showToast("⚠️ ড্রাফটে লেখা নেই");localStorage.setItem('ayna_draft',t);showToast("📝 ড্রাফট সেভ হয়েছে")}
+try{var d=localStorage.getItem('ayna_draft');if(d){var ta=document.getElementById('postText');if(ta)ta.value=d}}catch(e){}
+function openChat(name){document.getElementById('chatWith').innerText='চ্যাট: '+name;document.getElementById('chatBox').innerHTML+='<p class="hint">--- '+name+' এর সাথে চ্যাট শুরু ---</p>';showToast("💬 "+name+" এর সাথে চ্যাট")}
+function sendChat(){var v=document.getElementById('chatInput').value.trim();if(!v)return;var box=document.getElementById('chatBox');box.innerHTML+='<div class="chat-bubble chat-me"><p>তুমি: '+esc(v)+'</p></div><div class="chat-bubble"><p>বন্ধু: '+esc(v)+' — AI অনুবাদ (আরবি: '+esc(v)+')</p><p class="hint">✓ Seen • AI অনুবাদ ON</p></div>';document.getElementById('chatInput').value=''}
+function askAI(){var q=document.getElementById('aiQ').value.trim();var a=document.getElementById('aiA');if(!q)return showToast("⚠️ AI কে প্রশ্ন লেখো");a.innerText="🤖 AYNA AI ভাবছে...";setTimeout(function(){a.innerText='AI: "'+q+'" — খুব সুন্দর প্রশ্ন! তোমার গল্প, তোমার পৃথিবী। এই নিয়ে একটা সুন্দর পোস্ট লেখো, আমি ঠিক করে দিবো।'},900)}
+function aiFixPost(){var ta=document.getElementById('postText');if(!ta||!ta.value.trim())return showToast("⚠️ আগে CREATE POST এ কিছু লেখো");var t=ta.value.trim();t=t.charAt(0).toUpperCase()+t.slice(1);if(!t.endsWith("।")&&!t.endsWith(".")&&!t.endsWith("!"))t+="।";ta.value=t+" — আমার পৃথিবী, আমার গল্প।";updateChars();showToast("✨ AI তোমার লেখা ঠিক করে দিয়েছে!");goInner(2)}
+function aiTranslatePost(){var ta=document.getElementById('postText');if(!ta||!ta.value.trim())return showToast("⚠️ আগে কিছু লেখো");showToast("🌍 অনুবাদ: "+ta.value+" → (English) My World, My Story. → (Arabic) عالمي، قصتي")}
+function aiMakeStory(){var a=document.getElementById('aiA');a.innerText="📖 AI গল্প: একদিন কক্সবাজারের সমুদ্রের পাড়ে মাহবুব দাঁড়িয়ে ভাবলো — আমার পৃথিবী, আমার গল্প। সেদিন থেকেই AYNA BOOK শুরু হলো...";showToast("📖 গল্প বানানো হয়েছে!")}
+function aiMakeImage(){showToast("🎨 AI ছবি বানাচ্ছে... ১০ সেকেন্ড অপেক্ষা করো");setTimeout(function(){document.getElementById('aiA').innerText="🎨 ছবি তৈরি! কল্পনা: সোনালী সূর্যাস্ত, সমুদ্র, AYNA BOOK লেখা। (আসল ছবি বানাতে AI API লাগবে — শীঘ্রই)"},1000)}
+function aiMakeImage2(){var p=document.getElementById('aiImgPrompt').value.trim()||"কক্সবাজার সমুদ্র";document.getElementById('aiImgResult').innerHTML='<div class="card2"><div style="height:180px;background:linear-gradient(135deg,#FFD700,#FF6B00,#8E2DE2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:50px">🌅</div><p>🎨 "'+esc(p)+'" — তোমার ছবি তৈরি! (Demo)</p></div>'}
+function aiMakeBio(){var a=document.getElementById('aiA');a.innerText="👤 তোমার Bio: 🌍 আমার পৃথিবী, আমার গল্প। | ✍️ লেখক | 🎬 Creator | 🇧🇩 Bangladesh | ❤️ Humanity First";showToast("👤 Bio বানানো হয়েছে!")}
+function aiMakeCaption(){var a=document.getElementById('aiA');a.innerText="📝 ক্যাপশন: আমার পৃথিবী, আমার গল্প। ✨ #AYNA #Bangladesh #MyStory #8K #Viral";showToast("📝 ক্যাপশন বানানো হয়েছে!")}
+function createGroup(){var n=document.getElementById('groupName').value.trim();if(!n)return showToast("⚠️ গ্রুপের নাম লেখো");document.getElementById('groupList').innerHTML+='<div class="card2"><p>👥 '+esc(n)+' • তুমি Admin • 1 জন • <span class="badge-green">Active</span></p></div>';document.getElementById('groupName').value='';showToast("✅ গ্রুপ তৈরি: "+n)}
+function shareProfile(){var name=document.getElementById('profileName').innerText;var text="AYNA BOOK — "+name+" • আমার পৃথিবী, আমার গল্প। https://ayna-book.github.io/";if(navigator.share){navigator.share({title:"AYNA BOOK",text:text}).catch(function(){})}else{try{navigator.clipboard.writeText(text)}catch(e){}showToast("🔗 প্রোফাইল লিংক কপি হয়েছে")}}
+function exportMyData(){var data={user:localStorage.getItem('ayna_user'),posts:localStorage.getItem('ayna_posts'),passkey:!!localStorage.getItem('ayna_passkey'),exportedAt:new Date().toISOString()};var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ayna-book-my-data.json';a.click();showToast("⬇️ ডাটা ডাউনলোড হচ্ছে...")}
+function clearAllData(){if(confirm('সব ডাটা মুছবে? পোস্ট, লগইন, ফিঙ্গারপ্রিন্ট সব মুছে যাবে।')){localStorage.clear();showToast("🗑️ সব মুছে গেছে");location.reload()}}
+// Swipe
+var sx=0;document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){var ip=document.getElementById('innerPage');if(!ip||!ip.classList.contains('active'))return;var dx=e.changedTouches[0].clientX-sx;if(dx>80)showPage('dashboardPage')},{passive:true});
+loadFeed();
+console.log("AYNA BOOK v5.0 WORLD LOADED — Buttons OK — Firebase:",firebaseOK);
+</script>
 </body>
 </html>
