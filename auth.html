@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ayna Book — লগইন ও সাইনআপ</title>
+  <title>Ayna Book — লগইন, সাইনআপ ও পাসওয়ার্ড রিসেট</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -19,45 +19,110 @@
 
   <main class="auth-wrapper">
     <div class="card auth-card">
-      <h1>অ্যাকাউন্ট অ্যাক্সেস</h1>
+      <h1>Ayna Book অ্যাকাউন্ট</h1>
       <p class="muted small">একই পেজ থেকে লগইন, নতুন অ্যাকাউন্ট তৈরি বা পাসওয়ার্ড রিসেট করুন।</p>
 
-      <div class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" id="tabLogin" data-mode="login">লগইন</button>
-        <button type="button" class="tab-btn" id="tabSignup" data-mode="signup">সাইনআপ</button>
+      <!-- বর্তমান লগইন ইউজার প্রিভিউ -->
+      <div class="user-card" id="sessionPreviewBox" style="margin-top: 10px; margin-bottom: 14px; padding-top: 10px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <div class="muted small">সক্রিয় প্রোফাইল</div>
+        <strong id="profileNameDisplay">অতিথি ইউজার</strong>
+        <div class="muted small" id="profileEmailDisplay">লগইন করা নেই</div>
       </div>
 
-      <form id="authForm">
-        <div class="field" id="nameField" hidden>
-          <label for="authName">পুরো নাম</label>
-          <input type="text" id="authName" placeholder="আপনার নাম লিখুন" />
+      <!-- মোড সুইচার ট্যাব -->
+      <div class="tabs" role="tablist" style="grid-template-columns: 1fr 1fr 1fr;">
+        <button type="button" class="tab-btn active" id="tabLogin" data-view="loginForm">লগইন</button>
+        <button type="button" class="tab-btn" id="tabSignup" data-view="signupForm">সাইনআপ</button>
+        <button type="button" class="tab-btn" id="tabForgot" data-view="forgotForm">রিসেট</button>
+      </div>
+
+      <!-- ১. লগইন ফর্ম -->
+      <form id="loginForm" class="auth-panel">
+        <div class="field">
+          <label for="loginEmail">জিমেইল / ইমেইল</label>
+          <input type="email" id="loginEmail" name="loginEmail" placeholder="name@example.com" required />
         </div>
 
         <div class="field">
-          <label for="authEmail">ইমেইল</label>
-          <input type="email" id="authEmail" placeholder="name@example.com" required />
+          <label for="loginPass">পাসওয়ার্ড</label>
+          <input type="password" id="loginPass" name="loginPass" placeholder="আপনার পাসওয়ার্ড লিখুন" minlength="6" required />
         </div>
 
-        <div class="field">
-          <label for="authPassword">পাসওয়ার্ড</label>
-          <input type="password" id="authPassword" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" required />
-        </div>
-
-        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width: 100%;">
-          লগইন করুন
-        </button>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">লগইন করুন</button>
       </form>
 
-      <div class="composer-footer">
-        <button type="button" class="btn btn-ghost btn-sm" id="resetDemoBtn">
-          পাসওয়ার্ড রিসেট রিকোয়েস্ট
-        </button>
-      </div>
+      <!-- ২. নতুন অ্যাকাউন্ট তৈরি (সাইনআপ) ফর্ম -->
+      <form id="signupForm" class="auth-panel" hidden>
+        <div class="field">
+          <label for="regName">পুরো নাম</label>
+          <input type="text" id="regName" name="regName" placeholder="আপনার পুরো নাম" />
+        </div>
 
-      <div id="authMessage" role="status"></div>
+        <div class="field">
+          <label for="regEmail">জিমেইল / ইমেইল</label>
+          <input type="email" id="regEmail" name="regEmail" placeholder="name@example.com" required />
+        </div>
+
+        <div class="field">
+          <label for="regPhone">মোবাইল নম্বর (ঐচ্ছিক)</label>
+          <input type="tel" id="regPhone" name="regPhone" placeholder="01XXXXXXXXX" />
+        </div>
+
+        <div class="field">
+          <label for="regPass">নতুন পাসওয়ার্ড</label>
+          <input type="password" id="regPass" name="regPass" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" required />
+        </div>
+
+        <div class="field">
+          <label for="regRePass">পাসওয়ার্ড আবার লিখুন</label>
+          <input type="password" id="regRePass" name="regRePass" placeholder="পাসওয়ার্ড নিশ্চিত করুন" minlength="6" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">অ্যাকাউন্ট তৈরি করুন</button>
+      </form>
+
+      <!-- ৩. পাসওয়ার্ড রিসেট ফর্ম -->
+      <form id="forgotForm" class="auth-panel" hidden>
+        <div class="field">
+          <label for="forgotEmail">রেজিস্টার্ড জিমেইল / ইমেইল</label>
+          <input type="email" id="forgotEmail" name="forgotEmail" placeholder="name@example.com" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">রিসেট লিংক পাঠান</button>
+      </form>
+
+      <!-- স্ট্যাটাস ও ফিডব্যাক বার্তা -->
+      <div id="authStatus" class="alert" role="status" aria-live="polite" style="margin-top: 14px; font-weight: 600;"></div>
     </div>
   </main>
 
-  <script src="./auth.js" defer></script>
+  <script>
+    // লগইন / সাইনআপ / রিসেট ফর্ম ট্যাব সুইচ করার হেল্পার
+    (function () {
+      const tabs = [
+        { btnId: "tabLogin", formId: "loginForm" },
+        { btnId: "tabSignup", formId: "signupForm" },
+        { btnId: "tabForgot", formId: "forgotForm" }
+      ];
+
+      function activateView(targetFormId) {
+        tabs.forEach(({ btnId, formId }) => {
+          const btn = document.getElementById(btnId);
+          const form = document.getElementById(formId);
+          const isMatch = formId === targetFormId;
+          if (btn) btn.classList.toggle("active", isMatch);
+          if (form) form.hidden = !isMatch;
+        });
+      }
+
+      tabs.forEach(({ btnId, formId }) => {
+        document.getElementById(btnId)?.addEventListener("click", () => activateView(formId));
+      });
+    })();
+  </script>
+
+  <!-- প্রয়োজন অনুযায়ী firebase-config.js ও auth-firebase.js লোড -->
+  <script type="module" src="./firebase-config.js"></script>
+  <script type="module" src="./auth-firebase.js"></script>
 </body>
 </html>
