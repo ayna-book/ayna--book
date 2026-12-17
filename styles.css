@@ -1,163 +1,55 @@
-/* ==================================================
-   AYNA BOOK — styles.css — v5.0 WORLD
-   আমার পৃথিবী, আমার গল্প | MY WORLD MY STORY
-   Body: কালো | লেখা: সাদা | বাটন: ২৪কে সোনালী
-   ফ্রেম: 1px সোনালী | প্রোফাইল: 200x200 | পোস্ট: 200/200
-   ================================================== */
-
-/* ---------- 1. RESET + BASE ---------- */
+/* AYNA BOOK — styles.css v7.0 — 24K Gold + 3D + Accessible */
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{background:#000;color:#fff;border:1px solid #FFD700;height:100vh;height:100dvh;overflow:hidden}
-a{color:#FFD700;text-decoration:none}
-a:hover{text-decoration:underline}
-button{font-family:inherit}
-img{max-width:100%}
-::selection{background:#FFD700;color:#000}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-track{background:#000}
-::-webkit-scrollbar-thumb{background:linear-gradient(#FFD700,#FFC300);border-radius:10px}
-
-/* ---------- 2. PAGE SYSTEM ---------- */
-.page{display:none;height:100vh;height:100dvh;overflow-y:auto;padding-bottom:90px;animation:fadeIn .3s ease}
-.page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.welcome-page{display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
-.welcome-page.active{display:flex}
-.inner-box{animation:fadeIn .25s ease}
-
-/* ---------- 3. TEXT + BRAND ---------- */
+:root{--gold:#FFD700;--gold2:#FFC300;--bg:#000;--card:#0a0a0a;--text:#fff;--border:#FFD700;--font:20px}
+body{background:var(--bg);color:var(--text);border:1px solid var(--border);height:100vh;height:100dvh;overflow:hidden;font-size:var(--font)}
+body.high-contrast{background:#000;color:#fff}
+body.high-contrast .card,body.high-contrast input{border-width:2px;border-color:#fff}
+.skip-link{position:absolute;left:-9999px;top:0;background:#FFD700;color:#000;padding:10px;border-radius:0 0 10px 0;z-index:1000}
+.skip-link:focus{left:0}
+.page{display:none;height:100vh;height:100dvh;overflow-y:auto;padding-bottom:90px}.page.active{display:block}
 .center{text-align:center}
-.left{text-align:left}.right{text-align:right}
-.brand{font-size:58px;line-height:58px;font-weight:900;letter-spacing:1px;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.brand-small{font-size:36px;line-height:36px}
-.brand-mini{font-size:28px;line-height:28px}
-h1{font-size:28px;line-height:34px;color:#fff}
-h2{font-size:20px;line-height:26px;color:#fff}
-h3{font-size:18px;line-height:24px;color:#FFD700}
-p,span,label,li{font-size:20px;line-height:28px;color:#fff}
-.small{font-size:16px;line-height:22px}
-.tiny{font-size:14px;line-height:20px}
-.hint{font-size:16px;opacity:.8;line-height:22px}
-.hint a{color:#FFD700}
-.gold-text{color:#FFD700}
-.green-text{color:#00FF88}
-.red-text{color:#FF4444}
-
-/* ---------- 4. CARDS ---------- */
-.card{border:1px solid #FFD700;border-radius:16px;padding:12px;margin:12px;background:#0a0a0a;box-shadow:0 4px 20px rgba(0,0,0,.5)}
-.card2{border:1px solid #333;border-radius:12px;padding:10px;margin:10px 0;background:#111}
-.card-gold{border:2px solid #FFD700;border-radius:16px;padding:14px;margin:12px;background:linear-gradient(180deg,#1a1500,#0a0a0a)}
-.post-card{border:1px solid #FFD700;border-radius:16px;padding:12px;margin:12px;background:#0a0a0a}
-.post-card img{width:100%;border-radius:12px;margin-top:8px;max-height:420px;object-fit:cover}
-.post-head{display:flex;gap:10px;align-items:center}
-.post-ava{width:50px;height:50px;border-radius:50%;background:linear-gradient(#FFD700,#FF6B00);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
-
-/* ---------- 5. BUTTONS ---------- */
-.gold-btn{width:100%;min-height:50px;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0);color:#000;border:none;border-radius:25px;font-weight:900;font-size:20px;cursor:pointer;margin:8px 0;padding:0 12px;box-shadow:0 4px 15px rgba(255,215,0,.3)}
-.gold-btn:active{transform:scale(.97)}
-.gold-btn:disabled{opacity:.5;cursor:not-allowed}
-.ghost-btn{width:100%;min-height:50px;background:#000;color:#fff;border:1px solid #FFD700;border-radius:25px;font-weight:800;font-size:20px;cursor:pointer;margin:6px 0;padding:0 12px}
-.ghost-btn:active{transform:scale(.97);background:#111}
-.mini-btn{padding:8px 14px;border-radius:20px;border:1px solid #FFD700;background:#000;color:#FFD700;font-weight:800;cursor:pointer;font-size:16px}
+.brand{font-size:58px;line-height:58px;font-weight:900;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-small{font-size:36px;line-height:36px}.brand-mini{font-size:24px;font-weight:900}
+h2{font-size:20px;line-height:26px}p,span,label{font-size:20px;line-height:28px}.hint{font-size:16px;opacity:.8}.hint a{color:#FFD700}
+.card{border:1px solid #FFD700;border-radius:16px;padding:12px;margin:12px;background:#0a0a0a}
+.form-wrap{max-width:480px;margin:0 auto;padding:14px}
+.welcome-box{width:100%;max-width:430px;border:1px solid #FFD700;border-radius:16px;padding:20px}
+.gold-btn{width:100%;min-height:50px;background:linear-gradient(135deg,#FFD700,#FFC300,#FFF3B0);color:#000;border:none;border-radius:25px;font-weight:900;font-size:20px;margin:8px 0;cursor:pointer;box-shadow:0 6px 0 #8A6D00,0 8px 18px rgba(255,215,0,.35);transition:transform .1s,box-shadow .1s}
+.gold-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8A6D00}
+.ghost-btn{width:100%;min-height:50px;background:#000;color:#fff;border:1px solid #FFD700;border-radius:25px;font-weight:800;font-size:20px;margin:6px 0;cursor:pointer}
 .mini-gold{padding:8px 14px;border-radius:20px;border:none;background:linear-gradient(#FFD700,#FFC300);color:#000;font-weight:900;cursor:pointer;font-size:16px}
-.mini-red{padding:8px 14px;border-radius:20px;border:1px solid #FF4444;background:#000;color:#FF4444;font-weight:800;cursor:pointer;font-size:16px}
-.icon-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);color:#000;border:none;border-radius:50%;font-weight:900;cursor:pointer;font-size:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.icon-btn:active{transform:scale(.9)}
-.dot-btn{width:60px;height:60px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
-
-/* ---------- 6. INPUTS ---------- */
-input,select,textarea{width:100%;background:#111;color:#fff;border:1px solid #555;padding:12px;border-radius:10px;font-size:20px;margin:7px 0;outline:none;transition:.2s}
-input:focus,textarea:focus,select:focus{border-color:#FFD700;box-shadow:0 0 0 2px rgba(255,215,0,.2)}
-input::placeholder,textarea::placeholder{color:#888}
-select option{background:#111;color:#fff}
-.password-wrap{position:relative}
-.eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#000;color:#FFD700;border:1px solid #FFD700;padding:6px 10px;border-radius:20px;font-size:14px;cursor:pointer;width:auto}
-.checkbox-row{display:flex;gap:8px;align-items:flex-start;font-size:16px}
-.checkbox-row input{width:20px;height:20px;margin-top:4px;flex-shrink:0}
-
-/* ---------- 7. PROFILE ---------- */
-.photo-upload{width:200px;height:200px;border-radius:50%;border:2px solid #FFD700;display:flex;align-items:center;justify-content:center;margin:10px auto;overflow:hidden;background:#111;cursor:pointer;position:relative}
-.photo-upload img{width:200px;height:200px;object-fit:cover}
-.photo-upload span{font-size:60px;color:#FFD700}
-.cover{width:100%;height:160px;background:linear-gradient(135deg,#FFD700,#FF6B00,#8E2DE2,#000);border-radius:16px;display:flex;align-items:flex-end;justify-content:flex-end;padding:8px;position:relative;overflow:hidden}
-.cover span{font-size:14px;background:#000;padding:4px 10px;border-radius:20px;border:1px solid #FFD700;cursor:pointer}
-.profile-img{width:200px;height:200px;border-radius:50%;border:3px solid #FFD700;object-fit:cover;display:block;margin:-60px auto 0;position:relative;z-index:2;background:#111}
-.qr-box{width:200px;height:200px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;margin:10px auto;font-weight:900;text-align:center;font-size:18px;line-height:24px;border-radius:12px}
-.qr-box span{color:#000;font-size:14px}
-
-/* ---------- 8. POST ---------- */
-.post-box{width:100%;min-height:200px;background:#000;border:1px solid #FFD700;color:#fff;padding:12px;font-size:20px;border-radius:12px;resize:vertical}
-.feature{width:60px;height:60px;background:linear-gradient(#FFD700,#FFC300);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;flex-shrink:0}
-.feature:active{transform:scale(.9)}
-.features{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-
-/* ---------- 9. FINGERPRINT + STATUS ---------- */
+.mini-btn{padding:8px 14px;border-radius:20px;border:1px solid #FFD700;background:#000;color:#FFD700;font-weight:800;cursor:pointer;font-size:16px}
+.icon-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);color:#000;border:none;border-radius:50%;font-weight:900;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+input,select,textarea{width:100%;background:#111;color:#fff;border:1px solid #555;padding:12px;border-radius:10px;font-size:20px;margin:7px 0;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#FFD700;box-shadow:0 0 0 3px rgba(255,215,0,.25)}
+.photo-upload{width:200px;height:200px;border-radius:50%;border:2px solid #FFD700;display:flex;align-items:center;justify-content:center;margin:10px auto;overflow:hidden;background:#111;cursor:pointer}
+.photo-upload img{width:200px;height:200px;object-fit:cover}.photo-upload span{font-size:60px;color:#FFD700}
+.profile-img{width:200px;height:200px;border-radius:50%;border:3px solid #FFD700;object-fit:cover;display:block;margin:10px auto;background:#111}
+.qr-box{width:200px;height:200px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;margin:10px auto;font-weight:900;text-align:center;border-radius:12px}
+.post-box{width:100%;min-height:150px;background:#000;border:1px solid #FFD700;color:#fff;padding:12px;font-size:20px;border-radius:12px}
 .finger-status{border:1px solid #FFD700;border-radius:12px;padding:10px;margin:8px 0;text-align:center}
-.toast{position:fixed;top:12px;left:12px;right:12px;background:#111;border:1px solid #FFD700;color:#fff;padding:12px;border-radius:12px;z-index:999;display:none;font-size:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.dash-header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 4px}
+.menu-circle{width:60px;height:60px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:#000;cursor:pointer}
+.dash-title{text-align:center;font-size:36px;font-weight:900}.dash-slogan{text-align:center;color:#FFD700;font-size:22px;font-weight:900;margin:8px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px 20px}
+.tile{background:linear-gradient(180deg,#FFEB3B,#FFD700 40%,#D4A017);border:1px solid #FFD700;border-radius:14px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 6px 0 #8A6D00,0 10px 20px rgba(0,0,0,.4)}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #8A6D00}
+.tile .icon{font-size:52px}.tile .label{color:#fff;font-size:22px;font-weight:900;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:70px;display:flex;justify-content:space-between;align-items:center;padding:0 8px;border-top:1px solid #FFD700;background:#000;z-index:50}
+.nav-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);border:none;border-radius:50%;font-size:22px;cursor:pointer}
+.toast{position:fixed;top:12px;left:12px;right:12px;background:#111;border:1px solid #FFD700;padding:12px;border-radius:12px;z-index:999;display:none;font-size:18px;text-align:center}
 .badge{display:inline-block;background:#FFD700;color:#000;font-size:14px;font-weight:900;padding:2px 10px;border-radius:20px}
 .badge-green{display:inline-block;background:#00FF88;color:#000;font-size:14px;font-weight:900;padding:2px 10px;border-radius:20px}
-.badge-red{display:inline-block;background:#FF4444;color:#fff;font-size:14px;font-weight:900;padding:2px 10px;border-radius:20px}
-.online-dot{width:12px;height:12px;background:#00FF88;border-radius:50%;display:inline-block}
-
-/* ---------- 10. DASHBOARD — ছবির মতো ১০ বক্স ---------- */
-.dash-header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 4px;gap:8px}
-.menu-circle{width:60px;height:60px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:#000;cursor:pointer;flex-shrink:0}
-.menu-circle:active{transform:scale(.9)}
-.dash-title{text-align:center;font-size:38px;font-weight:900;letter-spacing:1px}
-.dash-slogan{text-align:center;color:#FFD700;font-size:22px;font-weight:900;margin:8px 0 10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px 20px}
-.tile{background:linear-gradient(180deg,#FFEB3B,#FFD700 40%,#D4A017);border:1px solid #FFD700;border-radius:14px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 0 14px rgba(255,215,0,.25)}
-.tile:active{transform:scale(.96)}
-.tile .icon{font-size:52px}
-.tile .label{color:#fff;font-size:22px;font-weight:900;text-align:center;line-height:26px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-.tile .sub{color:#fff;font-size:15px}
-
-/* ---------- 11. STORY / TABS / SEARCH ---------- */
-.story-row{display:flex;gap:10px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
-.story-row::-webkit-scrollbar{display:none}
-.story{width:80px;height:120px;border-radius:14px;border:2px solid #FFD700;background:linear-gradient(#333,#111);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px;flex-shrink:0;cursor:pointer}
-.story .ava{width:50px;height:50px;border-radius:50%;background:linear-gradient(#FFD700,#FF6B00);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:6px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{padding:8px 16px;border-radius:20px;border:1px solid #FFD700;background:#000;color:#fff;white-space:nowrap;cursor:pointer;font-size:16px}
-.tab.active{background:linear-gradient(#FFD700,#FFC300);color:#000;font-weight:900}
-.search-bar{display:flex;gap:8px;padding:10px 12px;position:sticky;top:0;background:#000;z-index:5}
+.gallery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.gallery img{width:100%;height:110px;object-fit:cover;border-radius:10px;border:1px solid #FFD700;cursor:pointer}
+audio,video{width:100%;border-radius:12px;margin:8px 0;background:#000}
+.player-box{border:1px solid #FFD700;border-radius:14px;padding:10px;margin:10px 0;background:#111}
+.welcome-page{display:none;align-items:center;justify-content:center;text-align:center;padding:20px}.welcome-page.active{display:flex}
 .topbar{height:64px;display:flex;align-items:center;gap:10px;padding:0 10px;border-bottom:1px solid #FFD700;position:sticky;top:0;background:#000;z-index:10}
-
-/* ---------- 12. CHAT / SHOP / PROGRESS ---------- */
-.chat-bubble{background:#111;border:1px solid #333;border-radius:14px;padding:10px;margin:8px 0}
-.chat-me{background:#221A00;border-color:#FFD700}
-.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
-.shop-item{border:1px solid #FFD700;border-radius:14px;padding:10px;background:#0a0a0a;text-align:center}
-.shop-item img{width:100%;height:110px;object-fit:cover;border-radius:10px}
-.progress{height:10px;background:#222;border-radius:10px;overflow:hidden;margin:8px 0}
-.progress div{height:10px;background:linear-gradient(#FFD700,#FFC300);transition:.5s}
-
-/* ---------- 13. BOTTOM NAV ---------- */
-.bottom{position:fixed;bottom:0;left:0;right:0;height:70px;display:flex;justify-content:space-between;align-items:center;padding:0 8px;border-top:1px solid #FFD700;background:#000;z-index:50}
-.nav-btn{width:50px;height:50px;background:linear-gradient(#FFD700,#FFC300);border:none;border-radius:50%;font-size:22px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}
-.nav-btn:active{transform:scale(.9)}
-.nav-btn .notif{position:absolute;top:-2px;right:-2px;background:#FF0000;color:#fff;font-size:12px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-
-/* ---------- 14. SETTINGS TOGGLE ---------- */
-.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #222;gap:10px}
-.toggle button{width:60px;height:30px;border-radius:20px;border:1px solid #FFD700;background:linear-gradient(#FFD700,#FFC300);color:#000;font-weight:900;cursor:pointer;flex-shrink:0}
-
-/* ---------- 15. RESPONSIVE — ছোট ফোন + বড় ফোন + ট্যাব ---------- */
-@media (max-width:360px){
-  .brand{font-size:46px;line-height:46px}
-  .dash-title{font-size:30px}
-  .tile{height:150px}
-  .tile .icon{font-size:42px}
-  .tile .label{font-size:19px;line-height:22px}
-  p,span,label,li{font-size:18px;line-height:26px}
-}
-@media (min-width:600px){
-  .page{max-width:520px;margin:0 auto;border-left:1px solid #FFD700;border-right:1px solid #FFD700}
-  .bottom{max-width:520px;left:50%;transform:translateX(-50%)}
-  .toast{max-width:500px;left:50%;transform:translateX(-50%);right:auto;width:calc(100% - 24px)}
-}
-@media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-}
+.topbar select{width:130px;margin:0}
+.net-bar{padding:6px 12px;text-align:center;font-size:16px;border-bottom:1px solid #FFD700}
+.net-online{background:#002A12;color:#00FF88}.net-offline{background:#3A0000;color:#FFAAAA}
+.update-bar{padding:8px 12px;text-align:center;background:#FFD700;color:#000;font-size:16px;font-weight:900}
+.update-bar button{background:#000;color:#FFD700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #FFD700;outline-offset:2px}
+@media(max-width:360px){.brand{font-size:46px;line-height:46px}.tile{height:150px}.tile .icon{font-size:42px}}
+@media(min-width:600px){.page{max-width:520px;margin:0 auto;border-left:1px solid #FFD700;border-right:1px solid #FFD700}.bottom{max-width:520px;left:50%;transform:translateX(-50%)}}
