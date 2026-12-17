@@ -1,156 +1,315 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="AYNA BOOK - Amar Prithibi, Amar Golpo. My World My Story.">
-<title>AYNA BOOK — আমার পৃথিবী, আমার গল্প</title>
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+
+  <title>AYNA BOOK — My World, My Story</title>
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- Firebase Modular SDK -->
+  <script type="module" src="./app.js"></script>
 </head>
+
 <body>
-<a href="#mainContent" class="skip-link">মূল কনটেন্টে যাও / Skip to content</a>
-<div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
-<!-- NETWORK + UPDATE BAR -->
-<div id="netBar" class="net-bar net-online" role="status">🟢 <span data-i18n="online">অনলাইন — ইন্টারনেট চলছে</span> • <span id="netSpeed">—</span></div>
-<div id="updateBar" class="update-bar" hidden>🆕 <span data-i18n="update_available">নতুন আপডেট এসেছে</span> <button class="mini-gold" onclick="doUpdate()">Update Now</button></div>
+  <!-- HEADER -->
+  <header class="topbar">
+    <button id="menuBtn" class="icon-btn" type="button">☰</button>
 
-<!-- TOP BAR: LANGUAGE + ACCESSIBILITY -->
-<header class="topbar" role="banner">
-<button class="icon-btn" onclick="showPage('dashboardPage')" aria-label="Home">🏠</button>
-<div class="brand-mini">AYNA BOOK</div>
-<select id="langSelect" onchange="setLang(this.value)" aria-label="Language / ভাষা">
-<option value="bn">বাংলা</option><option value="en">English</option><option value="rh">Rohingya</option><option value="ar">العربية</option>
-</select>
-<button class="icon-btn" onclick="toggleAccess()" aria-label="Accessibility">♿</button>
-</header>
+    <a class="brand" href="#">
+      AYNA <span>BOOK</span>
+    </a>
 
-<!-- ACCESSIBILITY PANEL -->
-<div id="accessPanel" class="card" hidden>
-<h2>♿ Accessible Interface</h2>
-<p><span data-i18n="font_size">ফন্ট সাইজ</span>: <button class="mini-gold" onclick="changeFont(-2)">A-</button> <button class="mini-gold" onclick="changeFont(2)">A+</button> <button class="mini-btn" onclick="resetFont()">Reset</button></p>
-<p><span data-i18n="contrast">কনট্রাস্ট</span>: <button class="mini-gold" onclick="setContrast('high')">High Contrast</button> <button class="mini-btn" onclick="setContrast('normal')">Normal</button></p>
-<p><span data-i18n="read_aloud">পড়ে শোনাও</span>: <button class="mini-gold" onclick="readAloud()">🔊 Read Aloud</button></p>
-<p class="hint">Voice + বড় লেখা + High Contrast — চোখে কম দেখলেও চলবে।</p>
-</div>
+    <button id="logoutBtn"
+      class="button button-outline hidden"
+      type="button">
+      Logout
+    </button>
+  </header>
 
-<main id="mainContent">
-<!-- WELCOME -->
-<section id="welcomePage" class="page welcome-page active">
-<div class="welcome-box">
-<h1 class="brand">AYNA BOOK</h1>
-<h2 data-i18n="slogan">আমার পৃথিবী, আমার গল্প।</h2><p>MY WORLD. MY STORY.</p>
-<p class="finger-status" id="welcomeFinger">👆 ফিঙ্গারপ্রিন্ট চেক হচ্ছে...</p>
-<p id="firebaseStatus">🔄 Firebase কানেক্ট হচ্ছে...</p>
-<p class="hint">🌍 Bengali • English • Rohingya • العربية • 100+ ভাষা</p>
-<button class="gold-btn" onclick="showPage('registerPage')" data-i18n="create_account">CREATE ACCOUNT</button>
-<button class="gold-btn" onclick="showPage('loginPage')" data-i18n="login">LOGIN</button>
-<button class="gold-btn" onclick="fingerLogin()">👆 <span data-i18n="finger_login">ফিঙ্গারপ্রিন্ট দিয়ে লগইন</span></button>
-<button class="ghost-btn" onclick="showPage('dashboardPage')" data-i18n="guest">GUEST EXPLORE</button>
-<p class="hint">v7.0 REAL • PWA • Offline Ready • No Starlink API Needed</p>
-</div>
-</section>
+  <main class="shell">
 
-<!-- REGISTER -->
-<section id="registerPage" class="page"><div class="form-wrap">
-<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2 data-i18n="create_account">CREATE ACCOUNT</h2></div>
-<label class="photo-upload" for="profilePhoto"><img id="profilePreview" hidden alt="Profile preview"><span id="photoPlaceholder">＋</span><input id="profilePhoto" type="file" accept="image/*" hidden></label>
-<input id="fullName" placeholder="Full Name / পুরো নাম" autocomplete="name">
-<input id="registerEmail" type="email" placeholder="Email Address" autocomplete="email">
-<input id="registerPhone" type="tel" placeholder="Mobile Number" autocomplete="tel">
-<input id="registerCountry" placeholder="Country / দেশ">
-<select id="registerLang2"><option value="bn">বাংলা</option><option value="en">English</option><option value="rh">Rohingya</option><option value="ar">العربية</option></select>
-<input id="registerPassword" type="password" placeholder="Create Password (৬+)" autocomplete="new-password">
-<input id="confirmPassword" type="password" placeholder="Confirm Password" autocomplete="new-password">
-<p id="passStrength" class="hint"></p>
-<button class="gold-btn" onclick="registerAccount()" data-i18n="register">REGISTER</button>
-<button class="gold-btn" onclick="fingerRegister()">👆 <span data-i18n="finger_register">ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট</span></button>
-<button class="ghost-btn" onclick="showPage('welcomePage')" data-i18n="back">BACK</button>
-</div></section>
+    <!-- WELCOME / AUTH PAGE -->
+    <section id="authSection" class="auth-layout">
 
-<!-- LOGIN -->
-<section id="loginPage" class="page"><div class="form-wrap">
-<div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2 data-i18n="login">LOGIN</h2></div>
-<p class="finger-status" id="loginFinger">👆 চেক হচ্ছে...</p>
-<input id="loginEmail" type="email" placeholder="Email" autocomplete="email">
-<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
-<button class="gold-btn" onclick="loginAccount()" data-i18n="login">LOGIN</button>
-<button class="gold-btn" onclick="fingerLogin()">👆 FINGERPRINT</button>
-<button class="ghost-btn" onclick="showPage('forgotPage')" data-i18n="forgot">FORGOT PASSWORD?</button>
-<button class="ghost-btn" onclick="showPage('welcomePage')" data-i18n="back">BACK</button>
-</div></section>
+      <div class="welcome-panel">
+        <p class="eyebrow">CONNECT • CREATE • SHARE • PROTECT</p>
 
-<section id="forgotPage" class="page"><div class="form-wrap">
-<h2 class="center" data-i18n="forgot">FORGOT PASSWORD</h2>
-<input id="forgotEmail" type="email" placeholder="Email">
-<button class="gold-btn" onclick="forgotPass()">SEND RESET LINK</button>
-<button class="ghost-btn" onclick="showPage('loginPage')" data-i18n="back">BACK</button>
-</div></section>
+        <h1>
+          MY WORLD.<br>
+          <span>MY STORY.</span><br>
+          MY AYNA BOOK.
+        </h1>
 
-<!-- DASHBOARD -->
-<section id="dashboardPage" class="page">
-<div class="dash-header"><div class="menu-circle" onclick="goInner(9)">☰</div><div class="dash-title">AYNA BOOK</div><div class="menu-circle" onclick="goInner(2)">✎</div></div>
-<div class="dash-slogan">MY WORLD. MY STORY.</div>
-<p class="center hint" id="dashUserLine">স্বাগতম!</p>
-<div class="grid">
-<div class="tile" onclick="goInner(0)"><div class="icon">⌂</div><div class="label">HOME</div></div>
-<div class="tile" onclick="goInner(1)"><div class="icon">🌍</div><div class="label">EXPLORE</div></div>
-<div class="tile" onclick="goInner(2)"><div class="icon">✍️</div><div class="label">CREATE POST</div></div>
-<div class="tile" onclick="goInner(3)"><div class="icon">💬</div><div class="label">MESSENGER</div></div>
-<div class="tile" onclick="goInner(4)"><div class="icon">👤</div><div class="label">MY PROFILE</div></div>
-<div class="tile" onclick="goInner(5)"><div class="icon">📚</div><div class="label">EDUCATION</div></div>
-<div class="tile" onclick="goInner(6)"><div class="icon">🤖</div><div class="label">AI CENTER</div></div>
-<div class="tile" onclick="goInner(7)"><div class="icon">🛰️</div><div class="label">SATELLITE</div></div>
-<div class="tile" onclick="goInner(8)"><div class="icon">🌐</div><div class="label">HUMANITY</div></div>
-<div class="tile" onclick="goInner(9)"><div class="icon">🛡️</div><div class="label">SAFETY</div></div>
-</div>
-<div class="card"><h2>📸 আসল ছবি — Real Gallery</h2><div class="gallery">
-<img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600" onclick="openBig(this.src)" alt="Sea beach">
-<img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600" onclick="openBig(this.src)" alt="Mountain">
-<img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600" onclick="openBig(this.src)" alt="Night sky">
-</div><img id="bigImage" style="width:100%;border-radius:12px;display:none;margin-top:10px"></div>
-<div class="card"><h2>📻 Radio — আসল প্লেয়ার</h2><audio id="radioMini" controls preload="none" src="https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"></audio><p class="hint">Play চাপ দিলে সত্যি বাজবে।</p></div>
-</section>
+        <p>
+          আপনার পৃথিবী, আপনার গল্প।
+          মানুষের সঙ্গে যুক্ত হোন।
+          নিজের গল্প ও ছবি শেয়ার করুন।
+        </p>
 
-<!-- INNER -->
-<section id="innerPage" class="page">
-<div class="topbar"><button class="icon-btn" onclick="showPage('dashboardPage')">←</button><h2 id="innerTitle">HOME</h2></div>
-<div id="inner-0" class="inner-box"><div class="card"><h2>🌍 Home Feed</h2></div><div id="feed"></div></div>
-<div id="inner-1" class="inner-box" style="display:none"><div class="card"><h2>🌍 Explore</h2><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800" style="width:100%;border-radius:12px"><p>🇧🇩 কক্সবাজার — বিশ্বের দীর্ঘতম সৈকত</p></div></div>
-<div id="inner-2" class="inner-box" style="display:none"><div class="card"><textarea class="post-box" id="postText" placeholder="তোমার গল্প লেখো..."></textarea>
-<label class="ghost-btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📷 ছবি যোগ করো <input id="postImage" type="file" accept="image/*" hidden></label>
-<img id="postImagePreview" style="width:100%;border-radius:12px;display:none;margin-top:8px">
-<button class="gold-btn" onclick="postNow()">পোস্ট প্রকাশ করুন</button></div></div>
-<div id="inner-3" class="inner-box" style="display:none"><div class="card"><h2>💬 Messenger</h2><input id="chatInput" placeholder="মেসেজ লেখো..."><button class="gold-btn" onclick="sendChat()">পাঠাও</button><div id="chatBox"></div></div></div>
-<div id="inner-4" class="inner-box" style="display:none"><div class="card center"><img class="profile-img" id="mainProfileImg" src="https://via.placeholder.com/200/FFD700/000000?text=AYNA" alt="Profile"><h2 id="profileName">Mohammed Mahabub Alam</h2><p id="profileEmailLine">@mahbubalam • আমার পৃথিবী, আমার গল্প।</p><div class="qr-box">QR • 200×200<br>তোমার প্রোফাইল</div><button class="gold-btn" onclick="shareProfile()">🔗 Share</button></div></div>
-<div id="inner-5" class="inner-box" style="display:none"><div class="card"><h2>📚 Education</h2><p>English: My World, My Story.<br>Arabic: عالمي، قصتي<br>Rohingya: Mur Duniya, Mur Kahani<br>Bangla: আমার পৃথিবী, আমার গল্প।</p><button class="gold-btn" onclick="goInner(6)">🤖 AI দিয়ে শিখো</button></div></div>
-<div id="inner-6" class="inner-box" style="display:none"><div class="card"><h2>🤖 AI Center</h2><input id="aiQ" placeholder="AI কে প্রশ্ন করো..."><button class="gold-btn" onclick="askAI()">AI উত্তর</button><p id="aiA"></p><button class="ghost-btn" onclick="aiTranslatePost()">🌍 অনুবাদ করো</button></div></div>
-<div id="inner-7" class="inner-box" style="display:none"><div class="card"><h2>🛰️ Satellite — সাধারণ ইন্টারনেটেই চলবে</h2><p class="hint">⚠️ Starlink API লাগে না। WiFi / Mobile Data / Starlink — যেকোনো ইন্টারনেট হলেই চলবে।</p>
-<div class="player-box"><h2>📻 RADIO</h2><audio id="radioPlayer" controls preload="none" src="https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"></audio><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini-gold" onclick="playRadio('https://stream.live.vc.bbcmedia.co.uk/bbc_world_service','BBC World')">▶️ BBC</button><button class="mini-btn" onclick="playRadio('https://icecast.vrt.be/radio1-high.mp3','Radio 1')">▶️ Radio 1</button></div><p class="hint" id="nowPlaying">Now: —</p><button class="ghost-btn" onclick="stopRadio()">⏹️ বন্ধ করো</button></div>
-<div class="player-box"><h2>📺 TV — আসল ভিডিও</h2><video id="tvPlayer" controls preload="metadata" poster="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800" playsinline><source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4"></video><button class="gold-btn" onclick="window.open('https://www.youtube.com/@JamunaTVbd/live','_blank')">📺 Jamuna TV Live — YouTube</button><button class="gold-btn" onclick="window.open('https://www.youtube.com/@somoytv/live','_blank')">📺 Somoy TV Live — YouTube</button><p class="hint">বাংলাদেশি চ্যানেল YouTube ছাড়া সরাসরি embed করতে দেয় না — তাই YouTube বাটনই আসল লাইভ।</p></div>
-</div></div>
-<div id="inner-8" class="inner-box" style="display:none"><div class="card"><h2>🌐 Humanity</h2><input id="groupName" placeholder="গ্রুপের নাম..."><button class="gold-btn" onclick="createGroup()">＋ গ্রুপ বানাও</button><div id="groupList"></div></div></div>
-<div id="inner-9" class="inner-box" style="display:none"><div class="card"><h2>🛡️ Safety</h2><p class="finger-status" id="profileFinger">চেক হচ্ছে...</p><button class="gold-btn" onclick="fingerRegister()">👆 ফিঙ্গারপ্রিন্ট যোগ করো</button><button class="gold-btn" onclick="fingerLogin()">👆 টেস্ট</button><p class="hint" id="deviceInfo">ডিভাইস: —</p><button class="ghost-btn" onclick="exportMyData()">⬇️ ডাটা ডাউনলোড</button><button class="ghost-btn" onclick="logout()">LOGOUT</button></div></div>
-</section>
-</main>
+        <ul class="feature-points">
+          <li>সামাজিক যোগাযোগ</li>
+          <li>ছবি ও পোস্ট শেয়ার</li>
+          <li>বিশ্বব্যাপী সংযোগ</li>
+          <li>Firebase নিরাপদ অ্যাকাউন্ট</li>
+        </ul>
+      </div>
 
-<nav class="bottom" aria-label="Main navigation"><button class="nav-btn" onclick="showPage('dashboardPage')" aria-label="Home">🏠</button><button class="nav-btn" onclick="goInner(2)" aria-label="Create">✍️</button><button class="nav-btn" onclick="goInner(3)" aria-label="Messenger">💬</button><button class="nav-btn" onclick="goInner(4)" aria-label="Profile">👤</button><button class="nav-btn" onclick="goInner(9)" aria-label="Settings">⚙️</button></nav>
+      <!-- AUTH CARD -->
+      <div class="auth-card">
 
-<script src="firebase.js"></script>
-<script src="app.js"></script>
-<script>
-// Service Worker — Auto Update + Offline
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('service-worker.js').then(reg=>{
-    reg.addEventListener('updatefound',()=>{ document.getElementById('updateBar').hidden=false; });
-  }).catch(()=>{}); });
-}
-function doUpdate(){ if(navigator.serviceWorker.controller){ navigator.serviceWorker.controller.postMessage({type:'SKIP_WAITING'}); } location.reload(); }
-</script>
+        <div class="tab-row">
+          <button id="showLogin"
+            class="tab active"
+            type="button">
+            LOGIN
+          </button>
+
+          <button id="showRegister"
+            class="tab"
+            type="button">
+            REGISTER
+          </button>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="loginForm" class="form">
+
+          <h2>Welcome Back</h2>
+
+          <label for="loginEmail">Email</label>
+
+          <input
+            id="loginEmail"
+            type="email"
+            placeholder="Your email"
+            autocomplete="email"
+            required
+          >
+
+          <label for="loginPassword">Password</label>
+
+          <input
+            id="loginPassword"
+            type="password"
+            placeholder="Your password"
+            autocomplete="current-password"
+            minlength="6"
+            required
+          >
+
+          <button
+            class="button button-gold full"
+            type="submit">
+            LOGIN
+          </button>
+
+          <button
+            id="forgotPasswordBtn"
+            class="text-button"
+            type="button">
+            Forgot Password?
+          </button>
+
+        </form>
+
+        <!-- REGISTER -->
+        <form id="registerForm" class="form hidden">
+
+          <h2>Create Account</h2>
+
+          <label for="registerName">Full Name</label>
+
+          <input
+            id="registerName"
+            type="text"
+            placeholder="Your full name"
+            maxlength="60"
+            required
+          >
+
+          <label for="registerEmail">Email</label>
+
+          <input
+            id="registerEmail"
+            type="email"
+            placeholder="Your email"
+            autocomplete="email"
+            required
+          >
+
+          <label for="registerPassword">Password</label>
+
+          <input
+            id="registerPassword"
+            type="password"
+            placeholder="Minimum 6 characters"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          >
+
+          <button
+            class="button button-gold full"
+            type="submit">
+            CREATE ACCOUNT
+          </button>
+
+          <p class="small-note">
+            Registration-এর পর ইমেইল যাচাইয়ের লিংক পাঠানো হবে।
+          </p>
+
+        </form>
+
+        <p
+          id="authMessage"
+          class="message"
+          role="status"
+          aria-live="polite">
+        </p>
+
+      </div>
+    </section>
+
+
+    <!-- MAIN APPLICATION -->
+    <section id="appSection" class="app-layout hidden">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar card">
+
+        <div class="profile-mini">
+
+          <div id="avatarInitial" class="avatar">
+            A
+          </div>
+
+          <div>
+            <strong id="userName">
+              AYNA BOOK User
+            </strong>
+
+            <small id="userEmail"></small>
+          </div>
+
+        </div>
+
+        <p class="sidebar-caption">
+          YOUR AYNA BOOK
+        </p>
+
+        <button class="side-link active" type="button">
+          ⌂ <span>HOME FEED</span>
+        </button>
+
+        <button
+          id="focusComposerBtn"
+          class="side-link"
+          type="button">
+          ✎ <span>CREATE POST</span>
+        </button>
+
+      </aside>
+
+
+      <!-- FEED -->
+      <section class="feed-column">
+
+        <!-- POST COMPOSER -->
+        <form id="postForm" class="card composer">
+
+          <h2>আপনার গল্প শেয়ার করুন</h2>
+
+          <textarea
+            id="postText"
+            maxlength="5000"
+            placeholder="আপনার মনে কী আছে?"
+          ></textarea>
+
+          <div class="composer-bottom">
+
+            <label
+              class="upload-label"
+              for="postImage">
+
+              ＋ ছবি যোগ করুন
+
+              <input
+                id="postImage"
+                type="file"
+                accept="image/*"
+              >
+
+            </label>
+
+            <span id="imageName" class="small-note">
+              সর্বোচ্চ ৫ MB
+            </span>
+
+            <button
+              class="button button-gold"
+              type="submit">
+              প্রকাশ করুন
+            </button>
+
+          </div>
+
+          <div
+            id="postMessage"
+            class="message"
+            role="status"
+            aria-live="polite">
+          </div>
+
+        </form>
+
+
+        <!-- FEED HEADING -->
+        <div class="feed-heading">
+
+          <h2>সবার পোস্ট</h2>
+
+          <span class="live-dot">
+            LIVE FEED
+          </span>
+
+        </div>
+
+
+        <!-- FIRESTORE POSTS -->
+        <div id="feed" class="feed-list">
+
+          <div class="card empty-state">
+            পোস্ট লোড হচ্ছে...
+          </div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer>
+
+    <span>AYNA BOOK</span>
+
+    <p>
+      MY WORLD. MY STORY. MY AYNA BOOK.
+    </p>
+
+    <small>
+      CONNECT • CREATE • SHARE • PROTECT
+    </small>
+
+  </footer>
+
 </body>
 </html>
