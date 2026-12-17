@@ -3,24 +3,616 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="theme-color" content="#070707" />
   <meta name="description" content="AYNA BOOK — The Global Human-Centric Digital Ecosystem. Connect, Create, Share, Protect." />
   <title>AYNA BOOK — Global Digital Ecosystem</title>
 
-  <!-- Google Fonts: Inter & Noto Sans Bengali -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* =========================================================
+       AYNA BOOK — 24K GOLD & PREMIUM BLACK DESIGN SYSTEM
+       ========================================================= */
+    :root {
+      --bg-primary: #070707;
+      --bg-surface: #121212;
+      --bg-card: #161616;
+      --bg-elevated: #1e1e1e;
+
+      --gold-light: #fff0a8;
+      --gold-main: #d4af37;
+      --gold-rich: #f5c542;
+      --gold-gradient: linear-gradient(135deg, #fff0a8 0%, #f5c542 35%, #d4af37 70%, #997319 100%);
+
+      --text-primary: #ffffff;
+      --text-secondary: #cfcfcf;
+      --text-muted: #9a9a9a;
+      --border-gold: rgba(212, 175, 55, 0.38);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-gold: 0 8px 24px rgba(212, 175, 55, 0.2);
+      --shadow-3d: 0 5px 0 #7a5c12, 0 10px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1d1707 0%, var(--bg-primary) 55%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(10, 10, 10, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--gold-gradient);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+      flex-shrink: 0;
+    }
+
+    .logo-3d {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #141005;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    .tagline {
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-select {
+      height: 44px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-gold);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .sos-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ff5252, #b71c1c);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(229, 57, 53, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .sos-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* =========================================================
+       MAIN CONTAINER
+       ========================================================= */
+    .main-container {
+      width: min(1160px, 94%);
+      margin: 18px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* =========================================================
+       WELCOME CARD
+       ========================================================= */
+    .welcome-card {
+      position: relative;
+      overflow: hidden;
+      padding: 32px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, #1b1608 0%, #0f0f0f 65%);
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-gold);
+      text-align: center;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #141005;
+      background: var(--gold-gradient);
+      margin-bottom: 14px;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .welcome-title span {
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .welcome-subtitle {
+      max-width: 680px;
+      margin: 0 auto 22px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .auth-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-gold-3d {
+      min-width: 150px;
+      padding: 13px 22px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--gold-gradient);
+      color: #141005;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-3d);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-gold-3d:active {
+      transform: translateY(3px);
+    }
+
+    .btn-gold-outline {
+      min-width: 150px;
+      padding: 13px 22px;
+      border: 2px solid var(--gold-main);
+      border-radius: var(--radius-md);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-gold-outline:active {
+      transform: scale(0.97);
+    }
+
+    .btn-passkey {
+      padding: 13px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-passkey:active {
+      transform: scale(0.97);
+    }
+
+    .privacy-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       PROFILE PREVIEW BAR
+       ========================================================= */
+    .profile-preview-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+    }
+
+    .profile-avatar-box {
+      width: 100px;
+      height: 100px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--gold-main);
+      background: #101010;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gold-rich);
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-info h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .profile-location {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin: 4px 0 8px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: #81c784;
+      background: rgba(129, 199, 132, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-gold-sm {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--gold-gradient);
+      color: #141005;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       FEATURE GRID
+       ========================================================= */
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .section-heading h2 {
+      font-size: 1.25rem;
+      color: var(--gold-light);
+    }
+
+    .section-heading span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .feature-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover,
+    .feature-card:active {
+      transform: translateY(-2px);
+      border-color: var(--gold-main);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .feature-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+    }
+
+    .feature-card h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .feature-card p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .highlight-card {
+      border-color: rgba(245, 197, 66, 0.45);
+      background: linear-gradient(160deg, #1d1709 0%, var(--bg-card) 100%);
+    }
+
+    .alert-card {
+      border-color: rgba(229, 57, 53, 0.4);
+    }
+
+    /* =========================================================
+       MODAL & TOAST
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(440px, 100%);
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-main);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      color: var(--gold-light);
+      font-size: 1.15rem;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    .modal-body-text {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 300;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: var(--gold-gradient);
+      color: #141005;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-align: center;
+      max-width: 92%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       FOOTER & BOTTOM NAV
+       ========================================================= */
+    .app-footer {
+      margin-top: 24px;
+      padding: 20px 14px;
+      text-align: center;
+      border-top: 1px solid var(--border-gold);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+
+    .footer-meta {
+      color: var(--text-muted);
+      margin: 6px 0;
+    }
+
+    .footer-links a {
+      color: var(--gold-main);
+      text-decoration: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+      background: rgba(12, 12, 12, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-gold);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active,
+    .nav-item:hover {
+      color: var(--gold-rich);
+    }
+
+    @media (max-width: 370px) {
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+      .profile-preview-bar {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (min-width: 720px) {
+      .feature-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .feature-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .bottom-nav {
+        display: none;
+      }
+      body {
+        padding-bottom: 24px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- =========================================================
-       TOP GLOBAL HEADER
-       ========================================================= -->
   <header class="app-header">
     <div class="header-left">
-      <div class="brand-logo" aria-label="AYNA BOOK Logo">
+      <div class="brand-logo" aria-label="AYNA BOOK">
         <span class="logo-3d">AB</span>
       </div>
       <div class="brand-text">
@@ -30,7 +622,6 @@
     </div>
 
     <div class="header-right">
-      <label for="languageSelect" class="sr-only">Language</label>
       <select id="languageSelect" class="lang-select" aria-label="Select Language">
         <option value="bn">বাংলা</option>
         <option value="en">English</option>
@@ -42,18 +633,12 @@
         <option value="es">Español</option>
         <option value="fr">Français</option>
       </select>
-      <button id="sosHeaderBtn" class="icon-btn sos-btn" title="Emergency SOS" aria-label="Emergency SOS">
-        SOS
-      </button>
+      <button id="sosHeaderBtn" class="sos-btn" type="button" aria-label="Emergency SOS">SOS</button>
     </div>
   </header>
 
   <main class="main-container">
-    <!-- =========================================================
-         WELCOME & AUTHENTICATION SCREEN
-         ========================================================= -->
-    <section id="welcomeSection" class="welcome-card" aria-label="Welcome to AYNA BOOK">
-      <div class="gold-glow"></div>
+    <section class="welcome-card" aria-label="Welcome">
       <div class="welcome-badge">MY WORLD. MY STORY. MY AYNA BOOK.</div>
       <h2 class="welcome-title">স্বাগতম <span>AYNA BOOK</span>-এ</h2>
       <p class="welcome-subtitle">
@@ -61,15 +646,9 @@
       </p>
 
       <div class="auth-actions">
-        <button id="loginBtn" class="btn-gold-3d" type="button">
-          🔐 LOGIN
-        </button>
-        <button id="registerBtn" class="btn-gold-outline" type="button">
-          ✨ REGISTER
-        </button>
-        <button id="passkeyBtn" class="btn-passkey" type="button" aria-label="Login with Passkey or Fingerprint">
-          👆 Fingerprint / Passkey Entry
-        </button>
+        <button id="loginBtn" class="btn-gold-3d" type="button">🔐 LOGIN</button>
+        <button id="registerBtn" class="btn-gold-outline" type="button">✨ REGISTER</button>
+        <button id="passkeyBtn" class="btn-passkey" type="button">👆 Fingerprint / Passkey Entry</button>
       </div>
 
       <p class="privacy-note">
@@ -77,158 +656,129 @@
       </p>
     </section>
 
-    <!-- =========================================================
-         USER PROFILE PREVIEW BAR (100x100 Square Preview Ready)
-         ========================================================= -->
-    <section class="profile-preview-bar" aria-label="Profile Summary">
-      <div class="profile-avatar-box">
-        <img
-          src="https://via.placeholder.com/100/111111/FFD700?text=AB"
-          alt="User Profile Preview"
-          width="100"
-          height="100"
-        />
-      </div>
+    <section class="profile-preview-bar" aria-label="Profile Preview">
+      <div class="profile-avatar-box">AB</div>
       <div class="profile-info">
         <h3>Mohammed Mahbub Alam</h3>
         <p class="profile-location">📍 Ukhiya, Cox’s Bazar, Bangladesh</p>
-        <span class="status-pill">● Low-Data Mode Ready</span>
+        <span class="status-pill">● 24K Gold Ecosystem Ready</span>
       </div>
-      <button class="btn-gold-sm" type="button">Profile</button>
+      <button id="profileBtn" class="btn-gold-sm" type="button">Profile</button>
     </section>
 
-    <!-- =========================================================
-         CORE SUPER APP FEATURE GRID
-         ========================================================= -->
-    <section class="dashboard-section" aria-label="Core Features">
+    <section aria-label="Core Features">
       <div class="section-heading">
         <h2>AYNA Ecosystem</h2>
         <span>সবগুলো সেবা এক ছাদের নিচে</span>
       </div>
 
-      <div class="feature-grid">
-        <a href="#social" class="feature-card">
+      <div class="feature-grid" id="featureGrid">
+        <button class="feature-card" type="button" data-feature="Social Feed">
           <div class="feature-icon">🌐</div>
           <h3>Social Feed</h3>
           <p>পোস্ট, ছবি, ভিডিও, স্টোরি ও গ্লোবাল কমিউনিটি</p>
-        </a>
+        </button>
 
-        <a href="#messenger" class="feature-card">
+        <button class="feature-card" type="button" data-feature="AYNA Messenger">
           <div class="feature-icon">💬</div>
           <h3>AYNA Messenger</h3>
           <p>ব্যক্তিগত ও গ্রুপ চ্যাট, অডিও-ভিডিও ও এআই অনুবাদ</p>
-        </a>
+        </button>
 
-        <a href="#calls" class="feature-card">
+        <button class="feature-card" type="button" data-feature="Voice & Video">
           <div class="feature-icon">📞</div>
           <h3>Voice & Video</h3>
           <p>লো-ব্যান্ডউইথ অডিও, ভিডিও কল ও স্ক্রিন শেয়ারিং</p>
-        </a>
+        </button>
 
-        <a href="#ai" class="feature-card highlight-card">
+        <button class="feature-card highlight-card" type="button" data-feature="AYNA AI">
           <div class="feature-icon">🤖</div>
           <h3>AYNA AI</h3>
           <p>রাইটিং, অনুবাদ, ভয়েস ও স্মার্ট শিক্ষা সহায়তা</p>
-        </a>
+        </button>
 
-        <a href="#education" class="feature-card">
+        <button class="feature-card" type="button" data-feature="Education">
           <div class="feature-icon">📚</div>
           <h3>Education</h3>
           <p>ডিজিটাল লাইব্রেরি, ই-বুক ও অনলাইন ক্লাস</p>
-        </a>
+        </button>
 
-        <a href="#marketplace" class="feature-card">
+        <button class="feature-card" type="button" data-feature="Marketplace">
           <div class="feature-icon">🛍️</div>
           <h3>Marketplace</h3>
           <p>নিরাপদ ডিজিটাল ব্যবসা, পণ্য তালিকা ও রিভিউ</p>
-        </a>
+        </button>
 
-        <a href="#radio-tv" class="feature-card">
+        <button class="feature-card" type="button" data-feature="Radio & TV">
           <div class="feature-icon">📻</div>
           <h3>Radio & TV</h3>
           <p>দেশভিত্তিক রেডিও ও বৈধ অনলাইন টিভি ডিরেক্টরি</p>
-        </a>
+        </button>
 
-        <a href="#alerts" class="feature-card alert-card">
+        <button class="feature-card alert-card" type="button" data-feature="Global Alert">
           <div class="feature-icon">⚠️</div>
           <h3>Global Alert</h3>
           <p>ঘূর্ণিঝড়, বন্যা, ভূমিকম্প ও মানবিক সতর্কতা</p>
-        </a>
+        </button>
 
-        <a href="#gps" class="feature-card">
+        <button class="feature-card" type="button" data-feature="GPS & Compass">
           <div class="feature-icon">🧭</div>
           <h3>GPS & Compass</h3>
           <p>লোকেশন শেয়ারিং, নেভিগেশন ও দূরত্ব তথ্য</p>
-        </a>
+        </button>
 
-        <a href="#satellite" class="feature-card">
+        <button class="feature-card" type="button" data-feature="Satellite & Weather">
           <div class="feature-icon">🛰️</div>
           <h3>Satellite & Weather</h3>
           <p>পাবলিক রাডার, আবহাওয়া ও দুর্যোগ পর্যবেক্ষণ</p>
-        </a>
+        </button>
 
-        <a href="#emergency" class="feature-card alert-card">
+        <button class="feature-card alert-card" type="button" data-feature="Emergency SOS">
           <div class="feature-icon">🆘</div>
           <h3>Emergency SOS</h3>
           <p>জরুরি যোগাযোগ ও বিশ্বস্ত কনট্যাক্ট সহায়তা</p>
-        </a>
+        </button>
 
-        <a href="#security" class="feature-card">
+        <button class="feature-card" type="button" data-feature="Privacy & Security">
           <div class="feature-icon">🛡️</div>
           <h3>Privacy & Security</h3>
           <p>Passkey, 2FA, ডেটা এক্সপোর্ট ও প্রাইভেসি কন্ট্রোল</p>
-        </a>
+        </button>
       </div>
     </section>
   </main>
 
-  <!-- =========================================================
-       FOOTER
-       ========================================================= -->
   <footer class="app-footer">
     <p><strong>AYNA BOOK</strong> — Technology for People. Connection for Everyone.</p>
-    <p class="footer-meta">
-      Project Owner: Mohammed Mahbub Alam • Ukhiya, Cox’s Bazar, Bangladesh
-    </p>
+    <p class="footer-meta">Project Owner: Mohammed Mahbub Alam • Ukhiya, Cox’s Bazar, Bangladesh</p>
     <p class="footer-links">
       <a href="https://github.com/ayna-book/ayna--book" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-      <span>•</span>
-      <a href="#privacy">Privacy Policy</a>
-      <span>•</span>
-      <a href="#security">Security Rules</a>
     </p>
   </footer>
 
-  <!-- =========================================================
-       BOTTOM MOBILE NAVIGATION
-       ========================================================= -->
-  <nav class="bottom-nav" aria-label="Primary Navigation">
-    <a href="#home" class="nav-item active">
-      <span class="nav-icon">🏠</span>
-      <span>Home</span>
-    </a>
-    <a href="#social" class="nav-item">
-      <span class="nav-icon">📰</span>
-      <span>Feed</span>
-    </a>
-    <a href="#messenger" class="nav-item">
-      <span class="nav-icon">💬</span>
-      <span>Chat</span>
-    </a>
-    <a href="#ai" class="nav-item">
-      <span class="nav-icon">🤖</span>
-      <span>AI</span>
-    </a>
-    <a href="#settings" class="nav-item">
-      <span class="nav-icon">⚙️</span>
-      <span>More</span>
-    </a>
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
+    <button class="nav-item active" type="button" data-nav="Home"><span>🏠</span><span>Home</span></button>
+    <button class="nav-item" type="button" data-nav="Feed"><span>📰</span><span>Feed</span></button>
+    <button class="nav-item" type="button" data-nav="Chat"><span>💬</span><span>Chat</span></button>
+    <button class="nav-item" type="button" data-nav="AI"><span>🤖</span><span>AI</span></button>
+    <button class="nav-item" type="button" data-nav="More"><span>⚙️</span><span>More</span></button>
   </nav>
 
-  <!-- =========================================================
-       FIREBASE INITIALIZATION (ES Module)
-       Note: Production-এ এটি আলাদা firebase.js ফাইলে রাখা উত্তম।
-       ========================================================= -->
+  <!-- Modal -->
+  <div id="aynaModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">AYNA BOOK</h3>
+        <button id="closeModalBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="aynaToast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase & Interactive App Script -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
@@ -244,9 +794,180 @@
       measurementId: "G-RKHHSKNB4B"
     };
 
-    const app = initializeApp(firebaseConfig);
-    getAnalytics(app);
-    console.log("AYNA BOOK Firebase Connected:", app.name);
+    try {
+      const app = initializeApp(firebaseConfig);
+      getAnalytics(app);
+    } catch (err) {
+      console.warn("Firebase init notice:", err.message);
+    }
+
+    // Toast helper
+    const toastEl = document.getElementById("aynaToast");
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3000);
+    }
+
+    // Modal helpers
+    const modalEl = document.getElementById("aynaModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalContent = document.getElementById("modalContent");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function openModal(title, html) {
+      modalTitle.textContent = title;
+      modalContent.innerHTML = html;
+      modalEl.classList.add("open");
+    }
+
+    function closeModal() {
+      modalEl.classList.remove("open");
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    // Language selector
+    const langSelect = document.getElementById("languageSelect");
+    const savedLang = localStorage.getItem("ayna_lang") || "bn";
+    langSelect.value = savedLang;
+    document.documentElement.lang = savedLang;
+
+    langSelect.addEventListener("change", (e) => {
+      const val = e.target.value;
+      localStorage.setItem("ayna_lang", val);
+      document.documentElement.lang = val;
+      showToast(`ভাষা নির্বাচিত হয়েছে: ${val.toUpperCase()}`);
+    });
+
+    // Login & Register buttons
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      openModal("LOGIN — AYNA BOOK", `
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="loginPass">Password</label>
+            <input id="loginPass" type="password" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn-gold-3d" style="width:100%;">Sign In</button>
+        </form>
+      `);
+      document.getElementById("loginForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        closeModal();
+        showToast("Login ফর্ম যাচাই সম্পন্ন হয়েছে। Firebase Auth যুক্ত করুন।");
+      });
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", () => {
+      openModal("REGISTER — AYNA BOOK", `
+        <form id="regForm">
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input id="regName" type="text" required placeholder="আপনার পূর্ণ নাম" />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input id="regEmail" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="regPass">Password</label>
+            <input id="regPass" type="password" minlength="6" required placeholder="কমপক্ষে ৬ অক্ষর" />
+          </div>
+          <button type="submit" class="btn-gold-3d" style="width:100%;">Create Account</button>
+        </form>
+      `);
+      document.getElementById("regForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        closeModal();
+        showToast("Registration ফর্ম গ্রহণ করা হয়েছে। Firebase Auth যুক্ত করুন।");
+      });
+    });
+
+    // Passkey button
+    document.getElementById("passkeyBtn").addEventListener("click", () => {
+      if (!window.PublicKeyCredential) {
+        openModal("Passkey Status", `<p class="modal-body-text">এই ব্রাউজার বা ডিভাইসে WebAuthn Passkey সক্রিয় নেই।</p>`);
+        return;
+      }
+      openModal("Biometric / Passkey", `
+        <p class="modal-body-text">ডিভাইসের নিজস্ব Biometric/Passkey অনুমোদন প্রস্তুত। কোনো কাঁচা ফিঙ্গারপ্রিন্ট ডেটা সংরক্ষণ করা হয় না।</p>
+        <button id="confirmPasskey" class="btn-gold-3d" style="width:100%;">Continue with Device Passkey</button>
+      `);
+      document.getElementById("confirmPasskey").addEventListener("click", () => {
+        closeModal();
+        showToast("Passkey যাচাই অনুরোধ পাঠানো হয়েছে।");
+      });
+    });
+
+    // Profile button
+    document.getElementById("profileBtn").addEventListener("click", () => {
+      openModal("User Profile", `
+        <p class="modal-body-text">Name: Mohammed Mahbub Alam\nLocation: Ukhiya, Cox’s Bazar, Bangladesh\nProject: AYNA BOOK</p>
+      `);
+    });
+
+    // SOS & GPS Spot
+    function triggerSOS() {
+      openModal("🆘 Emergency SOS", `<p class="modal-body-text">আপনার অনুমতি অনুযায়ী GPS লোকেশন খোঁজা হচ্ছে...</p>`);
+      if (!navigator.geolocation) {
+        modalContent.innerHTML = `<p class="modal-body-text">এই ডিভাইসে GPS Location সমর্থিত নয়।</p>`;
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          modalContent.innerHTML = `
+            <p class="modal-body-text">বর্তমান লোকেশন পাওয়া গেছে:\nLatitude: ${lat}\nLongitude: ${lng}</p>
+          `;
+        },
+        () => {
+          modalContent.innerHTML = `<p class="modal-body-text">লোকেশন অনুমতি দেওয়া হয়নি বা পাওয়া যায়নি। সেটিংস থেকে Location চালু করুন।</p>`;
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    document.getElementById("sosHeaderBtn").addEventListener("click", triggerSOS);
+
+    // Feature cards + 24K Gold Spotlight
+    document.querySelectorAll(".feature-card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.background = `radial-gradient(220px circle at ${x}px ${y}px, rgba(245, 197, 66, 0.16), transparent 65%), var(--bg-card)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.background = "";
+      });
+      card.addEventListener("click", () => {
+        const name = card.dataset.feature;
+        if (name === "Emergency SOS") {
+          triggerSOS();
+          return;
+        }
+        showToast(`${name} মডিউল ওপেন হচ্ছে...`);
+      });
+    });
+
+    // Bottom navigation
+    document.querySelectorAll(".bottom-nav .nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bottom-nav .nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        showToast(`${btn.dataset.nav} সেকশন নির্বাচিত`);
+      });
+    });
   </script>
 </body>
 </html>
