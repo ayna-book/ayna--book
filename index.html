@@ -3,143 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK — Global Ecosystem</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Ayna Book — হোম ও ফিড</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="top-bar">
-    <div class="brand">
-      <div class="logo">AB</div>
-      <div>
-        <h1>AYNA BOOK</h1>
-        <p>CONNECT • CREATE • SHARE • PROTECT</p>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-badge">AB</span>
+        <span>Ayna Book</span>
+      </a>
+
+      <nav class="nav-links" aria-label="প্রধান নেভিগেশন">
+        <a href="./index.html" class="active">হোম</a>
+        <a href="./messages.html">মেসেজ</a>
+        <a href="./notifications.html">নোটিফিকেশন</a>
+        <a href="./profile.html">প্রোফাইল</a>
+      </nav>
+
+      <div class="auth-actions" id="authStatusBox">
+        <span class="status-pill" id="netStatus">অনলাইন</span>
+        <a class="btn btn-primary" id="authNavBtn" href="./auth.html">লগইন / সাইনআপ</a>
       </div>
-    </div>
-    <div class="top-right">
-      <select id="langSelect" aria-label="Language">
-        <option value="bn">বাংলা</option>
-        <option value="en">English</option>
-        <option value="rhg">Rohingya</option>
-        <option value="ctg">Chittagonian</option>
-        <option value="ar">العربية</option>
-      </select>
-      <button id="sosBtn" class="sos" type="button">SOS</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Live Action Notice Banner (সব ক্লিকের তাৎক্ষণিক সাড়া এখানে দেখাবে) -->
-    <div id="liveBanner" class="live-banner">
-      সিস্টেম প্রস্তুত — যেকোনো বাটন বা ফিচারে ক্লিক করুন।
-    </div>
-
-    <!-- Welcome & Auth -->
-    <section class="card hero">
-      <span class="badge">MY WORLD. MY STORY. MY AYNA BOOK.</span>
-      <h2>স্বাগতম <span>AYNA BOOK</span>-এ</h2>
-      <p>Mohammed Mahbub Alam • Ukhiya, Cox’s Bazar, Bangladesh</p>
-      <div class="actions">
-        <button id="loginBtn" class="btn-gold" type="button">LOGIN</button>
-        <button id="registerBtn" class="btn-outline" type="button">REGISTER</button>
-        <button id="passkeyBtn" class="btn-dark" type="button">Passkey Entry</button>
+  <main class="container main-layout">
+    <aside class="sidebar card">
+      <h2>দ্রুত মডিউল</h2>
+      <p class="muted">আপনার সক্রিয় মডিউলগুলো এখান থেকে সহজেই চালু ও পরিচালনা করতে পারবেন।</p>
+      <ul class="module-list">
+        <li><a href="./auth.html">🔐 অ্যাকাউন্ট ও অথেনটিকেশন</a></li>
+        <li><a href="./posts.html">📝 পোস্ট ও ফিড</a></li>
+        <li><a href="./marketplace.html">🛒 মার্কেটপ্লেস</a></li>
+        <li><a href="./bd-directory.html">🇧🇩 বাংলাদেশ ডিরেক্টরি</a></li>
+      </ul>
+      <div class="user-card" id="activeUserBox" hidden>
+        <div class="muted small">সক্রিয় সেশন</div>
+        <strong id="activeUserName">ইউজার</strong>
+        <div class="muted small" id="activeUserEmail"></div>
+        <button type="button" class="btn btn-outline btn-sm" id="logoutBtn">লগআউট</button>
       </div>
-    </section>
+    </aside>
 
-    <!-- Active Feature Panel -->
-    <section id="panelBox" class="card panel">
-      <div class="panel-head">
-        <h3 id="panelTitle">Social Feed</h3>
-        <button id="closePanelBtn" class="mini-btn" type="button">Close</button>
+    <section class="content-area">
+      <div class="card composer-card">
+        <h2>নতুন পোস্ট লিখুন</h2>
+        <form id="postForm">
+          <textarea
+            id="postInput"
+            rows="3"
+            placeholder="আপনার ভাবনা বা আপডেট লিখুন..."
+            required
+          ></textarea>
+          <div class="composer-footer">
+            <span class="muted small" id="postHint">পোস্ট সেভ হলে লোকাল ও সিঙ্ক কিউতে যুক্ত হবে।</span>
+            <button type="submit" class="btn btn-primary">পোস্ট প্রকাশ করুন</button>
+          </div>
+        </form>
       </div>
-      <div id="panelContent"></div>
-    </section>
 
-    <!-- Feature Buttons Grid -->
-    <section>
-      <h2 class="sec-heading">AYNA Ecosystem</h2>
-      <div class="grid">
-        <button class="feat" type="button" data-feat="feed">
-          <span class="ico">🌐</span>
-          <strong>Social Feed</strong>
-          <small>পোস্ট লিখুন ও দেখুন</small>
-        </button>
-
-        <button class="feat" type="button" data-feat="radio">
-          <span class="ico">📻</span>
-          <strong>Radio & TV</strong>
-          <small>রেডিও ও টিভি চ্যানেল</small>
-        </button>
-
-        <button class="feat" type="button" data-feat="market">
-          <span class="ico">🛍️</span>
-          <strong>Marketplace</strong>
-          <small>পণ্যের প্রাইস ও তালিকা</small>
-        </button>
-
-        <button class="feat" type="button" data-feat="ai">
-          <span class="ico">🤖</span>
-          <strong>AYNA AI</strong>
-          <small>এআই লেখা ও সহায়তা</small>
-        </button>
-
-        <button class="feat" type="button" data-feat="messenger">
-          <span class="ico">💬</span>
-          <strong>Messenger</strong>
-          <small>চ্যাট ও মেসেজিং</small>
-        </button>
-
-        <button class="feat" type="button" data-feat="education">
-          <span class="ico">📚</span>
-          <strong>Education</strong>
-          <small>শিক্ষা ও ই-বুক</small>
-        </button>
-
-        <button class="feat" type="button" data-feat="gps">
-          <span class="ico">🧭</span>
-          <strong>GPS & Alert</strong>
-          <small>লোকেশন ও সতর্কতা</small>
-        </button>
-
-        <button class="feat" type="button" data-feat="security">
-          <span class="ico">🛡️</span>
-          <strong>Security</strong>
-          <small>Firebase: ayna-book</small>
-        </button>
+      <div class="card">
+        <div class="section-head">
+          <h2>সাম্প্রতিক পোস্টসমূহ</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearDemoBtn">ডেমো মুছুন</button>
+        </div>
+        <div id="feedList" class="feed-list"></div>
       </div>
     </section>
   </main>
 
-  <nav class="bottom-bar">
-    <button class="b-btn active" type="button" data-nav="feed"><span>🏠</span><span>Home</span></button>
-    <button class="b-btn" type="button" data-nav="feed"><span>📰</span><span>Feed</span></button>
-    <button class="b-btn" type="button" data-nav="radio"><span>📻</span><span>Radio</span></button>
-    <button class="b-btn" type="button" data-nav="market"><span>🛍️</span><span>Market</span></button>
-    <button class="b-btn" type="button" data-nav="ai"><span>🤖</span><span>AI</span></button>
-  </nav>
-
-  <!-- Firebase SDK -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-      authDomain: "ayna-book.firebaseapp.com",
-      databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "ayna-book",
-      storageBucket: "ayna-book.firebasestorage.app",
-      messagingSenderId: "805601138500",
-      appId: "1:805601138500:web:47acdc90cb0cb521626911",
-      measurementId: "G-RKHHSKNB4B"
-    };
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      getAnalytics(app);
-    } catch (e) {}
-  </script>
-
-  <!-- Main App Script (Classic Script - No Module Issues) -->
-  <script src="app.js"></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
