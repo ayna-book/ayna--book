@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#000000">
-<title>AYNA BOOK — ফিঙ্গারপ্রিন্ট + 24K GOLD</title>
+<title>AYNA BOOK — আমার পৃথিবী, আমার গল্প</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',Arial,sans-serif}
 body{background:#000;color:#fff;overflow:hidden;border:1px solid #FFD700;height:100vh;height:100dvh}
@@ -52,7 +52,7 @@ input:focus{border-color:#FFD700}
 <button class="gold-btn" onclick="showPage('loginPage')">LOGIN</button>
 <button class="gold-btn" onclick="fingerLogin()">👆 ফিঙ্গারপ্রিন্ট দিয়ে লগইন</button>
 <button class="ghost-btn" onclick="showPage('dashboardPage');goDash(0)">GUEST EXPLORE</button>
-<p class="hint">Project: ayna-book | 805601138500</p>
+<p class="hint">Firebase: ayna-book • 805601138500 • CONNECTED</p>
 </div></section>
 
 <!-- REGISTER -->
@@ -75,7 +75,7 @@ input:focus{border-color:#FFD700}
 <!-- LOGIN -->
 <section id="loginPage" class="page"><div style="max-width:480px;margin:0 auto;padding:14px">
 <div class="center"><h1 class="brand brand-small">AYNA BOOK</h1><h2 style="margin:8px 0">SECURE LOGIN</h2></div>
-<p class="finger-status" id="loginFinger">👆 এই ফোনে ফিঙ্গারপ্রিন্ট সেভ আছে কিনা চেক হচ্ছে...</p>
+<p class="finger-status" id="loginFinger">👆 ফিঙ্গারপ্রিন্ট চেক হচ্ছে...</p>
 <input id="loginEmail" type="email" placeholder="Email Address">
 <div class="password-wrap"><input id="loginPassword" type="password" placeholder="Password"><button class="eye-btn" onclick="togglePassword('loginPassword',this)">SHOW</button></div>
 <button class="gold-btn" onclick="loginAccount()">LOGIN SECURELY</button>
@@ -132,16 +132,38 @@ input:focus{border-color:#FFD700}
 <div class="bottom"><button class="nav-btn" onclick="goDash(0)">🏠</button><button class="nav-btn" onclick="goDash(1)">🔥</button><button class="nav-btn" onclick="goDash(2)">🎬</button><button class="nav-btn" onclick="goDash(4)">💬</button><button class="nav-btn" onclick="goDash(9)">👤</button></div>
 </section>
 
+<!-- ===== FIREBASE — তোমার আসল Config ===== -->
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyDUMMY-REPLACE-WITH-YOUR-WEB-API-KEY",authDomain:"ayna-book.firebaseapp.com",projectId:"ayna-book",storageBucket:"ayna-book.appspot.com",messagingSenderId:"805601138500",appId:"1:805601138500:web:47acdc90cb0cb521626911"};
-const app=initializeApp(firebaseConfig);window._auth=getAuth(app);window._db=getFirestore(app);window._fns={createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,collection,addDoc,serverTimestamp};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  authDomain: "ayna-book.firebaseapp.com",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ayna-book",
+  storageBucket: "ayna-book.firebasestorage.app",
+  messagingSenderId: "805601138500",
+  appId: "1:805601138500:web:47acdc90cb0cb521626911",
+  measurementId: "G-RKHHSKNB4B"
+};
+
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+window._auth = getAuth(app);
+window._db = getFirestore(app);
+window._fns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, collection, addDoc, serverTimestamp };
+
+onAuthStateChanged(window._auth, (user)=>{
+  if(user){ console.log("AYNA BOOK Login:", user.email); }
+});
+console.log("AYNA BOOK Firebase CONNECTED — ayna-book");
 </script>
 
 <script>
-// ===== BASIC NAV =====
+// ===== NAV =====
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
 let cur=0;function goDash(n){cur=n;document.getElementById('dashWrap').style.transform=`translateX(-${n*100}vw)`;let d="";for(let i=0;i<10;i++)d+=i===n?"● ":"○ ";document.getElementById('dots').innerText=d+`— 0${n+1} / 10`}
 let sx=0;document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
@@ -151,79 +173,53 @@ function toggleBtn(b){b.innerText=b.innerText==='ON'?'OFF':'ON'}
 document.getElementById('profilePhoto')?.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{document.getElementById('profilePreview').src=ev.target.result;document.getElementById('profilePreview').hidden=false;document.getElementById('photoPlaceholder').style.display='none';document.getElementById('mainProfileImg').src=ev.target.result};r.readAsDataURL(f)});
 
 // ===== FINGERPRINT / PASSKEY — WebAuthn =====
-function bufToB64(buf){let s='';let b=new Uint8Array(buf);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
 function b64ToBuf(b64){let s=atob(b64);let b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer}
 function checkFingerUI(){
   let has=localStorage.getItem('ayna_passkey');
-  let msg=has?'✅ এই ফোনে ফিঙ্গারপ্রিন্ট সেভ আছে — ফিঙ্গার দিলেই খুলবে':'⚠️ এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি — নিচে ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো';
+  let msg=has?'✅ এই ফোনে ফিঙ্গারপ্রিন্ট সেভ আছে — ফিঙ্গার দিলেই খুলবে':'⚠️ এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি — ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো';
   ['welcomeFinger','loginFinger','profileFinger'].forEach(id=>{let el=document.getElementById(id);if(el)el.innerText=msg});
 }
 checkFingerUI();
-
-// 1. ফিঙ্গারপ্রিন্ট দিয়ে রেজিস্টার
 async function fingerRegister(){
   try{
-    if(!window.PublicKeyCredential) return alert('এই ব্রাউজার / ফোনে Passkey সাপোর্ট নেই। HTTPS + Chrome ব্যবহার করো।');
+    if(!window.PublicKeyCredential) return alert('এই ব্রাউজারে Passkey সাপোর্ট নেই। HTTPS + Chrome ব্যবহার করো।');
     let email=document.getElementById('registerEmail')?.value.trim()||document.getElementById('loginEmail')?.value.trim()||prompt('ইমেইল লেখো');
     if(!email) return alert('ইমেইল লাগবে');
     let name=document.getElementById('fullName')?.value.trim()||email;
-    // ফোনের ফিঙ্গারপ্রিন্ট / ফেস আইডি চাইবে
-    let cred=await navigator.credentials.create({
-      publicKey:{
-        challenge:crypto.getRandomValues(new Uint8Array(32)),
-        rp:{name:"AYNA BOOK",id:location.hostname},
-        user:{id:new TextEncoder().encode(email),name:email,displayName:name},
-        pubKeyCredParams:[{alg:-7,type:"public-key"},{alg:-257,type:"public-key"}],
-        authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
-        timeout:60000,attestation:"none"
-      }
-    });
-    // Demo: credential ID সেভ — আসল সার্ভারে publicKey সেভ করতে হবে
+    let cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"AYNA BOOK",id:location.hostname},user:{id:new TextEncoder().encode(email),name:email,displayName:name},pubKeyCredParams:[{alg:-7,type:"public-key"},{alg:-257,type:"public-key"}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000,attestation:"none"}});
     localStorage.setItem('ayna_passkey',JSON.stringify({id:cred.id,email:email,name:name,created:Date.now()}));
-    localStorage.setItem('ayna_user',JSON.stringify({email,name}));
-    document.getElementById('profileName').innerText=name;
-    checkFingerUI();
-    alert('✅ ফিঙ্গারপ্রিন্ট সেভ হয়ে গেছে! এখন থেকে ফিঙ্গার দিলেই AYNA BOOK খুলবে।');
-    showPage('dashboardPage');goDash(0);
+    document.getElementById('profileName').innerText=name;checkFingerUI();
+    alert('✅ ফিঙ্গারপ্রিন্ট সেভ হয়ে গেছে! এখন থেকে ফিঙ্গার দিলেই খুলবে।');showPage('dashboardPage');goDash(0);
   }catch(e){alert('ফিঙ্গারপ্রিন্ট হয়নি: '+e.message+'\nফোনের Settings > Fingerprint ON আছে কিনা দেখো।')}
 }
-
-// 2. ফিঙ্গারপ্রিন্ট দিয়ে লগইন
 async function fingerLogin(){
   try{
     let saved=localStorage.getItem('ayna_passkey');
     if(!saved) return alert('এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি। আগে ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো।');
     let data=JSON.parse(saved);
-    let assertion=await navigator.credentials.get({
-      publicKey:{
-        challenge:crypto.getRandomValues(new Uint8Array(32)),
-        rpId:location.hostname,
-        allowCredentials:[{id:b64ToBuf(data.id),type:"public-key"}],
-        userVerification:"required",timeout:60000
-      }
-    });
-    if(assertion){
-      alert('✅ ফিঙ্গারপ্রিন্ট মিলেছে! স্বাগতম '+data.name);
-      document.getElementById('profileName').innerText=data.name;
-      showPage('dashboardPage');goDash(0);
-    }
+    let assertion=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{id:b64ToBuf(data.id),type:"public-key"}],userVerification:"required",timeout:60000}});
+    if(assertion){alert('✅ ফিঙ্গারপ্রিন্ট মিলেছে! স্বাগতম '+data.name);document.getElementById('profileName').innerText=data.name;showPage('dashboardPage');goDash(0);}
   }catch(e){alert('ফিঙ্গারপ্রিন্ট মিলেনি: '+e.message)}
 }
 function removeFinger(){if(confirm('ফিঙ্গারপ্রিন্ট মুছবে?')){localStorage.removeItem('ayna_passkey');checkFingerUI();alert('ফিঙ্গারপ্রিন্ট মুছে গেছে।')}}
 
-// ===== FIREBASE EMAIL LOGIN =====
+// ===== FIREBASE AUTH =====
 async function registerAccount(){
   let name=document.getElementById('fullName').value.trim(),email=document.getElementById('registerEmail').value.trim(),pass=document.getElementById('registerPassword').value,conf=document.getElementById('confirmPassword').value;
   if(!name||!email||!pass) return alert('নাম, ইমেইল, পাসওয়ার্ড লাগবে');
   if(pass!==conf) return alert('পাসওয়ার্ড মিলছে না');
-  try{await window._fns.createUserWithEmailAndPassword(window._auth,email,pass);alert('স্বাগতম AYNA BOOK-এ! এখন ফিঙ্গারপ্রিন্টও যোগ করতে পারো।');showPage('dashboardPage');goDash(0)}catch(e){alert('Error: '+e.message)}
+  try{await window._fns.createUserWithEmailAndPassword(window._auth,email,pass);
+    try{await window._fns.addDoc(window._fns.collection(window._db,"users"),{name,email,phone:document.getElementById('registerPhone').value,country:document.getElementById('registerCountry').value,createdAt:window._fns.serverTimestamp(),slogan:"আমার পৃথিবী, আমার গল্প।"})}catch(e){}
+    document.getElementById('profileName').innerText=name;
+    alert('✅ স্বাগতম AYNA BOOK-এ! এখন ফিঙ্গারপ্রিন্টও যোগ করতে পারো।');showPage('dashboardPage');goDash(0);
+  }catch(e){alert('Firebase Error: '+e.message+'\n\nFirebase > Authentication > Email/Password ON আছে কিনা দেখো।')}
 }
 async function loginAccount(){
   let email=document.getElementById('loginEmail').value.trim(),pass=document.getElementById('loginPassword').value;
   if(!email||!pass) return alert('ইমেইল + পাসওয়ার্ড দাও');
-  try{await window._fns.signInWithEmailAndPassword(window._auth,email,pass);showPage('dashboardPage');goDash(0)}catch(e){alert(e.message)}
+  try{await window._fns.signInWithEmailAndPassword(window._auth,email,pass);showPage('dashboardPage');goDash(0)}catch(e){alert('লগইন ভুল: '+e.message)}
 }
-async function forgotPass(){let email=document.getElementById('forgotEmail').value.trim();if(!email)return alert('ইমেইল দাও');try{await window._fns.sendPasswordResetEmail(window._auth,email);alert('রিসেট লিংক পাঠানো হয়েছে')}catch(e){alert(e.message)}}
+async function forgotPass(){let email=document.getElementById('forgotEmail').value.trim();if(!email)return alert('ইমেইল দাও');try{await window._fns.sendPasswordResetEmail(window._auth,email);alert('রিসেট লিংক পাঠানো হয়েছে — ইনবক্স দেখো।')}catch(e){alert(e.message)}}
 async function logout(){try{await window._fns.signOut(window._auth)}catch(e){}showPage('welcomePage')}
 function postNow(){let t=document.getElementById('postText').value.trim();if(!t)return alert('আগে গল্প লেখো');document.getElementById('feed').innerHTML=`<div class="card"><div style="text-align:right"><span class="dot-btn" style="font-size:24px">⋮</span></div><p>${t.replace(/</g,'&lt;')}</p><p style="color:#FFD700;font-size:16px">✓ AI সংশোধন • AI অনুবাদ ON • আমার পৃথিবী, আমার গল্প।</p></div>`+document.getElementById('feed').innerHTML;document.getElementById('postText').value=''}
 function sendChat(){let v=document.getElementById('chatInput').value.trim();if(!v)return;document.getElementById('chatBox').innerHTML+=`<p>তুমি: ${v}</p><p style="color:#FFD700;font-size:16px">বন্ধু (আরবি): ${v} — AI অনুবাদ</p>`;document.getElementById('chatInput').value=''}
