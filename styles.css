@@ -1,54 +1,414 @@
-// AYNA BOOK Account Open + Fingerprint (WebAuthn)
-const $=id=>document.getElementById(id);
-const modal=$('accountModal'), statusEl=$('authStatus'), fpStatus=$('fingerprintStatus');
-let pendingCredentialId=localStorage.getItem('ayna_credential_id')||'';
-function toastMsg(m){ if(statusEl)statusEl.textContent=m; if(fpStatus)fpStatus.textContent=m; }
-function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');}
-function fromB64(s){s=s.replaceAll('-','+').replaceAll('_','/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
-$('openAccountButton')?.addEventListener('click',()=>{modal.classList.add('open','show');modal.setAttribute('aria-hidden','false');});
-$('closeAccount')?.addEventListener('click',()=>{modal.classList.remove('open','show');modal.setAttribute('aria-hidden','true');});
-async function fingerprintSupported(){
-  return window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false);
+
+/* =========================================
+   AYNA BOOK — 24K GOLD 3D DESIGN
+   ========================================= */
+
+:root {
+  --black: #080808;
+  --black2: #171717;
+  --gold: #FFD700;
+  --gold-light: #FFF2A6;
+  --gold-dark: #8B6508;
+  --white: #FFFFFF;
 }
-$('enrollFingerprint')?.addEventListener('click',async()=>{
-  try{
-    if(!await fingerprintSupported()) throw new Error('Fingerprint is not available on this device or browser. Use HTTPS and a phone with fingerprint unlock.');
-    const phone=$('regPhone').value.trim()||'ayna-user';
-    const cred=await navigator.credentials.create({publicKey:{
-      challenge:crypto.getRandomValues(new Uint8Array(32)),
-      rp:{name:'AYNA BOOK'},
-      user:{id:new TextEncoder().encode(phone),name:phone,displayName:$('regName').value.trim()||'AYNA BOOK MEMBER'},
-      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
-      timeout:60000,attestation:'none'
-    }});
-    pendingCredentialId=b64(cred.rawId);
-    localStorage.setItem('ayna_credential_id',pendingCredentialId);
-    toastMsg('Fingerprint set successfully. Now create your account.');
-  }catch(e){ toastMsg(e.message||'Fingerprint setup cancelled.'); }
-});
-$('accountForm')?.addEventListener('submit',e=>{
-  e.preventDefault();
-  const password=$('regPassword').value;
-  if(password.length!==11){toastMsg('Password must be exactly 11 characters.');return;}
-  if(!pendingCredentialId){toastMsg('Please set your fingerprint first.');return;}
-  let seq=Number(localStorage.getItem('ayna_next_id')||10000001);
-  const account={id:String(seq),name:$('regName').value.trim(),phone:$('regPhone').value.trim(),email:$('regEmail').value.trim(),credentialId:pendingCredentialId,createdAt:new Date().toISOString()};
-  localStorage.setItem('ayna_next_id',String(seq+1));
-  localStorage.setItem('ayna_account',JSON.stringify(account));
-  localStorage.setItem('ayna_logged_in','1');
-  modal.classList.remove('open','show');
-  const pn=$('profileName'); if(pn)pn.textContent=account.name.toUpperCase();
-  const ps=$('profileStatus'); if(ps)ps.textContent='AYNA ID: '+account.id;
-  toastMsg('Account created. Your AYNA ID: '+account.id);
-});
-$('fingerprintLoginButton')?.addEventListener('click',async()=>{
-  try{
-    const id=localStorage.getItem('ayna_credential_id');
-    if(!id) throw new Error('No fingerprint account found. Open an account first.');
-    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:fromB64(id)}],userVerification:'required',timeout:60000}});
-    localStorage.setItem('ayna_logged_in','1');
-    const a=JSON.parse(localStorage.getItem('ayna_account')||'{}');
-    toastMsg('Fingerprint login successful. Welcome '+(a.name||''));
-  }catch(e){ toastMsg(e.message||'Fingerprint login cancelled.'); }
-});
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.page.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* WHITE RAISED BRAND */
+
+.brand {
+  color: white;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-align: center;
+  text-shadow:
+    0 1px 0 #999,
+    0 2px 0 #777,
+    0 3px 0 #555,
+    0 5px 8px #000;
+}
+
+.gold-brand {
+  color: #FFF4BF;
+  font-size: clamp(38px, 8vw, 65px);
+  text-shadow:
+    0 2px 0 #9A6A00,
+    0 4px 0 #714900,
+    0 7px 12px #513500;
+}
+
+/* 24K GOLD BUTTON */
+
+.gold-btn,
+.feature-card,
+.menu-btn,
+.header-icon {
+  color: white;
+  border: 1px solid #FFF0A0;
+  background:
+    linear-gradient(
+      145deg,
+      #FFF4A8 0%,
+      #FFD700 18%,
+      #B8860B 45%,
+      #FFE45C 68%,
+      #9A6B00 100%
+    );
+
+  box-shadow:
+    inset 0 2px 3px #FFFFFF,
+    inset 0 -4px 5px #795000,
+    0 5px 0 #634400,
+    0 9px 15px rgba(0,0,0,.8);
+
+  text-shadow:
+    0 1px 1px #5B3B00,
+    0 2px 3px #3B2600;
+
+  font-weight: 900;
+  letter-spacing: .5px;
+  transition: transform .15s, box-shadow .15s;
+}
+
+.gold-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
+.gold-btn:active,
+.feature-card:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 3px 6px #795000,
+    0 1px 0 #634400;
+}
+
+/* PAGE 1 GOLD WELCOME */
+
+.welcome-page {
+  background:
+    linear-gradient(135deg,
+      #FFF1A3,
+      #D6A514,
+      #8A6100,
+      #F8D957,
+      #B8860B);
+  justify-content: center;
+  text-align: center;
+}
+
+.welcome-content {
+  width: min(100%, 480px);
+  padding: 30px 22px;
+  border: 2px solid #FFF1A3;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #B8860B, #E8C342, #8A6100);
+  box-shadow:
+    inset 0 0 20px rgba(255,255,255,.45),
+    0 15px 35px rgba(0,0,0,.5);
+}
+
+.welcome-content h2 {
+  margin-top: 22px;
+  color: white;
+  text-shadow: 0 3px 4px #5B3B00;
+}
+
+.welcome-content p {
+  margin-top: 12px;
+  color: white;
+}
+
+/* AUTH PAGES */
+
+.auth-panel {
+  width: min(100%, 440px);
+  margin: auto;
+  padding: 25px;
+  border: 1px solid #B8860B;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #151515, #050505);
+  box-shadow: 0 12px 30px #000;
+}
+
+.auth-panel h2 {
+  color: white;
+  text-align: center;
+  margin: 20px 0;
+  text-shadow: 0 3px 5px #555;
+}
+
+.auth-panel input {
+  width: 100%;
+  min-height: 49px;
+  margin: 8px 0;
+  padding: 12px;
+  color: white;
+  background: #202020;
+  border: 1px solid #B8860B;
+  border-radius: 9px;
+  outline: none;
+}
+
+.auth-panel input:focus {
+  border-color: #FFE45C;
+  box-shadow: 0 0 10px rgba(255,215,0,.35);
+}
+
+.auth-panel input::placeholder {
+  color: #DDD;
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap input {
+  padding-right: 75px;
+}
+
+.eye-btn {
+  position: absolute;
+  right: 7px;
+  padding: 7px;
+  color: white;
+  background: transparent;
+  border: none;
+  font-weight: bold;
+}
+
+.photo-upload {
+  width: 100px;
+  height: 100px;
+  margin: 15px auto 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--gold);
+  border-radius: 8px;
+  background: #292929;
+  color: white;
+  font-size: 35px;
+  cursor: pointer;
+}
+
+.photo-upload img {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hint,
+.ai-caption {
+  color: #EEE;
+  font-size: 12px;
+  text-align: center;
+  margin: 12px 0;
+}
+
+.auth-panel a {
+  color: var(--gold);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* MAIN APP HEADER */
+
+.main-page {
+  padding: 0;
+  display: none;
+}
+
+.main-page.active {
+  display: block;
+}
+
+.app-header {
+  min-height: 68px;
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid #8B6508;
+  background: #111;
+}
+
+.app-header .brand {
+  font-size: clamp(17px, 4vw, 25px);
+}
+
+.menu-btn {
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  border-radius: 8px;
+}
+
+.menu-btn span {
+  display: block;
+  height: 3px;
+  width: 100%;
+  background: white;
+  border-radius: 5px;
+}
+
+.header-icon {
+  margin-left: auto;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+/* NAVIGATION */
+
+.main-menu {
+  display: none;
+  padding: 12px;
+  background: #111;
+  border-bottom: 1px solid #B8860B;
+}
+
+.main-menu.menu-open {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.main-menu button {
+  min-height: 45px;
+  border-radius: 8px;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(145deg, #FFD700, #9A6B00);
+  border: 1px solid #FFF0A0;
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+  width: min(100%, 1100px);
+  margin: auto;
+  padding: 22px 15px;
+}
+
+.main-content h2 {
+  text-align: center;
+  color: white;
+  text-shadow: 0 3px 5px #555;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 25px;
+}
+
+/* SQUARE 3D FEATURE CARDS */
+
+.feature-card {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  border-radius: 14px;
+  padding: 12px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  font-size: clamp(12px, 2.8vw, 16px);
+}
+
+.feature-card span {
+  font-size: 36px;
+  color: white;
+  text-shadow: 0 3px 4px #553900;
+}
+
+/* MESSAGE */
+
+.message {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 14px 18px;
+  border: 1px solid #FFE45C;
+  border-radius: 10px;
+  background: #151515;
+  color: white;
+  box-shadow: 0 5px 20px #000;
+  z-index: 1000;
+  text-align: center;
+}
+
+.message.visible {
+  display: block;
+}
+
+/* PC RESPONSIVE */
+
+@media (min-width: 700px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .main-content {
+    padding: 35px;
+  }
+
+  .auth-panel {
+    margin-top: 45px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .feature-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
