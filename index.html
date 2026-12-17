@@ -3,525 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070707" />
-  <title>AYNA BOOK — Global Digital Ecosystem</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --bg-main: #070707;
-      --bg-panel: #121212;
-      --bg-card: #171717;
-      --gold-1: #fff0a8;
-      --gold-2: #f5c542;
-      --gold-3: #d4af37;
-      --gold-4: #8c6a15;
-      --gold-grad: linear-gradient(135deg, #fff0a8 0%, #f5c542 40%, #d4af37 75%, #8c6a15 100%);
-      --border-gold: rgba(212, 175, 55, 0.4);
-      --text-main: #ffffff;
-      --text-sub: #d2d2d2;
-      --text-dim: #9a9a9a;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
-      background: radial-gradient(circle at top, #1d1707 0%, var(--bg-main) 55%);
-      color: var(--text-main);
-      min-height: 100vh;
-      padding-bottom: 86px;
-    }
-
-    /* Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      background: rgba(10, 10, 10, 0.96);
-      border-bottom: 1px solid var(--border-gold);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .logo-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--gold-grad);
-      color: #141005;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .brand h1 {
-      font-size: 0.95rem;
-      font-weight: 800;
-      background: var(--gold-grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      white-space: nowrap;
-    }
-
-    .brand p {
-      font-size: 0.56rem;
-      color: var(--text-sub);
-      white-space: nowrap;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .lang-box {
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border-gold);
-      background: var(--bg-panel);
-      color: #fff;
-      padding: 0 6px;
-      font-size: 0.8rem;
-    }
-
-    .sos-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #ff5252, #b71c1c);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    /* Container */
-    .wrap {
-      width: min(1140px, 94%);
-      margin: 18px auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .hero {
-      padding: 26px 18px;
-      border-radius: 20px;
-      background: linear-gradient(145deg, #1b1608 0%, #0f0f0f 70%);
-      border: 1px solid var(--border-gold);
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.16);
-    }
-
-    .pill-gold {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--gold-grad);
-      color: #141005;
-      font-weight: 800;
-      font-size: 0.7rem;
-      margin-bottom: 10px;
-    }
-
-    .hero h2 { font-size: clamp(1.45rem, 4vw, 2.2rem); margin-bottom: 8px; }
-    .hero h2 span {
-      background: var(--gold-grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .hero p { color: var(--text-sub); font-size: 0.9rem; max-width: 680px; margin: 0 auto 18px; }
-
-    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-
-    .btn-gold {
-      padding: 12px 18px;
-      border: none;
-      border-radius: 14px;
-      background: var(--gold-grad);
-      color: #141005;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #7a5c12;
-    }
-    .btn-gold:active { transform: translateY(3px); }
-
-    .btn-dark {
-      padding: 12px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border-gold);
-      background: var(--bg-card);
-      color: var(--gold-1);
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    /* Live Stage (Always active & switchable) */
-    .stage {
-      padding: 18px;
-      border-radius: 20px;
-      background: var(--bg-panel);
-      border: 1px solid var(--gold-3);
-    }
-
-    .stage-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border-gold);
-    }
-
-    .stage-head h3 { color: var(--gold-1); font-size: 1.1rem; }
-
-    .tab-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-gold);
-      background: var(--bg-card);
-      color: var(--text-sub);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--gold-grad);
-      color: #141005;
-      border-color: transparent;
-    }
-
-    textarea, input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border-gold);
-      background: var(--bg-card);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.92rem;
-      margin-bottom: 10px;
-    }
-
-    .post-card, .media-card, .market-card {
-      padding: 14px;
-      border-radius: 14px;
-      background: var(--bg-card);
-      border: 1px solid rgba(255,255,255,0.08);
-      margin-top: 10px;
-    }
-
-    .media-grid, .market-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .media-thumb {
-      width: 100%;
-      height: 120px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #251d08, #111111);
-      border: 1px solid var(--border-gold);
-      margin-bottom: 10px;
-      font-size: 2rem;
-    }
-
-    .media-thumb span {
-      font-size: 0.78rem;
-      color: var(--gold-1);
-      margin-top: 4px;
-      font-weight: 700;
-    }
-
-    .price-tag {
-      color: var(--gold-2);
-      font-weight: 800;
-      font-size: 1.05rem;
-      margin: 6px 0 10px;
-    }
-
-    /* Profile Card */
-    .profile-box {
-      padding: 20px 16px;
-      border-radius: 18px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-gold);
-      text-align: center;
-    }
-
-    .avatar-sq {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 12px;
-      border-radius: 16px;
-      border: 2px solid var(--gold-3);
-      background: #101010;
-      color: var(--gold-2);
-      font-size: 1.5rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-    }
-
-    .badge-ok {
-      display: inline-block;
-      margin: 8px 0 12px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      color: #81c784;
-      background: rgba(129, 199, 132, 0.14);
-    }
-
-    /* Ecosystem Grid */
-    .sec-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 10px;
-    }
-    .sec-title h2 { font-size: 1.2rem; color: var(--gold-1); }
-    .sec-title span { font-size: 0.8rem; color: var(--text-dim); }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .feat-card {
-      padding: 16px;
-      border-radius: 16px;
-      background: var(--bg-card);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: #fff;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .feat-card:hover { border-color: var(--gold-3); }
-
-    .feat-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid var(--border-gold);
-      display: grid;
-      place-items: center;
-      font-size: 1.35rem;
-      margin-bottom: 10px;
-    }
-
-    .feat-card h3 { color: var(--gold-1); font-size: 1rem; margin-bottom: 4px; }
-    .feat-card p { color: var(--text-sub); font-size: 0.82rem; }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      z-index: 100;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px;
-      background: rgba(12, 12, 12, 0.97);
-      border-top: 1px solid var(--border-gold);
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      font-size: 0.7rem;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-    }
-
-    .nav-btn.active { color: var(--gold-2); }
-
-    footer {
-      text-align: center;
-      padding: 20px 14px;
-      color: var(--text-dim);
-      font-size: 0.8rem;
-      border-top: 1px solid var(--border-gold);
-      margin-top: 20px;
-    }
-    footer a { color: var(--gold-3); text-decoration: none; }
-
-    @media (min-width: 640px) {
-      .grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (min-width: 1024px) {
-      .grid { grid-template-columns: repeat(4, 1fr); }
-      .bottom-nav { display: none; }
-      body { padding-bottom: 20px; }
-    }
-  </style>
+  <title>AYNA BOOK — Global Ecosystem</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="top-bar">
     <div class="brand">
-      <div class="logo-box">AB</div>
+      <div class="logo">AB</div>
       <div>
         <h1>AYNA BOOK</h1>
         <p>CONNECT • CREATE • SHARE • PROTECT</p>
       </div>
     </div>
-    <div class="top-actions">
-      <select id="langSelect" class="lang-box" aria-label="Language">
+    <div class="top-right">
+      <select id="langSelect" aria-label="Language">
         <option value="bn">বাংলা</option>
         <option value="en">English</option>
         <option value="rhg">Rohingya</option>
         <option value="ctg">Chittagonian</option>
         <option value="ar">العربية</option>
-        <option value="hi">हिन्दी</option>
-        <option value="ur">اردو</option>
       </select>
-      <button id="sosTopBtn" class="sos-btn" type="button">SOS</button>
+      <button id="sosBtn" class="sos" type="button">SOS</button>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div class="pill-gold">MY WORLD. MY STORY. MY AYNA BOOK.</div>
+  <main class="container">
+    <!-- Live Action Notice Banner (সব ক্লিকের তাৎক্ষণিক সাড়া এখানে দেখাবে) -->
+    <div id="liveBanner" class="live-banner">
+      সিস্টেম প্রস্তুত — যেকোনো বাটন বা ফিচারে ক্লিক করুন।
+    </div>
+
+    <!-- Welcome & Auth -->
+    <section class="card hero">
+      <span class="badge">MY WORLD. MY STORY. MY AYNA BOOK.</span>
       <h2>স্বাগতম <span>AYNA BOOK</span>-এ</h2>
-      <p>সোশ্যাল পোস্ট, রেডিও/টিভি, মার্কেটপ্লেস প্রাইস, এআই ও জরুরি সেবা — সব এক সচল ওয়ার্কস্পেসে।</p>
-      <div class="btn-row">
-        <button class="btn-gold" type="button" onclick="openTab('feed')">✍️ নতুন পোস্ট করুন</button>
-        <button class="btn-dark" type="button" onclick="openTab('radio')">📻 Radio & TV</button>
-        <button class="btn-dark" type="button" onclick="openTab('market')">🛍️ Marketplace</button>
+      <p>Mohammed Mahbub Alam • Ukhiya, Cox’s Bazar, Bangladesh</p>
+      <div class="actions">
+        <button id="loginBtn" class="btn-gold" type="button">LOGIN</button>
+        <button id="registerBtn" class="btn-outline" type="button">REGISTER</button>
+        <button id="passkeyBtn" class="btn-dark" type="button">Passkey Entry</button>
       </div>
     </section>
 
-    <!-- Active Interactive Workspace -->
-    <section id="liveStage" class="stage" aria-live="polite">
-      <div class="stage-head">
-        <h3 id="stageTitle">🌐 Social Feed — লাইভ পোস্টিং</h3>
-        <span id="stageStatus" style="font-size:0.78rem;color:#81c784;">● সক্রিয়</span>
+    <!-- Active Feature Panel -->
+    <section id="panelBox" class="card panel">
+      <div class="panel-head">
+        <h3 id="panelTitle">Social Feed</h3>
+        <button id="closePanelBtn" class="mini-btn" type="button">Close</button>
       </div>
-
-      <div class="tab-strip">
-        <button class="tab-btn active" data-tab="feed" onclick="openTab('feed')">📰 Social Feed</button>
-        <button class="tab-btn" data-tab="radio" onclick="openTab('radio')">📻 Radio & TV</button>
-        <button class="tab-btn" data-tab="market" onclick="openTab('market')">🛍️ Marketplace</button>
-        <button class="tab-btn" data-tab="ai" onclick="openTab('ai')">🤖 AYNA AI</button>
-        <button class="tab-btn" data-tab="sos" onclick="openTab('sos')">🆘 SOS / GPS</button>
-      </div>
-
-      <div id="stageBody"></div>
+      <div id="panelContent"></div>
     </section>
 
-    <section class="profile-box">
-      <div class="avatar-sq">AB</div>
-      <h3>Mohammed Mahbub Alam</h3>
-      <p style="color:#d2d2d2;font-size:0.85rem;">📍 Ukhiya, Cox’s Bazar, Bangladesh</p>
-      <div class="badge-ok">● Firebase Connected (ayna-book)</div><br/>
-      <button class="btn-gold" type="button" onclick="openTab('feed')">পোস্ট ফিডে যান</button>
-    </section>
-
+    <!-- Feature Buttons Grid -->
     <section>
-      <div class="sec-title">
-        <h2>AYNA Ecosystem</h2>
-        <span>সবগুলো মডিউল</span>
-      </div>
+      <h2 class="sec-heading">AYNA Ecosystem</h2>
       <div class="grid">
-        <button class="feat-card" type="button" onclick="openTab('feed')">
-          <div class="feat-icon">🌐</div>
-          <h3>Social Feed</h3>
-          <p>পোস্ট লিখুন, প্রকাশ করুন ও ফিড দেখুন</p>
+        <button class="feat" type="button" data-feat="feed">
+          <span class="ico">🌐</span>
+          <strong>Social Feed</strong>
+          <small>পোস্ট লিখুন ও দেখুন</small>
         </button>
-        <button class="feat-card" type="button" onclick="openTab('radio')">
-          <div class="feat-icon">📻</div>
-          <h3>Radio & TV</h3>
-          <p>রেডিও ও টিভি চ্যানেলের ছবি ও স্টেশন তালিকা</p>
+
+        <button class="feat" type="button" data-feat="radio">
+          <span class="ico">📻</span>
+          <strong>Radio & TV</strong>
+          <small>রেডিও ও টিভি চ্যানেল</small>
         </button>
-        <button class="feat-card" type="button" onclick="openTab('market')">
-          <div class="feat-icon">🛍️</div>
-          <h3>Marketplace</h3>
-          <p>পণ্যের প্রাইস, ক্যাটাগরি ও অর্ডার তালিকা</p>
+
+        <button class="feat" type="button" data-feat="market">
+          <span class="ico">🛍️</span>
+          <strong>Marketplace</strong>
+          <small>পণ্যের প্রাইস ও তালিকা</small>
         </button>
-        <button class="feat-card" type="button" onclick="openTab('ai')">
-          <div class="feat-icon">🤖</div>
-          <h3>AYNA AI</h3>
-          <p>সহজ প্রশ্নোত্তর, লেখা ও অনুবাদ সহায়তা</p>
+
+        <button class="feat" type="button" data-feat="ai">
+          <span class="ico">🤖</span>
+          <strong>AYNA AI</strong>
+          <small>এআই লেখা ও সহায়তা</small>
         </button>
-        <button class="feat-card" type="button" onclick="openTab('sos')">
-          <div class="feat-icon">🆘</div>
-          <h3>Emergency SOS & GPS</h3>
-          <p>বর্তমান লোকেশন ও জরুরি সহায়তা</p>
+
+        <button class="feat" type="button" data-feat="messenger">
+          <span class="ico">💬</span>
+          <strong>Messenger</strong>
+          <small>চ্যাট ও মেসেজিং</small>
         </button>
-        <button class="feat-card" type="button" onclick="openTab('messenger')">
-          <div class="feat-icon">💬</div>
-          <h3>AYNA Messenger</h3>
-          <p>ব্যক্তিগত ও গ্রুপ বার্তা আদান-প্রদান</p>
+
+        <button class="feat" type="button" data-feat="education">
+          <span class="ico">📚</span>
+          <strong>Education</strong>
+          <small>শিক্ষা ও ই-বুক</small>
         </button>
-        <button class="feat-card" type="button" onclick="openTab('education')">
-          <div class="feat-icon">📚</div>
-          <h3>Education</h3>
-          <p>শিক্ষা উপকরণ ও ই-বুক সেকশন</p>
+
+        <button class="feat" type="button" data-feat="gps">
+          <span class="ico">🧭</span>
+          <strong>GPS & Alert</strong>
+          <small>লোকেশন ও সতর্কতা</small>
         </button>
-        <button class="feat-card" type="button" onclick="openTab('security')">
-          <div class="feat-icon">🛡️</div>
-          <h3>Privacy & Security</h3>
-          <p>Passkey, 2FA ও অ্যাকাউন্ট সুরক্ষা</p>
+
+        <button class="feat" type="button" data-feat="security">
+          <span class="ico">🛡️</span>
+          <strong>Security</strong>
+          <small>Firebase: ayna-book</small>
         </button>
       </div>
     </section>
   </main>
 
-  <footer>
-    <p><strong>AYNA BOOK</strong> — Technology for People. Connection for Everyone.</p>
-    <p style="margin:6px 0;">Project Owner: Mohammed Mahbub Alam • Ukhiya, Cox’s Bazar, Bangladesh</p>
-    <a href="https://github.com/ayna-book/ayna--book" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-  </footer>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" type="button" onclick="setNav(this, 'feed')"><span>🏠</span><span>Home</span></button>
-    <button class="nav-btn" type="button" onclick="setNav(this, 'feed')"><span>📰</span><span>Feed</span></button>
-    <button class="nav-btn" type="button" onclick="setNav(this, 'radio')"><span>📻</span><span>Radio</span></button>
-    <button class="nav-btn" type="button" onclick="setNav(this, 'market')"><span>🛍️</span><span>Market</span></button>
-    <button class="nav-btn" type="button" onclick="setNav(this, 'ai')"><span>🤖</span><span>AI</span></button>
+  <nav class="bottom-bar">
+    <button class="b-btn active" type="button" data-nav="feed"><span>🏠</span><span>Home</span></button>
+    <button class="b-btn" type="button" data-nav="feed"><span>📰</span><span>Feed</span></button>
+    <button class="b-btn" type="button" data-nav="radio"><span>📻</span><span>Radio</span></button>
+    <button class="b-btn" type="button" data-nav="market"><span>🛍️</span><span>Market</span></button>
+    <button class="b-btn" type="button" data-nav="ai"><span>🤖</span><span>AI</span></button>
   </nav>
 
   <!-- Firebase SDK -->
@@ -543,218 +136,10 @@
     try {
       const app = initializeApp(firebaseConfig);
       getAnalytics(app);
-    } catch (_) {}
+    } catch (e) {}
   </script>
 
-  <!-- Core App Logic -->
-  <script>
-    const STORAGE_KEY = "ayna_book_posts_v1";
-    const defaultPosts = [
-      {
-        author: "Mohammed Mahbub Alam",
-        time: "আজ • Ukhiya",
-        text: "MY WORLD. MY STORY. MY AYNA BOOK — এখন থেকে সরাসরি পোস্ট করা যাবে!"
-      }
-    ];
-
-    function loadPosts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : defaultPosts;
-      } catch (_) {
-        return defaultPosts;
-      }
-    }
-
-    function savePosts(list) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
-    }
-
-    function renderFeed() {
-      const posts = loadPosts();
-      const body = document.getElementById("stageBody");
-      body.innerHTML = `
-        <textarea id="postInput" rows="3" placeholder="আজকের খবর, অনুভূতি বা বার্তা লিখুন..."></textarea>
-        <button class="btn-gold" type="button" onclick="addPost()">পোস্ট প্রকাশ করুন</button>
-        <div id="postsContainer">
-          ${posts.map(p => `
-            <div class="post-card">
-              <strong style="color:#f5c542;font-size:0.85rem;">${escapeHtml(p.author)}</strong>
-              <span style="color:#9a9a9a;font-size:0.75rem;margin-left:8px;">${escapeHtml(p.time)}</span>
-              <p style="margin-top:6px;color:#fff;">${escapeHtml(p.text)}</p>
-            </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function addPost() {
-      const input = document.getElementById("postInput");
-      if (!input) return;
-      const text = input.value.trim();
-      if (!text) {
-        alert("দয়া করে পোস্টের লেখা লিখুন।");
-        return;
-      }
-      const list = loadPosts();
-      list.unshift({
-        author: "Mohammed Mahbub Alam",
-        time: "এইমাত্র",
-        text
-      });
-      savePosts(list);
-      renderFeed();
-    }
-
-    function renderRadio() {
-      const stations = [
-        { icon: "📻", name: "AYNA Global Radio", freq: "FM 98.4 • Live Directory" },
-        { icon: "📺", name: "AYNA Edu & News TV", freq: "HD Stream • Public Info" },
-        { icon: "🌍", name: "Coastal & Community FM", freq: "Cox’s Bazar • Low-Data" }
-      ];
-      document.getElementById("stageBody").innerHTML = `
-        <div class="media-grid">
-          ${stations.map(s => `
-            <div class="media-card">
-              <div class="media-thumb">${s.icon}<span>${s.name}</span></div>
-              <p style="color:#d2d2d2;font-size:0.82rem;margin-bottom:10px;">${s.freq}</p>
-              <button class="btn-gold" type="button" onclick="selectStation('${escapeHtml(s.name)}')">▶ সিলেক্ট করুন</button>
-            </div>
-          `).join("")}
-        </div>
-        <p id="stationMsg" style="margin-top:12px;color:#fff0a8;font-size:0.88rem;"></p>
-      `;
-    }
-
-    function selectStation(name) {
-      const el = document.getElementById("stationMsg");
-      if (el) el.textContent = "নির্বাচিত চ্যানেল: " + name + " (বৈধ স্ট্রিম লিংক যুক্ত করার জন্য প্রস্তুত)";
-    }
-
-    function renderMarket() {
-      const items = [
-        { title: "Handcrafted Basket", price: "৳450", seller: "Local Artisans" },
-        { title: "Solar Study Lamp", price: "৳1,250", seller: "Low-Data Hub" },
-        { title: "Organic Honey (500g)", price: "৳850", seller: "Verified Seller" }
-      ];
-      document.getElementById("stageBody").innerHTML = `
-        <div class="market-grid">
-          ${items.map(item => `
-            <div class="market-card">
-              <div class="media-thumb">🛍️<span>${item.title}</span></div>
-              <div class="price-tag">${item.price}</div>
-              <p style="color:#9a9a9a;font-size:0.8rem;margin-bottom:10px;">বিক্রেতা: ${item.seller}</p>
-              <button class="btn-gold" type="button" onclick="orderItem('${escapeHtml(item.title)}', '${escapeHtml(item.price)}')">অর্ডার রিকোয়েস্ট</button>
-            </div>
-          `).join("")}
-        </div>
-        <p id="orderMsg" style="margin-top:12px;color:#81c784;font-size:0.88rem;"></p>
-      `;
-    }
-
-    function orderItem(title, price) {
-      const el = document.getElementById("orderMsg");
-      if (el) el.textContent = `${title} (${price}) — অর্ডার রিকোয়েস্ট তালিকাভুক্ত হয়েছে।`;
-    }
-
-    function renderAI() {
-      document.getElementById("stageBody").innerHTML = `
-        <input id="aiPrompt" type="text" placeholder="AYNA AI-কে কোনো প্রশ্ন বা লেখার বিষয় লিখুন..." />
-        <button class="btn-gold" type="button" onclick="runAI()">উত্তর তৈরি করুন</button>
-        <div id="aiReply" class="post-card" style="margin-top:12px;color:#fff0a8;">
-          প্রস্তুত: আপনার যেকোনো লেখা, অনুবাদ বা ধারণার জন্য AYNA AI সহায়তা দিতে প্রস্তুত।
-        </div>
-      `;
-    }
-
-    function runAI() {
-      const q = document.getElementById("aiPrompt").value.trim();
-      const out = document.getElementById("aiReply");
-      if (!q) {
-        out.textContent = "দয়া করে একটি প্রশ্ন বা বিষয় লিখুন।";
-        return;
-      }
-      out.textContent = `AYNA AI নোট ("${q}"): এই বিষয়টির ওপর বিস্তারিত পোস্ট, অনুবাদ বা শিক্ষা নোট তৈরি করতে আপনার নিরাপদ Backend AI API সংযুক্ত করুন।`;
-    }
-
-    function renderSOS() {
-      const body = document.getElementById("stageBody");
-      body.innerHTML = `<p style="color:#fff0a8;">GPS লোকেশন খোঁজা হচ্ছে...</p>`;
-      if (!navigator.geolocation) {
-        body.innerHTML = `<p style="color:#ff8a80;">এই ডিভাইসে GPS সমর্থিত নয়।</p>`;
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          body.innerHTML = `
-            <div class="post-card">
-              <p><strong>Latitude:</strong> ${pos.coords.latitude.toFixed(6)}</p>
-              <p><strong>Longitude:</strong> ${pos.coords.longitude.toFixed(6)}</p>
-              <p style="color:#81c784;margin-top:6px;">লোকেশন পাওয়া গেছে।</p>
-            </div>
-          `;
-        },
-        () => {
-          body.innerHTML = `<p style="color:#ff8a80;">লোকেশন অনুমতি দেওয়া হয়নি। ফোনের Location চালু করুন।</p>`;
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    }
-
-    function openTab(tab) {
-      const titleMap = {
-        feed: "🌐 Social Feed — লাইভ পোস্টিং",
-        radio: "📻 Radio & TV — চ্যানেল ও ছবি",
-        market: "🛍️ Marketplace — প্রাইস ও পণ্য",
-        ai: "🤖 AYNA AI — স্মার্ট অ্যাসিস্ট্যান্ট",
-        sos: "🆘 Emergency SOS & GPS",
-        messenger: "💬 AYNA Messenger",
-        education: "📚 Education Hub",
-        security: "🛡️ Privacy & Security"
-      };
-
-      document.getElementById("stageTitle").textContent = titleMap[tab] || "AYNA BOOK";
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-
-      if (tab === "feed") renderFeed();
-      else if (tab === "radio") renderRadio();
-      else if (tab === "market") renderMarket();
-      else if (tab === "ai") renderAI();
-      else if (tab === "sos") renderSOS();
-      else {
-        document.getElementById("stageBody").innerHTML = `
-          <div class="post-card">
-            <p style="color:#d2d2d2;">${titleMap[tab]} মডিউল সক্রিয় রয়েছে। পরবর্তী ধাপে Firebase ডেটাবেস যুক্ত করলে রিয়েল-টাইম ডেটা চলবে।</p>
-          </div>
-        `;
-      }
-
-      document.getElementById("liveStage").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function setNav(btn, tab) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      openTab(tab);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    document.getElementById("sosTopBtn").addEventListener("click", () => openTab("sos"));
-    const langSel = document.getElementById("langSelect");
-    langSel.value = localStorage.getItem("ayna_lang") || "bn";
-    langSel.addEventListener("change", e => localStorage.setItem("ayna_lang", e.target.value));
-
-    // Initial render
-    renderFeed();
-  </script>
+  <!-- Main App Script (Classic Script - No Module Issues) -->
+  <script src="app.js"></script>
 </body>
 </html>
