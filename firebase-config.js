@@ -1,5 +1,5 @@
-// আপনার Firebase Console -> Project settings -> General -> Your apps থেকে কনফিগ বসিয়ে নিন
-export const firebaseConfig = {
+// Firebase Console -> Project settings -> General -> Your apps থেকে আসল মান বসান
+const aynaFirebaseConfig = {
   apiKey: "YOUR_FIREBASE_API_KEY",
   authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
   projectId: "YOUR_PROJECT_ID",
@@ -8,12 +8,8 @@ export const firebaseConfig = {
   appId: "YOUR_APP_ID"
 };
 
-export function isFirebaseConfigured(config = firebaseConfig) {
-  return Boolean(
-    config &&
-      config.apiKey &&
-      !String(config.apiKey).startsWith("YOUR_") &&
-      config.projectId &&
-      !String(config.projectId).startsWith("YOUR_")
-  );
-}
+window.AYNA_FIREBASE_CONFIG = aynaFirebaseConfig;
+window.firebaseConfig = aynaFirebaseConfig;
+
+export const firebaseConfig = aynaFirebaseConfig;
+export default aynaFirebaseConfig;
