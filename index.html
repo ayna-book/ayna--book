@@ -3,10 +3,222 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ayna Book — হোম ও ফিড</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Ayna Book — মেগা মডিউল হাব (রেডিও-টিভি, বাজার, রাডার-কম্পাস ও ফিড)</title>
   <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Ayna Book সুপার হাব — রেডিও ও টিভি, মুদি ও কৃষি বাজার, বিশ্ববাজার, রাডার ও কম্পাস, অ্যাকাউন্ট এবং লাইভ ফিড।" />
   <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root {
+      --hub-accent: #0ea5e9;
+      --hub-dark: #0f172a;
+      --hub-soft: #f8fafc;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f4c81 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+
+    .hero-banner h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    .hero-banner p {
+      margin: 0 0 14px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.15rem;
+      color: #38bdf8;
+    }
+
+    .stat-box span {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 14px;
+    }
+
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-chip.active,
+    .filter-chip:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .module-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: #2563eb;
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-bottom: 6px;
+    }
+
+    .module-card h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+    }
+
+    .module-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: #64748b;
+    }
+
+    .module-card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .workspace-panel {
+      border: 2px solid #2563eb;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .workspace-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .tool-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .safe-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .safe-badge.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .safe-badge.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .compass-dial {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 6px 0;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -18,9 +230,9 @@
 
       <nav class="nav-links" aria-label="প্রধান নেভিগেশন">
         <a href="./index.html" class="active">হোম</a>
-        <a href="./messages.html">মেসেজ</a>
-        <a href="./notifications.html">নোটিফিকেশন</a>
-        <a href="./profile.html">প্রোফাইল</a>
+        <a href="#modulesSection">সক্রিয় মডিউল</a>
+        <a href="#composerSection">পোস্ট</a>
+        <a href="./auth.html">অ্যাকাউন্ট</a>
       </nav>
 
       <div class="auth-actions" id="authStatusBox">
@@ -32,43 +244,124 @@
 
   <main class="container main-layout">
     <aside class="sidebar card">
-      <h2>দ্রুত মডিউল</h2>
-      <p class="muted">আপনার সক্রিয় মডিউলগুলো এখান থেকে সহজেই চালু ও পরিচালনা করতে পারবেন।</p>
-      <ul class="module-list">
-        <li><a href="./auth.html">🔐 অ্যাকাউন্ট ও অথেনটিকেশন</a></li>
-        <li><a href="./posts.html">📝 পোস্ট ও ফিড</a></li>
-        <li><a href="./marketplace.html">🛒 মার্কেটপ্লেস</a></li>
-        <li><a href="./bd-directory.html">🇧🇩 বাংলাদেশ ডিরেক্টরি</a></li>
-      </ul>
+      <h2>কন্ট্রোল সেন্টার</h2>
+      <p class="muted small">সক্রিয় সেশন, মডিউল চালু করা এবং ব্রাউজার স্টোরেজ ব্যবস্থাপনা।</p>
+
+      <div class="user-card" id="guestUserBox">
+        <div class="muted small">বর্তমান অবস্থা</div>
+        <strong>অতিথি ইউজার</strong>
+        <div class="muted small">লগইন বা নতুন অ্যাকাউন্ট খুলতে নিচের বাটনে যান।</div>
+        <a class="btn btn-primary btn-sm" href="./auth.html">🔐 লগইন / সাইনআপ</a>
+      </div>
+
       <div class="user-card" id="activeUserBox" hidden>
         <div class="muted small">সক্রিয় সেশন</div>
         <strong id="activeUserName">ইউজার</strong>
         <div class="muted small" id="activeUserEmail"></div>
-        <button type="button" class="btn btn-outline btn-sm" id="logoutBtn">লগআউট</button>
+        <div class="post-actions">
+          <a class="btn btn-outline btn-sm" href="./auth.html">অ্যাকাউন্ট</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">লগআউট</button>
+        </div>
+      </div>
+
+      <div class="user-card">
+        <div class="muted small">সিস্টেম স্ট্যাটাস</div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+          <span class="safe-badge ok" id="domHealthBadge">UI প্রস্তুত</span>
+          <span class="safe-badge" id="storageHealthBadge">স্টোরেজ চেক হচ্ছে</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="clearCacheBtn" style="margin-top: 8px;">
+          ক্যাশ ও Service Worker রিসেট
+        </button>
       </div>
     </aside>
 
     <section class="content-area">
-      <div class="card composer-card">
+      <div class="hero-banner">
+        <h1>Ayna Book — ইউনিফায়েড সুপার হাব</h1>
+        <p>রেডিও-টিভি, মুদি ও কৃষি বাজার, বিশ্ববাজার/কসমেটিক, রাডার-কম্পাস এবং লাইভ ফিড—সব বড় মডিউল এক জায়গা থেকে পরিচালনা করুন।</p>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <strong id="totalModulesCount">12</strong>
+            <span>মূল সক্রিয় মডিউল</span>
+          </div>
+          <div class="stat-box">
+            <strong id="postCount">0</strong>
+            <span>ফিডের পোস্ট</span>
+          </div>
+          <div class="stat-box">
+            <strong id="activeModuleLabel">রেডি</strong>
+            <span>বর্তমান মডিউল</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="liveNotice" class="toast-banner" role="status" aria-live="polite">
+        সব বড় মডিউল নিরাপদ ফলব্যাকসহ সক্রিয় করা হয়েছে। যেকোনো মডিউলে ক্লিক করে ভেতরেই চালাতে পারেন বা আলাদা পেজে খুলতে পারেন।
+      </div>
+
+      <!-- বড় মডিউল হাব -->
+      <div class="card" id="modulesSection">
+        <div class="section-head">
+          <h2>বড় ও সক্রিয় মডিউলসমূহ</h2>
+          <span class="muted small">ক্যাটাগরি বেছে নিন বা সার্চ করুন</span>
+        </div>
+
+        <input
+          type="search"
+          id="moduleSearchInput"
+          placeholder="মডিউল খুঁজুন: রেডিও, টিভি, মুদি, কৃষি, বিশ্ববাজার, কসমেটিক, রাডার, কম্পাস..."
+        />
+
+        <div class="filter-bar" id="categoryFilterBar">
+          <button type="button" class="filter-chip active" data-cat="all">সবগুলো</button>
+          <button type="button" class="filter-chip" data-cat="media">রেডিও ও টিভি</button>
+          <button type="button" class="filter-chip" data-cat="grocery-agri">মুদি ও কৃষি বাজার</button>
+          <button type="button" class="filter-chip" data-cat="global-cosmetic">বিশ্ববাজার ও কসমেটিক</button>
+          <button type="button" class="filter-chip" data-cat="radar-compass">রাডার ও কম্পাস</button>
+        </div>
+
+        <div class="module-grid" id="moduleGrid"></div>
+
+        <!-- ডাইনামিক ইন্টারেক্টিভ মডিউল ওয়ার্কস্পেস -->
+        <div class="workspace-panel" id="moduleWorkspace" hidden>
+          <div class="workspace-head">
+            <div>
+              <span class="module-tag" id="wsCategoryTag">মডিউল</span>
+              <h3 id="wsTitle" style="margin: 2px 0 0;">মডিউল ওয়ার্কস্পেস</h3>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a class="btn btn-outline btn-sm" id="wsOpenPageBtn" href="./index.html">আলাদা পেজে খুলুন</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="wsCloseBtn">বন্ধ করুন</button>
+            </div>
+          </div>
+          <p class="muted small" id="wsDescription"></p>
+          <div id="wsDynamicBody"></div>
+        </div>
+      </div>
+
+      <!-- পোস্ট কম্পোজার -->
+      <div class="card" id="composerSection">
         <h2>নতুন পোস্ট লিখুন</h2>
         <form id="postForm">
           <textarea
             id="postInput"
             rows="3"
-            placeholder="আপনার ভাবনা বা আপডেট লিখুন..."
+            placeholder="বাজার দর, রেডিও/টিভি নোট, রাডার পর্যবেক্ষণ বা যেকোনো আপডেট লিখুন..."
             required
           ></textarea>
           <div class="composer-footer">
-            <span class="muted small" id="postHint">পোস্ট সেভ হলে লোকাল ও সিঙ্ক কিউতে যুক্ত হবে।</span>
+            <span class="muted small">পোস্ট লোকাল স্টোরেজে সংরক্ষিত হবে এবং নিচের ফিডে দেখাবে।</span>
             <button type="submit" class="btn btn-primary">পোস্ট প্রকাশ করুন</button>
           </div>
         </form>
       </div>
 
-      <div class="card">
+      <!-- লাইভ ফিড -->
+      <div class="card" id="feedSection">
         <div class="section-head">
-          <h2>সাম্প্রতিক পোস্টসমূহ</h2>
-          <button type="button" class="btn btn-ghost btn-sm" id="clearDemoBtn">ডেমো মুছুন</button>
+          <h2>সাম্প্রতিক পোস্ট ও মডিউল নোট</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearDemoBtn">ডিফল্ট পোস্ট রাখুন</button>
         </div>
         <div id="feedList" class="feed-list"></div>
       </div>
@@ -76,5 +369,476 @@
   </main>
 
   <script src="./app.js" defer></script>
+  <script>
+    (function () {
+      const MODULES = [
+        {
+          id: "bangla-radio",
+          cat: "media",
+          tag: "রেডিও ও টিভি",
+          title: "📻 বাংলা রেডিও ও লাইভ টিভি",
+          desc: "বাংলা ও আন্তর্জাতিক রেডিও চ্যানেল, লাইভ টিভি স্টেশন এবং ভয়েস/সাউন্ড নোট।",
+          page: "./bangla-radio-tv.html",
+          type: "media"
+        },
+        {
+          id: "live-tv",
+          cat: "media",
+          tag: "রেডিও ও টিভি",
+          title: "📺 লাইভ টিভি ও স্ট্রিমিং হাব",
+          desc: "নিউজ, ডকুমেন্টারি ও লাইভ চ্যানেলের দ্রুত সুইচার ও ওয়াচলিস্ট।",
+          page: "./tv-live.html",
+          type: "media"
+        },
+        {
+          id: "grocery-market",
+          cat: "grocery-agri",
+          tag: "মুদি বাজার",
+          title: "🛒 বাংলাদেশ মুদি ও গ্রোসারি বাজার",
+          desc: "চাল, ডাল, তেল, মসলা ও নিত্যপ্রয়োজনীয় মুদি পণ্যের বাজার তালিকা ও বাজেট হিসাব।",
+          page: "./bangladesh-grocery.html",
+          type: "market",
+          defaultItems: [
+            { name: "মিনিকেট/নাজিরশাইল চাল (৫ কেজি)", price: 360 },
+            { name: "সয়াবিন তেল (১ লিটার)", price: 168 },
+            { name: "মসুর ডাল (১ কেজি)", price: 115 }
+          ]
+        },
+        {
+          id: "agri-market",
+          cat: "grocery-agri",
+          tag: "কৃষি বাজার",
+          title: "🌾 কৃষি বাজার, শাকসবজি ও খামার",
+          desc: "মৌসুমি শাকসবজি, মাছ, মাংস, পোল্ট্রি ও কৃষিপণ্যের বাজার দর ও নোট।",
+          page: "./world-vegetable.html",
+          type: "market",
+          defaultItems: [
+            { name: "দেশি আলু (১ কেজি)", price: 55 },
+            { name: "তাজা রুই মাছ (১ কেজি)", price: 340 },
+            { name: "ফার্মের ডিম (১ ডজন)", price: 145 }
+          ]
+        },
+        {
+          id: "farmers-hub",
+          cat: "grocery-agri",
+          tag: "কৃষি বাজার",
+          title: "🚜 খামারি ও কৃষক ডিরেক্টরি",
+          desc: "পোল্ট্রি, ডেইরি ও কৃষিপণ্যের সাপ্লায়ার এবং পাইকারি বাজার নোট।",
+          page: "./poultry-farmers.html",
+          type: "market",
+          defaultItems: [
+            { name: "ব্রয়লার মুরগি পাইকারি (১ কেজি)", price: 185 },
+            { name: "গো-খাদ্য / ভুষি (১ বস্তা)", price: 1450 }
+          ]
+        },
+        {
+          id: "world-market",
+          cat: "global-cosmetic",
+          tag: "বিশ্ববাজার",
+          title: "🌍 বিশ্ববাজার ও গ্লোবাল ট্রেড",
+          desc: "আন্তর্জাতিক বাজার, মুদ্রা বিনিময়, স্বর্ণ ও বৈশ্বিক পণ্যের আপডেট।",
+          page: "./world-market.html",
+          type: "market",
+          defaultItems: [
+            { name: "২২ ক্যারেট স্বর্ণ (প্রতি ভরি আনুমানিক)", price: 135000 },
+            { name: "আন্তর্জাতিক ক্রুড অয়েল নোট", price: 78 }
+          ]
+        },
+        {
+          id: "cosmetic-bazaar",
+          cat: "global-cosmetic",
+          tag: "কসমেটিক বাজার",
+          title: "✨ কসমেটিক ও পার্সোনাল কেয়ার বাজার",
+          desc: "স্কিনকেয়ার, পারফিউম, সানস্ক্রিন ও দৈনন্দিন কসমেটিক পণ্যের লিস্ট ও তুলনা।",
+          page: "./marketplace.html",
+          type: "market",
+          defaultItems: [
+            { name: "সানস্ক্রিন লোশন / জেল", price: 650 },
+            { name: "ফেসওয়াশ (১০০ মি.লি.)", price: 320 }
+          ]
+        },
+        {
+          id: "garments-bazaar",
+          cat: "global-cosmetic",
+          tag: "বিশ্ববাজার",
+          title: "👕 গার্মেন্টস ও ফ্যাশন বাজার",
+          desc: "পোশাক, টেক্সটাইল ও পাইকারি/খুচরা বাজার নোট।",
+          page: "./world-garments.html",
+          type: "market",
+          defaultItems: [
+            { name: "কটন টি-শার্ট (পাইকারি/খুচরা)", price: 350 }
+          ]
+        },
+        {
+          id: "radar-compass",
+          cat: "radar-compass",
+          tag: "রাডার ও কম্পাস",
+          title: "🧭 স্মার্ট রাডার ও ডিজিটাল কম্পাস",
+          desc: "দিকনির্দেশনা (N, NE, E, SE, S, SW, W, NW), ডিগ্রি ও GPS কোঅর্ডিনেট টুল।",
+          page: "./radar-compass.html",
+          type: "compass"
+        },
+        {
+          id: "weather-radar",
+          cat: "radar-compass",
+          tag: "রাডার ও কম্পাস",
+          title: "🌦️ আবহাওয়া ও মেঘ রাডার",
+          desc: "বৃষ্টি, তাপমাত্রা ও আবহাওয়া সতর্কতার দ্রুত পর্যবেক্ষণ নোট।",
+          page: "./weather-radar.html",
+          type: "compass"
+        },
+        {
+          id: "aviation-radar",
+          cat: "radar-compass",
+          tag: "রাডার ও কম্পাস",
+          title: "✈️ এভিয়েশন ও আকাশ রাডার",
+          desc: "ফ্লাইট ট্র্যাকিং ও উচ্চতা/দিক সম্পর্কিত রাডার পর্যবেক্ষণ।",
+          page: "./aviation-radar.html",
+          type: "compass"
+        },
+        {
+          id: "auth-account",
+          cat: "global-cosmetic",
+          tag: "অ্যাকাউন্ট",
+          title: "🔐 Firebase অ্যাকাউন্ট ও প্রোফাইল",
+          desc: "লগইন, সাইনআপ, পাসওয়ার্ড রিসেট এবং ইউজার সেশন।",
+          page: "./auth.html",
+          type: "link"
+        }
+      ];
+
+      let activeCategory = "all";
+      let searchQuery = "";
+      let currentModule = null;
+
+      const gridEl = document.getElementById("moduleGrid");
+      const workspaceEl = document.getElementById("moduleWorkspace");
+      const activeModuleLabel = document.getElementById("activeModuleLabel");
+      const noticeEl = document.getElementById("liveNotice");
+
+      function getDirections(deg) {
+        const dirs = ["উত্তর (N)", "উত্তর-পূর্ব (NE)", "পূর্ব (E)", "দক্ষিণ-পূর্ব (SE)", "দক্ষিণ (S)", "দক্ষিণ-পশ্চিম (SW)", "পশ্চিম (W)", "উত্তর-পশ্চিম (NW)"];
+        const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+        return dirs[idx];
+      }
+
+      function renderModules() {
+        if (!gridEl) return;
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = MODULES.filter((m) => {
+          const catMatch = activeCategory === "all" || m.cat === activeCategory;
+          const textMatch = !q || `${m.title} ${m.desc} ${m.tag}`.toLowerCase().includes(q);
+          return catMatch && textMatch;
+        });
+
+        document.getElementById("totalModulesCount").textContent = String(MODULES.length);
+
+        if (!filtered.length) {
+          gridEl.innerHTML = `<div class="muted">কোনো মডিউল পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।</div>`;
+          return;
+        }
+
+        gridEl.innerHTML = filtered
+          .map(
+            (m) => `
+          <article class="module-card">
+            <div>
+              <span class="module-tag">${m.tag}</span>
+              <h3>${m.title}</h3>
+              <p>${m.desc}</p>
+            </div>
+            <div class="module-card-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-open-ws="${m.id}">ভেতরে চালু করুন</button>
+              <a class="btn btn-outline btn-sm" href="${m.page}">পেজ খুলুন</a>
+            </div>
+          </article>
+        `
+          )
+          .join("");
+      }
+
+      function renderWorkspace(mod) {
+        if (!workspaceEl || !mod) return;
+        currentModule = mod;
+        workspaceEl.hidden = false;
+        activeModuleLabel.textContent = mod.tag;
+
+        document.getElementById("wsCategoryTag").textContent = mod.tag;
+        document.getElementById("wsTitle").textContent = mod.title;
+        document.getElementById("wsDescription").textContent = mod.desc;
+        document.getElementById("wsOpenPageBtn").href = mod.page;
+
+        const bodyEl = document.getElementById("wsDynamicBody");
+        if (!bodyEl) return;
+
+        if (mod.type === "media") {
+          bodyEl.innerHTML = `
+            <div class="tool-row">
+              <div class="tool-box">
+                <strong>চ্যানেল / স্টেশন নির্বাচন</strong>
+                <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm media-station-btn" data-station="বাংলাদেশ বেতার / রেডিও লাইভ">রেডিও স্টেশন ১</button>
+                  <button type="button" class="btn btn-outline btn-sm media-station-btn" data-station="আন্তর্জাতিক বাংলা রেডিও">রেডিও স্টেশন ২</button>
+                  <button type="button" class="btn btn-outline btn-sm media-station-btn" data-station="২৪ ঘণ্টা লাইভ টিভি নিউজ">লাইভ টিভি চ্যানেল</button>
+                </div>
+                <p class="muted small" id="mediaStationStatus" style="margin-top:8px;">স্টেশন নির্বাচন করুন বা আলাদা পেজ খুলুন।</p>
+              </div>
+              <div class="tool-box">
+                <strong>ভয়েস / ব্রডকাস্ট নোট ফিডে পাঠান</strong>
+                <input type="text" id="mediaNoteInput" placeholder="যেমন: আজকের সংবাদ বা রেডিও নোট..." style="margin-top:6px;" />
+                <button type="button" class="btn btn-primary btn-sm" id="sendMediaNoteBtn" style="margin-top:8px;">ফিডে যুক্ত করুন</button>
+              </div>
+            </div>
+          `;
+
+          bodyEl.querySelectorAll(".media-station-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const st = btn.getAttribute("data-station");
+              document.getElementById("mediaStationStatus").textContent = `সক্রিয় নির্বাচিত চ্যানেল: ${st} (বিস্তারিত স্ট্রিমের জন্য "${mod.page}" পেজ চেক করুন)`;
+            });
+          });
+
+          document.getElementById("sendMediaNoteBtn")?.addEventListener("click", () => {
+            const val = document.getElementById("mediaNoteInput")?.value.trim();
+            if (!val) return;
+            const postInput = document.getElementById("postInput");
+            if (postInput) {
+              postInput.value = `[${mod.title}] ${val}`;
+              document.getElementById("postForm")?.requestSubmit();
+              document.getElementById("mediaNoteInput").value = "";
+            }
+          });
+        } else if (mod.type === "market") {
+          const storageKey = `ayna_market_${mod.id}`;
+          let items = [];
+          try {
+            items = JSON.parse(localStorage.getItem(storageKey) || "null") || mod.defaultItems || [];
+          } catch {
+            items = mod.defaultItems || [];
+          }
+
+          function drawMarket() {
+            const total = items.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+            bodyEl.innerHTML = `
+              <div class="tool-row">
+                <div class="tool-box">
+                  <strong>বাজার লিস্ট ও আনুমানিক হিসাব</strong>
+                  <ul style="padding-left:18px; margin:8px 0;">
+                    ${items
+                      .map(
+                        (it, idx) => `
+                      <li style="margin-bottom:6px;">
+                        ${it.name} — <strong>৳${Number(it.price || 0).toLocaleString("bn-BD")}</strong>
+                        <button type="button" class="btn btn-ghost btn-sm del-mkt-item" data-idx="${idx}">মুছুন</button>
+                      </li>
+                    `
+                      )
+                      .join("")}
+                  </ul>
+                  <div><strong>মোট আনুমানিক হিসাব: ৳${total.toLocaleString("bn-BD")}</strong></div>
+                </div>
+                <div class="tool-box">
+                  <strong>নতুন পণ্য বা দর যোগ করুন</strong>
+                  <input type="text" id="mktItemName" placeholder="পণ্যের নাম (যেমন: পেঁয়াজ ১ কেজি)" style="margin-top:6px;" />
+                  <input type="number" id="mktItemPrice" placeholder="দর / দাম (টাকায়)" style="margin-top:6px;" />
+                  <div class="post-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="addMktItemBtn">লিস্টে যোগ করুন</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="shareMktPostBtn">ফিডে শেয়ার করুন</button>
+                  </div>
+                </div>
+              </div>
+            `;
+
+            document.getElementById("addMktItemBtn")?.addEventListener("click", () => {
+              const name = document.getElementById("mktItemName")?.value.trim();
+              const price = Number(document.getElementById("mktItemPrice")?.value || 0);
+              if (!name) return;
+              items.push({ name, price });
+              localStorage.setItem(storageKey, JSON.stringify(items));
+              drawMarket();
+            });
+
+            bodyEl.querySelectorAll(".del-mkt-item").forEach((b) => {
+              b.addEventListener("click", () => {
+                const idx = Number(b.getAttribute("data-idx"));
+                items.splice(idx, 1);
+                localStorage.setItem(storageKey, JSON.stringify(items));
+                drawMarket();
+              });
+            });
+
+            document.getElementById("shareMktPostBtn")?.addEventListener("click", () => {
+              const summary = items.map((i) => `${i.name}: ৳${i.price}`).join(", ");
+              const postInput = document.getElementById("postInput");
+              if (postInput && summary) {
+                postInput.value = `[${mod.title}] ${summary} (মোট: ৳${total})`;
+                document.getElementById("postForm")?.requestSubmit();
+              }
+            });
+          }
+
+          drawMarket();
+        } else if (mod.type === "compass") {
+          bodyEl.innerHTML = `
+            <div class="tool-row">
+              <div class="tool-box">
+                <strong>ডিজিটাল কম্পাস ও দিকনির্দেশনা</strong>
+                <div class="compass-dial" id="compassHeadingText">০° — উত্তর (N)</div>
+                <input type="range" id="compassSlider" min="0" max="359" value="0" style="width:100%;" />
+                <div class="post-actions">
+                  <button type="button" class="btn btn-outline btn-sm" id="gpsLocateBtn">বর্তমান GPS অবস্থান নিন</button>
+                </div>
+                <p class="muted small" id="gpsCoordsText" style="margin-top:8px;">GPS স্থানাঙ্ক এখনো নেওয়া হয়নি।</p>
+              </div>
+              <div class="tool-box">
+                <strong>রাডার / পর্যবেক্ষণ নোট</strong>
+                <input type="text" id="radarNoteInput" placeholder="যেমন: আকাশ পরিষ্কার / বাতাসের গতি..." style="margin-top:6px;" />
+                <button type="button" class="btn btn-primary btn-sm" id="saveRadarNoteBtn" style="margin-top:8px;">ফিডে সংরক্ষণ করুন</button>
+              </div>
+            </div>
+          `;
+
+          const slider = document.getElementById("compassSlider");
+          const headingEl = document.getElementById("compassHeadingText");
+          slider?.addEventListener("input", () => {
+            const deg = Number(slider.value || 0);
+            headingEl.textContent = `${deg}° — ${getDirections(deg)}`;
+          });
+
+          document.getElementById("gpsLocateBtn")?.addEventListener("click", () => {
+            const gpsText = document.getElementById("gpsCoordsText");
+            if (!("geolocation" in navigator)) {
+              gpsText.textContent = "এই ব্রাউজারে Geolocation সমর্থিত নয়।";
+              return;
+            }
+            gpsText.textContent = "অবস্থান খোঁজা হচ্ছে...";
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                const lat = pos.coords.latitude.toFixed(4);
+                const lon = pos.coords.longitude.toFixed(4);
+                gpsText.textContent = `অক্ষাংশ: ${lat}, দ্রাঘিমাংশ: ${lon}`;
+              },
+              () => {
+                gpsText.textContent = "লোকেশন অনুমতি দেওয়া হয়নি বা পাওয়া যায়নি।";
+              }
+            );
+          });
+
+          document.getElementById("saveRadarNoteBtn")?.addEventListener("click", () => {
+            const note = document.getElementById("radarNoteInput")?.value.trim();
+            const deg = slider ? slider.value : 0;
+            const postInput = document.getElementById("postInput");
+            if (postInput) {
+              postInput.value = `[${mod.title}] দিক: ${deg}° (${getDirections(Number(deg))}) ${note ? "— " + note : ""}`;
+              document.getElementById("postForm")?.requestSubmit();
+              if (document.getElementById("radarNoteInput")) document.getElementById("radarNoteInput").value = "";
+            }
+          });
+        } else {
+          bodyEl.innerHTML = `
+            <p class="muted small">এই মডিউলের পূর্ণাঙ্গ ইন্টারফেসে যেতে উপরের <strong>"আলাদা পেজে খুলুন"</strong> বাটনে চাপ দিন।</p>
+          `;
+        }
+
+        workspaceEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        renderModules();
+
+        document.getElementById("categoryFilterBar")?.addEventListener("click", (e) => {
+          const btn = e.target.closest(".filter-chip");
+          if (!btn) return;
+          activeCategory = btn.getAttribute("data-cat") || "all";
+          document.querySelectorAll("#categoryFilterBar .filter-chip").forEach((c) => c.classList.remove("active"));
+          btn.classList.add("active");
+          renderModules();
+        });
+
+        document.getElementById("moduleSearchInput")?.addEventListener("input", (e) => {
+          searchQuery = e.target.value || "";
+          renderModules();
+        });
+
+        gridEl?.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-open-ws]");
+          if (!btn) return;
+          const id = btn.getAttribute("data-open-ws");
+          const mod = MODULES.find((m) => m.id === id);
+          if (mod) renderWorkspace(mod);
+        });
+
+        document.getElementById("wsCloseBtn")?.addEventListener("click", () => {
+          if (workspaceEl) workspaceEl.hidden = true;
+          activeModuleLabel.textContent = "রেডি";
+        });
+
+        // সেশন ও পোস্ট কাউন্ট সিঙ্ক
+        const guestBox = document.getElementById("guestUserBox");
+        const activeBox = document.getElementById("activeUserBox");
+        const storageBadge = document.getElementById("storageHealthBadge");
+
+        function syncSessionCards() {
+          try {
+            const raw = localStorage.getItem("ayna_session_v1");
+            const session = raw ? JSON.parse(raw) : null;
+            const loggedIn = Boolean(session && session.email);
+            if (guestBox) guestBox.hidden = loggedIn;
+            if (activeBox) activeBox.hidden = !loggedIn;
+            if (loggedIn && noticeEl) {
+              noticeEl.textContent = `স্বাগতম ${session.name || session.email}! আপনি এখন লগইন অবস্থায় আছেন।`;
+            }
+          } catch (_) {}
+        }
+
+        function syncPostCount() {
+          const countEl = document.getElementById("postCount");
+          const items = document.querySelectorAll("#feedList .post-item");
+          if (countEl) countEl.textContent = String(items.length);
+        }
+
+        try {
+          localStorage.setItem("__ayna_probe__", "1");
+          localStorage.removeItem("__ayna_probe__");
+          if (storageBadge) {
+            storageBadge.textContent = "লোকাল স্টোরেজ সক্রিয়";
+            storageBadge.className = "safe-badge ok";
+          }
+        } catch (_) {
+          if (storageBadge) {
+            storageBadge.textContent = "স্টোরেজ সীমিত";
+            storageBadge.className = "safe-badge warn";
+          }
+        }
+
+        syncSessionCards();
+        syncPostCount();
+
+        const feedList = document.getElementById("feedList");
+        if (feedList) {
+          new MutationObserver(syncPostCount).observe(feedList, { childList: true });
+        }
+
+        document.getElementById("clearCacheBtn")?.addEventListener("click", async () => {
+          try {
+            if ("caches" in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+            if ("serviceWorker" in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map((r) => r.unregister()));
+            }
+            if (noticeEl) {
+              noticeEl.textContent = "ক্যাশ ও Service Worker রিসেট হয়েছে। পেজ রিলোড হচ্ছে...";
+            }
+            setTimeout(() => window.location.reload(), 600);
+          } catch (_) {
+            window.location.reload();
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
