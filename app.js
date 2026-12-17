@@ -1,538 +1,165 @@
-// ==================================================
-// AYNA BOOK — app.js — Firebase Connected Version
-// Project: ayna-book | Sender: 805601138500
-// ==================================================
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// AYNA BOOK — app.js v7.0 REAL — Bengali / English / Rohingya / Arabic
+// Firebase + Fingerprint + i18n + Network + Accessible + Post + Chat + AI
+// Starlink API লাগে না — সাধারণ ইন্টারনেট (WiFi / Data / Starlink) হলেই চলবে
 
-// ---------- 1. FIREBASE CONFIG — তোমার আসলটা ----------
-const firebaseConfig = {
-  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-  authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ayna-book",
-  storageBucket: "ayna-book.firebasestorage.app",
-  messagingSenderId: "805601138500",
-  appId: "1:805601138500:web:47acdc90cb0cb521626911",
-  measurementId: "G-RKHHSKNB4B"
+// ---------- 1. UI HELPERS — Firebase ছাড়াই চলবে ----------
+function showToast(m){var t=document.getElementById('toast');if(!t)return; t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},3500)}
+function showPage(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')}); var el=document.getElementById(id); if(el) el.classList.add('active'); window.scrollTo(0,0)}
+var TITLES=["HOME","EXPLORE WORLD","CREATE POST","MESSENGER","MY PROFILE","EDUCATION","AI CENTER","SATELLITE","HUMANITY","SAFETY CENTER"];
+function goInner(n){showPage('innerPage'); document.querySelectorAll('.inner-box').forEach(function(b){b.style.display='none'}); var box=document.getElementById('inner-'+n); if(box) box.style.display='block'; var tt=document.getElementById('innerTitle'); if(tt) tt.innerText=TITLES[n]; if(n===0) loadFeed()}
+function esc(s){return String(s||"").replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ---------- 2. MULTILINGUAL — Bengali / English / Rohingya / Arabic ----------
+var I18N = {
+ bn:{slogan:"আমার পৃথিবী, আমার গল্প।",create_account:"CREATE ACCOUNT",login:"LOGIN",register:"REGISTER",back:"BACK",forgot:"FORGOT PASSWORD?",guest:"GUEST EXPLORE",finger_login:"ফিঙ্গারপ্রিন্ট দিয়ে লগইন",finger_register:"ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট",online:"অনলাইন — ইন্টারনেট চলছে",offline:"অফলাইন — ইন্টারনেট নেই, তবুও দেখতে পারবে",update_available:"নতুন আপডেট এসেছে",font_size:"ফন্ট সাইজ",contrast:"কনট্রাস্ট",read_aloud:"পড়ে শোনাও"},
+ en:{slogan:"My World, My Story.",create_account:"CREATE ACCOUNT",login:"LOGIN",register:"REGISTER",back:"BACK",forgot:"FORGOT PASSWORD?",guest:"GUEST EXPLORE",finger_login:"Login with Fingerprint",finger_register:"Create with Fingerprint",online:"Online — Internet is working",offline:"Offline — No internet, you can still view",update_available:"New update available",font_size:"Font Size",contrast:"Contrast",read_aloud:"Read Aloud"},
+ rh:{slogan:"Mur Duniya, Mur Kahani.",create_account:"ACCOUNT BANO",login:"LOGIN",register:"REGISTER",back:"FICCHE",forgot:"PASSWORD BHULI GIYO?",guest:"GUEST SAIBO",finger_login:"Finger de Login",finger_register:"Finger de Account",online:"Online — Internet soler",offline:"Offline — Internet nai, tobu saibo paribo",update_available:"Notun Update Aise",font_size:"Font Size",contrast:"Contrast",read_aloud:"Fori Hunao"},
+ ar:{slogan:"عالمي، قصتي.",create_account:"إنشاء حساب",login:"تسجيل الدخول",register:"تسجيل",back:"رجوع",forgot:"نسيت كلمة المرور؟",guest:"استكشاف كضيف",finger_login:"الدخول بالبصمة",finger_register:"إنشاء بالبصمة",online:"متصل — الإنترنت يعمل",offline:"غير متصل — لا يوجد إنترنت",update_available:"تحديث جديد متوفر",font_size:"حجم الخط",contrast:"التباين",read_aloud:"قراءة بصوت عال"}
 };
+var currentLang = localStorage.getItem('ayna_lang') || 'bn';
+function setLang(lang){
+  currentLang = lang; localStorage.setItem('ayna_lang', lang);
+  var sel = document.getElementById('langSelect'); if(sel) sel.value = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang==='ar') ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var key = el.getAttribute('data-i18n');
+    if(I18N[lang] && I18N[lang][key]) el.innerText = I18N[lang][key];
+  });
+  showToast("🌍 Language: " + lang);
+}
+function applyLangOnLoad(){ setLang(currentLang); }
 
-// ---------- 2. INIT ----------
-let app, auth, db, analytics;
-let currentUser = null;
-let isFirebaseReady = false;
-
-try {
-  app = initializeApp(firebaseConfig);
-  analytics = getAnalytics(app);
-  auth = getAuth(app);
-  db = getFirestore(app);
-  // লগইন মনে রাখবে
-  setPersistence(auth, browserLocalPersistence).catch(()=>{});
-  isFirebaseReady = true;
-  setStatus("✅ Firebase Connected — ayna-book", "#00FF88");
-  console.log("AYNA BOOK Firebase CONNECTED");
-} catch(e) {
-  console.error("Firebase Init Error:", e);
-  setStatus("⚠️ Firebase Init Error: " + e.message, "#FF4444");
-  // Firebase না চললেও অ্যাপ চলবে — Local Mode
-  isFirebaseReady = false;
+// ---------- 3. ACCESSIBLE INTERFACE ----------
+var baseFont = 20;
+function toggleAccess(){ var p=document.getElementById('accessPanel'); p.hidden = !p.hidden; }
+function changeFont(d){ baseFont = Math.max(16, Math.min(32, baseFont + d)); document.documentElement.style.setProperty('--font', baseFont+'px'); document.body.style.fontSize = baseFont+'px'; }
+function resetFont(){ baseFont=20; document.body.style.fontSize='20px'; }
+function setContrast(mode){ document.body.classList.toggle('high-contrast', mode==='high'); showToast(mode==='high' ? "♿ High Contrast ON" : "♿ Normal Contrast"); }
+function readAloud(){
+  var text = "AYNA BOOK. Amar Prithibi, Amar Golpo. My World, My Story. Mur Duniya, Mur Kahani.";
+  try{ var u = new SpeechSynthesisUtterance(text); u.lang = currentLang==='ar' ? 'ar-SA' : currentLang==='en' ? 'en-US' : 'bn-BD'; speechSynthesis.speak(u); }catch(e){ showToast("🔊 Voice এই ফোনে চলছে না"); }
 }
 
-function setStatus(text, color){
-  const el = document.getElementById('firebaseStatus');
-  if(el){ el.innerText = text; el.style.color = color || "#FFD700"; }
+// ---------- 4. NETWORK STATUS — Online / Offline / Speed ----------
+function updateNet(){
+  var bar = document.getElementById('netBar'); if(!bar) return;
+  var online = navigator.onLine;
+  bar.className = 'net-bar ' + (online ? 'net-online' : 'net-offline');
+  var label = bar.querySelector('[data-i18n]');
+  if(label) label.innerText = online ? (I18N[currentLang].online) : (I18N[currentLang].offline);
+  var speed = document.getElementById('netSpeed');
+  if(speed && navigator.connection){ speed.innerText = (navigator.connection.effectiveType || '') + " • " + (navigator.connection.downlink || '') + " Mbps"; }
 }
+window.addEventListener('online', function(){ updateNet(); showToast("🟢 ইন্টারনেট ফিরে এসেছে"); });
+window.addEventListener('offline', function(){ updateNet(); showToast("🔴 ইন্টারনেট নেই — Offline Mode এ দেখতে পারবে"); });
+setInterval(updateNet, 10000);
 
-// ---------- 3. HELPERS ----------
-function showToast(msg){
-  const t = document.getElementById('toast');
-  if(!t) return alert(msg);
-  t.innerText = msg; t.style.display = 'block';
-  setTimeout(()=> t.style.display='none', 3000);
-}
-window.showToast = showToast;
-
-function showPage(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  const el = document.getElementById(id);
-  if(el) el.classList.add('active');
-  window.scrollTo(0,0);
-}
-window.showPage = showPage;
-
-function goRegister(){ showPage('registerPage'); }
-function goLogin(){ showPage('loginPage'); }
-window.goRegister = goRegister; window.goLogin = goLogin;
-
-function guestExplore(){ showToast("👋 Guest Mode — দেখছো, কিন্তু পোস্ট করতে লগইন লাগবে"); showPage('dashboardPage'); }
-window.guestExplore = guestExplore;
-
-const TITLES = ["HOME","EXPLORE WORLD","CREATE POST","MESSENGER","MY PROFILE","EDUCATION","AI CENTER","SATELLITE","HUMANITY","SAFETY CENTER"];
-function goInner(n){
-  showPage('innerPage');
-  document.querySelectorAll('.inner-box').forEach(b=>b.style.display='none');
-  const box = document.getElementById('inner-'+n);
-  if(box) box.style.display='block';
-  const tt = document.getElementById('innerTitle');
-  if(tt) tt.innerText = TITLES[n] || "AYNA BOOK";
-  window.scrollTo(0,0);
-  if(n===0) loadFeed();
-  if(n===4) updateProfileUI();
-}
-window.goInner = goInner;
-
-function togglePassword(id, btn){
-  const i = document.getElementById(id);
-  if(!i) return;
-  i.type = i.type==='password' ? 'text' : 'password';
-  if(btn) btn.innerText = i.type==='password' ? 'SHOW' : 'HIDE';
-}
-window.togglePassword = togglePassword;
-
-function toggleBtn(b){ b.innerText = b.innerText==='ON' ? 'OFF' : 'ON'; }
-window.toggleBtn = toggleBtn;
-
-function insertEmoji(e){
-  const ta = document.getElementById('postText');
-  if(ta){ ta.value += e; updateCharCount(); ta.focus(); }
-}
-window.insertEmoji = insertEmoji;
-
-function updateCharCount(){
-  const ta = document.getElementById('postText');
-  const c = document.getElementById('postChars');
-  if(ta && c) c.innerText = ta.value.length;
-}
-document.addEventListener('input', (e)=>{
-  if(e.target.id==='postText') updateCharCount();
-  if(e.target.id==='registerPassword'){
-    const v = e.target.value;
-    const s = document.getElementById('passStrength');
-    if(s) s.innerText = v.length===0 ? "" : v.length<6 ? "⚠️ পাসওয়ার্ড ছোট — ৬ অক্ষর লাগবে" : v.length<10 ? "🟡 মাঝারি পাসওয়ার্ড" : "✅ শক্তিশালী পাসওয়ার্ড";
-  }
-});
-
-// Profile photo
-document.getElementById('profilePhoto')?.addEventListener('change', (e)=>{
-  const f = e.target.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = ev => {
-    const pv = document.getElementById('profilePreview');
-    if(pv){ pv.src = ev.target.result; pv.hidden = false; }
-    const ph = document.getElementById('photoPlaceholder');
-    if(ph) ph.style.display='none';
-    const mp = document.getElementById('mainProfileImg');
-    if(mp) mp.src = ev.target.result;
-    localStorage.setItem('ayna_photo', ev.target.result);
-    showToast("✅ প্রোফাইল ছবি সেভ হয়েছে");
-  };
-  r.readAsDataURL(f);
-});
-// Post image
-document.getElementById('postImage')?.addEventListener('change', (e)=>{
-  const f = e.target.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = ev => {
-    const img = document.getElementById('postImagePreview');
-    if(img){ img.src = ev.target.result; img.style.display='block'; }
-  };
-  r.readAsDataURL(f);
-});
-// Restore photo
+// ---------- 5. FIREBASE ----------
+var auth=null, db=null, currentUser=null, firebaseOK=false;
 try{
-  const savedPhoto = localStorage.getItem('ayna_photo');
-  if(savedPhoto){
-    const mp = document.getElementById('mainProfileImg');
-    if(mp) mp.src = savedPhoto;
-    const pv = document.getElementById('profilePreview');
-    if(pv){ pv.src = savedPhoto; pv.hidden = false; }
-    const ph = document.getElementById('photoPlaceholder');
-    if(ph) ph.style.display='none';
-  }
-}catch(e){}
+  var cfg = window.FIREBASE_CONFIG || {apiKey:"AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",authDomain:"ayna-book.firebaseapp.com",projectId:"ayna-book",storageBucket:"ayna-book.firebasestorage.app",messagingSenderId:"805601138500",appId:"1:805601138500:web:47acdc90cb0cb521626911"};
+  if(typeof firebase!=="undefined"){
+    firebase.initializeApp(cfg); auth=firebase.auth(); db=firebase.firestore(); firebaseOK=true;
+    var fs=document.getElementById('firebaseStatus'); if(fs){ fs.innerText="✅ Firebase Connected — ayna-book"; fs.style.color="#00FF88"; }
+    auth.onAuthStateChanged(function(u){ currentUser=u; if(u){ var d=document.getElementById('dashUserLine'); if(d) d.innerText="স্বাগতম • "+u.email; var pe=document.getElementById('profileEmailLine'); if(pe) pe.innerText=u.email+" • আমার পৃথিবী, আমার গল্প।"; }});
+  } else throw new Error("Firebase CDN লোড হয়নি");
+}catch(e){ firebaseOK=false; var fs2=document.getElementById('firebaseStatus'); if(fs2){ fs2.innerText="⚠️ Local Mode — "+e.message; fs2.style.color="#FFAA00"; } }
 
-// ---------- 4. AUTH STATE — লগইন থাকলে সরাসরি ড্যাশবোর্ড ----------
-if(auth){
-  onAuthStateChanged(auth, async (user)=>{
-    currentUser = user;
-    if(user){
-      document.getElementById('dashEmail').innerText = user.email || "";
-      document.getElementById('profileEmailLine').innerText = user.email + " • আমার পৃথিবী, আমার গল্প।";
-      document.getElementById('profileUidLine').innerText = "UID: " + user.uid.slice(0,12) + "...";
-      // Firestore থেকে নাম আনো
-      try{
-        const snap = await getDoc(doc(db, "users", user.uid));
-        if(snap.exists() && snap.data().name){
-          document.getElementById('profileName').innerText = snap.data().name;
-          document.getElementById('dashUserLine').innerHTML = "স্বাগতম, <b>"+snap.data().name+"</b> • " + user.email;
-        }
-      }catch(e){}
-      // যদি Welcome পেজে থাকে, ড্যাশবোর্ডে পাঠাও না — ইউজার নিজে যাবে
-      console.log("Logged in:", user.email);
-    } else {
-      currentUser = null;
-    }
-  });
-}
+// ---------- 6. PHOTO ----------
+var photoInput = document.getElementById('profilePhoto');
+if(photoInput) photoInput.addEventListener('change', function(e){
+  var f=e.target.files[0]; if(!f) return; var r=new FileReader();
+  r.onload=function(ev){ var pv=document.getElementById('profilePreview'); if(pv){pv.src=ev.target.result; pv.hidden=false;} var ph=document.getElementById('photoPlaceholder'); if(ph) ph.style.display='none'; var mp=document.getElementById('mainProfileImg'); if(mp) mp.src=ev.target.result; try{localStorage.setItem('ayna_photo',ev.target.result)}catch(e){} showToast("✅ প্রোফাইল ছবি সেভ হয়েছে"); };
+  r.readAsDataURL(f);
+});
+var postImg = document.getElementById('postImage');
+if(postImg) postImg.addEventListener('change', function(e){
+  var f=e.target.files[0]; if(!f) return; var r=new FileReader();
+  r.onload=function(ev){ var img=document.getElementById('postImagePreview'); if(img){img.src=ev.target.result; img.style.display='block';} };
+  r.readAsDataURL(f);
+});
+try{ var sp=localStorage.getItem('ayna_photo'); if(sp){ var mp2=document.getElementById('mainProfileImg'); if(mp2) mp2.src=sp; var pv2=document.getElementById('profilePreview'); if(pv2){pv2.src=sp; pv2.hidden=false;} var ph2=document.getElementById('photoPlaceholder'); if(ph2) ph2.style.display='none'; } }catch(e){}
+function openBig(src){ var b=document.getElementById('bigImage'); if(b){ b.src=src; b.style.display='block'; } }
 
-// ---------- 5. REGISTER / LOGIN / FORGOT ----------
+// ---------- 7. AUTH ----------
 async function registerAccount(){
-  const name = document.getElementById('fullName').value.trim();
-  const email = document.getElementById('registerEmail').value.trim();
-  const phone = document.getElementById('registerPhone').value.trim();
-  const country = document.getElementById('registerCountry').value.trim();
-  const lang = document.getElementById('registerLang').value;
-  const pass = document.getElementById('registerPassword').value;
-  const conf = document.getElementById('confirmPassword').value;
-
-  if(!name || !email || !pass) return showToast("⚠️ নাম, ইমেইল, পাসওয়ার্ড লাগবে");
-  if(pass.length < 6) return showToast("⚠️ পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে");
-  if(pass !== conf) return showToast("⚠️ পাসওয়ার্ড মিলছে না");
-  if(!email.includes("@")) return showToast("⚠️ সঠিক ইমেইল দাও");
-
-  const btn = document.getElementById('registerBtn');
-  if(btn){ btn.disabled = true; btn.innerText = "⏳ অ্যাকাউন্ট হচ্ছে..."; }
-
-  try{
-    if(!isFirebaseReady) throw new Error("Firebase এখনো কানেক্ট হয়নি। পেজ রিফ্রেশ করো।");
-    const cred = await createUserWithEmailAndPassword(auth, email, pass);
-    const user = cred.user;
-    // Firestore এ প্রোফাইল সেভ
-    try{
-      await setDoc(doc(db, "users", user.uid), {
-        name, email, phone, country, lang,
-        photo: localStorage.getItem('ayna_photo') || "",
-        slogan: "আমার পৃথিবী, আমার গল্প।",
-        createdAt: serverTimestamp(),
-        lastLogin: serverTimestamp()
-      });
-    }catch(e){ console.log("Firestore save skip:", e.message); }
-    // Local backup
-    localStorage.setItem('ayna_user', JSON.stringify({name, email}));
-    document.getElementById('profileName').innerText = name;
-    showToast("✅ স্বাগতম AYNA BOOK-এ, " + name + "! এখন ফিঙ্গারপ্রিন্ট যোগ করতে পারো।");
-    showPage('dashboardPage');
-  }catch(e){
-    let msg = e.message;
-    if(msg.includes("api-key-not-valid")) msg = "API Key ভুল / Restricted। Google Cloud > Credentials > Key > Restrictions > None করো + Firebase > Authorized domains এ ayna-book.github.io যোগ করো।";
-    if(msg.includes("email-already-in-use")) msg = "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে — LOGIN করো।";
-    if(msg.includes("invalid-email")) msg = "ইমেইলটা ঠিক নেই।";
-    if(msg.includes("operation-not-allowed")) msg = "Firebase > Authentication > Sign-in method > Email/Password ON করো।";
-    if(msg.includes("network")) msg = "ইন্টারনেট নেই — আবার চেষ্টা করো।";
-    showToast("❌ " + msg);
-    alert("Firebase Error:\n" + msg);
-  } finally {
-    if(btn){ btn.disabled = false; btn.innerText = "REGISTER WITH AI ASSISTANCE"; }
+  var name=document.getElementById('fullName').value.trim(), email=document.getElementById('registerEmail').value.trim(), pass=document.getElementById('registerPassword').value, conf=document.getElementById('confirmPassword').value;
+  if(!name||!email||!pass) return showToast("⚠️ নাম, ইমেইল, পাসওয়ার্ড লাগবে");
+  if(pass.length<6) return showToast("⚠️ পাসওয়ার্ড ৬ অক্ষর লাগবে");
+  if(pass!==conf) return showToast("⚠️ পাসওয়ার্ড মিলছে না");
+  if(firebaseOK && auth){
+    try{ var cred=await auth.createUserWithEmailAndPassword(email,pass);
+      try{ await db.collection("users").doc(cred.user.uid).set({name:name,email:email,phone:document.getElementById('registerPhone').value,country:document.getElementById('registerCountry').value,lang:currentLang,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }catch(e){}
+      localStorage.setItem('ayna_user', JSON.stringify({name:name,email:email})); var pn=document.getElementById('profileName'); if(pn) pn.innerText=name; showToast("✅ স্বাগতম "+name+" — Firebase এ সেভ হয়েছে"); showPage('dashboardPage'); return;
+    }catch(e){ var m=e.message; if(m.includes("email-already-in-use")){ showToast("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে — LOGIN করো"); showPage('loginPage'); return; } if(m.includes("api-key-not-valid")) m="API Key Restricted! Google Cloud > Credentials > Restrictions > None করো"; showToast("⚠️ Firebase: "+m+" — Local এ সেভ করছি"); }
   }
+  localStorage.setItem('ayna_user', JSON.stringify({name:name,email:email,pass:pass})); var pn2=document.getElementById('profileName'); if(pn2) pn2.innerText=name; showToast("✅ অ্যাকাউন্ট হয়েছে (Local)"); showPage('dashboardPage');
 }
-window.registerAccount = registerAccount;
-
 async function loginAccount(){
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPassword').value;
-  if(!email || !pass) return showToast("⚠️ ইমেইল + পাসওয়ার্ড দাও");
-  const btn = document.getElementById('loginBtn');
-  if(btn){ btn.disabled = true; btn.innerText = "⏳ লগইন হচ্ছে..."; }
-  try{
-    if(!isFirebaseReady) throw new Error("Firebase কানেক্ট হয়নি। পেজ রিফ্রেশ করো।");
-    const cred = await signInWithEmailAndPassword(auth, email, pass);
-    try{
-      const snap = await getDoc(doc(db, "users", cred.user.uid));
-      if(snap.exists() && snap.data().name) document.getElementById('profileName').innerText = snap.data().name;
-    }catch(e){}
-    showToast("✅ লগইন হয়েছে! স্বাগতম");
-    showPage('dashboardPage');
-  }catch(e){
-    let msg = e.message;
-    if(msg.includes("api-key-not-valid")) msg = "API Key Restricted! Google Cloud > Credentials > Restrictions > None করো।";
-    if(msg.includes("invalid-credential") || msg.includes("wrong-password") || msg.includes("user-not-found")) msg = "ইমেইল / পাসওয়ার্ড ভুল। আগে Register করো।";
-    if(msg.includes("too-many-requests")) msg = "অনেকবার ভুল করেছো — ১ মিনিট পর চেষ্টা করো।";
-    showToast("❌ " + msg);
-    alert(msg);
-  } finally {
-    if(btn){ btn.disabled = false; btn.innerText = "LOGIN SECURELY"; }
-  }
+  var email=document.getElementById('loginEmail').value.trim(), pass=document.getElementById('loginPassword').value;
+  if(!email||!pass) return showToast("⚠️ ইমেইল + পাসওয়ার্ড দাও");
+  if(firebaseOK && auth){ try{ await auth.signInWithEmailAndPassword(email,pass); showToast("✅ লগইন হয়েছে"); showPage('dashboardPage'); return; }catch(e){} }
+  var u={}; try{ u=JSON.parse(localStorage.getItem('ayna_user')||'{}'); }catch(e){}
+  if(u.email===email && u.pass===pass){ var pn=document.getElementById('profileName'); if(pn) pn.innerText=u.name; showToast("✅ লগইন (Local)"); showPage('dashboardPage'); }
+  else showToast("❌ ভুল — আগে Register করো");
 }
-window.loginAccount = loginAccount;
+async function forgotPass(){ var email=document.getElementById('forgotEmail').value.trim(); if(!email) return showToast("⚠️ ইমেইল দাও"); if(firebaseOK && auth){ try{ await auth.sendPasswordResetEmail(email); showToast("✅ রিসেট লিংক পাঠানো হয়েছে"); return; }catch(e){ showToast("❌ "+e.message); return; } } showToast("⚠️ Firebase ছাড়া রিসেট হবে না"); }
+async function logout(){ try{ if(auth) await auth.signOut(); }catch(e){} showPage('welcomePage'); showToast("👋 লগআউট হয়েছে"); }
 
-async function forgotPass(){
-  const email = document.getElementById('forgotEmail').value.trim();
-  if(!email) return showToast("⚠️ ইমেইল দাও");
-  try{
-    await sendPasswordResetEmail(auth, email);
-    showToast("✅ রিসেট লিংক পাঠানো হয়েছে — ইনবক্স / Spam দেখো");
-  }catch(e){ showToast("❌ " + e.message); }
-}
-window.forgotPass = forgotPass;
-
-async function logout(){
-  try{ if(auth) await signOut(auth); }catch(e){}
-  localStorage.removeItem('ayna_user');
-  currentUser = null;
-  showToast("👋 লগআউট হয়েছে");
-  showPage('welcomePage');
-}
-window.logout = logout;
-
-function updateProfileUI(){
-  try{
-    const u = JSON.parse(localStorage.getItem('ayna_user') || '{}');
-    if(u.name) document.getElementById('profileName').innerText = u.name;
-  }catch(e){}
-}
-
-// ---------- 6. FINGERPRINT / PASSKEY — WebAuthn ----------
-function b64ToBuf(b64){
-  const s = atob(b64); const b = new Uint8Array(s.length);
-  for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
-  return b.buffer;
-}
-function bufToB64(buf){
-  let s=""; const bytes=new Uint8Array(buf);
-  for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]);
-  return btoa(s);
-}
-function checkFingerUI(){
-  const has = localStorage.getItem('ayna_passkey');
-  const msg = has ? "✅ এই ফোনে ফিঙ্গারপ্রিন্ট সেভ আছে — ফিঙ্গার দিলেই খুলবে" : "⚠️ এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি — ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো";
-  ['welcomeFinger','loginFinger','profileFinger'].forEach(id=>{
-    const el=document.getElementById(id); if(el) el.innerText=msg;
-  });
-}
+// ---------- 8. FINGERPRINT / PASSKEY ----------
+function b64ToBuf(b64){ var s=atob(b64); var b=new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
+function bufToB64(buf){ var s=""; var by=new Uint8Array(buf); for(var i=0;i<by.length;i++) s+=String.fromCharCode(by[i]); return btoa(s); }
+function checkFingerUI(){ var has=localStorage.getItem('ayna_passkey'); var msg=has?'✅ এই ফোনে ফিঙ্গারপ্রিন্ট সেভ আছে — ফিঙ্গার দিলেই খুলবে':'⚠️ এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি — ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো'; ['welcomeFinger','loginFinger','profileFinger'].forEach(function(id){ var el=document.getElementById(id); if(el) el.innerText=msg; }); }
 checkFingerUI();
-window.checkFingerUI = checkFingerUI;
-
 async function fingerRegister(){
   try{
-    if(!window.PublicKeyCredential) return showToast("❌ এই ব্রাউজারে Passkey সাপোর্ট নেই। Chrome + HTTPS লাগবে।");
-    if(location.protocol !== 'https:' && location.hostname !== 'localhost') return showToast("⚠️ ফিঙ্গারপ্রিন্ট HTTPS ছাড়া চলবে না। GitHub লিংক https দিয়ে খোলো।");
-    let email = document.getElementById('registerEmail')?.value.trim() || document.getElementById('loginEmail')?.value.trim() || prompt('ইমেইল লেখো');
-    if(!email) return showToast("⚠️ ইমেইল লাগবে");
-    let name = document.getElementById('fullName')?.value.trim() || email;
-    const cred = await navigator.credentials.create({ publicKey: {
-      challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp: { name: "AYNA BOOK", id: location.hostname },
-      user: { id: new TextEncoder().encode(email), name: email, displayName: name },
-      pubKeyCredParams: [{alg:-7,type:"public-key"},{alg:-257,type:"public-key"}],
-      authenticatorSelection: { authenticatorAttachment:"platform", userVerification:"required" },
-      timeout: 60000, attestation:"none"
-    }});
-    localStorage.setItem('ayna_passkey', JSON.stringify({ id: bufToB64(cred.rawId), email, name, created: Date.now() }));
-    localStorage.setItem('ayna_user', JSON.stringify({name, email}));
-    document.getElementById('profileName').innerText = name;
-    checkFingerUI();
-    showToast("✅ ফিঙ্গারপ্রিন্ট সেভ হয়ে গেছে!");
-    showPage('dashboardPage');
-  }catch(e){
-    showToast("❌ ফিঙ্গারপ্রিন্ট হয়নি: " + e.message);
-    alert("ফিঙ্গারপ্রিন্ট হয়নি:\n" + e.message + "\n\nফোনের Settings > Biometrics > Fingerprint ON আছে কিনা দেখো।");
-  }
+    if(!window.PublicKeyCredential) return showToast("❌ এই ব্রাউজারে Passkey নেই — Chrome ব্যবহার করো");
+    var email=document.getElementById('registerEmail').value.trim() || document.getElementById('loginEmail').value.trim() || prompt('ইমেইল লেখো'); if(!email) return;
+    var name=document.getElementById('fullName').value.trim() || email;
+    var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"AYNA BOOK",id:location.hostname},user:{id:new TextEncoder().encode(email),name:email,displayName:name},pubKeyCredParams:[{alg:-7,type:"public-key"},{alg:-257,type:"public-key"}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000,attestation:"none"}});
+    localStorage.setItem('ayna_passkey', JSON.stringify({id:bufToB64(cred.rawId),email:email,name:name})); var pn=document.getElementById('profileName'); if(pn) pn.innerText=name; checkFingerUI(); showToast("✅ ফিঙ্গারপ্রিন্ট সেভ হয়েছে!"); showPage('dashboardPage');
+  }catch(e){ showToast("❌ ফিঙ্গারপ্রিন্ট হয়নি: "+e.message); }
 }
-window.fingerRegister = fingerRegister;
-
 async function fingerLogin(){
   try{
-    const saved = localStorage.getItem('ayna_passkey');
-    if(!saved) return showToast("⚠️ এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি। আগে ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো।");
-    const data = JSON.parse(saved);
-    const assertion = await navigator.credentials.get({ publicKey: {
-      challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rpId: location.hostname,
-      allowCredentials: [{ id: b64ToBuf(data.id), type:"public-key" }],
-      userVerification: "required", timeout: 60000
-    }});
-    if(assertion){
-      document.getElementById('profileName').innerText = data.name;
-      document.getElementById('dashEmail').innerText = data.email;
-      showToast("✅ ফিঙ্গারপ্রিন্ট মিলেছে! স্বাগতম " + data.name);
-      showPage('dashboardPage');
-    }
-  }catch(e){
-    showToast("❌ ফিঙ্গারপ্রিন্ট মিলেনি: " + e.message);
-  }
+    var saved=localStorage.getItem('ayna_passkey'); if(!saved) return showToast("⚠️ আগে ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো");
+    var data=JSON.parse(saved);
+    var a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{id:b64ToBuf(data.id),type:"public-key"}],userVerification:"required",timeout:60000}});
+    if(a){ var pn=document.getElementById('profileName'); if(pn) pn.innerText=data.name; showToast("✅ ফিঙ্গারপ্রিন্ট মিলেছে! স্বাগতম "+data.name); showPage('dashboardPage'); }
+  }catch(e){ showToast("❌ ফিঙ্গারপ্রিন্ট মিলেনি: "+e.message); }
 }
-window.fingerLogin = fingerLogin;
 
-function removeFinger(){
-  if(confirm('ফিঙ্গারপ্রিন্ট মুছবে?')){
-    localStorage.removeItem('ayna_passkey');
-    checkFingerUI();
-    showToast("🗑️ ফিঙ্গারপ্রিন্ট মুছে গেছে");
-  }
-}
-window.removeFinger = removeFinger;
-
-// ---------- 7. POSTS — Firestore + Local Backup ----------
-function escapeHtml(s){ return s.replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
+// ---------- 9. POST / CHAT / AI / GROUP ----------
 async function loadFeed(){
-  const feed = document.getElementById('feed');
-  if(!feed) return;
-  // Local posts first
-  let localPosts = [];
-  try{ localPosts = JSON.parse(localStorage.getItem('ayna_posts')||'[]'); }catch(e){}
-  let html = "";
-  // Firestore posts
-  if(isFirebaseReady && db){
-    try{
-      const q = query(collection(db, "posts"), orderBy("createdAt","desc"));
-      const snap = await getDocs(q);
-      let count = 0;
-      snap.forEach(d=>{
-        const p = d.data(); count++;
-        html += `<div class="post-card"><p style="font-size:16px;color:#FFD700">${escapeHtml(p.authorName||"AYNA User")} • ${p.createdAt ? "Firebase" : ""}</p><p style="margin-top:6px">${escapeHtml(p.text||"")}</p>${p.image ? `<img src="${p.image}">` : ""}<p style="font-size:16px;color:#FFD700;margin-top:8px">❤️ ${p.likes||0} • 💬 কমেন্ট • ↗ শেয়ার • ✓ AI সংশোধন</p></div>`;
-      });
-      const fc = document.getElementById('feedCount');
-      if(fc) fc.innerText = "মোট পোস্ট: " + (count + localPosts.length);
-    }catch(e){ console.log("Feed load:", e.message); }
-  }
-  localPosts.forEach(p=>{
-    html += `<div class="post-card"><p style="font-size:16px;color:#FFD700">${escapeHtml(p.author||"তুমি")} • Local</p><p style="margin-top:6px">${escapeHtml(p.text)}</p>${p.image ? `<img src="${p.image}">` : ""}<p style="font-size:16px;color:#FFD700;margin-top:8px">❤️ 0 • 💬 কমেন্ট • ↗ শেয়ার</p></div>`;
-  });
-  if(!html) html = `<div class="card"><p>এখনো কোনো পোস্ট নেই। প্রথম পোস্টটা তুমি করো! ✍️</p></div>`;
-  feed.innerHTML = html;
+  var feed=document.getElementById('feed'); if(!feed) return; var html="";
+  if(firebaseOK && db){ try{ var snap=await db.collection("posts").orderBy("createdAt","desc").limit(20).get(); snap.forEach(function(d){ var p=d.data(); html+='<div class="card"><p><b>'+esc(p.authorName||"User")+'</b> • Firebase</p><p>'+esc(p.text||"")+'</p>'+(p.image?'<img src="'+p.image+'" style="width:100%;border-radius:12px;margin-top:8px">':"")+'</div>'; }); }catch(e){} }
+  try{ var arr=JSON.parse(localStorage.getItem('ayna_posts')||'[]'); arr.forEach(function(p){ html+='<div class="card"><p><b>'+esc(p.author||"তুমি")+'</b> • Local</p><p>'+esc(p.text)+'</p>'+(p.image?'<img src="'+p.image+'" style="width:100%;border-radius:12px;margin-top:8px">':"")+'</div>'; }); }catch(e){}
+  if(!html) html='<div class="card"><p>এখনো পোস্ট নেই। প্রথম পোস্টটা তুমি করো! ✍️</p><button class="gold-btn" onclick="goInner(2)">✍️ প্রথম পোস্ট করো</button></div>';
+  feed.innerHTML=html;
 }
-
 async function postNow(){
-  const ta = document.getElementById('postText');
-  const text = ta.value.trim();
-  if(!text) return showToast("⚠️ আগে গল্প লেখো");
-  if(!currentUser && !localStorage.getItem('ayna_user')) {
-    // Guest কে Register এ পাঠাবো না — Guest পোস্ট করতে পারবে, Local এ সেভ হবে
-    showToast("👤 Guest হিসেবে পোস্ট করছো — লগইন করলে Firebase এ সেভ হবে");
-  }
-  const imgEl = document.getElementById('postImagePreview');
-  const image = (imgEl && imgEl.style.display!=='none') ? imgEl.src : "";
-  const btn = document.getElementById('postBtn');
-  if(btn){ btn.disabled=true; btn.innerText="⏳ পোস্ট হচ্ছে..."; }
-  const authorName = document.getElementById('profileName').innerText || "AYNA User";
-  try{
-    if(isFirebaseReady && db && currentUser){
-      await addDoc(collection(db, "posts"), { text, image, authorName, authorUid: currentUser.uid, authorEmail: currentUser.email, likes: 0, createdAt: serverTimestamp() });
-      showToast("✅ পোস্ট Firebase এ সেভ হয়েছে!");
-    } else {
-      let arr = []; try{ arr = JSON.parse(localStorage.getItem('ayna_posts')||'[]'); }catch(e){}
-      arr.unshift({text, image, author: authorName, at: Date.now()});
-      localStorage.setItem('ayna_posts', JSON.stringify(arr.slice(0,50)));
-      showToast("✅ পোস্ট ফোনে সেভ হয়েছে (Local Mode)");
-    }
-  }catch(e){
-    // Firebase fail হলে Local এ সেভ
-    let arr = []; try{ arr = JSON.parse(localStorage.getItem('ayna_posts')||'[]'); }catch(e2){}
-    arr.unshift({text, image, author: authorName, at: Date.now()});
-    localStorage.setItem('ayna_posts', JSON.stringify(arr.slice(0,50)));
-    showToast("✅ পোস্ট Local এ সেভ হয়েছে — Firebase Error: " + e.message);
-  } finally {
-    if(btn){ btn.disabled=false; btn.innerText="পোস্ট প্রকাশ করুন"; }
-    ta.value=""; updateCharCount();
-    if(imgEl){ imgEl.src=""; imgEl.style.display='none'; }
-    const pi = document.getElementById('postImage'); if(pi) pi.value="";
-    loadFeed(); goInner(0);
-  }
+  var t=document.getElementById('postText').value.trim(); if(!t) return showToast("⚠️ আগে গল্প লেখো");
+  var imgEl=document.getElementById('postImagePreview'); var image=(imgEl && imgEl.style.display!=='none') ? imgEl.src : "";
+  var author="User"; var pn=document.getElementById('profileName'); if(pn) author=pn.innerText;
+  var saved=false;
+  if(firebaseOK && db && currentUser){ try{ await db.collection("posts").add({text:t,image:image,authorName:author,authorUid:currentUser.uid,lang:currentLang,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); saved=true; showToast("✅ পোস্ট Firebase এ সেভ হয়েছে"); }catch(e){} }
+  if(!saved){ var arr=[]; try{arr=JSON.parse(localStorage.getItem('ayna_posts')||'[]')}catch(e){} arr.unshift({text:t,image:image,author:author}); localStorage.setItem('ayna_posts', JSON.stringify(arr.slice(0,100))); showToast("✅ পোস্ট ফোনে সেভ হয়েছে"); }
+  document.getElementById('postText').value=''; if(imgEl){imgEl.src=''; imgEl.style.display='none';} loadFeed(); goInner(0);
 }
-window.postNow = postNow;
+function sendChat(){ var v=document.getElementById('chatInput').value.trim(); if(!v) return; var box=document.getElementById('chatBox'); box.innerHTML+='<p>তুমি: '+esc(v)+'</p><p style="color:#FFD700">বন্ধু: '+esc(v)+' — AI অনুবাদ ('+currentLang+')</p>'; document.getElementById('chatInput').value=''; }
+function askAI(){ var q=document.getElementById('aiQ').value.trim(); var a=document.getElementById('aiA'); if(!q) return showToast("⚠️ AI কে প্রশ্ন লেখো"); a.innerText="🤖 AYNA AI ভাবছে..."; setTimeout(function(){ a.innerText='AI ('+currentLang+'): "'+q+'" — তোমার গল্প, তোমার পৃথিবী। My World, My Story. Mur Duniya, Mur Kahani. عالمي، قصتي'; },800); }
+function aiTranslatePost(){ var ta=document.getElementById('postText'); if(!ta||!ta.value.trim()) return showToast("⚠️ আগে কিছু লেখো"); showToast("🌍 অনুবাদ: "+ta.value+" → My World, My Story. → Mur Duniya, Mur Kahani → عالمي، قصتي"); }
+function createGroup(){ var n=document.getElementById('groupName').value.trim(); if(!n) return showToast("⚠️ গ্রুপের নাম লেখো"); document.getElementById('groupList').innerHTML+='<div class="card"><p>👥 '+esc(n)+' • তুমি Admin</p></div>'; document.getElementById('groupName').value=''; showToast("✅ গ্রুপ তৈরি: "+n); }
+function shareProfile(){ var t="AYNA BOOK — "+(document.getElementById('profileName').innerText||"")+" https://ayna-book.github.io/"; if(navigator.share){ navigator.share({title:"AYNA BOOK",text:t}).catch(function(){}); } else { try{navigator.clipboard.writeText(t)}catch(e){} showToast("🔗 লিংক কপি হয়েছে"); } }
+function exportMyData(){ var data={user:localStorage.getItem('ayna_user'),posts:localStorage.getItem('ayna_posts'),lang:currentLang,exportedAt:new Date().toISOString()}; var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ayna-book-my-data.json'; a.click(); showToast("⬇️ ডাটা ডাউনলোড হচ্ছে..."); }
 
-function saveDraft(){
-  const t = document.getElementById('postText').value.trim();
-  if(!t) return showToast("⚠️ ড্রাফটে লেখা নেই");
-  localStorage.setItem('ayna_draft', t);
-  showToast("📝 ড্রাফট সেভ হয়েছে");
-}
-window.saveDraft = saveDraft;
-// Draft restore
-try{
-  const d = localStorage.getItem('ayna_draft');
-  if(d){ const ta=document.getElementById('postText'); if(ta) ta.value=d; }
-}catch(e){}
+// ---------- 10. REAL RADIO / TV ----------
+function playRadio(url,name){ var p=document.getElementById('radioPlayer'); if(!p) p=document.getElementById('radioMini'); if(!p) return; p.src=url; p.play().then(function(){ var np=document.getElementById('nowPlaying'); if(np) np.innerText="Now Playing: "+name+" 🔊"; showToast("📻 চলছে: "+name); }).catch(function(e){ showToast("❌ রেডিও চলেনি — ইন্টারনেট দেখো"); }); }
+function stopRadio(){ var p=document.getElementById('radioPlayer'); if(p) p.pause(); showToast("⏹️ রেডিও বন্ধ"); }
 
-// ---------- 8. CHAT / AI / GROUP ----------
-function sendChat(){
-  const inp = document.getElementById('chatInput');
-  const v = inp.value.trim(); if(!v) return;
-  const box = document.getElementById('chatBox');
-  box.innerHTML += `<p>তুমি: ${escapeHtml(v)}</p><p style="color:#FFD700;font-size:16px">বন্ধু (আরবি): ${escapeHtml(v)} — AI অনুবাদ • ✓ Seen</p>`;
-  inp.value='';
-}
-window.sendChat = sendChat;
-
-function askAI(){
-  const q = document.getElementById('aiQ').value.trim();
-  const a = document.getElementById('aiA');
-  if(!q){ a.innerText=""; return showToast("⚠️ AI কে প্রশ্ন লেখো"); }
-  a.innerText = "🤖 AYNA AI ভাবছে...";
-  setTimeout(()=>{
-    a.innerText = `AI: "${q}" — খুব সুন্দর প্রশ্ন! তোমার গল্প, তোমার পৃথিবী। এই গল্পটা আরও সুন্দর করে লিখতে চাইলে CREATE POST এ গিয়ে লেখো, আমি ঠিক করে দিবো।`;
-  }, 800);
-}
-window.askAI = askAI;
-
-function aiFixPost(){
-  const ta = document.getElementById('postText');
-  if(!ta || !ta.value.trim()) return showToast("⚠️ আগে CREATE POST এ কিছু লেখো");
-  let t = ta.value.trim();
-  t = t.charAt(0).toUpperCase() + t.slice(1);
-  if(!t.endsWith("।") && !t.endsWith(".") && !t.endsWith("!")) t += "।";
-  ta.value = t + " — আমার পৃথিবী, আমার গল্প।";
-  updateCharCount();
-  showToast("✨ AI তোমার লেখা ঠিক করে দিয়েছে!");
-  goInner(2);
-}
-window.aiFixPost = aiFixPost;
-
-function aiTranslatePost(){
-  const ta = document.getElementById('postText');
-  if(!ta || !ta.value.trim()) return showToast("⚠️ আগে কিছু লেখো");
-  showToast("🌍 অনুবাদ: " + ta.value + " → (English) My World, My Story.");
-}
-window.aiTranslatePost = aiTranslatePost;
-
-function createGroup(){
-  const n = document.getElementById('groupName').value.trim();
-  if(!n) return showToast("⚠️ গ্রুপের নাম লেখো");
-  const list = document.getElementById('groupList');
-  list.innerHTML += `<div class="card" style="margin:10px 0"><p>👥 ${escapeHtml(n)} • তুমি Admin • 1 জন</p></div>`;
-  document.getElementById('groupName').value='';
-  showToast("✅ গ্রুপ তৈরি হয়েছে: " + n);
-}
-window.createGroup = createGroup;
-
-function shareProfile(){
-  const name = document.getElementById('profileName').innerText;
-  const text = "AYNA BOOK — " + name + " • আমার পৃথিবী, আমার গল্প। https://ayna-book.github.io/";
-  if(navigator.share){ navigator.share({title:"AYNA BOOK", text}).catch(()=>{}); }
-  else { navigator.clipboard?.writeText(text); showToast("🔗 প্রোফাইল লিংক কপি হয়েছে"); }
-}
-window.shareProfile = shareProfile;
-
-function exportMyData(){
-  const data = { user: localStorage.getItem('ayna_user'), posts: localStorage.getItem('ayna_posts'), passkey: !!localStorage.getItem('ayna_passkey'), exportedAt: new Date().toISOString() };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ayna-book-my-data.json'; a.click();
-  showToast("⬇️ ডাটা ডাউনলোড হচ্ছে...");
-}
-window.exportMyData = exportMyData;
-
-// ---------- 9. DEVICE + SWIPE ----------
-try{
-  const di = document.getElementById('deviceInfo');
-  if(di) di.innerText = "ডিভাইস: " + (navigator.userAgent.slice(0,80)) + " • HTTPS: " + (location.protocol==='https:' ? "✅" : "❌");
-  const cl = document.getElementById('currentLang');
-  if(cl) cl.innerText = navigator.language || "বাংলা";
-}
-// Swipe
-let sx=0;
-document.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; }, {passive:true});
-document.addEventListener('touchend', e=>{
-  const ip = document.getElementById('innerPage');
-  if(!ip || !ip.classList.contains('active')) return;
-  const dx = e.changedTouches[0].clientX - sx;
-  // Inner page এ swipe এ Dashboard এ ফেরত
-  if(dx > 80) showPage('dashboardPage');
-}, {passive:true});
-
-// Auto load feed on start
-loadFeed();
-console.log("AYNA BOOK app.js loaded — v2.0");
+// ---------- 11. INIT ----------
+document.addEventListener('input', function(e){ if(e.target.id==='registerPassword'){ var v=e.target.value; var s=document.getElementById('passStrength'); if(s) s.innerText=v.length===0?"":v.length<6?"⚠️ ছোট — ৬ অক্ষর লাগবে":v.length<10?"🟡 মাঝারি":"✅ শক্তিশালী"; } });
+try{ var di=document.getElementById('deviceInfo'); if(di) di.innerText="ডিভাইস: "+navigator.userAgent.slice(0,70)+" • HTTPS: "+(location.protocol==='https:'?'✅':'❌')+" • Lang: "+currentLang; }catch(e){}
+applyLangOnLoad(); updateNet(); loadFeed();
+console.log("AYNA BOOK v7.0 REAL LOADED — Lang:", currentLang, "Firebase:", firebaseOK);
