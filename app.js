@@ -1,1993 +1,538 @@
-
-Conversation with Gemini
-,
-
-<!DOCTYPE html>
-
-<html lang="bn">
-
-<head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<meta name="theme-color" content="#080808">
-
-<meta name="description" content="AYNA BOOK — Connect, Create, Share and Protect.">
-
-<title>AYNA BOOK — 24K GOLD AI</title>
-
-
-
-<!-- MAIN DESIGN -->
-
-<link rel="stylesheet" href="styles.css">
-
-
-
-<!-- APP ENGINE -->
-
-<script src="app.js" defer></script>
-
-</head>
-
-
-
-<body>
-
-
-
-<!-- =====================================
-
-PAGE 01 — 24K GOLD WELCOME
-
-====================================== -->
-
-
-
-<section id="welcomePage" class="page welcome-page active">
-
-
-
-<div class="welcome-content">
-
-
-
-<h1 class="brand gold-brand">AYNA BOOK</h1>
-
-
-
-<h2>MY WORLD. MY STORY.</h2>
-
-
-
-<p>CONNECT • CREATE • SHARE • PROTECT</p>
-
-
-
-<button class="gold-btn"
-
-type="button"
-
-onclick="showPage('registerPage')">
-
-CREATE ACCOUNT
-
-</button>
-
-
-
-<button class="gold-btn"
-
-type="button"
-
-onclick="showPage('loginPage')">
-
-LOGIN
-
-</button>
-
-
-
-<p class="ai-caption">✦ AI WELCOME ASSISTANT ✦</p>
-
-
-
-<p class="hint">A WORLD OF POSSIBILITIES</p>
-
-
-
-</div>
-
-</section>
-
-
-
-
-
-<!-- =====================================
-
-PAGE 02 — REGISTRATION
-
-====================================== -->
-
-
-
-<section id="registerPage" class="page">
-
-
-
-<div class="auth-panel">
-
-
-
-<h1 class="brand">AYNA BOOK</h1>
-
-<h2>CREATE ACCOUNT</h2>
-
-
-
-<!-- PROFILE PHOTO 100 x 100 -->
-
-
-
-<label class="photo-upload" for="profilePhoto">
-
-
-
-<img id="profilePreview"
-
-src=""
-
-alt="Profile photo preview">
-
-
-
-<span id="photoPlaceholder">＋</span>
-
-
-
-<input
-
-id="profilePhoto"
-
-type="file"
-
-accept="image/jpeg,image/png,image/webp"
-
-hidden
-
->
-
-
-
-</label>
-
-
-
-<p class="hint">PROFILE PHOTO • 100 × 100</p>
-
-
-
-<!-- USER INFORMATION -->
-
-
-
-<input
-
-id="fullName"
-
-type="text"
-
-placeholder="Full Name"
-
-autocomplete="name"
-
-required
-
->
-
-
-
-<input
-
-id="registerEmail"
-
-type="email"
-
-placeholder="Email Address"
-
-autocomplete="email"
-
-required
-
->
-
-
-
-<input
-
-id="registerPhone"
-
-type="tel"
-
-placeholder="Mobile Number"
-
-autocomplete="tel"
-
->
-
-
-
-<input
-
-id="registerCountry"
-
-type="text"
-
-placeholder="Country"
-
-autocomplete="country-name"
-
->
-
-
-
-<!-- CREATE PASSWORD -->
-
-
-
-<div class="password-wrap">
-
-
-
-<input
-
-id="registerPassword"
-
-type="password"
-
-placeholder="Create Password"
-
-autocomplete="new-password"
-
-required
-
->
-
-
-
-<button
-
-class="eye-btn"
-
-type="button"
-
-onclick="togglePassword('registerPassword',this)">
-
-SHOW
-
-</button>
-
-
-
-</div>
-
-
-
-<!-- CONFIRM PASSWORD -->
-
-
-
-<div class="password-wrap">
-
-
-
-<input
-
-id="confirmPassword"
-
-type="password"
-
-placeholder="Confirm Password"
-
-autocomplete="new-password"
-
-required
-
->
-
-
-
-<button
-
-class="eye-btn"
-
-type="button"
-
-onclick="togglePassword('confirmPassword',this)">
-
-SHOW
-
-</button>
-
-
-
-</div>
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="registerAccount()">
-
-REGISTER WITH AI ASSISTANCE
-
-</button>
-
-
-
-<p class="hint">
-
-Already registered?
-
-<a href="#"
-
-onclick="showPage('loginPage'); return false;">
-
-LOGIN
-
-</a>
-
-</p>
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="showPage('welcomePage')">
-
-BACK
-
-</button>
-
-
-
-</div>
-
-</section>
-
-
-
-
-
-<!-- =====================================
-
-PAGE 03 — LOGIN
-
-====================================== -->
-
-
-
-<section id="loginPage" class="page">
-
-
-
-<div class="auth-panel">
-
-
-
-<h1 class="brand">AYNA BOOK</h1>
-
-<h2>SECURE LOGIN</h2>
-
-
-
-<input
-
-id="loginEmail"
-
-type="email"
-
-placeholder="Email Address"
-
-autocomplete="username"
-
-required
-
->
-
-
-
-<div class="password-wrap">
-
-
-
-<input
-
-id="loginPassword"
-
-type="password"
-
-placeholder="Password"
-
-autocomplete="current-password"
-
-required
-
->
-
-
-
-<button
-
-class="eye-btn"
-
-type="button"
-
-onclick="togglePassword('loginPassword',this)">
-
-SHOW
-
-</button>
-
-
-
-</div>
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="loginAccount()">
-
-LOGIN SECURELY
-
-</button>
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="passkeyLogin()">
-
-FINGERPRINT / PASSKEY
-
-</button>
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="showPage('forgotPage')">
-
-FORGOT PASSWORD?
-
-</button>
-
-
-
-<p class="hint">
-
-New user?
-
-<a href="#"
-
-onclick="showPage('registerPage'); return false;">
-
-CREATE ACCOUNT
-
-</a>
-
-</p>
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="showPage('welcomePage')">
-
-BACK
-
-</button>
-
-
-
-</div>
-
-</section>
-
-
-
-
-
-<!-- =====================================
-
-PAGE 04 — FORGOT PASSWORD
-
-====================================== -->
-
-
-
-<section id="forgotPage" class="page">
-
-
-
-<div class="auth-panel">
-
-
-
-<h1 class="brand">AYNA BOOK</h1>
-
-<h2>ACCOUNT RECOVERY</h2>
-
-
-
-<p class="hint">
-
-Enter your registered email address.
-
-</p>
-
-
-
-<input
-
-id="resetEmail"
-
-type="email"
-
-placeholder="Registered Email"
-
-autocomplete="email"
-
-required
-
->
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="resetPassword()">
-
-SEND RESET LINK
-
-</button>
-
-
-
-<button
-
-class="gold-btn"
-
-type="button"
-
-onclick="showPage('loginPage')">
-
-BACK TO LOGIN
-
-</button>
-
-
-
-</div>
-
-</section>
-
-
-
-
-
-<!-- =====================================
-
-PAGE 05 — MAIN APPLICATION
-
-====================================== -->
-
-
-
-<section id="mainPage" class="page main-page">
-
-
-
-<!-- APP HEADER -->
-
-
-
-<header class="app-header">
-
-
-
-<button
-
-class="menu-btn"
-
-type="button"
-
-onclick="toggleMenu()"
-
-aria-label="Open navigation menu">
-
-
-
-<span></span>
-
-<span></span>
-
-<span></span>
-
-<span></span>
-
-
-
-</button>
-
-
-
-<h1 class="brand">AYNA BOOK</h1>
-
-
-
-<button
-
-class="header-icon"
-
-type="button"
-
-onclick="openAI()">
-
-✦ AI
-
-</button>
-
-
-
-</header>
-
-
-
-
-
-<!-- NAVIGATION MENU -->
-
-
-
-<nav id="mainMenu" class="main-menu">
-
-
-
-<button type="button"
-
-onclick="showNotice('Home')">
-
-HOME
-
-</button>
-
-
-
-<button type="button"
-
-onclick="showNotice('Profile')">
-
-PROFILE
-
-</button>
-
-
-
-<button type="button"
-
-onclick="showNotice('Friends')">
-
-FRIENDS
-
-</button>
-
-
-
-<button type="button"
-
-onclick="showNotice('Messenger')">
-
-MESSENGER
-
-</button>
-
-
-
-<button type="button"
-
-onclick="showNotice('Video World')">
-
-VIDEO WORLD
-
-</button>
-
-
-
-<button type="button"
-
-onclick="showNotice('AI Center')">
-
-AI CENTER
-
-</button>
-
-
-
-<button type="button"
-
-onclick="showNotice('Settings')">
-
-SETTINGS
-
-</button>
-
-
-
-<button type="button"
-
-onclick="logoutAccount()">
-
-LOGOUT
-
-</button>
-
-
-
-</nav>
-
-
-
-
-
-<!-- MAIN CONTENT -->
-
-
-
-<main class="main-content">
-
-
-
-<h2>WELCOME TO YOUR WORLD</h2>
-
-
-
-<p class="hint">
-
-YOUR WORLD • YOUR STORY • YOUR AYNA
-
-</p>
-
-
-
-
-
-<!-- MAIN FEATURE GRID -->
-
-
-
-<div class="feature-grid">
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Home')">
-
-<span>⌂</span>
-
-HOME
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Profile')">
-
-<span>♙</span>
-
-PROFILE
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Friends')">
-
-<span>♧</span>
-
-FRIENDS
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Messenger')">
-
-<span>✉</span>
-
-MESSENGER
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Stories')">
-
-<span>◉</span>
-
-STORIES
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Video World')">
-
-<span>▶</span>
-
-VIDEO WORLD
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Radio and TV')">
-
-<span>♫</span>
-
-RADIO & TV
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('World News')">
-
-<span>▤</span>
-
-WORLD NEWS
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="openAI()">
-
-<span>✦</span>
-
-AI CENTER
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Education AI')">
-
-<span>♧</span>
-
-EDUCATION AI
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Map and GPS')">
-
-<span>⌖</span>
-
-MAP & GPS AI
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Weather AI')">
-
-<span>☼</span>
-
-WEATHER AI
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Global Market AI')">
-
-<span>◇</span>
-
-GLOBAL MARKET AI
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Translator AI')">
-
-<span>文</span>
-
-TRANSLATOR AI
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Security AI')">
-
-<span>⬡</span>
-
-SECURITY AI
-
-</button>
-
-
-
-<button class="feature-card"
-
-type="button"
-
-onclick="showNotice('Voice AI')">
-
-<span>♫</span>
-
-VOICE AI
-
-</button>
-
-
-
-</div>
-
-
-
-</main>
-
-
-
-</section>
-
-
-
-
-
-<!-- =====================================
-
-GLOBAL STATUS MESSAGE
-
-====================================== -->
-
-
-
-<div
-
-id="appMessage"
-
-class="message"
-
-role="status"
-
-aria-live="polite">
-
-</div>
-
-
-
-
-
-<!-- =====================================
-
-END AYNA BOOK
-
-====================================== -->
-
-
-
-</body>
-
-</html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-নিখুঁত index. Html কোড?
-
-আপনার AYNA BOOK এর index.html কোডটি বেশ সুন্দর, গুছানো এবং স্ট্রাকচার্ড। তবে এটিকে ১০০% নিখুঁত, প্রফেশনাল ও বাগ-মুক্ত করতে হলে কয়েকটি ছোটখাটো পরিবর্তন ও উন্নতি করা প্রয়োজন।
-
-যেমন:
-
-কোডের একদম শুরুতে অপ্রয়োজনীয় একটি কমা (,) ছিল, সেটি বাদ দিতে হবে।
-
-<input> ফিল্ডগুলোতে required অ্যাট্রিবিউট দেওয়া আছে, কিন্তু কোনো <form> ট্যাগ নেই। ফর্ম ভ্যালিডেশন ও কীবোর্ডের Enter বাটন কাজ করার জন্য ইনপুটগুলোকে <form> ট্যাগের ভেতরে রাখা উচিত।
-
-lang="bn" দেওয়া আছে, কিন্তু ভেতরের সব টেক্সট ইংরেজিতে। ইংরেজি টেক্সট হলে lang="en" দেওয়া ভালো (স্ক্রিন রিডার ও ব্রাউজারের জন্য)।
-
-প্রোফাইল ছবির <img> ট্যাগে src="" খালি থাকলে অনেক ব্রাউজারে ব্রোকেন ইমেজের আইকন দেখায়। তাই শুরুতে এটি hidden রাখা উচিত।
-
-পাসওয়ার্ড দেখার বাটন ও মেনু বাটনে অ্যাক্সেসিবিলিটি (aria-expanded, aria-label) যুক্ত করা উচিত।
-
-অপ্রয়োজনীয় লাইন-ব্রেক কমিয়ে কোডটি আরও ক্লিন করা হয়েছে।
-
-নিচে আপনার সংশোধিত ও নিখুঁত index.html কোডটি দেওয়া হলো:
-
-HTML
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="AYNA BOOK — Connect, Create, Share and Protect.">
-  <title>AYNA BOOK — 24K GOLD AI</title>
-
-  <!-- MAIN DESIGN -->
-  <link rel="stylesheet" href="styles.css">
-
-  <!-- APP ENGINE -->
-  <script src="app.js" defer></script>
-</head>
-<body>
-
-  <!-- =====================================
-       PAGE 01 — 24K GOLD WELCOME
-  ====================================== -->
-  <section id="welcomePage" class="page welcome-page active">
-    <div class="welcome-content">
-      <h1 class="brand gold-brand">AYNA BOOK</h1>
-      <h2>MY WORLD. MY STORY.</h2>
-      <p>CONNECT • CREATE • SHARE • PROTECT</p>
-
-      <button class="gold-btn" type="button" onclick="showPage('registerPage')">
-        CREATE ACCOUNT
-      </button>
-
-      <button class="gold-btn" type="button" onclick="showPage('loginPage')">
-        LOGIN
-      </button>
-
-      <p class="ai-caption">✦ AI WELCOME ASSISTANT ✦</p>
-      <p class="hint">A WORLD OF POSSIBILITIES</p>
-    </div>
-  </section>
-
-  <!-- =====================================
-       PAGE 02 — REGISTRATION
-  ====================================== -->
-  <section id="registerPage" class="page">
-    <div class="auth-panel">
-      <h1 class="brand">AYNA BOOK</h1>
-      <h2>CREATE ACCOUNT</h2>
-
-      <form id="registerForm" onsubmit="event.preventDefault(); registerAccount();">
-        <!-- PROFILE PHOTO 100 x 100 -->
-        <label class="photo-upload" for="profilePhoto" aria-label="Upload profile photo">
-          <img id="profilePreview" alt="Profile photo preview" hidden>
-          <span id="photoPlaceholder" aria-hidden="true">＋</span>
-          <input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        </label>
-        <p class="hint">PROFILE PHOTO • 100 × 100</p>
-
-        <!-- USER INFORMATION -->
-        <input id="fullName" type="text" placeholder="Full Name" autocomplete="name" required>
-        <input id="registerEmail" type="email" placeholder="Email Address" autocomplete="email" required>
-        <input id="registerPhone" type="tel" placeholder="Mobile Number" autocomplete="tel">
-        <input id="registerCountry" type="text" placeholder="Country" autocomplete="country-name">
-
-        <!-- CREATE PASSWORD -->
-        <div class="password-wrap">
-          <input id="registerPassword" type="password" placeholder="Create Password" autocomplete="new-password" minlength="6" required>
-          <button class="eye-btn" type="button" onclick="togglePassword('registerPassword', this)" aria-label="Toggle password visibility">
-            SHOW
-          </button>
-        </div>
-
-        <!-- CONFIRM PASSWORD -->
-        <div class="password-wrap">
-          <input id="confirmPassword" type="password" placeholder="Confirm Password" autocomplete="new-password" minlength="6" required>
-          <button class="eye-btn" type="button" onclick="togglePassword('confirmPassword', this)" aria-label="Toggle confirm password visibility">
-            SHOW
-          </button>
-        </div>
-
-        <button class="gold-btn" type="submit">
-          REGISTER WITH AI ASSISTANCE
-        </button>
-      </form>
-
-      <p class="hint">
-        Already registered?
-        <a href="#" onclick="showPage('loginPage'); return false;">LOGIN</a>
-      </p>
-
-      <button class="gold-btn" type="button" onclick="showPage('welcomePage')">
-        BACK
-      </button>
-    </div>
-  </section>
-
-  <!-- =====================================
-       PAGE 03 — LOGIN
-  ====================================== -->
-  <section id="loginPage" class="page">
-    <div class="auth-panel">
-      <h1 class="brand">AYNA BOOK</h1>
-      <h2>SECURE LOGIN</h2>
-
-      <form id="loginForm" onsubmit="event.preventDefault(); loginAccount();">
-        <input id="loginEmail" type="email" placeholder="Email Address" autocomplete="username" required>
-
-        <div class="password-wrap">
-          <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required>
-          <button class="eye-btn" type="button" onclick="togglePassword('loginPassword', this)" aria-label="Toggle password visibility">
-            SHOW
-          </button>
-        </div>
-
-        <button class="gold-btn" type="submit">
-          LOGIN SECURELY
-        </button>
-      </form>
-
-      <button class="gold-btn" type="button" onclick="passkeyLogin()">
-        FINGERPRINT / PASSKEY
-      </button>
-
-      <button class="gold-btn" type="button" onclick="showPage('forgotPage')">
-        FORGOT PASSWORD?
-      </button>
-
-      <p class="hint">
-        New user?
-        <a href="#" onclick="showPage('registerPage'); return false;">CREATE ACCOUNT</a>
-      </p>
-
-      <button class="gold-btn" type="button" onclick="showPage('welcomePage')">
-        BACK
-      </button>
-    </div>
-  </section>
-
-  <!-- =====================================
-       PAGE 04 — FORGOT PASSWORD
-  ====================================== -->
-  <section id="forgotPage" class="page">
-    <div class="auth-panel">
-      <h1 class="brand">AYNA BOOK</h1>
-You stopped this response
-styles.css কোড?
-
-আপনার AYNA BOOK এর index.html কোডের সাথে পুরোপুরি সামঞ্জস্য রেখে ২৪ ক্যারেট গোল্ড ও ডার্ক লাক্সারি থিমের (#080808 ব্যাকগ্রাউন্ড ও গোল্ডেন অ্যাকসেন্ট) একটি নিখুঁত styles.css কোড নিচে দেওয়া হলো।
-
-এতে যা যা রাখা হয়েছে:
-
-24K Gold Luxury Aesthetic: ডার্ক ব্যাকগ্রাউন্ডে গোল্ডেন গ্রেডিয়েন্ট, গ্লো ইফেক্ট এবং স্মুথ হোভার অ্যানিমেশন।
-
-Responsive Layout: মোবাইল, ট্যাবলেট এবং ডেস্কটপ—সব স্ক্রিনে সুন্দরভাবে মানিয়ে যাবে।
-
-100 × 100 Profile Photo Box: প্রোফাইল ছবি আপলোড ও প্রিভিউ দেখার জন্য গোল্ডেন বর্ডারসহ বৃত্তাকার/বর্গাকার ফ্রেম।
-
-Feature Grid & Slide Menu: মেইন পেজের ১৬টি ফিচার কার্ড এবং নেভিগেশন মেনু স্টাইল।
-
-Toast / Status Message: নিচে স্ট্যাটাস মেসেজ (#appMessage) সুন্দরভাবে দেখানোর ডিজাইন।
-
-CSS
-/* =====================================
-   AYNA BOOK — 24K GOLD LUXURY STYLES
-===================================== */
-
-:root {
-  --bg-dark: #080808;
-  --bg-panel: #111111;
-  --bg-card: #151515;
-  --gold-light: #ffe58f;
-  --gold-main: #d4af37;
-  --gold-deep: #8c6a14;
-  --gold-gradient: linear-gradient(135deg, #ffe58f 0%, #d4af37 48%, #9e7616 100%);
-  --text-main: #f5f5f5;
-  --text-muted: #b8b09c;
-  --border-gold: rgba(212, 175, 55, 0.35);
-  --shadow-gold: 0 0 22px rgba(212, 175, 55, 0.22);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --transition: 0.28s ease;
+// ==================================================
+// AYNA BOOK — app.js — Firebase Connected Version
+// Project: ayna-book | Sender: 805601138500
+// ==================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ---------- 1. FIREBASE CONFIG — তোমার আসলটা ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  authDomain: "ayna-book.firebaseapp.com",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ayna-book",
+  storageBucket: "ayna-book.firebasestorage.app",
+  messagingSenderId: "805601138500",
+  appId: "1:805601138500:web:47acdc90cb0cb521626911",
+  measurementId: "G-RKHHSKNB4B"
+};
+
+// ---------- 2. INIT ----------
+let app, auth, db, analytics;
+let currentUser = null;
+let isFirebaseReady = false;
+
+try {
+  app = initializeApp(firebaseConfig);
+  analytics = getAnalytics(app);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  // লগইন মনে রাখবে
+  setPersistence(auth, browserLocalPersistence).catch(()=>{});
+  isFirebaseReady = true;
+  setStatus("✅ Firebase Connected — ayna-book", "#00FF88");
+  console.log("AYNA BOOK Firebase CONNECTED");
+} catch(e) {
+  console.error("Firebase Init Error:", e);
+  setStatus("⚠️ Firebase Init Error: " + e.message, "#FF4444");
+  // Firebase না চললেও অ্যাপ চলবে — Local Mode
+  isFirebaseReady = false;
 }
 
-/* RESET & BASE */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+function setStatus(text, color){
+  const el = document.getElementById('firebaseStatus');
+  if(el){ el.innerText = text; el.style.color = color || "#FFD700"; }
 }
 
-html,
-body {
-  min-height: 100%;
-  background-color: var(--bg-dark);
-  color: var(--text-main);
-  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+// ---------- 3. HELPERS ----------
+function showToast(msg){
+  const t = document.getElementById('toast');
+  if(!t) return alert(msg);
+  t.innerText = msg; t.style.display = 'block';
+  setTimeout(()=> t.style.display='none', 3000);
 }
+window.showToast = showToast;
 
-/* PAGE VISIBILITY */
-.page {
-  display: none;
-  min-height: 100vh;
-  width: 100%;
-  padding: 24px 16px 48px;
-  animation: fadeIn 0.35s ease;
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
 }
+window.showPage = showPage;
 
-.page.active {
-  display: flex;
-  flex-direction: column;
+function goRegister(){ showPage('registerPage'); }
+function goLogin(){ showPage('loginPage'); }
+window.goRegister = goRegister; window.goLogin = goLogin;
+
+function guestExplore(){ showToast("👋 Guest Mode — দেখছো, কিন্তু পোস্ট করতে লগইন লাগবে"); showPage('dashboardPage'); }
+window.guestExplore = guestExplore;
+
+const TITLES = ["HOME","EXPLORE WORLD","CREATE POST","MESSENGER","MY PROFILE","EDUCATION","AI CENTER","SATELLITE","HUMANITY","SAFETY CENTER"];
+function goInner(n){
+  showPage('innerPage');
+  document.querySelectorAll('.inner-box').forEach(b=>b.style.display='none');
+  const box = document.getElementById('inner-'+n);
+  if(box) box.style.display='block';
+  const tt = document.getElementById('innerTitle');
+  if(tt) tt.innerText = TITLES[n] || "AYNA BOOK";
+  window.scrollTo(0,0);
+  if(n===0) loadFeed();
+  if(n===4) updateProfileUI();
 }
+window.goInner = goInner;
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+function togglePassword(id, btn){
+  const i = document.getElementById(id);
+  if(!i) return;
+  i.type = i.type==='password' ? 'text' : 'password';
+  if(btn) btn.innerText = i.type==='password' ? 'SHOW' : 'HIDE';
 }
+window.togglePassword = togglePassword;
 
-/* BRAND & TYPOGRAPHY */
-.brand {
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
-  font-weight: 800;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  background: var(--gold-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+function toggleBtn(b){ b.innerText = b.innerText==='ON' ? 'OFF' : 'ON'; }
+window.toggleBtn = toggleBtn;
+
+function insertEmoji(e){
+  const ta = document.getElementById('postText');
+  if(ta){ ta.value += e; updateCharCount(); ta.focus(); }
 }
+window.insertEmoji = insertEmoji;
 
-.gold-brand {
-  font-size: clamp(2.2rem, 7vw, 3.6rem);
-  letter-spacing: 5px;
-  filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.35));
+function updateCharCount(){
+  const ta = document.getElementById('postText');
+  const c = document.getElementById('postChars');
+  if(ta && c) c.innerText = ta.value.length;
 }
-
-h2 {
-  font-size: clamp(1.05rem, 2.8vw, 1.4rem);
-  font-weight: 600;
-  letter-spacing: 2px;
-  color: var(--gold-light);
-  margin-top: 6px;
-}
-
-.hint {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  letter-spacing: 1px;
-  margin-top: 10px;
-}
-
-.hint a {
-  color: var(--gold-light);
-  font-weight: 600;
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: var(--transition);
-}
-
-.hint a:hover {
-  border-bottom-color: var(--gold-light);
-}
-
-/* GOLD BUTTONS */
-.gold-btn {
-  width: 100%;
-  padding: 13px 18px;
-  margin-top: 12px;
-  border: 1px solid rgba(255, 229, 143, 0.45);
-  border-radius: var(--radius-sm);
-  background: var(--gold-gradient);
-  color: #090909;
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: var(--shadow-gold);
-  transition: var(--transition);
-}
-
-.gold-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 26px rgba(212, 175, 55, 0.42);
-  filter: brightness(1.06);
-}
-
-.gold-btn:active {
-  transform: translateY(0);
-}
-
-/* =====================================
-   PAGE 01 — WELCOME
-===================================== */
-.welcome-page {
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  background:
-    radial-gradient(circle at top, rgba(212, 175, 55, 0.16), transparent 55%),
-    var(--bg-dark);
-}
-
-.welcome-content {
-  width: 100%;
-  max-width: 420px;
-  padding: 36px 24px;
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-lg);
-  background: rgba(17, 17, 17, 0.88);
-  box-shadow: var(--shadow-gold);
-}
-
-.welcome-content > p {
-  margin-top: 10px;
-  font-size: 0.85rem;
-  letter-spacing: 2px;
-  color: var(--text-muted);
-}
-
-.ai-caption {
-  margin-top: 22px !important;
-  color: var(--gold-light) !important;
-  font-weight: 600;
-  letter-spacing: 2.5px !important;
-}
-
-/* =====================================
-   PAGE 02–04 — AUTH PANELS
-===================================== */
-#registerPage,
-#loginPage,
-#forgotPage {
-  justify-content: center;
-  align-items: center;
-}
-
-.auth-panel {
-  width: 100%;
-  max-width: 420px;
-  padding: 30px 24px;
-  text-align: center;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-gold);
-}
-
-.auth-panel form {
-  margin-top: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* PROFILE PHOTO 100 x 100 */
-.photo-upload {
-  position: relative;
-  width: 100px;
-  height: 100px;
-  margin: 4px auto 0;
-  border-radius: 50%;
-  border: 2px dashed var(--gold-main);
-  background: #181818;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  overflow: hidden;
-  transition: var(--transition);
-}
-
-.photo-upload:hover {
-  border-style: solid;
-  box-shadow: var(--shadow-gold);
-}
-
-.photo-upload img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-#photoPlaceholder {
-  font-size: 2rem;
-  color: var(--gold-main);
-  line-height: 1;
-}
-
-/* INPUTS & PASSWORD WRAPPER */
-.auth-panel input {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-sm);
-  background: #0c0c0c;
-  color: var(--text-main);
-  font-size: 0.95rem;
-  outline: none;
-  transition: var(--transition);
-}
-
-.auth-panel input::placeholder {
-  color: #7d7768;
-}
-
-.auth-panel input:focus {
-  border-color: var(--gold-light);
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
-}
-
-.password-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.password-wrap input {
-  padding-right: 68px;
-}
-
-.eye-btn {
-  position: absolute;
-  right: 8px;
-  padding: 5px 9px;
-  border: 1px solid var(--border-gold);
-  border-radius: 6px;
-  background: #1a1a1a;
-  color: var(--gold-light);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.eye-btn:hover {
-  background: var(--gold-main);
-  color: #080808;
-}
-
-/* =====================================
-   PAGE 05 — MAIN APPLICATION
-===================================== */
-.main-page {
-  padding: 0 0 56px;
-}
-
-/* HEADER */
-.app-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  background: rgba(10, 10, 10, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-gold);
-}
-
-.app-header .brand {
-  font-size: 1.35rem;
-  letter-spacing: 2.5px;
-}
-
-.menu-btn {
-  width: 38px;
-  height: 34px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 6px;
-  background: transparent;
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.menu-btn span {
-  display: block;
-  width: 100%;
-  height: 2px;
-  background: var(--gold-light);
-  border-radius: 2px;
-}
-
-.header-icon {
-  padding: 7px 13px;
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-sm);
-  background: rgba(212, 175, 55, 0.12);
-  color: var(--gold-light);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.header-icon:hover {
-  background: var(--gold-gradient);
-  color: #080808;
-}
-
-/* NAVIGATION MENU */
-.main-menu {
-  display: none;
-  flex-direction: column;
-  background: #111111;
-  border-bottom: 1px solid var(--border-gold);
-  padding: 10px 18px;
-  gap: 6px;
-}
-
-.main-menu.open {
-  display: flex;
-}
-
-.main-menu button {
-  text-align: left;
-  padding: 11px 14px;
-  background: #171717;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--text-main);
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.main-menu button:hover {
-  border-color: var(--border-gold);
-  color: var(--gold-light);
-  background: #1e1c14;
-}
-
-/* MAIN CONTENT & FEATURE GRID */
-.main-content {
-  width: 100%;
-  max-width: 960px;
-  margin: 28px auto 0;
-  padding: 0 16px;
-  text-align: center;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin-top: 24px;
-}
-
-@media (min-width: 600px) {
-  .feature-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-}
-
-@media (min-width: 860px) {
-  .feature-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-  }
-}
-
-.feature-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 112px;
-  padding: 18px 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-md);
-  color: var(--text-main);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.feature-card span {
-  font-size: 1.55rem;
-  color: var(--gold-light);
-}
-
-.feature-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--gold-light);
-  box-shadow: var(--shadow-gold);
-  background: #1b1810;
-}
-
-/* =====================================
-   GLOBAL STATUS MESSAGE
-===================================== */
-.message {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  z-index: 99;
-  max-width: 90%;
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--gold-main);
-  background: #141414;
-  color: var(--gold-light);
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
-  opacity: 0;
-  pointer-events: none;
-  transition: var(--transition);
-}
-
-.message.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-এরপর কি app.js কোডটিও তৈরি করে দেব, যাতে পেজ পরিবর্তন, প্রোফাইল ছবি প্রিভিউ, পাসওয়ার্ড শো/হাইড এবং মেনু/নোটিস সব কাজ করে?
-
-App.jsকোড?
-
-আপনার AYNA BOOK এর index.html এবং styles.css এর সাথে পুরোপুরি সামঞ্জস্য রেখে একটি নিখুঁত, ক্লিন ও কার্যকরী app.js কোড নিচে দেওয়া হলো।
-
-এতে যা যা কাজ করবে:
-
-পেজ নেভিগেশন (showPage): স্বাগতম, রেজিস্ট্রেশন, লগইন, পাসওয়ার্ড রিকভারি এবং মেইন পেজের মধ্যে স্মুথলি যাওয়া-আসা।
-
-প্রোফাইল ছবি প্রিভিউ: ১০০×১০০ ফ্রেমে ছবি সিলেক্ট করলেই তাৎক্ষণিক প্রিভিউ দেখাবে।
-
-পাসওয়ার্ড শো/হাইড (togglePassword): বাটনে ক্লিক করলে পাসওয়ার্ড দেখা বা লুকানো যাবে।
-
-অ্যাকাউন্ট রেজিস্ট্রেশন ও লগইন (Local Demo): ব্রাউজারের localStorage ব্যবহার করে ইউজারের তথ্য সেভ করে লগইন করার সুবিধা।
-
-পাসকি/ফিঙ্গারপ্রিন্ট ও রিসেট লিংক: স্ট্যাটাস মেসেজসহ সুন্দর ফিডব্যাক।
-
-নেভিগেশন মেনু, এআই সেন্টার ও টোস্ট মেসেজ (showNotice, toggleMenu, openAI): মেইন পেজের সব বাটন ও মেনু কার্যকর করবে।
-
-JavaScript
-/* =====================================
-   AYNA BOOK — 24K GOLD APP ENGINE
-===================================== */
-
-const STORAGE_KEY = "ayna_book_user";
-let messageTimer = null;
-
-/* =====================================
-   PAGE NAVIGATION
-===================================== */
-function showPage(pageId) {
-  const pages = document.querySelectorAll(".page");
-  pages.forEach((page) => page.classList.remove("active"));
-
-  const targetPage = document.getElementById(pageId);
-  if (targetPage) {
-    targetPage.classList.add("active");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  // Close mobile menu when switching pages
-  const menu = document.getElementById("mainMenu");
-  if (menu) {
-    menu.classList.remove("open");
-  }
-}
-
-/* =====================================
-   GLOBAL STATUS MESSAGE (TOAST)
-===================================== */
-function showMessage(text, duration = 3000) {
-  const messageBox = document.getElementById("appMessage");
-  if (!messageBox) return;
-
-  messageBox.textContent = text;
-  messageBox.classList.add("show");
-
-  if (messageTimer) {
-    clearTimeout(messageTimer);
-  }
-
-  messageTimer = setTimeout(() => {
-    messageBox.classList.remove("show");
-  }, duration);
-}
-
-function showNotice(featureName) {
-  const menu = document.getElementById("mainMenu");
-  if (menu) menu.classList.remove("open");
-
-  showMessage(`✦ ${featureName} module is ready to launch.`);
-}
-
-/* =====================================
-   PASSWORD SHOW / HIDE
-===================================== */
-function togglePassword(inputId, btn) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
-
-  const isPassword = input.type === "password";
-  input.type = isPassword ? "text" : "password";
-  btn.textContent = isPassword ? "HIDE" : "SHOW";
-}
-
-/* =====================================
-   PROFILE PHOTO PREVIEW (100 x 100)
-===================================== */
-document.addEventListener("DOMContentLoaded", () => {
-  const photoInput = document.getElementById("profilePhoto");
-  const previewImg = document.getElementById("profilePreview");
-  const placeholder = document.getElementById("photoPlaceholder");
-
-  if (photoInput && previewImg && placeholder) {
-    photoInput.addEventListener("change", (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        previewImg.src = e.target.result;
-        previewImg.hidden = false;
-        placeholder.style.display = "none";
-      };
-      reader.readAsDataURL(file);
-    });
+document.addEventListener('input', (e)=>{
+  if(e.target.id==='postText') updateCharCount();
+  if(e.target.id==='registerPassword'){
+    const v = e.target.value;
+    const s = document.getElementById('passStrength');
+    if(s) s.innerText = v.length===0 ? "" : v.length<6 ? "⚠️ পাসওয়ার্ড ছোট — ৬ অক্ষর লাগবে" : v.length<10 ? "🟡 মাঝারি পাসওয়ার্ড" : "✅ শক্তিশালী পাসওয়ার্ড";
   }
 });
 
-/* =====================================
-   REGISTRATION
-===================================== */
-function registerAccount() {
-  const fullName = document.getElementById("fullName")?.value.trim();
-  const email = document.getElementById("registerEmail")?.value.trim();
-  const phone = document.getElementById("registerPhone")?.value.trim();
-  const country = document.getElementById("registerCountry")?.value.trim();
-  const password = document.getElementById("registerPassword")?.value;
-  const confirmPassword = document.getElementById("confirmPassword")?.value;
-
-  if (!fullName || !email || !password || !confirmPassword) {
-    showMessage("Please fill in all required fields.");
-    return;
+// Profile photo
+document.getElementById('profilePhoto')?.addEventListener('change', (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const pv = document.getElementById('profilePreview');
+    if(pv){ pv.src = ev.target.result; pv.hidden = false; }
+    const ph = document.getElementById('photoPlaceholder');
+    if(ph) ph.style.display='none';
+    const mp = document.getElementById('mainProfileImg');
+    if(mp) mp.src = ev.target.result;
+    localStorage.setItem('ayna_photo', ev.target.result);
+    showToast("✅ প্রোফাইল ছবি সেভ হয়েছে");
+  };
+  r.readAsDataURL(f);
+});
+// Post image
+document.getElementById('postImage')?.addEventListener('change', (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = document.getElementById('postImagePreview');
+    if(img){ img.src = ev.target.result; img.style.display='block'; }
+  };
+  r.readAsDataURL(f);
+});
+// Restore photo
+try{
+  const savedPhoto = localStorage.getItem('ayna_photo');
+  if(savedPhoto){
+    const mp = document.getElementById('mainProfileImg');
+    if(mp) mp.src = savedPhoto;
+    const pv = document.getElementById('profilePreview');
+    if(pv){ pv.src = savedPhoto; pv.hidden = false; }
+    const ph = document.getElementById('photoPlaceholder');
+    if(ph) ph.style.display='none';
   }
+}catch(e){}
 
-  if (password.length < 6) {
-    showMessage("Password must be at least 6 characters.");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    showMessage("Passwords do not match. Please try again.");
-    return;
-  }
-
-  // Save demo user in localStorage
-  const userData = { fullName, email, phone, country, password };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-  } catch (err) {
-    // Fallback if storage is restricted
-  }
-
-  showMessage(`✦ Welcome, ${fullName}! Account created successfully.`);
-  setTimeout(() => showPage("loginPage"), 1200);
+// ---------- 4. AUTH STATE — লগইন থাকলে সরাসরি ড্যাশবোর্ড ----------
+if(auth){
+  onAuthStateChanged(auth, async (user)=>{
+    currentUser = user;
+    if(user){
+      document.getElementById('dashEmail').innerText = user.email || "";
+      document.getElementById('profileEmailLine').innerText = user.email + " • আমার পৃথিবী, আমার গল্প।";
+      document.getElementById('profileUidLine').innerText = "UID: " + user.uid.slice(0,12) + "...";
+      // Firestore থেকে নাম আনো
+      try{
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if(snap.exists() && snap.data().name){
+          document.getElementById('profileName').innerText = snap.data().name;
+          document.getElementById('dashUserLine').innerHTML = "স্বাগতম, <b>"+snap.data().name+"</b> • " + user.email;
+        }
+      }catch(e){}
+      // যদি Welcome পেজে থাকে, ড্যাশবোর্ডে পাঠাও না — ইউজার নিজে যাবে
+      console.log("Logged in:", user.email);
+    } else {
+      currentUser = null;
+    }
+  });
 }
 
-/* =====================================
-   LOGIN
-===================================== */
-function loginAccount() {
-  const email = document.getElementById("loginEmail")?.value.trim();
-  const password = document.getElementById("loginPassword")?.value;
+// ---------- 5. REGISTER / LOGIN / FORGOT ----------
+async function registerAccount(){
+  const name = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('registerEmail').value.trim();
+  const phone = document.getElementById('registerPhone').value.trim();
+  const country = document.getElementById('registerCountry').value.trim();
+  const lang = document.getElementById('registerLang').value;
+  const pass = document.getElementById('registerPassword').value;
+  const conf = document.getElementById('confirmPassword').value;
 
-  if (!email || !password) {
-    showMessage("Please enter your email and password.");
-    return;
+  if(!name || !email || !pass) return showToast("⚠️ নাম, ইমেইল, পাসওয়ার্ড লাগবে");
+  if(pass.length < 6) return showToast("⚠️ পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে");
+  if(pass !== conf) return showToast("⚠️ পাসওয়ার্ড মিলছে না");
+  if(!email.includes("@")) return showToast("⚠️ সঠিক ইমেইল দাও");
+
+  const btn = document.getElementById('registerBtn');
+  if(btn){ btn.disabled = true; btn.innerText = "⏳ অ্যাকাউন্ট হচ্ছে..."; }
+
+  try{
+    if(!isFirebaseReady) throw new Error("Firebase এখনো কানেক্ট হয়নি। পেজ রিফ্রেশ করো।");
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const user = cred.user;
+    // Firestore এ প্রোফাইল সেভ
+    try{
+      await setDoc(doc(db, "users", user.uid), {
+        name, email, phone, country, lang,
+        photo: localStorage.getItem('ayna_photo') || "",
+        slogan: "আমার পৃথিবী, আমার গল্প।",
+        createdAt: serverTimestamp(),
+        lastLogin: serverTimestamp()
+      });
+    }catch(e){ console.log("Firestore save skip:", e.message); }
+    // Local backup
+    localStorage.setItem('ayna_user', JSON.stringify({name, email}));
+    document.getElementById('profileName').innerText = name;
+    showToast("✅ স্বাগতম AYNA BOOK-এ, " + name + "! এখন ফিঙ্গারপ্রিন্ট যোগ করতে পারো।");
+    showPage('dashboardPage');
+  }catch(e){
+    let msg = e.message;
+    if(msg.includes("api-key-not-valid")) msg = "API Key ভুল / Restricted। Google Cloud > Credentials > Key > Restrictions > None করো + Firebase > Authorized domains এ ayna-book.github.io যোগ করো।";
+    if(msg.includes("email-already-in-use")) msg = "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে — LOGIN করো।";
+    if(msg.includes("invalid-email")) msg = "ইমেইলটা ঠিক নেই।";
+    if(msg.includes("operation-not-allowed")) msg = "Firebase > Authentication > Sign-in method > Email/Password ON করো।";
+    if(msg.includes("network")) msg = "ইন্টারনেট নেই — আবার চেষ্টা করো।";
+    showToast("❌ " + msg);
+    alert("Firebase Error:\n" + msg);
+  } finally {
+    if(btn){ btn.disabled = false; btn.innerText = "REGISTER WITH AI ASSISTANCE"; }
   }
+}
+window.registerAccount = registerAccount;
 
-  let savedUser = null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) savedUser = JSON.parse(raw);
-  } catch (err) {
-    savedUser = null;
+async function loginAccount(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  if(!email || !pass) return showToast("⚠️ ইমেইল + পাসওয়ার্ড দাও");
+  const btn = document.getElementById('loginBtn');
+  if(btn){ btn.disabled = true; btn.innerText = "⏳ লগইন হচ্ছে..."; }
+  try{
+    if(!isFirebaseReady) throw new Error("Firebase কানেক্ট হয়নি। পেজ রিফ্রেশ করো।");
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    try{
+      const snap = await getDoc(doc(db, "users", cred.user.uid));
+      if(snap.exists() && snap.data().name) document.getElementById('profileName').innerText = snap.data().name;
+    }catch(e){}
+    showToast("✅ লগইন হয়েছে! স্বাগতম");
+    showPage('dashboardPage');
+  }catch(e){
+    let msg = e.message;
+    if(msg.includes("api-key-not-valid")) msg = "API Key Restricted! Google Cloud > Credentials > Restrictions > None করো।";
+    if(msg.includes("invalid-credential") || msg.includes("wrong-password") || msg.includes("user-not-found")) msg = "ইমেইল / পাসওয়ার্ড ভুল। আগে Register করো।";
+    if(msg.includes("too-many-requests")) msg = "অনেকবার ভুল করেছো — ১ মিনিট পর চেষ্টা করো।";
+    showToast("❌ " + msg);
+    alert(msg);
+  } finally {
+    if(btn){ btn.disabled = false; btn.innerText = "LOGIN SECURELY"; }
   }
+}
+window.loginAccount = loginAccount;
 
-  if (savedUser && (savedUser.email !== email || savedUser.password !== password)) {
-    showMessage("Invalid email or password. Please try again.");
-    return;
+async function forgotPass(){
+  const email = document.getElementById('forgotEmail').value.trim();
+  if(!email) return showToast("⚠️ ইমেইল দাও");
+  try{
+    await sendPasswordResetEmail(auth, email);
+    showToast("✅ রিসেট লিংক পাঠানো হয়েছে — ইনবক্স / Spam দেখো");
+  }catch(e){ showToast("❌ " + e.message); }
+}
+window.forgotPass = forgotPass;
+
+async function logout(){
+  try{ if(auth) await signOut(auth); }catch(e){}
+  localStorage.removeItem('ayna_user');
+  currentUser = null;
+  showToast("👋 লগআউট হয়েছে");
+  showPage('welcomePage');
+}
+window.logout = logout;
+
+function updateProfileUI(){
+  try{
+    const u = JSON.parse(localStorage.getItem('ayna_user') || '{}');
+    if(u.name) document.getElementById('profileName').innerText = u.name;
+  }catch(e){}
+}
+
+// ---------- 6. FINGERPRINT / PASSKEY — WebAuthn ----------
+function b64ToBuf(b64){
+  const s = atob(b64); const b = new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);
+  return b.buffer;
+}
+function bufToB64(buf){
+  let s=""; const bytes=new Uint8Array(buf);
+  for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function checkFingerUI(){
+  const has = localStorage.getItem('ayna_passkey');
+  const msg = has ? "✅ এই ফোনে ফিঙ্গারপ্রিন্ট সেভ আছে — ফিঙ্গার দিলেই খুলবে" : "⚠️ এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি — ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো";
+  ['welcomeFinger','loginFinger','profileFinger'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.innerText=msg;
+  });
+}
+checkFingerUI();
+window.checkFingerUI = checkFingerUI;
+
+async function fingerRegister(){
+  try{
+    if(!window.PublicKeyCredential) return showToast("❌ এই ব্রাউজারে Passkey সাপোর্ট নেই। Chrome + HTTPS লাগবে।");
+    if(location.protocol !== 'https:' && location.hostname !== 'localhost') return showToast("⚠️ ফিঙ্গারপ্রিন্ট HTTPS ছাড়া চলবে না। GitHub লিংক https দিয়ে খোলো।");
+    let email = document.getElementById('registerEmail')?.value.trim() || document.getElementById('loginEmail')?.value.trim() || prompt('ইমেইল লেখো');
+    if(!email) return showToast("⚠️ ইমেইল লাগবে");
+    let name = document.getElementById('fullName')?.value.trim() || email;
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: "AYNA BOOK", id: location.hostname },
+      user: { id: new TextEncoder().encode(email), name: email, displayName: name },
+      pubKeyCredParams: [{alg:-7,type:"public-key"},{alg:-257,type:"public-key"}],
+      authenticatorSelection: { authenticatorAttachment:"platform", userVerification:"required" },
+      timeout: 60000, attestation:"none"
+    }});
+    localStorage.setItem('ayna_passkey', JSON.stringify({ id: bufToB64(cred.rawId), email, name, created: Date.now() }));
+    localStorage.setItem('ayna_user', JSON.stringify({name, email}));
+    document.getElementById('profileName').innerText = name;
+    checkFingerUI();
+    showToast("✅ ফিঙ্গারপ্রিন্ট সেভ হয়ে গেছে!");
+    showPage('dashboardPage');
+  }catch(e){
+    showToast("❌ ফিঙ্গারপ্রিন্ট হয়নি: " + e.message);
+    alert("ফিঙ্গারপ্রিন্ট হয়নি:\n" + e.message + "\n\nফোনের Settings > Biometrics > Fingerprint ON আছে কিনা দেখো।");
   }
-
-  const displayName = savedUser ? savedUser.fullName : "Guest";
-  showMessage(`✦ Secure login successful. Welcome back, ${displayName}!`);
-  setTimeout(() => showPage("mainPage"), 900);
 }
+window.fingerRegister = fingerRegister;
 
-/* =====================================
-   PASSKEY / FINGERPRINT LOGIN (DEMO)
-===================================== */
-function passkeyLogin() {
-  showMessage("✦ Verifying Fingerprint / Passkey...");
-  setTimeout(() => {
-    showPage("mainPage");
-    showMessage("✦ Biometric login verified!");
-  }, 1100);
-}
-
-/* =====================================
-   FORGOT PASSWORD
-===================================== */
-function resetPassword() {
-  const email = document.getElementById("resetEmail")?.value.trim();
-  if (!email) {
-    showMessage("Please enter your registered email address.");
-    return;
+async function fingerLogin(){
+  try{
+    const saved = localStorage.getItem('ayna_passkey');
+    if(!saved) return showToast("⚠️ এই ফোনে এখনো ফিঙ্গারপ্রিন্ট সেভ হয়নি। আগে ফিঙ্গারপ্রিন্ট দিয়ে অ্যাকাউন্ট করো।");
+    const data = JSON.parse(saved);
+    const assertion = await navigator.credentials.get({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: location.hostname,
+      allowCredentials: [{ id: b64ToBuf(data.id), type:"public-key" }],
+      userVerification: "required", timeout: 60000
+    }});
+    if(assertion){
+      document.getElementById('profileName').innerText = data.name;
+      document.getElementById('dashEmail').innerText = data.email;
+      showToast("✅ ফিঙ্গারপ্রিন্ট মিলেছে! স্বাগতম " + data.name);
+      showPage('dashboardPage');
+    }
+  }catch(e){
+    showToast("❌ ফিঙ্গারপ্রিন্ট মিলেনি: " + e.message);
   }
+}
+window.fingerLogin = fingerLogin;
 
-  showMessage(`✦ Recovery link sent to ${email}`);
-  setTimeout(() => showPage("loginPage"), 1500);
+function removeFinger(){
+  if(confirm('ফিঙ্গারপ্রিন্ট মুছবে?')){
+    localStorage.removeItem('ayna_passkey');
+    checkFingerUI();
+    showToast("🗑️ ফিঙ্গারপ্রিন্ট মুছে গেছে");
+  }
+}
+window.removeFinger = removeFinger;
+
+// ---------- 7. POSTS — Firestore + Local Backup ----------
+function escapeHtml(s){ return s.replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function loadFeed(){
+  const feed = document.getElementById('feed');
+  if(!feed) return;
+  // Local posts first
+  let localPosts = [];
+  try{ localPosts = JSON.parse(localStorage.getItem('ayna_posts')||'[]'); }catch(e){}
+  let html = "";
+  // Firestore posts
+  if(isFirebaseReady && db){
+    try{
+      const q = query(collection(db, "posts"), orderBy("createdAt","desc"));
+      const snap = await getDocs(q);
+      let count = 0;
+      snap.forEach(d=>{
+        const p = d.data(); count++;
+        html += `<div class="post-card"><p style="font-size:16px;color:#FFD700">${escapeHtml(p.authorName||"AYNA User")} • ${p.createdAt ? "Firebase" : ""}</p><p style="margin-top:6px">${escapeHtml(p.text||"")}</p>${p.image ? `<img src="${p.image}">` : ""}<p style="font-size:16px;color:#FFD700;margin-top:8px">❤️ ${p.likes||0} • 💬 কমেন্ট • ↗ শেয়ার • ✓ AI সংশোধন</p></div>`;
+      });
+      const fc = document.getElementById('feedCount');
+      if(fc) fc.innerText = "মোট পোস্ট: " + (count + localPosts.length);
+    }catch(e){ console.log("Feed load:", e.message); }
+  }
+  localPosts.forEach(p=>{
+    html += `<div class="post-card"><p style="font-size:16px;color:#FFD700">${escapeHtml(p.author||"তুমি")} • Local</p><p style="margin-top:6px">${escapeHtml(p.text)}</p>${p.image ? `<img src="${p.image}">` : ""}<p style="font-size:16px;color:#FFD700;margin-top:8px">❤️ 0 • 💬 কমেন্ট • ↗ শেয়ার</p></div>`;
+  });
+  if(!html) html = `<div class="card"><p>এখনো কোনো পোস্ট নেই। প্রথম পোস্টটা তুমি করো! ✍️</p></div>`;
+  feed.innerHTML = html;
 }
 
-/* =====================================
-   MAIN APP CONTROLS
-===================================== */
-function toggleMenu() {
-  const menu = document.getElementById("mainMenu");
-  if (!menu) return;
-  menu.classList.toggle("open");
+async function postNow(){
+  const ta = document.getElementById('postText');
+  const text = ta.value.trim();
+  if(!text) return showToast("⚠️ আগে গল্প লেখো");
+  if(!currentUser && !localStorage.getItem('ayna_user')) {
+    // Guest কে Register এ পাঠাবো না — Guest পোস্ট করতে পারবে, Local এ সেভ হবে
+    showToast("👤 Guest হিসেবে পোস্ট করছো — লগইন করলে Firebase এ সেভ হবে");
+  }
+  const imgEl = document.getElementById('postImagePreview');
+  const image = (imgEl && imgEl.style.display!=='none') ? imgEl.src : "";
+  const btn = document.getElementById('postBtn');
+  if(btn){ btn.disabled=true; btn.innerText="⏳ পোস্ট হচ্ছে..."; }
+  const authorName = document.getElementById('profileName').innerText || "AYNA User";
+  try{
+    if(isFirebaseReady && db && currentUser){
+      await addDoc(collection(db, "posts"), { text, image, authorName, authorUid: currentUser.uid, authorEmail: currentUser.email, likes: 0, createdAt: serverTimestamp() });
+      showToast("✅ পোস্ট Firebase এ সেভ হয়েছে!");
+    } else {
+      let arr = []; try{ arr = JSON.parse(localStorage.getItem('ayna_posts')||'[]'); }catch(e){}
+      arr.unshift({text, image, author: authorName, at: Date.now()});
+      localStorage.setItem('ayna_posts', JSON.stringify(arr.slice(0,50)));
+      showToast("✅ পোস্ট ফোনে সেভ হয়েছে (Local Mode)");
+    }
+  }catch(e){
+    // Firebase fail হলে Local এ সেভ
+    let arr = []; try{ arr = JSON.parse(localStorage.getItem('ayna_posts')||'[]'); }catch(e2){}
+    arr.unshift({text, image, author: authorName, at: Date.now()});
+    localStorage.setItem('ayna_posts', JSON.stringify(arr.slice(0,50)));
+    showToast("✅ পোস্ট Local এ সেভ হয়েছে — Firebase Error: " + e.message);
+  } finally {
+    if(btn){ btn.disabled=false; btn.innerText="পোস্ট প্রকাশ করুন"; }
+    ta.value=""; updateCharCount();
+    if(imgEl){ imgEl.src=""; imgEl.style.display='none'; }
+    const pi = document.getElementById('postImage'); if(pi) pi.value="";
+    loadFeed(); goInner(0);
+  }
 }
+window.postNow = postNow;
 
-function openAI() {
-  const menu = document.getElementById("mainMenu");
-  if (menu) menu.classList.remove("open");
-
-  showMessage("✦ AYNA 24K Gold AI Assistant is online and ready.");
+function saveDraft(){
+  const t = document.getElementById('postText').value.trim();
+  if(!t) return showToast("⚠️ ড্রাফটে লেখা নেই");
+  localStorage.setItem('ayna_draft', t);
+  showToast("📝 ড্রাফট সেভ হয়েছে");
 }
+window.saveDraft = saveDraft;
+// Draft restore
+try{
+  const d = localStorage.getItem('ayna_draft');
+  if(d){ const ta=document.getElementById('postText'); if(ta) ta.value=d; }
+}catch(e){}
 
-function logoutAccount() {
-  const menu = document.getElementById("mainMenu");
-  if (menu) menu.classList.remove("open");
-
-  showMessage("Logged out securely. See you soon!");
-  setTimeout(() => showPage("welcomePage"), 800);
+// ---------- 8. CHAT / AI / GROUP ----------
+function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const v = inp.value.trim(); if(!v) return;
+  const box = document.getElementById('chatBox');
+  box.innerHTML += `<p>তুমি: ${escapeHtml(v)}</p><p style="color:#FFD700;font-size:16px">বন্ধু (আরবি): ${escapeHtml(v)} — AI অনুবাদ • ✓ Seen</p>`;
+  inp.value='';
 }
-এখন তিনটি ফাইল (index.html, styles.css, এবং app.js) একই ফোল্ডারে রেখে index.html ওপেন করলেই আপনার AYNA BOOK অ্যাপটি পুরোপুরি চালু হয়ে যাবে। কোনো নতুন ফিচার (যেমন চ্যাট পপ-আপ বা লাইভ সার্চ) যোগ করতে চাইলে জানাবেন!
+window.sendChat = sendChat;
 
-Gemini is AI and can make mistakes.
+function askAI(){
+  const q = document.getElementById('aiQ').value.trim();
+  const a = document.getElementById('aiA');
+  if(!q){ a.innerText=""; return showToast("⚠️ AI কে প্রশ্ন লেখো"); }
+  a.innerText = "🤖 AYNA AI ভাবছে...";
+  setTimeout(()=>{
+    a.innerText = `AI: "${q}" — খুব সুন্দর প্রশ্ন! তোমার গল্প, তোমার পৃথিবী। এই গল্পটা আরও সুন্দর করে লিখতে চাইলে CREATE POST এ গিয়ে লেখো, আমি ঠিক করে দিবো।`;
+  }, 800);
+}
+window.askAI = askAI;
 
+function aiFixPost(){
+  const ta = document.getElementById('postText');
+  if(!ta || !ta.value.trim()) return showToast("⚠️ আগে CREATE POST এ কিছু লেখো");
+  let t = ta.value.trim();
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  if(!t.endsWith("।") && !t.endsWith(".") && !t.endsWith("!")) t += "।";
+  ta.value = t + " — আমার পৃথিবী, আমার গল্প।";
+  updateCharCount();
+  showToast("✨ AI তোমার লেখা ঠিক করে দিয়েছে!");
+  goInner(2);
+}
+window.aiFixPost = aiFixPost;
 
+function aiTranslatePost(){
+  const ta = document.getElementById('postText');
+  if(!ta || !ta.value.trim()) return showToast("⚠️ আগে কিছু লেখো");
+  showToast("🌍 অনুবাদ: " + ta.value + " → (English) My World, My Story.");
+}
+window.aiTranslatePost = aiTranslatePost;
 
+function createGroup(){
+  const n = document.getElementById('groupName').value.trim();
+  if(!n) return showToast("⚠️ গ্রুপের নাম লেখো");
+  const list = document.getElementById('groupList');
+  list.innerHTML += `<div class="card" style="margin:10px 0"><p>👥 ${escapeHtml(n)} • তুমি Admin • 1 জন</p></div>`;
+  document.getElementById('groupName').value='';
+  showToast("✅ গ্রুপ তৈরি হয়েছে: " + n);
+}
+window.createGroup = createGroup;
 
+function shareProfile(){
+  const name = document.getElementById('profileName').innerText;
+  const text = "AYNA BOOK — " + name + " • আমার পৃথিবী, আমার গল্প। https://ayna-book.github.io/";
+  if(navigator.share){ navigator.share({title:"AYNA BOOK", text}).catch(()=>{}); }
+  else { navigator.clipboard?.writeText(text); showToast("🔗 প্রোফাইল লিংক কপি হয়েছে"); }
+}
+window.shareProfile = shareProfile;
 
+function exportMyData(){
+  const data = { user: localStorage.getItem('ayna_user'), posts: localStorage.getItem('ayna_posts'), passkey: !!localStorage.getItem('ayna_passkey'), exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ayna-book-my-data.json'; a.click();
+  showToast("⬇️ ডাটা ডাউনলোড হচ্ছে...");
+}
+window.exportMyData = exportMyData;
 
+// ---------- 9. DEVICE + SWIPE ----------
+try{
+  const di = document.getElementById('deviceInfo');
+  if(di) di.innerText = "ডিভাইস: " + (navigator.userAgent.slice(0,80)) + " • HTTPS: " + (location.protocol==='https:' ? "✅" : "❌");
+  const cl = document.getElementById('currentLang');
+  if(cl) cl.innerText = navigator.language || "বাংলা";
+}
+// Swipe
+let sx=0;
+document.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  const ip = document.getElementById('innerPage');
+  if(!ip || !ip.classList.contains('active')) return;
+  const dx = e.changedTouches[0].clientX - sx;
+  // Inner page এ swipe এ Dashboard এ ফেরত
+  if(dx > 80) showPage('dashboardPage');
+}, {passive:true});
 
+// Auto load feed on start
+loadFeed();
+console.log("AYNA BOOK app.js loaded — v2.0");
