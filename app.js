@@ -1,961 +1,320 @@
 
-/* =========================================================
-   AYNA BOOK — MAIN APPLICATION ENGINE
-   Version: 3.0.0
-   Firebase SDK: 13.5.0
-
-   CONNECTED MODULES:
-   - firebase.js
-   - auth-engine.js
-   - user-engine.js
-   - core-engine.js
-
-   HTML: index.html
-========================================================= */
+/* =====================================================
+   AYNA BOOK — MAIN APP ENGINE
+   Version: 1.0.0
+   Design: 24K GOLD AI
+   ===================================================== */
 
 "use strict";
 
-/* =========================================================
-   1. IMPORT CENTRAL ENGINES
-========================================================= */
+/* ---------- PAGE NAVIGATION ---------- */
 
-import {
-  app,
-  auth,
-  database,
-  storage,
-  firestore,
-  authReady,
-  getFirebaseStatus
-} from "./firebase.js";
+function showPage(pageId) {
+  const pages = document.querySelectorAll(".page");
 
-import {
-  createAynaAuthEngine
-} from "./auth-engine.js";
+  pages.forEach(page => {
+    page.classList.remove("active");
+  });
 
-import {
-  createAynaUserEngine
-} from "./user-engine.js";
+  const target = document.getElementById(pageId);
 
-import {
-  createAynaCore
-} from "./core-engine.js";
-
-/* =========================================================
-   2. CREATE AUTH ENGINE
-========================================================= */
-
-export const aynaAuth = createAynaAuthEngine({
-  auth,
-  language: "bn"
-});
-
-/* =========================================================
-   3. CREATE USER ENGINE
-========================================================= */
-
-export const aynaUser = createAynaUserEngine({
-  auth,
-  database,
-  aynaAuth
-});
-
-/* =========================================================
-   4. CREATE CORE ENGINE
-========================================================= */
-
-export const aynaCore = createAynaCore({
-  auth: aynaAuth.adapter,
-  navigatorRef: globalThis.navigator,
-  eventTarget: globalThis.window
-});
-
-/* =========================================================
-   5. CENTRAL APPLICATION READY
-========================================================= */
-
-export const aynaReady = (async () => {
-  try {
-    const firebaseResult = await authReady;
-
-    await aynaAuth.initialize();
-
-    await aynaCore.start();
-
-    console.info("[AYNA] All core engines ready.");
-
-    return Object.freeze({
-      ready: true,
-      firebase: firebaseResult,
-      auth: true,
-      user: true,
-      core: true
-    });
-
-  } catch (error) {
-    console.error(
-      "[AYNA] Application initialization failed:",
-      error
-    );
-
-    throw error;
-  }
-})();
-
-/* =========================================================
-   6. APPLICATION CONFIGURATION
-========================================================= */
-
-const AYNA_APP = {
-  name: "AYNA BOOK",
-  version: "3.0.0",
-
-  pages: [
-    "home",
-    "explore",
-    "create",
-    "chat",
-    "profile",
-    "education",
-    "ai",
-    "satellite",
-    "humanity",
-    "news",
-    "safety"
-  ],
-
-  currentPage: "home"
-};
-
-if (typeof window !== "undefined") {
-  window.AYNA_APP = AYNA_APP;
-}
-
-/* =========================================================
-   7. DOM HELPERS
-========================================================= */
-
-const $ = (selector, root = document) =>
-  root.querySelector(selector);
-
-const $$ = (selector, root = document) =>
-  [...root.querySelectorAll(selector)];
-
-function getElement(id) {
-  return document.getElementById(id);
-}
-
-/* =========================================================
-   8. TOAST MESSAGE
-========================================================= */
-
-function showToast(message, duration = 3000) {
-  const toast = getElement("toast");
-
-  if (!toast) {
-    console.info("[AYNA]", message);
+  if (!target) {
+    showMessage("Page not found: " + pageId);
     return;
   }
 
-  toast.textContent = String(message);
-  toast.classList.add("show");
+  target.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
-  clearTimeout(showToast.timer);
+  if (pageId === "mainPage") {
+    closeMenu();
+  }
+}
 
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
+/* ---------- MESSAGE SYSTEM ---------- */
+
+function showMessage(message, duration = 3000) {
+  let box = document.getElementById("appMessage");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "appMessage";
+    box.className = "message";
+    box.setAttribute("role", "status");
+    document.body.appendChild(box);
+  }
+
+  box.textContent = message;
+  box.classList.add("visible");
+
+  clearTimeout(window.aynaMessageTimer);
+
+  window.aynaMessageTimer = setTimeout(() => {
+    box.classList.remove("visible");
   }, duration);
 }
 
-/* =========================================================
-   9. PAGE NAVIGATION
-========================================================= */
+/* ---------- PASSWORD SHOW / HIDE ---------- */
 
-function openPage(pageName) {
-  if (!AYNA_APP.pages.includes(pageName)) {
-    showToast("এই পেজটি পাওয়া যায়নি।");
-    return;
-  }
+function togglePassword(inputId, button) {
+  const input = document.getElementById(inputId);
 
-  const targetPage = getElement(pageName);
+  if (!input) return;
 
-  if (!targetPage || !targetPage.classList.contains("page")) {
-    showToast("পেজের HTML পাওয়া যায়নি: " + pageName);
-    return;
-  }
+  const isHidden = input.type === "password";
 
-  AYNA_APP.currentPage = pageName;
-
-  $$(".page").forEach(page => {
-    const active = page.id === pageName;
-
-    page.classList.toggle("active", active);
-    page.hidden = !active;
-  });
-
-  $$("[data-page]").forEach(button => {
-    const active = button.dataset.page === pageName;
-
-    button.classList.toggle("active", active);
-
-    if (active) {
-      button.setAttribute("aria-current", "page");
-    } else {
-      button.removeAttribute("aria-current");
-    }
-  });
-
-  const sideMenu = getElement("sideMenu");
-
-  if (sideMenu) {
-    sideMenu.classList.remove("open");
-    sideMenu.setAttribute("aria-hidden", "true");
-  }
-
-  const menuButton = getElement("menuToggle");
-
-  if (menuButton) {
-    menuButton.setAttribute("aria-expanded", "false");
-  }
-
-  window.dispatchEvent(
-    new CustomEvent("ayna:page-change", {
-      detail: { page: pageName }
-    })
-  );
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
-
-/* =========================================================
-   10. MENU CONTROL
-========================================================= */
-
-function toggleMenu() {
-  const menu = getElement("sideMenu");
-
-  if (!menu) return;
-
-  const isOpen = menu.classList.toggle("open");
-
-  menu.setAttribute("aria-hidden", String(!isOpen));
-
-  const button = getElement("menuToggle");
+  input.type = isHidden ? "text" : "password";
 
   if (button) {
+    button.textContent = isHidden ? "HIDE" : "SHOW";
     button.setAttribute(
-      "aria-expanded",
-      String(isOpen)
+      "aria-label",
+      isHidden ? "Hide password" : "Show password"
     );
   }
 }
 
-/* =========================================================
-   11. NETWORK STATUS
-========================================================= */
+/* ---------- PROFILE PHOTO PREVIEW ---------- */
 
-function updateNetworkStatus() {
-  const connection =
-    navigator.connection ||
-    navigator.mozConnection ||
-    navigator.webkitConnection;
+function setupProfilePhoto() {
+  const fileInput = document.getElementById("profilePhoto");
+  const preview = document.getElementById("profilePreview");
+  const placeholder = document.getElementById("photoPlaceholder");
 
-  const online = navigator.onLine;
+  if (!fileInput || !preview) return;
 
-  const status = getElement("networkStatus");
-  const type = getElement("connectionType");
-  const speed = getElement("networkSpeed");
-  const saver = getElement("dataSaverStatus");
-  const internet = getElement("internetStatus");
-  const message = getElement("networkMessage");
-
-  if (status) {
-    status.textContent = online ? "ONLINE" : "OFFLINE";
-  }
-
-  if (internet) {
-    internet.textContent = online
-      ? "ইন্টারনেট সংযুক্ত"
-      : "ইন্টারনেট সংযোগ নেই";
-  }
-
-  if (connection) {
-    if (type) {
-      type.textContent =
-        connection.effectiveType || "তথ্য নেই";
-    }
-
-    if (speed) {
-      speed.textContent =
-        connection.downlink != null
-          ? `${connection.downlink} Mbps (আনুমানিক)`
-          : "গতি নির্ণয় করা যায়নি";
-    }
-
-    if (saver) {
-      saver.textContent = connection.saveData
-        ? "চালু"
-        : "বন্ধ";
-    }
-
-  } else {
-    if (type) type.textContent = "তথ্য পাওয়া যায়নি";
-    if (speed) speed.textContent = "পরিমাপ সমর্থিত নয়";
-    if (saver) saver.textContent = "তথ্য পাওয়া যায়নি";
-  }
-
-  if (message) {
-    message.textContent = online
-      ? "আপনার ডিভাইস ইন্টারনেটে সংযুক্ত।"
-      : "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
-  }
-
-  aynaCore.refreshNetwork();
-}
-
-window.addEventListener("online", updateNetworkStatus);
-window.addEventListener("offline", updateNetworkStatus);
-
-/* =========================================================
-   12. SATELLITE INFORMATION
-========================================================= */
-
-function checkSatellite() {
-  const status = getElement("satelliteStatus");
-  const details = getElement("satelliteDetails");
-
-  const message =
-    "এই ওয়েবসাইট একা ফোনের Satellite-to-Mobile সংযোগ " +
-    "চালু বা নিশ্চিত করতে পারে না। অপারেটর, ফোনের সমর্থন " +
-    "এবং সংশ্লিষ্ট স্যাটেলাইট সেবার অনুমোদন প্রয়োজন।";
-
-  if (status) {
-    status.textContent = "যাচাই প্রয়োজন";
-  }
-
-  if (details) {
-    details.textContent = message;
-  }
-
-  showToast("স্যাটেলাইট সংযোগের তথ্য দেখানো হয়েছে।");
-
-  window.dispatchEvent(
-    new CustomEvent("ayna:satellite-check")
-  );
-}
-
-/* =========================================================
-   13. MEDIA SELECTION
-========================================================= */
-
-let selectedMedia = null;
-let selectedMediaURL = null;
-
-const mediaInput = getElement("mediaInput");
-const mediaPreview = getElement("mediaPreview");
-
-function clearMediaPreview() {
-  if (selectedMediaURL) {
-    URL.revokeObjectURL(selectedMediaURL);
-    selectedMediaURL = null;
-  }
-
-  if (mediaPreview) {
-    mediaPreview.replaceChildren();
-  }
-
-  selectedMedia = null;
-}
-
-function openMediaPicker(type) {
-  if (!mediaInput) {
-    showToast("মিডিয়া ইনপুট পাওয়া যায়নি।");
-    return;
-  }
-
-  const acceptedTypes = {
-    photo: "image/*",
-    video: "video/*",
-    audio: "audio/*"
-  };
-
-  if (type === "live") {
-    showToast(
-      "লাইভ ভিডিও চালুর জন্য স্ট্রিমিং সার্ভার প্রয়োজন।"
-    );
-
-    window.dispatchEvent(
-      new CustomEvent("ayna:live-request")
-    );
-
-    return;
-  }
-
-  if (!acceptedTypes[type]) return;
-
-  mediaInput.value = "";
-  mediaInput.accept = acceptedTypes[type];
-  mediaInput.dataset.mediaType = type;
-  mediaInput.click();
-}
-
-if (mediaInput) {
-  mediaInput.addEventListener("change", () => {
-    const file = mediaInput.files?.[0];
-
-    if (!file) return;
-
-    const type = mediaInput.dataset.mediaType;
-
-    const validTypes = {
-      photo: file.type.startsWith("image/"),
-      video: file.type.startsWith("video/"),
-      audio: file.type.startsWith("audio/")
-    };
-
-    if (!validTypes[type]) {
-      showToast("নির্বাচিত ফাইলের ধরন সঠিক নয়।");
-      mediaInput.value = "";
-      return;
-    }
-
-    if (file.size > 50 * 1024 * 1024) {
-      showToast("ফাইলটি ৫০ MB-এর বেশি।");
-      mediaInput.value = "";
-      return;
-    }
-
-    clearMediaPreview();
-
-    selectedMedia = {
-      file,
-      type,
-      name: file.name,
-      size: file.size,
-      mimeType: file.type
-    };
-
-    if (mediaPreview) {
-      selectedMediaURL = URL.createObjectURL(file);
-
-      let preview;
-
-      if (type === "photo") {
-        preview = document.createElement("img");
-        preview.alt = "নির্বাচিত ছবির প্রিভিউ";
-
-      } else if (type === "video") {
-        preview = document.createElement("video");
-        preview.controls = true;
-
-      } else {
-        preview = document.createElement("audio");
-        preview.controls = true;
-      }
-
-      preview.src = selectedMediaURL;
-      preview.style.maxWidth = "100%";
-      preview.style.maxHeight = "260px";
-
-      mediaPreview.appendChild(preview);
-
-      const fileName = document.createElement("p");
-      fileName.textContent = file.name;
-
-      mediaPreview.appendChild(fileName);
-    }
-
-    showToast("মিডিয়া নির্বাচন সম্পন্ন হয়েছে।");
-  });
-}
-
-/* =========================================================
-   14. PUBLISH POST REQUEST
-========================================================= */
-
-function publishPost() {
-  const postText = getElement("postText");
-  const publishStatus = getElement("publishStatus");
-
-  const text = postText?.value.trim() || "";
-
-  if (!text && !selectedMedia) {
-    showToast("লেখা অথবা মিডিয়া নির্বাচন করুন।");
-    return;
-  }
-
-  const postData = {
-    text,
-    media: selectedMedia,
-    createdAt: new Date().toISOString()
-  };
-
-  if (publishStatus) {
-    publishStatus.textContent =
-      "পোস্ট প্রস্তুত। প্রকাশের জন্য Post Backend প্রয়োজন।";
-  }
-
-  const event = new CustomEvent("ayna:post-request", {
-    detail: postData,
-    cancelable: true
-  });
-
-  window.dispatchEvent(event);
-
-  if (!event.defaultPrevented) {
-    showToast(
-      "পোস্ট প্রস্তুত হয়েছে; এখনো সার্ভারে সংরক্ষিত হয়নি।"
-    );
-  }
-}
-
-/* =========================================================
-   15. PROFILE PHOTO PREVIEW
-========================================================= */
-
-function chooseProfilePhoto() {
-  const input = getElement("photoInput");
-
-  if (!input) {
-    showToast("ছবি নির্বাচন করার ইনপুট পাওয়া যায়নি।");
-    return;
-  }
-
-  input.accept = "image/jpeg,image/png,image/webp";
-  input.click();
-}
-
-const photoInput = getElement("photoInput");
-
-if (photoInput) {
-  photoInput.addEventListener("change", () => {
-    const file = photoInput.files?.[0];
+  fileInput.addEventListener("change", event => {
+    const file = event.target.files?.[0];
 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      showToast("শুধু ছবি নির্বাচন করুন।");
+      showMessage("একটি ছবি নির্বাচন করুন।");
+      fileInput.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      showToast("ছবির আকার ৫ MB-এর মধ্যে রাখুন।");
+      showMessage("ছবির আকার ৫ MB-এর কম হতে হবে।");
+      fileInput.value = "";
       return;
     }
 
-    const url = URL.createObjectURL(file);
+    const reader = new FileReader();
 
-    const profilePreview = getElement("profilePreview");
-    const profilePhotoButton = getElement("profilePhotoButton");
+    reader.onload = () => {
+      preview.src = reader.result;
+      preview.style.display = "block";
 
-    if (profilePreview) {
-      profilePreview.replaceChildren();
+      if (placeholder) {
+        placeholder.style.display = "none";
+      }
+    };
 
-      const image = document.createElement("img");
-      image.src = url;
-      image.alt = "Profile photo";
-      image.style.maxWidth = "100%";
-      image.style.maxHeight = "180px";
+    reader.onerror = () => {
+      showMessage("ছবি খোলা যায়নি। আবার চেষ্টা করুন।");
+    };
 
-      profilePreview.appendChild(image);
-    }
-
-    if (profilePhotoButton) {
-      profilePhotoButton.style.backgroundImage =
-        `url("${url}")`;
-      profilePhotoButton.style.backgroundSize = "cover";
-      profilePhotoButton.style.backgroundPosition = "center";
-    }
-
-    window.dispatchEvent(
-      new CustomEvent("ayna:profile-photo-selected", {
-        detail: { file, url }
-      })
-    );
-
-    showToast(
-      "ছবির প্রিভিউ তৈরি হয়েছে। স্থায়ী সংরক্ষণের জন্য Storage Engine প্রয়োজন।"
-    );
+    reader.readAsDataURL(file);
   });
 }
 
-/* =========================================================
-   16. QR MODAL
-========================================================= */
+/* ---------- NAVIGATION MENU ---------- */
 
-function openQR() {
-  const modal = getElement("qrModal");
+function toggleMenu() {
+  const menu = document.getElementById("mainMenu");
 
-  if (!modal) {
-    showToast("QR উইন্ডো পাওয়া যায়নি।");
+  if (!menu) {
+    showMessage("Navigation menu পাওয়া যায়নি।");
     return;
   }
 
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
+  menu.classList.toggle("menu-open");
+}
 
-  const display = getElement("qrDisplay");
+function closeMenu() {
+  const menu = document.getElementById("mainMenu");
 
-  if (display) {
-    display.textContent =
-      "QR Generator সংযুক্ত হলে আপনার অ্যাকাউন্ট QR এখানে দেখাবে।";
+  if (menu) {
+    menu.classList.remove("menu-open");
+  }
+}
+
+/* ---------- REGISTRATION PLACEHOLDER ---------- */
+
+async function registerAccount() {
+  const name = document.getElementById("fullName")?.value.trim();
+  const email = document.getElementById("registerEmail")?.value.trim();
+  const phone = document.getElementById("registerPhone")?.value.trim();
+  const password = document.getElementById("registerPassword")?.value;
+  const confirm = document.getElementById("confirmPassword")?.value;
+
+  if (!name || !email || !password || !confirm) {
+    showMessage("প্রয়োজনীয় তথ্য পূরণ করুন।");
+    return;
   }
 
-  window.dispatchEvent(
-    new CustomEvent("ayna:qr-request")
+  if (password.length < 8) {
+    showMessage("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
+    return;
+  }
+
+  if (password !== confirm) {
+    showMessage("দুটি পাসওয়ার্ড মিলছে না।");
+    return;
+  }
+
+  showMessage(
+    "Registration প্রস্তুত। Firebase Auth ও Storage সংযোগ এখনো বাকি।"
+  );
+
+  // এখানে Firebase Auth + Storage integration যুক্ত করতে হবে।
+}
+
+/* ---------- LOGIN PLACEHOLDER ---------- */
+
+async function loginAccount() {
+  const email = document.getElementById("loginEmail")?.value.trim();
+  const password = document.getElementById("loginPassword")?.value;
+
+  if (!email || !password) {
+    showMessage("Email ও Password লিখুন।");
+    return;
+  }
+
+  showMessage(
+    "Login প্রস্তুত। Firebase Authentication সংযোগ এখনো বাকি।"
+  );
+
+  // এখানে Firebase signInWithEmailAndPassword যুক্ত করতে হবে।
+}
+
+/* ---------- PASSWORD RESET PLACEHOLDER ---------- */
+
+async function resetPassword() {
+  const email = document.getElementById("resetEmail")?.value.trim();
+
+  if (!email) {
+    showMessage("আপনার নিবন্ধিত Email লিখুন।");
+    return;
+  }
+
+  showMessage(
+    "Password reset-এর জন্য Firebase সংযোগ এখনো প্রয়োজন।"
+  );
+
+  // এখানে Firebase sendPasswordResetEmail যুক্ত করতে হবে।
+}
+
+/* ---------- PASSKEY PLACEHOLDER ---------- */
+
+async function passkeyLogin() {
+  if (!window.PublicKeyCredential) {
+    showMessage("এই ব্রাউজারে Passkey সমর্থিত নয়।");
+    return;
+  }
+
+  showMessage(
+    "Passkey চালু করতে server-side WebAuthn integration প্রয়োজন।"
+  );
+
+  // শুধু browser API থাকলেই নিরাপদ login সম্পন্ন হয় না।
+  // Server challenge, credential verification এবং session তৈরি প্রয়োজন।
+}
+
+/* ---------- LOGOUT ---------- */
+
+async function logoutAccount() {
+  try {
+    // Firebase signOut সংযোগ হলে এখানে সেটি কল করতে হবে।
+    showPage("loginPage");
+    showMessage("আপনি লগআউট করেছেন।");
+  } catch (error) {
+    console.error("Logout error:", error);
+    showMessage("Logout সম্পন্ন হয়নি।");
+  }
+}
+
+/* ---------- FEATURE ROUTING ---------- */
+
+function showNotice(feature) {
+  closeMenu();
+
+  showMessage(
+    feature + " পৃষ্ঠা এখনো আলাদা module হিসেবে সংযুক্ত হয়নি।"
   );
 }
 
-function closeQR() {
-  const modal = getElement("qrModal");
+/* ---------- AI CENTER PLACEHOLDER ---------- */
 
-  if (!modal) return;
-
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
+function openAI() {
+  showMessage(
+    "AYNA AI চালু করতে নিরাপদ AI API/backend সংযোগ প্রয়োজন।"
+  );
 }
 
-/* =========================================================
-   17. GENERAL ACTION BUTTONS
-========================================================= */
+/* ---------- BUTTON DIAGNOSTICS ---------- */
 
-function runAction(action) {
-  const actions = {
-    "load-explore": () => openPage("explore"),
-    "open-messenger": () => openPage("chat"),
-    "open-account": () => openPage("profile"),
-    "load-news": () => {
-      openPage("news");
-      showToast("News service এখনো সংযুক্ত হয়নি।");
-    },
-    "security-settings": () => openPage("safety")
+function checkButtons() {
+  const buttons = document.querySelectorAll("button");
+
+  let working = 0;
+  let missing = 0;
+
+  buttons.forEach(button => {
+    const handler = button.getAttribute("onclick");
+
+    if (handler) {
+      working++;
+    } else {
+      missing++;
+    }
+  });
+
+  console.info("AYNA BOOK Button Diagnostics", {
+    total: buttons.length,
+    withInlineHandler: working,
+    withoutInlineHandler: missing
+  });
+
+  return {
+    total: buttons.length,
+    withHandler: working,
+    withoutHandler: missing
   };
-
-  if (actions[action]) {
-    actions[action]();
-    return;
-  }
-
-  showToast("এই কার্যক্রমটি এখনো সংযুক্ত হয়নি।");
 }
 
-/* =========================================================
-   18. AI REQUEST
-========================================================= */
+/* ---------- APPLICATION START ---------- */
 
-function submitAIRequest() {
-  const prompt = getElement("aiPrompt");
-  const response = getElement("aiResponse");
+function startAynaBook() {
+  setupProfilePhoto();
 
-  const question = prompt?.value.trim();
+  console.info("AYNA BOOK APP ENGINE LOADED");
+  console.info("24K GOLD DESIGN READY");
 
-  if (!question) {
-    showToast("প্রথমে আপনার প্রশ্ন লিখুন।");
-    return;
-  }
+  checkButtons();
 
-  if (response) {
-    response.textContent =
-      "AI Backend এখনো সংযুক্ত হয়নি। প্রকৃত AI উত্তর পেতে নিরাপদ AI API ও Backend প্রয়োজন।";
-  }
-
-  window.dispatchEvent(
-    new CustomEvent("ayna:ai-request", {
-      detail: { prompt: question }
-    })
-  );
-}
-
-/* =========================================================
-   19. AUTHENTICATION UI
-========================================================= */
-
-async function updateProfileUI(user) {
-  const nameElement = getElement("profileName");
-  const statusElement = getElement("profileStatus");
-
-  if (!user) {
-    if (nameElement) {
-      nameElement.textContent = "AYNA BOOK MEMBER";
-    }
-
-    if (statusElement) {
-      statusElement.textContent = "আপনি Login করেননি।";
-    }
-
-    return;
-  }
-
-  if (nameElement) {
-    nameElement.textContent =
-      user.displayName || user.email || "AYNA MEMBER";
-  }
-
-  if (statusElement) {
-    statusElement.textContent =
-      user.emailVerified
-        ? "Email Verified"
-        : "Email Verification প্রয়োজন";
-  }
-
-  try {
-    const profile = await aynaUser.getProfile(user.uid);
-
-    if (profile) {
-      if (nameElement) {
-        nameElement.textContent = profile.fullName;
-      }
-
-      if (statusElement) {
-        statusElement.textContent =
-          `AYNA ID: ${profile.aynaId} · ${profile.plan.toUpperCase()}`;
-      }
-    }
-  } catch (error) {
-    console.warn(
-      "[AYNA] Profile could not be loaded:",
-      error
-    );
-  }
-}
-
-async function initializeAuthUI() {
-  try {
-    await aynaReady;
-
-    aynaAuth.observeAuth(
-      user => {
-        updateProfileUI(user);
-      },
-      error => {
-        console.error(
-          "[AYNA] Auth state error:",
-          error
-        );
-
-        showToast(error.message);
-      }
-    );
-
-  } catch (error) {
-    showToast(
-      "Firebase সংযোগ প্রস্তুত হয়নি: " + error.message,
-      5000
-    );
-  }
-}
-
-/* =========================================================
-   20. LOGOUT
-========================================================= */
-
-async function logoutUserFromApp() {
-  try {
-    await aynaReady;
-
-    if (!aynaAuth.getCurrentUser()) {
-      showToast("আপনি ইতিমধ্যে Logout অবস্থায় আছেন।");
-      return;
-    }
-
-    await aynaAuth.logout();
-
-    showToast("আপনি নিরাপদে Logout করেছেন।");
-
-    await updateProfileUI(null);
-
-  } catch (error) {
-    console.error("[AYNA] Logout error:", error);
-    showToast(error.message);
-  }
-}
-
-/* =========================================================
-   21. EVENT LISTENERS
-========================================================= */
-
-document.addEventListener("click", event => {
-  const target = event.target;
-
-  if (!(target instanceof Element)) return;
-
-  const pageButton = target.closest("[data-page]");
-
-  if (pageButton) {
-    openPage(pageButton.dataset.page);
-    return;
-  }
-
-  const mediaButton = target.closest("[data-media]");
-
-  if (mediaButton) {
-    openMediaPicker(mediaButton.dataset.media);
-    return;
-  }
-
-  const actionButton = target.closest("[data-action]");
-
-  if (actionButton) {
-    runAction(actionButton.dataset.action);
-  }
-});
-
-getElement("menuToggle")?.addEventListener(
-  "click",
-  toggleMenu
-);
-
-getElement("refreshNetwork")?.addEventListener(
-  "click",
-  updateNetworkStatus
-);
-
-getElement("checkSatellite")?.addEventListener(
-  "click",
-  checkSatellite
-);
-
-getElement("satellitePageCheck")?.addEventListener(
-  "click",
-  checkSatellite
-);
-
-getElement("publishButton")?.addEventListener(
-  "click",
-  publishPost
-);
-
-getElement("profilePhotoButton")?.addEventListener(
-  "click",
-  chooseProfilePhoto
-);
-
-getElement("changePhotoButton")?.addEventListener(
-  "click",
-  chooseProfilePhoto
-);
-
-getElement("qrButton")?.addEventListener(
-  "click",
-  openQR
-);
-
-getElement("closeQr")?.addEventListener(
-  "click",
-  closeQR
-);
-
-getElement("aiSubmit")?.addEventListener(
-  "click",
-  submitAIRequest
-);
-
-getElement("notificationButton")?.addEventListener(
-  "click",
-  () => showToast(
-    "Notification Engine সংযুক্ত হলে এখানে দেখা যাবে।"
-  )
-);
-
-getElement("logoutButton")?.addEventListener(
-  "click",
-  logoutUserFromApp
-);
-
-/* =========================================================
-   22. MODAL AND KEYBOARD
-========================================================= */
-
-getElement("qrModal")?.addEventListener(
-  "click",
-  event => {
-    if (event.target.id === "qrModal") {
-      closeQR();
-    }
-  }
-);
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeQR();
-
-    const menu = getElement("sideMenu");
-
-    if (menu?.classList.contains("open")) {
-      toggleMenu();
-    }
-  }
-});
-
-/* =========================================================
-   23. APPLICATION STARTUP
-========================================================= */
-
-async function initializeAYNA() {
-  openPage("home");
-
-  updateNetworkStatus();
-
-  document.documentElement.dataset.aynaReady = "loading";
-
-  try {
-    await aynaReady;
-
-    await initializeAuthUI();
-
-    document.documentElement.dataset.aynaReady = "true";
-
-    console.info(
-      `${AYNA_APP.name} v${AYNA_APP.version} initialized.`
-    );
-
-    window.dispatchEvent(
-      new CustomEvent("ayna:app-ready")
-    );
-
-  } catch (error) {
-    document.documentElement.dataset.aynaReady = "error";
-
-    console.error(
-      "[AYNA] Startup failed:",
-      error
-    );
-
-    showToast(
-      "AYNA চালু হতে সমস্যা হয়েছে: " + error.message,
-      6000
-    );
-  }
+  // নিরাপত্তার জন্য Firebase session যাচাই না করে
+  // কাউকে স্বয়ংক্রিয়ভাবে Main App-এ প্রবেশ করানো হবে না।
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initializeAYNA,
-    { once: true }
-  );
+  document.addEventListener("DOMContentLoaded", startAynaBook);
 } else {
-  initializeAYNA();
+  startAynaBook();
 }
 
-/* =========================================================
-   24. PUBLIC GLOBAL ACCESS
-========================================================= */
+/* ---------- GLOBAL FUNCTION EXPORT ---------- */
 
-if (typeof window !== "undefined") {
-  window.AYNA = Object.freeze({
-    app: AYNA_APP,
-    auth: aynaAuth,
-    user: aynaUser,
-    core: aynaCore,
-    ready: aynaReady,
-    firebaseStatus: getFirebaseStatus
-  });
-}
-
-/* =========================================================
-   END — AYNA BOOK APP.JS 3.0.0
-========================================================= */
+window.showPage = showPage;
+window.showMessage = showMessage;
+window.togglePassword = togglePassword;
+window.toggleMenu = toggleMenu;
+window.registerAccount = registerAccount;
+window.loginAccount = loginAccount;
+window.resetPassword = resetPassword;
+window.passkeyLogin = passkeyLogin;
+window.logoutAccount = logoutAccount;
+window.showNotice = showNotice;
+window.openAI = openAI;
+window.checkButtons = checkButtons;
