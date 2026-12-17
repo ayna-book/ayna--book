@@ -5,282 +5,534 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
-  <title>AYNA BOOK — 24K Gold AI</title>
+  <meta name="description" content="AYNA BOOK — Connect, Create, Share and Protect.">
+  <title>AYNA BOOK — 24K GOLD AI</title>
+
+  <!-- MAIN DESIGN -->
   <link rel="stylesheet" href="styles.css">
+
+  <!-- APP ENGINE -->
+  <script src="app.js" defer></script>
 </head>
+
 <body>
 
-  <!-- PAGE 1: GOLD WELCOME -->
+  <!-- =====================================
+       PAGE 01 — 24K GOLD WELCOME
+  ====================================== -->
+
   <section id="welcomePage" class="page welcome-page active">
+
     <div class="welcome-content">
+
       <h1 class="brand gold-brand">AYNA BOOK</h1>
+
       <h2>MY WORLD. MY STORY.</h2>
+
       <p>CONNECT • CREATE • SHARE • PROTECT</p>
-      <button class="gold-btn" onclick="showPage('registerPage')">
+
+      <button class="gold-btn"
+              type="button"
+              onclick="showPage('registerPage')">
         CREATE ACCOUNT
       </button>
-      <button class="gold-btn" onclick="showPage('loginPage')">
+
+      <button class="gold-btn"
+              type="button"
+              onclick="showPage('loginPage')">
         LOGIN
       </button>
+
       <p class="ai-caption">✦ AI WELCOME ASSISTANT ✦</p>
+
+      <p class="hint">A WORLD OF POSSIBILITIES</p>
+
     </div>
   </section>
 
-  <!-- PAGE 2: REGISTRATION -->
+
+  <!-- =====================================
+       PAGE 02 — REGISTRATION
+  ====================================== -->
+
   <section id="registerPage" class="page">
+
     <div class="auth-panel">
+
       <h1 class="brand">AYNA BOOK</h1>
       <h2>CREATE ACCOUNT</h2>
 
-      <label class="photo-upload">
-        <img id="profilePreview" src="" alt="Profile preview">
+      <!-- PROFILE PHOTO 100 x 100 -->
+
+      <label class="photo-upload" for="profilePhoto">
+
+        <img id="profilePreview"
+             src=""
+             alt="Profile photo preview">
+
         <span id="photoPlaceholder">＋</span>
-        <input id="profilePhoto" type="file"
-               accept="image/*" hidden>
+
+        <input
+          id="profilePhoto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+        >
+
       </label>
+
       <p class="hint">PROFILE PHOTO • 100 × 100</p>
 
-      <input id="fullName" type="text" placeholder="Full Name">
-      <input id="registerEmail" type="email" placeholder="Email Address">
-      <input id="registerPhone" type="tel" placeholder="Mobile Number">
+      <!-- USER INFORMATION -->
+
+      <input
+        id="fullName"
+        type="text"
+        placeholder="Full Name"
+        autocomplete="name"
+        required
+      >
+
+      <input
+        id="registerEmail"
+        type="email"
+        placeholder="Email Address"
+        autocomplete="email"
+        required
+      >
+
+      <input
+        id="registerPhone"
+        type="tel"
+        placeholder="Mobile Number"
+        autocomplete="tel"
+      >
+
+      <input
+        id="registerCountry"
+        type="text"
+        placeholder="Country"
+        autocomplete="country-name"
+      >
+
+      <!-- CREATE PASSWORD -->
 
       <div class="password-wrap">
-        <input id="registerPassword" type="password"
-               placeholder="Create Password">
-        <button class="eye-btn"
-                onclick="togglePassword('registerPassword',this)">
+
+        <input
+          id="registerPassword"
+          type="password"
+          placeholder="Create Password"
+          autocomplete="new-password"
+          required
+        >
+
+        <button
+          class="eye-btn"
+          type="button"
+          onclick="togglePassword('registerPassword',this)">
           SHOW
         </button>
+
       </div>
+
+      <!-- CONFIRM PASSWORD -->
 
       <div class="password-wrap">
-        <input id="confirmPassword" type="password"
-               placeholder="Confirm Password">
-        <button class="eye-btn"
-                onclick="togglePassword('confirmPassword',this)">
+
+        <input
+          id="confirmPassword"
+          type="password"
+          placeholder="Confirm Password"
+          autocomplete="new-password"
+          required
+        >
+
+        <button
+          class="eye-btn"
+          type="button"
+          onclick="togglePassword('confirmPassword',this)">
           SHOW
         </button>
+
       </div>
 
-      <button class="gold-btn" onclick="registerAccount()">
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="registerAccount()">
         REGISTER WITH AI ASSISTANCE
       </button>
 
-      <p class="hint">Already registered?
-        <a href="#" onclick="showPage('loginPage')">Login</a>
+      <p class="hint">
+        Already registered?
+        <a href="#"
+           onclick="showPage('loginPage'); return false;">
+          LOGIN
+        </a>
       </p>
+
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="showPage('welcomePage')">
+        BACK
+      </button>
+
     </div>
   </section>
 
-  <!-- PAGE 3: LOGIN -->
+
+  <!-- =====================================
+       PAGE 03 — LOGIN
+  ====================================== -->
+
   <section id="loginPage" class="page">
+
     <div class="auth-panel">
+
       <h1 class="brand">AYNA BOOK</h1>
       <h2>SECURE LOGIN</h2>
 
-      <input id="loginEmail" type="email"
-             placeholder="Email Address">
+      <input
+        id="loginEmail"
+        type="email"
+        placeholder="Email Address"
+        autocomplete="username"
+        required
+      >
 
       <div class="password-wrap">
-        <input id="loginPassword" type="password"
-               placeholder="Password">
-        <button class="eye-btn"
-                onclick="togglePassword('loginPassword',this)">
+
+        <input
+          id="loginPassword"
+          type="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button
+          class="eye-btn"
+          type="button"
+          onclick="togglePassword('loginPassword',this)">
           SHOW
         </button>
+
       </div>
 
-      <button class="gold-btn" onclick="loginAccount()">
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="loginAccount()">
         LOGIN SECURELY
       </button>
 
-      <button class="gold-btn" onclick="passkeyLogin()">
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="passkeyLogin()">
         FINGERPRINT / PASSKEY
       </button>
 
-      <button class="gold-btn" onclick="showPage('forgotPage')">
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="showPage('forgotPage')">
         FORGOT PASSWORD?
       </button>
 
       <p class="hint">
         New user?
-        <a href="#" onclick="showPage('registerPage')">
-          Create Account
+        <a href="#"
+           onclick="showPage('registerPage'); return false;">
+          CREATE ACCOUNT
         </a>
       </p>
+
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="showPage('welcomePage')">
+        BACK
+      </button>
+
     </div>
   </section>
 
-  <!-- PAGE 4: FORGOT PASSWORD -->
+
+  <!-- =====================================
+       PAGE 04 — FORGOT PASSWORD
+  ====================================== -->
+
   <section id="forgotPage" class="page">
+
     <div class="auth-panel">
+
       <h1 class="brand">AYNA BOOK</h1>
       <h2>ACCOUNT RECOVERY</h2>
-      <input id="resetEmail" type="email"
-             placeholder="Registered Email">
-      <button class="gold-btn" onclick="resetPassword()">
+
+      <p class="hint">
+        Enter your registered email address.
+      </p>
+
+      <input
+        id="resetEmail"
+        type="email"
+        placeholder="Registered Email"
+        autocomplete="email"
+        required
+      >
+
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="resetPassword()">
         SEND RESET LINK
       </button>
-      <button class="gold-btn" onclick="showPage('loginPage')">
+
+      <button
+        class="gold-btn"
+        type="button"
+        onclick="showPage('loginPage')">
         BACK TO LOGIN
       </button>
+
     </div>
   </section>
 
-  <!-- PAGE 5: MAIN APP -->
+
+  <!-- =====================================
+       PAGE 05 — MAIN APPLICATION
+  ====================================== -->
+
   <section id="mainPage" class="page main-page">
 
+    <!-- APP HEADER -->
+
     <header class="app-header">
-      <button class="menu-btn" onclick="toggleMenu()"
-              aria-label="Open navigation">
-        <span></span><span></span><span></span><span></span>
+
+      <button
+        class="menu-btn"
+        type="button"
+        onclick="toggleMenu()"
+        aria-label="Open navigation menu">
+
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+
       </button>
+
       <h1 class="brand">AYNA BOOK</h1>
-      <button class="header-icon" onclick="openAI()">✦ AI</button>
+
+      <button
+        class="header-icon"
+        type="button"
+        onclick="openAI()">
+        ✦ AI
+      </button>
+
     </header>
 
+
+    <!-- NAVIGATION MENU -->
+
     <nav id="mainMenu" class="main-menu">
-      <button onclick="showNotice('Home')">HOME</button>
-      <button onclick="showNotice('Profile')">PROFILE</button>
-      <button onclick="showNotice('Messenger')">MESSENGER</button>
-      <button onclick="showNotice('Settings')">SETTINGS</button>
-      <button onclick="logoutAccount()">LOGOUT</button>
+
+      <button type="button"
+              onclick="showNotice('Home')">
+        HOME
+      </button>
+
+      <button type="button"
+              onclick="showNotice('Profile')">
+        PROFILE
+      </button>
+
+      <button type="button"
+              onclick="showNotice('Friends')">
+        FRIENDS
+      </button>
+
+      <button type="button"
+              onclick="showNotice('Messenger')">
+        MESSENGER
+      </button>
+
+      <button type="button"
+              onclick="showNotice('Video World')">
+        VIDEO WORLD
+      </button>
+
+      <button type="button"
+              onclick="showNotice('AI Center')">
+        AI CENTER
+      </button>
+
+      <button type="button"
+              onclick="showNotice('Settings')">
+        SETTINGS
+      </button>
+
+      <button type="button"
+              onclick="logoutAccount()">
+        LOGOUT
+      </button>
+
     </nav>
 
-    <div class="main-content">
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
       <h2>WELCOME TO YOUR WORLD</h2>
-      <p class="hint">Your world. Your story. Your AYNA.</p>
+
+      <p class="hint">
+        YOUR WORLD • YOUR STORY • YOUR AYNA
+      </p>
+
+
+      <!-- MAIN FEATURE GRID -->
 
       <div class="feature-grid">
-        <button class="feature-card" onclick="showNotice('Home')">
-          <span>⌂</span>HOME
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Home')">
+          <span>⌂</span>
+          HOME
         </button>
-        <button class="feature-card" onclick="showNotice('Profile')">
-          <span>♙</span>PROFILE
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Profile')">
+          <span>♙</span>
+          PROFILE
         </button>
-        <button class="feature-card" onclick="showNotice('Friends')">
-          <span>♧</span>FRIENDS
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Friends')">
+          <span>♧</span>
+          FRIENDS
         </button>
-        <button class="feature-card" onclick="showNotice('Messenger')">
-          <span>✉</span>MESSENGER
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Messenger')">
+          <span>✉</span>
+          MESSENGER
         </button>
-        <button class="feature-card" onclick="showNotice('Video World')">
-          <span>▶</span>VIDEO WORLD
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Stories')">
+          <span>◉</span>
+          STORIES
         </button>
-        <button class="feature-card" onclick="showNotice('Radio & TV')">
-          <span>♫</span>RADIO & TV
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Video World')">
+          <span>▶</span>
+          VIDEO WORLD
         </button>
-        <button class="feature-card" onclick="showNotice('World News')">
-          <span>▤</span>WORLD NEWS
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Radio and TV')">
+          <span>♫</span>
+          RADIO & TV
         </button>
-        <button class="feature-card" onclick="openAI()">
-          <span>✦</span>AI CENTER
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('World News')">
+          <span>▤</span>
+          WORLD NEWS
         </button>
-        <button class="feature-card" onclick="showNotice('Education AI')">
-          <span>♧</span>EDUCATION AI
+
+        <button class="feature-card"
+                type="button"
+                onclick="openAI()">
+          <span>✦</span>
+          AI CENTER
         </button>
-        <button class="feature-card" onclick="showNotice('Map & GPS')">
-          <span>⌖</span>MAP & GPS AI
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Education AI')">
+          <span>♧</span>
+          EDUCATION AI
         </button>
-        <button class="feature-card" onclick="showNotice('Weather')">
-          <span>☼</span>WEATHER AI
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Map and GPS')">
+          <span>⌖</span>
+          MAP & GPS AI
         </button>
-        <button class="feature-card" onclick="showNotice('Global Market')">
-          <span>◇</span>GLOBAL MARKET AI
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Weather AI')">
+          <span>☼</span>
+          WEATHER AI
         </button>
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Global Market AI')">
+          <span>◇</span>
+          GLOBAL MARKET AI
+        </button>
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Translator AI')">
+          <span>文</span>
+          TRANSLATOR AI
+        </button>
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Security AI')">
+          <span>⬡</span>
+          SECURITY AI
+        </button>
+
+        <button class="feature-card"
+                type="button"
+                onclick="showNotice('Voice AI')">
+          <span>♫</span>
+          VOICE AI
+        </button>
+
       </div>
-    </div>
+
+    </main>
+
   </section>
 
-  <div id="appMessage" class="message" role="status"></div>
 
-  <script>
-    "use strict";
+  <!-- =====================================
+       GLOBAL STATUS MESSAGE
+  ====================================== -->
 
-    function showPage(pageId) {
-      document.querySelectorAll(".page").forEach(page => {
-        page.classList.remove("active");
-      });
+  <div
+    id="appMessage"
+    class="message"
+    role="status"
+    aria-live="polite">
+  </div>
 
-      const page = document.getElementById(pageId);
-      if (page) page.classList.add("active");
-      window.scrollTo(0, 0);
-    }
 
-    function togglePassword(id, button) {
-      const field = document.getElementById(id);
-      if (!field) return;
-
-      const visible = field.type === "password";
-      field.type = visible ? "text" : "password";
-      button.textContent = visible ? "HIDE" : "SHOW";
-    }
-
-    function showMessage(message) {
-      const box = document.getElementById("appMessage");
-      box.textContent = message;
-      box.classList.add("visible");
-      window.setTimeout(() => box.classList.remove("visible"), 3000);
-    }
-
-    // Local photo preview only. Account photo upload needs Firebase Storage.
-    document.getElementById("profilePhoto").addEventListener("change", event => {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      if (!file.type.startsWith("image/")) {
-        showMessage("Please select an image.");
-        return;
-      }
-
-      if (file.size > 5 * 1024 * 1024) {
-        showMessage("ছবির আকার ৫ MB-এর কম হতে হবে।");
-        event.target.value = "";
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const image = document.getElementById("profilePreview");
-        image.src = reader.result;
-        image.style.display = "block";
-        document.getElementById("photoPlaceholder").style.display = "none";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function registerAccount() {
-      showMessage("Firebase registration এখনো সংযুক্ত করা হয়নি।");
-    }
-
-    function loginAccount() {
-      showMessage("Firebase login এখনো সংযুক্ত করা হয়নি।");
-    }
-
-    function resetPassword() {
-      showMessage("Firebase password reset এখনো সংযুক্ত করা হয়নি।");
-    }
-
-    function passkeyLogin() {
-      showMessage("Passkey/WebAuthn integration এখনো প্রয়োজন।");
-    }
-
-    function logoutAccount() {
-      showPage("loginPage");
-    }
-
-    function toggleMenu() {
-      document.getElementById("mainMenu").classList.toggle("menu-open");
-    }
-
-    function showNotice(feature) {
-      showMessage(feature + " — feature integration pending.");
-    }
-
-    function openAI() {
-      showMessage("AI service/API সংযুক্ত হলে AI Center চালু হবে।");
-    }
-  </script>
+  <!-- =====================================
+       END AYNA BOOK
+  ====================================== -->
 
 </body>
 </html>
