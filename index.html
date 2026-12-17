@@ -80,7 +80,7 @@
     }
   </style>
 </head>
-<body>
+<body id="swipeContainer">
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand-cluster">
@@ -96,16 +96,14 @@
   </header>
 
   <main class="container">
-    <!-- ৫গুন বড় 3D নেভিগেশন -->
     <nav class="mega-nav-bar" aria-label="মূল নেভিগেশন">
       <button type="button" class="mega-nav-card active" data-page="all"><span>🌐</span><span>সব পাতা</span></button>
       <button type="button" class="mega-nav-card" data-page="posts"><span>📝</span><span>১-পেইজ পোস্ট</span></button>
       <button type="button" class="mega-nav-card" data-page="tv300"><span>📡</span><span>৩০০ লাইভ টিভি</span></button>
       <button type="button" class="mega-nav-card" data-page="markets"><span>🛒</span><span>বাজার (অটো)</span></button>
-      <button type="button" class="mega-nav-card" data-page="ai-tools"><span>🤖</span><span>AI, QR ও রাডার</span></button>
+      <button type="button" class="mega-nav-card" data-page="ai-tools"><span>🤖</span><span>AI, কল ও রাডার</span></button>
     </nav>
 
-    <!-- বড় সোয়াইপ কন্ট্রোল প্যানেল -->
     <div class="big-swipe-pager">
       <button type="button" class="btn-3d feature-action-btn" id="swipePrevBtn">⬅ সোয়াইপ ডানে (আগের পাতা)</button>
       <span class="badge-3d" id="currentPageIndicator">পাতা ১/৫: সব পাতা</span>
@@ -155,7 +153,7 @@
         </aside>
 
         <section class="content-col">
-          <!-- ১. পোস্ট স্টুডিও ও ফিড (⋯ মেনু ডিফল্টভাবে বন্ধ) -->
+          <!-- ১. পোস্ট স্টুডিও ও ফিড -->
           <div class="panel-3d" id="postsSection" data-page-group="all posts">
             <div class="section-head">
               <div>
@@ -198,18 +196,26 @@
             <div id="postsListBox" style="display: grid; gap: 14px;"></div>
           </div>
 
-          <!-- ২. এশিয়া সবার আগে রেখে ৩০০ লাইভ টিভি ও স্যাটেলাইট/স্ট্রিম API হাব -->
+          <!-- ২. রেডিও ও ৩০০ লাইভ টিভি + স্যাটেলাইট API -->
           <div class="panel-3d" id="tv300Section" data-page-group="all tv300">
             <div class="section-head">
               <div>
-                <span class="badge-3d">300 LIVE TV & SATELLITE API HUB</span>
-                <h2 style="margin-top: 8px;">📡 ৩০০ লাইভ টিভি ও স্যাটেলাইট চ্যানেল (এশিয়া অগ্রাধিকার)</h2>
+                <span class="badge-3d">300 LIVE TV, RADIO & SATELLITE API</span>
+                <h2 style="margin-top: 8px;">📡 রেডিও ও ৩০০ লাইভ টিভি (এশিয়া অগ্রাধিকার)</h2>
               </div>
               <span class="badge-3d" id="tvTotalCounter">৩০০ চ্যানেল সক্রিয়</span>
             </div>
 
+            <div class="chip-row" id="stationList">
+              <button type="button" class="chip active" data-url="https://stream.zeno.fm/0r0xa792kwzuv" data-title="বাংলা রেডিও স্ট্রিম ১">📻 বাংলা রেডিও ১</button>
+              <button type="button" class="chip" data-url="https://stream.zeno.fm/f3wvbbqmdg8uv" data-title="গ্লোবাল রেডিও ২">📻 গ্লোবাল রেডিও ২</button>
+              <button type="button" class="chip" data-url="https://stream.zeno.fm/93k8w7w2kwzuv" data-title="লাইভ অডিও/নিউজ ফিড">🎧 লাইভ অডিও ফিড</button>
+            </div>
+
+            <audio id="radioPlayer" controls preload="none" style="width: 100%; margin-bottom: 12px;"></audio>
+
             <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 10px;">
-              <input type="search" id="tvSearchInput" placeholder="চ্যানেল, দেশ বা স্যাটেলাইট বিম খুঁজুন (যেমন: Bangladesh, Asia, India, Japan)..." />
+              <input type="search" id="tvSearchInput" placeholder="চ্যানেল, দেশ বা স্যাটেলাইট বিম খুঁজুন..." />
               <input type="text" id="customSatApiInput" placeholder="কাস্টম স্যাটেলাইট/HLS/M3U8 লিংক দিন..." style="min-width: 230px;" />
             </div>
 
@@ -232,7 +238,7 @@
             <div class="tv-directory-grid" id="tvDirectoryGrid"></div>
           </div>
 
-          <!-- ৩. দৈনিক অটো-আপডেট বাজার (মুদি, কৃষি, বিশ্ববাজার, কসমেটিক) -->
+          <!-- ৩. দৈনিক অটো-আপডেট বাজার -->
           <div class="panel-3d" id="marketsSection" data-page-group="all markets">
             <div class="section-head">
               <div>
@@ -252,7 +258,39 @@
             <div id="marketCardsArea" class="feature-grid"></div>
           </div>
 
-          <!-- ৪. AI, অনুবাদ, ভয়েস আউটপুট ও রাডার-কম্পাস -->
+          <!-- ৪. লাইভ কলিং ও ৩D সাউন্ড কন্ট্রোল -->
+          <div class="panel-3d" id="callSoundCenter" data-page-group="all ai-tools tv300">
+            <div class="section-head">
+              <div>
+                <span class="badge-3d">UNIVERSAL SOUND & WEBRTC CALL</span>
+                <h2 style="margin-top: 8px;">📞 লাইভ কলিং ও ৩D সাউন্ড কন্ট্রোল</h2>
+              </div>
+              <span class="badge-3d" id="soundLevelBadge">অডিও লেভেল: 0%</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px;">
+              <div>
+                <label for="masterVolSlider" class="small muted">মাস্টার ভলিউম (<span id="masterVolVal">100%</span>)</label>
+                <input type="range" id="masterVolSlider" min="0" max="150" value="100" />
+              </div>
+              <div>
+                <label for="stereoPanSlider" class="small muted">৩D প্যানিং (<span id="stereoPanVal">কেন্দ্র</span>)</label>
+                <input type="range" id="stereoPanSlider" min="-100" max="100" value="0" />
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+              <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="startVoiceCallBtn">🎙️ ভয়েস কল চালু</button>
+              <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="startVideoCallBtn">📹 ভিডিও কল চালু</button>
+              <button type="button" class="btn-3d feature-action-btn" id="toggleCallMuteBtn">🔇 কল মিউট</button>
+              <button type="button" class="btn-3d feature-action-btn" id="endCallBtn" style="border-color: #ff6666;">📴 কল শেষ</button>
+            </div>
+
+            <video id="callLocalVideo" autoplay playsinline muted style="width: 100%; max-height: 220px; background: #000; border-radius: 14px; border: 1px solid rgba(255,215,0,0.35);"></video>
+            <div class="status-banner" id="callSoundStatus">কল ও সাউন্ড বাস প্রস্তুত। রেডিও, ৩০০ টিভি বা কল চালু করলে সাউন্ড বাস সক্রিয় হবে।</div>
+          </div>
+
+          <!-- ৫. AI, অনুবাদ, ভয়েস আউটপুট ও রাডার-কম্পাস -->
           <div class="panel-3d" id="aiToolsSection" data-page-group="all ai-tools">
             <div class="section-head">
               <div>
@@ -328,7 +366,7 @@
         posts: "১-পেইজ পোস্ট",
         tv300: "৩০০ লাইভ টিভি",
         markets: "দৈনিক বাজার",
-        "ai-tools": "AI, QR ও রাডার"
+        "ai-tools": "AI, কল ও রাডার"
       };
 
       let currentPage = "all";
@@ -337,7 +375,6 @@
       let currentRegionFilter = "asia-priority";
       let tvSearchQuery = "";
       let activeTvChannel = null;
-      // গুরুত্বপূর্ণ: শুরুতে কোনো পোস্টের ৩-ডট (⋯) মেনু খোলা থাকবে না
       let expandedMenuId = null;
 
       function esc(s = "") {
@@ -349,7 +386,6 @@
           .replaceAll("'", "&#39;");
       }
 
-      // সেশন সিঙ্ক
       function syncSessionUI() {
         try {
           const raw = localStorage.getItem(SESSION_KEY);
@@ -371,7 +407,6 @@
         } catch (_) {}
       }
 
-      // QR Canvas রেন্ডারার
       function drawQrCanvas(text) {
         const canvas = document.getElementById("aynaQrCanvas");
         if (!canvas || !canvas.getContext) return;
@@ -416,7 +451,6 @@
         }
       }
 
-      // পাতা পরিবর্তন ও ডানে-বামে সোয়াইপ
       function switchPage(pageKey, animate = true) {
         currentPage = PAGES.includes(pageKey) ? pageKey : "all";
         document.querySelectorAll("[data-page-group]").forEach((sec) => {
@@ -488,7 +522,6 @@
         { passive: true }
       );
 
-      // পোস্ট ফিড ও ডিফল্টভাবে বন্ধ ⋯ মেনু
       function loadPosts() {
         try {
           const arr = JSON.parse(localStorage.getItem(POSTS_KEY) || "null");
@@ -499,7 +532,7 @@
             id: "post-init-1",
             author: "AYNA BOOK",
             visibility: "Public",
-            text: "স্বাগতম AYNA BOOK-এ! এশিয়ার ৩০০ লাইভ টিভি, দৈনিক অটো-আপডেট বাজার, ভয়েস টাইপিং/অনুবাদ এবং ⋯ পোস্ট সেটিং মেনু সক্রিয় আছে।",
+            text: "স্বাগতম AYNA BOOK-এ! এশিয়ার ৩০০ লাইভ টিভি, দৈনিক অটো-আপডেট বাজার, লাইভ কলিং ও ৩D সাউন্ড বাস এবং ⋯ পোস্ট সেটিং মেনু সক্রিয় আছে।",
             time: new Date().toLocaleString("bn-BD"),
             likes: 1,
             loved: false,
@@ -709,7 +742,22 @@
         }
       });
 
-      // ৩০০ লাইভ টিভি ও স্যাটেলাইট API তালিকা (এশিয়া সবার আগে)
+      document.getElementById("stationList")?.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        document.querySelectorAll("#stationList .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        const radioEl = document.getElementById("radioPlayer");
+        const url = chip.getAttribute("data-url");
+        const title = chip.getAttribute("data-title");
+        if (radioEl && url) {
+          radioEl.src = url;
+          radioEl.play().catch(() => {});
+        }
+        const banner = document.getElementById("tvNowPlayingBanner");
+        if (banner) banner.textContent = `📻 রেডিও স্টেশন: ${title}`;
+      });
+
       function build300Channels() {
         const asiaList = [
           "BTV Live (Bangladesh)", "Somoy TV Asia", "Channel i HD", "ATN Bangla", "NTV Asia",
@@ -855,7 +903,6 @@
         createPost(`[লাইভ টিভি / স্যাটেলাইট] ${label}`, "Public");
       });
 
-      // দৈনিক অটো-আপডেট বাজার
       const MARKET_BASE = {
         grocery: [
           { name: "মিনিকেট চাল (৫ কেজি)", base: 365 },
@@ -949,7 +996,6 @@
         createPost(`[দৈনিক বাজার] ${b.getAttribute("data-mn")} — ৳${Number(b.getAttribute("data-mp")).toLocaleString("bn-BD")}`, "Public");
       });
 
-      // ভয়েস টাইপিং, অনুবাদ, স্পিচ আউটপুট, GPS, শেয়ার ও লো-ডেটা মোড
       function startMic(targetInputId) {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
@@ -1079,6 +1125,122 @@
         });
       }
     })();
+  </script>
+
+  <script type="module">
+    import { aynaSoundBus } from "./ayna-universal-sound-bus.js";
+
+    const radioAudio = document.getElementById("radioPlayer");
+    const tvVideo = document.getElementById("satTvPlayer");
+    const localVideo = document.getElementById("callLocalVideo");
+    const statusBanner = document.getElementById("callSoundStatus");
+    const levelBadge = document.getElementById("soundLevelBadge");
+
+    let callStream = null;
+    let callMuted = false;
+
+    [radioAudio, tvVideo].forEach((mediaEl) => {
+      if (!mediaEl) return;
+      mediaEl.addEventListener("play", () => {
+        aynaSoundBus.attachMedia(mediaEl, { isCall: false });
+        aynaSoundBus._initContext();
+      });
+    });
+
+    const mediaObserver = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        m.addedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement)) return;
+          const targets = node.matches?.("audio, video")
+            ? [node]
+            : Array.from(node.querySelectorAll?.("audio, video") || []);
+          targets.forEach((el) => {
+            el.addEventListener("play", () => aynaSoundBus.attachMedia(el), { once: true });
+          });
+        });
+      });
+    });
+    mediaObserver.observe(document.body, { childList: true, subtree: true });
+
+    const volSlider = document.getElementById("masterVolSlider");
+    const volVal = document.getElementById("masterVolVal");
+    volSlider?.addEventListener("input", () => {
+      const pct = Number(volSlider.value || 100);
+      if (volVal) volVal.textContent = `${pct}%`;
+      aynaSoundBus.setVolume(pct / 100);
+    });
+
+    const panSlider = document.getElementById("stereoPanSlider");
+    const panVal = document.getElementById("stereoPanVal");
+    panSlider?.addEventListener("input", () => {
+      const raw = Number(panSlider.value || 0);
+      aynaSoundBus.setPan(raw / 100);
+      if (panVal) {
+        panVal.textContent = raw < -15 ? "বাম" : raw > 15 ? "ডান" : "কেন্দ্র";
+      }
+    });
+
+    async function startCall({ video }) {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        if (statusBanner) statusBanner.textContent = "❌ এই ব্রাউজারে কলিং মিডিয়া API সমর্থিত নয়।";
+        return;
+      }
+      try {
+        if (callStream) {
+          callStream.getTracks().forEach((t) => t.stop());
+        }
+        callStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+        callMuted = false;
+        if (localVideo) {
+          localVideo.srcObject = video ? callStream : null;
+        }
+        aynaSoundBus.setCallMode(true);
+        aynaSoundBus.playSignalTone(880, 0.16, "triangle");
+        if (statusBanner) {
+          statusBanner.textContent = video
+            ? "📹 ভিডিও কল সক্রিয় (ব্যাকগ্রাউন্ড অডিও অটো-ডাক হয়েছে)।"
+            : "🎙️ ভয়েস কল সক্রিয় (ব্যাকগ্রাউন্ড অডিও অটো-ডাক হয়েছে)।";
+        }
+      } catch (err) {
+        if (statusBanner) {
+          statusBanner.textContent = `❌ কল চালু করা যায়নি: ${err?.message || "অনুমতি পাওয়া যায়নি"}`;
+        }
+      }
+    }
+
+    document.getElementById("startVoiceCallBtn")?.addEventListener("click", () => startCall({ video: false }));
+    document.getElementById("startVideoCallBtn")?.addEventListener("click", () => startCall({ video: true }));
+
+    document.getElementById("toggleCallMuteBtn")?.addEventListener("click", () => {
+      if (!callStream) return;
+      callMuted = !callMuted;
+      callStream.getAudioTracks().forEach((t) => {
+        t.enabled = !callMuted;
+      });
+      const btn = document.getElementById("toggleCallMuteBtn");
+      if (btn) btn.textContent = callMuted ? "🔊 কল আনমিউট" : "🔇 কল মিউট";
+      if (statusBanner) {
+        statusBanner.textContent = callMuted ? "🔇 কলের মাইক্রোফোন মিউট করা হয়েছে।" : "🔊 কলের মাইক্রোফোন সক্রিয়।";
+      }
+    });
+
+    document.getElementById("endCallBtn")?.addEventListener("click", () => {
+      if (callStream) {
+        callStream.getTracks().forEach((t) => t.stop());
+        callStream = null;
+      }
+      if (localVideo) localVideo.srcObject = null;
+      aynaSoundBus.endAllCalls();
+      aynaSoundBus.playSignalTone(520, 0.14, "sine");
+      if (statusBanner) {
+        statusBanner.textContent = "📴 কল শেষ হয়েছে এবং মাস্টার ভলিউম স্বাভাবিক করা হয়েছে।";
+      }
+    });
+
+    setInterval(() => {
+      if (!levelBadge) return;
+      levelBadge.textContent = `অডিও লেভেল: ${aynaSoundBus.getLiveLevel()}%`;
+    }, 250);
   </script>
 </body>
 </html>
