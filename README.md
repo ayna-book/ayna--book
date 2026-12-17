@@ -1,549 +1,573 @@
-🌐 AYNA BOOK
 
-Global Social Media Super App
-
-AYNA BOOK একটি বিশ্বব্যাপী সামাজিক যোগাযোগ ও ডিজিটাল সেবা প্ল্যাটফর্ম তৈরির প্রকল্প।
-
-আমাদের লক্ষ্য হলো সামাজিক যোগাযোগ, মেসেজিং, শিক্ষা, তথ্য, ব্যবসা, প্রযুক্তি এবং ডিজিটাল সেবাকে একটি প্ল্যাটফর্মে নিয়ে আসা।
-
----
-
-🎯 Project Vision
-
-AYNA BOOK-কে একটি নিরাপদ, আধুনিক, ব্যবহারবান্ধব এবং আন্তর্জাতিক মানের Social Media Super App হিসেবে গড়ে তোলা।
-
-🚀 Planned Features
-
-1. Social Media
-
-- User Registration and Login
-- User Profile
-- News Feed
-- Create Text Posts
-- Image and Video Upload
-- Like, Comment and Share
-- Follow and Friends
-- Global User Search
-- Groups and Pages
-- Stories, Reels, Videos, Photos and Memories
-
-2. Communication
-
-- Messenger
-- Real-time Chat and Call Manager
-- Audio and Video Messaging
-- Notifications
-- Online Status
-
-3. Account and Security
-
-- Password Show/Hide
-- Forgot Password
-- Email Verification
-- Account Security and Security Dashboard
-- Login Activity
-- Privacy Settings
-- Session Management and Admin Claims
-
-4. AI Features
-
-- AI Writing Assistant (`ai.html`, `ai.js`, `ai-command-orchestrator.js`)
-- AI Client, Server and Signal (`ayna-ai-client.js`, `ayna-ai-server.js`, `ayna-ai-signal.js`)
-- AI Speaking Clock and Unified Clock-Temp (`ayna-ai-speaking-clock.js`, `ayna-unified-ai-clock-temp.js`, `ayna-cold-clock-temp.js`, `ayna-temperature-ai.js`)
-- Specialized AI Engines (`ayna-radar-compass-ai.js`, `ayna-auto-ev-ai.js`, `ayna-nobel-laureates-ai.js`, `ayna-trade-ai.js`, `ayna-world-stats-ai.js`, `ayna-smart-search.js`, `ayna-safety-moderation.js`)
-- Quantum and Supercomputer Modules (`quantum.html`, `quantum.js`, `quantum-security.js`, `ayna-quantum-engine.html`, `ayna-quantum-engine.js`, `ayna-quantum-sound.js`, `supercomputer.html`, `supercomputer.js`, `speed-booster-engine.js`)
-
-5. User Interface
-
-- Responsive Mobile Design
-- Bottom Navigation Bar
-- Adjustable App Font Size
-- Adjustable Post Text Size
-- Modern Dashboard and Theme/UI Patches (`styles.css`, `feature.css`, `ayna-ui-patch.css`, `auth-fullscreen.css`)
-
-6. Global Services
-
-- World Leaders and Government Officials (`world-leaders.html`, `world-leaders.js`, `world-leaders-auto.html`, `leaders.json`, `world-officials.html`, `world-officials.js`)
-- World Doctors, Health and Medicine (`world-doctors.html`, `diagnostics-health-hub.js`, `medical-research.html`, `medicine-store.html`)
-- World Locations, Radar, GPS and Traffic (`radar.html`, `radar.js`, `radar-compass.html`, `military-radar.html`, `aviation-radar.html`, `weather-radar.html`, `civil-weather-radar.js`, `gps.html`, `gps-ai-module.js`, `location-alert.html`, `global-alert.html`, `us-alerts.html`, `world-locations.html`, `smart-traffic.html`, `smart-traffic.js`)
-- World Market, Currency, Gold and Commerce (`marketplace.html`, `add-product.html`, `add-product.js`, `orders.html`, `orders.js`, `payment.html`, `payment.js`, `payment-pending.html`, `payment-status.js`, `admin-payment.html`, `admin-payment.js`, `currency-exchange.html`, `currency-market.html`, `gold-market.html`, `gold-market.js`, `beef-market.html`, `construction-market.html`, `fish-market.html`, `world-market.html`, `world-grocery.html`, `world-bazaar-auto.html`, `world-vegetable.html`, `world-garments.html`)
-- World Jobs, Farmers and NGOs (`world-jobs.html`, `world-jobs.js`, `world-farmers.html`, `world-farmers.js`, `poultry-farmers.js`, `world-ngo-rights.html`, `world-ngo-rights.js`)
-- World Transport, Radio, TV and News (`world-air-rail.html`, `world-air-rail.js`, `radio.html`, `radio.js`, `bangla-radio-tv.html`, `tv-live.html`, `tv-live.js`, `uhd-sound-engine.html`, `uhd-sound-engine.js`, `uhd-sounds-engine.js`, `studio.html`, `breaking-news.html`, `real-news.html`, `viral-news.html`, `fake-news.html`)
-- Calendar, Prayer, Clock and Directories (`calendar.html`, `calendar.js`, `arabic-calendar.html`, `arabic-calendar.js`, `prayer.html`, `prayer.js`, `ayna-geo-prayer.js`, `clock.html`, `clock.js`, `hourly-clock.html`, `voice-clock.html`, `voice-clock.js`, `world-holidays.html`, `ulema-research.html`, `bd-directory.html`, `business-directory.html`, `countries.html`, `google-official-sites.html`, `google-connect-hub.js`, `apple.html`)
-
-7. Android Application
-
-- Android Login and Auth (`AuthScreen.kt`)
-- Android Home (`HomeScreen.kt`, `Homescreen.kt`, `MainActivity.kt`, `Mainactivity.kt`)
-- Android Messaging (`MessagingScreen.kt`, `Messagingscreen.kt`)
-- Android Posts and Moderation (`PostScreen.kt`, `Postscreen.kt`, `ModerationScreen.kt`, `AynaAdminCheck.kt`, `AynaModerationReviewApi.kt`)
-- Android AI and Cold Sync (`AynaAiClient.kt`, `AynaAiSpeakingClock.kt`, `AynaAutoEvAiUpdater.kt`, `AynaAutoEvCard.kt`, `AynaClockTempCard.kt`, `AynaColdAiSync.kt`, `AynaColdBackupStore.kt`, `AynaColdClockTemp.kt`, `AynaMobileComputerAiCard.kt`, `AynaNobelLaureatesAiEngine.kt`, `AynaNobelLaureatesCard.kt`, `AynaRadarCompassAiEngine.kt`, `AynaTemperatureAi.kt`, `AynaTradeAiCard.kt`, `AynaTradeAiEngine.kt`, `AynaUnifiedAiClockTemp.kt`, `AynaWorldStatsAiCard.kt`, `AynaWorldStatsAiEngine.kt`, `Ayna150AlertCard.kt`, `Ayna150AlertEngine.kt`, `AynaFirebaseMessagingService.kt`)
-
-Note: These are project features and development targets. Each feature must be tested before being marked as active.
-
----
-
-🛠️ Technologies
-
-- HTML5
-- CSS3
-- JavaScript (ES Modules, Node.js, Service Worker, IndexedDB)
-- Firebase Authentication
-- Firebase Firestore and Realtime Database
-- Firebase Storage and Cloud Messaging (FCM)
-- Android Kotlin and Gradle KTS
-- GitHub Pages and GitHub Actions (`.github/`)
-- Backend Services and Cold JSON Sync
-
----
-
-📁 Project Structure
-
+AYNA BOOK
+THE GLOBAL HUMAN-CENTRIC DIGITAL ECOSYSTEM
+MY WORLD. MY STORY. MY AYNA BOOK.
+CONNECT • CREATE • SHARE • PROTECT
+Project Owner: Mohammed Mahbub Alam
+Project Location: Ukhiya, Cox’s Bazar, Bangladesh
+Project Repository: https://github.com/ayna-book/ayna--book
+Website: https://ayna-book.github.io/ayna--book/
+Firebase Project: ayna-book
+১. প্রকল্প পরিচিতি (Project Overview)
+AYNA BOOK একটি আধুনিক, বহুভাষিক, মানবকেন্দ্রিক Global Social Networking এবং Digital Services Ecosystem তৈরির উদ্যোগ।
+এর মূল উদ্দেশ্য হলো পৃথিবীর বিভিন্ন দেশের মানুষকে একটি নিরাপদ, সহজ, প্রযুক্তিনির্ভর ও অন্তর্ভুক্তিমূলক ডিজিটাল প্ল্যাটফর্মে যুক্ত করা।
+AYNA BOOK শুধু একটি সাধারণ Social Media Application নয়। এটি Social Networking, Communication, Artificial Intelligence, Education, Digital Marketplace, Global Information, Emergency Alert, Navigation, Entertainment, Privacy এবং Humanitarian Support-কে একটি সমন্বিত ডিজিটাল পরিবেশে যুক্ত করার দীর্ঘমেয়াদি পরিকল্পনা।
+এই প্ল্যাটফর্মে ব্যবহারকারীরা নিজেদের পরিচয় তৈরি, বন্ধুদের সঙ্গে যোগাযোগ, ছবি ও ভিডিও প্রকাশ, ব্যক্তিগত বার্তা আদান-প্রদান, শিক্ষা গ্রহণ, তথ্য অনুসন্ধান, ডিজিটাল ব্যবসা এবং প্রয়োজনীয় নিরাপত্তা তথ্য পেতে পারবেন।
+মূল দর্শন:
+প্রত্যেক মানুষের নিজস্ব ডিজিটাল পরিচয় থাকবে।
+প্রত্যেকের মতামত, গল্প ও সৃজনশীলতার মূল্য থাকবে।
+প্রযুক্তি হবে মানুষের কল্যাণের জন্য।
+ব্যক্তিগত তথ্য ও গোপনীয়তা সুরক্ষিত থাকবে।
+কম ইন্টারনেট ও কম ক্ষমতার ডিভাইসেও ব্যবহারযোগ্য হবে।
+ভাষা, দেশ ও অর্থনৈতিক অবস্থার কারণে কেউ যেন প্রযুক্তির বাইরে না থাকে।
+২. মূল লক্ষ্য ও উদ্দেশ্য (Mission & Vision)
+Mission
+মানুষের যোগাযোগ, সৃজনশীলতা, জ্ঞান, নিরাপত্তা ও ডিজিটাল সুযোগকে একটি সমন্বিত প্ল্যাটফর্মে নিয়ে আসা।
+Vision
+AYNA BOOK-কে একটি Global Digital Ecosystem হিসেবে গড়ে তোলা, যেখানে Social Media, AI, Communication, Education, Business এবং Humanitarian Technology একই অবকাঠামোর অধীনে কাজ করবে।
+Core Principles
+Human First Technology
+Privacy by Design
+Security by Design
+Global Accessibility
+Multilingual Communication
+Low-Data Compatibility
+Inclusive Digital Services
+Transparent Information
+Responsible Artificial Intelligence
+Continuous Innovation
+৩. প্রধান ফিচারসমূহ (Core Features)
+A. Social Networking System
+User Registration ও Login
+Personal Profile
+Profile Picture ও Cover Photo
+Personal Bio ও User Information
+Friends ও Followers
+Friend Request
+Social News Feed
+Text Post
+Image Post
+Video Post
+Audio Post
+Like, Comment ও Share
+Post Privacy Controls
+Save Post
+Report ও Block
+User Search
+Trending Content
+Stories ও Short Updates
+Notifications
+B. AYNA Messenger
+Personal Messaging
+Group Chat
+Text Communication
+Image ও File Sharing
+Audio Message
+Video Message
+Message Reactions
+Message Reply
+Message Forward
+Message Delete
+Online Status
+Read Receipts
+Message Search
+AI Translation
+End-to-End Encryption পরিকল্পনা
+গোপনীয় যোগাযোগের জন্য যাচাইকৃত End-to-End Encryption বাস্তবায়ন করতে হবে। শুধু HTTPS ব্যবহার করলেই End-to-End Encryption হয় না।
+C. Voice & Video Communication
+Audio Calling
+Video Calling
+One-to-One Calling
+Group Conference
+Screen Sharing
+Meeting Rooms
+Call History
+Microphone ও Camera Permissions
+Low-Bandwidth Calling
+D. Artificial Intelligence — AYNA AI
+AI Assistant
+AI Writing Support
+AI Translation
+AI Language Learning
+Voice-to-Text
+Text-to-Speech
+AI Image Understanding
+Document Assistance
+Educational Support
+Smart Search
+AI Content Assistance
+Multilingual Conversation
+AI সেবা নিরাপদ Backend API-এর মাধ্যমে পরিচালিত হবে। API Key কখনো Public JavaScript ফাইলে রাখা যাবে না।
+E. Global Language System
+বাংলা
+English
+Rohingya Language Support
+Chittagonian Language Support
+Arabic
+Hindi
+Urdu
+Spanish
+French
+অন্যান্য আন্তর্জাতিক ভাষা
+প্রতিটি ভাষার জন্য Translation Dictionary, Locale Configuration এবং প্রয়োজনে Human Translation Review ব্যবস্থা থাকবে।
+F. Education & Knowledge
+Online Learning
+Educational Videos
+Digital Library
+E-Books
+Learning Materials
+Language Learning
+Student Profiles
+Educational Communities
+Online Classes
+AI Learning Assistant
+Knowledge Sharing
+G. Digital Marketplace
+Product Listings
+Seller Profiles
+Buyer Profiles
+Product Images
+Product Categories
+Search & Filters
+Order Management
+Seller Communication
+Ratings & Reviews
+Business Promotion
+লেনদেন, পেমেন্ট ও বিক্রেতার পরিচয় যাচাইয়ের জন্য আলাদা নিরাপত্তা ও কমপ্লায়েন্স ব্যবস্থা প্রয়োজন।
+H. Global Radio & Television
+Country-Based Radio
+International Radio Directory
+Online TV Directory
+News Channels
+Educational Channels
+Public Broadcasting
+Language-Based Media
+Live Streaming Integration
+কেবল অনুমোদিত, বৈধ ও প্রকাশ্য স্ট্রিমিং উৎস ব্যবহার করা হবে।
+I. Global Alert & Humanitarian Information
+Cyclone Alerts
+Flood Alerts
+Earthquake Information
+Fire Alerts
+Drought Information
+Severe Weather Warnings
+Accident Information
+Public Safety Notices
+Humanitarian Updates
+Emergency Contact Directory
+Verified News Sources
+তথ্যের উৎস, প্রকাশের সময়, অবস্থান ও নির্ভরযোগ্যতার অবস্থা স্পষ্টভাবে দেখাতে হবে। জরুরি সতর্কতার ক্ষেত্রে সরকারি ও স্বীকৃত উৎসকে অগ্রাধিকার দিতে হবে।
+J. AYNA GPS & Navigation
+GPS Location
+Map Integration
+Location Sharing
+Compass
+Navigation
+Distance Information
+Saved Places
+Emergency Location Sharing
+Location Permission Controls
+ব্যবহারকারীর অনুমতি ছাড়া Background Location সংগ্রহ করা হবে না।
+K. Satellite & Earth Observation
+Public Satellite Data
+Earth Observation Information
+Weather Satellite Images
+Public Radar Data
+Environmental Monitoring
+Flood Monitoring
+Weather Mapping
+Disaster Information
+স্যাটেলাইটের সরাসরি নিয়ন্ত্রণ বা নিজস্ব Satellite Network আছে—এমন দাবি করা হবে না। অনুমোদিত Data Provider-এর তথ্য ব্যবহার করা হবে।
+L. Emergency & SOS System
+Emergency SOS Button
+Trusted Contacts
+Emergency Location Sharing
+Emergency Information
+Disaster Help Directory
+Safety Instructions
+Humanitarian Support Information
+SOS সিস্টেমকে বাস্তব জরুরি সেবা হিসেবে চালু করার আগে নির্ভরযোগ্য Backend, Notification Delivery এবং স্থানীয় জরুরি সংস্থার তথ্য যাচাই করতে হবে।
+M. Privacy & Cyber Security
+Secure Authentication
+Email Verification
+Password Reset
+Passkey / WebAuthn
+Device Session Management
+Account Recovery
+Two-Factor Authentication
+Privacy Settings
+Block & Report
+Data Export
+Account Deletion
+Suspicious Login Monitoring
+Secure Database Rules
+ফিঙ্গারপ্রিন্টের কাঁচা তথ্য AYNA BOOK সংগ্রহ বা সংরক্ষণ করবে না। ফোনের নিজস্ব Biometric Authentication ব্যবহার করে Passkey যাচাই করা হবে।
+৪. ডিজাইন ও ব্যবহারকারীর অভিজ্ঞতা (UI/UX Design)
+AYNA BOOK 24K GOLD DESIGN SYSTEM
+প্রধান ডিজাইন হবে Premium Black & 24K Gold Theme।
+Welcome Page
+Shiny 24K Gold Background
+AYNA BOOK White 3D Logo
+Large Welcome Text
+CONNECT • CREATE • SHARE • PROTECT
+LOGIN Button
+REGISTER Button
+Fingerprint / Passkey Entry
+Attractive Introduction
+Dashboard
+Black Background
+Raised 3D Gold Buttons
+White Embossed Text
+Premium Feature Cards
+Organized Navigation
+Clean Information Layout
+Button Design
+Gold Metallic Gradient
+3D Raised Appearance
+White or Dark Readable Text
+Rounded Corners
+Smooth Hover Effects
+Touch-Friendly Controls
+Approximately 50×50 px icon controls
+Profile Design
+Square Profile Image
+100×100 px Registration Preview
+Image Crop Tool
+User Information
+Profile Privacy
+Cover Photo
+Responsive Design
+Android Mobile
+iPhone
+Tablet
+Desktop
+Laptop
+Large Screens
+মোবাইলে দুই-কলামের Feature Grid ব্যবহার করা হবে যেখানে স্ক্রিনের প্রস্থ যথেষ্ট থাকবে; ছোট স্ক্রিনে প্রয়োজনে এক কলামে নামবে।
+Accessibility
+Readable Font
+High Contrast
+Keyboard Navigation
+Screen Reader Labels
+Clear Error Messages
+Touch-Friendly Controls
+Language Selection
+৫. সফটওয়্যার ও প্রযুক্তিগত অবকাঠামো (Technology Infrastructure)
+প্রযুক্তি
+ব্যবহার
+HTML5
+Application Structure
+CSS3
+Design & Responsive Layout
+JavaScript ES Modules
+Application Logic
+Firebase Authentication
+User Accounts
+Cloud Firestore
+Social Data
+Firebase Storage
+Image & Media Storage
+Firebase Realtime Database
+Realtime Features
+GitHub
+Source Code Management
+GitHub Pages
+Static Web Hosting
+WebAuthn
+Passkey Authentication
+WebRTC
+Audio & Video Communication
+PWA
+Installable Web Application
+Service Worker
+Offline Caching
+AI Backend API
+AI Services
+Maps API
+Navigation
+Weather APIs
+Weather Information
+এই প্রযুক্তিগুলো প্রকল্পের লক্ষ্য অনুযায়ী প্রস্তাবিত। সবগুলো এখনই বাস্তবায়িত বা সক্রিয় নয়।
+৬. সম্পূর্ণ ফাইল ও ফোল্ডার অবকাঠামো (Recommended File Architecture)
 ayna-book/
+│
 ├── index.html
-├── index.js
-├── app.js
-├── aynabook.html
-├── aynabook.js
-├── home.html
-├── home.js
-├── dashboard.html
-├── dashboard.js
-├── dashboard.php
-├── auth.html
-├── auth.js
-├── auth-guard.js
-├── auth-fullscreen.css
-├── login.html
-├── login.js
-├── login-activity.html
-├── login-activity.js
-├── signup.html
-├── signup.js
-├── register.html
-├── register.js
-├── page-register
-├── forgot-password.html
-├── forgot-password.js
-├── verify-email.html
-├── verify-email.js
-├── security.html
-├── security.js
-├── security-dashboard.js
-├── session-logout.js
-├── session-security.js
-├── privacy.html
-├── privacy.js
-├── privacy-settings.html
-├── privacy-settings.js
-├── passwed.html
-├── ownership.html
-├── set-admin-claim.js
-├── account-security.html
-├── account-types.js
-├── 4account.html
-├── ai.html
-├── ai.js
-├── ai-command-orchestrator.js
-├── ayna-ai-client.js
-├── ayna-ai-server.js
-├── ayna-ai-signal.js
-├── ayna-ai-speaking-clock.js
-├── ayna-unified-ai-clock-temp.js
-├── ayna-cold-clock-temp.js
-├── ayna-temperature-ai.js
-├── ayna-radar-compass-ai.js
-├── ayna-auto-ev-ai.js
-├── ayna-nobel-laureates-ai.js
-├── ayna-trade-ai.js
-├── ayna-world-stats-ai.js
-├── ayna-smart-search.js
-├── ayna-safety-moderation.js
-├── ayna-voice-signal.js
-├── ayna-voice-recorder.js
-├── SpeakingClockCard
-├── TemperatureAiCard
-├── quantum.html
-├── quantum.js
-├── quantum-security.js
-├── ayna-quantum-engine.html
-├── ayna-quantum-engine.js
-├── ayna-quantum-sound.js
-├── supercomputer.html
-├── supercomputer.js
-├── speed-booster-engine.js
-├── radar.html
-├── radar.js
-├── radar-compass.html
-├── radar-overlay-renderer.js
-├── radar-sound-sync-bridge.js
-├── radar-weather-civil.html
-├── civil-weather-radar.js
-├── military-radar.html
-├── military-radar.js
-├── aviation-radar.html
-├── aviation-radar.js
-├── weather-radar.html
-├── weather-radar.js
-├── device-orientation-compass.js
-├── compass.html
-├── compass.js
-├── direction.html
-├── gps.html
-├── gps-ai-module.js
-├── location-alert.html
-├── global-alert.html
-├── us-alerts.html
-├── us-alerts.js
-├── world-locations.html
-├── smart-traffic.html
-├── smart-traffic.js
-├── clock.html
-├── clock.js
-├── hourly-clock.html
-├── voice-clock.html
-├── voice-clock.js
-├── calendar.html
-├── calendar.js
-├── arabic-calendar.html
-├── arabic-calendar.js
-├── prayer.html
-├── prayer.js
-├── ayna-geo-prayer.js
-├── post.html
-├── post.js
-├── posts.html
-├── posts.js
-├── ayna-post-drafts.js
-├── ayna-bookmarks-reactions.js
-├── comments.js
-├── likes.js
-├── follow.js
-├── stories.html
-├── reels.html
-├── reels.js
-├── videos.html
-├── photos.html
-├── memories.html
-├── friends.html
-├── groups.html
-├── groups.js
-├── ayna-group-msg-actions.js
-├── ayna-group-pin-currency.js
-├── ayna-social-extras.html
-├── ayna-book-complete-hub.html
-├── profile.html
-├── profile.js
-├── public-profile.html
-├── chat.html
-├── chat.js
-├── messenger.html
-├── messenger.js
-├── call-manager.js
-├── audio-video-messaging.html
-├── notifications.html
-├── notifications.js
-├── notifications-page.js
-├── user-search.html
-├── radio.html
-├── radio.js
-├── bangla-radio-tv.html
-├── tv-live.html
-├── tv-live.js
-├── uhd-sound-engine.html
-├── uhd-sound-engine.js
-├── uhd-sounds-engine.js
-├── studio.html
-├── breaking-news.html
-├── real-news.html
-├── real-news.js
-├── viral-news.html
-├── viral-news.js
-├── fake-news.html
-├── fake-news.js
-├── ayna-reports-queue.html
-├── ayna-report-review-client.js
-├── ayna-report-review-endpoint.js
-├── ayna-moderation-panel.html
-├── marketplace.html
-├── add-product.html
-├── add-product.js
-├── orders.html
-├── orders.js
-├── payment.html
-├── payment.js
-├── payment-pending.html
-├── payment-status.js
-├── admin-payment.html
-├── admin-payment.js
-├── currency-exchange.html
-├── currency-market.html
-├── gold-market.html
-├── gold-market.js
-├── ayna-market-filter.js
-├── ayna-media-optimizer.js
-├── beef-market.html
-├── beef-market.js
-├── construction-market.html
-├── construction-market.js
-├── fish-market.html
-├── fish-market.js
-├── world-market.html
-├── world-market.js
-├── world-grocery.html
-├── world-grocery.js
-├── world-grocery-auto.html
-├── world-bazaar-auto.html
-├── world-vegetable.html
-├── world-vegetable.js
-├── world-garments.html
-├── world-garments.js
-├── world-jobs.html
-├── world-jobs.js
-├── world-doctors.html
-├── diagnostics-health-hub.js
-├── medical-research.html
-├── medicine-store.html
-├── world-farmers.html
-├── world-farmers.js
-├── poultry-farmers.js
-├── world-leaders.html
-├── world-leaders.js
-├── world-leaders-auto.html
-├── leaders.json
-├── world-officials.html
-├── world-officials.js
-├── Global_195_Government_Officials_Di...
-├── world-ngo-rights.html
-├── world-ngo-rights.js
-├── world-air-rail.html
-├── world-air-rail.js
-├── world-holidays.html
-├── world-holidays.js
-├── ulema-research.html
-├── ulema-research.js
-├── bd-directory.html
-├── business-directory.html
-├── countries.html
-├── google-official-sites.html
-├── google-connect-hub.js
-├── apple.html
-├── firebase-config.js
-├── firebase-init.js
-├── firebase.js
-├── firebase.json
-├── firestore.rules
-├── database.js
-├── database.rules.json
-├── github-firebase-config.html
-├── ayna-fcm-push.js
-├── ayna-admin-reports-fcm.js
-├── ayna-advanced-telemetry.js
-├── storage.js
-├── storage.rules
-├── storage-test.js
-├── storage-vault.js
-├── ayna-indexeddb-cache.js
-├── backup-engine.js
-├── backup-restore-hub.js
-├── realtime-sync-bus.js
-├── offline.js
-├── net-status-monitor.js
-├── connectivity.js
-├── auto-network.html
-├── update.js
-├── translator.js
-├── qr.html
-├── qr.js
-├── ayna-qr-hub.js
-├── qr-scanner-engine.js
-├── pwa-icon-maker.js
-├── app-icon-generator.js
-├── icon-192.png
-├── icon-512.png
-├── sw.js
-├── manifest.json
-├── manifest.webmanifest
-├── button.html
-├── about.html
-├── allfile.html
-├── allfile.js
-├── ayna-150-alerts-cold.json
-├── ayna-cold-backup.json
-├── ayna-cold-bundle.json
-├── ayna-desktop-ai-cold.json
-├── ayna_mobile_ai_cold.json
-├── ayna_unified_cold.json
-├── package.json
-├── version.json
-├── vercel.json
-├── vite.config.js
-├── _config.yml
-├── build-apk.yml
-├── deploy-check.js
-├── deploy-pages.yml
-├── jekyll-gh-pages.yml
-├── node deploy-check.js
-├── sha1.yml
-├── ayna-book-check.yml
 ├── styles.css
-├── feature.css
-├── ayna-ui-patch.css
+├── app.js
+├── firebase.js
+├── firebase-config.js
+├── manifest.json
+├── service-worker.js
+├── offline.js
 ├── README.md
-└── android-app/
-    ├── .github/
-    ├── app/
-    │   ├── AndroidManifest.xml
-    │   ├── AuthScreen.kt
-    │   ├── HomeScreen.kt
-    │   ├── Homescreen.kt
-    │   ├── MainActivity.kt
-    │   ├── Mainactivity.kt
-    │   ├── MessagingScreen.kt
-    │   ├── Messagingscreen.kt
-    │   ├── ModerationScreen.kt
-    │   ├── PostScreen.kt
-    │   ├── Postscreen.kt
-    │   ├── Ayna150AlertCard.kt
-    │   ├── Ayna150AlertEngine.kt
-    │   ├── AynaAiClient.kt
-    │   ├── AynaAiSpeakingClock.kt
-    │   ├── AynaAutoEvAiUpdater.kt
-    │   ├── AynaAutoEvCard.kt
-    │   ├── AynaClockTempCard.kt
-    │   ├── AynaColdAiSync.kt
-    │   ├── AynaColdBackupStore.kt
-    │   ├── AynaColdClockTemp.kt
-    │   ├── AynaMobileComputerAiCard.kt
-    │   ├── AynaNobelLaureatesAiEngine.kt
-    │   ├── AynaNobelLaureatesCard.kt
-    │   ├── AynaRadarCompassAiEngine.kt
-    │   ├── AynaTemperatureAi.kt
-    │   ├── AynaTradeAiCard.kt
-    │   ├── AynaTradeAiEngine.kt
-    │   ├── AynaUnifiedAiClockTemp.kt
-    │   ├── AynaWorldStatsAiCard.kt
-    │   ├── AynaWorldStatsAiEngine.kt
-    │   ├── AynaAdminCheck.kt
-    │   ├── AynaFirebaseMessagingService.kt
-    │   ├── AynaModerationReviewApi.kt
-    │   ├── strings.xml
-    │   ├── themes.xml
-    │   └── colors.xml
-    ├── build.gradle.kts
-    ├── gradle.properties
-    └── settings.gradle.kts
+├── LICENSE
+│
+├── assets/
+│   ├── images/
+│   │   ├── logo.png
+│   │   ├── default-profile.png
+│   │   ├── welcome-background.jpg
+│   │   └── icons/
+│   │       ├── icon-192.png
+│   │       └── icon-512.png
+│   │
+│   ├── fonts/
+│   └── sounds/
+│
+├── css/
+│   ├── themes.css
+│   ├── responsive.css
+│   ├── components.css
+│   ├── animations.css
+│   └── accessibility.css
+│
+├── js/
+│   ├── app.js
+│   ├── navigation.js
+│   ├── auth.js
+│   ├── register.js
+│   ├── login.js
+│   ├── profile.js
+│   ├── feed.js
+│   ├── posts.js
+│   ├── comments.js
+│   ├── likes.js
+│   ├── notifications.js
+│   ├── messaging.js
+│   ├── calls.js
+│   ├── groups.js
+│   ├── ai-assistant.js
+│   ├── ai-translation.js
+│   ├── language.js
+│   ├── education.js
+│   ├── marketplace.js
+│   ├── radio-tv.js
+│   ├── global-alert.js
+│   ├── gps.js
+│   ├── compass.js
+│   ├── satellite.js
+│   ├── weather.js
+│   ├── emergency.js
+│   ├── security.js
+│   ├── passkey.js
+│   ├── privacy.js
+│   ├── upload.js
+│   └── settings.js
+│
+├── pages/
+│   ├── profile.html
+│   ├── messenger.html
+│   ├── discover.html
+│   ├── education.html
+│   ├── marketplace.html
+│   ├── radio-tv.html
+│   ├── global-alert.html
+│   ├── navigation.html
+│   ├── security.html
+│   └── settings.html
+│
+├── backend/
+│   ├── api/
+│   ├── authentication/
+│   ├── passkey/
+│   ├── ai/
+│   ├── notifications/
+│   └── validation/
+│
+├── firebase/
+│   ├── firestore.rules
+│   ├── storage.rules
+│   ├── database.rules.json
+│   └── indexes.json
+│
+├── docs/
+│   ├── PROJECT-OVERVIEW.md
+│   ├── ARCHITECTURE.md
+│   ├── SECURITY.md
+│   ├── FEATURES.md
+│   ├── API-DOCUMENTATION.md
+│   └── DEPLOYMENT.md
+│
+└── tests/
+    ├── auth.test.js
+    ├── navigation.test.js
+    ├── posts.test.js
+    └── security.test.js
+স্থাপত্য সংক্রান্ত নিয়ম: একই JavaScript ফাইলের একাধিক কপি বা একই Firebase সার্ভিসের একাধিক Initialization রাখা যাবে না। index.html থেকে কোন ফাইল কীভাবে লোড হবে, তা একটি নির্দিষ্ট Entry Point দিয়ে নিয়ন্ত্রণ করতে হবে।
+৭. Firebase Database Structure
+প্রস্তাবিত Firestore Collections:
+users/
+  userId/
+    name
+    email
+    photoURL
+    bio
+    country
+    createdAt
+    privacy
 
-See "AYNA-BOOK-FILE-STRUCTURE.txt" for the detailed project file inventory.
+posts/
+  postId/
+    uid
+    authorName
+    text
+    imageUrl
+    videoUrl
+    likes
+    createdAt
+    visibility
 
----
+comments/
+  commentId/
 
-🔥 Firebase Configuration
+messages/
+  conversationId/
+    participants
+    createdAt
 
-The project uses Firebase services.
+conversations/
+  conversationId/
+    members
+    lastMessage
+    updatedAt
 
-Required services:
+notifications/
+  notificationId/
 
-1. Firebase Authentication
-2. Realtime Database and Cloud Firestore
-3. Firebase Storage and Cloud Messaging (FCM)
+groups/
+  groupId/
 
-Firebase configuration must be placed in `firebase-config.js`, `firebase-init.js`, `firebase.js` and `google-services.json`, while keeping all AI modules and project files connected through `index.html` and `AYNA_FIREBASE_BRIDGE`.
+marketplace/
+  productId/
 
-Never publish private service-account credentials, private keys or secret API keys.
+globalAlerts/
+  alertId/
 
----
-
-💻 Installation
-
-1. Clone the repository.
-2. Open the project folder.
-3. Configure Firebase.
-4. Install project dependencies if required.
-5. Test the application locally.
-6. Deploy using the configured hosting workflow.
-
-git clone https://github.com/ayna-book/ayna--book.git
-cd ayna--book
-npm install
-
-Run the development server if configured:
-
-npm run dev
-
----
-
-🌍 Live Deployment
-
-GitHub Repository:
-
-https://github.com/ayna-book/ayna--book
-
-Hosting target: GitHub Pages.
-
-Deployment must be verified after publishing.
-
----
-
-🔐 Security
-
-- Protect user accounts.
-- Validate user input.
-- Use secure database rules (`firestore.rules`, `database.rules.json`, `storage.rules`).
-- Protect private user information.
-- Verify Firebase authentication tokens on backend services.
-- Keep secret API keys on the server.
-- Apply upload limits and access controls.
-
----
-
-🧪 Testing and Development
-
-All project files and features must be checked before release.
-
-Testing priorities:
-
-- Login and Registration
-- Firebase Connectivity and Bridge Sync
-- AI Modules and Cold JSON Fallback
-- Posts and Media Upload
-- Likes and Comments
-- Messenger
-- Notifications
-- Profile and Search
-- Mobile Responsiveness
-- Android Application
-- Security Rules
-
-Do not mark a feature as active until it has passed testing.
-
----
-
-📈 Development Roadmap
-
-- [ ] Complete file audit
-- [ ] Verify Firebase configuration
-- [ ] Test Authentication
-- [ ] Connect all project files and AI modules in index.html
-- [ ] Activate Social Feed
-- [ ] Activate Messenger
-- [ ] Activate Notifications
-- [ ] Complete Profile and Search
-- [ ] Add Text Size Controls
-- [ ] Activate AI Writing Backend
-- [ ] Test Android Application
-- [ ] Security Audit
-- [ ] Final Deployment
-
----
-
-📩 Contact
-
-Project: AYNA BOOK
-Email: aynabookofficeal@gmail.com
----
-Our Mission
-
-One Platform. Global Connection. Endless Possibilities.
-
-AYNA BOOK — Connecting People, Knowledge and the World
+reports/
+  reportId/
+ব্যক্তিগত বার্তার জন্য শুধু Firestore Rules যথেষ্ট নয়; প্রকৃত End-to-End Encryption প্রয়োজন হলে আলাদা Cryptographic Design বাস্তবায়ন করতে হবে।
+৮. নিরাপত্তা অবকাঠামো (Security Architecture)
+Firebase Authentication
+Email Verification
+Strong Password Policy
+WebAuthn Passkey
+Firebase Security Rules
+Storage Access Rules
+HTTPS
+Input Validation
+XSS Protection
+Rate Limiting
+Abuse Prevention
+Secure Session Management
+Data Minimization
+Account Recovery
+Privacy & Consent Management
+Secure API Gateway
+Backup & Recovery
+Security Monitoring
+Firebase-এর Public Web Configuration-কে Secret Key হিসেবে গণ্য করা যাবে না। কিন্তু Database Rules, API Restrictions এবং Backend Credentials অবশ্যই সঠিকভাবে সুরক্ষিত রাখতে হবে।
+৯. Low-Data & Offline Technology
+AYNA BOOK-এর একটি গুরুত্বপূর্ণ লক্ষ্য হলো সীমিত ইন্টারনেট ব্যবহারকারীদের জন্য সেবা সহজলভ্য করা।
+সম্ভাব্য সুবিধা:
+Low-Data Mode
+Image Compression
+Lazy Loading
+Optimized JavaScript
+Offline Cached Pages
+Text-First Mode
+Reduced Animation
+Background Sync যেখানে সমর্থিত
+Progressive Web App
+Connection Status
+Retry Mechanism
+তবে ইন্টারনেট ছাড়া Firebase-এর Online Authentication, Cloud Messaging বা Live Updates নিশ্চিতভাবে কাজ করবে না। Offline Mode-এ শুধু অনুমোদিত Cached Content ও Local Draft ব্যবহার করা হবে।
+১০. Performance & Scalability
+Modular Code Architecture
+Lazy Loading
+Pagination
+Database Indexing
+CDN-Based Assets
+Image Optimization
+Caching
+API Rate Limits
+Monitoring
+Error Logging
+Automated Testing
+Backup Strategy
+ব্যবহারকারীর সংখ্যা বাড়লে Hosting, Database, Storage, API এবং Backend-এর Capacity পরিকল্পিতভাবে বাড়াতে হবে।
+১১. Development Roadmap
+Phase 1 — Foundation
+Responsive Welcome Page
+Registration & Login
+Firebase Integration
+User Profile
+Basic Dashboard
+Basic Security Rules
+Phase 2 — Social Platform
+News Feed
+Posts
+Image Upload
+Like & Comment
+Friends & Followers
+Notifications
+Phase 3 — Communication
+Messenger
+Group Chat
+AI Translation
+Voice & Video Calling
+Phase 4 — Intelligence
+AYNA AI
+Smart Search
+Education
+Language Services
+Document Assistance
+Phase 5 — Global Services
+Marketplace
+Radio & TV
+Global Alerts
+Weather
+GPS & Compass
+Satellite Data Integration
+Phase 6 — Security & Advanced Technology
+Passkey Authentication
+End-to-End Encryption
+Emergency SOS
+Device Management
+Advanced Privacy
+Security Monitoring
+Phase 7 — Global Expansion
+Multilingual Expansion
+Regional Infrastructure
+International Partnerships
+Accessibility Improvements
+Performance Optimization
+১২. Business & Sustainability Model
+AYNA BOOK-এর দীর্ঘমেয়াদি পরিচালনার জন্য সম্ভাব্য আয়ের উৎস:
+Optional Premium Membership
+Business Services
+Marketplace Service Fees
+Verified Business Accounts
+Enterprise Services
+Educational Partnerships
+Responsible Advertising
+Optional Cloud Storage Plans
+ব্যবহারকারীর ব্যক্তিগত তথ্য বিক্রি করে আয় করা হবে না—এটি প্রকল্পের একটি গুরুত্বপূর্ণ Privacy Commitment হওয়া উচিত।
+১৩. সামাজিক ও মানবিক প্রভাব
+AYNA BOOK-এর লক্ষ্য শুধু ডিজিটাল যোগাযোগ নয়; এটি মানুষের জ্ঞান, সচেতনতা, নিরাপত্তা এবং সহযোগিতার সুযোগ বাড়াতে কাজ করবে।
+বিশেষ গুরুত্ব পাবে:
+গ্রামীণ ও প্রত্যন্ত এলাকার মানুষ
+সীমিত ইন্টারনেট ব্যবহারকারী
+বহুভাষিক জনগোষ্ঠী
+শিক্ষার্থী ও তরুণ সমাজ
+ক্ষুদ্র উদ্যোক্তা
+দুর্যোগপ্রবণ এলাকার মানুষ
+মানবিক সহায়তা কার্যক্রম
+১৪. প্রকল্পের মূল পরিচয়
+AYNA BOOK — More Than Social Media
+এটি একটি দীর্ঘমেয়াদি Global Digital Ecosystem Initiative, যেখানে মানুষ নিজের পরিচয় তৈরি করবে, জ্ঞান ভাগ করবে, যোগাযোগ করবে, ব্যবসা করবে এবং প্রয়োজনীয় তথ্য ও নিরাপত্তা সেবা পাবে।
+MY WORLD. MY STORY. MY AYNA BOOK.
+CONNECT • CREATE • SHARE • PROTECT
+Project Owner: Mohammed Mahbub Alam
+Location: Ukhiya, Cox’s Bazar, Bangladesh
+Official Repository: https://github.com/ayna-book/ayna--book
+AYNA BOOK — Technology for People. Connection for Everyone.
