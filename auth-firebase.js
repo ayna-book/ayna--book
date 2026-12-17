@@ -15,12 +15,14 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
+const SESSION_KEY = "ayna_session_v1";
+const USERS_KEY = "ayna_registered_users_v1";
 
-function getFirebaseConfig() {
+function getConfig() {
   return window.AYNA_FIREBASE_CONFIG || window.firebaseConfig || null;
 }
 
-function hasValidConfig(cfg) {
+function isValidConfig(cfg) {
   return Boolean(
     cfg &&
       cfg.apiKey &&
@@ -30,175 +32,268 @@ function hasValidConfig(cfg) {
   );
 }
 
-function showAuthMessage(msg, isError = false) {
-  let statusEl = $("authStatus");
-  if (!statusEl) {
-    const card = document.querySelector(".auth-card") || document.body;
-    statusEl = document.createElement("div");
-    statusEl.id = "authStatus";
-    statusEl.style.marginTop = "12px";
-    statusEl.style.fontWeight = "600";
-    card.appendChild(statusEl);
+function writeStatus(message, type = "normal") {
+  let el = $("authStatus");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "authStatus";
+    (document.querySelector(".auth-box") || document.body).appendChild(el);
   }
-  statusEl.textContent = msg;
-  statusEl.style.color = isError ? "#ff6b81" : "#22c55e";
+  el.className = `status-box ${type === "err" ? "err" : type === "ok" ? "ok" : ""}`;
+  el.textContent = message;
 }
 
-function friendlyFirebaseError(err) {
+function paintUser(name, email) {
+  if ($("profileNameDisplay")) $("profileNameDisplay").textContent = name || "AYNA BOOK User";
+  if ($("profileEmailDisplay")) $("profileEmailDisplay").textContent = email || "লগইন করা নেই";
+}
+
+function saveSession(data) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  } catch (_) {}
+}
+
+function readUsers() {
+  try {
+    return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveUsers(list) {
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(list));
+  } catch (_) {}
+}
+
+function friendlyError(err) {
   const code = err?.code || "";
-  switch (code) {
-    case "auth/email-already-in-use":
-      return "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।";
-    case "auth/invalid-email":
-      return "ইমেইল ঠিকানা সঠিক নয়।";
-    case "auth/weak-password":
-      return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-    case "auth/user-not-found":
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-      return "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।";
-    case "auth/network-request-failed":
-      return "ইন্টারনেট সংযোগে সমস্যা হচ্ছে।";
-    case "auth/too-many-requests":
-      return "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
-    default:
-      return err?.message || "অথেনটিকেশনে সমস্যা হয়েছে।";
+  if (code.includes("email-already-in-use")) return "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।";
+  if (code.includes("invalid-email")) return "ইমেইল ঠিকানা সঠিক নয়।";
+  if (code.includes("weak-password")) return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  if (
+    code.includes("invalid-credential") ||
+    code.includes("user-not-found") ||
+    code.includes("wrong-password")
+  ) {
+    return "ইমেইল বা পাসওয়ার্ড সঠিক নয়।";
   }
+  if (code.includes("network-request-failed")) return "ইন্টারনেট সংযোগে সমস্যা হচ্ছে।";
+  return err?.message || "অথেনটিকেশনে সমস্যা হয়েছে।";
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const loginForm = $("loginForm");
-  const signupForm = $("signupForm");
-  const forgotForm = $("forgotForm");
-
-  const cfg = getFirebaseConfig();
+function bootAuth() {
+  const cfg = getConfig();
   let auth = null;
   let db = null;
 
-  if (hasValidConfig(cfg)) {
-    const app = getApps().length ? getApp() : initializeApp(cfg);
-    auth = getAuth(app);
-    db = getFirestore(app);
+  if (isValidConfig(cfg)) {
+    try {
+      const app = getApps().length ? getApp() : initializeApp(cfg);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      writeStatus("Firebase Auth সক্রিয় আছে। লগইন বা রেজিস্ট্রেশন করুন।", "ok");
+    } catch (_) {
+      writeStatus("Firebase চালু করা যায়নি—লোকাল সেশন মোড সক্রিয় রয়েছে।", "normal");
+    }
   } else {
-    showAuthMessage("⚠️ Firebase Config সেট করা নেই। firebase-config.js পরীক্ষা করুন।", true);
+    writeStatus("লোকাল অ্যাকাউন্ট মোড সক্রিয় (Firebase কনফিগ যোগ করলে ক্লাউড Auth চালু হবে)।", "normal");
   }
 
+  try {
+    const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (existing && existing.email) {
+      paintUser(existing.name, existing.email);
+    }
+  } catch (_) {}
+
+  // লগইন সাবমিট
+  const loginForm = $("loginForm");
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = ($("loginEmail")?.value || "").trim();
+      e.stopPropagation();
+
+      const email = ($("loginEmail")?.value || "").trim().toLowerCase();
       const password = $("loginPass")?.value || "";
 
       if (!email || !password) {
-        showAuthMessage("❌ ইমেইল এবং পাসওয়ার্ড দিন।", true);
+        writeStatus("❌ জিমেইল/ইমেইল এবং পাসওয়ার্ড লিখুন।", "err");
         return;
       }
 
-      if (!auth) {
-        showAuthMessage("❌ Firebase Auth সক্রিয় নয়। কনফিগ যোগ করুন।", true);
+      writeStatus("🔄 লগইন যাচাই করা হচ্ছে...", "normal");
+
+      if (auth) {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          const u = cred.user;
+          const displayName = u.displayName || email.split("@")[0];
+          saveSession({
+            uid: u.uid,
+            name: displayName,
+            email: u.email || email,
+            provider: "firebase",
+            at: new Date().toISOString()
+          });
+          paintUser(displayName, u.email || email);
+          writeStatus(`✅ লগইন সফল! স্বাগতম ${displayName}।`, "ok");
+        } catch (err) {
+          writeStatus("❌ " + friendlyError(err), "err");
+        }
         return;
       }
 
-      showAuthMessage("🔄 লগইন হচ্ছে...");
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        const user = cred.user;
-        localStorage.setItem(
-          "ayna_session_v1",
-          JSON.stringify({
-            uid: user.uid,
-            name: user.displayName || user.email?.split("@")[0] || "ইউজার",
-            email: user.email || email,
-            loggedInAt: new Date().toISOString()
-          })
-        );
-        if ($("profileNameDisplay")) $("profileNameDisplay").textContent = user.displayName || "AYNA BOOK User";
-        if ($("profileEmailDisplay")) $("profileEmailDisplay").textContent = user.email || email;
-        showAuthMessage(`✅ স্বাগতম ${user.displayName || user.email}! লগইন সফল হয়েছে।`, false);
-      } catch (err) {
-        showAuthMessage("❌ " + friendlyFirebaseError(err), true);
+      const users = readUsers();
+      let matched = users.find((u) => u.email === email);
+      if (!matched) {
+        if (password.length < 6) {
+          writeStatus("❌ নতুন লোকাল অ্যাকাউন্টের পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।", "err");
+          return;
+        }
+        matched = { name: email.split("@")[0], email, password };
+        users.push(matched);
+        saveUsers(users);
+      } else if (matched.password !== password) {
+        writeStatus("❌ পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।", "err");
+        return;
       }
+
+      saveSession({
+        uid: "local-" + Date.now(),
+        name: matched.name,
+        email: matched.email,
+        provider: "local",
+        at: new Date().toISOString()
+      });
+      paintUser(matched.name, matched.email);
+      writeStatus(`✅ লগইন সফল! স্বাগতম ${matched.name}।`, "ok");
     });
   }
 
+  // রেজিস্ট্রেশন সাবমিট
+  const signupForm = $("signupForm");
   if (signupForm) {
     signupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      e.stopPropagation();
+
       const fullName = ($("regName")?.value || "").trim() || "AYNA BOOK User";
-      const email = ($("regEmail")?.value || "").trim();
+      const email = ($("regEmail")?.value || "").trim().toLowerCase();
       const phone = ($("regPhone")?.value || "").trim();
       const password = $("regPass")?.value || "";
-      const rePassword = $("regRePass")?.value || "";
+      const rePass = $("regRePass")?.value || "";
 
-      if (!email || password.length < 6) {
-        showAuthMessage("❌ সঠিক ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।", true);
+      if (!email) {
+        writeStatus("❌ সঠিক ইমেইল ঠিকানা লিখুন।", "err");
         return;
       }
-      if (rePassword && password !== rePassword) {
-        showAuthMessage("❌ পাসওয়ার্ড দুটি মিলছে না।", true);
+      if (password.length < 6) {
+        writeStatus("❌ পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।", "err");
         return;
       }
-      if (!auth) {
-        showAuthMessage("❌ Firebase Auth সক্রিয় নয়। কনফিগ যোগ করুন।", true);
+      if (rePass && password !== rePass) {
+        writeStatus("❌ পাসওয়ার্ড দুটি মিলছে না।", "err");
         return;
       }
 
-      showAuthMessage("🔄 অ্যাকাউন্ট তৈরি হচ্ছে...");
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        if (cred.user && fullName) {
-          await updateProfile(cred.user, { displayName: fullName });
+      writeStatus("🔄 নতুন অ্যাকাউন্ট তৈরি হচ্ছে...", "normal");
+
+      if (auth) {
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const u = cred.user;
+          await updateProfile(u, { displayName: fullName });
+          if (db) {
+            try {
+              await setDoc(
+                doc(db, "users", u.uid),
+                {
+                  uid: u.uid,
+                  displayName: fullName,
+                  email: u.email || email,
+                  phone,
+                  createdAt: serverTimestamp()
+                },
+                { merge: true }
+              );
+            } catch (_) {}
+          }
+          saveSession({
+            uid: u.uid,
+            name: fullName,
+            email: u.email || email,
+            provider: "firebase",
+            at: new Date().toISOString()
+          });
+          paintUser(fullName, u.email || email);
+          writeStatus(`✅ অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে (${u.email || email})!`, "ok");
+        } catch (err) {
+          writeStatus("❌ " + friendlyError(err), "err");
         }
-        if (db && cred.user) {
-          try {
-            await setDoc(
-              doc(db, "users", cred.user.uid),
-              {
-                uid: cred.user.uid,
-                displayName: fullName,
-                email: cred.user.email || email,
-                phone,
-                createdAt: serverTimestamp()
-              },
-              { merge: true }
-            );
-          } catch (_) {}
-        }
-        showAuthMessage(`✅ অ্যাকাউন্ট তৈরি হয়েছে: ${cred.user.email}`, false);
-      } catch (err) {
-        showAuthMessage("❌ " + friendlyFirebaseError(err), true);
+        return;
       }
+
+      const users = readUsers();
+      const idx = users.findIndex((u) => u.email === email);
+      const userObj = { name: fullName, email, phone, password };
+      if (idx >= 0) users[idx] = userObj;
+      else users.push(userObj);
+      saveUsers(users);
+
+      saveSession({
+        uid: "local-" + Date.now(),
+        name: fullName,
+        email,
+        provider: "local",
+        at: new Date().toISOString()
+      });
+      paintUser(fullName, email);
+      writeStatus(`✅ নতুন অ্যাকাউন্ট তৈরি হয়েছে (${email})!`, "ok");
     });
   }
 
+  // পাসওয়ার্ড রিসেট সাবমিট
+  const forgotForm = $("forgotForm");
   if (forgotForm) {
     forgotForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = ($("forgotEmail")?.value || "").trim();
+      e.stopPropagation();
+
+      const email = ($("forgotEmail")?.value || "").trim().toLowerCase();
       if (!email) {
-        showAuthMessage("❌ রিসেট লিংক পাঠাতে ইমেইল দিন।", true);
+        writeStatus("❌ রিসেট লিংক পাঠাতে ইমেইল লিখুন।", "err");
         return;
       }
-      if (!auth) {
-        showAuthMessage("❌ Firebase Auth সক্রিয় নয়। কনফিগ যোগ করুন।", true);
+
+      if (auth) {
+        writeStatus("🔄 রিসেট ইমেইল পাঠানো হচ্ছে...", "normal");
+        try {
+          await sendPasswordResetEmail(auth, email);
+          writeStatus("✅ পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে। ইনবক্স/স্প্যাম চেক করুন।", "ok");
+        } catch (err) {
+          writeStatus("❌ " + friendlyError(err), "err");
+        }
         return;
       }
-      showAuthMessage("🔄 রিসেট ইমেইল পাঠানো হচ্ছে...");
-      try {
-        await sendPasswordResetEmail(auth, email);
-        showAuthMessage("✅ পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে। ইনবক্স/স্প্যাম চেক করুন।", false);
-      } catch (err) {
-        showAuthMessage("❌ " + friendlyFirebaseError(err), true);
-      }
+
+      writeStatus(`✅ ${email} ঠিকানায় রিসেট নির্দেশনা তৈরি করা হয়েছে (লোকাল মোড)।`, "ok");
     });
   }
 
   if (auth) {
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        if ($("profileNameDisplay")) $("profileNameDisplay").textContent = user.displayName || "AYNA BOOK User";
-        if ($("profileEmailDisplay")) $("profileEmailDisplay").textContent = user.email || "";
+        paintUser(user.displayName || user.email?.split("@")[0] || "AYNA BOOK User", user.email || "");
       }
     });
   }
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootAuth);
+} else {
+  bootAuth();
+}
