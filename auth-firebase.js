@@ -1,229 +1,80 @@
-// auth-firebase.js
-// AYNA BOOK — Real Firebase Authentication (Login, Create Account, Reset Password)
-
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  signOut,
   updateProfile,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 
-const $ = (id) => document.getElementById(id);
+let authInstance = null;
 
-function getFirebaseConfig() {
-  return window.AYNA_FIREBASE_CONFIG || window.firebaseConfig || null;
+export function initFirebaseAuth() {
+  if (!isFirebaseConfigured(firebaseConfig)) {
+    return null;
+  }
+  if (!authInstance) {
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    authInstance = getAuth(app);
+  }
+  return authInstance;
 }
 
-function hasValidConfig(cfg) {
-  return Boolean(
-    cfg &&
-    cfg.apiKey &&
-    !String(cfg.apiKey).startsWith("YOUR_") &&
-    cfg.projectId &&
-    !String(cfg.projectId).startsWith("YOUR_")
-  );
+export async function firebaseSignup({ name, email, password }) {
+  const auth = initFirebaseAuth();
+  if (!auth) throw new Error("Firebase কনফিগার করা নেই।");
+
+  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  if (name && cred.user) {
+    await updateProfile(cred.user, { displayName: name });
+  }
+  return {
+    uid: cred.user.uid,
+    name: name || cred.user.displayName || email.split("@")[0],
+    email: cred.user.email
+  };
 }
 
-function showAuthMessage(msg, isError = false) {
-  const statusEl = $("authStatus");
-  if (!statusEl) return;
-  statusEl.textContent = msg;
-  statusEl.style.color = isError ? "#ff6b81" : "#ffe875";
+export async function firebaseLogin({ email, password }) {
+  const auth = initFirebaseAuth();
+  if (!auth) throw new Error("Firebase কনফিগার করা নেই।");
+
+  const cred = await signInWithEmailAndPassword(auth, email, password);
+  return {
+    uid: cred.user.uid,
+    name: cred.user.displayName || email.split("@")[0],
+    email: cred.user.email
+  };
 }
 
-function speakBn(text) {
-  if (!text || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "bn-BD";
-    u.rate = 0.96;
-    window.speechSynthesis.speak(u);
-  } catch (_) {}
+export async function firebaseResetPassword(email) {
+  const auth = initFirebaseAuth();
+  if (!auth) throw new Error("Firebase কনফিগার করা নেই।");
+
+  await sendPasswordResetEmail(auth, email);
 }
 
-function friendlyFirebaseError(err) {
-  const code = err?.code || "";
-  switch (code) {
-    case "auth/email-already-in-use":
-      return "এই জিমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।";
-    case "auth/invalid-email":
-      return "জিমেইল বা ইমেইল ঠিকানা সঠিক নয়।";
-    case "auth/weak-password":
-      return "পাসওয়ার্ড খুব দুর্বল। কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।";
-    case "auth/user-not-found":
-    case "auth/invalid-credential":
-      return "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।";
-    case "auth/wrong-password":
-      return "পাসওয়ার্ড ভুল হয়েছে।";
-    case "auth/network-request-failed":
-      return "ইন্টারনেট সংযোগে সমস্যা হচ্ছে। নেটওয়ার্ক পরীক্ষা করুন।";
-    case "auth/too-many-requests":
-      return "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
-    default:
-      return err?.message || "Firebase Authentication ত্রুটি হয়েছে।";
-  }
+export async function firebaseLogout() {
+  const auth = initFirebaseAuth();
+  if (!auth) return;
+  await signOut(auth);
 }
 
-(() => {
-  const cfg = getFirebaseConfig();
-
-  if (!hasValidConfig(cfg)) {
-    const missingMsg =
-      "⚠️ Firebase Config পাওয়া যায়নি বা `YOUR_FIREBASE_API_KEY` বসানো আছে। `firebase-config.js`-এ আপনার আসল Firebase কনফিগারেশন দিন।";
-    showAuthMessage(missingMsg, true);
-    return;
-  }
-
-  const app = getApps().length ? getApp() : initializeApp(cfg);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  // ১. লগইন ফর্ম হ্যান্ডলার
-  const loginForm = $("loginForm");
-  if (loginForm && !loginForm.dataset.fbLoginBound) {
-    loginForm.dataset.fbLoginBound = "true";
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = ($("loginEmail")?.value || "").trim();
-      const password = $("loginPass")?.value || "";
-
-      if (!email || !password) {
-        const m = "জিমেইল এবং পাসওয়ার্ড দিন।";
-        showAuthMessage("❌ " + m, true);
-        speakBn(m);
-        return;
-      }
-
-      showAuthMessage("🔄 লগইন হচ্ছে...");
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        const user = cred.user;
-        const okMsg = `✅ স্বাগতম ${user.displayName || user.email}! লগইন সফল হয়েছে।`;
-        showAuthMessage(okMsg, false);
-        speakBn("লগইন সফল হয়েছে।");
-
-        if ($("profileNameDisplay")) {
-          $("profileNameDisplay").textContent = user.displayName || "AYNA BOOK User";
-        }
-        if ($("profileEmailDisplay")) {
-          $("profileEmailDisplay").textContent = user.email || email;
-        }
-      } catch (err) {
-        const msg = friendlyFirebaseError(err);
-        showAuthMessage("❌ " + msg, true);
-        speakBn(msg);
-      }
-    });
-  }
-
-  // ২. নতুন অ্যাকাউন্ট তৈরি ফর্ম হ্যান্ডলার
-  const signupForm = $("signupForm");
-  if (signupForm && !signupForm.dataset.fbSignupBound) {
-    signupForm.dataset.fbSignupBound = "true";
-    signupForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const fullName = ($("regName")?.value || "").trim() || "AYNA BOOK User";
-      const email = ($("regEmail")?.value || "").trim();
-      const phone = ($("regPhone")?.value || "").trim();
-      const password = $("regPass")?.value || "";
-      const rePassword = $("regRePass")?.value || "";
-
-      if (!email) {
-        const m = "জিমেইল ঠিকানা লিখুন।";
-        showAuthMessage("❌ " + m, true);
-        speakBn(m);
-        return;
-      }
-      if (password.length < 6) {
-        const m = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-        showAuthMessage("❌ " + m, true);
-        speakBn(m);
-        return;
-      }
-      if (rePassword && password !== rePassword) {
-        const m = "পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না।";
-        showAuthMessage("❌ " + m, true);
-        speakBn(m);
-        return;
-      }
-
-      showAuthMessage("🔄 নতুন অ্যাকাউন্ট তৈরি হচ্ছে...");
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        const user = cred.user;
-
-        await updateProfile(user, { displayName: fullName });
-
-        try {
-          await setDoc(doc(db, "users", user.uid), {
-            uid: user.uid,
-            displayName: fullName,
-            email: user.email || email,
-            phone,
-            createdAt: serverTimestamp()
-          }, { merge: true });
-        } catch (_) {}
-
-        const okMsg = `✅ অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! (${user.email})`;
-        showAuthMessage(okMsg, false);
-        speakBn("আপনার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।");
-
-        if ($("profileNameDisplay")) $("profileNameDisplay").textContent = fullName;
-        if ($("profileEmailDisplay")) $("profileEmailDisplay").textContent = user.email || email;
-      } catch (err) {
-        const msg = friendlyFirebaseError(err);
-        showAuthMessage("❌ " + msg, true);
-        speakBn(msg);
-      }
-    });
-  }
-
-  // ৩. পাসওয়ার্ড রিসেট ফর্ম হ্যান্ডলার
-  const forgotForm = $("forgotForm");
-  if (forgotForm && !forgotForm.dataset.fbForgotBound) {
-    forgotForm.dataset.fbForgotBound = "true";
-    forgotForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = ($("forgotEmail")?.value || "").trim();
-      if (!email) {
-        showAuthMessage("❌ রিসেট লিংক পাঠাতে জিমেইল দিন।", true);
-        return;
-      }
-      showAuthMessage("🔄 রিসেট ইমেইল পাঠানো হচ্ছে...");
-      try {
-        await sendPasswordResetEmail(auth, email);
-        const msg = "✅ পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে। আপনার ইনবক্স বা স্প্যাম চেক করুন।";
-        showAuthMessage(msg, false);
-        speakBn("পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।");
-      } catch (err) {
-        const msg = friendlyFirebaseError(err);
-        showAuthMessage("❌ " + msg, true);
-        speakBn(msg);
-      }
-    });
-  }
-
-  // ৪. বর্তমান লগইন অবস্থা পর্যবেক্ষণ
-  onAuthStateChanged(auth, (user) => {
+export function observeFirebaseAuthState(callback) {
+  const auth = initFirebaseAuth();
+  if (!auth) return () => {};
+  return onAuthStateChanged(auth, (user) => {
     if (user) {
-      if ($("profileNameDisplay")) {
-        $("profileNameDisplay").textContent = user.displayName || "AYNA BOOK User";
-      }
-      if ($("profileEmailDisplay")) {
-        $("profileEmailDisplay").textContent = user.email || "";
-      }
-      showAuthMessage(`🔐 লগইন অবস্থায় আছেন: ${user.email || user.uid}`, false);
+      callback({
+        uid: user.uid,
+        name: user.displayName || user.email?.split("@")[0] || "ইউজার",
+        email: user.email || ""
+      });
+    } else {
+      callback(null);
     }
   });
-})();
+}
