@@ -1,1394 +1,525 @@
 
 /* =====================================================
-   AYNA BOOK — 24K GOLD SUPREME DESIGN
-   Version: 1.0.0
-   Mobile + PC Responsive
-===================================================== */
-
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap');
-
-
-/* =====================================================
-   1. ROOT DESIGN
+   AYNA BOOK — 24K GOLD DESIGN
+   Responsive Mobile + PC
+   File: styles.css
 ===================================================== */
 
 :root {
-
   --black: #050505;
-  --black2: #101010;
-  --black3: #181818;
-
-  --gold: #FFD700;
-  --gold-light: #FFF3A6;
-  --gold-dark: #B8860B;
-  --gold-deep: #765500;
-
-  --white: #FFFFFF;
-  --text-muted: #C8C1A8;
-
-  --green: #8BE5A0;
-  --red: #FF8D80;
-
-  --border:
-    rgba(255,215,0,0.35);
-
-  --gold-gradient:
-    linear-gradient(
-      145deg,
-      #FFF8C5 0%,
-      #FFE66D 18%,
-      #FFD700 42%,
-      #DAA520 70%,
-      #8B6508 100%
-    );
-
-  --gold-gradient-reverse:
-    linear-gradient(
-      145deg,
-      #8B6508,
-      #DAA520,
-      #FFD700,
-      #FFF3A6
-    );
-
-  --gold-shadow:
-    0 5px 0 #765500,
-    0 9px 18px rgba(0,0,0,0.65);
-
+  --panel: #111111;
+  --gold: #ffd700;
+  --gold-light: #fff4a3;
+  --gold-dark: #9b7200;
+  --white: #ffffff;
+  --muted: #bdbdbd;
+  --border: rgba(255, 215, 0, .55);
+  --shadow: 0 5px 0 #765500, 0 9px 18px rgba(0,0,0,.7);
 }
-
-
-/* =====================================================
-   2. GLOBAL RESET
-===================================================== */
 
 * {
-
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-
-  box-sizing: border-box;
-
 }
-
 
 html {
-
   scroll-behavior: smooth;
-
 }
-
 
 body {
-
   min-height: 100vh;
-
-  font-family:
-    'Noto Sans Bengali',
-    Arial,
-    sans-serif;
-
+  background: var(--black);
   color: var(--white);
-
-  background:
-    radial-gradient(
-      ellipse at top,
-      #29210A 0%,
-      #10100D 35%,
-      #050505 75%
-    );
-
-  overflow-x: hidden;
-
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
+/* PAGE SYSTEM */
+
+.page {
+  display: none;
+  min-height: 75vh;
+  width: 100%;
+  padding: 18px;
+}
+
+.page.active {
+  display: block;
+}
+
+.welcome-page.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #fff4a3,
+    #ffd700,
+    #b8860b,
+    #fff0a0,
+    #8a6500
+  );
+  color: #171000;
+}
+
+/* HEADINGS */
+
+h1, h2, h3, h4 {
+  color: var(--gold-light);
+  margin-bottom: 14px;
+  text-shadow: 1px 2px 2px #000;
+}
+
+p {
+  margin: 8px 0;
+  color: var(--white);
+}
+
+a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+/* AYNA LOGO */
+
+.logo,
+.brand,
+.brand-name {
+  color: #fff;
+  font-weight: 1000;
+  letter-spacing: 2px;
+  text-shadow:
+    1px 1px 0 #777,
+    2px 3px 0 #333,
+    3px 5px 8px #000;
+}
+
+/* TOP BAR */
+
+.topbar {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #101010;
+  border-bottom: 2px solid var(--gold);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar button {
+  flex-shrink: 0;
+}
+
+.topbar select {
+  max-width: 125px;
+}
+
+/* BUTTONS — 3D GOLD */
 
 button,
+.gold-btn,
+.mini-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 11px 17px;
+  margin: 5px 3px;
+  border: 1px solid #fff3a0;
+  border-radius: 11px;
+  background: linear-gradient(
+    145deg,
+    #fffbd0 0%,
+    #ffe45c 20%,
+    #ffd700 48%,
+    #b8860b 80%,
+    #fff0a0 100%
+  );
+  color: #211700;
+  font-weight: 900;
+  font-size: 14px;
+  text-shadow: 0 1px 0 #fff5b0;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform .15s ease, filter .15s ease;
+}
+
+button:hover,
+.gold-btn:hover,
+.mini-gold:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+button:active,
+.gold-btn:active,
+.mini-gold:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #765500;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* DARK BUTTON */
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 16px;
+  margin: 5px;
+  background: #151515;
+  color: var(--white);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #765500;
+  cursor: pointer;
+}
+
+/* FORMS */
+
+.form-wrap,
+.welcome-box {
+  width: min(94%, 480px);
+  margin: 25px auto;
+  padding: 24px;
+  background: #111;
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  box-shadow: 0 0 20px rgba(255,215,0,.15);
+}
+
+.welcome-box {
+  background: rgba(255,255,255,.16);
+  border: 2px solid #fff5b0;
+  color: #171000;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35);
+}
+
+.welcome-box h1,
+.welcome-box h2,
+.welcome-box p {
+  color: #171000;
+}
+
 input,
 textarea,
 select {
-
-  font: inherit;
-
-}
-
-
-button {
-
-  cursor: pointer;
-
-  -webkit-tap-highlight-color:
-    transparent;
-
-}
-
-
-button:disabled {
-
-  opacity: 0.55;
-
-  cursor: not-allowed;
-
-}
-
-
-a {
-
-  text-decoration: none;
-
-}
-
-
-.hidden {
-
-  display: none !important;
-
-}
-
-
-/* =====================================================
-   3. 3D WHITE TEXT
-===================================================== */
-
-h1,
-h2,
-h3,
-p,
-label,
-strong {
-
-  text-shadow:
-    0 1px 0 #777,
-    0 2px 1px rgba(0,0,0,0.8);
-
-}
-
-
-.brand {
-
-  color: var(--white);
-
-  font-size: 27px;
-
-  font-weight: 900;
-
-  letter-spacing: 2px;
-
-  text-shadow:
-    0 2px 0 #777,
-    0 3px 0 #333,
-    0 5px 10px #000,
-    0 0 15px rgba(255,215,0,0.25);
-
-}
-
-
-.brand span {
-
-  color: var(--white);
-
-}
-
-
-/* =====================================================
-   4. HEADER
-===================================================== */
-
-.topbar {
-
-  min-height: 72px;
-
+  display: block;
   width: 100%;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: space-between;
-
-  gap: 15px;
-
-  padding:
-    12px clamp(14px,4vw,55px);
-
-  background:
-    linear-gradient(
-      180deg,
-      #151515,
-      #050505
-    );
-
-  border-bottom:
-    1px solid var(--border);
-
-  box-shadow:
-    0 5px 20px rgba(0,0,0,0.6);
-
-  position: sticky;
-
-  top: 0;
-
-  z-index: 100;
-
-}
-
-
-.top-actions {
-
-  display: flex;
-
-  align-items: center;
-
-  gap: 12px;
-
-}
-
-
-.icon-btn {
-
-  width: 44px;
-
-  height: 44px;
-
-  border: 1px solid var(--gold);
-
-  border-radius: 10px;
-
-  color: #17120A;
-
-  font-size: 23px;
-
-  background: var(--gold-gradient);
-
-  box-shadow: var(--gold-shadow);
-
-}
-
-
-.icon-btn:active {
-
-  transform: translateY(3px);
-
-  box-shadow:
-    0 2px 0 #765500;
-
-}
-
-
-/* =====================================================
-   5. MAIN CONTAINER
-===================================================== */
-
-.shell {
-
-  width: min(1160px,94%);
-
-  margin: 35px auto 70px;
-
-}
-
-
-/* =====================================================
-   6. WELCOME PAGE
-===================================================== */
-
-.auth-layout {
-
-  min-height: 70vh;
-
-  display: grid;
-
-  grid-template-columns:
-    1.1fr 0.9fr;
-
-  gap: 35px;
-
-  align-items: center;
-
-}
-
-
-.welcome-panel {
-
-  padding:
-    clamp(10px,4vw,45px);
-
-}
-
-
-.eyebrow {
-
-  color: var(--gold);
-
-  font-size: 13px;
-
-  font-weight: 800;
-
-  letter-spacing: 3px;
-
-  margin-bottom: 18px;
-
-}
-
-
-.welcome-panel h1 {
-
-  font-size:
-    clamp(32px,5vw,58px);
-
-  line-height: 1.35;
-
-  margin-bottom: 20px;
-
-}
-
-
-.welcome-panel h1 span {
-
-  color: var(--gold);
-
-  text-shadow:
-    0 2px 0 #8B6508,
-    0 4px 12px rgba(255,215,0,0.35);
-
-}
-
-
-.welcome-panel p {
-
-  color: var(--text-muted);
-
-  line-height: 1.9;
-
-}
-
-
-.feature-points {
-
-  margin: 22px 0 0 20px;
-
-  line-height: 2.2;
-
-  color: #F5EAC2;
-
-}
-
-
-/* =====================================================
-   7. GOLD CARD
-===================================================== */
-
-.card,
-.auth-card {
-
-  background:
-    linear-gradient(
-      145deg,
-      #242014,
-      #151515,
-      #090909
-    );
-
-  border: 1px solid var(--border);
-
-  border-radius: 18px;
-
-  box-shadow:
-    0 12px 32px rgba(0,0,0,0.55),
-    inset 0 1px 0
-    rgba(255,255,255,0.09);
-
-}
-
-
-.auth-card {
-
-  padding: 24px;
-
-  width: 100%;
-
-  max-width: 480px;
-
-  justify-self: center;
-
-}
-
-
-/* =====================================================
-   8. LOGIN REGISTER TABS
-===================================================== */
-
-.tab-row {
-
-  display: grid;
-
-  grid-template-columns: 1fr 1fr;
-
-  gap: 10px;
-
-  margin-bottom: 25px;
-
-}
-
-
-.tab {
-
-  padding: 13px 8px;
-
-  border: 1px solid var(--gold-dark);
-
-  border-radius: 10px;
-
-  color: var(--white);
-
-  background: #101010;
-
-  font-weight: 800;
-
-  transition: 0.2s;
-
-}
-
-
-.tab.active {
-
-  color: #17120A;
-
-  background: var(--gold-gradient);
-
-  border-color: var(--gold-light);
-
-  box-shadow: var(--gold-shadow);
-
-}
-
-
-/* =====================================================
-   9. FORMS
-===================================================== */
-
-.form {
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 11px;
-
-}
-
-
-.form h2 {
-
-  font-size: 22px;
-
-  margin-bottom: 10px;
-
-}
-
-
-.form label {
-
-  color: var(--gold-light);
-
-  font-size: 14px;
-
-  font-weight: 600;
-
-}
-
-
-input,
-textarea {
-
-  width: 100%;
-
-  color: var(--white);
-
+  min-height: 44px;
+  margin: 10px 0;
+  padding: 12px;
   background: #080808;
-
-  border: 1px solid #67551B;
-
-  border-radius: 10px;
-
-  padding: 14px;
-
+  color: #fff;
+  border: 1px solid var(--gold-dark);
+  border-radius: 9px;
   outline: none;
-
-  transition: 0.2s;
-
+  font-size: 15px;
 }
-
 
 input:focus,
-textarea:focus {
-
-  border-color: var(--gold);
-
-  box-shadow:
-    0 0 0 3px
-    rgba(255,215,0,0.12);
-
+textarea:focus,
+select:focus {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 8px rgba(255,215,0,.3);
 }
 
-
-input::placeholder,
-textarea::placeholder {
-
-  color: #9B957F;
-
+input[type="file"] {
+  padding: 9px;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  display: inline-block;
+  width: auto;
+  min-height: auto;
+}
 
 textarea {
-
-  resize: vertical;
-
-}
-
-
-/* =====================================================
-   10. 24K GOLD 3D BUTTONS
-===================================================== */
-
-.button,
-.mini-gold {
-
-  border: 1px solid var(--gold-light);
-
-  border-radius: 11px;
-
-  padding: 13px 18px;
-
-  color: #17120A;
-
-  font-weight: 900;
-
-  background: var(--gold-gradient);
-
-  box-shadow: var(--gold-shadow);
-
-  transition:
-    transform 0.15s ease,
-    filter 0.15s ease;
-
-}
-
-
-.button:hover,
-.mini-gold:hover {
-
-  filter: brightness(1.12);
-
-  transform: translateY(-2px);
-
-}
-
-
-.button:active,
-.mini-gold:active {
-
-  transform: translateY(3px);
-
-  box-shadow:
-    0 2px 0 #765500;
-
-}
-
-
-.button-gold {
-
-  background: var(--gold-gradient);
-
-}
-
-
-.button-outline {
-
-  color: var(--gold);
-
-  background: transparent;
-
-  border: 1px solid var(--gold);
-
-  box-shadow: none;
-
-}
-
-
-.full {
-
-  width: 100%;
-
-  margin-top: 10px;
-
-}
-
-
-.text-button {
-
-  border: 0;
-
-  background: transparent;
-
-  color: var(--gold);
-
-  padding: 10px 0;
-
-  text-align: left;
-
-}
-
-
-.text-button:hover {
-
-  text-decoration: underline;
-
-}
-
-
-.text-button.danger {
-
-  color: var(--red);
-
-  margin-left: auto;
-
-}
-
-
-/* =====================================================
-   11. MESSAGES
-===================================================== */
-
-.message {
-
-  min-height: 22px;
-
-  margin-top: 8px;
-
-  color: var(--green);
-
-  font-size: 13px;
-
-  line-height: 1.7;
-
-}
-
-
-.message.error {
-
-  color: var(--red);
-
-}
-
-
-.small-note {
-
-  color: var(--text-muted);
-
-  font-size: 12px;
-
-  line-height: 1.7;
-
-}
-
-
-/* =====================================================
-   12. APP DASHBOARD
-===================================================== */
-
-.app-layout {
-
-  display: grid;
-
-  grid-template-columns:
-    260px minmax(0,1fr);
-
-  gap: 24px;
-
-  align-items: start;
-
-}
-
-
-.sidebar {
-
-  padding: 18px;
-
-  position: sticky;
-
-  top: 95px;
-
-}
-
-
-.profile-mini {
-
-  display: flex;
-
-  align-items: center;
-
-  gap: 12px;
-
-  overflow: hidden;
-
-}
-
-
-.profile-mini strong {
-
-  display: block;
-
-  overflow-wrap: anywhere;
-
-}
-
-
-.profile-mini small {
-
-  display: block;
-
-  color: var(--text-muted);
-
-  font-size: 11px;
-
-  margin-top: 5px;
-
-  overflow-wrap: anywhere;
-
-}
-
-
-/* =====================================================
-   13. AVATAR
-===================================================== */
-
-.avatar {
-
-  width: 44px;
-
-  height: 44px;
-
-  min-width: 44px;
-
-  border-radius: 50%;
-
-  display: grid;
-
-  place-items: center;
-
-  color: #17120A;
-
-  font-size: 18px;
-
-  font-weight: 900;
-
-  background: var(--gold-gradient);
-
-  border: 2px solid var(--gold-light);
-
-  box-shadow:
-    0 3px 12px rgba(255,215,0,0.25);
-
-}
-
-
-.small-avatar {
-
-  width: 38px;
-
-  height: 38px;
-
-  min-width: 38px;
-
-}
-
-
-/* =====================================================
-   14. SIDEBAR NAVIGATION
-===================================================== */
-
-.sidebar-caption {
-
-  color: var(--text-muted);
-
-  font-size: 12px;
-
-  margin: 24px 0 8px;
-
-}
-
-
-.side-link {
-
-  width: 100%;
-
-  padding: 13px;
-
-  margin: 4px 0;
-
-  border: 1px solid transparent;
-
-  border-radius: 10px;
-
-  text-align: left;
-
-  color: var(--white);
-
-  background: transparent;
-
-  font-weight: 600;
-
-}
-
-
-.side-link span {
-
-  margin-left: 8px;
-
-}
-
-
-.side-link.active,
-.side-link:hover {
-
-  color: var(--gold);
-
-  background: rgba(255,215,0,0.09);
-
-  border-color: var(--border);
-
-}
-
-
-/* =====================================================
-   15. SOCIAL FEED
-===================================================== */
-
-.feed-column {
-
-  min-width: 0;
-
-}
-
-
-.composer {
-
-  padding: 20px;
-
-}
-
-
-.composer h2 {
-
-  font-size: 19px;
-
-  margin-bottom: 15px;
-
-}
-
-
-.composer textarea {
-
   min-height: 110px;
-
-  width: 100%;
-
-  line-height: 1.8;
-
+  resize: vertical;
 }
 
+/* PROFILE PHOTO */
 
-.composer-bottom {
-
-  display: flex;
-
-  align-items: center;
-
-  gap: 14px;
-
-  flex-wrap: wrap;
-
-  margin-top: 15px;
-
+.profile-photo,
+.avatar,
+#profilePreview {
+  display: block;
+  width: 100px;
+  height: 100px;
+  margin: 12px auto;
+  object-fit: cover;
+  border: 3px solid var(--gold);
+  border-radius: 8px;
+  background: #222;
 }
 
+/* DASHBOARD */
 
-.upload-label {
-
-  color: var(--gold);
-
-  cursor: pointer;
-
-  font-size: 14px;
-
-  font-weight: 700;
-
-}
-
-
-.upload-label input {
-
-  display: none;
-
-}
-
-
-.composer-bottom .button {
-
-  margin-left: auto;
-
-}
-
-
-/* =====================================================
-   16. FEED TITLE
-===================================================== */
-
-.feed-heading {
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: space-between;
-
-  margin: 28px 2px 15px;
-
-}
-
-
-.feed-heading h2 {
-
-  font-size: 20px;
-
-}
-
-
-.live-dot {
-
-  color: var(--green);
-
-  font-size: 12px;
-
-}
-
-
-.live-dot::before {
-
-  content: "●";
-
-  margin-right: 6px;
-
-}
-
-
-/* =====================================================
-   17. FEED LIST
-===================================================== */
-
-.feed-list {
-
+.dashboard,
+.dashboard-grid,
+.feature-grid,
+.features {
   display: grid;
-
-  gap: 17px;
-
-}
-
-
-.post {
-
-  padding: 18px;
-
-  overflow: hidden;
-
-}
-
-
-.post-header {
-
-  display: flex;
-
-  align-items: center;
-
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-
-}
-
-
-.post-header strong {
-
-  display: block;
-
-}
-
-
-.post-header small {
-
-  display: block;
-
-  color: var(--text-muted);
-
-  font-size: 11px;
-
-  margin-top: 4px;
-
-}
-
-
-.post-text {
-
-  color: var(--white);
-
-  font-size: 15px;
-
-  line-height: 1.9;
-
-  white-space: pre-wrap;
-
-  overflow-wrap: anywhere;
-
-  margin-top: 15px;
-
-}
-
-
-.post-image {
-
-  display: block;
-
   width: 100%;
-
-  max-height: 560px;
-
-  object-fit: contain;
-
-  background: #050505;
-
-  border-radius: 12px;
-
-  margin-top: 14px;
-
+  margin: 15px 0;
 }
 
-
-.post-actions {
-
+.feature,
+.feature-card,
+.dashboard-card,
+.menu-card {
+  min-height: 95px;
+  padding: 16px 10px;
   display: flex;
-
+  flex-direction: column;
   align-items: center;
-
-  gap: 15px;
-
-  border-top: 1px solid var(--border);
-
-  margin-top: 16px;
-
-  padding-top: 10px;
-
-}
-
-
-.empty-state {
-
-  padding: 30px;
-
-  color: var(--text-muted);
-
+  justify-content: center;
   text-align: center;
-
+  background: linear-gradient(145deg, #292000, #111, #302500);
+  color: #fff;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #765500, 0 8px 12px #000;
+  cursor: pointer;
 }
 
+.feature:hover,
+.feature-card:hover,
+.dashboard-card:hover,
+.menu-card:hover {
+  background: linear-gradient(145deg, #594500, #181400);
+}
 
-/* =====================================================
-   18. FOOTER
-===================================================== */
+/* INNER PAGE / CONTENT */
+
+.inner-section,
+.content-box,
+.panel,
+.card {
+  width: 100%;
+  margin: 12px 0;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.center {
+  text-align: center;
+}
+
+/* POSTS */
+
+.post-box,
+.post-card {
+  margin: 14px 0;
+  padding: 15px;
+  background: #111;
+  border: 1px solid var(--gold-dark);
+  border-radius: 13px;
+}
+
+.post-box textarea {
+  min-height: 120px;
+}
+
+.post-media {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+/* CHAT */
+
+.chat-box {
+  min-height: 250px;
+  padding: 12px;
+  background: #090909;
+  border: 1px solid var(--gold-dark);
+  border-radius: 12px;
+}
+
+.chat-message {
+  max-width: 85%;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #252000;
+  border: 1px solid var(--gold-dark);
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 3px;
+  background: #080808;
+  border-top: 2px solid var(--gold);
+}
+
+.bottom-nav button {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  margin: 2px;
+  padding: 7px 3px;
+  font-size: 11px;
+}
+
+/* TOAST / NETWORK */
+
+#toast {
+  display: none;
+  position: fixed;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  width: max-content;
+  max-width: 90%;
+  padding: 12px 18px;
+  color: #171000;
+  background: var(--gold);
+  border-radius: 10px;
+  font-weight: bold;
+  box-shadow: 0 5px 15px #000;
+}
+
+#netBar {
+  padding: 7px;
+  text-align: center;
+  background: #222;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+/* IMAGES / VIDEO */
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+video {
+  border-radius: 12px;
+}
+
+/* LISTS */
+
+ul,
+ol {
+  padding-left: 24px;
+  margin: 10px 0;
+}
+
+li {
+  margin: 6px 0;
+}
+
+/* HIDDEN ELEMENTS */
+
+.hidden,
+[hidden] {
+  display: none !important;
+}
+
+/* FOOTER */
 
 footer {
-
+  padding: 25px 12px 90px;
   text-align: center;
-
-  padding: 25px 15px;
-
-  border-top: 1px solid var(--border);
-
-  color: var(--text-muted);
-
-  font-size: 12px;
-
-  line-height: 2;
-
+  color: var(--muted);
 }
 
+/* RESPONSIVE PC */
 
-footer span {
-
-  color: var(--gold);
-
-  font-size: 18px;
-
-  font-weight: 900;
-
-}
-
-
-/* =====================================================
-   19. 3D INTERACTION
-===================================================== */
-
-.card {
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-
-}
-
-
-.card:hover {
-
-  box-shadow:
-    0 15px 35px rgba(0,0,0,0.65),
-    0 0 12px rgba(255,215,0,0.08),
-    inset 0 1px 0
-    rgba(255,255,255,0.1);
-
-}
-
-
-/* =====================================================
-   20. MOBILE RESPONSIVE
-===================================================== */
-
-@media (max-width: 760px) {
-
-  .shell {
-
-    width: 94%;
-
-    margin-top: 18px;
-
+@media (min-width: 768px) {
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 25px;
   }
 
-
-  .auth-layout {
-
-    grid-template-columns: 1fr;
-
-    gap: 18px;
-
+  .dashboard,
+  .dashboard-grid,
+  .feature-grid,
+  .features {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-
-  .welcome-panel {
-
-    padding: 16px 8px;
-
+  .form-wrap {
+    margin-top: 40px;
   }
 
-
-  .welcome-panel h1 {
-
-    font-size: 34px;
-
-  }
-
-
-  .feature-points {
-
-    display: none;
-
-  }
-
-
-  .auth-card {
-
-    max-width: none;
-
-    padding: 18px;
-
-  }
-
-
-  .app-layout {
-
-    grid-template-columns: 1fr;
-
-  }
-
-
-  .sidebar {
-
+  .bottom-nav {
     position: static;
-
+    max-width: 1000px;
+    margin: 20px auto;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
   }
-
-
-  .sidebar-caption,
-  .side-link {
-
-    display: none;
-
-  }
-
-
-  .composer {
-
-    padding: 15px;
-
-  }
-
-
-  .composer-bottom {
-
-    gap: 10px;
-
-  }
-
-
-  .composer-bottom .button {
-
-    width: 100%;
-
-    margin-left: 0;
-
-  }
-
-
-  .topbar {
-
-    min-height: 62px;
-
-    padding: 10px 13px;
-
-  }
-
-
-  .brand {
-
-    font-size: 21px;
-
-  }
-
-
-  .status {
-
-    font-size: 10px;
-
-  }
-
 }
 
-
-/* =====================================================
-   21. SMALL PHONE
-===================================================== */
+/* SMALL MOBILE */
 
 @media (max-width: 380px) {
-
-  .brand {
-
-    font-size: 18px;
-
-    letter-spacing: 1px;
-
-  }
-
-
-  .welcome-panel h1 {
-
-    font-size: 29px;
-
-  }
-
-
-  .auth-card {
-
-    padding: 14px;
-
-  }
-
-
-  .tab {
-
-    font-size: 12px;
-
-  }
-
-
-  .button {
-
-    padding: 11px;
-
+  body {
     font-size: 13px;
-
   }
 
+  .page {
+    padding: 12px;
+  }
+
+  button,
+  .gold-btn,
+  .mini-gold {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+
+  .dashboard,
+  .dashboard-grid,
+  .feature-grid,
+  .features {
+    gap: 8px;
+  }
+
+  .feature,
+  .feature-card,
+  .dashboard-card {
+    min-height: 85px;
+    padding: 10px 5px;
+  }
 }
-
-
-/* =====================================================
-   22. PC RESPONSIVE
-===================================================== */
-
-@media (min-width: 1100px) {
-
-  .shell {
-
-    width: min(1160px,92%);
-
-  }
-
-
-  .auth-layout {
-
-    gap: 55px;
-
-  }
-
-
-  .app-layout {
-
-    grid-template-columns:
-      270px minmax(0,1fr);
-
-  }
-
-}
-
-
-/* =====================================================
-   23. ACCESSIBILITY
-===================================================== */
-
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-a:focus-visible {
-
-  outline: 3px solid var(--gold-light);
-
-  outline-offset: 3px;
-
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
-
-    scroll-behavior: auto !important;
-
-    transition-duration: 0.01ms !important;
-
-    animation-duration: 0.01ms !important;
-
-  }
-
-}
-
-/* =====================================================
-   END — AYNA BOOK 24K GOLD DESIGN
-===================================================== */
