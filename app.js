@@ -1,175 +1,252 @@
-/**
- * AYNA BOOK — Main Application Controller (js/app.js)
- * Connects UI controls, Language Switcher, Network Status,
- * Navigation, and Spot Module.
- */
+(function () {
+  var POST_STORAGE = "ayna_posts_simple_v1";
+  var defaultPosts = [
+    {
+      author: "Mohammed Mahbub Alam",
+      text: "AYNA BOOK — Global Ecosystem এখন সক্রিয়!"
+    }
+  ];
 
-import { initCardSpotlight, getCurrentSpot } from "./spot.js";
-
-// =========================================================
-// 1. DOM ELEMENTS
-// =========================================================
-const languageSelect = document.getElementById("languageSelect");
-const sosHeaderBtn = document.getElementById("sosHeaderBtn");
-const loginBtn = document.getElementById("loginBtn");
-const registerBtn = document.getElementById("registerBtn");
-const passkeyBtn = document.getElementById("passkeyBtn");
-const navItems = document.querySelectorAll(".bottom-nav .nav-item");
-
-// =========================================================
-// 2. TOAST NOTIFICATION (24K Gold Style)
-// =========================================================
-export function showToast(message, type = "info") {
-  let toast = document.getElementById("ayna-toast");
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "ayna-toast";
-    Object.assign(toast.style, {
-      position: "fixed",
-      bottom: "92px",
-      left: "50%",
-      transform: "translateX(-50%)",
-      padding: "12px 20px",
-      borderRadius: "12px",
-      fontSize: "0.9rem",
-      fontWeight: "600",
-      zIndex: "9999",
-      maxWidth: "90%",
-      textAlign: "center",
-      boxShadow: "0 8px 24px rgba(0, 0, 0, 0.5)",
-      transition: "opacity 0.25s ease",
-      border: "1px solid rgba(212, 175, 55, 0.5)",
-    });
-    document.body.appendChild(toast);
+  function setBanner(msg) {
+    var banner = document.getElementById("liveBanner");
+    if (banner) {
+      banner.textContent = msg;
+    }
   }
 
-  if (type === "danger") {
-    toast.style.background = "#b71c1c";
-    toast.style.color = "#fff";
-  } else if (type === "success") {
-    toast.style.background = "linear-gradient(135deg, #f5c542, #d4af37)";
-    toast.style.color = "#141005";
-  } else {
-    toast.style.background = "#181818";
-    toast.style.color = "#fff0a8";
+  function getPosts() {
+    try {
+      var data = localStorage.getItem(POST_STORAGE);
+      return data ? JSON.parse(data) : defaultPosts;
+    } catch (e) {
+      return defaultPosts;
+    }
   }
 
-  toast.textContent = message;
-  toast.style.opacity = "1";
-
-  clearTimeout(window.__aynaToastTimer);
-  window.__aynaToastTimer = setTimeout(() => {
-    toast.style.opacity = "0";
-  }, 3200);
-}
-
-// =========================================================
-// 3. LANGUAGE PREFERENCE
-// =========================================================
-function initLanguage() {
-  if (!languageSelect) return;
-
-  const savedLang = localStorage.getItem("ayna_lang") || "bn";
-  languageSelect.value = savedLang;
-  document.documentElement.lang = savedLang;
-
-  languageSelect.addEventListener("change", (e) => {
-    const selected = e.target.value;
-    localStorage.setItem("ayna_lang", selected);
-    document.documentElement.lang = selected;
-    showToast(`ভাষা পরিবর্তন হয়েছে: ${selected.toUpperCase()}`, "success");
-    // ভবিষ্যতে js/language.js যুক্ত করলে এখানে Dictionary আপডেট কল করবেন
-  });
-}
-
-// =========================================================
-// 4. AUTH & PASSKEY BUTTON HANDLERS
-// =========================================================
-function initAuthButtons() {
-  if (loginBtn) {
-    loginBtn.addEventListener("click", () => {
-      showToast("Login মডিউল প্রস্তুত হচ্ছে (js/auth.js যুক্ত করুন)");
-    });
+  function savePosts(list) {
+    try {
+      localStorage.setItem(POST_STORAGE, JSON.stringify(list));
+    } catch (e) {}
   }
 
-  if (registerBtn) {
-    registerBtn.addEventListener("click", () => {
-      showToast("Registration মডিউল প্রস্তুত হচ্ছে (js/register.js যুক্ত করুন)");
-    });
+  function openPanel(title, html) {
+    var box = document.getElementById("panelBox");
+    var t = document.getElementById("panelTitle");
+    var c = document.getElementById("panelContent");
+    if (!box || !t || !c) return;
+    t.textContent = title;
+    c.innerHTML = html;
+    box.classList.add("open");
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  if (passkeyBtn) {
-    passkeyBtn.addEventListener("click", () => {
-      if (!window.PublicKeyCredential) {
-        showToast("আপনার ডিভাইস Passkey/WebAuthn সমর্থন করে না।", "danger");
-        return;
-      }
-      showToast("Biometric / Passkey যাচাইকরণ শুরু হচ্ছে...");
-      // এখানে ভবিষ্যতে js/passkey.js এর WebAuthn কল যুক্ত হবে
-    });
+  function showFeed() {
+    var posts = getPosts();
+    var html =
+      '<textarea id="postArea" rows="3" placeholder="এখানে পোস্ট লিখুন..."></textarea>' +
+      '<button id="doPostBtn" class="btn-gold" type="button">পোস্ট করুন</button>' +
+      '<div id="postList">';
+
+    for (var i = 0; i < posts.length; i++) {
+      html +=
+        '<div class="item-box">' +
+        '<strong style="color:#f5c542;">' +
+        escapeText(posts[i].author) +
+        "</strong>" +
+        '<p style="margin-top:4px;">' +
+        escapeText(posts[i].text) +
+        "</p>" +
+        "</div>";
+    }
+    html += "</div>";
+
+    openPanel("🌐 Social Feed", html);
+
+    var postBtn = document.getElementById("doPostBtn");
+    if (postBtn) {
+      postBtn.onclick = function () {
+        var area = document.getElementById("postArea");
+        if (!area) return;
+        var val = area.value.trim();
+        if (!val) {
+          setBanner("পোস্ট করার আগে কিছু লিখুন।");
+          return;
+        }
+        var current = getPosts();
+        current.unshift({ author: "Mohammed Mahbub Alam", text: val });
+        savePosts(current);
+        setBanner("নতুন পোস্ট সফলভাবে যুক্ত হয়েছে!");
+        showFeed();
+      };
+    }
   }
-}
 
-// =========================================================
-// 5. EMERGENCY SOS & GPS SPOT
-// =========================================================
-function initSOS() {
-  if (!sosHeaderBtn) return;
+  function showRadio() {
+    openPanel(
+      "📻 Radio & TV",
+      '<div class="item-box"><strong>📻 AYNA Global Radio</strong><p style="color:#b8b8b8;font-size:0.84rem;">FM 98.4 • Live Directory</p><br/><button class="btn-gold" type="button" onclick="window.__aynaSelectChannel(\'AYNA Global Radio\')">সিলেক্ট করুন</button></div>' +
+        '<div class="item-box"><strong>📺 AYNA Edu & News TV</strong><p style="color:#b8b8b8;font-size:0.84rem;">HD Stream • Public Info</p><br/><button class="btn-gold" type="button" onclick="window.__aynaSelectChannel(\'AYNA Edu & News TV\')">সিলেক্ট করুন</button></div>'
+    );
+  }
 
-  sosHeaderBtn.addEventListener("click", () => {
-    showToast("জরুরি লোকেশন (GPS) খোঁজা হচ্ছে...", "danger");
+  window.__aynaSelectChannel = function (name) {
+    setBanner("চ্যানেল নির্বাচিত হয়েছে: " + name);
+  };
 
-    getCurrentSpot(
-      (spot) => {
-        console.log("Emergency GPS Spot:", spot);
-        showToast(
-          `লোকেশন পাওয়া গেছে: ${spot.lat}, ${spot.lng}`,
-          "success"
+  function showMarket() {
+    openPanel(
+      "🛍️ Marketplace",
+      '<div class="item-box"><strong>Handcrafted Basket</strong><div class="price">৳450</div><button class="btn-gold" type="button" onclick="window.__aynaBuy(\'Handcrafted Basket - ৳450\')">অর্ডার করুন</button></div>' +
+        '<div class="item-box"><strong>Solar Study Lamp</strong><div class="price">৳1,250</div><button class="btn-gold" type="button" onclick="window.__aynaBuy(\'Solar Study Lamp - ৳1,250\')">অর্ডার করুন</button></div>'
+    );
+  }
+
+  window.__aynaBuy = function (item) {
+    setBanner("অর্ডার রিকোয়েস্ট যুক্ত হয়েছে: " + item);
+  };
+
+  function showAI() {
+    openPanel(
+      "🤖 AYNA AI",
+      '<input id="aiBox" type="text" placeholder="AYNA AI-কে প্রশ্ন লিখুন..." />' +
+        '<button id="aiAskBtn" class="btn-gold" type="button">জানুন</button>' +
+        '<div id="aiOut" class="item-box" style="color:#fff0a8;">AYNA AI প্রস্তুত রয়েছে।</div>'
+    );
+    var askBtn = document.getElementById("aiAskBtn");
+    if (askBtn) {
+      askBtn.onclick = function () {
+        var inp = document.getElementById("aiBox");
+        var out = document.getElementById("aiOut");
+        if (!inp || !out) return;
+        var q = inp.value.trim();
+        out.textContent = q
+          ? 'AYNA AI ("' + q + '"): এই বিষয়ে বিস্তারিত সহায়তা প্রস্তুত।'
+          : "দয়া করে একটি প্রশ্ন লিখুন।";
+        setBanner("AYNA AI উত্তর তৈরি করেছে।");
+      };
+    }
+  }
+
+  function showGPS() {
+    openPanel("🧭 GPS & Alert", '<p style="color:#fff0a8;">GPS লোকেশন যাচাই করা হচ্ছে...</p>');
+    if (!navigator.geolocation) {
+      openPanel("🧭 GPS & Alert", '<p style="color:#ff8a80;">এই ডিভাইসে GPS সমর্থিত নয়।</p>');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = pos.coords.latitude.toFixed(6);
+        var lng = pos.coords.longitude.toFixed(6);
+        setBanner("GPS পাওয়া গেছে: " + lat + ", " + lng);
+        openPanel(
+          "🧭 GPS & Alert",
+          '<div class="item-box"><p><strong>Latitude:</strong> ' +
+            lat +
+            "</p><p><strong>Longitude:</strong> " +
+            lng +
+            "</p></div>"
         );
       },
-      (errMessage) => {
-        showToast(errMessage, "danger");
+      function () {
+        setBanner("লোকেশন অনুমতি দেওয়া হয়নি বা পাওয়া যায়নি।");
+        openPanel(
+          "🧭 GPS & Alert",
+          '<p style="color:#ff8a80;">লোকেশন অনুমতি দিন অথবা ফোনের Location চালু করুন।</p>'
+        );
       }
     );
+  }
+
+  function handleFeature(key) {
+    setBanner("ফিচার খোলা হয়েছে: " + key.toUpperCase());
+    if (key === "feed") showFeed();
+    else if (key === "radio") showRadio();
+    else if (key === "market") showMarket();
+    else if (key === "ai") showAI();
+    else if (key === "gps") showGPS();
+    else {
+      openPanel(
+        "AYNA BOOK — " + key.toUpperCase(),
+        '<div class="item-box"><p>' + key.toUpperCase() + " মডিউল সক্রিয় রয়েছে।</p></div>"
+      );
+    }
+  }
+
+  function escapeText(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var closeBtn = document.getElementById("closePanelBtn");
+    if (closeBtn) {
+      closeBtn.onclick = function () {
+        var box = document.getElementById("panelBox");
+        if (box) box.classList.remove("open");
+        setBanner("প্যানেল বন্ধ করা হয়েছে।");
+      };
+    }
+
+    var loginBtn = document.getElementById("loginBtn");
+    if (loginBtn) {
+      loginBtn.onclick = function () {
+        setBanner("LOGIN বাটন ক্লিক কাজ করছে — Firebase Auth যুক্ত করার জন্য প্রস্তুত।");
+        openPanel("LOGIN", '<input type="email" placeholder="Email" /><input type="password" placeholder="Password" /><button class="btn-gold" type="button" onclick="alert(\'Login form ready\')">Continue</button>');
+      };
+    }
+
+    var regBtn = document.getElementById("registerBtn");
+    if (regBtn) {
+      regBtn.onclick = function () {
+        setBanner("REGISTER বাটন ক্লিক কাজ করছে।");
+        openPanel("REGISTER", '<input type="text" placeholder="Full Name" /><input type="email" placeholder="Email" /><button class="btn-gold" type="button" onclick="alert(\'Register form ready\')">Create Account</button>');
+      };
+    }
+
+    var passkeyBtn = document.getElementById("passkeyBtn");
+    if (passkeyBtn) {
+      passkeyBtn.onclick = function () {
+        setBanner("Passkey / Biometric এন্ট্রি প্রস্তুত।");
+      };
+    }
+
+    var sosBtn = document.getElementById("sosBtn");
+    if (sosBtn) {
+      sosBtn.onclick = function () {
+        showGPS();
+      };
+    }
+
+    var langSelect = document.getElementById("langSelect");
+    if (langSelect) {
+      langSelect.onchange = function () {
+        setBanner("ভাষা নির্বাচিত: " + langSelect.value.toUpperCase());
+      };
+    }
+
+    var featButtons = document.querySelectorAll(".feat");
+    for (var i = 0; i < featButtons.length; i++) {
+      featButtons[i].onclick = function () {
+        var k = this.getAttribute("data-feat");
+        handleFeature(k);
+      };
+    }
+
+    var navButtons = document.querySelectorAll(".b-btn");
+    for (var j = 0; j < navButtons.length; j++) {
+      navButtons[j].onclick = function () {
+        for (var x = 0; x < navButtons.length; x++) {
+          navButtons[x].classList.remove("active");
+        }
+        this.classList.add("active");
+        var navKey = this.getAttribute("data-nav");
+        handleFeature(navKey);
+      };
+    }
+
+    showFeed();
   });
-}
-
-// =========================================================
-// 6. BOTTOM NAVIGATION ACTIVE STATE
-// =========================================================
-function initNavigation() {
-  navItems.forEach((item) => {
-    item.addEventListener("click", () => {
-      navItems.forEach((nav) => nav.classList.remove("active"));
-      item.classList.add("active");
-    });
-  });
-}
-
-// =========================================================
-// 7. OFFLINE / ONLINE MONITOR (LOW-DATA SUPPORT)
-// =========================================================
-function initNetworkMonitor() {
-  window.addEventListener("offline", () => {
-    showToast("আপনি এখন অফলাইনে আছেন। Cached কনটেন্ট ব্যবহার হবে।", "danger");
-  });
-
-  window.addEventListener("online", () => {
-    showToast("ইন্টারনেট সংযোগ ফিরে এসেছে!", "success");
-  });
-}
-
-// =========================================================
-// 8. INITIALIZE AYNA BOOK APP
-// =========================================================
-function initApp() {
-  initCardSpotlight();
-  initLanguage();
-  initAuthButtons();
-  initSOS();
-  initNavigation();
-  initNetworkMonitor();
-  console.log("AYNA BOOK App Initialized Successfully.");
-}
-
-document.addEventListener("DOMContentLoaded", initApp);
+})();
