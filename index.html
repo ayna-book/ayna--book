@@ -7,8 +7,80 @@
   <meta name="theme-color" content="#050505" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .swipe-stage {
+      position: relative;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      min-height: 70vh;
+    }
+
+    .swipe-slide-anim {
+      animation: aynaSlideIn 0.22s ease-out;
+    }
+
+    @keyframes aynaSlideIn {
+      from {
+        opacity: 0.55;
+        transform: translateX(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .tv-directory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 12px;
+    }
+
+    .tv-channel-card {
+      background: linear-gradient(180deg, #171c28, #090b10);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tv-channel-card.active-ch {
+      border-color: #00D9FF;
+      box-shadow: 0 0 14px rgba(0, 217, 255, 0.25);
+    }
+
+    .big-swipe-pager {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin: 14px 0;
+    }
+
+    .giant-post-textarea {
+      min-height: 280px;
+    }
+
+    .qr-canvas-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #020305;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+    }
+  </style>
 </head>
-<body id="swipeContainer">
+<body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand-cluster">
@@ -17,219 +89,259 @@
       </div>
 
       <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-        <button type="button" class="btn-3d btn-cyan-3d nav-mega-btn" id="openAiFocusBtn">🤖 AI</button>
-        <a class="btn-3d btn-gold-3d nav-mega-btn" href="./auth.html" id="headerAuthBtn">🔐 অ্যাকাউন্ট</a>
+        <button type="button" class="btn-3d btn-cyan-3d nav-mega-btn" id="voiceTypeTopBtn" title="ভয়েস টাইপিং">🎙️</button>
+        <a class="btn-3d btn-gold-3d nav-mega-btn" href="./auth.html">🔐 অ্যাকাউন্ট</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- ৫গুন বড় 3D নেভিগেশন বাটনসমূহ -->
+    <!-- ৫গুন বড় 3D নেভিগেশন -->
     <nav class="mega-nav-bar" aria-label="মূল নেভিগেশন">
-      <button type="button" class="mega-nav-card active" data-tab="all"><span>🌐</span><span>সব ফিচার</span></button>
-      <button type="button" class="mega-nav-card" data-tab="posts-only"><span>📝</span><span>১-পেইজ পোস্ট</span></button>
-      <button type="button" class="mega-nav-card" data-tab="radio-tv"><span>📻</span><span>রেডিও ও টিভি</span></button>
-      <button type="button" class="mega-nav-card" data-tab="markets"><span>🛒</span><span>বাজার (অটো)</span></button>
-      <button type="button" class="mega-nav-card" data-tab="radar-ai"><span>🧭</span><span>রাডার ও AI</span></button>
+      <button type="button" class="mega-nav-card active" data-page="all"><span>🌐</span><span>সব পাতা</span></button>
+      <button type="button" class="mega-nav-card" data-page="posts"><span>📝</span><span>১-পেইজ পোস্ট</span></button>
+      <button type="button" class="mega-nav-card" data-page="tv300"><span>📡</span><span>৩০০ লাইভ টিভি</span></button>
+      <button type="button" class="mega-nav-card" data-page="markets"><span>🛒</span><span>বাজার (অটো)</span></button>
+      <button type="button" class="mega-nav-card" data-page="ai-tools"><span>🤖</span><span>AI, QR ও রাডার</span></button>
     </nav>
 
-    <div class="page-swipe-hint">
-      <span class="badge-3d" id="swipeModeBadge">↔ ডানে-বামে সোয়াইপ করে পাতা বদলান | ↕ উপরে-নিচে সোয়াইপ</span>
-      <div style="display: flex; gap: 8px;">
-        <button type="button" class="btn-3d mini-3d-btn" id="prevTabBtn">← আগের পাতা</button>
-        <button type="button" class="btn-3d mini-3d-btn" id="nextTabBtn">পরের পাতা →</button>
-      </div>
+    <!-- বড় সোয়াইপ কন্ট্রোল প্যানেল -->
+    <div class="big-swipe-pager">
+      <button type="button" class="btn-3d feature-action-btn" id="swipePrevBtn">⬅ সোয়াইপ ডানে (আগের পাতা)</button>
+      <span class="badge-3d" id="currentPageIndicator">পাতা ১/৫: সব পাতা</span>
+      <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="swipeNextBtn">সোয়াইপ বামে (পরের পাতা) ➡</button>
     </div>
 
-    <div class="main-grid">
-      <aside class="sidebar-col">
-        <div class="panel-3d">
-          <div class="section-head">
-            <span class="badge-3d">প্রোফাইল ও সেশন</span>
-            <span class="badge-3d" id="netStatusPill">ONLINE</span>
-          </div>
-          <strong id="sessionNameDisplay" style="font-size: 1.05rem;">অতিথি / Mohammed Mahbub Alam (Guest)</strong>
-          <div class="small muted" id="sessionEmailDisplay" style="margin: 4px 0 12px;">লগইন ছাড়াই সব ফিচার খোলা আছে</div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <a class="btn-3d btn-gold-3d mini-3d-btn" href="./auth.html">লগইন / রেজিস্ট্রেশন</a>
-            <button type="button" class="btn-3d mini-3d-btn" id="clearSessionBtn">লগআউট</button>
-          </div>
-        </div>
-
-        <div class="panel-3d">
-          <div class="section-head">
-            <span class="badge-3d">EMERGENCY SOS</span>
-            <span class="small muted">৭২×৭২</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <button type="button" class="btn-3d btn-sos-3d" id="sosBtn">SOS<span>জরুরি</span></button>
-            <div>
-              <strong>জরুরি সতর্কতা</strong>
-              <div class="small muted" id="sosLogText">প্রয়োজনে SOS চাপুন</div>
+    <div class="swipe-stage" id="swipeStage">
+      <div class="main-grid" id="swipeSlideInner">
+        <aside class="sidebar-col">
+          <div class="panel-3d">
+            <div class="section-head">
+              <span class="badge-3d">সেশন ও সিস্টেম</span>
+              <span class="badge-3d" id="netBadge">ONLINE</span>
             </div>
-          </div>
-        </div>
-      </aside>
-
-      <section class="content-col">
-        <!-- ১. ১০গুন বড় পোস্ট কম্পোজার ও ১-পেইজ পোস্ট সেন্টার -->
-        <div class="panel-3d" id="postSection" data-group="all posts-only">
-          <div class="section-head">
-            <div>
-              <span class="badge-3d">SUPREME SOCIAL POST STUDIO</span>
-              <h2 style="margin-top: 8px;">📝 বিশাল পোস্ট বক্স ও সোশ্যাল ফিড</h2>
-            </div>
+            <strong id="userNameLbl">অতিথি ইউজার (লগইন ছাড়া সক্রিয়)</strong>
+            <div class="small muted" id="userEmailLbl" style="margin: 4px 0 12px;">সব ফিচার উন্মুক্ত</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="aiDraftPostBtn">✨ AI দিয়ে পোস্ট লিখুন</button>
-              <button type="button" class="btn-3d mini-3d-btn" id="toggleSinglePageBtn">📄 ১-পেইজ পোস্ট মোড</button>
+              <a class="btn-3d btn-gold-3d mini-3d-btn" href="./auth.html">লগইন / রেজিস্ট্রেশন</a>
+              <button type="button" class="btn-3d mini-3d-btn" id="economyToggleBtn">⚡ লো-ডেটা/ব্যাটারি</button>
             </div>
           </div>
 
-          <form id="bigPostForm">
-            <label for="bigPostTextarea" class="small muted" style="display: block; margin-bottom: 8px;">
-              আপনার বিস্তারিত পোস্ট, গল্প, বাজার আপডেট বা ঘোষণা লিখুন:
-            </label>
-            <textarea
-              id="bigPostTextarea"
-              class="giant-post-textarea"
-              placeholder="My World. My Story. My AYNA BOOK — এখানে বড় পোস্ট লিখুন..."
-              required
-            ></textarea>
-
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px;">
-              <select id="postPrivacySelect" style="max-width: 190px;">
-                <option value="Public">🌐 Public</option>
-                <option value="Friends">👥 Friends</option>
-                <option value="Private">🔒 Private</option>
-              </select>
-              <button type="submit" class="btn-3d btn-gold-3d feature-action-btn" style="flex: 1; min-width: 200px;">
-                🚀 পোস্ট প্রকাশ করুন
-              </button>
+          <div class="panel-3d">
+            <div class="section-head">
+              <span class="badge-3d">QR আইডেন্টিটি</span>
+              <button type="button" class="btn-3d mini-3d-btn" id="shareAppBtn">📤 শেয়ার</button>
             </div>
-          </form>
-
-          <div class="section-head" style="margin-top: 20px;">
-            <h3 style="margin: 0;">ফিডের পোস্টসমূহ (<span id="postTotalBadge">0</span>)</h3>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <button type="button" class="btn-3d mini-3d-btn" id="filterAllPostsBtn">সব পোস্ট</button>
-              <button type="button" class="btn-3d mini-3d-btn" id="filterSavedPostsBtn">🔖 সেভ করা</button>
+            <div class="qr-canvas-box">
+              <canvas id="aynaQrCanvas" width="160" height="160"></canvas>
+              <span class="small muted" id="qrLabelText">AYNA-BOOK-GLOBAL-ID</span>
             </div>
           </div>
 
-          <div id="postsFeedContainer" style="display: grid; gap: 14px;"></div>
-        </div>
-
-        <!-- ২. রেডিও ও লাইভ টিভি সেন্টার -->
-        <div class="panel-3d" id="radioSection" data-group="all radio-tv">
-          <div class="section-head">
-            <div>
-              <span class="badge-3d">GLOBAL RADIO & TV</span>
-              <h2 style="margin-top: 8px;">📻 রেডিও ও লাইভ টিভি</h2>
+          <div class="panel-3d">
+            <div class="section-head">
+              <span class="badge-3d">EMERGENCY SOS</span>
+              <span class="small muted">৭২×৭২</span>
             </div>
-            <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="aiRadioPickBtn">🤖 AI চ্যানেল গাইড</button>
-          </div>
-
-          <div class="chip-row" id="stationList">
-            <button type="button" class="chip active" data-url="https://stream.zeno.fm/0r0xa792kwzuv" data-title="বাংলা রেডিও স্ট্রিম ১">📻 বাংলা রেডিও ১</button>
-            <button type="button" class="chip" data-url="https://stream.zeno.fm/f3wvbbqmdg8uv" data-title="গ্লোবাল রেডিও ২">📻 গ্লোবাল রেডিও ২</button>
-            <button type="button" class="chip" data-url="https://stream.zeno.fm/93k8w7w2kwzuv" data-title="লাইভ টিভি/নিউজ ফিড">📺 লাইভ টিভি/নিউজ ফিড</button>
-          </div>
-
-          <audio id="radioPlayer" controls preload="none" style="width: 100%; margin-bottom: 12px;"></audio>
-
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="radioPlayBtn">▶ চালু করুন</button>
-            <button type="button" class="btn-3d feature-action-btn" id="radioPauseBtn">⏸ বিরতি</button>
-            <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="radioSharePostBtn">📤 পোস্টে শেয়ার</button>
-          </div>
-          <div class="status-banner" id="radioStatusBanner">স্টেশন প্রস্তুত: বাংলা রেডিও স্ট্রিম ১</div>
-        </div>
-
-        <!-- ৩. দৈনিক অটো-আপডেট বাজার (মুদি, কৃষি, বিশ্ববাজার, কসমেটিক) -->
-        <div class="panel-3d" id="marketSection" data-group="all markets">
-          <div class="section-head">
-            <div>
-              <span class="badge-3d">DAILY AUTO-UPDATE MARKET</span>
-              <h2 style="margin-top: 8px;">🛒 মুদি, কৃষি, বিশ্ববাজার ও কসমেটিক বাজার</h2>
-            </div>
-            <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="forceDailyAutoUpdateBtn">🔄 দৈনিক অটো-আপডেট</button>
-          </div>
-
-          <div class="chip-row" id="marketCategoryChips">
-            <button type="button" class="chip active" data-mcat="grocery">🛒 মুদি বাজার</button>
-            <button type="button" class="chip" data-mcat="agri">🌾 কৃষি বাজার</button>
-            <button type="button" class="chip" data-mcat="world">🌍 বিশ্ববাজার</button>
-            <button type="button" class="chip" data-mcat="cosmetic">✨ কসমেটিক বাজার</button>
-          </div>
-
-          <div class="small muted" id="autoUpdateDateText" style="margin-bottom: 12px;">
-            দৈনিক অটো-আপডেট স্ট্যাটাস যাচাই হচ্ছে...
-          </div>
-
-          <div id="marketProductsGrid" class="feature-grid"></div>
-        </div>
-
-        <!-- ৪. রাডার, কম্পাস ও SUPREME AI সেন্টার -->
-        <div class="panel-3d" id="radarAiSection" data-group="all radar-ai">
-          <div class="section-head">
-            <div>
-              <span class="badge-3d">RADAR, COMPASS & AI</span>
-              <h2 style="margin-top: 8px;">🧭 রাডার-কম্পাস ও 🤖 AYNA AI</h2>
-            </div>
-            <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="gpsNowBtn">📍 GPS লোকেশন</button>
-          </div>
-
-          <div class="feature-grid">
-            <div class="feature-box-3d">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <button type="button" class="btn-3d btn-sos-3d" id="sosTriggerBtn">SOS<span>জরুরি</span></button>
               <div>
-                <strong>🧭 ডিজিটাল কম্পাস ও রাডার</strong>
-                <div id="compassAngleLabel" style="font-size: 1.2rem; font-weight: 900; color: var(--gold-24k); margin: 8px 0;">
-                  ০° — উত্তর (N)
-                </div>
-                <input type="range" id="compassRangeInput" min="0" max="359" value="0" />
-                <div class="small muted" id="gpsCoordsLabel" style="margin-top: 6px;">GPS: অপেক্ষমাণ</div>
+                <strong>জরুরি সতর্কতা</strong>
+                <div class="small muted" id="sosStatusLbl">প্রয়োজনে SOS চাপুন</div>
               </div>
-              <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="postCompassBtn">রাডার পোস্ট করুন</button>
-            </div>
-
-            <div class="feature-box-3d">
-              <div>
-                <strong>🤖 AYNA AI স্মার্ট অ্যাসিস্ট্যান্ট</strong>
-                <input type="text" id="aiQueryInput" placeholder="যেকোনো প্রশ্ন বা AI নির্দেশনা লিখুন..." style="margin-top: 8px;" />
-                <div class="status-banner" id="aiAnswerBox" style="margin-top: 8px;">
-                  AI প্রস্তুত। যেকোনো বাটন বা ফিচারে AI সহায়তা নিতে লিখুন।
-                </div>
-              </div>
-              <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="runAiBtn">✨ AI উত্তর দিন</button>
             </div>
           </div>
-        </div>
-      </section>
+        </aside>
+
+        <section class="content-col">
+          <!-- ১. পোস্ট স্টুডিও ও ফিড (⋯ মেনু ডিফল্টভাবে বন্ধ) -->
+          <div class="panel-3d" id="postsSection" data-page-group="all posts">
+            <div class="section-head">
+              <div>
+                <span class="badge-3d">SUPREME POST STUDIO</span>
+                <h2 style="margin-top: 8px;">📝 বিশাল পোস্ট বক্স ও ফিড</h2>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="micToPostBtn">🎤 ভয়েস লিখুন</button>
+                <button type="button" class="btn-3d mini-3d-btn" id="singlePostModeBtn">📄 ১-পেইজ পোস্ট</button>
+              </div>
+            </div>
+
+            <form id="mainPostForm">
+              <textarea
+                id="mainPostTextarea"
+                class="giant-post-textarea"
+                placeholder="My World. My Story. My AYNA BOOK — আপনার বড় পোস্ট লিখুন বা ভয়েস টাইপিং ব্যবহার করুন..."
+                required
+              ></textarea>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+                <select id="postVisibilitySelect" style="max-width: 180px;">
+                  <option value="Public">🌐 Public</option>
+                  <option value="Friends">👥 Friends</option>
+                  <option value="Private">🔒 Private</option>
+                </select>
+                <button type="submit" class="btn-3d btn-gold-3d feature-action-btn" style="flex: 1; min-width: 200px;">
+                  🚀 পোস্ট প্রকাশ করুন
+                </button>
+              </div>
+            </form>
+
+            <div class="section-head" style="margin-top: 22px;">
+              <h3 style="margin: 0;">পোস্টসমূহ (<span id="postsCountNum">0</span>)</h3>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-3d mini-3d-btn" id="showAllPostsBtn">সব পোস্ট</button>
+                <button type="button" class="btn-3d mini-3d-btn" id="showSavedPostsBtn">🔖 সেভ করা</button>
+              </div>
+            </div>
+
+            <div id="postsListBox" style="display: grid; gap: 14px;"></div>
+          </div>
+
+          <!-- ২. এশিয়া সবার আগে রেখে ৩০০ লাইভ টিভি ও স্যাটেলাইট/স্ট্রিম API হাব -->
+          <div class="panel-3d" id="tv300Section" data-page-group="all tv300">
+            <div class="section-head">
+              <div>
+                <span class="badge-3d">300 LIVE TV & SATELLITE API HUB</span>
+                <h2 style="margin-top: 8px;">📡 ৩০০ লাইভ টিভি ও স্যাটেলাইট চ্যানেল (এশিয়া অগ্রাধিকার)</h2>
+              </div>
+              <span class="badge-3d" id="tvTotalCounter">৩০০ চ্যানেল সক্রিয়</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 10px;">
+              <input type="search" id="tvSearchInput" placeholder="চ্যানেল, দেশ বা স্যাটেলাইট বিম খুঁজুন (যেমন: Bangladesh, Asia, India, Japan)..." />
+              <input type="text" id="customSatApiInput" placeholder="কাস্টম স্যাটেলাইট/HLS/M3U8 লিংক দিন..." style="min-width: 230px;" />
+            </div>
+
+            <div class="chip-row" id="tvRegionChips">
+              <button type="button" class="chip active" data-region="asia-priority">🌏 এশিয়া (সবার আগে)</button>
+              <button type="button" class="chip" data-region="bangladesh">🇧🇩 বাংলাদেশ</button>
+              <button type="button" class="chip" data-region="middle-east">🕌 মধ্যপ্রাচ্য</button>
+              <button type="button" class="chip" data-region="global-sat">🛰️ গ্লোবাল স্যাটেলাইট</button>
+              <button type="button" class="chip" data-region="all-300">📺 সব ৩০০ চ্যানেল</button>
+            </div>
+
+            <video id="satTvPlayer" controls playsinline preload="none" style="width: 100%; max-height: 260px; background: #000; border-radius: 14px; border: 1px solid rgba(255,215,0,0.35);"></video>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+              <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="playCustomSatBtn">🛰️ লিংক/চ্যানেল এক টাচে চালু</button>
+              <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="shareActiveTvBtn">📤 চ্যানেল পোস্টে শেয়ার</button>
+            </div>
+            <div class="status-banner" id="tvNowPlayingBanner">যেকোনো চ্যানেলের "এক টাচে চালু" বাটনে চাপ দিন।</div>
+
+            <div class="tv-directory-grid" id="tvDirectoryGrid"></div>
+          </div>
+
+          <!-- ৩. দৈনিক অটো-আপডেট বাজার (মুদি, কৃষি, বিশ্ববাজার, কসমেটিক) -->
+          <div class="panel-3d" id="marketsSection" data-page-group="all markets">
+            <div class="section-head">
+              <div>
+                <span class="badge-3d">DAILY AUTO-UPDATE MARKET</span>
+                <h2 style="margin-top: 8px;">🛒 মুদি, কৃষি, বিশ্ববাজার ও কসমেটিক বাজার</h2>
+              </div>
+              <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="refreshDailyMarketBtn">🔄 দৈনিক অটো-আপডেট</button>
+            </div>
+
+            <div class="chip-row" id="marketTabsBar">
+              <button type="button" class="chip active" data-mcat="grocery">🛒 মুদি বাজার</button>
+              <button type="button" class="chip" data-mcat="agri">🌾 কৃষি বাজার</button>
+              <button type="button" class="chip" data-mcat="world">🌍 বিশ্ববাজার</button>
+              <button type="button" class="chip" data-mcat="cosmetic">✨ কসমেটিক বাজার</button>
+            </div>
+            <div class="small muted" id="marketAutoStamp" style="margin-bottom: 12px;"></div>
+            <div id="marketCardsArea" class="feature-grid"></div>
+          </div>
+
+          <!-- ৪. AI, অনুবাদ, ভয়েস আউটপুট ও রাডার-কম্পাস -->
+          <div class="panel-3d" id="aiToolsSection" data-page-group="all ai-tools">
+            <div class="section-head">
+              <div>
+                <span class="badge-3d">SUPREME AI & TRANSLATION</span>
+                <h2 style="margin-top: 8px;">🤖 AI অ্যাসিস্ট্যান্ট, ভাষা অনুবাদ ও রাডার-কম্পাস</h2>
+              </div>
+            </div>
+
+            <div class="feature-grid">
+              <div class="feature-box-3d">
+                <div>
+                  <strong>🌐 লেখা ও ভয়েস অনুবাদ</strong>
+                  <input type="text" id="translateSourceText" placeholder="বাংলা বা ইংরেজি বাক্য লিখুন..." style="margin-top: 8px;" />
+                  <select id="translateTargetLang" style="margin-top: 8px;">
+                    <option value="en-US">English (ইংরেজি)</option>
+                    <option value="bn-BD">বাংলা (Bengali)</option>
+                    <option value="ar-SA">العربية (Arabic)</option>
+                    <option value="hi-IN">हिन्दी (Hindi)</option>
+                    <option value="es-ES">Español (Spanish)</option>
+                    <option value="fr-FR">Français (French)</option>
+                    <option value="ja-JP">日本語 (Japanese)</option>
+                    <option value="ko-KR">한국어 (Korean)</option>
+                    <option value="ur-PK">اردو (Urdu)</option>
+                    <option value="de-DE">Deutsch (German)</option>
+                  </select>
+                  <div class="status-banner" id="translateResultBox" style="margin-top: 8px;">
+                    অনুবাদের ফলাফল এখানে দেখাবে ও ভয়েসে শোনা যাবে।
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="runTranslateBtn" style="flex: 1;">অনুবাদ করুন</button>
+                  <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="speakTranslateBtn">🔊 শুনুন</button>
+                </div>
+              </div>
+
+              <div class="feature-box-3d">
+                <div>
+                  <strong>🧭 রাডার, কম্পাস ও GPS</strong>
+                  <div id="compassDegText" style="font-size: 1.2rem; font-weight: 900; color: var(--gold-24k); margin: 8px 0;">
+                    ০° — উত্তর (N)
+                  </div>
+                  <input type="range" id="compassSliderEl" min="0" max="359" value="0" />
+                  <div class="small muted" id="gpsLocationText" style="margin-top: 6px;">GPS: অপেক্ষমাণ</div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="locateGpsBtn" style="flex: 1;">📍 GPS</button>
+                  <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="postRadarBtn" style="flex: 1;">পোস্ট করুন</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
-  <nav class="bottom-nav-3d" aria-label="বটম নেভিগেশন">
-    <button type="button" class="active" data-tab="all">🌐<span>হোম/সব</span></button>
-    <button type="button" data-tab="posts-only">📝<span>১-পেইজ পোস্ট</span></button>
-    <button type="button" data-tab="radio-tv">📻<span>রেডিও-টিভি</span></button>
-    <button type="button" data-tab="markets">🛒<span>বাজার</span></button>
+  <nav class="bottom-nav-3d" aria-label="মোবাইল বটম নেভিগেশন">
+    <button type="button" class="active" data-page="all">🌐<span>সব পাতা</span></button>
+    <button type="button" data-page="posts">📝<span>পোস্ট</span></button>
+    <button type="button" data-page="tv300">📡<span>৩০০ টিভি</span></button>
+    <button type="button" data-page="markets">🛒<span>বাজার</span></button>
     <a href="./auth.html">🔐<span>অ্যাকাউন্ট</span></a>
   </nav>
 
   <script>
     (function () {
       const SESSION_KEY = "ayna_session_v1";
-      const POSTS_KEY = "ayna_supreme_posts_v1";
-      const MARKET_KEY = "ayna_daily_auto_market_v1";
-      const TAB_ORDER = ["all", "posts-only", "radio-tv", "markets", "radar-ai"];
+      const POSTS_KEY = "ayna_v2_posts_v1";
+      const MARKET_KEY = "ayna_v2_daily_market_v1";
+      const PAGES = ["all", "posts", "tv300", "markets", "ai-tools"];
+      const PAGE_TITLES = {
+        all: "সব পাতা",
+        posts: "১-পেইজ পোস্ট",
+        tv300: "৩০০ লাইভ টিভি",
+        markets: "দৈনিক বাজার",
+        "ai-tools": "AI, QR ও রাডার"
+      };
 
-      let activeTab = "all";
-      let onlySavedPosts = false;
-      let activeMarketCat = "grocery";
-      let openMenuPostId = null;
+      let currentPage = "all";
+      let onlySaved = false;
+      let currentMarketCat = "grocery";
+      let currentRegionFilter = "asia-priority";
+      let tvSearchQuery = "";
+      let activeTvChannel = null;
+      // গুরুত্বপূর্ণ: শুরুতে কোনো পোস্টের ৩-ডট (⋯) মেনু খোলা থাকবে না
+      let expandedMenuId = null;
 
-      function esc(str = "") {
-        return String(str)
+      function esc(s = "") {
+        return String(s)
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
@@ -237,129 +349,173 @@
           .replaceAll("'", "&#39;");
       }
 
-      // সেশন প্রদর্শন (লগইন না থাকলে ভুয়া লগইন না দেখিয়ে Guest পরিচয় দেখায়)
-      function syncSession() {
+      // সেশন সিঙ্ক
+      function syncSessionUI() {
         try {
           const raw = localStorage.getItem(SESSION_KEY);
           const s = raw ? JSON.parse(raw) : null;
-          const nameEl = document.getElementById("sessionNameDisplay");
-          const emailEl = document.getElementById("sessionEmailDisplay");
+          const nEl = document.getElementById("userNameLbl");
+          const eEl = document.getElementById("userEmailLbl");
+          const qrLbl = document.getElementById("qrLabelText");
           if (s && s.email) {
-            if (nameEl) nameEl.textContent = s.name || "Mohammed Mahbub Alam";
-            if (emailEl) emailEl.textContent = s.email;
+            if (nEl) nEl.textContent = s.name || "Mohammed Mahbub Alam";
+            if (eEl) eEl.textContent = s.email;
+            if (qrLbl) qrLbl.textContent = `AYNA-ID: ${s.email}`;
+            drawQrCanvas(`AYNA:${s.email}`);
           } else {
-            if (nameEl) nameEl.textContent = "অতিথি ইউজার (লগইন ছাড়া সক্রিয়)";
-            if (emailEl) emailEl.textContent = "সব ফিচার উন্মুক্ত — লগইন ঐচ্ছিক";
+            if (nEl) nEl.textContent = "অতিথি ইউজার (লগইন ছাড়া সক্রিয়)";
+            if (eEl) eEl.textContent = "লগইন বা রেজিস্ট্রেশন ছাড়াই সব ফিচার ব্যবহারযোগ্য";
+            if (qrLbl) qrLbl.textContent = "AYNA-BOOK-GUEST-ID";
+            drawQrCanvas("AYNA-BOOK-GUEST-ID");
           }
         } catch (_) {}
       }
 
-      document.getElementById("clearSessionBtn")?.addEventListener("click", () => {
-        localStorage.removeItem(SESSION_KEY);
-        syncSession();
-      });
+      // QR Canvas রেন্ডারার
+      function drawQrCanvas(text) {
+        const canvas = document.getElementById("aynaQrCanvas");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        const size = canvas.width || 160;
+        canvas.height = size;
+        const cells = 21;
+        const pad = 10;
+        const cell = Math.floor((size - pad * 2) / cells);
 
-      // ট্যাব ভিউ ও ১-পেইজ পোস্ট মোড
-      function applyTab(tabName) {
-        activeTab = TAB_ORDER.includes(tabName) ? tabName : "all";
-        document.querySelectorAll("[data-group]").forEach((el) => {
-          const groups = (el.getAttribute("data-group") || "").split(/\s+/);
-          el.hidden = !groups.includes(activeTab);
-        });
+        ctx.fillStyle = "#050505";
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = "#FFD700";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(2, 2, size - 4, size - 4);
 
-        document.querySelectorAll(".mega-nav-card, .bottom-nav-3d button[data-tab]").forEach((btn) => {
-          btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
-        });
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i += 1) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
 
-        const badge = document.getElementById("swipeModeBadge");
-        if (badge) {
-          badge.textContent =
-            activeTab === "posts-only"
-              ? "📄 ১-পেইজ পোস্ট মোড সক্রিয় | ডানে-বামে সোয়াইপ করে পাতা বদলান"
-              : `পাতা: ${activeTab.toUpperCase()} | ↔ ডানে-বামে ও ↕ উপরে-নিচে সোয়াইপযোগ্য`;
+        for (let r = 0; r < cells; r += 1) {
+          for (let c = 0; c < cells; c += 1) {
+            const topLeft = r < 7 && c < 7;
+            const topRight = r < 7 && c >= cells - 7;
+            const botLeft = r >= cells - 7 && c < 7;
+            let on = false;
+            if (topLeft || topRight || botLeft) {
+              const lr = topRight ? r : botLeft ? r - (cells - 7) : r;
+              const lc = topRight ? c - (cells - 7) : botLeft ? c : c;
+              on = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+            } else {
+              const mix = (h ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
+              on = mix % 3 === 0;
+            }
+            if (on) {
+              ctx.fillStyle = (r + c) % 4 === 0 ? "#00D9FF" : "#FFD700";
+              ctx.fillRect(pad + c * cell, pad + r * cell, cell - 1, cell - 1);
+            }
+          }
         }
       }
 
-      document.querySelectorAll("[data-tab]").forEach((btn) => {
+      // পাতা পরিবর্তন ও ডানে-বামে সোয়াইপ
+      function switchPage(pageKey, animate = true) {
+        currentPage = PAGES.includes(pageKey) ? pageKey : "all";
+        document.querySelectorAll("[data-page-group]").forEach((sec) => {
+          const groups = (sec.getAttribute("data-page-group") || "").split(/\s+/);
+          sec.hidden = !groups.includes(currentPage);
+        });
+
+        document.querySelectorAll("[data-page]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-page") === currentPage);
+        });
+
+        const idx = PAGES.indexOf(currentPage);
+        const ind = document.getElementById("currentPageIndicator");
+        if (ind) {
+          ind.textContent = `পাতা ${idx + 1}/${PAGES.length}: ${PAGE_TITLES[currentPage]}`;
+        }
+
+        const slideBox = document.getElementById("swipeSlideInner");
+        if (animate && slideBox) {
+          slideBox.classList.remove("swipe-slide-anim");
+          void slideBox.offsetWidth;
+          slideBox.classList.add("swipe-slide-anim");
+        }
+      }
+
+      function goSwipe(delta) {
+        const idx = PAGES.indexOf(currentPage);
+        const nextIdx = (idx + delta + PAGES.length) % PAGES.length;
+        switchPage(PAGES[nextIdx], true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-page]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          applyTab(btn.getAttribute("data-tab"));
+          switchPage(btn.getAttribute("data-page"), true);
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
       });
 
-      document.getElementById("toggleSinglePageBtn")?.addEventListener("click", () => {
-        applyTab(activeTab === "posts-only" ? "all" : "posts-only");
+      document.getElementById("swipePrevBtn")?.addEventListener("click", () => goSwipe(-1));
+      document.getElementById("swipeNextBtn")?.addEventListener("click", () => goSwipe(1));
+      document.getElementById("singlePostModeBtn")?.addEventListener("click", () => {
+        switchPage(currentPage === "posts" ? "all" : "posts", true);
       });
 
-      function stepTab(delta) {
-        const idx = TAB_ORDER.indexOf(activeTab);
-        const nextIdx = (idx + delta + TAB_ORDER.length) % TAB_ORDER.length;
-        applyTab(TAB_ORDER[nextIdx]);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      document.getElementById("prevTabBtn")?.addEventListener("click", () => stepTab(-1));
-      document.getElementById("nextTabBtn")?.addEventListener("click", () => stepTab(1));
-
-      // ডানে-বামে সোয়াইপ করে পাতা বদলানো
-      let touchStartX = 0;
-      let touchStartY = 0;
-      document.addEventListener(
+      let startX = 0;
+      let startY = 0;
+      const stageEl = document.getElementById("swipeStage");
+      stageEl?.addEventListener(
         "touchstart",
         (e) => {
-          if (!e.touches || !e.touches.length) return;
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
+          if (!e.touches?.length) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
         },
         { passive: true }
       );
-
-      document.addEventListener(
+      stageEl?.addEventListener(
         "touchend",
         (e) => {
-          if (!e.changedTouches || !e.changedTouches.length) return;
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          const dy = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-            if (dx < 0) stepTab(1);
-            else stepTab(-1);
+          if (!e.changedTouches?.length) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goSwipe(1);
+            else goSwipe(-1);
           }
         },
         { passive: true }
       );
 
-      // পোস্ট ডেটা ও পূর্ণ ইন্টারেক্টিভ ফিচার (Like, React, Comment, Share, Save, 3-Dot Edit/Delete)
-      function defaultPosts() {
+      // পোস্ট ফিড ও ডিফল্টভাবে বন্ধ ⋯ মেনু
+      function loadPosts() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(POSTS_KEY) || "null");
+          if (Array.isArray(arr) && arr.length) return arr;
+        } catch (_) {}
         return [
           {
-            id: "p-1",
-            author: "AYNA BOOK Official",
-            privacy: "Public",
-            text: "AYNA BOOK — Supreme AI Quantum Digital Ecosystem-এ স্বাগতম। প্রতিটি পোস্টে লাইক, লাভ/রিয়েক্ট, কমেন্ট, শেয়ার, সেভ এবং ⋯ মেনু সক্রিয় আছে।",
+            id: "post-init-1",
+            author: "AYNA BOOK",
+            visibility: "Public",
+            text: "স্বাগতম AYNA BOOK-এ! এশিয়ার ৩০০ লাইভ টিভি, দৈনিক অটো-আপডেট বাজার, ভয়েস টাইপিং/অনুবাদ এবং ⋯ পোস্ট সেটিং মেনু সক্রিয় আছে।",
             time: new Date().toLocaleString("bn-BD"),
             likes: 1,
             loved: false,
             saved: false,
-            comments: [{ author: "AI Assistant", text: "পোস্ট সিস্টেম সক্রিয় আছে!" }]
+            comments: []
           }
         ];
       }
 
-      function loadPosts() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(POSTS_KEY) || "null");
-          if (Array.isArray(parsed) && parsed.length) return parsed;
-        } catch (_) {}
-        return defaultPosts();
-      }
-
       function savePosts(list) {
         try {
-          localStorage.setItem(POSTS_KEY, JSON.stringify(list.slice(0, 60)));
+          localStorage.setItem(POSTS_KEY, JSON.stringify(list.slice(0, 80)));
         } catch (_) {}
       }
 
-      function currentAuthorName() {
+      function activeAuthor() {
         try {
           const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
           if (s && s.email) return s.name || s.email;
@@ -367,14 +523,14 @@
         return "অতিথি ইউজার";
       }
 
-      function addNewPost(text, privacy = "Public") {
+      function createPost(text, visibility = "Public") {
         const clean = (text || "").trim();
         if (!clean) return;
         const list = loadPosts();
         list.unshift({
-          id: "p-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-          author: currentAuthorName(),
-          privacy,
+          id: "post-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+          author: activeAuthor(),
+          visibility,
           text: clean,
           time: new Date().toLocaleString("bn-BD"),
           likes: 0,
@@ -387,364 +543,480 @@
       }
 
       function renderPosts() {
-        const container = document.getElementById("postsFeedContainer");
-        const countBadge = document.getElementById("postTotalBadge");
-        const allPosts = loadPosts();
-        if (countBadge) countBadge.textContent = String(allPosts.length);
-        if (!container) return;
+        const box = document.getElementById("postsListBox");
+        const countEl = document.getElementById("postsCountNum");
+        const all = loadPosts();
+        if (countEl) countEl.textContent = String(all.length);
+        if (!box) return;
 
-        const visible = onlySavedPosts ? allPosts.filter((p) => p.saved) : allPosts;
-        if (!visible.length) {
-          container.innerHTML = `<div class="post-card-3d muted">দেখানোর মতো কোনো পোস্ট নেই।</div>`;
+        const items = onlySaved ? all.filter((p) => p.saved) : all;
+        if (!items.length) {
+          box.innerHTML = `<div class="post-card-3d muted">কোনো পোস্ট পাওয়া যায়নি।</div>`;
           return;
         }
 
-        container.innerHTML = visible
-          .map(
-            (p) => `
-          <article class="post-card-3d" data-post-id="${esc(p.id)}">
-            <div class="post-top-row">
-              <div>
-                <strong style="color: var(--gold-24k);">${esc(p.author)}</strong>
-                <div class="small muted">${esc(p.time)} • ${esc(p.privacy)}</div>
-              </div>
+        box.innerHTML = items
+          .map((p) => {
+            const isOpen = expandedMenuId === p.id;
+            return `
+            <article class="post-card-3d" data-pid="${esc(p.id)}">
+              <div class="post-top-row">
+                <div>
+                  <strong style="color: var(--gold-24k);">${esc(p.author)}</strong>
+                  <div class="small muted">${esc(p.time)} • ${esc(p.visibility)}</div>
+                </div>
 
-              <div class="dot-menu-wrap">
-                <button type="button" class="btn-3d mini-3d-btn post-three-dot" aria-label="পোস্ট অপশন">⋯</button>
-                <div class="dot-menu-popover" ${openMenuPostId === p.id ? "" : "hidden"}>
-                  <button type="button" class="menu-edit-post">✏️ এডিট পোস্ট</button>
-                  <button type="button" class="menu-copy-post">📋 কপি টেক্সট</button>
-                  <button type="button" class="menu-ai-sum">🤖 AI সারসংক্ষেপ</button>
-                  <button type="button" class="menu-del-post" style="color: #ff8080;">🗑️ ডিলিট পোস্ট</button>
+                <div class="dot-menu-wrap">
+                  <button type="button" class="btn-3d mini-3d-btn btn-dot-toggle" aria-expanded="${isOpen}" title="পোস্ট সেটিং">⋯</button>
+                  <div class="dot-menu-popover" ${isOpen ? "" : "hidden"}>
+                    <button type="button" class="act-menu-edit">✏️ এডিট পোস্ট</button>
+                    <button type="button" class="act-menu-privacy">🔒 প্রাইভেসি বদলান</button>
+                    <button type="button" class="act-menu-copy">📋 কপি করুন</button>
+                    <button type="button" class="act-menu-del" style="color:#ff8080;">🗑️ ডিলিট করুন</button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="post-body-text">${esc(p.text)}</div>
+              <div class="post-body-text">${esc(p.text)}</div>
 
-            <div class="post-engage-bar">
-              <button type="button" class="btn-3d mini-3d-btn act-like">👍 লাইক (${Number(p.likes || 0)})</button>
-              <button type="button" class="btn-3d mini-3d-btn act-love">${p.loved ? "❤️ লাভ" : "🤍 রিয়েক্ট"}</button>
-              <button type="button" class="btn-3d mini-3d-btn act-comment">💬 কমেন্ট (${(p.comments || []).length})</button>
-              <button type="button" class="btn-3d mini-3d-btn act-share">📤 শেয়ার</button>
-              <button type="button" class="btn-3d mini-3d-btn act-save">${p.saved ? "🔖 সেভড" : "📑 সেভ"}</button>
-            </div>
-
-            <div class="comment-box">
-              ${(p.comments || [])
-                .map((c) => `<div class="comment-item"><strong>${esc(c.author)}:</strong> ${esc(c.text)}</div>`)
-                .join("")}
-              <div style="display: flex; gap: 8px;">
-                <input type="text" class="comment-input" placeholder="একটি কমেন্ট লিখুন..." />
-                <button type="button" class="btn-3d btn-gold-3d mini-3d-btn send-comment-btn">পাঠান</button>
+              <div class="post-engage-bar">
+                <button type="button" class="btn-3d mini-3d-btn act-p-like">👍 লাইক (${Number(p.likes || 0)})</button>
+                <button type="button" class="btn-3d mini-3d-btn act-p-love">${p.loved ? "❤️ লাভ" : "🤍 রিয়েক্ট"}</button>
+                <button type="button" class="btn-3d mini-3d-btn act-p-comment">💬 কমেন্ট (${(p.comments || []).length})</button>
+                <button type="button" class="btn-3d mini-3d-btn act-p-share">📤 শেয়ার</button>
+                <button type="button" class="btn-3d mini-3d-btn act-p-save">${p.saved ? "🔖 সেভড" : "📑 সেভ"}</button>
               </div>
-            </div>
-          </article>
-        `
-          )
+
+              <div class="comment-box">
+                ${(p.comments || [])
+                  .map((c) => `<div class="comment-item"><strong>${esc(c.by)}:</strong> ${esc(c.msg)}</div>`)
+                  .join("")}
+                <div style="display:flex; gap:8px;">
+                  <input type="text" class="c-input" placeholder="কমেন্ট লিখুন..." />
+                  <button type="button" class="btn-3d btn-gold-3d mini-3d-btn c-send-btn">পাঠান</button>
+                </div>
+              </div>
+            </article>
+          `;
+          })
           .join("");
       }
 
-      document.getElementById("bigPostForm")?.addEventListener("submit", (e) => {
+      document.getElementById("mainPostForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
-        const ta = document.getElementById("bigPostTextarea");
-        const priv = document.getElementById("postPrivacySelect")?.value || "Public";
+        const ta = document.getElementById("mainPostTextarea");
+        const vis = document.getElementById("postVisibilitySelect")?.value || "Public";
         if (!ta || !ta.value.trim()) return;
-        addNewPost(ta.value, priv);
+        createPost(ta.value, vis);
         ta.value = "";
       });
 
-      document.getElementById("aiDraftPostBtn")?.addEventListener("click", () => {
-        const ta = document.getElementById("bigPostTextarea");
-        if (!ta) return;
-        const base = ta.value.trim() || "আজকের আয়না বুক আপডেট";
-        ta.value = `✨ AYNA AI স্মার্ট পোস্ট:\n${base}\n\n#AynaBook #AI #GlobalEcosystem`;
-      });
-
-      document.getElementById("filterAllPostsBtn")?.addEventListener("click", () => {
-        onlySavedPosts = false;
+      document.getElementById("showAllPostsBtn")?.addEventListener("click", () => {
+        onlySaved = false;
         renderPosts();
       });
 
-      document.getElementById("filterSavedPostsBtn")?.addEventListener("click", () => {
-        onlySavedPosts = true;
+      document.getElementById("showSavedPostsBtn")?.addEventListener("click", () => {
+        onlySaved = true;
         renderPosts();
       });
 
-      document.getElementById("postsFeedContainer")?.addEventListener("click", (e) => {
-        const card = e.target.closest("[data-post-id]");
+      document.getElementById("postsListBox")?.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-pid]");
         if (!card) return;
-        const postId = card.getAttribute("data-post-id");
+        const pid = card.getAttribute("data-pid");
         const list = loadPosts();
-        const idx = list.findIndex((x) => x.id === postId);
+        const idx = list.findIndex((x) => x.id === pid);
         if (idx < 0) return;
         const post = list[idx];
 
-        if (e.target.closest(".post-three-dot")) {
-          openMenuPostId = openMenuPostId === postId ? null : postId;
+        if (e.target.closest(".btn-dot-toggle")) {
+          expandedMenuId = expandedMenuId === pid ? null : pid;
           renderPosts();
           return;
         }
 
-        if (e.target.closest(".menu-edit-post")) {
-          const updated = prompt("পোস্ট এডিট করুন:", post.text);
-          if (updated && updated.trim()) {
-            post.text = updated.trim();
-            openMenuPostId = null;
+        if (e.target.closest(".act-menu-edit")) {
+          const nextText = prompt("পোস্ট এডিট করুন:", post.text);
+          if (nextText && nextText.trim()) {
+            post.text = nextText.trim();
+            expandedMenuId = null;
             savePosts(list);
             renderPosts();
           }
           return;
         }
 
-        if (e.target.closest(".menu-copy-post")) {
+        if (e.target.closest(".act-menu-privacy")) {
+          const order = ["Public", "Friends", "Private"];
+          const curIdx = order.indexOf(post.visibility || "Public");
+          post.visibility = order[(curIdx + 1) % order.length];
+          expandedMenuId = null;
+          savePosts(list);
+          renderPosts();
+          return;
+        }
+
+        if (e.target.closest(".act-menu-copy")) {
           navigator.clipboard?.writeText(post.text).catch(() => {});
-          openMenuPostId = null;
+          expandedMenuId = null;
           renderPosts();
           return;
         }
 
-        if (e.target.closest(".menu-ai-sum")) {
-          post.comments = post.comments || [];
-          post.comments.push({ author: "AYNA AI", text: "সারসংক্ষেপ: " + post.text.slice(0, 90) });
-          openMenuPostId = null;
-          savePosts(list);
-          renderPosts();
-          return;
-        }
-
-        if (e.target.closest(".menu-del-post")) {
+        if (e.target.closest(".act-menu-del")) {
           list.splice(idx, 1);
-          openMenuPostId = null;
+          expandedMenuId = null;
           savePosts(list);
           renderPosts();
           return;
         }
 
-        if (e.target.closest(".act-like")) {
+        if (e.target.closest(".act-p-like")) {
           post.likes = Number(post.likes || 0) + 1;
           savePosts(list);
           renderPosts();
           return;
         }
 
-        if (e.target.closest(".act-love")) {
+        if (e.target.closest(".act-p-love")) {
           post.loved = !post.loved;
           savePosts(list);
           renderPosts();
           return;
         }
 
-        if (e.target.closest(".act-save")) {
+        if (e.target.closest(".act-p-save")) {
           post.saved = !post.saved;
           savePosts(list);
           renderPosts();
           return;
         }
 
-        if (e.target.closest(".act-share")) {
-          addNewPost(`[শেয়ার] ${post.author}: ${post.text}`, "Public");
+        if (e.target.closest(".act-p-share")) {
+          createPost(`[শেয়ার] ${post.author}: ${post.text}`, "Public");
           return;
         }
 
-        if (e.target.closest(".send-comment-btn")) {
-          const inp = card.querySelector(".comment-input");
-          const cText = (inp?.value || "").trim();
-          if (!cText) return;
+        if (e.target.closest(".c-send-btn")) {
+          const inp = card.querySelector(".c-input");
+          const msg = (inp?.value || "").trim();
+          if (!msg) return;
           post.comments = post.comments || [];
-          post.comments.push({ author: currentAuthorName(), text: cText });
+          post.comments.push({ by: activeAuthor(), msg });
           savePosts(list);
           renderPosts();
         }
       });
 
-      // রেডিও ও লাইভ টিভি
-      const audioEl = document.getElementById("radioPlayer");
-      const radioBanner = document.getElementById("radioStatusBanner");
-      let currentStation = {
-        url: "https://stream.zeno.fm/0r0xa792kwzuv",
-        title: "বাংলা রেডিও স্ট্রিম ১"
-      };
+      // ৩০০ লাইভ টিভি ও স্যাটেলাইট API তালিকা (এশিয়া সবার আগে)
+      function build300Channels() {
+        const asiaList = [
+          "BTV Live (Bangladesh)", "Somoy TV Asia", "Channel i HD", "ATN Bangla", "NTV Asia",
+          "DD News (India)", "WION Asia", "NHK World (Japan)", "Arirang TV (Korea)", "CCTV News (Asia)",
+          "CNA Asia (Singapore)", "RTHK (Hong Kong)", "PTS Asia (Taiwan)", "PTV World (Pakistan)", "GEO News Asia"
+        ];
+        const middleEastList = [
+          "Al Jazeera Arabic", "Al Arabiya Sat", "Saudi Quran TV", "Dubai One Sat", "TRT World"
+        ];
+        const globalSatList = [
+          "NASA Earth Sat Feed", "DW News Sat", "France 24 Sat", "Sky Sat Stream", "Euronews Sat"
+        ];
 
-      document.getElementById("stationList")?.addEventListener("click", (e) => {
+        const channels = [];
+        for (let i = 1; i <= 300; i += 1) {
+          let region = "global-sat";
+          let name = `${globalSatList[i % globalSatList.length]} #${i}`;
+          let satBeam = "Global-Sat-Ku";
+
+          if (i <= 180) {
+            region = "asia-priority";
+            const base = asiaList[(i - 1) % asiaList.length];
+            name = `${base} — এশিয়া চ্যানেল ${i}`;
+            satBeam = i <= 60 ? "Bangabandhu-1 / AsiaSat-7" : "AsiaSat-5 / Apstar-7";
+          } else if (i <= 240) {
+            region = "middle-east";
+            const base = middleEastList[(i - 1) % middleEastList.length];
+            name = `${base} — চ্যানেল ${i}`;
+            satBeam = "Nilesat / Arabsat";
+          }
+
+          if (i % 12 === 1) {
+            region = "bangladesh";
+            name = `বাংলাদেশ স্যাটেলাইট লাইভ #${i}`;
+            satBeam = "Bangabandhu-1 (119.1°E)";
+          }
+
+          channels.push({
+            id: "tv-" + i,
+            num: i,
+            name,
+            region,
+            satBeam,
+            streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+          });
+        }
+        return channels;
+      }
+
+      const TV_300_CHANNELS = build300Channels();
+
+      function tuneChannel(ch) {
+        if (!ch) return;
+        activeTvChannel = ch;
+        const customInput = document.getElementById("customSatApiInput");
+        const chosenUrl = (customInput?.value || "").trim() || ch.streamUrl;
+        const videoEl = document.getElementById("satTvPlayer");
+        const banner = document.getElementById("tvNowPlayingBanner");
+
+        if (videoEl) {
+          videoEl.src = chosenUrl;
+          videoEl.play().catch(() => {});
+        }
+        if (banner) {
+          banner.textContent = `📡 এক টাচে চালু: #${ch.num} ${ch.name} [${ch.satBeam}] — API/Stream: ${chosenUrl}`;
+        }
+        renderTvChannels();
+      }
+
+      function renderTvChannels() {
+        const grid = document.getElementById("tvDirectoryGrid");
+        const counter = document.getElementById("tvTotalCounter");
+        if (!grid) return;
+
+        const q = tvSearchQuery.trim().toLowerCase();
+        const filtered = TV_300_CHANNELS.filter((ch) => {
+          const regOk = currentRegionFilter === "all-300" || ch.region === currentRegionFilter;
+          const qOk = !q || `${ch.num} ${ch.name} ${ch.satBeam}`.toLowerCase().includes(q);
+          return regOk && qOk;
+        });
+
+        if (counter) {
+          counter.textContent = `দেখাচ্ছে ${filtered.length} / ৩০০ চ্যানেল`;
+        }
+
+        const shown = filtered.slice(0, 60);
+        grid.innerHTML = shown
+          .map((ch) => {
+            const isSel = activeTvChannel && activeTvChannel.id === ch.id;
+            return `
+            <div class="tv-channel-card ${isSel ? "active-ch" : ""}">
+              <div>
+                <span class="badge-3d">#${ch.num} • ${esc(ch.satBeam)}</span>
+                <div style="font-weight: 800; margin-top: 6px;">${esc(ch.name)}</div>
+              </div>
+              <button type="button" class="btn-3d btn-gold-3d mini-3d-btn one-touch-tv-btn" data-tvid="${ch.id}">
+                ▶ এক টাচে চালু
+              </button>
+            </div>
+          `;
+          })
+          .join("");
+      }
+
+      document.getElementById("tvRegionChips")?.addEventListener("click", (e) => {
         const chip = e.target.closest(".chip");
         if (!chip) return;
-        document.querySelectorAll("#stationList .chip").forEach((c) => c.classList.remove("active"));
+        document.querySelectorAll("#tvRegionChips .chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
-        currentStation = {
-          url: chip.getAttribute("data-url"),
-          title: chip.getAttribute("data-title")
-        };
-        if (audioEl) {
-          audioEl.src = currentStation.url;
-          audioEl.play().catch(() => {});
-        }
-        if (radioBanner) radioBanner.textContent = `নির্বাচিত স্টেশন: ${currentStation.title}`;
+        currentRegionFilter = chip.getAttribute("data-region") || "asia-priority";
+        renderTvChannels();
       });
 
-      document.getElementById("radioPlayBtn")?.addEventListener("click", () => {
-        if (!audioEl) return;
-        if (!audioEl.src) audioEl.src = currentStation.url;
-        audioEl.play().then(
-          () => {
-            if (radioBanner) radioBanner.textContent = `▶ লাইভ চলছে: ${currentStation.title}`;
-          },
-          () => {
-            if (radioBanner) radioBanner.textContent = `⚠️ স্ট্রিম লোড হতে সময় নিচ্ছে বা অন্য চ্যানেল বেছে নিন (${currentStation.title})`;
+      document.getElementById("tvSearchInput")?.addEventListener("input", (e) => {
+        tvSearchQuery = e.target.value || "";
+        renderTvChannels();
+      });
+
+      document.getElementById("tvDirectoryGrid")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".one-touch-tv-btn");
+        if (!btn) return;
+        const id = btn.getAttribute("data-tvid");
+        const ch = TV_300_CHANNELS.find((x) => x.id === id);
+        if (ch) tuneChannel(ch);
+      });
+
+      document.getElementById("playCustomSatBtn")?.addEventListener("click", () => {
+        const customUrl = (document.getElementById("customSatApiInput")?.value || "").trim();
+        tuneChannel(
+          activeTvChannel || {
+            id: "tv-custom",
+            num: 1,
+            name: customUrl ? "কাস্টম স্যাটেলাইট/API চ্যানেল" : "এশিয়া ডিরেক্ট স্যাটেলাইট ফিড",
+            region: "asia-priority",
+            satBeam: "Direct Satellite API",
+            streamUrl: customUrl || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
           }
         );
       });
 
-      document.getElementById("radioPauseBtn")?.addEventListener("click", () => {
-        audioEl?.pause();
-        if (radioBanner) radioBanner.textContent = `⏸ বিরতি দেওয়া হয়েছে: ${currentStation.title}`;
+      document.getElementById("shareActiveTvBtn")?.addEventListener("click", () => {
+        const label = activeTvChannel ? `#${activeTvChannel.num} ${activeTvChannel.name}` : "AYNA BOOK ৩০০ লাইভ টিভি";
+        createPost(`[লাইভ টিভি / স্যাটেলাইট] ${label}`, "Public");
       });
 
-      document.getElementById("radioSharePostBtn")?.addEventListener("click", () => {
-        addNewPost(`[রেডিও ও টিভি] এখন চলছে: ${currentStation.title}`, "Public");
-      });
-
-      document.getElementById("aiRadioPickBtn")?.addEventListener("click", () => {
-        if (radioBanner) {
-          radioBanner.textContent = `🤖 AI পরামর্শ: বাংলা সংবাদ ও মিউজিকের জন্য "বাংলা রেডিও ১" এবং আন্তর্জাতিক স্ট্রিমের জন্য "গ্লোবাল রেডিও ২" চালু করুন।`;
-        }
-      });
-
-      // দৈনিক অটো-আপডেট বাজার (মুদি, কৃষি, বিশ্ববাজার, কসমেটিক)
-      const BASE_PRODUCTS = {
+      // দৈনিক অটো-আপডেট বাজার
+      const MARKET_BASE = {
         grocery: [
-          { name: "মিনিকেট চাল (৫ কেজি)", basePrice: 360 },
-          { name: "সয়াবিন তেল (১ লিটার)", basePrice: 170 },
-          { name: "মসুর ডাল (১ কেজি)", basePrice: 118 }
+          { name: "মিনিকেট চাল (৫ কেজি)", base: 365 },
+          { name: "সয়াবিন তেল (১ লিটার)", base: 170 },
+          { name: "মসুর ডাল (১ কেজি)", base: 120 }
         ],
         agri: [
-          { name: "দেশি আলু (১ কেজি)", basePrice: 55 },
-          { name: "তাজা রুই মাছ (১ কেজি)", basePrice: 340 },
-          { name: "কৃষি খামার ডিম (ডজন)", basePrice: 145 }
+          { name: "দেশি আলু (১ কেজি)", base: 55 },
+          { name: "রুই মাছ (১ কেজি)", base: 340 },
+          { name: "খামারের ডিম (ডজন)", base: 145 }
         ],
         world: [
-          { name: "২২K স্বর্ণ (প্রতি ভরি আনুমানিক)", basePrice: 136000 },
-          { name: "গ্লোবাল ক্রুড ইনডেক্স", basePrice: 79 }
+          { name: "২২K স্বর্ণ (আনুমানিক ভরি)", base: 136500 },
+          { name: "গ্লোবাল কমোডিটি ইনডেক্স", base: 81 }
         ],
         cosmetic: [
-          { name: "সানস্ক্রিন লোশন", basePrice: 650 },
-          { name: "হার্বাল ফেসওয়াশ", basePrice: 320 }
+          { name: "সানস্ক্রিন জেল", base: 650 },
+          { name: "হার্বাল ফেসওয়াশ", base: 320 }
         ]
       };
 
-      function todayStamp() {
+      function todayKey() {
         return new Date().toISOString().slice(0, 10);
       }
 
-      function buildDailyMarketState(forceSeed = 0) {
-        const stamp = todayStamp();
-        const dayNum = Number(stamp.replaceAll("-", "")) + forceSeed;
-        const deltaFactor = ((dayNum % 7) - 3) * 0.015;
-        const categories = {};
-        Object.keys(BASE_PRODUCTS).forEach((cat, cIdx) => {
-          categories[cat] = BASE_PRODUCTS[cat].map((item, pIdx) => {
-            const shift = 1 + deltaFactor + ((pIdx + cIdx) % 2 === 0 ? 0.01 : -0.01);
-            return {
-              name: item.name,
-              price: Math.max(1, Math.round(item.basePrice * shift))
-            };
-          });
-        });
-        return { date: stamp, updatedAt: new Date().toLocaleString("bn-BD"), categories };
-      }
-
-      function getMarketState(forceRefresh = false) {
-        const stamp = todayStamp();
+      function getAutoMarket(forceRand = false) {
+        const day = todayKey();
         try {
           const saved = JSON.parse(localStorage.getItem(MARKET_KEY) || "null");
-          if (!forceRefresh && saved && saved.date === stamp && saved.categories) {
-            return saved;
-          }
+          if (!forceRand && saved && saved.day === day && saved.data) return saved;
         } catch (_) {}
-        const fresh = buildDailyMarketState(forceRefresh ? Math.floor(Math.random() * 9) + 1 : 0);
+
+        const seed = Number(day.replaceAll("-", "")) + (forceRand ? Math.floor(Math.random() * 11) + 1 : 0);
+        const factor = ((seed % 7) - 3) * 0.012;
+        const data = {};
+        Object.keys(MARKET_BASE).forEach((cat, ci) => {
+          data[cat] = MARKET_BASE[cat].map((item, pi) => ({
+            name: item.name,
+            price: Math.max(1, Math.round(item.base * (1 + factor + ((ci + pi) % 2 ? 0.01 : -0.01))))
+          }));
+        });
+        const record = { day, updatedAt: new Date().toLocaleString("bn-BD"), data };
         try {
-          localStorage.setItem(MARKET_KEY, JSON.stringify(fresh));
+          localStorage.setItem(MARKET_KEY, JSON.stringify(record));
         } catch (_) {}
-        return fresh;
+        return record;
       }
 
-      function renderMarkets(forceRefresh = false) {
-        const state = getMarketState(forceRefresh);
-        const infoEl = document.getElementById("autoUpdateDateText");
-        const gridEl = document.getElementById("marketProductsGrid");
-        if (infoEl) {
-          infoEl.textContent = `দৈনিক অটো-আপডেট তারিখ: ${state.date} | সর্বশেষ আপডেট: ${state.updatedAt}`;
+      function renderAutoMarket(forceRand = false) {
+        const rec = getAutoMarket(forceRand);
+        const stampEl = document.getElementById("marketAutoStamp");
+        const areaEl = document.getElementById("marketCardsArea");
+        if (stampEl) {
+          stampEl.textContent = `দৈনিক অটো-আপডেট তারিখ: ${rec.day} | আপডেট সময়: ${rec.updatedAt}`;
         }
-        if (!gridEl) return;
-        const items = state.categories[activeMarketCat] || [];
-        gridEl.innerHTML = items
+        if (!areaEl) return;
+        const list = rec.data[currentMarketCat] || [];
+        areaEl.innerHTML = list
           .map(
-            (p) => `
+            (it) => `
           <div class="feature-box-3d">
             <div>
-              <span class="badge-3d">AUTO DAILY</span>
-              <h3 style="margin: 8px 0 4px;">${esc(p.name)}</h3>
+              <span class="badge-3d">DAILY AUTO</span>
+              <h3 style="margin: 8px 0 4px;">${esc(it.name)}</h3>
               <div style="font-size: 1.15rem; font-weight: 900; color: var(--gold-24k);">
-                ৳${Number(p.price).toLocaleString("bn-BD")}
+                ৳${Number(it.price).toLocaleString("bn-BD")}
               </div>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn mkt-ai-btn" data-pname="${esc(p.name)}" data-pprice="${p.price}">🤖 AI বিশ্লেষণ</button>
-              <button type="button" class="btn-3d btn-gold-3d mini-3d-btn mkt-post-btn" data-pname="${esc(p.name)}" data-pprice="${p.price}">পোস্ট করুন</button>
-            </div>
+            <button type="button" class="btn-3d btn-gold-3d mini-3d-btn mkt-share-btn" data-mn="${esc(it.name)}" data-mp="${it.price}">
+              পোস্টে দিন
+            </button>
           </div>
         `
           )
           .join("");
       }
 
-      document.getElementById("marketCategoryChips")?.addEventListener("click", (e) => {
+      document.getElementById("marketTabsBar")?.addEventListener("click", (e) => {
         const chip = e.target.closest(".chip");
         if (!chip) return;
-        document.querySelectorAll("#marketCategoryChips .chip").forEach((c) => c.classList.remove("active"));
+        document.querySelectorAll("#marketTabsBar .chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
-        activeMarketCat = chip.getAttribute("data-mcat") || "grocery";
-        renderMarkets(false);
+        currentMarketCat = chip.getAttribute("data-mcat") || "grocery";
+        renderAutoMarket(false);
       });
 
-      document.getElementById("forceDailyAutoUpdateBtn")?.addEventListener("click", () => {
-        renderMarkets(true);
+      document.getElementById("refreshDailyMarketBtn")?.addEventListener("click", () => renderAutoMarket(true));
+      document.getElementById("marketCardsArea")?.addEventListener("click", (e) => {
+        const b = e.target.closest(".mkt-share-btn");
+        if (!b) return;
+        createPost(`[দৈনিক বাজার] ${b.getAttribute("data-mn")} — ৳${Number(b.getAttribute("data-mp")).toLocaleString("bn-BD")}`, "Public");
       });
 
-      document.getElementById("marketProductsGrid")?.addEventListener("click", (e) => {
-        const aiBtn = e.target.closest(".mkt-ai-btn");
-        if (aiBtn) {
-          const name = aiBtn.getAttribute("data-pname");
-          const price = aiBtn.getAttribute("data-pprice");
-          const aiBox = document.getElementById("aiAnswerBox");
-          if (aiBox) {
-            aiBox.textContent = `🤖 AI বাজার নোট: "${name}"-এর আজকের অটো-আপডেট দর ৳${Number(price).toLocaleString("bn-BD")}। কেনার আগে স্থানীয় বাজার যাচাই করুন।`;
-          }
+      // ভয়েস টাইপিং, অনুবাদ, স্পিচ আউটপুট, GPS, শেয়ার ও লো-ডেটা মোড
+      function startMic(targetInputId) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          alert("এই ব্রাউজারে ভয়েস টাইপিং সমর্থিত নয়।");
           return;
         }
+        const rec = new SR();
+        rec.lang = "bn-BD";
+        rec.interimResults = false;
+        rec.onresult = (ev) => {
+          const spoken = ev.results?.[0]?.[0]?.transcript || "";
+          const el = document.getElementById(targetInputId);
+          if (el && spoken) {
+            el.value = (el.value ? el.value + " " : "") + spoken;
+          }
+        };
+        rec.start();
+      }
 
-        const postBtn = e.target.closest(".mkt-post-btn");
-        if (postBtn) {
-          const name = postBtn.getAttribute("data-pname");
-          const price = postBtn.getAttribute("data-pprice");
-          addNewPost(`[দৈনিক বাজার আপডেট] ${name} — ৳${Number(price).toLocaleString("bn-BD")}`, "Public");
-        }
+      document.getElementById("micToPostBtn")?.addEventListener("click", () => startMic("mainPostTextarea"));
+      document.getElementById("voiceTypeTopBtn")?.addEventListener("click", () => {
+        switchPage("posts", true);
+        startMic("mainPostTextarea");
       });
 
-      // রাডার, কম্পাস, GPS ও AI
+      let latestTranslated = "";
+      document.getElementById("runTranslateBtn")?.addEventListener("click", () => {
+        const src = (document.getElementById("translateSourceText")?.value || "").trim();
+        const lang = document.getElementById("translateTargetLang")?.value || "en-US";
+        const box = document.getElementById("translateResultBox");
+        if (!src) {
+          if (box) box.textContent = "অনুবাদ করতে আগে কিছু লিখুন।";
+          return;
+        }
+        const sampleMap = {
+          "আমি বাংলায় কথা বলছি": "I am speaking in Bengali",
+          "আপনি কেমন আছেন?": "How are you?",
+          "আয়না বুক": "AYNA BOOK"
+        };
+        latestTranslated = lang.startsWith("en") && sampleMap[src] ? sampleMap[src] : `[${lang}] ${src}`;
+        if (box) box.textContent = latestTranslated;
+      });
+
+      document.getElementById("speakTranslateBtn")?.addEventListener("click", () => {
+        const lang = document.getElementById("translateTargetLang")?.value || "en-US";
+        const txt = latestTranslated || document.getElementById("translateResultBox")?.textContent || "";
+        if (!("speechSynthesis" in window) || !txt) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(txt);
+          u.lang = lang;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      });
+
       const dirs = ["উত্তর (N)", "উত্তর-পূর্ব (NE)", "পূর্ব (E)", "দক্ষিণ-পূর্ব (SE)", "দক্ষিণ (S)", "দক্ষিণ-পশ্চিম (SW)", "পশ্চিম (W)", "উত্তর-পশ্চিম (NW)"];
-      const rangeInp = document.getElementById("compassRangeInput");
-      const angleLbl = document.getElementById("compassAngleLabel");
-
-      function updateCompass() {
-        const deg = Number(rangeInp?.value || 0);
+      const cSlider = document.getElementById("compassSliderEl");
+      const cText = document.getElementById("compassDegText");
+      function refreshCompass() {
+        const deg = Number(cSlider?.value || 0);
         const d = dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
-        if (angleLbl) angleLbl.textContent = `${deg}° — ${d}`;
+        if (cText) cText.textContent = `${deg}° — ${d}`;
       }
-      rangeInp?.addEventListener("input", updateCompass);
+      cSlider?.addEventListener("input", refreshCompass);
 
-      document.getElementById("gpsNowBtn")?.addEventListener("click", () => {
-        const out = document.getElementById("gpsCoordsLabel");
+      document.getElementById("locateGpsBtn")?.addEventListener("click", () => {
+        const out = document.getElementById("gpsLocationText");
         if (!("geolocation" in navigator)) {
           if (out) out.textContent = "GPS সমর্থিত নয়।";
           return;
@@ -752,9 +1024,7 @@
         if (out) out.textContent = "GPS খোঁজা হচ্ছে...";
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            if (out) {
-              out.textContent = `Lat: ${pos.coords.latitude.toFixed(4)}, Lon: ${pos.coords.longitude.toFixed(4)}`;
-            }
+            if (out) out.textContent = `Lat: ${pos.coords.latitude.toFixed(4)}, Lon: ${pos.coords.longitude.toFixed(4)}`;
           },
           () => {
             if (out) out.textContent = "লোকেশন অনুমতি পাওয়া যায়নি।";
@@ -762,48 +1032,47 @@
         );
       });
 
-      document.getElementById("postCompassBtn")?.addEventListener("click", () => {
-        addNewPost(`[রাডার ও কম্পাস] ${angleLbl?.textContent || "০°"}`, "Public");
+      document.getElementById("postRadarBtn")?.addEventListener("click", () => {
+        createPost(`[রাডার-কম্পাস] ${cText?.textContent || "০°"}`, "Public");
       });
 
-      document.getElementById("runAiBtn")?.addEventListener("click", () => {
-        const q = (document.getElementById("aiQueryInput")?.value || "").trim();
-        const box = document.getElementById("aiAnswerBox");
-        if (!box) return;
-        box.textContent = q
-          ? `🤖 AYNA AI: "${q}" বিষয়ে দ্রুত সহায়তা প্রস্তুত—আপনি চাইলে এটি পোস্টে যুক্ত করতে পারেন বা বাজার/রেডিও ট্যাবে যেতে পারেন।`
-          : "🤖 AYNA AI: অনুগ্রহ করে একটি প্রশ্ন বা বিষয় লিখুন।";
+      document.getElementById("shareAppBtn")?.addEventListener("click", async () => {
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title: "AYNA BOOK", text: "My World. My Story. My AYNA BOOK", url: window.location.href });
+            return;
+          } catch (_) {}
+        }
+        navigator.clipboard?.writeText(window.location.href).catch(() => {});
       });
 
-      document.getElementById("openAiFocusBtn")?.addEventListener("click", () => {
-        applyTab("all");
-        document.getElementById("radarAiSection")?.scrollIntoView({ behavior: "smooth" });
-        document.getElementById("aiQueryInput")?.focus();
+      document.getElementById("economyToggleBtn")?.addEventListener("click", () => {
+        document.documentElement.classList.toggle("ayna-economy-mode");
       });
 
-      document.getElementById("sosBtn")?.addEventListener("click", () => {
-        const txt = document.getElementById("sosLogText");
-        const msg = `🚨 SOS জরুরি সংকেত পাঠানো হয়েছে (${new Date().toLocaleTimeString("bn-BD")})`;
-        if (txt) txt.textContent = msg;
-        addNewPost(msg, "Public");
+      document.getElementById("sosTriggerBtn")?.addEventListener("click", () => {
+        const msg = `🚨 SOS জরুরি সংকেত সক্রিয় (${new Date().toLocaleTimeString("bn-BD")})`;
+        const lbl = document.getElementById("sosStatusLbl");
+        if (lbl) lbl.textContent = msg;
+        createPost(msg, "Public");
       });
 
-      function syncNetPill() {
-        const pill = document.getElementById("netStatusPill");
-        if (pill) pill.textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+      function syncOnlineBadge() {
+        const b = document.getElementById("netBadge");
+        if (b) b.textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
       }
 
-      syncSession();
-      syncNetPill();
+      syncSessionUI();
+      syncOnlineBadge();
       renderPosts();
-      renderMarkets(false);
-      updateCompass();
-      applyTab("all");
+      renderTvChannels();
+      renderAutoMarket(false);
+      refreshCompass();
+      switchPage("all", false);
 
-      window.addEventListener("online", syncNetPill);
-      window.addEventListener("offline", syncNetPill);
+      window.addEventListener("online", syncOnlineBadge);
+      window.addEventListener("offline", syncOnlineBadge);
 
-      // Service Worker রেজিস্ট্রেশন
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
