@@ -44,7 +44,7 @@ function writeStatus(message, type = "normal") {
 }
 
 function paintUser(name, email) {
-  if ($("profileNameDisplay")) $("profileNameDisplay").textContent = name || "AYNA BOOK User";
+  if ($("profileNameDisplay")) $("profileNameDisplay").textContent = name || "অতিথি ইউজার";
   if ($("profileEmailDisplay")) $("profileEmailDisplay").textContent = email || "লগইন করা নেই";
 }
 
@@ -66,6 +66,12 @@ function saveUsers(list) {
   try {
     localStorage.setItem(USERS_KEY, JSON.stringify(list));
   } catch (_) {}
+}
+
+function deriveNameFromEmail(email) {
+  if (email === "mahbub.uk.cox@gmail.com") return "Mohammed Mahbub Alam";
+  const prefix = (email || "").split("@")[0] || "AYNA BOOK User";
+  return prefix;
 }
 
 function friendlyError(err) {
@@ -99,15 +105,20 @@ function bootAuth() {
       writeStatus("Firebase চালু করা যায়নি—লোকাল সেশন মোড সক্রিয় রয়েছে।", "normal");
     }
   } else {
-    writeStatus("লোকাল অ্যাকাউন্ট মোড সক্রিয় (Firebase কনফিগ যোগ করলে ক্লাউড Auth চালু হবে)।", "normal");
+    writeStatus("লোকাল অ্যাকাউন্ট মোড সক্রিয়। লগইন করলে সক্রিয় প্রোফাইলে নাম ও জিমেইল দেখাবে।", "normal");
   }
 
+  // কেবল প্রকৃত সংরক্ষিত সেশন থাকলেই প্রোফাইল দেখাবে
   try {
     const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
     if (existing && existing.email) {
-      paintUser(existing.name, existing.email);
+      paintUser(existing.name || deriveNameFromEmail(existing.email), existing.email);
+    } else {
+      paintUser("অতিথি ইউজার", "লগইন করা নেই");
     }
-  } catch (_) {}
+  } catch (_) {
+    paintUser("অতিথি ইউজার", "লগইন করা নেই");
+  }
 
   // লগইন সাবমিট
   const loginForm = $("loginForm");
@@ -130,7 +141,7 @@ function bootAuth() {
         try {
           const cred = await signInWithEmailAndPassword(auth, email, password);
           const u = cred.user;
-          const displayName = u.displayName || email.split("@")[0];
+          const displayName = u.displayName || deriveNameFromEmail(email);
           saveSession({
             uid: u.uid,
             name: displayName,
@@ -139,7 +150,7 @@ function bootAuth() {
             at: new Date().toISOString()
           });
           paintUser(displayName, u.email || email);
-          writeStatus(`✅ লগইন সফল! স্বাগতম ${displayName}।`, "ok");
+          writeStatus(`✅ লগইন সফল! স্বাগতম ${displayName} (${u.email || email})।`, "ok");
         } catch (err) {
           writeStatus("❌ " + friendlyError(err), "err");
         }
@@ -150,10 +161,10 @@ function bootAuth() {
       let matched = users.find((u) => u.email === email);
       if (!matched) {
         if (password.length < 6) {
-          writeStatus("❌ নতুন লোকাল অ্যাকাউন্টের পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।", "err");
+          writeStatus("❌ পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।", "err");
           return;
         }
-        matched = { name: email.split("@")[0], email, password };
+        matched = { name: deriveNameFromEmail(email), email, password };
         users.push(matched);
         saveUsers(users);
       } else if (matched.password !== password) {
@@ -161,15 +172,16 @@ function bootAuth() {
         return;
       }
 
+      const finalName = matched.name || deriveNameFromEmail(email);
       saveSession({
         uid: "local-" + Date.now(),
-        name: matched.name,
+        name: finalName,
         email: matched.email,
         provider: "local",
         at: new Date().toISOString()
       });
-      paintUser(matched.name, matched.email);
-      writeStatus(`✅ লগইন সফল! স্বাগতম ${matched.name}।`, "ok");
+      paintUser(finalName, matched.email);
+      writeStatus(`✅ লগইন সফল! স্বাগতম ${finalName} (${matched.email})।`, "ok");
     });
   }
 
@@ -180,8 +192,8 @@ function bootAuth() {
       e.preventDefault();
       e.stopPropagation();
 
-      const fullName = ($("regName")?.value || "").trim() || "AYNA BOOK User";
       const email = ($("regEmail")?.value || "").trim().toLowerCase();
+      const fullName = ($("regName")?.value || "").trim() || deriveNameFromEmail(email);
       const phone = ($("regPhone")?.value || "").trim();
       const password = $("regPass")?.value || "";
       const rePass = $("regRePass")?.value || "";
@@ -229,7 +241,7 @@ function bootAuth() {
             at: new Date().toISOString()
           });
           paintUser(fullName, u.email || email);
-          writeStatus(`✅ অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে (${u.email || email})!`, "ok");
+          writeStatus(`✅ অ্যাকাউন্ট তৈরি হয়েছে: ${fullName} (${u.email || email})`, "ok");
         } catch (err) {
           writeStatus("❌ " + friendlyError(err), "err");
         }
@@ -251,7 +263,7 @@ function bootAuth() {
         at: new Date().toISOString()
       });
       paintUser(fullName, email);
-      writeStatus(`✅ নতুন অ্যাকাউন্ট তৈরি হয়েছে (${email})!`, "ok");
+      writeStatus(`✅ অ্যাকাউন্ট তৈরি হয়েছে: ${fullName} (${email})`, "ok");
     });
   }
 
@@ -279,14 +291,14 @@ function bootAuth() {
         return;
       }
 
-      writeStatus(`✅ ${email} ঠিকানায় রিসেট নির্দেশনা তৈরি করা হয়েছে (লোকাল মোড)।`, "ok");
+      writeStatus(`✅ ${email} ঠিকানায় রিসেট নির্দেশনা তৈরি করা হয়েছে।`, "ok");
     });
   }
 
   if (auth) {
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        paintUser(user.displayName || user.email?.split("@")[0] || "AYNA BOOK User", user.email || "");
+        paintUser(user.displayName || deriveNameFromEmail(user.email), user.email || "");
       }
     });
   }
