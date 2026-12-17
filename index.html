@@ -5,509 +5,751 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AYNA BOOK — Supreme AI Quantum Digital Ecosystem</title>
   <meta name="theme-color" content="#050505" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
-  <!-- ৪-লাইন নেভিগেশন ড্রয়ার -->
-  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-  <aside class="drawer-panel" id="sideDrawer" hidden aria-label="সম্পূর্ণ নেভিগেশন">
-    <div class="section-header">
-      <strong style="color: var(--gold-24k);">AYNA BOOK MENU</strong>
-      <button type="button" class="btn-mini-40" id="closeDrawerBtn">✕</button>
-    </div>
-    <div class="drawer-list">
-      <a href="./index.html">🏠 Home</a>
-      <a href="./auth.html">🔐 My Profile / Login</a>
-      <a href="#aiCenter">🤖 AYNA AI Assistant</a>
-      <a href="#radioTvCenter">📻 Radio & TV</a>
-      <a href="#marketCenter">🛒 Marketplace</a>
-      <a href="#radarCenter">🧭 GPS, Compass & Radar</a>
-      <a href="#socialCenter">📝 Posts & Feed</a>
-      <a href="#sosCenter">🚨 Emergency SOS</a>
-    </div>
-  </aside>
-
+<body id="swipeContainer">
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand-wrap">
-        <button type="button" class="menu-4line-btn" id="openDrawerBtn" aria-label="মেনু খুলুন">
-          <span class="menu-4line-bars">
-            <span></span><span></span><span></span><span></span>
-          </span>
-        </button>
-
-        <a class="brand-logo" href="./index.html">
-          <span class="brand-emblem">AB</span>
-          <span>
-            <div class="brand-title">AYNA BOOK</div>
-            <div class="brand-sub">Connect. Create. Share. Protect.</div>
-          </span>
-        </a>
+      <div class="brand-cluster">
+        <a class="btn-3d btn-gold-3d nav-mega-btn" href="./index.html" title="হোম">🏠</a>
+        <h1 class="ayna-3d-title">AYNA BOOK</h1>
       </div>
 
-      <nav class="top-nav-links" aria-label="প্রধান লিংক">
-        <a href="./index.html" class="active">হোম</a>
-        <a href="#aiCenter">AYNA AI</a>
-        <a href="#radioTvCenter">রেডিও-টিভি</a>
-        <a href="#marketCenter">বাজার</a>
-        <a href="#radarCenter">রাডার-কম্পাস</a>
-        <a href="./auth.html">লগইন</a>
-      </nav>
-
-      <div class="topbar-right">
-        <a class="btn-nav-60" href="./auth.html" title="অ্যাকাউন্ট ও লগইন">🔐</a>
-        <button type="button" class="btn-nav-60 btn-cyan" id="topAiBtn" title="AYNA AI">AI</button>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button type="button" class="btn-3d btn-cyan-3d nav-mega-btn" id="openAiFocusBtn">🤖 AI</button>
+        <a class="btn-3d btn-gold-3d nav-mega-btn" href="./auth.html" id="headerAuthBtn">🔐 অ্যাকাউন্ট</a>
       </div>
     </div>
   </header>
 
-  <main class="container main-grid">
-    <aside class="sidebar-col">
-      <div class="panel">
-        <div class="section-header">
-          <span class="pill">সেশন ও স্ট্যাটাস</span>
-          <span class="pill green" id="netBadge">ONLINE</span>
-        </div>
-        <strong id="homeUserName">অতিথি ইউজার</strong>
-        <div class="small muted" id="homeUserEmail" style="margin-bottom: 10px;">লগইন করা নেই</div>
-        <div class="chip-row" style="margin: 0;">
-          <a class="btn-mini-40 btn-gold" href="./auth.html">লগইন / রেজিস্ট্রেশন</a>
-          <button type="button" class="btn-mini-40" id="homeLogoutBtn">লগআউট</button>
-        </div>
-      </div>
+  <main class="container">
+    <!-- ৫গুন বড় 3D নেভিগেশন বাটনসমূহ -->
+    <nav class="mega-nav-bar" aria-label="মূল নেভিগেশন">
+      <button type="button" class="mega-nav-card active" data-tab="all"><span>🌐</span><span>সব ফিচার</span></button>
+      <button type="button" class="mega-nav-card" data-tab="posts-only"><span>📝</span><span>১-পেইজ পোস্ট</span></button>
+      <button type="button" class="mega-nav-card" data-tab="radio-tv"><span>📻</span><span>রেডিও ও টিভি</span></button>
+      <button type="button" class="mega-nav-card" data-tab="markets"><span>🛒</span><span>বাজার (অটো)</span></button>
+      <button type="button" class="mega-nav-card" data-tab="radar-ai"><span>🧭</span><span>রাডার ও AI</span></button>
+    </nav>
 
-      <div class="panel" id="sosCenter">
-        <div class="section-header">
-          <span class="pill red">EMERGENCY</span>
-          <span class="small muted">৭২×৭২ SOS</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <button type="button" class="btn-sos-72" id="sosTriggerBtn">SOS<span>জরুরি</span></button>
-          <div>
-            <strong style="color: #ff8080;">জরুরি সতর্কতা</strong>
-            <div class="small muted" id="sosStatusText">প্রয়োজনে SOS চাপুন ও অবস্থান নোট করুন।</div>
+    <div class="page-swipe-hint">
+      <span class="badge-3d" id="swipeModeBadge">↔ ডানে-বামে সোয়াইপ করে পাতা বদলান | ↕ উপরে-নিচে সোয়াইপ</span>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn-3d mini-3d-btn" id="prevTabBtn">← আগের পাতা</button>
+        <button type="button" class="btn-3d mini-3d-btn" id="nextTabBtn">পরের পাতা →</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <aside class="sidebar-col">
+        <div class="panel-3d">
+          <div class="section-head">
+            <span class="badge-3d">প্রোফাইল ও সেশন</span>
+            <span class="badge-3d" id="netStatusPill">ONLINE</span>
+          </div>
+          <strong id="sessionNameDisplay" style="font-size: 1.05rem;">অতিথি / Mohammed Mahbub Alam (Guest)</strong>
+          <div class="small muted" id="sessionEmailDisplay" style="margin: 4px 0 12px;">লগইন ছাড়াই সব ফিচার খোলা আছে</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a class="btn-3d btn-gold-3d mini-3d-btn" href="./auth.html">লগইন / রেজিস্ট্রেশন</a>
+            <button type="button" class="btn-3d mini-3d-btn" id="clearSessionBtn">লগআউট</button>
           </div>
         </div>
-      </div>
-    </aside>
 
-    <section class="content-col">
-      <!-- ১. AYNA AI সেন্টার -->
-      <div class="panel panel-ai" id="aiCenter">
-        <div class="section-header">
-          <div>
-            <span class="pill cyan">SUPREME AI CENTER</span>
-            <h2 style="margin-top: 6px;">🤖 AYNA AI Assistant</h2>
+        <div class="panel-3d">
+          <div class="section-head">
+            <span class="badge-3d">EMERGENCY SOS</span>
+            <span class="small muted">৭২×৭২</span>
           </div>
-          <button type="button" class="btn-std-50 btn-cyan" id="aiVoiceSpeakBtn">🔊 ভয়েস</button>
-        </div>
-
-        <div class="field">
-          <input type="text" id="aiPromptInput" placeholder="AYNA AI-কে প্রশ্ন করুন বা বাংলা/ইংরেজি অনুবাদ ও সারসংক্ষেপ চান..." />
-        </div>
-        <div class="chip-row" style="margin-top: 0;">
-          <button type="button" class="btn-mini-40 btn-gold" id="aiAskBtn">AI উত্তর নিন</button>
-          <button type="button" class="btn-mini-40" id="aiToFeedBtn">ফিডে পাঠান</button>
-        </div>
-        <div class="status-box" id="aiReplyBox">
-          AYNA AI প্রস্তুত। যেকোনো প্রশ্ন, বাজার বিশ্লেষণ, অনুবাদ বা নোটের জন্য লিখুন।
-        </div>
-      </div>
-
-      <!-- ২. রেডিও ও টিভি সেন্টার -->
-      <div class="panel" id="radioTvCenter">
-        <div class="section-header">
-          <div>
-            <span class="pill">RADIO & TV</span>
-            <h2 style="margin-top: 6px;">📻 Global Radio & Live TV</h2>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <button type="button" class="btn-3d btn-sos-3d" id="sosBtn">SOS<span>জরুরি</span></button>
+            <div>
+              <strong>জরুরি সতর্কতা</strong>
+              <div class="small muted" id="sosLogText">প্রয়োজনে SOS চাপুন</div>
+            </div>
           </div>
-          <span class="small muted" id="radioActiveLabel">স্টেশন নির্বাচন করুন</span>
         </div>
+      </aside>
 
-        <div class="chip-row" id="radioStationChips">
-          <button type="button" class="chip active" data-src="https://stream.zeno.fm/0r0xa792kwzuv" data-name="বাংলা রেডিও স্ট্রিম ১">📻 বাংলা রেডিও ১</button>
-          <button type="button" class="chip" data-src="https://stream.zeno.fm/f3wvbbqmdg8uv" data-name="গ্লোবাল রেডিও ২">📻 গ্লোবাল রেডিও ২</button>
-          <button type="button" class="chip" data-src="https://stream.zeno.fm/93k8w7w2kwzuv" data-name="লাইভ নিউজ ও টক">📺 লাইভ অডিও/নিউজ</button>
-        </div>
-
-        <audio id="radioAudioPlayer" controls preload="none" style="width: 100%; margin-bottom: 10px;"></audio>
-
-        <div class="chip-row" style="margin: 0;">
-          <button type="button" class="btn-mini-40 btn-gold" id="radioPlayBtn">▶ প্লে</button>
-          <button type="button" class="btn-mini-40" id="radioStopBtn">⏹ বিরতি</button>
-          <button type="button" class="btn-mini-40" id="radioShareBtn">ফিডে শেয়ার</button>
-        </div>
-      </div>
-
-      <!-- ৩. মুদি, কৃষি, বিশ্ববাজার ও কসমেটিক বাজার -->
-      <div class="panel" id="marketCenter">
-        <div class="section-header">
-          <div>
-            <span class="pill">MARKETPLACE</span>
-            <h2 style="margin-top: 6px;">🛒 মুদি, কৃষি, বিশ্ববাজার ও কসমেটিক</h2>
+      <section class="content-col">
+        <!-- ১. ১০গুন বড় পোস্ট কম্পোজার ও ১-পেইজ পোস্ট সেন্টার -->
+        <div class="panel-3d" id="postSection" data-group="all posts-only">
+          <div class="section-head">
+            <div>
+              <span class="badge-3d">SUPREME SOCIAL POST STUDIO</span>
+              <h2 style="margin-top: 8px;">📝 বিশাল পোস্ট বক্স ও সোশ্যাল ফিড</h2>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="aiDraftPostBtn">✨ AI দিয়ে পোস্ট লিখুন</button>
+              <button type="button" class="btn-3d mini-3d-btn" id="toggleSinglePageBtn">📄 ১-পেইজ পোস্ট মোড</button>
+            </div>
           </div>
-          <strong id="mktTotalDisplay" style="color: var(--gold-24k);">মোট: ৳০</strong>
-        </div>
 
-        <div class="chip-row" id="mktTabs">
-          <button type="button" class="chip active" data-m="grocery">মুদি বাজার</button>
-          <button type="button" class="chip" data-m="agri">কৃষি বাজার</button>
-          <button type="button" class="chip" data-m="world">বিশ্ববাজার</button>
-          <button type="button" class="chip" data-m="cosmetic">কসমেটিক বাজার</button>
-        </div>
+          <form id="bigPostForm">
+            <label for="bigPostTextarea" class="small muted" style="display: block; margin-bottom: 8px;">
+              আপনার বিস্তারিত পোস্ট, গল্প, বাজার আপডেট বা ঘোষণা লিখুন:
+            </label>
+            <textarea
+              id="bigPostTextarea"
+              class="giant-post-textarea"
+              placeholder="My World. My Story. My AYNA BOOK — এখানে বড় পোস্ট লিখুন..."
+              required
+            ></textarea>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px;">
-          <input type="text" id="mktItemTitle" placeholder="পণ্যের নাম" />
-          <input type="number" id="mktItemCost" placeholder="দাম (৳)" min="0" />
-          <button type="button" class="btn-mini-40 btn-gold" id="mktAddItemBtn">+ যোগ করুন</button>
-        </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+              <select id="postPrivacySelect" style="max-width: 190px;">
+                <option value="Public">🌐 Public</option>
+                <option value="Friends">👥 Friends</option>
+                <option value="Private">🔒 Private</option>
+              </select>
+              <button type="submit" class="btn-3d btn-gold-3d feature-action-btn" style="flex: 1; min-width: 200px;">
+                🚀 পোস্ট প্রকাশ করুন
+              </button>
+            </div>
+          </form>
 
-        <div id="mktListArea" class="feed-stack"></div>
-      </div>
-
-      <!-- ৪. রাডার, কম্পাস ও GPS -->
-      <div class="panel" id="radarCenter">
-        <div class="section-header">
-          <div>
-            <span class="pill">GPS & COMPASS</span>
-            <h2 style="margin-top: 6px;">🧭 Digital Compass & Radar</h2>
+          <div class="section-head" style="margin-top: 20px;">
+            <h3 style="margin: 0;">ফিডের পোস্টসমূহ (<span id="postTotalBadge">0</span>)</h3>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn-3d mini-3d-btn" id="filterAllPostsBtn">সব পোস্ট</button>
+              <button type="button" class="btn-3d mini-3d-btn" id="filterSavedPostsBtn">🔖 সেভ করা</button>
+            </div>
           </div>
-          <strong id="compassAngleText" style="color: var(--gold-24k);">০° — উত্তর (N)</strong>
+
+          <div id="postsFeedContainer" style="display: grid; gap: 14px;"></div>
         </div>
 
-        <input type="range" id="compassSlider" min="0" max="359" value="0" style="width: 100%; margin-bottom: 10px;" />
-
-        <div class="chip-row" style="margin: 0;">
-          <button type="button" class="btn-mini-40 btn-gold" id="gpsFetchBtn">📍 GPS অবস্থান</button>
-          <button type="button" class="btn-mini-40" id="compassFeedBtn">ফিডে পাঠান</button>
-        </div>
-        <div class="small muted" id="gpsOutputText" style="margin-top: 8px;">লোকেশন এখনো নেওয়া হয়নি।</div>
-      </div>
-
-      <!-- ৫. সোশ্যাল পোস্ট ও ফিড -->
-      <div class="panel" id="socialCenter">
-        <div class="section-header">
-          <div>
-            <span class="pill">SOCIAL FEED</span>
-            <h2 style="margin-top: 6px;">📝 Create Post & Smart Feed</h2>
+        <!-- ২. রেডিও ও লাইভ টিভি সেন্টার -->
+        <div class="panel-3d" id="radioSection" data-group="all radio-tv">
+          <div class="section-head">
+            <div>
+              <span class="badge-3d">GLOBAL RADIO & TV</span>
+              <h2 style="margin-top: 8px;">📻 রেডিও ও লাইভ টিভি</h2>
+            </div>
+            <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="aiRadioPickBtn">🤖 AI চ্যানেল গাইড</button>
           </div>
-          <span class="small muted" id="feedCountLabel">0 পোস্ট</span>
+
+          <div class="chip-row" id="stationList">
+            <button type="button" class="chip active" data-url="https://stream.zeno.fm/0r0xa792kwzuv" data-title="বাংলা রেডিও স্ট্রিম ১">📻 বাংলা রেডিও ১</button>
+            <button type="button" class="chip" data-url="https://stream.zeno.fm/f3wvbbqmdg8uv" data-title="গ্লোবাল রেডিও ২">📻 গ্লোবাল রেডিও ২</button>
+            <button type="button" class="chip" data-url="https://stream.zeno.fm/93k8w7w2kwzuv" data-title="লাইভ টিভি/নিউজ ফিড">📺 লাইভ টিভি/নিউজ ফিড</button>
+          </div>
+
+          <audio id="radioPlayer" controls preload="none" style="width: 100%; margin-bottom: 12px;"></audio>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="radioPlayBtn">▶ চালু করুন</button>
+            <button type="button" class="btn-3d feature-action-btn" id="radioPauseBtn">⏸ বিরতি</button>
+            <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="radioSharePostBtn">📤 পোস্টে শেয়ার</button>
+          </div>
+          <div class="status-banner" id="radioStatusBanner">স্টেশন প্রস্তুত: বাংলা রেডিও স্ট্রিম ১</div>
         </div>
 
-        <form id="socialPostForm" style="margin-bottom: 14px;">
-          <div class="field">
-            <textarea id="socialPostInput" rows="3" placeholder="My World. My Story. My AYNA BOOK — আপনার পোস্ট লিখুন..." required></textarea>
+        <!-- ৩. দৈনিক অটো-আপডেট বাজার (মুদি, কৃষি, বিশ্ববাজার, কসমেটিক) -->
+        <div class="panel-3d" id="marketSection" data-group="all markets">
+          <div class="section-head">
+            <div>
+              <span class="badge-3d">DAILY AUTO-UPDATE MARKET</span>
+              <h2 style="margin-top: 8px;">🛒 মুদি, কৃষি, বিশ্ববাজার ও কসমেটিক বাজার</h2>
+            </div>
+            <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="forceDailyAutoUpdateBtn">🔄 দৈনিক অটো-আপডেট</button>
           </div>
-          <button type="submit" class="btn-std-50 btn-gold">পোস্ট প্রকাশ করুন</button>
-        </form>
 
-        <div id="socialFeedList" class="feed-stack"></div>
-      </div>
-    </section>
+          <div class="chip-row" id="marketCategoryChips">
+            <button type="button" class="chip active" data-mcat="grocery">🛒 মুদি বাজার</button>
+            <button type="button" class="chip" data-mcat="agri">🌾 কৃষি বাজার</button>
+            <button type="button" class="chip" data-mcat="world">🌍 বিশ্ববাজার</button>
+            <button type="button" class="chip" data-mcat="cosmetic">✨ কসমেটিক বাজার</button>
+          </div>
+
+          <div class="small muted" id="autoUpdateDateText" style="margin-bottom: 12px;">
+            দৈনিক অটো-আপডেট স্ট্যাটাস যাচাই হচ্ছে...
+          </div>
+
+          <div id="marketProductsGrid" class="feature-grid"></div>
+        </div>
+
+        <!-- ৪. রাডার, কম্পাস ও SUPREME AI সেন্টার -->
+        <div class="panel-3d" id="radarAiSection" data-group="all radar-ai">
+          <div class="section-head">
+            <div>
+              <span class="badge-3d">RADAR, COMPASS & AI</span>
+              <h2 style="margin-top: 8px;">🧭 রাডার-কম্পাস ও 🤖 AYNA AI</h2>
+            </div>
+            <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="gpsNowBtn">📍 GPS লোকেশন</button>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-box-3d">
+              <div>
+                <strong>🧭 ডিজিটাল কম্পাস ও রাডার</strong>
+                <div id="compassAngleLabel" style="font-size: 1.2rem; font-weight: 900; color: var(--gold-24k); margin: 8px 0;">
+                  ০° — উত্তর (N)
+                </div>
+                <input type="range" id="compassRangeInput" min="0" max="359" value="0" />
+                <div class="small muted" id="gpsCoordsLabel" style="margin-top: 6px;">GPS: অপেক্ষমাণ</div>
+              </div>
+              <button type="button" class="btn-3d btn-gold-3d feature-action-btn" id="postCompassBtn">রাডার পোস্ট করুন</button>
+            </div>
+
+            <div class="feature-box-3d">
+              <div>
+                <strong>🤖 AYNA AI স্মার্ট অ্যাসিস্ট্যান্ট</strong>
+                <input type="text" id="aiQueryInput" placeholder="যেকোনো প্রশ্ন বা AI নির্দেশনা লিখুন..." style="margin-top: 8px;" />
+                <div class="status-banner" id="aiAnswerBox" style="margin-top: 8px;">
+                  AI প্রস্তুত। যেকোনো বাটন বা ফিচারে AI সহায়তা নিতে লিখুন।
+                </div>
+              </div>
+              <button type="button" class="btn-3d btn-cyan-3d feature-action-btn" id="runAiBtn">✨ AI উত্তর দিন</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <!-- ৬৪×৬৪ ফ্লোটিং AI বাটন -->
-  <button type="button" class="floating-ai-btn" id="floatingAiBtn" title="AYNA AI Assistant">AI</button>
-
-  <!-- মোবাইল বটম নেভিগেশন -->
-  <nav class="bottom-nav" aria-label="বটম নেভিগেশন">
-    <a href="./index.html" class="active">🏠<span>হোম</span></a>
-    <a href="#aiCenter">🤖<span>AI</span></a>
-    <a href="#radioTvCenter">📻<span>রেডিও-টিভি</span></a>
-    <a href="#marketCenter">🛒<span>বাজার</span></a>
+  <nav class="bottom-nav-3d" aria-label="বটম নেভিগেশন">
+    <button type="button" class="active" data-tab="all">🌐<span>হোম/সব</span></button>
+    <button type="button" data-tab="posts-only">📝<span>১-পেইজ পোস্ট</span></button>
+    <button type="button" data-tab="radio-tv">📻<span>রেডিও-টিভি</span></button>
+    <button type="button" data-tab="markets">🛒<span>বাজার</span></button>
     <a href="./auth.html">🔐<span>অ্যাকাউন্ট</span></a>
   </nav>
 
   <script>
     (function () {
       const SESSION_KEY = "ayna_session_v1";
-      const POSTS_KEY = "ayna_social_posts_v1";
-      const MKT_KEY = "ayna_market_data_v1";
+      const POSTS_KEY = "ayna_supreme_posts_v1";
+      const MARKET_KEY = "ayna_daily_auto_market_v1";
+      const TAB_ORDER = ["all", "posts-only", "radio-tv", "markets", "radar-ai"];
 
-      function esc(t = "") {
-        return String(t)
+      let activeTab = "all";
+      let onlySavedPosts = false;
+      let activeMarketCat = "grocery";
+      let openMenuPostId = null;
+
+      function esc(str = "") {
+        return String(str)
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;");
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
       }
 
-      // ৪-লাইন ড্রয়ার
-      const drawer = document.getElementById("sideDrawer");
-      const backdrop = document.getElementById("drawerBackdrop");
-      function toggleDrawer(open) {
-        if (drawer) drawer.hidden = !open;
-        if (backdrop) backdrop.hidden = !open;
-      }
-      document.getElementById("openDrawerBtn")?.addEventListener("click", () => toggleDrawer(true));
-      document.getElementById("closeDrawerBtn")?.addEventListener("click", () => toggleDrawer(false));
-      backdrop?.addEventListener("click", () => toggleDrawer(false));
-      drawer?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => toggleDrawer(false)));
-
-      // সেশন ও নেটওয়ার্ক
-      function refreshSession() {
+      // সেশন প্রদর্শন (লগইন না থাকলে ভুয়া লগইন না দেখিয়ে Guest পরিচয় দেখায়)
+      function syncSession() {
         try {
-          const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-          const nameEl = document.getElementById("homeUserName");
-          const emailEl = document.getElementById("homeUserEmail");
+          const raw = localStorage.getItem(SESSION_KEY);
+          const s = raw ? JSON.parse(raw) : null;
+          const nameEl = document.getElementById("sessionNameDisplay");
+          const emailEl = document.getElementById("sessionEmailDisplay");
           if (s && s.email) {
-            if (nameEl) nameEl.textContent = s.name || "AYNA BOOK User";
+            if (nameEl) nameEl.textContent = s.name || "Mohammed Mahbub Alam";
             if (emailEl) emailEl.textContent = s.email;
           } else {
-            if (nameEl) nameEl.textContent = "অতিথি ইউজার";
-            if (emailEl) emailEl.textContent = "লগইন করা নেই";
+            if (nameEl) nameEl.textContent = "অতিথি ইউজার (লগইন ছাড়া সক্রিয়)";
+            if (emailEl) emailEl.textContent = "সব ফিচার উন্মুক্ত — লগইন ঐচ্ছিক";
           }
         } catch (_) {}
       }
 
-      document.getElementById("homeLogoutBtn")?.addEventListener("click", () => {
+      document.getElementById("clearSessionBtn")?.addEventListener("click", () => {
         localStorage.removeItem(SESSION_KEY);
-        refreshSession();
+        syncSession();
       });
 
-      function refreshNet() {
-        const badge = document.getElementById("netBadge");
-        if (!badge) return;
-        const online = navigator.onLine;
-        badge.textContent = online ? "ONLINE" : "OFFLINE";
-        badge.className = `pill ${online ? "green" : "red"}`;
+      // ট্যাব ভিউ ও ১-পেইজ পোস্ট মোড
+      function applyTab(tabName) {
+        activeTab = TAB_ORDER.includes(tabName) ? tabName : "all";
+        document.querySelectorAll("[data-group]").forEach((el) => {
+          const groups = (el.getAttribute("data-group") || "").split(/\s+/);
+          el.hidden = !groups.includes(activeTab);
+        });
+
+        document.querySelectorAll(".mega-nav-card, .bottom-nav-3d button[data-tab]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === activeTab);
+        });
+
+        const badge = document.getElementById("swipeModeBadge");
+        if (badge) {
+          badge.textContent =
+            activeTab === "posts-only"
+              ? "📄 ১-পেইজ পোস্ট মোড সক্রিয় | ডানে-বামে সোয়াইপ করে পাতা বদলান"
+              : `পাতা: ${activeTab.toUpperCase()} | ↔ ডানে-বামে ও ↕ উপরে-নিচে সোয়াইপযোগ্য`;
+        }
       }
 
-      // পোস্ট ফিড
-      function getPosts() {
-        try {
-          const list = JSON.parse(localStorage.getItem(POSTS_KEY) || "null");
-          if (Array.isArray(list) && list.length) return list;
-        } catch (_) {}
+      document.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyTab(btn.getAttribute("data-tab"));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("toggleSinglePageBtn")?.addEventListener("click", () => {
+        applyTab(activeTab === "posts-only" ? "all" : "posts-only");
+      });
+
+      function stepTab(delta) {
+        const idx = TAB_ORDER.indexOf(activeTab);
+        const nextIdx = (idx + delta + TAB_ORDER.length) % TAB_ORDER.length;
+        applyTab(TAB_ORDER[nextIdx]);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.getElementById("prevTabBtn")?.addEventListener("click", () => stepTab(-1));
+      document.getElementById("nextTabBtn")?.addEventListener("click", () => stepTab(1));
+
+      // ডানে-বামে সোয়াইপ করে পাতা বদলানো
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || !e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        "touchend",
+        (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            if (dx < 0) stepTab(1);
+            else stepTab(-1);
+          }
+        },
+        { passive: true }
+      );
+
+      // পোস্ট ডেটা ও পূর্ণ ইন্টারেক্টিভ ফিচার (Like, React, Comment, Share, Save, 3-Dot Edit/Delete)
+      function defaultPosts() {
         return [
           {
-            author: "AYNA BOOK",
-            text: "Connect. Create. Share. Protect. — AYNA BOOK ইকোসিস্টেমে আপনাকে স্বাগতম।",
-            time: new Date().toLocaleString("bn-BD")
+            id: "p-1",
+            author: "AYNA BOOK Official",
+            privacy: "Public",
+            text: "AYNA BOOK — Supreme AI Quantum Digital Ecosystem-এ স্বাগতম। প্রতিটি পোস্টে লাইক, লাভ/রিয়েক্ট, কমেন্ট, শেয়ার, সেভ এবং ⋯ মেনু সক্রিয় আছে।",
+            time: new Date().toLocaleString("bn-BD"),
+            likes: 1,
+            loved: false,
+            saved: false,
+            comments: [{ author: "AI Assistant", text: "পোস্ট সিস্টেম সক্রিয় আছে!" }]
           }
         ];
       }
 
-      function renderFeed() {
-        const listEl = document.getElementById("socialFeedList");
-        const countEl = document.getElementById("feedCountLabel");
-        const posts = getPosts();
-        if (countEl) countEl.textContent = `${posts.length} পোস্ট`;
-        if (!listEl) return;
-        listEl.innerHTML = posts
+      function loadPosts() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(POSTS_KEY) || "null");
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch (_) {}
+        return defaultPosts();
+      }
+
+      function savePosts(list) {
+        try {
+          localStorage.setItem(POSTS_KEY, JSON.stringify(list.slice(0, 60)));
+        } catch (_) {}
+      }
+
+      function currentAuthorName() {
+        try {
+          const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+          if (s && s.email) return s.name || s.email;
+        } catch (_) {}
+        return "অতিথি ইউজার";
+      }
+
+      function addNewPost(text, privacy = "Public") {
+        const clean = (text || "").trim();
+        if (!clean) return;
+        const list = loadPosts();
+        list.unshift({
+          id: "p-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          author: currentAuthorName(),
+          privacy,
+          text: clean,
+          time: new Date().toLocaleString("bn-BD"),
+          likes: 0,
+          loved: false,
+          saved: false,
+          comments: []
+        });
+        savePosts(list);
+        renderPosts();
+      }
+
+      function renderPosts() {
+        const container = document.getElementById("postsFeedContainer");
+        const countBadge = document.getElementById("postTotalBadge");
+        const allPosts = loadPosts();
+        if (countBadge) countBadge.textContent = String(allPosts.length);
+        if (!container) return;
+
+        const visible = onlySavedPosts ? allPosts.filter((p) => p.saved) : allPosts;
+        if (!visible.length) {
+          container.innerHTML = `<div class="post-card-3d muted">দেখানোর মতো কোনো পোস্ট নেই।</div>`;
+          return;
+        }
+
+        container.innerHTML = visible
           .map(
             (p) => `
-          <article class="feed-card">
-            <div class="feed-meta">
-              <strong>${esc(p.author)}</strong>
-              <span>${esc(p.time)}</span>
+          <article class="post-card-3d" data-post-id="${esc(p.id)}">
+            <div class="post-top-row">
+              <div>
+                <strong style="color: var(--gold-24k);">${esc(p.author)}</strong>
+                <div class="small muted">${esc(p.time)} • ${esc(p.privacy)}</div>
+              </div>
+
+              <div class="dot-menu-wrap">
+                <button type="button" class="btn-3d mini-3d-btn post-three-dot" aria-label="পোস্ট অপশন">⋯</button>
+                <div class="dot-menu-popover" ${openMenuPostId === p.id ? "" : "hidden"}>
+                  <button type="button" class="menu-edit-post">✏️ এডিট পোস্ট</button>
+                  <button type="button" class="menu-copy-post">📋 কপি টেক্সট</button>
+                  <button type="button" class="menu-ai-sum">🤖 AI সারসংক্ষেপ</button>
+                  <button type="button" class="menu-del-post" style="color: #ff8080;">🗑️ ডিলিট পোস্ট</button>
+                </div>
+              </div>
             </div>
-            <div>${esc(p.text)}</div>
+
+            <div class="post-body-text">${esc(p.text)}</div>
+
+            <div class="post-engage-bar">
+              <button type="button" class="btn-3d mini-3d-btn act-like">👍 লাইক (${Number(p.likes || 0)})</button>
+              <button type="button" class="btn-3d mini-3d-btn act-love">${p.loved ? "❤️ লাভ" : "🤍 রিয়েক্ট"}</button>
+              <button type="button" class="btn-3d mini-3d-btn act-comment">💬 কমেন্ট (${(p.comments || []).length})</button>
+              <button type="button" class="btn-3d mini-3d-btn act-share">📤 শেয়ার</button>
+              <button type="button" class="btn-3d mini-3d-btn act-save">${p.saved ? "🔖 সেভড" : "📑 সেভ"}</button>
+            </div>
+
+            <div class="comment-box">
+              ${(p.comments || [])
+                .map((c) => `<div class="comment-item"><strong>${esc(c.author)}:</strong> ${esc(c.text)}</div>`)
+                .join("")}
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="comment-input" placeholder="একটি কমেন্ট লিখুন..." />
+                <button type="button" class="btn-3d btn-gold-3d mini-3d-btn send-comment-btn">পাঠান</button>
+              </div>
+            </div>
           </article>
         `
           )
           .join("");
       }
 
-      function publishPost(text) {
-        const clean = (text || "").trim();
-        if (!clean) return;
-        let author = "অতিথি ইউজার";
-        try {
-          const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-          if (s && (s.name || s.email)) author = s.name || s.email;
-        } catch (_) {}
-        const posts = getPosts();
-        posts.unshift({ author, text: clean, time: new Date().toLocaleString("bn-BD") });
-        localStorage.setItem(POSTS_KEY, JSON.stringify(posts.slice(0, 50)));
-        renderFeed();
-      }
-
-      document.getElementById("socialPostForm")?.addEventListener("submit", (e) => {
+      document.getElementById("bigPostForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
-        const inp = document.getElementById("socialPostInput");
-        if (!inp || !inp.value.trim()) return;
-        publishPost(inp.value);
-        inp.value = "";
+        const ta = document.getElementById("bigPostTextarea");
+        const priv = document.getElementById("postPrivacySelect")?.value || "Public";
+        if (!ta || !ta.value.trim()) return;
+        addNewPost(ta.value, priv);
+        ta.value = "";
       });
 
-      // AYNA AI
-      const aiReplyBox = document.getElementById("aiReplyBox");
-      function runAiReply() {
-        const q = (document.getElementById("aiPromptInput")?.value || "").trim();
-        if (!q) {
-          if (aiReplyBox) aiReplyBox.textContent = "অনুগ্রহ করে একটি প্রশ্ন বা বিষয় লিখুন।";
+      document.getElementById("aiDraftPostBtn")?.addEventListener("click", () => {
+        const ta = document.getElementById("bigPostTextarea");
+        if (!ta) return;
+        const base = ta.value.trim() || "আজকের আয়না বুক আপডেট";
+        ta.value = `✨ AYNA AI স্মার্ট পোস্ট:\n${base}\n\n#AynaBook #AI #GlobalEcosystem`;
+      });
+
+      document.getElementById("filterAllPostsBtn")?.addEventListener("click", () => {
+        onlySavedPosts = false;
+        renderPosts();
+      });
+
+      document.getElementById("filterSavedPostsBtn")?.addEventListener("click", () => {
+        onlySavedPosts = true;
+        renderPosts();
+      });
+
+      document.getElementById("postsFeedContainer")?.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-post-id]");
+        if (!card) return;
+        const postId = card.getAttribute("data-post-id");
+        const list = loadPosts();
+        const idx = list.findIndex((x) => x.id === postId);
+        if (idx < 0) return;
+        const post = list[idx];
+
+        if (e.target.closest(".post-three-dot")) {
+          openMenuPostId = openMenuPostId === postId ? null : postId;
+          renderPosts();
           return;
         }
-        const reply = `AYNA AI সারসংক্ষেপ ("${q}"): আপনার অনুরোধ বিশ্লেষণ করা হয়েছে। আপনি চাইলে এই নোটটি সরাসরি ফিডে যুক্ত করতে পারেন অথবা রেডিও-টিভি, বাজার ও রাডার মডিউল ব্যবহার করতে পারেন।`;
-        if (aiReplyBox) aiReplyBox.textContent = reply;
-      }
 
-      document.getElementById("aiAskBtn")?.addEventListener("click", runAiReply);
-      document.getElementById("aiToFeedBtn")?.addEventListener("click", () => {
-        const txt = aiReplyBox?.textContent || "";
-        if (txt) publishPost(`[AYNA AI] ${txt}`);
-      });
-      document.getElementById("aiVoiceSpeakBtn")?.addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(aiReplyBox?.textContent || "AYNA AI প্রস্তুত।");
-          u.lang = "bn-BD";
-          window.speechSynthesis.speak(u);
-        } catch (_) {}
-      });
-      document.getElementById("topAiBtn")?.addEventListener("click", () => {
-        document.getElementById("aiCenter")?.scrollIntoView({ behavior: "smooth" });
-        document.getElementById("aiPromptInput")?.focus();
-      });
-      document.getElementById("floatingAiBtn")?.addEventListener("click", () => {
-        document.getElementById("aiCenter")?.scrollIntoView({ behavior: "smooth" });
-        document.getElementById("aiPromptInput")?.focus();
+        if (e.target.closest(".menu-edit-post")) {
+          const updated = prompt("পোস্ট এডিট করুন:", post.text);
+          if (updated && updated.trim()) {
+            post.text = updated.trim();
+            openMenuPostId = null;
+            savePosts(list);
+            renderPosts();
+          }
+          return;
+        }
+
+        if (e.target.closest(".menu-copy-post")) {
+          navigator.clipboard?.writeText(post.text).catch(() => {});
+          openMenuPostId = null;
+          renderPosts();
+          return;
+        }
+
+        if (e.target.closest(".menu-ai-sum")) {
+          post.comments = post.comments || [];
+          post.comments.push({ author: "AYNA AI", text: "সারসংক্ষেপ: " + post.text.slice(0, 90) });
+          openMenuPostId = null;
+          savePosts(list);
+          renderPosts();
+          return;
+        }
+
+        if (e.target.closest(".menu-del-post")) {
+          list.splice(idx, 1);
+          openMenuPostId = null;
+          savePosts(list);
+          renderPosts();
+          return;
+        }
+
+        if (e.target.closest(".act-like")) {
+          post.likes = Number(post.likes || 0) + 1;
+          savePosts(list);
+          renderPosts();
+          return;
+        }
+
+        if (e.target.closest(".act-love")) {
+          post.loved = !post.loved;
+          savePosts(list);
+          renderPosts();
+          return;
+        }
+
+        if (e.target.closest(".act-save")) {
+          post.saved = !post.saved;
+          savePosts(list);
+          renderPosts();
+          return;
+        }
+
+        if (e.target.closest(".act-share")) {
+          addNewPost(`[শেয়ার] ${post.author}: ${post.text}`, "Public");
+          return;
+        }
+
+        if (e.target.closest(".send-comment-btn")) {
+          const inp = card.querySelector(".comment-input");
+          const cText = (inp?.value || "").trim();
+          if (!cText) return;
+          post.comments = post.comments || [];
+          post.comments.push({ author: currentAuthorName(), text: cText });
+          savePosts(list);
+          renderPosts();
+        }
       });
 
-      // রেডিও ও টিভি
-      const audioEl = document.getElementById("radioAudioPlayer");
-      const radioLabelEl = document.getElementById("radioActiveLabel");
-      let chosenStation = {
-        src: "https://stream.zeno.fm/0r0xa792kwzuv",
-        name: "বাংলা রেডিও স্ট্রিম ১"
+      // রেডিও ও লাইভ টিভি
+      const audioEl = document.getElementById("radioPlayer");
+      const radioBanner = document.getElementById("radioStatusBanner");
+      let currentStation = {
+        url: "https://stream.zeno.fm/0r0xa792kwzuv",
+        title: "বাংলা রেডিও স্ট্রিম ১"
       };
 
-      document.getElementById("radioStationChips")?.addEventListener("click", (e) => {
+      document.getElementById("stationList")?.addEventListener("click", (e) => {
         const chip = e.target.closest(".chip");
         if (!chip) return;
-        document.querySelectorAll("#radioStationChips .chip").forEach((c) => c.classList.remove("active"));
+        document.querySelectorAll("#stationList .chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
-        chosenStation = {
-          src: chip.getAttribute("data-src"),
-          name: chip.getAttribute("data-name")
+        currentStation = {
+          url: chip.getAttribute("data-url"),
+          title: chip.getAttribute("data-title")
         };
         if (audioEl) {
-          audioEl.src = chosenStation.src;
+          audioEl.src = currentStation.url;
           audioEl.play().catch(() => {});
         }
-        if (radioLabelEl) radioLabelEl.textContent = chosenStation.name;
+        if (radioBanner) radioBanner.textContent = `নির্বাচিত স্টেশন: ${currentStation.title}`;
       });
 
       document.getElementById("radioPlayBtn")?.addEventListener("click", () => {
         if (!audioEl) return;
-        if (!audioEl.src) audioEl.src = chosenStation.src;
+        if (!audioEl.src) audioEl.src = currentStation.url;
         audioEl.play().then(
           () => {
-            if (radioLabelEl) radioLabelEl.textContent = `▶ চলছে: ${chosenStation.name}`;
+            if (radioBanner) radioBanner.textContent = `▶ লাইভ চলছে: ${currentStation.title}`;
           },
           () => {
-            if (radioLabelEl) radioLabelEl.textContent = "স্ট্রিম লোড হয়নি—অন্য স্টেশন চেষ্টা করুন।";
+            if (radioBanner) radioBanner.textContent = `⚠️ স্ট্রিম লোড হতে সময় নিচ্ছে বা অন্য চ্যানেল বেছে নিন (${currentStation.title})`;
           }
         );
       });
 
-      document.getElementById("radioStopBtn")?.addEventListener("click", () => {
-        if (!audioEl) return;
-        audioEl.pause();
-        if (radioLabelEl) radioLabelEl.textContent = `⏹ বিরতি: ${chosenStation.name}`;
+      document.getElementById("radioPauseBtn")?.addEventListener("click", () => {
+        audioEl?.pause();
+        if (radioBanner) radioBanner.textContent = `⏸ বিরতি দেওয়া হয়েছে: ${currentStation.title}`;
       });
 
-      document.getElementById("radioShareBtn")?.addEventListener("click", () => {
-        publishPost(`[Radio & TV] ${chosenStation.name}`);
+      document.getElementById("radioSharePostBtn")?.addEventListener("click", () => {
+        addNewPost(`[রেডিও ও টিভি] এখন চলছে: ${currentStation.title}`, "Public");
       });
 
-      // বাজার হাব
-      let activeMkt = "grocery";
-      const seedMarkets = {
-        grocery: [{ title: "চাল (৫ কেজি)", cost: 360 }, { title: "সয়াবিন তেল (১ লিটার)", cost: 168 }],
-        agri: [{ title: "আলু (১ কেজি)", cost: 55 }, { title: "রুই মাছ (১ কেজি)", cost: 340 }],
-        world: [{ title: "স্বর্ণ (২২K আনুমানিক ভরি)", cost: 135000 }],
-        cosmetic: [{ title: "সানস্ক্রিন জেল", cost: 650 }, { title: "ফেসওয়াশ", cost: 320 }]
+      document.getElementById("aiRadioPickBtn")?.addEventListener("click", () => {
+        if (radioBanner) {
+          radioBanner.textContent = `🤖 AI পরামর্শ: বাংলা সংবাদ ও মিউজিকের জন্য "বাংলা রেডিও ১" এবং আন্তর্জাতিক স্ট্রিমের জন্য "গ্লোবাল রেডিও ২" চালু করুন।`;
+        }
+      });
+
+      // দৈনিক অটো-আপডেট বাজার (মুদি, কৃষি, বিশ্ববাজার, কসমেটিক)
+      const BASE_PRODUCTS = {
+        grocery: [
+          { name: "মিনিকেট চাল (৫ কেজি)", basePrice: 360 },
+          { name: "সয়াবিন তেল (১ লিটার)", basePrice: 170 },
+          { name: "মসুর ডাল (১ কেজি)", basePrice: 118 }
+        ],
+        agri: [
+          { name: "দেশি আলু (১ কেজি)", basePrice: 55 },
+          { name: "তাজা রুই মাছ (১ কেজি)", basePrice: 340 },
+          { name: "কৃষি খামার ডিম (ডজন)", basePrice: 145 }
+        ],
+        world: [
+          { name: "২২K স্বর্ণ (প্রতি ভরি আনুমানিক)", basePrice: 136000 },
+          { name: "গ্লোবাল ক্রুড ইনডেক্স", basePrice: 79 }
+        ],
+        cosmetic: [
+          { name: "সানস্ক্রিন লোশন", basePrice: 650 },
+          { name: "হার্বাল ফেসওয়াশ", basePrice: 320 }
+        ]
       };
 
-      function getMarketData() {
+      function todayStamp() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function buildDailyMarketState(forceSeed = 0) {
+        const stamp = todayStamp();
+        const dayNum = Number(stamp.replaceAll("-", "")) + forceSeed;
+        const deltaFactor = ((dayNum % 7) - 3) * 0.015;
+        const categories = {};
+        Object.keys(BASE_PRODUCTS).forEach((cat, cIdx) => {
+          categories[cat] = BASE_PRODUCTS[cat].map((item, pIdx) => {
+            const shift = 1 + deltaFactor + ((pIdx + cIdx) % 2 === 0 ? 0.01 : -0.01);
+            return {
+              name: item.name,
+              price: Math.max(1, Math.round(item.basePrice * shift))
+            };
+          });
+        });
+        return { date: stamp, updatedAt: new Date().toLocaleString("bn-BD"), categories };
+      }
+
+      function getMarketState(forceRefresh = false) {
+        const stamp = todayStamp();
         try {
-          return JSON.parse(localStorage.getItem(MKT_KEY) || "null") || seedMarkets;
-        } catch {
-          return seedMarkets;
+          const saved = JSON.parse(localStorage.getItem(MARKET_KEY) || "null");
+          if (!forceRefresh && saved && saved.date === stamp && saved.categories) {
+            return saved;
+          }
+        } catch (_) {}
+        const fresh = buildDailyMarketState(forceRefresh ? Math.floor(Math.random() * 9) + 1 : 0);
+        try {
+          localStorage.setItem(MARKET_KEY, JSON.stringify(fresh));
+        } catch (_) {}
+        return fresh;
+      }
+
+      function renderMarkets(forceRefresh = false) {
+        const state = getMarketState(forceRefresh);
+        const infoEl = document.getElementById("autoUpdateDateText");
+        const gridEl = document.getElementById("marketProductsGrid");
+        if (infoEl) {
+          infoEl.textContent = `দৈনিক অটো-আপডেট তারিখ: ${state.date} | সর্বশেষ আপডেট: ${state.updatedAt}`;
         }
-      }
-
-      function renderMarketList() {
-        const all = getMarketData();
-        const items = all[activeMkt] || [];
-        const total = items.reduce((s, x) => s + (Number(x.cost) || 0), 0);
-        const totalEl = document.getElementById("mktTotalDisplay");
-        const areaEl = document.getElementById("mktListArea");
-        if (totalEl) totalEl.textContent = `মোট: ৳${total.toLocaleString("bn-BD")}`;
-        if (!areaEl) return;
-        areaEl.innerHTML = items.length
-          ? items
-              .map(
-                (it, i) => `
-            <div class="feed-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div>
-                <strong>${esc(it.title)}</strong>
-                <div class="small muted">৳${Number(it.cost || 0).toLocaleString("bn-BD")}</div>
+        if (!gridEl) return;
+        const items = state.categories[activeMarketCat] || [];
+        gridEl.innerHTML = items
+          .map(
+            (p) => `
+          <div class="feature-box-3d">
+            <div>
+              <span class="badge-3d">AUTO DAILY</span>
+              <h3 style="margin: 8px 0 4px;">${esc(p.name)}</h3>
+              <div style="font-size: 1.15rem; font-weight: 900; color: var(--gold-24k);">
+                ৳${Number(p.price).toLocaleString("bn-BD")}
               </div>
-              <button type="button" class="btn-mini-40 remove-mkt-btn" data-i="${i}">মুছুন</button>
             </div>
-          `
-              )
-              .join("")
-          : `<div class="small muted">এই বাজারে এখনো কোনো পণ্য যোগ করা হয়নি।</div>`;
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn mkt-ai-btn" data-pname="${esc(p.name)}" data-pprice="${p.price}">🤖 AI বিশ্লেষণ</button>
+              <button type="button" class="btn-3d btn-gold-3d mini-3d-btn mkt-post-btn" data-pname="${esc(p.name)}" data-pprice="${p.price}">পোস্ট করুন</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
       }
 
-      document.getElementById("mktTabs")?.addEventListener("click", (e) => {
-        const c = e.target.closest(".chip");
-        if (!c) return;
-        document.querySelectorAll("#mktTabs .chip").forEach((x) => x.classList.remove("active"));
-        c.classList.add("active");
-        activeMkt = c.getAttribute("data-m") || "grocery";
-        renderMarketList();
+      document.getElementById("marketCategoryChips")?.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        document.querySelectorAll("#marketCategoryChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeMarketCat = chip.getAttribute("data-mcat") || "grocery";
+        renderMarkets(false);
       });
 
-      document.getElementById("mktAddItemBtn")?.addEventListener("click", () => {
-        const tInp = document.getElementById("mktItemTitle");
-        const cInp = document.getElementById("mktItemCost");
-        const title = (tInp?.value || "").trim();
-        const cost = Number(cInp?.value || 0);
-        if (!title) return;
-        const all = getMarketData();
-        all[activeMkt] = all[activeMkt] || [];
-        all[activeMkt].unshift({ title, cost });
-        localStorage.setItem(MKT_KEY, JSON.stringify(all));
-        if (tInp) tInp.value = "";
-        if (cInp) cInp.value = "";
-        renderMarketList();
+      document.getElementById("forceDailyAutoUpdateBtn")?.addEventListener("click", () => {
+        renderMarkets(true);
       });
 
-      document.getElementById("mktListArea")?.addEventListener("click", (e) => {
-        const b = e.target.closest(".remove-mkt-btn");
-        if (!b) return;
-        const i = Number(b.getAttribute("data-i"));
-        const all = getMarketData();
-        (all[activeMkt] || []).splice(i, 1);
-        localStorage.setItem(MKT_KEY, JSON.stringify(all));
-        renderMarketList();
-      });
-
-      // রাডার ও কম্পাস
-      const dirs = ["উত্তর (N)", "উত্তর-পূর্ব (NE)", "পূর্ব (E)", "দক্ষিণ-পূর্ব (SE)", "দক্ষিণ (S)", "দক্ষিণ-পশ্চিম (SW)", "পশ্চিম (W)", "উত্তর-পশ্চিম (NW)"];
-      const slider = document.getElementById("compassSlider");
-      const angleText = document.getElementById("compassAngleText");
-
-      function updateCompassText() {
-        const deg = Number(slider?.value || 0);
-        const dir = dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
-        if (angleText) angleText.textContent = `${deg}° — ${dir}`;
-      }
-      slider?.addEventListener("input", updateCompassText);
-
-      document.getElementById("gpsFetchBtn")?.addEventListener("click", () => {
-        const out = document.getElementById("gpsOutputText");
-        if (!("geolocation" in navigator)) {
-          if (out) out.textContent = "এই ডিভাইসে GPS সমর্থিত নয়।";
+      document.getElementById("marketProductsGrid")?.addEventListener("click", (e) => {
+        const aiBtn = e.target.closest(".mkt-ai-btn");
+        if (aiBtn) {
+          const name = aiBtn.getAttribute("data-pname");
+          const price = aiBtn.getAttribute("data-pprice");
+          const aiBox = document.getElementById("aiAnswerBox");
+          if (aiBox) {
+            aiBox.textContent = `🤖 AI বাজার নোট: "${name}"-এর আজকের অটো-আপডেট দর ৳${Number(price).toLocaleString("bn-BD")}। কেনার আগে স্থানীয় বাজার যাচাই করুন।`;
+          }
           return;
         }
-        if (out) out.textContent = "GPS অবস্থান খোঁজা হচ্ছে...";
+
+        const postBtn = e.target.closest(".mkt-post-btn");
+        if (postBtn) {
+          const name = postBtn.getAttribute("data-pname");
+          const price = postBtn.getAttribute("data-pprice");
+          addNewPost(`[দৈনিক বাজার আপডেট] ${name} — ৳${Number(price).toLocaleString("bn-BD")}`, "Public");
+        }
+      });
+
+      // রাডার, কম্পাস, GPS ও AI
+      const dirs = ["উত্তর (N)", "উত্তর-পূর্ব (NE)", "পূর্ব (E)", "দক্ষিণ-পূর্ব (SE)", "দক্ষিণ (S)", "দক্ষিণ-পশ্চিম (SW)", "পশ্চিম (W)", "উত্তর-পশ্চিম (NW)"];
+      const rangeInp = document.getElementById("compassRangeInput");
+      const angleLbl = document.getElementById("compassAngleLabel");
+
+      function updateCompass() {
+        const deg = Number(rangeInp?.value || 0);
+        const d = dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+        if (angleLbl) angleLbl.textContent = `${deg}° — ${d}`;
+      }
+      rangeInp?.addEventListener("input", updateCompass);
+
+      document.getElementById("gpsNowBtn")?.addEventListener("click", () => {
+        const out = document.getElementById("gpsCoordsLabel");
+        if (!("geolocation" in navigator)) {
+          if (out) out.textContent = "GPS সমর্থিত নয়।";
+          return;
+        }
+        if (out) out.textContent = "GPS খোঁজা হচ্ছে...";
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             if (out) {
@@ -520,25 +762,53 @@
         );
       });
 
-      document.getElementById("compassFeedBtn")?.addEventListener("click", () => {
-        publishPost(`[Compass & Radar] ${angleText?.textContent || "০°"}`);
+      document.getElementById("postCompassBtn")?.addEventListener("click", () => {
+        addNewPost(`[রাডার ও কম্পাস] ${angleLbl?.textContent || "০°"}`, "Public");
       });
 
-      // SOS
-      document.getElementById("sosTriggerBtn")?.addEventListener("click", () => {
-        const st = document.getElementById("sosStatusText");
-        const msg = `🚨 Emergency SOS সক্রিয় করা হয়েছে (${new Date().toLocaleTimeString("bn-BD")})`;
-        if (st) st.textContent = msg;
-        publishPost(msg);
+      document.getElementById("runAiBtn")?.addEventListener("click", () => {
+        const q = (document.getElementById("aiQueryInput")?.value || "").trim();
+        const box = document.getElementById("aiAnswerBox");
+        if (!box) return;
+        box.textContent = q
+          ? `🤖 AYNA AI: "${q}" বিষয়ে দ্রুত সহায়তা প্রস্তুত—আপনি চাইলে এটি পোস্টে যুক্ত করতে পারেন বা বাজার/রেডিও ট্যাবে যেতে পারেন।`
+          : "🤖 AYNA AI: অনুগ্রহ করে একটি প্রশ্ন বা বিষয় লিখুন।";
       });
 
-      refreshSession();
-      refreshNet();
-      renderFeed();
-      renderMarketList();
-      updateCompassText();
-      window.addEventListener("online", refreshNet);
-      window.addEventListener("offline", refreshNet);
+      document.getElementById("openAiFocusBtn")?.addEventListener("click", () => {
+        applyTab("all");
+        document.getElementById("radarAiSection")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("aiQueryInput")?.focus();
+      });
+
+      document.getElementById("sosBtn")?.addEventListener("click", () => {
+        const txt = document.getElementById("sosLogText");
+        const msg = `🚨 SOS জরুরি সংকেত পাঠানো হয়েছে (${new Date().toLocaleTimeString("bn-BD")})`;
+        if (txt) txt.textContent = msg;
+        addNewPost(msg, "Public");
+      });
+
+      function syncNetPill() {
+        const pill = document.getElementById("netStatusPill");
+        if (pill) pill.textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+      }
+
+      syncSession();
+      syncNetPill();
+      renderPosts();
+      renderMarkets(false);
+      updateCompass();
+      applyTab("all");
+
+      window.addEventListener("online", syncNetPill);
+      window.addEventListener("offline", syncNetPill);
+
+      // Service Worker রেজিস্ট্রেশন
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
     })();
   </script>
 </body>
