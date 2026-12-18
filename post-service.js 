@@ -12,93 +12,84 @@ import {
   orderBy,
   onSnapshot,
   serverTimestamp,
+  getDoc,
   setDoc,
-  getDoc
+  deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-
-// ======================================
-// AYNA BOOK POST DATABASE
-// ======================================
 
 const postsRef = collection(db, "posts");
 
+// ===============================
+// লগইন যাচাই
+// ===============================
 
-// ======================================
-// CREATE / PUBLISH POST
-// ======================================
-
-export async function createPost(text, visibility = "public") {
-
+function getCurrentUser() {
   const user = auth.currentUser;
 
   if (!user) {
-    throw new Error("প্রথমে লগইন করুন।");
+    throw new Error("প্রথমে AYNA BOOK-এ লগইন করুন।");
   }
 
-  if (typeof text !== "string" || !text.trim()) {
+  return user;
+}
+
+// ===============================
+// নতুন পোস্ট তৈরি
+// ===============================
+
+export async function createPost(text, visibility = "public") {
+  const user = getCurrentUser();
+
+  const cleanText = String(text || "").trim();
+
+  if (!cleanText) {
     throw new Error("পোস্টের লেখা খালি রাখা যাবে না।");
   }
 
-  if (text.trim().length > 10000) {
+  if (cleanText.length > 10000) {
     throw new Error("পোস্টের লেখা সর্বোচ্চ ১০,০০০ অক্ষর হতে পারবে।");
   }
 
   if (!["public", "private"].includes(visibility)) {
-    throw new Error("সঠিক Privacy নির্বাচন করুন।");
+    throw new Error("পোস্টের Privacy নির্বাচন সঠিক নয়।");
   }
 
   const postData = {
-    text: text.trim(),
+    text: cleanText,
     authorId: user.uid,
     authorEmail: user.email || "",
-    visibility: visibility,
+    visibility,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   };
 
   try {
-
     const result = await addDoc(postsRef, postData);
 
-    console.log("AYNA BOOK: Post published:", result.id);
-
-    return result;
-
+    return {
+      id: result.id,
+      ...postData
+    };
   } catch (error) {
-
-    console.error(
-      "AYNA BOOK POST ERROR:",
-      error.code,
-      error.message
-    );
+    console.error("AYNA BOOK Post Error:", {
+      projectId: db.app.options.projectId,
+      uid: user.uid,
+      code: error.code,
+      message: error.message
+    });
 
     throw error;
   }
 }
 
+// ===============================
+// পোস্ট লোড ও লাইভ আপডেট
+// ===============================
 
-// ======================================
-// REAL-TIME POST FEED
-// ======================================
-
-export function subscribePosts(uid, callback, onError) {
-
-  const posts = new Map();
-
-  const publish = () => {
-
-    const sortedPosts = [...posts.values()].sort(
-      (a, b) =>
-        (b.createdAt?.seconds || 0) -
-        (a.createdAt?.seconds || 0)
-    );
-
-    callback(sortedPosts);
-  };
-
-
-  // PUBLIC POSTS
+export function subscribePosts(uid, callback, onError = console.error) {
+  if (!uid) {
+    throw new Error("ব্যবহারকারীর UID পাওয়া যায়নি।");
+  }
 
   const publicQuery = query(
     postsRef,
@@ -106,192 +97,158 @@ export function subscribePosts(uid, callback, onError) {
     orderBy("createdAt", "desc")
   );
 
-
-  // USER'S OWN POSTS
-
   const ownQuery = query(
     postsRef,
     where("authorId", "==", uid),
     orderBy("createdAt", "desc")
   );
 
+  const postsMap = new Map();
 
-  const unsubPublic = onSnapshot(
-    publicQuery,
+  function publishPosts() {
+    const posts = Array.from(postsMap.values());
 
-    snapshot => {
+    posts.sort((a, b) => {
+      const timeA = a.createdAt?.seconds || 0;
+      const timeB = b.createdAt?.seconds || 0;
 
-      snapshot.docs.forEach(d => {
+      return timeB - timeA;
+    });
 
-        posts.set(d.id, {
-          id: d.id,
-          ...d.data()
-        });
-
-      });
-
-      const publicIds = new Set(
-        snapshot.docs.map(d => d.id)
-      );
-
-      for (const [id, post] of posts) {
-
-        if (
-          post.visibility === "public" &&
-          !publicIds.has(id)
-        ) {
-          posts.delete(id);
-        }
-
-      }
-
-      publish();
-
-    },
-
-    error => {
-
-      console.error("PUBLIC FEED ERROR:", error);
-
-      if (onError) onError(error);
-
-    }
-  );
-
-
-  const unsubOwn = onSnapshot(
-    ownQuery,
-
-    snapshot => {
-
-      snapshot.docs.forEach(d => {
-
-        posts.set(d.id, {
-          id: d.id,
-          ...d.data()
-        });
-
-      });
-
-      const ownIds = new Set(
-        snapshot.docs.map(d => d.id)
-      );
-
-      for (const [id, post] of posts) {
-
-        if (
-          post.authorId === uid &&
-          !ownIds.has(id)
-        ) {
-          posts.delete(id);
-        }
-
-      }
-
-      publish();
-
-    },
-
-    error => {
-
-      console.error("OWN POSTS ERROR:", error);
-
-      if (onError) onError(error);
-
-    }
-  );
-
-
-  return () => {
-
-    unsubPublic();
-
-    unsubOwn();
-
-  };
-
-}
-
-
-// ======================================
-// EDIT POST
-// ======================================
-
-export async function editPost(postId, text, visibility) {
-
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("লগইন প্রয়োজন।");
+    callback(posts);
   }
 
-  if (!text || !text.trim()) {
-    throw new Error("পোস্টের লেখা খালি রাখা যাবে না।");
+  let publicLoaded = false;
+  let ownLoaded = false;
+
+  const unsubscribePublic = onSnapshot(
+    publicQuery,
+    snapshot => {
+      snapshot.forEach(item => {
+        postsMap.set(item.id, {
+          id: item.id,
+          ...item.data()
+        });
+      });
+
+      publicLoaded = true;
+
+      if (publicLoaded && ownLoaded) {
+        publishPosts();
+      }
+    },
+    error => {
+      console.error("Public Posts Error:", error);
+      onError(error);
+    }
+  );
+
+  const unsubscribeOwn = onSnapshot(
+    ownQuery,
+    snapshot => {
+      snapshot.forEach(item => {
+        postsMap.set(item.id, {
+          id: item.id,
+          ...item.data()
+        });
+      });
+
+      ownLoaded = true;
+
+      if (publicLoaded && ownLoaded) {
+        publishPosts();
+      }
+    },
+    error => {
+      console.error("My Posts Error:", error);
+      onError(error);
+    }
+  );
+
+  return function unsubscribe() {
+    unsubscribePublic();
+    unsubscribeOwn();
+  };
+}
+
+// ===============================
+// পোস্ট সম্পাদনা
+// ===============================
+
+export async function editPost(postId, text, visibility = "public") {
+  const user = getCurrentUser();
+
+  const cleanText = String(text || "").trim();
+
+  if (!postId) {
+    throw new Error("পোস্ট ID পাওয়া যায়নি।");
+  }
+
+  if (!cleanText || cleanText.length > 10000) {
+    throw new Error("পোস্টের লেখা সঠিক নয়।");
   }
 
   if (!["public", "private"].includes(visibility)) {
-    throw new Error("সঠিক Privacy নির্বাচন করুন।");
+    throw new Error("Privacy নির্বাচন সঠিক নয়।");
   }
 
-  try {
+  const postDoc = doc(db, "posts", postId);
 
-    await updateDoc(
-      doc(db, "posts", postId),
-      {
-        text: text.trim(),
-        visibility: visibility,
-        updatedAt: serverTimestamp()
-      }
-    );
+  const snapshot = await getDoc(postDoc);
 
-  } catch (error) {
-
-    console.error("EDIT POST ERROR:", error);
-
-    throw error;
+  if (!snapshot.exists()) {
+    throw new Error("পোস্টটি পাওয়া যায়নি।");
   }
 
+  if (snapshot.data().authorId !== user.uid) {
+    throw new Error("শুধু নিজের পোস্ট সম্পাদনা করতে পারবেন।");
+  }
+
+  await updateDoc(postDoc, {
+    text: cleanText,
+    visibility,
+    updatedAt: serverTimestamp()
+  });
+
+  return true;
 }
 
-
-// ======================================
-// DELETE POST
-// ======================================
+// ===============================
+// পোস্ট মুছে ফেলা
+// ===============================
 
 export async function removePost(postId) {
+  const user = getCurrentUser();
 
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("লগইন প্রয়োজন।");
+  if (!postId) {
+    throw new Error("পোস্ট ID পাওয়া যায়নি।");
   }
 
-  try {
+  const postDoc = doc(db, "posts", postId);
+  const snapshot = await getDoc(postDoc);
 
-    await deleteDoc(
-      doc(db, "posts", postId)
-    );
-
-  } catch (error) {
-
-    console.error("DELETE POST ERROR:", error);
-
-    throw error;
+  if (!snapshot.exists()) {
+    throw new Error("পোস্টটি পাওয়া যায়নি।");
   }
 
+  if (snapshot.data().authorId !== user.uid) {
+    throw new Error("শুধু নিজের পোস্ট মুছতে পারবেন।");
+  }
+
+  await deleteDoc(postDoc);
+
+  return true;
 }
 
-
-// ======================================
-// LIKE / UNLIKE POST
-// ======================================
+// ===============================
+// লাইক দেওয়া
+// ===============================
 
 export async function toggleLike(postId) {
+  const user = getCurrentUser();
 
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("Like করতে লগইন করুন।");
+  if (!postId) {
+    throw new Error("পোস্ট ID পাওয়া যায়নি।");
   }
 
   const likeRef = doc(
@@ -302,47 +259,28 @@ export async function toggleLike(postId) {
     user.uid
   );
 
-  try {
+  const likeSnapshot = await getDoc(likeRef);
 
-    const existing = await getDoc(likeRef);
+  if (likeSnapshot.exists()) {
+    await deleteDoc(likeRef);
 
-    if (existing.exists()) {
-
-      await deleteDoc(likeRef);
-
-      return false;
-
-    }
-
-    await setDoc(likeRef, {
-
-      userId: user.uid,
-
-      createdAt: serverTimestamp()
-
-    });
-
-    return true;
-
-  } catch (error) {
-
-    console.error("LIKE ERROR:", error);
-
-    throw error;
+    return false;
   }
 
+  await setDoc(likeRef, {
+    userId: user.uid,
+    createdAt: serverTimestamp()
+  });
+
+  return true;
 }
 
-
-// ======================================
-// CHECK USER LIKE
-// ======================================
+// ===============================
+// লাইক দেওয়া হয়েছে কি না
+// ===============================
 
 export async function hasLiked(postId) {
-
-  const user = auth.currentUser;
-
-  if (!user) return false;
+  const user = getCurrentUser();
 
   const likeRef = doc(
     db,
@@ -352,52 +290,27 @@ export async function hasLiked(postId) {
     user.uid
   );
 
-  try {
+  const snapshot = await getDoc(likeRef);
 
-    const result = await getDoc(likeRef);
-
-    return result.exists();
-
-  } catch (error) {
-
-    console.error("CHECK LIKE ERROR:", error);
-
-    throw error;
-  }
-
+  return snapshot.exists();
 }
 
-
-// ======================================
-// GET SINGLE POST
-// ======================================
+// ===============================
+// নির্দিষ্ট পোস্ট পাওয়া
+// ===============================
 
 export async function getPost(postId) {
-
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("লগইন প্রয়োজন।");
-  }
+  getCurrentUser();
 
   const postRef = doc(db, "posts", postId);
+  const snapshot = await getDoc(postRef);
 
-  const result = await getDoc(postRef);
-
-  if (!result.exists()) {
+  if (!snapshot.exists()) {
     return null;
   }
 
   return {
-    id: result.id,
-    ...result.data()
+    id: snapshot.id,
+    ...snapshot.data()
   };
-
 }
-
-
-// ======================================
-// AYNA BOOK POST SERVICE READY
-// ======================================
-
-console.log("AYNA BOOK POST SERVICE READY");
