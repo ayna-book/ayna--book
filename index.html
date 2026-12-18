@@ -88,7 +88,7 @@ h1,h2,h3{color:var(--light)}
 .muted{color:#b5a78c;font-size:12px;margin:8px 0}
 .row-flex{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .row-flex>*{max-width:100%}
-.container{width:min(100%,850px);margin:auto;padding:12px}
+.container{width:min(100%,960px);margin:auto;padding:12px}
 .topbar{
   position:sticky;top:0;z-index:20;
   display:flex;align-items:center;gap:12px;
@@ -163,7 +163,7 @@ h1,h2,h3{color:var(--light)}
 .post-item{padding:14px;border-bottom:1px solid #59421c}
 .post-item p{white-space:pre-wrap;overflow-wrap:anywhere}
 .post-image{width:100%;max-height:400px;object-fit:contain;border-radius:10px}
-.tv-video{width:100%;max-height:390px;background:black;border-radius:12px}
+.tv-video{width:100%;max-height:420px;background:black;border-radius:12px;border:2px solid #9c6b1c}
 .market-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .market-item{padding:12px;border:1px solid #795b29;border-radius:10px;background:#171109;min-width:0}
 .market-item strong{color:#ffe2a0}
@@ -176,6 +176,45 @@ h1,h2,h3{color:var(--light)}
 .cover-box img{width:100%;height:100%;object-fit:cover}
 .profile-avatar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .profile-avatar-big{width:90px;height:90px;font-size:30px}
+
+/* TV Section Styles inside Gold Theme */
+.tv-now{color:#ffe8a3;font-size:20px;font-weight:900;margin-top:10px}
+.tv-quick-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tv-controls{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin:12px 0}
+.tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.tv-ch-btn{
+  background:linear-gradient(145deg,#241b0e,#0e0b07);
+  color:#fff3cf;
+  border:1px solid #966a22;
+  border-radius:11px;
+  padding:11px 12px;
+  text-align:left;
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  font-size:15px;
+  font-weight:800;
+}
+.tv-ch-btn:hover{border-color:#ffe49a}
+.tv-ch-btn.active{
+  background:linear-gradient(145deg,#fff1a8,#e5ae35 45%,#9c6110);
+  color:#211300;
+  border-color:#fff3cf;
+}
+.tv-serial{color:#f6c453;font-weight:1000;min-width:38px}
+.tv-ch-btn.active .tv-serial{color:#211300}
+.tv-meta{display:block;font-size:11px;color:#b5a78c;font-weight:400;margin-top:2px}
+.tv-ch-btn.active .tv-meta{color:#3c2604}
+.badge-gold{
+  display:inline-block;
+  background:#f6c453;
+  color:#211300;
+  border-radius:8px;
+  padding:4px 10px;
+  font-size:12px;
+  font-weight:900;
+}
+
 .bottom-bar{
   position:fixed;bottom:0;left:0;right:0;z-index:25;
   display:grid;grid-template-columns:repeat(6,1fr);
@@ -197,12 +236,16 @@ h1,h2,h3{color:var(--light)}
  .feature-grid{grid-template-columns:repeat(4,1fr)}
  .market-grid-2{grid-template-columns:repeat(3,1fr)}
 }
+@media(max-width:680px){
+ .tv-controls{grid-template-columns:1fr}
+}
 @media(max-width:360px){
  .feature-grid{grid-template-columns:repeat(2,1fr)}
  .logo{font-size:19px}
  .bottom-bar button{font-size:9px}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 </head>
 
 <body>
@@ -265,7 +308,7 @@ h1,h2,h3{color:var(--light)}
  <div class="muted">আপনার ডিজিটাল বিশ্ব</div>
  <button class="gold-3d" data-jump="0">১. ফিড ও ভিডিও</button>
  <button class="gold-3d" data-jump="1">২. সব বাজার</button>
- <button class="gold-3d" data-jump="2">৩. রেডিও ও টিভি</button>
+ <button class="gold-3d" data-jump="2">৩. রেডিও ও টিভি (৩৫০+)</button>
  <button class="gold-3d" data-jump="3">৪. ফাইল ও মিডিয়া</button>
  <button class="gold-3d" data-jump="4">৫. কল, AI ও SOS</button>
  <button class="gold-3d" data-jump="5">৬. প্রোফাইল</button>
@@ -353,24 +396,60 @@ h1,h2,h3{color:var(--light)}
  <div class="market-grid-2" id="marketGrid"></div>
 </section>
 
-<!-- PAGE 3: RADIO & TV -->
+<!-- PAGE 3: RADIO & TV (MERGED LIVE IPTV BD -> IN -> PK) -->
 <section class="page-slide" data-page-index="2">
- <h2 class="gold-text">📡 GLOBAL RADIO & TV</h2>
+ <div class="row-flex" style="justify-content:space-between">
+  <h2 class="gold-text" style="margin:0">📡 GLOBAL RADIO & TV</h2>
+  <span class="badge-gold" id="tvChannelCount">লোড হচ্ছে...</span>
+ </div>
+
  <div class="card">
   <h3>📺 TV Player</h3>
   <video id="tvPlayer" class="tv-video" controls playsinline></video>
-  <h3>📻 Radio Player</h3>
+  <div class="tv-now" id="tvNowPlaying">চ্যানেল নির্বাচন করুন</div>
+  <div class="status" id="tvStatus">BD → IN → PK ক্রমে লাইভ স্ট্রিম লোড হচ্ছে...</div>
+
+  <h3 style="margin-top:16px">📻 Radio Player</h3>
   <audio id="radioPlayer" controls style="width:100%"></audio>
-  <div class="row-flex">
+
+  <div class="row-flex" style="margin-top:10px">
    <button class="gold-3d" type="button" id="radioPlayBtn">📻 রেডিও চালু</button>
    <button class="gold-3d" type="button" id="tvDemoBtn">📺 ভিডিও টেস্ট</button>
    <button class="btn" type="button" id="beepTestBtn">🔊 সাউন্ড টেস্ট</button>
   </div>
-  <div class="row-flex">
+  <div class="row-flex" style="margin-top:10px">
    <input id="customStreamInput" type="url" placeholder="MP3 / MP4 / HLS Stream URL" style="flex:1">
    <button class="gold-3d" type="button" id="customPlayBtn">▶ চালু</button>
   </div>
-  <div class="status" id="tvStatus">নিজস্ব বৈধ স্ট্রিম URL ব্যবহার করুন।</div>
+ </div>
+
+ <div class="card">
+  <h3>⚡ কুইক চ্যানেল ফিল্টার</h3>
+  <div class="tv-quick-bar" id="tvQuickBar">
+   <button class="btn" type="button" data-q="">সব চ্যানেল</button>
+   <button class="btn" type="button" data-q="somoy">সময় টিভি</button>
+   <button class="btn" type="button" data-q="jamuna">যমুনা টিভি</button>
+   <button class="btn" type="button" data-q="ekattor">একাত্তর (71)</button>
+   <button class="btn" type="button" data-q="deepto">দীপ্ত টিভি</button>
+   <button class="btn" type="button" data-q="star jalsha">স্টার জলসা</button>
+   <button class="btn" type="button" data-q="star movies">স্টার মুভিজ</button>
+  </div>
+
+  <div class="tv-controls">
+   <input type="search" id="tvSearch" placeholder="সিরিয়াল বা চ্যানেলের নাম খুঁজুন (যেমন: 1, Somoy, Star)...">
+   <select id="tvRegionFilter">
+    <option value="ALL">সব অঞ্চল (BD → IN → PK)</option>
+    <option value="BD">বাংলাদেশ (BD)</option>
+    <option value="IN">ভারত (IN)</option>
+    <option value="PK">পাকিস্তান (PK)</option>
+    <option value="INTL">আন্তর্জাতিক</option>
+   </select>
+   <button class="gold-3d" type="button" id="tvReloadBtn">🔄 রিলোড</button>
+  </div>
+
+  <div class="tv-grid" id="tvChannelGrid">
+   <div class="muted">চ্যানেল তালিকা লোড হচ্ছে...</div>
+  </div>
  </div>
 </section>
 
@@ -538,7 +617,7 @@ function showAuth(type){
  document.querySelectorAll("[data-auth]").forEach(b => b.className = b.dataset.auth===type ? "gold-3d" : "btn");
  $("authMsg").textContent = "";
 }
-document.querySelectorAll("[data-auth]").forEach(b => b.addEventListener("click", ()=>showAuth(b.dataset.auth)));
+document.querySelectorAll("[data-auth]").forEach(b => b.addEventListener("click",()=>showAuth(b.dataset.auth)));
 document.querySelectorAll("[data-eye]").forEach(b => b.addEventListener("click", ()=>{
  const inp = $(b.dataset.eye); inp.type = inp.type==="password" ? "text" : "password";
 }));
@@ -577,6 +656,7 @@ auth.onAuthStateChanged(async user=>{
   await loadProfile();
   loadPosts();
   loadMedia();
+  if(!tvChannels.length) loadTvChannels();
  }else{
   $("appScreen").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
@@ -788,8 +868,105 @@ $("mediaFeed").addEventListener("click", async e=>{
  loadMedia();
 });
 
-// Video & Radio/TV
+// Feed Video + Radio/TV + Merged IPTV BD -> IN -> PK
 let localVideoURL = null, hlsInstance = null;
+let tvChannels = [], activeTvUrl = "";
+
+const TV_SOURCES = [
+ { region:"BD", label:"বাংলাদেশ", url:"https://iptv-org.github.io/iptv/countries/bd.m3u" },
+ { region:"IN", label:"ভারত", url:"https://iptv-org.github.io/iptv/countries/in.m3u" },
+ { region:"PK", label:"পাকিস্তান", url:"https://iptv-org.github.io/iptv/countries/pk.m3u" },
+ { region:"INTL", label:"আন্তর্জাতিক", url:"https://iptv-org.github.io/iptv/categories/news.m3u" }
+];
+const TV_PRIORITY = [
+ "somoy","jamuna","ekattor","71","deepto","star jalsha","star movies",
+ "independent","channel 24","dbc","ntv","atn","rtv","btv","zee bangla"
+];
+
+function parseM3U(text, region, regionLabel){
+ const lines = text.split(/\r?\n/);
+ const list = [];
+ let name = "", group = "";
+ for(const raw of lines){
+  const line = raw.trim();
+  if(line.startsWith("#EXTINF")){
+   const i = line.lastIndexOf(",");
+   name = i !== -1 ? line.slice(i+1).trim() : "Live TV";
+   const gm = line.match(/group-title="([^"]*)"/i);
+   group = gm ? gm[1] : regionLabel;
+  }else if(line.startsWith("http")){
+   list.push({ name:name||"Live TV", url:line, region, regionLabel, group:group||regionLabel });
+   name = ""; group = "";
+  }
+ }
+ return list;
+}
+function tvPriorityScore(name){
+ const lower = name.toLowerCase();
+ const idx = TV_PRIORITY.findIndex(k => lower.includes(k));
+ return idx === -1 ? 999 : idx;
+}
+
+async function loadTvChannels(){
+ setStatus("tvStatus","BD → IN → PK ক্রমে চ্যানেল তালিকা লোড হচ্ছে...");
+ const seen = new Set();
+ const collected = [];
+ for(const src of TV_SOURCES){
+  try{
+   const res = await fetch(src.url);
+   if(!res.ok) continue;
+   const parsed = parseM3U(await res.text(), src.region, src.label)
+    .sort((a,b) => tvPriorityScore(a.name) - tvPriorityScore(b.name));
+   for(const ch of parsed){
+    if(!seen.has(ch.url)){ seen.add(ch.url); collected.push(ch); }
+    if(collected.length >= 350) break;
+   }
+  }catch(_){}
+  if(collected.length >= 350) break;
+ }
+ tvChannels = collected.map((ch,i) => ({ ...ch, serial:i+1 }));
+ $("tvChannelCount").textContent = `মোট ${tvChannels.length} টি চ্যানেল`;
+ setStatus("tvStatus", tvChannels.length ? `সফলভাবে ${tvChannels.length} টি চ্যানেল লোড হয়েছে।` : "পাবলিক প্লেলিস্ট লোড হয়নি; কাস্টম URL ব্যবহার করুন।");
+ renderTvChannels();
+}
+
+function renderTvChannels(){
+ const q = ($("tvSearch").value || "").trim().toLowerCase();
+ const reg = $("tvRegionFilter").value;
+ const filtered = tvChannels.filter(ch =>
+  (reg === "ALL" || ch.region === reg) &&
+  (!q || ch.name.toLowerCase().includes(q) || String(ch.serial) === q || ch.group.toLowerCase().includes(q))
+ );
+ const grid = $("tvChannelGrid");
+ grid.innerHTML = "";
+ if(!filtered.length){
+  grid.innerHTML = '<div class="muted">এই নামে কোনো ফ্রি চ্যানেল পাওয়া যায়নি।</div>';
+  return;
+ }
+ const frag = document.createDocumentFragment();
+ filtered.forEach(ch=>{
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tv-ch-btn" + (ch.url === activeTvUrl ? " active" : "");
+  btn.innerHTML = `<span class="tv-serial">#${ch.serial}</span><span>${safeText(ch.name)}<span class="tv-meta">${safeText(ch.regionLabel)} • ${safeText(ch.group)}</span></span>`;
+  btn.onclick = ()=>playTvChannel(ch);
+  frag.appendChild(btn);
+ });
+ grid.appendChild(frag);
+}
+
+async function playTvChannel(ch){
+ activeTvUrl = ch.url;
+ $("tvNowPlaying").textContent = `#${ch.serial} — ${ch.name}`;
+ $("customStreamInput").value = ch.url;
+ renderTvChannels();
+ try{
+  await playStream(ch.url, `লাইভ চলছে (${ch.regionLabel})`);
+ }catch(err){
+  setStatus("tvStatus", "এই চ্যানেলটি অফলাইন বা ব্লক করা আছে। অন্য চ্যানেল চেষ্টা করুন।");
+ }
+}
+
 $("feedVideoUpload").addEventListener("change", e=>{
  const f = e.target.files[0]; if(!f) return;
  if(localVideoURL) URL.revokeObjectURL(localVideoURL);
@@ -813,28 +990,37 @@ function loadHlsScript(){
   document.head.appendChild(s);
  });
 }
-async function playStream(url){
+async function playStream(url, okMsg = "স্ট্রিম চালু হয়েছে।"){
  if(hlsInstance){ hlsInstance.destroy(); hlsInstance = null; }
  const parsed = new URL(url);
  if(!["http:","https:"].includes(parsed.protocol)) throw Error("অবৈধ লিংক");
  const isAudio = /\.(mp3|aac|ogg|m4a|wav)(\?|$)/i.test(parsed.pathname);
  const isHls = /\.m3u8(\?|$)/i.test(parsed.pathname);
  const player = isAudio ? $("radioPlayer") : $("tvPlayer");
+ setStatus("tvStatus","স্ট্রিমিং কানেক্ট হচ্ছে...");
  if(!isAudio && isHls && !player.canPlayType("application/vnd.apple.mpegurl")){
   const Hls = await loadHlsScript();
   if(Hls && Hls.isSupported()){
-   hlsInstance = new Hls({enableWorker:true});
+   hlsInstance = new Hls({enableWorker:true, lowLatencyMode:true});
    hlsInstance.loadSource(parsed.href);
    hlsInstance.attachMedia(player);
-   hlsInstance.on(Hls.Events.MANIFEST_PARSED, ()=>player.play().then(()=>setStatus("tvStatus","HLS চালু হয়েছে।")).catch(()=>setStatus("tvStatus","প্লে বাটনে চাপুন।")));
+   hlsInstance.on(Hls.Events.MANIFEST_PARSED, ()=>{
+    setStatus("tvStatus", okMsg);
+    player.play().catch(()=>setStatus("tvStatus","প্লে বাটনে চাপুন।"));
+   });
+   hlsInstance.on(Hls.Events.ERROR, (_, data)=>{
+    if(data.fatal) setStatus("tvStatus","এই চ্যানেলটি অফলাইন বা ব্লক করা আছে।");
+   });
    return;
   }
  }
  player.src = parsed.href;
- player.play().then(()=>setStatus("tvStatus","স্ট্রিম চালু হয়েছে।")).catch(err=>setStatus("tvStatus","ত্রুটি: "+err.message));
+ player.play().then(()=>setStatus("tvStatus", okMsg)).catch(err=>setStatus("tvStatus","ত্রুটি: "+err.message));
 }
+
 $("customPlayBtn").onclick = async ()=>{
  const u = $("customStreamInput").value.trim(); if(!u){ toast("স্ট্রিম URL দিন।"); return; }
+ $("tvNowPlaying").textContent = "কাস্টম স্ট্রিম";
  try{ await playStream(u); }catch(err){ setStatus("tvStatus", err.message); }
 };
 $("radioPlayBtn").onclick = ()=>{ $("customStreamInput").value = "https://stream.zeno.fm/0r0xa792kwzuv"; $("customPlayBtn").click(); };
@@ -850,6 +1036,16 @@ $("beepTestBtn").onclick = ()=>{
   osc.stop(ctx.currentTime+.4);
  }catch(_){ toast("সাউন্ড চালু করা যায়নি।"); }
 };
+$("tvSearch").addEventListener("input", renderTvChannels);
+$("tvRegionFilter").addEventListener("change", renderTvChannels);
+$("tvReloadBtn").addEventListener("click", loadTvChannels);
+$("tvQuickBar").addEventListener("click", e=>{
+ const btn = e.target.closest("[data-q]");
+ if(!btn) return;
+ $("tvSearch").value = btn.dataset.q;
+ $("tvRegionFilter").value = "ALL";
+ renderTvChannels();
+});
 
 // Profile
 let avatarURL = "", coverURL = "";
