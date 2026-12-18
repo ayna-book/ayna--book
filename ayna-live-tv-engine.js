@@ -1,27 +1,20 @@
+function createAynaLiveTVEngine(options = {}) {
+  const PRIORITY_COUNTRIES = {
+    BD: 1, BANGLADESH: 1, বাংলাদেশ: 1,
+    IN: 2, INDIA: 2, ভারত: 2,
+    PK: 3, PAKISTAN: 3, পাকিস্তান: 3
+  };
 
-/* =========================================================
-   AYNA BOOK — LIVE TV ENGINE
-   File: ayna-live-tv-engine.js
-   Version: 1.0.0
+  const DEFAULT_GLOBAL_CHANNELS = [
+    { id: "global-mux-demo", name: "Global Test HD", country: "GLOBAL", language: "EN", format: "hls", streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
+    { id: "global-bbc-hls", name: "BBC World (Verify URL)", country: "GB", language: "EN", format: "hls", streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
+    { id: "global-aljazeera-hls", name: "Al Jazeera (Verify URL)", country: "QA", language: "AR/EN", format: "hls", streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+  ];
 
-   Features:
-   - Live TV channel directory
-   - HLS video streaming
-   - Play / Pause
-   - Volume control
-   - Fullscreen
-   - Channel switching
-   - Stream error handling
-   - Network status
-
-   Only use authorized TV stream URLs.
-========================================================= */
-
-export function createAynaLiveTVEngine(options = {}) {
   const config = {
     videoElement: options.videoElement || null,
     hlsLibrary: options.hlsLibrary || null,
-    channels: options.channels || [],
+    channels: Array.isArray(options.channels) && options.channels.length ? options.channels : DEFAULT_GLOBAL_CHANNELS,
     autoplay: false,
     ...options
   };
@@ -29,10 +22,47 @@ export function createAynaLiveTVEngine(options = {}) {
   let video = config.videoElement;
   let hls = null;
   let currentChannel = null;
-  let listeners = new Map();
+  const listeners = new Map();
+  let channels = [];
+
+  function countryRank(country = "") {
+    const key = String(country || "").trim().toUpperCase();
+    return PRIORITY_COUNTRIES[key] ?? 99;
+  }
+
+  function validateChannel(channel) {
+    if (!channel || !channel.name || !channel.streamUrl) {
+      throw new Error("Channel name and stream URL are required.");
+    }
+    const url = new URL(channel.streamUrl);
+    if (url.protocol !== "https:") {
+      throw new Error("Only HTTPS stream URLs are accepted.");
+    }
+    return {
+      id: String(channel.id || channel.name),
+      name: String(channel.name),
+      country: String(channel.country || "GLOBAL").toUpperCase(),
+      language: String(channel.language || ""),
+      streamUrl: url.href,
+      format: String(channel.format || (/\.m3u8(\?|$)/i.test(url.href) ? "hls" : "auto"))
+    };
+  }
+
+  function sortChannels(list) {
+    return [...list].sort((a, b) => {
+      const ra = countryRank(a.country);
+      const rb = countryRank(b.country);
+      if (ra !== rb) return ra - rb;
+      return a.name.localeCompare(b.name, "bn");
+    });
+  }
+
+  channels = sortChannels(config.channels.map(validateChannel));
 
   function emit(event, data = {}) {
-    (listeners.get(event) || []).forEach(callback => {
+    const set = listeners.get(event);
+    if (!set) return;
+    [...set].forEach((callback) => {
       try {
         callback(data);
       } catch (error) {
@@ -42,16 +72,9 @@ export function createAynaLiveTVEngine(options = {}) {
   }
 
   function on(event, callback) {
-    if (typeof callback !== "function") {
-      throw new TypeError("Callback required");
-    }
-
-    if (!listeners.has(event)) {
-      listeners.set(event, new Set());
-    }
-
+    if (typeof callback !== "function") throw new TypeError("Callback required");
+    if (!listeners.has(event)) listeners.set(event, new Set());
     listeners.get(event).add(callback);
-
     return () => listeners.get(event)?.delete(callback);
   }
 
@@ -59,40 +82,17 @@ export function createAynaLiveTVEngine(options = {}) {
     if (!(element instanceof HTMLVideoElement)) {
       throw new Error("A valid HTML video element is required.");
     }
-
     video = element;
     video.playsInline = true;
     video.controls = true;
     return true;
   }
 
-  function validateChannel(channel) {
-    if (!channel || !channel.name || !channel.streamUrl) {
-      throw new Error("Channel name and stream URL are required.");
-    }
-
-    const url = new URL(channel.streamUrl);
-
-    if (url.protocol !== "https:") {
-      throw new Error("Only HTTPS stream URLs are accepted.");
-    }
-
-    return {
-      id: String(channel.id || channel.name),
-      name: String(channel.name),
-      country: String(channel.country || ""),
-      language: String(channel.language || ""),
-      streamUrl: url.href,
-      format: String(channel.format || "hls")
-    };
-  }
-
   function destroyPlayer() {
     if (hls) {
-      hls.destroy();
+      try { hls.destroy(); } catch (_) {}
       hls = null;
     }
-
     if (video) {
       video.pause();
       video.removeAttribute("src");
@@ -101,59 +101,48 @@ export function createAynaLiveTVEngine(options = {}) {
   }
 
   async function playChannel(channelInput) {
-    if (!video) {
-      throw new Error("Video player is not connected.");
-    }
-
+    if (!video) throw new Error("Video player is not connected.");
     const channel = validateChannel(channelInput);
-
     destroyPlayer();
     currentChannel = channel;
+    video.muted = false;
 
-    if (channel.format === "hls") {
-      const Hls = config.hlsLibrary ||
-        window.Hls;
+    const Hls = config.hlsLibrary || (typeof window !== "undefined" ? window.Hls : null);
+    const isHls = channel.format === "hls" || /\.m3u8(\?|$)/i.test(channel.streamUrl);
 
-      if (Hls && Hls.isSupported()) {
-        hls = new Hls();
+    if (isHls && Hls && Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true });
+      hls.loadSource(channel.streamUrl);
+      hls.attachMedia(video);
 
-        hls.loadSource(channel.streamUrl);
-        hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, async () => {
+        try {
+          await video.play();
+          emit("playing", channel);
+        } catch (error) {
+          emit("play-error", { channel, error: error.message });
+        }
+      });
 
-        hls.on(Hls.Events.MANIFEST_PARSED, async () => {
-          try {
-            await video.play();
-            emit("playing", channel);
-          } catch (error) {
-            emit("play-error", { error: error.message });
-          }
-        });
-
-        hls.on(Hls.Events.ERROR, (_, data) => {
-          emit("stream-error", {
-            channel,
-            type: data.type,
-            details: data.details,
-            fatal: data.fatal
-          });
-
-          if (data.fatal) {
-            hls.destroy();
+      hls.on(Hls.Events.ERROR, (_, data) => {
+        emit("stream-error", { channel, type: data.type, details: data.details, fatal: data.fatal });
+        if (data.fatal && hls) {
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            hls.recoverMediaError();
+          } else {
+            try { hls.destroy(); } catch (_) {}
             hls = null;
           }
-        });
-
-      } else if (video.canPlayType(
-        "application/vnd.apple.mpegurl"
-      )) {
-        video.src = channel.streamUrl;
-        await video.play();
-      } else {
-        throw new Error("এই ব্রাউজারে HLS সমর্থিত নয়।");
-      }
+        }
+      });
+    } else if (isHls && video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = channel.streamUrl;
+      await video.play();
+      emit("playing", channel);
     } else {
       video.src = channel.streamUrl;
       await video.play();
+      emit("playing", channel);
     }
 
     emit("channel-changed", channel);
@@ -167,54 +156,48 @@ export function createAynaLiveTVEngine(options = {}) {
   }
 
   async function resume() {
-    if (!video) {
-      throw new Error("Video player unavailable.");
-    }
-
+    if (!video) throw new Error("Video player unavailable.");
     await video.play();
     emit("playing", currentChannel);
   }
 
   function setVolume(value) {
     if (!video) return;
-
     const volume = Number(value);
-
     if (!Number.isFinite(volume) || volume < 0 || volume > 1) {
       throw new Error("Volume must be between 0 and 1.");
     }
-
     video.volume = volume;
     return video.volume;
   }
 
   async function fullscreen() {
     if (!video) return;
-
     if (video.requestFullscreen) {
       await video.requestFullscreen();
+    } else if (typeof video.webkitEnterFullscreen === "function") {
+      video.webkitEnterFullscreen();
     }
   }
 
   function addChannel(channelInput) {
     const channel = validateChannel(channelInput);
-
-    const index = config.channels.findIndex(
-      item => String(item.id) === channel.id
-    );
-
-    if (index >= 0) {
-      config.channels[index] = channel;
-    } else {
-      config.channels.push(channel);
-    }
-
+    const idx = channels.findIndex((item) => String(item.id) === channel.id);
+    if (idx >= 0) channels[idx] = channel;
+    else channels.push(channel);
+    channels = sortChannels(channels);
     emit("channel-added", channel);
     return channel;
   }
 
+  function setChannels(list = []) {
+    channels = sortChannels(list.map(validateChannel));
+    emit("channels-updated", channels);
+    return getChannels();
+  }
+
   function getChannels() {
-    return config.channels.map(channel => ({ ...channel }));
+    return channels.map((c) => ({ ...c, priorityRank: countryRank(c.country) }));
   }
 
   function getCurrentChannel() {
@@ -224,12 +207,12 @@ export function createAynaLiveTVEngine(options = {}) {
   function getStatus() {
     return {
       engine: "AYNA LIVE TV",
-      version: "1.0.0",
+      version: "1.1.0",
       currentChannel,
       playing: !!video && !video.paused,
       volume: video ? video.volume : null,
-      networkOnline: navigator.onLine,
-      channelCount: config.channels.length
+      networkOnline: typeof navigator !== "undefined" ? navigator.onLine : true,
+      channelCount: channels.length
     };
   }
 
@@ -248,6 +231,7 @@ export function createAynaLiveTVEngine(options = {}) {
     setVolume,
     fullscreen,
     addChannel,
+    setChannels,
     getChannels,
     getCurrentChannel,
     getStatus,
@@ -255,4 +239,7 @@ export function createAynaLiveTVEngine(options = {}) {
   });
 }
 
-export default createAynaLiveTVEngine;
+if (typeof window !== "undefined") {
+  window.createAynaLiveTVEngine = createAynaLiveTVEngine;
+}
+// ES module হিসেবে ব্যবহার করলে: export { createAynaLiveTVEngine }; export default createAynaLiveTVEngine;
