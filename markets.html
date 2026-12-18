@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK — ৪ বাজার</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="btn-3d btn-gold-3d mini-3d-btn" href="./index.html">🏠 হোম</a>
+      <strong>দৈনিক অটো-আপডেট বাজার</strong>
+      <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="refreshBtn">🔄 আপডেট</button>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:12px;">
+    <div class="chip-row" id="catTabs">
+      <button type="button" class="chip active" data-cat="grocery">🛒 মুদি বাজার</button>
+      <button type="button" class="chip" data-cat="agri">🌾 কৃষি বাজার</button>
+      <button type="button" class="chip" data-cat="world">🌍 বিশ্ববাজার</button>
+      <button type="button" class="chip" data-cat="cosmetic">✨ কসমেটিক বাজার</button>
+    </div>
+    <div id="marketList" class="feature-grid"></div>
+    <div style="display:flex; gap:10px; margin:14px 0;">
+      <button type="button" class="btn-3d mini-3d-btn" id="prevPageBtn" style="flex:1;">⬅ আগের পাতা</button>
+      <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="nextPageBtn" style="flex:1;">পরের পাতা ➡</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireAuthGate, bindPageSwipe, getAutoMarketData } from "./ayna-core-pages.js";
+    requireAuthGate();
+    const swipe = bindPageSwipe("markets");
+    document.getElementById("prevPageBtn").onclick = swipe.prev;
+    document.getElementById("nextPageBtn").onclick = swipe.next;
+
+    let currentCat = "grocery";
+    const listEl = document.getElementById("marketList");
+
+    function render(force = false) {
+      const rows = getAutoMarketData(currentCat, force);
+      listEl.innerHTML = rows.map((r) => `
+        <div class="feature-box-3d">
+          <strong>${r.name}</strong>
+          <div style="font-size:1.1rem; font-weight:900; color:var(--gold-24k); margin-top:6px;">৳${Number(r.price).toLocaleString("bn-BD")}</div>
+          <div class="small muted">অটো আপডেট: ${r.updatedAt}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("catTabs").addEventListener("click", (e) => {
+      const c = e.target.closest(".chip");
+      if (!c) return;
+      document.querySelectorAll("#catTabs .chip").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      currentCat = c.dataset.cat;
+      render(false);
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => render(true));
+    render(false);
+  </script>
+</body>
+</html>
