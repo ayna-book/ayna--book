@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+্<!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
@@ -16,38 +16,38 @@
   </header>
 
   <main class="container" style="padding-top:12px;">
-    <div class="chip-row" id="catTabs">
+    <div class="chip-row" id="catTabs" data-swipe-section>
       <button type="button" class="chip active" data-cat="grocery">🛒 মুদি বাজার</button>
       <button type="button" class="chip" data-cat="agri">🌾 কৃষি বাজার</button>
       <button type="button" class="chip" data-cat="world">🌍 বিশ্ববাজার</button>
       <button type="button" class="chip" data-cat="cosmetic">✨ কসমেটিক বাজার</button>
     </div>
-    <div id="marketList" class="feature-grid"></div>
-    <div style="display:flex; gap:10px; margin:14px 0;">
-      <button type="button" class="btn-3d mini-3d-btn" id="prevPageBtn" style="flex:1;">⬅ আগের পাতা</button>
-      <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="nextPageBtn" style="flex:1;">পরের পাতা ➡</button>
-    </div>
+    <div id="marketList" class="feature-grid" data-swipe-section></div>
   </main>
 
   <script type="module">
-    import { requireAuthGate, bindPageSwipe, getAutoMarketData } from "./ayna-core-pages.js";
+    import { requireAuthGate, getAutoMarketData } from "./ayna-core-pages.js";
+    import { initOmniSwipe } from "./js/ayna-omni-swipe.js";
+
     requireAuthGate();
-    const swipe = bindPageSwipe("markets");
-    document.getElementById("prevPageBtn").onclick = swipe.prev;
-    document.getElementById("nextPageBtn").onclick = swipe.next;
+    initOmniSwipe();
 
     let currentCat = "grocery";
     const listEl = document.getElementById("marketList");
 
     function render(force = false) {
       const rows = getAutoMarketData(currentCat, force);
-      listEl.innerHTML = rows.map((r) => `
+      listEl.innerHTML = rows
+        .map(
+          (r) => `
         <div class="feature-box-3d">
           <strong>${r.name}</strong>
           <div style="font-size:1.1rem; font-weight:900; color:var(--gold-24k); margin-top:6px;">৳${Number(r.price).toLocaleString("bn-BD")}</div>
           <div class="small muted">অটো আপডেট: ${r.updatedAt}</div>
         </div>
-      `).join("");
+      `
+        )
+        .join("");
     }
 
     document.getElementById("catTabs").addEventListener("click", (e) => {
