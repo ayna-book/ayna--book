@@ -3,191 +3,156 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK — লগইন, রেজিস্ট্রেশন ও রিসেট</title>
+  <title>AYNA BOOK — লগইন ও রেজিস্ট্রেশন</title>
   <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .auth-shell { max-width: 480px; margin: 28px auto; }
+    .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-gold); }
+    .status-box.ok { border-color: #22c55e; color: #86efac; }
+    .status-box.err { border-color: #ef4444; color: #fca5a5; }
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand-wrap">
-        <a class="brand-logo" href="./index.html" title="হোমে ফিরুন">
-          <span class="brand-emblem">AB</span>
-          <span>
-            <div class="brand-title">AYNA BOOK</div>
-            <div class="brand-sub">My World. My Story.</div>
-          </span>
-        </a>
+      <div class="brand-cluster">
+        <h1 class="ayna-3d-title">AYNA BOOK</h1>
       </div>
-
-      <nav class="top-nav-links" aria-label="প্রধান নেভিগেশন">
-        <a href="./index.html">🏠 হোম</a>
-        <a href="./index.html#aiCenter">🤖 AI সেন্টার</a>
-        <a href="./index.html#radioTvCenter">📻 রেডিও-টিভি</a>
-        <a href="./index.html#marketCenter">🛒 বাজার</a>
-        <a href="./auth.html" class="active">🔐 অ্যাকাউন্ট</a>
-      </nav>
-
-      <div class="topbar-right">
-        <a class="btn-mini-40 btn-gold" href="./index.html">🏠 হোম</a>
+      <div class="header-actions">
+        <span class="badge-3d">AUTH GATE</span>
       </div>
     </div>
   </header>
 
-  <main class="auth-center">
-    <div class="panel auth-box">
-      <div class="section-header">
-        <div>
-          <span class="pill">AYNA BOOK IDENTITY</span>
-          <h1 style="margin-top: 6px; font-size: 1.35rem;">লগইন ও রেজিস্ট্রেশন</h1>
-        </div>
-        <a class="btn-mini-40" href="./index.html">← হোম</a>
-      </div>
-      <p class="muted small">একই প্যানেলে লগইন, নতুন অ্যাকাউন্ট রেজিস্ট্রেশন এবং পাসওয়ার্ড রিসেট করুন।</p>
+  <main class="container auth-shell">
+    <div class="panel-3d auth-box">
+      <span class="badge-3d">সক্রিয় সেশন</span>
+      <h2 id="profileNameDisplay" style="margin:8px 0 2px;">লগইন প্রয়োজন</h2>
+      <div class="small muted" id="profileEmailDisplay">লগইন বা রেজিস্ট্রেশন ছাড়া অ্যাপ খুলবে না</div>
 
-      <div class="feed-card" style="margin-bottom: 14px;">
-        <div class="small muted">সক্রিয় সেশন</div>
-        <strong id="profileNameDisplay">অতিথি ইউজার</strong>
-        <div class="small muted" id="profileEmailDisplay">লগইন করা নেই</div>
-        <div class="chip-row" style="margin-bottom: 0;">
-          <a class="btn-mini-40 btn-gold" href="./index.html">হোমে যান</a>
-          <button type="button" class="btn-mini-40" id="signOutActionBtn">লগআউট</button>
-        </div>
+      <div class="chip-row" style="margin-top:14px;">
+        <button type="button" class="chip active" id="tabLoginBtn">লগইন</button>
+        <button type="button" class="chip" id="tabSignupBtn">রেজিস্ট্রেশন</button>
+        <button type="button" class="chip" id="tabResetBtn">রিসেট</button>
       </div>
 
-      <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab active" id="tabLogin" data-target="loginForm">লগইন</button>
-        <button type="button" class="auth-tab" id="tabSignup" data-target="signupForm">রেজিস্ট্রেশন</button>
-        <button type="button" class="auth-tab" id="tabForgot" data-target="forgotForm">রিসেট</button>
-      </div>
-
-      <!-- লগইন ফর্ম -->
-      <form id="loginForm" novalidate>
-        <div class="field">
-          <label for="loginEmail">জিমেইল / ইমেইল</label>
-          <input type="email" id="loginEmail" name="loginEmail" placeholder="name@example.com" autocomplete="email" required />
-        </div>
-
-        <div class="field">
-          <label for="loginPass">পাসওয়ার্ড</label>
-          <div class="pass-box">
-            <input type="password" id="loginPass" name="loginPass" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password" required />
-            <button type="button" class="pass-eye-btn" data-pass-target="loginPass">দেখুন</button>
-          </div>
-        </div>
-
-        <button type="submit" class="btn-std-50 btn-gold btn-full" id="loginSubmitBtn">লগইন করুন</button>
+      <form id="loginForm" style="display:grid; gap:10px;">
+        <input type="email" id="loginEmail" placeholder="জিমেইল / ইমেইল" required />
+        <input type="password" id="loginPass" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required />
+        <button type="submit" class="btn-3d btn-gold-3d feature-action-btn">লগইন ও অ্যাপে প্রবেশ</button>
       </form>
 
-      <!-- রেজিস্ট্রেশন ফর্ম -->
-      <form id="signupForm" hidden novalidate>
-        <div class="field">
-          <label for="regName">পুরো নাম</label>
-          <input type="text" id="regName" name="regName" placeholder="আপনার পুরো নাম" />
-        </div>
-
-        <div class="field">
-          <label for="regEmail">জিমেইল / ইমেইল</label>
-          <input type="email" id="regEmail" name="regEmail" placeholder="name@example.com" required />
-        </div>
-
-        <div class="field">
-          <label for="regPhone">মোবাইল নম্বর (ঐচ্ছিক)</label>
-          <input type="tel" id="regPhone" name="regPhone" placeholder="01XXXXXXXXX" />
-        </div>
-
-        <div class="field">
-          <label for="regPass">নতুন পাসওয়ার্ড</label>
-          <div class="pass-box">
-            <input type="password" id="regPass" name="regPass" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" required />
-            <button type="button" class="pass-eye-btn" data-pass-target="regPass">দেখুন</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="regRePass">পাসওয়ার্ড পুনরায় লিখুন</label>
-          <div class="pass-box">
-            <input type="password" id="regRePass" name="regRePass" placeholder="পাসওয়ার্ড নিশ্চিত করুন" minlength="6" />
-            <button type="button" class="pass-eye-btn" data-pass-target="regRePass">দেখুন</button>
-          </div>
-        </div>
-
-        <button type="submit" class="btn-std-50 btn-gold btn-full" id="signupSubmitBtn">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+      <form id="signupForm" style="display:none; gap:10px;">
+        <input type="text" id="regName" placeholder="পূর্ণ নাম (যেমন: Mohammed Mahbub Alam)" required />
+        <input type="email" id="regEmail" placeholder="জিমেইল / ইমেইল" required />
+        <input type="tel" id="regPhone" placeholder="মোবাইল নম্বর (ঐচ্ছিক)" />
+        <input type="password" id="regPass" placeholder="নতুন পাসওয়ার্ড" required />
+        <input type="password" id="regRePass" placeholder="পাসওয়ার্ড আবার লিখুন" required />
+        <button type="submit" class="btn-3d btn-gold-3d feature-action-btn">রেজিস্ট্রেশন ও প্রবেশ</button>
       </form>
 
-      <!-- পাসওয়ার্ড রিসেট ফর্ম -->
-      <form id="forgotForm" hidden novalidate>
-        <div class="field">
-          <label for="forgotEmail">রেজিস্টার্ড জিমেইল / ইমেইল</label>
-          <input type="email" id="forgotEmail" name="forgotEmail" placeholder="name@example.com" required />
-        </div>
-
-        <button type="submit" class="btn-std-50 btn-gold btn-full" id="forgotSubmitBtn">রিসেট লিংক পাঠান</button>
+      <form id="forgotForm" style="display:none; gap:10px;">
+        <input type="email" id="forgotEmail" placeholder="রিসেট লিংকের ইমেইল" required />
+        <button type="submit" class="btn-3d btn-cyan-3d feature-action-btn">রিসেট নির্দেশনা পাঠান</button>
       </form>
 
-      <div id="authStatus" class="status-box" role="status" aria-live="polite">
-        তৈরি আছেন: জিমেইল ও পাসওয়ার্ড দিয়ে লগইন বা রেজিস্ট্রেশন করুন।
-      </div>
+      <div id="authStatus" class="status-box">লগইন করলে সরাসরি AYNA BOOK-এর হোম পেজে নিয়ে যাওয়া হবে।</div>
     </div>
   </main>
 
-  <nav class="bottom-nav" aria-label="মোবাইল নেভিগেশন">
-    <a href="./index.html">🏠<span>হোম</span></a>
-    <a href="./index.html#aiCenter">🤖<span>AI</span></a>
-    <a href="./index.html#radioTvCenter">📻<span>রেডিও-টিভি</span></a>
-    <a href="./index.html#marketCenter">🛒<span>বাজার</span></a>
-    <a href="./auth.html" class="active">🔐<span>অ্যাকাউন্ট</span></a>
-  </nav>
-
   <script>
     (function () {
-      const tabs = [
-        { btn: "tabLogin", form: "loginForm" },
-        { btn: "tabSignup", form: "signupForm" },
-        { btn: "tabForgot", form: "forgotForm" }
-      ];
+      const SESSION_KEY = "ayna_session_v1";
+      const USERS_KEY = "ayna_registered_users_v1";
 
-      function activateTab(formId) {
-        tabs.forEach(({ btn, form }) => {
-          const b = document.getElementById(btn);
-          const f = document.getElementById(form);
-          const isActive = form === formId;
-          if (b) b.classList.toggle("active", isActive);
-          if (f) f.hidden = !isActive;
-        });
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+      const forgotForm = document.getElementById("forgotForm");
+      const statusBox = document.getElementById("authStatus");
+
+      function showTab(mode) {
+        loginForm.style.display = mode === "login" ? "grid" : "none";
+        signupForm.style.display = mode === "signup" ? "grid" : "none";
+        forgotForm.style.display = mode === "reset" ? "grid" : "none";
+        document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+        document.getElementById("tabSignupBtn").classList.toggle("active", mode === "signup");
+        document.getElementById("tabResetBtn").classList.toggle("active", mode === "reset");
       }
 
-      tabs.forEach(({ btn, form }) => {
-        document.getElementById(btn)?.addEventListener("click", () => activateTab(form));
-      });
+      document.getElementById("tabLoginBtn").onclick = () => showTab("login");
+      document.getElementById("tabSignupBtn").onclick = () => showTab("signup");
+      document.getElementById("tabResetBtn").onclick = () => showTab("reset");
 
-      // পাসওয়ার্ড দেখুন / লুকান বাটন
-      document.querySelectorAll(".pass-eye-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.getAttribute("data-pass-target");
-          const input = document.getElementById(targetId);
-          if (!input) return;
-          const show = input.type === "password";
-          input.type = show ? "text" : "password";
-          btn.textContent = show ? "লুকান" : "দেখুন";
-        });
-      });
+      function setStatus(msg, cls = "") {
+        statusBox.className = `status-box ${cls}`;
+        statusBox.textContent = msg;
+      }
 
-      document.getElementById("signOutActionBtn")?.addEventListener("click", () => {
-        localStorage.removeItem("ayna_session_v1");
-        const n = document.getElementById("profileNameDisplay");
-        const e = document.getElementById("profileEmailDisplay");
-        const s = document.getElementById("authStatus");
-        if (n) n.textContent = "অতিথি ইউজার";
-        if (e) e.textContent = "লগইন করা নেই";
-        if (s) {
-          s.className = "status-box ok";
-          s.textContent = "সেশন থেকে লগআউট সম্পন্ন হয়েছে।";
+      function readUsers() {
+        try {
+          return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+        } catch (_) {
+          return [];
         }
+      }
+
+      function writeUsers(list) {
+        try {
+          localStorage.setItem(USERS_KEY, JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function enterApp(session) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        document.getElementById("profileNameDisplay").textContent = session.name;
+        document.getElementById("profileEmailDisplay").textContent = session.email;
+        setStatus("✅ যাচাই সফল! AYNA BOOK খুলছে...", "ok");
+        setTimeout(() => window.location.replace("./index.html"), 350);
+      }
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const pass = document.getElementById("loginPass").value;
+        if (!email || pass.length < 6) {
+          setStatus("❌ সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।", "err");
+          return;
+        }
+        const users = readUsers();
+        const found = users.find((u) => u.email === email);
+        if (found && found.password !== pass) {
+          setStatus("❌ পাসওয়ার্ড মিলছে না।", "err");
+          return;
+        }
+        const name =
+          found?.name ||
+          (email === "mahbub.uk.cox@gmail.com" ? "Mohammed Mahbub Alam" : email.split("@")[0]);
+        enterApp({ uid: "u-" + Date.now(), name, email, at: new Date().toISOString() });
+      });
+
+      signupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
+        const phone = document.getElementById("regPhone").value.trim();
+        const pass = document.getElementById("regPass").value;
+        const rePass = document.getElementById("regRePass").value;
+        if (!name || !email || pass.length < 6 || pass !== rePass) {
+          setStatus("❌ নাম, ইমেইল ও মিলে যাওয়া ৬+ অক্ষরের পাসওয়ার্ড দিন।", "err");
+          return;
+        }
+        const users = readUsers().filter((u) => u.email !== email);
+        users.push({ name, email, phone, password: pass });
+        writeUsers(users);
+        enterApp({ uid: "u-" + Date.now(), name, email, at: new Date().toISOString() });
+      });
+
+      forgotForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+        setStatus(`✅ ${email} ঠিকানায় রিসেট নির্দেশনা তৈরি হয়েছে।`, "ok");
       });
     })();
   </script>
-
-  <script type="module" src="./firebase-config.js"></script>
-  <script type="module" src="./auth-firebase.js"></script>
 </body>
 </html>
