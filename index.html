@@ -9,9 +9,12 @@
     :root {
       --bg: #050505;
       --surface: #0b0e14;
+      --surface-2: #121722;
       --gold: #ffd700;
-      --gold-dim: #9c7a1b;
+      --gold-hi: #fff0a8;
+      --gold-dim: #8d6b12;
       --cyan: #00d9ff;
+      --danger: #ff5d5d;
       --ink: #ffffff;
       --muted: #b8c0cc;
       --hairline: 1px solid rgba(255, 215, 0, 0.35);
@@ -30,11 +33,13 @@
       touch-action: pan-x pan-y;
     }
 
-    /* সিঙ্গেল-লেয়ার 1px শেল (ভেতরে কোনো ডাবল বর্ডার নেই) */
+    /* সিঙ্গেল-লেয়ার 1px শেল + বটম বার ওভারল্যাপ রোধ */
     .ayna-shell {
+      width: min(1280px, 100%);
+      margin: 0 auto;
       min-height: 100dvh;
       border: var(--hairline);
-      padding-bottom: 72px;
+      padding-bottom: 104px;
     }
 
     .topbar {
@@ -43,10 +48,11 @@
       z-index: 60;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 10px 12px;
-      background: rgba(5, 5, 5, 0.96);
+      background: rgba(5, 5, 5, 0.97);
       border-bottom: var(--hairline);
+      backdrop-filter: blur(10px);
     }
 
     .menu-btn {
@@ -55,7 +61,7 @@
       flex: 0 0 42px;
       border: var(--hairline);
       border-radius: 10px;
-      background: linear-gradient(180deg, #ffe885, var(--gold), var(--gold-dim));
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold), var(--gold-dim));
       color: #050505;
       font-size: 20px;
       font-weight: 900;
@@ -64,18 +70,28 @@
 
     .brand {
       margin: 0;
-      font-size: 18px;
+      font-size: clamp(16px, 4vw, 22px);
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .page-indicator {
+    .header-meta {
       margin-left: auto;
-      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: var(--hairline);
+      font-size: 11px;
+      font-weight: 800;
       color: var(--gold);
-      font-weight: 700;
       white-space: nowrap;
     }
 
@@ -83,7 +99,7 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.68);
       display: none;
     }
     .drawer-backdrop.open { display: block; }
@@ -92,45 +108,47 @@
       position: fixed;
       inset: 0 auto 0 0;
       z-index: 90;
-      width: min(270px, 80vw);
+      width: min(290px, 84vw);
       background: var(--surface);
       border-right: var(--hairline);
       padding: 14px;
       display: grid;
       align-content: start;
       gap: 8px;
+      overflow-y: auto;
       transform: translateX(-100%);
       transition: transform 0.2s ease;
     }
     .drawer.open { transform: translateX(0); }
 
     .btn {
-      min-height: 42px;
+      min-height: 40px;
       padding: 8px 12px;
       border-radius: 10px;
       border: var(--hairline);
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--ink);
       font: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-align: center;
     }
+
+    .btn:active { transform: translateY(1px); }
 
     .btn-gold {
-      background: linear-gradient(180deg, #ffe885, var(--gold), var(--gold-dim));
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold), var(--gold-dim));
       color: #050505;
-      border-color: #fff2b2;
+      border-color: #fff3bd;
     }
 
-    .btn-cyan {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
+    .btn-cyan { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 217, 255, 0.08); }
+    .btn-danger { border-color: var(--danger); color: #ff9e9e; background: rgba(255, 93, 93, 0.12); }
 
     .swipe-area {
       padding: 12px;
@@ -138,20 +156,26 @@
       gap: 14px;
     }
 
-    /* ৬০x৬০ সোনালী 3D টাইল গ্রিড (ভেতরে বর্ডার নেই) */
+    .section-flat {
+      display: grid;
+      gap: 12px;
+    }
+    .section-flat[hidden] { display: none; }
+
     .tile-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
       gap: 10px;
     }
 
     .tile-60 {
-      padding: 10px;
+      padding: 12px 10px;
       border-radius: 12px;
-      background: linear-gradient(180deg, #171c26, #090b10);
+      background: linear-gradient(180deg, #171d29, #090c12);
       display: grid;
       justify-items: center;
-      gap: 8px;
+      align-content: start;
+      gap: 7px;
       text-align: center;
     }
 
@@ -159,7 +183,7 @@
       width: 60px;
       height: 60px;
       border-radius: 12px;
-      background: linear-gradient(180deg, #ffe885, var(--gold), var(--gold-dim));
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold), var(--gold-dim));
       color: #050505;
       display: grid;
       place-items: center;
@@ -168,20 +192,28 @@
       box-shadow: 0 5px 0 #5b4308;
     }
 
-    .section-flat {
-      padding: 8px 0;
-      display: grid;
-      gap: 10px;
-    }
-
-    .section-flat[hidden] { display: none; }
-
     .row-flex {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
     }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .kpi-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      display: grid;
+      gap: 2px;
+    }
+
+    .kpi-val { font-size: 16px; font-weight: 900; color: var(--gold); }
 
     input, textarea, select {
       width: 100%;
@@ -193,22 +225,21 @@
       font: inherit;
     }
 
-    textarea { min-height: 120px; resize: vertical; }
+    textarea { min-height: 108px; resize: vertical; }
 
     .item-flat {
       padding: 10px 4px;
-      border-bottom: 1px solid rgba(255, 215, 0, 0.14);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.16);
       display: grid;
-      gap: 6px;
+      gap: 7px;
     }
 
     .muted { color: var(--muted); font-size: 12px; }
-    .price { color: var(--gold); font-weight: 800; font-size: 15px; }
+    .price { color: var(--gold); font-weight: 900; font-size: 15px; }
 
-    /* ফ্রেমলেস ফুলস্ক্রিন টিভি */
     .tv-video {
       width: 100%;
-      height: 46vh;
+      height: 44vh;
       min-height: 220px;
       background: #000;
       border: 0;
@@ -218,7 +249,7 @@
 
     .tv-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 6px;
       max-height: 260px;
       overflow-y: auto;
@@ -229,27 +260,36 @@
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 60;
+      z-index: 70;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      background: rgba(5, 5, 5, 0.97);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      background: rgba(5, 5, 5, 0.98);
       border-top: var(--hairline);
     }
 
     .bottom-bar button {
-      min-height: 54px;
+      min-height: 58px;
       border: 0;
       background: transparent;
       color: var(--ink);
       font: inherit;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
+      padding: 4px 2px;
     }
 
     .bottom-bar button.active {
       color: var(--gold);
-      background: rgba(255, 215, 0, 0.08);
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .economy-mode *,
+    .economy-mode *::before,
+    .economy-mode *::after {
+      animation: none !important;
+      transition: none !important;
+      box-shadow: none !important;
     }
   </style>
 </head>
@@ -258,45 +298,82 @@
     <header class="topbar">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="মেনু">☰</button>
       <h1 class="brand">AYNA BOOK</h1>
-      <span class="page-indicator" id="pageIndicator">পাতা ১/৫</span>
+      <div class="header-meta">
+        <span class="pill" id="onlinePill">ONLINE</span>
+        <span class="pill" id="pageIndicator">১/৭</span>
+      </div>
     </header>
 
     <div class="drawer-backdrop" id="drawerBackdrop"></div>
     <aside class="drawer" id="drawer">
-      <button type="button" class="btn btn-gold" data-tab="posts">১. লেখা পোস্ট</button>
-      <button type="button" class="btn" data-tab="media">২. মিডিয়া ও ফাইল</button>
+      <div class="muted">কুইক নেভিগেশন</div>
+      <button type="button" class="btn btn-gold" data-tab="hub">০. অল-ইন-ওয়ান হাব</button>
+      <button type="button" class="btn" data-tab="posts">১. পোস্ট ও ফিড</button>
+      <button type="button" class="btn" data-tab="media">২. মিডিয়া ও কোড স্টুডিও</button>
       <button type="button" class="btn" data-tab="tv">৩. রেডিও ও ৩০০ টিভি</button>
-      <button type="button" class="btn" data-tab="markets">৪. ৪ বাজার (অটো)</button>
+      <button type="button" class="btn" data-tab="markets">৪. ৪ বাজার (৯৬ পণ্য)</button>
       <button type="button" class="btn" data-tab="tools">৫. কল, AI ও SOS</button>
-      <button type="button" class="btn btn-cyan" id="resetCacheBtn">ক্যাশ রিসেট ও রিলোড</button>
+      <button type="button" class="btn" data-tab="account">৬. অ্যাকাউন্ট ও ব্যাকআপ</button>
+      <hr style="width:100%; border:0; border-top:var(--hairline);" />
+      <button type="button" class="btn btn-cyan" id="economyBtn">⚡ ইকোনমি মোড</button>
+      <button type="button" class="btn btn-danger" id="resetCacheBtn">ক্যাশ রিসেট ও রিলোড</button>
     </aside>
 
     <main class="swipe-area" id="swipeArea">
-      <!-- ১. লেখা পোস্ট -->
-      <section class="section-flat" data-tab-panel="posts" data-swipe-section>
-        <div class="tile-grid">
-          <div class="tile-60"><div class="sq-60">✍️</div><strong>লেখা পোস্ট</strong><button class="btn btn-gold" id="focusPostBtn">নতুন লেখা</button></div>
-          <div class="tile-60"><div class="sq-60">📡</div><strong>৩০০ টিভি</strong><button class="btn" data-tab="tv">খুলুন</button></div>
-          <div class="tile-60"><div class="sq-60">🛒</div><strong>৪ বাজার</strong><button class="btn" data-tab="markets">খুলুন</button></div>
-          <div class="tile-60"><div class="sq-60">📞</div><strong>কল ও AI</strong><button class="btn" data-tab="tools">খুলুন</button></div>
+      <!-- ০. অল-ইন-ওয়ান হাব -->
+      <section class="section-flat" data-tab-panel="hub">
+        <div class="kpi-strip">
+          <div class="kpi-box"><span class="muted">মোট পোস্ট</span><span class="kpi-val" id="kpiPosts">0</span></div>
+          <div class="kpi-box"><span class="muted">টিভি চ্যানেল</span><span class="kpi-val">300</span></div>
+          <div class="kpi-box"><span class="muted">বাজার পণ্য</span><span class="kpi-val">96</span></div>
+          <div class="kpi-box"><span class="muted">মিডিয়া আইটেম</span><span class="kpi-val" id="kpiMedia">0</span></div>
         </div>
 
-        <form id="postForm" class="section-flat">
-          <textarea id="postText" placeholder="My World. My Story. My AYNA BOOK — পোস্ট লিখুন..." required></textarea>
+        <div class="tile-grid">
+          <div class="tile-60"><div class="sq-60">✍️</div><strong>পোস্ট হাব</strong><button type="button" class="btn btn-gold" data-tab="posts">খুলুন</button></div>
+          <div class="tile-60"><div class="sq-60">🎬</div><strong>মিডিয়া ও কোড</strong><button type="button" class="btn" data-tab="media">খুলুন</button></div>
+          <div class="tile-60"><div class="sq-60">📡</div><strong>রেডিও ও ৩০০ টিভি</strong><button type="button" class="btn" data-tab="tv">খুলুন</button></div>
+          <div class="tile-60"><div class="sq-60">🛒</div><strong>৪ বিশাল বাজার</strong><button type="button" class="btn btn-gold" data-tab="markets">খুলুন</button></div>
+          <div class="tile-60"><div class="sq-60">🤖</div><strong>কল, AI ও SOS</strong><button type="button" class="btn btn-cyan" data-tab="tools">খুলুন</button></div>
+          <div class="tile-60"><div class="sq-60">🪪</div><strong>অ্যাকাউন্ট ও ব্যাকআপ</strong><button type="button" class="btn" data-tab="account">খুলুন</button></div>
+        </div>
+
+        <div class="item-flat">
+          <strong>দ্রুত স্ট্যাটাস ব্রডকাস্ট</strong>
           <div class="row-flex">
-            <select id="postVis" style="max-width:160px;">
+            <input type="text" id="quickStatusInput" placeholder="এক লাইনের আপডেট লিখুন..." style="flex:1; min-width:180px;" />
+            <button type="button" class="btn btn-gold" id="quickStatusBtn">পোস্ট করুন</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ১. পোস্ট ও ফিড -->
+      <section class="section-flat" data-tab-panel="posts" hidden>
+        <form id="postForm" class="section-flat">
+          <textarea id="postText" placeholder="My World. My Story. My AYNA BOOK — বিস্তারিত পোস্ট লিখুন..." required></textarea>
+          <div class="row-flex">
+            <select id="postCat" style="max-width:150px;">
+              <option value="সাধারণ">সাধারণ</option>
+              <option value="বাজার">বাজার</option>
+              <option value="প্রযুক্তি">প্রযুক্তি</option>
+              <option value="জরুরি">জরুরি</option>
+            </select>
+            <select id="postVis" style="max-width:140px;">
               <option value="Public">Public</option>
               <option value="Friends">Friends</option>
               <option value="Private">Private</option>
             </select>
-            <button type="submit" class="btn btn-gold" style="flex:1;">পোস্ট প্রকাশ করুন</button>
+            <button type="submit" class="btn btn-gold" style="flex:1;">পোস্ট প্রকাশ</button>
           </div>
         </form>
+        <div class="row-flex">
+          <button type="button" class="btn btn-cyan" id="exportPostsBtn">JSON এক্সপোর্ট</button>
+        </div>
         <div id="postFeed"></div>
       </section>
 
-      <!-- ২. অডিও, ভিডিও, লাইভ ও টেক ফাইল -->
-      <section class="section-flat" data-tab-panel="media" data-swipe-section hidden>
+      <!-- ২. মিডিয়া ও কোড স্টুডিও -->
+      <section class="section-flat" data-tab-panel="media" hidden>
         <form id="mediaForm" class="section-flat">
           <input type="text" id="mediaTitle" placeholder="মিডিয়া বা টেক ফাইলের শিরোনাম..." required />
           <div class="row-flex">
@@ -305,11 +382,19 @@
           </div>
           <button type="submit" class="btn btn-gold">মিডিয়া / ফাইল যুক্ত করুন</button>
         </form>
+        <div class="item-flat">
+          <strong>লাইভ নোটপ্যাড / কোড প্যাড</strong>
+          <textarea id="codePad" placeholder="// এখানে নোট, JSON বা কোড লিখে ডাউনলোড করুন..."></textarea>
+          <div class="row-flex">
+            <button type="button" class="btn btn-cyan" id="downloadPadBtn">TXT ডাউনলোড</button>
+            <button type="button" class="btn" id="copyPadBtn">কপি</button>
+          </div>
+        </div>
         <div id="mediaFeed"></div>
       </section>
 
-      <!-- ৩. রেডিও ও ৩০০ লাইভ টিভি (ডাইরেক্ট সাউন্ড + HLS ফলব্যাক) -->
-      <section class="section-flat" data-tab-panel="tv" data-swipe-section hidden>
+      <!-- ৩. রেডিও ও ৩০০ টিভি -->
+      <section class="section-flat" data-tab-panel="tv" hidden>
         <video id="tvPlayer" class="tv-video" controls playsinline preload="none"></video>
         <audio id="radioPlayer" controls preload="none" style="width:100%;"></audio>
         <div class="row-flex">
@@ -319,18 +404,15 @@
           <button type="button" class="btn btn-cyan" id="tvFsBtn">⛶ ফুলস্ক্রিন</button>
         </div>
         <div class="row-flex">
-          <input type="url" id="customStreamInput" placeholder="কাস্টম MP3 / AAC / M3U8 HTTPS লিংক দিন..." style="flex:1; min-width:190px;" />
+          <input type="url" id="customStreamInput" placeholder="কাস্টম MP3 / AAC / M3U8 HTTPS লিংক..." style="flex:1; min-width:190px;" />
           <button type="button" class="btn btn-gold" id="customPlayBtn">▶ চালু</button>
         </div>
-        <div class="row-flex">
-          <input type="search" id="tvSearch" placeholder="৩০০ চ্যানেল খুঁজুন..." style="flex:1; min-width:160px;" />
-        </div>
-        <div class="muted" id="tvStatus">সাউন্ড প্রস্তুত। রেডিও বা চ্যানেলে চাপুন।</div>
+        <div class="muted" id="tvStatus">সাউন্ড প্রস্তুত।</div>
         <div class="tv-list" id="tvList"></div>
       </section>
 
-      <!-- ৪. ৪টি বাজার (প্রতিটিতে ১২টি আইটেম + দৈনিক অটো-আপডেট) -->
-      <section class="section-flat" data-tab-panel="markets" data-swipe-section hidden>
+      <!-- ৪. ৪ বাজার (সার্চ ছাড়া সরাসরি পণ্যের নাম ও মূল্য) -->
+      <section class="section-flat" data-tab-panel="markets" hidden>
         <div class="row-flex" id="marketTabs">
           <button type="button" class="btn btn-gold" data-mcat="grocery">মুদি বাজার</button>
           <button type="button" class="btn" data-mcat="agri">কৃষি বাজার</button>
@@ -342,47 +424,80 @@
         <div class="tile-grid" id="marketGrid"></div>
       </section>
 
-      <!-- ৫. কল, AI অনুবাদ, সাউন্ড বাস ও SOS -->
-      <section class="section-flat" data-tab-panel="tools" data-swipe-section hidden>
+      <!-- ৫. কল, AI টুলস ও SOS -->
+      <section class="section-flat" data-tab-panel="tools" hidden>
         <div class="row-flex">
           <button type="button" class="btn btn-gold" id="voiceCallBtn">🎙️ ভয়েস কল</button>
           <button type="button" class="btn btn-cyan" id="videoCallBtn">📹 ভিডিও কল</button>
           <button type="button" class="btn" id="endCallBtn">📴 কল শেষ</button>
-          <button type="button" class="btn" id="sosBtn" style="border-color:#ff5555; color:#ff8080;">🚨 SOS</button>
+          <button type="button" class="btn btn-danger" id="sosBtn">🚨 SOS</button>
         </div>
         <label class="muted">মাস্টার ভলিউম: <span id="volLabel">100%</span></label>
         <input type="range" id="volRange" min="0" max="100" value="100" />
-        <video id="callPreview" autoplay playsinline muted style="width:100%; max-height:200px; background:#000;"></video>
+        <video id="callPreview" autoplay playsinline muted style="width:100%; max-height:210px; background:#000;"></video>
         <div class="muted" id="toolsStatus">অডিও প্রস্তুত</div>
+
+        <div class="item-flat">
+          <strong>AI দ্রুত অনুবাদ / সারসংক্ষেপ হেল্পার</strong>
+          <textarea id="aiInput" placeholder="বাংলা বা ইংরেজি লেখা দিন..."></textarea>
+          <div class="row-flex">
+            <select id="aiMode" style="max-width:190px;">
+              <option value="bn-tag">বাংলা পোস্ট ট্যাগ</option>
+              <option value="summary">সংক্ষিপ্ত সারসংক্ষেপ</option>
+              <option value="notice">জরুরি বিজ্ঞপ্তি</option>
+            </select>
+            <button type="button" class="btn btn-gold" id="aiRunBtn">তৈরি করুন</button>
+          </div>
+          <div class="muted" id="aiOutput">ফলাফল এখানে আসবে।</div>
+        </div>
+      </section>
+
+      <!-- ৬. অ্যাকাউন্ট ও ব্যাকআপ -->
+      <section class="section-flat" data-tab-panel="account" hidden>
+        <div class="item-flat">
+          <strong>প্রোফাইল ও আইডেন্টিটি</strong>
+          <input type="text" id="profName" placeholder="নাম" />
+          <input type="email" id="profEmail" placeholder="ইমেইল" />
+          <div class="row-flex">
+            <button type="button" class="btn btn-gold" id="saveProfBtn">সংরক্ষণ</button>
+            <button type="button" class="btn btn-cyan" id="backupAllBtn">সম্পূর্ণ ব্যাকআপ ডাউনলোড</button>
+          </div>
+          <div class="muted" id="profStatus">লোকাল স্টোরেজে সংরক্ষিত।</div>
+        </div>
       </section>
     </main>
 
-    <nav class="bottom-bar">
-      <button type="button" class="active" data-tab="posts">✍️<br/>পোস্ট</button>
+    <nav class="bottom-bar" id="bottomBar">
+      <button type="button" class="active" data-tab="hub">🌐<br/>হাব</button>
+      <button type="button" data-tab="posts">✍️<br/>পোস্ট</button>
       <button type="button" data-tab="media">🎬<br/>মিডিয়া</button>
       <button type="button" data-tab="tv">📡<br/>৩০০ টিভি</button>
       <button type="button" data-tab="markets">🛒<br/>৪ বাজার</button>
-      <button type="button" data-tab="tools">📞<br/>কল/SOS</button>
+      <button type="button" data-tab="tools">🚨<br/>কল/SOS</button>
     </nav>
   </div>
 
   <script>
     (function () {
-      const TABS = ["posts", "media", "tv", "markets", "tools"];
-      const POST_KEY = "ayna_all_posts_v1";
-      const MEDIA_KEY = "ayna_all_media_v1";
-      const MARKET_KEY = "ayna_all_market_v1";
+      const TABS = ["hub", "posts", "media", "tv", "markets", "tools", "account"];
+      const POST_KEY = "ayna_all_posts_v2";
+      const MEDIA_KEY = "ayna_all_media_v2";
+      const PROFILE_KEY = "ayna_profile_v1";
 
-      let activeTab = "posts";
+      let activeTab = "hub";
       let activeMarketCat = "grocery";
       let hlsInstance = null;
+      let stream = null;
 
-      // নিরাপদ সাউন্ড ইঞ্জিন (CORS স্ট্রিমে createMediaElementSource ব্লক না করে সরাসরি সাউন্ড রাখে)
+      const esc = (s = "") => String(s)
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+
+      const tvPlayer = document.getElementById("tvPlayer");
+      const radioPlayer = document.getElementById("radioPlayer");
+
       const SoundBus = {
-        ctx: null,
-        gain: null,
-        normalVol: 1,
-        inCall: false,
+        ctx: null, gain: null, normalVol: 1, inCall: false,
         init() {
           if (this.ctx) {
             if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
@@ -396,7 +511,7 @@
           this.gain.connect(this.ctx.destination);
           return this.ctx;
         },
-        beep(freq = 660, duration = 0.22) {
+        beep(freq = 784, duration = 0.25) {
           const ctx = this.init();
           if (!ctx) return;
           const osc = ctx.createOscillator();
@@ -413,33 +528,18 @@
         setVolume(v) {
           this.normalVol = Math.max(0, Math.min(1, Number(v) || 0));
           const eff = this.inCall ? Math.min(this.normalVol, 0.4) : this.normalVol;
-          if (this.gain && this.ctx) {
-            this.gain.gain.setTargetAtTime(eff, this.ctx.currentTime, 0.05);
-          }
-          [tvPlayer, radioPlayer].forEach((el) => {
-            if (el) el.volume = eff;
-          });
+          if (this.gain && this.ctx) this.gain.gain.setTargetAtTime(eff, this.ctx.currentTime, 0.05);
+          [tvPlayer, radioPlayer].forEach((el) => { if (el) el.volume = eff; });
         },
-        setCall(active) {
-          this.inCall = Boolean(active);
-          this.setVolume(this.normalVol);
-        }
+        setCall(active) { this.inCall = Boolean(active); this.setVolume(this.normalVol); }
       };
 
-      const esc = (s = "") => String(s)
-        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
-
       function showTab(tab) {
-        activeTab = TABS.includes(tab) ? tab : "posts";
-        document.querySelectorAll("[data-tab-panel]").forEach((p) => {
-          p.hidden = p.dataset.tabPanel !== activeTab;
-        });
-        document.querySelectorAll("[data-tab]").forEach((b) => {
-          b.classList.toggle("active", b.dataset.tab === activeTab);
-        });
-        const idx = TABS.indexOf(activeTab) + 1;
-        document.getElementById("pageIndicator").textContent = `পাতা ${idx}/${TABS.length}`;
+        activeTab = TABS.includes(tab) ? tab : "hub";
+        document.querySelectorAll("[data-tab-panel]").forEach((p) => { p.hidden = p.dataset.tabPanel !== activeTab; });
+        document.querySelectorAll("[data-tab]").forEach((b) => { b.classList.toggle("active", b.dataset.tab === activeTab); });
+        document.getElementById("pageIndicator").textContent = `${TABS.indexOf(activeTab) + 1}/${TABS.length}`;
+        syncKpis();
       }
 
       document.querySelectorAll("[data-tab]").forEach((b) => {
@@ -467,77 +567,74 @@
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
       }, { passive: true });
-
       document.addEventListener("touchend", (e) => {
         if (ignoreSwipe || !e.changedTouches?.length) return;
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
         const idx = TABS.indexOf(activeTab);
-        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.35) {
           showTab(TABS[(idx + (dx < 0 ? 1 : -1) + TABS.length) % TABS.length]);
-        } else if (Math.abs(dy) > 95 && Math.abs(dy) > Math.abs(dx) * 1.4) {
-          window.scrollBy({ top: dy < 0 ? 420 : -420, behavior: "smooth" });
+        } else if (Math.abs(dy) > 100 && Math.abs(dy) > Math.abs(dx) * 1.45) {
+          window.scrollBy({ top: dy < 0 ? 440 : -440, behavior: "smooth" });
         }
       }, { passive: true });
 
-      // পোস্ট ফিড
-      const readPosts = () => {
-        try { return JSON.parse(localStorage.getItem(POST_KEY) || "[]"); } catch (_) { return []; }
-      };
-      const writePosts = (arr) => {
-        try { localStorage.setItem(POST_KEY, JSON.stringify(arr.slice(0, 80))); } catch (_) {}
-      };
+      // পোস্ট হাব
+      const readPosts = () => { try { return JSON.parse(localStorage.getItem(POST_KEY) || "[]"); } catch (_) { return []; } };
+      const writePosts = (arr) => { try { localStorage.setItem(POST_KEY, JSON.stringify(arr.slice(0, 150))); } catch (_) {} };
+
+      function addPost(text, cat = "সাধারণ", vis = "Public") {
+        const list = readPosts();
+        list.unshift({ text: text.trim(), cat, vis, likes: 0, time: new Date().toLocaleString("bn-BD") });
+        writePosts(list);
+        renderPosts();
+        syncKpis();
+      }
 
       function renderPosts() {
         const list = readPosts();
-        const box = document.getElementById("postFeed");
-        box.innerHTML = list.length ? list.map((p, i) => `
+        document.getElementById("postFeed").innerHTML = list.length ? list.map((p, i) => `
           <div class="item-flat">
             <div class="row-flex" style="justify-content:space-between;">
-              <span class="muted">${esc(p.time)} • ${esc(p.vis)}</span>
+              <span class="muted">${esc(p.time)} • ${esc(p.cat)} • ${esc(p.vis)}</span>
               <div class="row-flex">
+                <button type="button" class="btn p-like" data-i="${i}">❤️ ${p.likes || 0}</button>
                 <button type="button" class="btn p-edit" data-i="${i}">✏️</button>
                 <button type="button" class="btn p-del" data-i="${i}">🗑️</button>
               </div>
             </div>
             <div style="white-space:pre-wrap;">${esc(p.text)}</div>
           </div>
-        `).join("") : `<div class="muted">প্রথম পোস্টটি লিখুন।</div>`;
+        `).join("") : `<div class="muted">কোনো পোস্ট নেই।</div>`;
       }
 
       document.getElementById("postForm").onsubmit = (e) => {
         e.preventDefault();
         const ta = document.getElementById("postText");
-        const vis = document.getElementById("postVis").value;
         if (!ta.value.trim()) return;
-        const list = readPosts();
-        list.unshift({ text: ta.value.trim(), vis, time: new Date().toLocaleString("bn-BD") });
-        writePosts(list);
+        addPost(ta.value, document.getElementById("postCat").value, document.getElementById("postVis").value);
         ta.value = "";
-        renderPosts();
       };
-
+      document.getElementById("quickStatusBtn").onclick = () => {
+        const inp = document.getElementById("quickStatusInput");
+        if (!inp.value.trim()) return;
+        addPost(inp.value, "সাধারণ", "Public");
+        inp.value = "";
+        showTab("posts");
+      };
       document.getElementById("postFeed").onclick = (e) => {
         const list = readPosts();
+        const likeBtn = e.target.closest(".p-like");
         const editBtn = e.target.closest(".p-edit");
         const delBtn = e.target.closest(".p-del");
-        if (editBtn) {
-          const i = Number(editBtn.dataset.i);
-          const next = prompt("পোস্ট এডিট করুন:", list[i]?.text || "");
-          if (next && next.trim()) { list[i].text = next.trim(); writePosts(list); renderPosts(); }
-        } else if (delBtn) {
-          list.splice(Number(delBtn.dataset.i), 1);
-          writePosts(list);
-          renderPosts();
-        }
+        if (likeBtn) { const i = Number(likeBtn.dataset.i); list[i].likes = (list[i].likes || 0) + 1; writePosts(list); renderPosts(); }
+        else if (editBtn) { const i = Number(editBtn.dataset.i); const next = prompt("পোস্ট এডিট করুন:", list[i]?.text || ""); if (next && next.trim()) { list[i].text = next.trim(); writePosts(list); renderPosts(); } }
+        else if (delBtn) { list.splice(Number(delBtn.dataset.i), 1); writePosts(list); renderPosts(); syncKpis(); }
       };
+      document.getElementById("exportPostsBtn").onclick = () => downloadText("ayna-posts.json", JSON.stringify(readPosts(), null, 2));
 
-      document.getElementById("focusPostBtn").onclick = () => document.getElementById("postText").focus();
-
-      // মিডিয়া ও টেক ফাইল
-      const readMedia = () => {
-        try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch (_) { return []; }
-      };
+      // মিডিয়া ও কোড স্টুডিও
+      const readMedia = () => { try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch (_) { return []; } };
       function renderMedia() {
         const list = readMedia();
         document.getElementById("mediaFeed").innerHTML = list.map((m) => `
@@ -549,21 +646,10 @@
             ${m.tech ? `<pre style="margin:0; overflow:auto; font-size:12px;">${esc(m.tech)}</pre>` : ""}
           </div>
         `).join("");
+        syncKpis();
       }
-
-      const toDataUrl = (f) => new Promise((r) => {
-        if (!f) return r("");
-        const fr = new FileReader();
-        fr.onload = () => r(String(fr.result || ""));
-        fr.readAsDataURL(f);
-      });
-      const toText = (f) => new Promise((r) => {
-        if (!f) return r("");
-        const fr = new FileReader();
-        fr.onload = () => r(String(fr.result || "").slice(0, 3000));
-        fr.readAsText(f);
-      });
-
+      const toDataUrl = (f) => new Promise((r) => { if (!f) return r(""); const fr = new FileReader(); fr.onload = () => r(String(fr.result || "")); fr.readAsDataURL(f); });
+      const toText = (f) => new Promise((r) => { if (!f) return r(""); const fr = new FileReader(); fr.onload = () => r(String(fr.result || "").slice(0, 4000)); fr.readAsText(f); });
       document.getElementById("mediaForm").onsubmit = async (e) => {
         e.preventDefault();
         const title = document.getElementById("mediaTitle").value.trim();
@@ -575,12 +661,18 @@
         e.target.reset();
         renderMedia();
       };
+      function downloadText(filename, content) {
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      document.getElementById("downloadPadBtn").onclick = () => downloadText("ayna-notes.txt", document.getElementById("codePad").value || "");
+      document.getElementById("copyPadBtn").onclick = () => navigator.clipboard?.writeText(document.getElementById("codePad").value || "").catch(() => {});
 
-      // ৩০০ লাইভ টিভি + রেডিও (hls.js ডাইনামিক লোড + ডাইরেক্ট সাউন্ড)
-      const tvPlayer = document.getElementById("tvPlayer");
-      const radioPlayer = document.getElementById("radioPlayer");
+      // রেডিও ও ৩০০ টিভি
       const tvStatus = document.getElementById("tvStatus");
-
       function loadHlsScript() {
         return new Promise((resolve) => {
           if (window.Hls) return resolve(window.Hls);
@@ -591,136 +683,90 @@
           document.head.appendChild(s);
         });
       }
-
       async function playStream(targetEl, url, label) {
         SoundBus.init();
         targetEl.muted = false;
         targetEl.volume = SoundBus.inCall ? Math.min(SoundBus.normalVol, 0.4) : SoundBus.normalVol;
-        if (hlsInstance) {
-          hlsInstance.destroy();
-          hlsInstance = null;
-        }
-
-        const isHls = /\.m3u8(\?|$)/i.test(url);
-        if (isHls && !targetEl.canPlayType("application/vnd.apple.mpegurl")) {
+        if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+        if (/\.m3u8(\?|$)/i.test(url) && !targetEl.canPlayType("application/vnd.apple.mpegurl")) {
           const Hls = await loadHlsScript();
           if (Hls && Hls.isSupported()) {
             hlsInstance = new Hls({ enableWorker: true });
             hlsInstance.loadSource(url);
             hlsInstance.attachMedia(targetEl);
-            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-              targetEl.play().then(() => {
-                tvStatus.textContent = `HLS সাউন্ড চালু: ${label}`;
-              }).catch((err) => {
-                tvStatus.textContent = `প্লে ব্লক (${err?.name || "autoplay"}): প্লে বাটনে চাপুন।`;
-              });
-            });
-            hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-              if (data?.fatal) tvStatus.textContent = `HLS স্ট্রিম অনুপলব্ধ (${data.type})। অন্য লিংক দিন।`;
-            });
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => targetEl.play().then(() => { tvStatus.textContent = `HLS চালু: ${label}`; }).catch(() => {}));
             return;
           }
         }
-
         targetEl.src = url;
-        targetEl.play().then(() => {
-          tvStatus.textContent = `চালু: ${label}`;
-        }).catch((err) => {
-          tvStatus.textContent = `সাউন্ড/স্ট্রিম ত্রুটি (${err?.name || "CORS/Codec"}): সাউন্ড টেস্ট বা অন্য HTTPS লিংক দিন।`;
-        });
+        targetEl.play().then(() => { tvStatus.textContent = `চালু: ${label}`; }).catch((err) => { tvStatus.textContent = `ত্রুটি: ${err?.name || "CORS"}`; });
       }
-
       const channels = Array.from({ length: 300 }, (_, i) => ({
         id: i + 1,
-        name: `এশিয়া/গ্লোবাল চ্যানেল #${i + 1}`,
-        url: i % 2 === 0
-          ? "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-          : "https://stream.zeno.fm/0r0xa792kwzuv"
+        name: `চ্যানেল #${i + 1}`,
+        url: i % 2 === 0 ? "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" : "https://stream.zeno.fm/0r0xa792kwzuv"
       }));
-
-      function renderTv(q = "") {
-        const term = q.trim().toLowerCase();
-        const rows = channels.filter((c) => !term || `${c.id} ${c.name}`.toLowerCase().includes(term)).slice(0, 60);
-        document.getElementById("tvList").innerHTML = rows.map((c) => `
-          <button type="button" class="btn tv-ch" data-url="${c.url}" data-name="${esc(c.name)}">${esc(c.name)}</button>
-        `).join("");
+      function renderTv() {
+        document.getElementById("tvList").innerHTML = channels.slice(0, 60).map((c) => (
+          `<button type="button" class="btn tv-ch" data-url="${c.url}" data-name="${esc(c.name)}">${esc(c.name)}</button>`
+        )).join("");
       }
-
       document.getElementById("tvList").onclick = (e) => {
-        const b = e.target.closest(".tv-ch");
-        if (!b) return;
-        const isAudioOnly = /zeno\.fm|\.(mp3|aac|ogg)(\?|$)/i.test(b.dataset.url);
-        if (isAudioOnly) {
-          tvPlayer.pause();
-          playStream(radioPlayer, b.dataset.url, b.dataset.name);
-        } else {
-          radioPlayer.pause();
-          playStream(tvPlayer, b.dataset.url, b.dataset.name);
-        }
+        const b = e.target.closest(".tv-ch"); if (!b) return;
+        if (/zeno\.fm|\.(mp3|aac|ogg)(\?|$)/i.test(b.dataset.url)) { tvPlayer.pause(); playStream(radioPlayer, b.dataset.url, b.dataset.name); }
+        else { radioPlayer.pause(); playStream(tvPlayer, b.dataset.url, b.dataset.name); }
       };
+      document.getElementById("radioPlayBtn").onclick = () => { tvPlayer.pause(); playStream(radioPlayer, "https://stream.zeno.fm/0r0xa792kwzuv", "বাংলা রেডিও"); };
+      document.getElementById("beepTestBtn").onclick = () => { SoundBus.beep(); tvStatus.textContent = "লোকাল সাউন্ড টেস্ট বাজছে।"; };
+      document.getElementById("unmuteBtn").onclick = () => { [tvPlayer, radioPlayer].forEach((el) => { el.muted = false; el.volume = SoundBus.normalVol; if (el.src) el.play().catch(() => {}); }); SoundBus.init(); tvStatus.textContent = "Unmute সম্পন্ন।"; };
+      document.getElementById("customPlayBtn").onclick = () => { const u = document.getElementById("customStreamInput").value.trim(); if (u) playStream(/\.(mp3|aac|ogg|wav|m4a)(\?|$)/i.test(u) ? radioPlayer : tvPlayer, u, "কাস্টম স্ট্রিম"); };
+      document.getElementById("tvFsBtn").onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else tvPlayer.requestFullscreen?.().catch(() => {}); };
 
-      document.getElementById("tvSearch").oninput = (e) => renderTv(e.target.value);
-
-      document.getElementById("radioPlayBtn").onclick = () => {
-        tvPlayer.pause();
-        playStream(radioPlayer, "https://stream.zeno.fm/0r0xa792kwzuv", "বাংলা রেডিও লাইভ");
-      };
-
-      document.getElementById("beepTestBtn").onclick = () => {
-        SoundBus.beep(784, 0.25);
-        tvStatus.textContent = "লোকাল সাউন্ড টেস্ট বাজছে (স্পিকার/হেডফোন ঠিক আছে)।";
-      };
-
-      document.getElementById("unmuteBtn").onclick = () => {
-        [tvPlayer, radioPlayer].forEach((el) => {
-          el.muted = false;
-          el.volume = SoundBus.normalVol;
-          if (el.src) el.play().catch(() => {});
-        });
-        SoundBus.init();
-        tvStatus.textContent = "Unmute ও AudioContext আনলক করা হয়েছে।";
-      };
-
-      document.getElementById("customPlayBtn").onclick = () => {
-        const url = document.getElementById("customStreamInput").value.trim();
-        if (!url) return;
-        const isAudio = /\.(mp3|aac|ogg|wav|m4a)(\?|$)/i.test(url);
-        playStream(isAudio ? radioPlayer : tvPlayer, url, "কাস্টম স্ট্রিম");
-      };
-
-      document.getElementById("tvFsBtn").onclick = () => {
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        else tvPlayer.requestFullscreen?.().catch(() => {});
-      };
-
-      // ৪ বাজার (প্রতিটিতে ১২ আইটেম + দৈনিক অটো-আপডেট)
-      const MARKETS = {
-        grocery: ["মিনিকেট চাল (৫ কেজি)", "নাজিরশাইল চাল (৫ কেজি)", "সয়াবিন তেল (১ লিটার)", "সরিষার তেল (১ লিটার)", "মসুর ডাল (১ কেজি)", "ছোলা (১ কেজি)", "চিনি (১ কেজি)", "লবণ (১ কেজি)", "চা পাতা", "গুঁড়া দুধ", "ময়দা", "সুজি"],
-        agri: ["দেশি আলু", "বেগুন", "টমেটো", "রুই মাছ", "কাতল মাছ", "পাঙ্গাস মাছ", "ডিম (ডজন)", "গরুর মাংস", "খাসির মাংস", "মুরগি", "কাঁচা মরিচ", "পেঁয়াজ"],
-        world: ["২২K স্বর্ণ", "২৪K স্বর্ণ", "রৌপ্য", "ক্রুড অয়েল", "USD/BDT", "EUR/BDT", "GBP/BDT", "SAR/BDT", "গম", "ভুট্টা", "কফি", "বিটকয়েন"],
-        cosmetic: ["সানস্ক্রিন", "ফেসওয়াশ", "সিরাম", "ময়েশ্চারাইজার", "রোজহিপ অয়েল", "অ্যালোভেরা জেল", "শ্যাম্পু", "হেয়ার মাস্ক", "লিপ বাম", "মাইসেলার ওয়াটার", "ক্লে মাস্ক", "বডি লোশন"]
-      };
-      const BASE = {
-        grocery: [370, 420, 176, 240, 122, 110, 132, 42, 220, 410, 115, 75],
-        agri: [57, 70, 85, 345, 380, 190, 150, 760, 1150, 195, 60, 95],
-        world: [138411, 148000, 2300, 84, 120, 130, 152, 32, 285, 210, 240, 98000],
-        cosmetic: [672, 324, 890, 740, 920, 280, 460, 590, 190, 520, 480, 410]
+      // ৪ বাজার (প্রতিটিতে ২৪টি পণ্য — সরাসরি নাম ও মূল্য)
+      const CATALOG = {
+        grocery: [
+          ["মিনিকেট চাল (৫ কেজি)", 370], ["নাজিরশাইল চাল (৫ কেজি)", 420], ["বাসমতী চাল (১ কেজি)", 310], ["পোলাও চাল (১ কেজি)", 145],
+          ["সয়াবিন তেল (১ লিটার)", 176], ["সরিষার তেল (১ লিটার)", 240], ["মসুর ডাল (১ কেজি)", 122], ["মুগ ডাল (১ কেজি)", 165],
+          ["ছোলা (১ কেজি)", 110], ["খেসারি ডাল (১ কেজি)", 105], ["চিনি (১ কেজি)", 132], ["লবণ (১ কেজি)", 42],
+          ["আটা (২ কেজি)", 118], ["ময়দা (২ কেজি)", 115], ["সুজি (১ কেজি)", 75], ["চা পাতা", 220],
+          ["গুঁড়া দুধ", 410], ["রসুন (১ কেজি)", 210], ["আদা (১ কেজি)", 220], ["হলুদ গুঁড়া", 95],
+          ["মরিচ গুঁড়া", 110], ["ধনে গুঁড়া", 75], ["ডিটারজেন্ট (১ কেজি)", 160], ["বাসন মাজার সাবান", 35]
+        ],
+        agri: [
+          ["দেশি আলু", 57], ["বেগুন", 70], ["টমেটো", 85], ["কাঁচা মরিচ", 60],
+          ["পেঁয়াজ", 95], ["লাউ (১ পিস)", 65], ["কুমড়া", 45], ["পালং শাক", 25],
+          ["লাল শাক", 20], ["রুই মাছ", 345], ["কাতল মাছ", 380], ["পাঙ্গাস মাছ", 190],
+          ["ইলিশ মাছ", 1650], ["তেলাপিয়া", 210], ["কই মাছ", 280], ["ডিম (ডজন)", 150],
+          ["গরুর মাংস", 760], ["খাসির মাংস", 1150], ["মুরগি", 195], ["কলা (হালি)", 50],
+          ["আপেল", 320], ["কমলা", 290], ["তরল দুধ (১ লিটার)", 95], ["দই (৫০০ গ্রাম)", 140]
+        ],
+        world: [
+          ["২২K স্বর্ণ", 138411], ["২৪K স্বর্ণ", 148000], ["১৮K স্বর্ণ", 112000], ["রৌপ্য", 2300],
+          ["প্লাটিনাম", 115000], ["ক্রুড অয়েল", 84], ["USD/BDT", 120], ["EUR/BDT", 130],
+          ["GBP/BDT", 152], ["SAR/BDT", 32], ["AED/BDT", 33], ["MYR/BDT", 27],
+          ["SGD/BDT", 90], ["CNY/BDT", 17], ["গম", 285], ["ভুট্টা", 210],
+          ["কফি", 240], ["পাম অয়েল", 1180], ["সয়াবিন মিল", 430], ["তুলা", 1920],
+          ["চা (নিলাম)", 260], ["বিটকয়েন", 98000], ["ইথেরিয়াম", 380000], ["S&P 500", 6100]
+        ],
+        cosmetic: [
+          ["সানস্ক্রিন", 672], ["সানস্টিক", 880], ["ফেসওয়াশ", 324], ["সিরাম", 890],
+          ["ভিটামিন-সি সিরাম", 950], ["রেটিনল ক্রিম", 1100], ["ময়েশ্চারাইজার", 740], ["টoner", 680],
+          ["আই ক্রিম", 790], ["রোজহিপ অয়েল", 920], ["অ্যালোভেরা জেল", 280], ["শ্যাম্পু", 460],
+          ["হেয়ার সিরাম", 640], ["হেয়ার মাস্ক", 590], ["লিপ বাম", 190], ["মাইসেলার ওয়াটার", 520],
+          ["ক্লে মাস্ক", 480], ["বডি লোশন", 410], ["শাওয়ার জেল", 540], ["সাবান বার", 110],
+          ["ডিয়োডোরেন্ট", 490], ["হ্যান্ড ক্রিম", 260], ["ফুট ক্রিম", 290], ["নেইল কেয়ার", 240]
+        ]
       };
 
       function renderMarket(force = false) {
         const day = new Date().toISOString().slice(0, 10);
-        let saved = {};
-        try { saved = JSON.parse(localStorage.getItem(MARKET_KEY) || "{}"); } catch (_) {}
         const seed = Number(day.replaceAll("-", "")) + (force ? Math.floor(Math.random() * 17) + 1 : 0);
-        const names = MARKETS[activeMarketCat] || [];
-        const prices = BASE[activeMarketCat] || [];
-        const items = names.map((name, i) => {
+        const rows = (CATALOG[activeMarketCat] || []).map(([name, basePrice], i) => {
           const pct = (((seed + i * 5) % 9) - 4) * 0.012;
-          return { name, price: Math.max(1, Math.round((prices[i] || 100) * (1 + pct))) };
+          return { name, price: Math.max(1, Math.round(basePrice * (1 + pct))) };
         });
-        try { localStorage.setItem(MARKET_KEY, JSON.stringify({ day, data: { ...(saved.data || {}), [activeMarketCat]: items } })); } catch (_) {}
-        document.getElementById("marketStamp").textContent = `দৈনিক অটো-আপডেট: ${day}`;
-        document.getElementById("marketGrid").innerHTML = items.map((it) => `
+        document.getElementById("marketStamp").textContent = `দৈনিক অটো-আপডেট: ${day} • মোট পণ্য: ${rows.length}টি`;
+        document.getElementById("marketGrid").innerHTML = rows.map((it) => `
           <div class="tile-60">
             <div class="sq-60">৳</div>
             <strong>${esc(it.name)}</strong>
@@ -730,16 +776,14 @@
       }
 
       document.getElementById("marketTabs").onclick = (e) => {
-        const b = e.target.closest("[data-mcat]");
-        if (!b) return;
+        const b = e.target.closest("[data-mcat]"); if (!b) return;
         activeMarketCat = b.dataset.mcat;
         document.querySelectorAll("#marketTabs [data-mcat]").forEach((x) => x.classList.toggle("btn-gold", x === b));
         renderMarket(false);
       };
       document.getElementById("marketRefreshBtn").onclick = () => renderMarket(true);
 
-      // কল, ভলিউম ও SOS
-      let stream = null;
+      // কল, AI ও SOS
       async function startCall(video) {
         if (!navigator.mediaDevices?.getUserMedia) return;
         try {
@@ -748,9 +792,7 @@
           document.getElementById("callPreview").srcObject = video ? stream : null;
           SoundBus.setCall(true);
           document.getElementById("toolsStatus").textContent = video ? "ভিডিও কল সক্রিয়" : "ভয়েস কল সক্রিয়";
-        } catch (err) {
-          document.getElementById("toolsStatus").textContent = `কল ত্রুটি: ${err?.message || "অনুমতি নেই"}`;
-        }
+        } catch (err) { document.getElementById("toolsStatus").textContent = `কল ত্রুটি: ${err?.message || "অনুমতি নেই"}`; }
       }
       document.getElementById("voiceCallBtn").onclick = () => startCall(false);
       document.getElementById("videoCallBtn").onclick = () => startCall(true);
@@ -766,13 +808,40 @@
         SoundBus.setVolume(pct / 100);
       };
       document.getElementById("sosBtn").onclick = () => {
-        const list = readPosts();
-        list.unshift({ text: `🚨 SOS জরুরি সংকেত (${new Date().toLocaleTimeString("bn-BD")})`, vis: "Public", time: new Date().toLocaleString("bn-BD") });
-        writePosts(list);
+        addPost(`🚨 SOS জরুরি সংকেত (${new Date().toLocaleTimeString("bn-BD")})`, "জরুরি", "Public");
         showTab("posts");
-        renderPosts();
+      };
+      document.getElementById("aiRunBtn").onclick = () => {
+        const txt = document.getElementById("aiInput").value.trim();
+        const mode = document.getElementById("aiMode").value;
+        if (!txt) return;
+        const words = txt.split(/\s+/);
+        let out = txt;
+        if (mode === "bn-tag") out = `${txt}\n#AYNABOOK #বাংলা #লাইভ`;
+        else if (mode === "summary") out = `সারসংক্ষেপ: ${words.slice(0, 12).join(" ")}${words.length > 12 ? "..." : ""}`;
+        else out = `📢 বিজ্ঞপ্তি: ${txt}`;
+        document.getElementById("aiOutput").textContent = out;
       };
 
+      // অ্যাকাউন্ট, ইকোনমি ও ক্যাশ রিসেট
+      function loadProfile() {
+        try {
+          const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+          document.getElementById("profName").value = p.name || "";
+          document.getElementById("profEmail").value = p.email || "";
+        } catch (_) {}
+      }
+      document.getElementById("saveProfBtn").onclick = () => {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({
+          name: document.getElementById("profName").value.trim(),
+          email: document.getElementById("profEmail").value.trim()
+        }));
+        document.getElementById("profStatus").textContent = "প্রোফাইল সংরক্ষিত হয়েছে।";
+      };
+      document.getElementById("backupAllBtn").onclick = () => downloadText("ayna-backup.json", JSON.stringify({
+        posts: readPosts(), media: readMedia(), exportedAt: new Date().toISOString()
+      }, null, 2));
+      document.getElementById("economyBtn").onclick = () => document.getElementById("aynaShell").classList.toggle("economy-mode");
       document.getElementById("resetCacheBtn").onclick = async () => {
         if ("serviceWorker" in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -785,11 +854,25 @@
         location.replace(`${location.pathname}?v=${Date.now()}`);
       };
 
+      function syncKpis() {
+        document.getElementById("kpiPosts").textContent = String(readPosts().length);
+        document.getElementById("kpiMedia").textContent = String(readMedia().length);
+      }
+
+      function updateOnlinePill() {
+        document.getElementById("onlinePill").textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+      }
+      window.addEventListener("online", updateOnlinePill);
+      window.addEventListener("offline", updateOnlinePill);
+
+      loadProfile();
+      updateOnlinePill();
       renderPosts();
       renderMedia();
       renderTv();
       renderMarket(false);
-      showTab("posts");
+      syncKpis();
+      showTab("hub");
     })();
   </script>
 </body>
