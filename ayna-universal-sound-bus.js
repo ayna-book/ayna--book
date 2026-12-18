@@ -35,7 +35,10 @@ export class AynaUniversalSoundBus {
     this.ctx = new AudioCtx();
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = this.normalVolume;
-    this.stereoPanner = typeof this.ctx.createStereoPanner === "function" ? this.ctx.createStereoPanner() : null;
+    this.stereoPanner =
+      typeof this.ctx.createStereoPanner === "function"
+        ? this.ctx.createStereoPanner()
+        : null;
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 128;
 
@@ -87,7 +90,10 @@ export class AynaUniversalSoundBus {
 
   endAllCalls() {
     this.activeCallAudios.forEach((el) => {
-      try { el.pause(); el.srcObject = null; } catch (_) {}
+      try {
+        el.pause();
+        el.srcObject = null;
+      } catch (_) {}
     });
     this.activeCallAudios.clear();
     this.setCallMode(false);
@@ -103,7 +109,11 @@ export class AynaUniversalSoundBus {
   setPan(panValue = 0) {
     this._initContext();
     if (!this.stereoPanner || !this.ctx) return;
-    this.stereoPanner.pan.setTargetAtTime(Math.max(-1, Math.min(1, Number(panValue) || 0)), this.ctx.currentTime, 0.05);
+    this.stereoPanner.pan.setTargetAtTime(
+      Math.max(-1, Math.min(1, Number(panValue) || 0)),
+      this.ctx.currentTime,
+      0.05
+    );
   }
 
   getLiveLevel() {
