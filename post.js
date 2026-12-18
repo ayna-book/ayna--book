@@ -13,7 +13,9 @@ import {
   subscribePosts,
   editPost,
   removePost,
-  toggleLike
+  toggleLike,
+  hasLiked,
+  getPost
 } from "./post-service.js";
 
 import {
@@ -21,704 +23,487 @@ import {
   getComments
 } from "./post-comments.js";
 
-
-// =====================================
+// =================================
 // AYNA BOOK POST SYSTEM
-// =====================================
+// =================================
 
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
-let unsubscribe = null;
-let allPosts = [];
-
-
-// =====================================
-// CHECK HTML ELEMENTS
-// =====================================
-
-function requireElement(id) {
-  const element = $(id);
-
-  if (!element) {
-    console.error("AYNA BOOK: HTML element missing:", id);
-  }
-
-  return element;
-}
-
-
-// =====================================
-// SECURITY: HTML ESCAPE
-// =====================================
-
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-
-// =====================================
-// MESSAGE
-// =====================================
+let unsubscribePosts = null;
 
 function showMessage(id, message) {
   const element = $(id);
-
-  if (element) {
-    element.textContent = message;
-  }
-
-  console.log("AYNA BOOK:", message);
+  if (element) element.textContent = message;
 }
-
 
 function friendlyError(error) {
-  console.error("AYNA BOOK ERROR:", error);
+  console.error("AYNA BOOK:", error);
 
-  const code = error?.code || "";
+  if (error.code === "permission-denied") {
+    return "অনুমতি পাওয়া যায়নি। Firebase Firestore Rules পরীক্ষা করুন।";
+  }
 
-  const messages = {
-    "auth/invalid-credential":
-      "ইমেইল অথবা পাসওয়ার্ড ভুল।",
+  if (error.code === "auth/invalid-credential") {
+    return "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।";
+  }
 
-    "auth/email-already-in-use":
-      "এই ইমেইলে অ্যাকাউন্ট রয়েছে।",
+  if (error.code === "auth/email-already-in-use") {
+    return "এই ইমেইল দিয়ে আগে অ্যাকাউন্ট তৈরি হয়েছে।";
+  }
 
-    "auth/weak-password":
-      "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।",
+  if (error.code === "auth/weak-password") {
+    return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  }
 
-    "auth/invalid-email":
-      "সঠিক ইমেইল লিখুন।",
+  if (error.code === "auth/network-request-failed") {
+    return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+  }
 
-    "permission-denied":
-      "Firestore অনুমতি দেয়নি। Rules পরীক্ষা করুন।",
-
-    "firestore/permission-denied":
-      "Firestore অনুমতি দেয়নি।",
-
-    "unavailable":
-      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-
-    "failed-precondition":
-      "Firestore Index অথবা Database configuration পরীক্ষা করুন।"
-  };
-
-  return messages[code] ||
-    error?.message ||
-    "একটি সমস্যা হয়েছে।";
+  return error.message || "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
 }
 
-
-// =====================================
+// =================================
 // REGISTRATION
-// =====================================
+// =================================
 
-requireElement("registerBtn")?.addEventListener(
-  "click",
-  async () => {
+$("registerBtn")?.addEventListener("click", async () => {
+  const email = $("email")?.value.trim();
+  const password = $("password")?.value;
 
-    const email = $("email")?.value.trim();
-    const password = $("password")?.value;
-
-    if (!email || !password) {
-      showMessage(
-        "authMessage",
-        "ইমেইল ও পাসওয়ার্ড লিখুন।"
-      );
-      return;
-    }
-
-    try {
-      await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      showMessage(
-        "authMessage",
-        "অ্যাকাউন্ট তৈরি সফল হয়েছে।"
-      );
-
-    } catch (error) {
-      showMessage(
-        "authMessage",
-        friendlyError(error)
-      );
-    }
+  if (!email || !password) {
+    showMessage("authMessage", "ইমেইল ও পাসওয়ার্ড লিখুন।");
+    return;
   }
-);
 
+  try {
+    showMessage("authMessage", "অ্যাকাউন্ট তৈরি হচ্ছে...");
 
-// =====================================
-// LOGIN
-// =====================================
-
-requireElement("loginBtn")?.addEventListener(
-  "click",
-  async () => {
-
-    const email = $("email")?.value.trim();
-    const password = $("password")?.value;
-
-    if (!email || !password) {
-      showMessage(
-        "authMessage",
-        "ইমেইল ও পাসওয়ার্ড লিখুন।"
-      );
-      return;
-    }
-
-    try {
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      showMessage(
-        "authMessage",
-        "লগইন সফল হয়েছে।"
-      );
-
-    } catch (error) {
-      showMessage(
-        "authMessage",
-        friendlyError(error)
-      );
-    }
-  }
-);
-
-
-// =====================================
-// LOGOUT
-// =====================================
-
-requireElement("logoutBtn")?.addEventListener(
-  "click",
-  async () => {
-
-    try {
-      await signOut(auth);
-
-    } catch (error) {
-      showMessage(
-        "authMessage",
-        friendlyError(error)
-      );
-    }
-  }
-);
-
-
-// =====================================
-// CHARACTER COUNT
-// =====================================
-
-requireElement("postText")?.addEventListener(
-  "input",
-  () => {
-
-    const text = $("postText");
-    const count = $("charCount");
-
-    if (text && count) {
-      count.textContent =
-        `${text.value.length} / 10000`;
-    }
-  }
-);
-
-
-// =====================================
-// PUBLISH POST
-// =====================================
-
-requireElement("publishBtn")?.addEventListener(
-  "click",
-  async event => {
-
-    event.preventDefault();
-
-    const textElement = $("postText");
-    const visibilityElement = $("visibility");
-    const button = $("publishBtn");
-
-    if (!textElement || !visibilityElement) {
-      showMessage(
-        "postMessage",
-        "পোস্ট লেখার HTML উপাদান পাওয়া যায়নি।"
-      );
-      return;
-    }
-
-    const text = textElement.value.trim();
-    const visibility = visibilityElement.value;
-
-    if (!currentUser || !auth.currentUser) {
-      showMessage(
-        "postMessage",
-        "প্রথমে লগইন করুন।"
-      );
-      return;
-    }
-
-    if (!text) {
-      showMessage(
-        "postMessage",
-        "পোস্টের লেখা লিখুন।"
-      );
-      return;
-    }
-
-    if (text.length > 10000) {
-      showMessage(
-        "postMessage",
-        "পোস্ট ১০,০০০ অক্ষরের বেশি হতে পারবে না।"
-      );
-      return;
-    }
-
-    button.disabled = true;
-
-    showMessage(
-      "postMessage",
-      "পোস্ট প্রকাশ করা হচ্ছে..."
+    await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
     );
 
-    try {
+    showMessage("authMessage", "অ্যাকাউন্ট তৈরি হয়েছে!");
 
-      const result = await createPost(
-        text,
-        visibility
-      );
+  } catch (error) {
+    showMessage("authMessage", friendlyError(error));
+  }
+});
 
-      textElement.value = "";
+// =================================
+// LOGIN
+// =================================
 
-      if ($("charCount")) {
-        $("charCount").textContent = "0 / 10000";
-      }
+$("loginBtn")?.addEventListener("click", async () => {
+  const email = $("email")?.value.trim();
+  const password = $("password")?.value;
 
-      showMessage(
-        "postMessage",
-        "সফল! আপনার পোস্ট প্রকাশ হয়েছে। ID: " +
-        result.id
-      );
+  if (!email || !password) {
+    showMessage("authMessage", "ইমেইল ও পাসওয়ার্ড লিখুন।");
+    return;
+  }
 
-    } catch (error) {
+  try {
+    showMessage("authMessage", "লগইন হচ্ছে...");
 
-      showMessage(
-        "postMessage",
-        friendlyError(error)
-      );
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
-    } finally {
+    showMessage("authMessage", "লগইন সফল হয়েছে!");
 
+  } catch (error) {
+    showMessage("authMessage", friendlyError(error));
+  }
+});
+
+// =================================
+// LOGOUT
+// =================================
+
+$("logoutBtn")?.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    showMessage("authMessage", "আপনি লগআউট করেছেন।");
+  } catch (error) {
+    showMessage("authMessage", friendlyError(error));
+  }
+});
+
+// =================================
+// CHARACTER COUNTER
+// =================================
+
+$("postText")?.addEventListener("input", () => {
+  const length = $("postText").value.length;
+
+  showMessage(
+    "charCount",
+    `${length} / 10000`
+  );
+});
+
+// =================================
+// CREATE / PUBLISH POST
+// =================================
+
+$("publishBtn")?.addEventListener("click", async () => {
+  const text = $("postText")?.value.trim();
+  const visibility = $("visibility")?.value || "public";
+
+  if (!currentUser) {
+    showMessage("postMessage", "প্রথমে লগইন করুন।");
+    return;
+  }
+
+  if (!text) {
+    showMessage("postMessage", "পোস্টের লেখা লিখুন।");
+    return;
+  }
+
+  const button = $("publishBtn");
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "প্রকাশ হচ্ছে...";
+  }
+
+  try {
+    await createPost(text, visibility);
+
+    $("postText").value = "";
+
+    showMessage("charCount", "0 / 10000");
+    showMessage("postMessage", "আপনার পোস্ট প্রকাশ হয়েছে!");
+
+  } catch (error) {
+    showMessage("postMessage", friendlyError(error));
+
+  } finally {
+    if (button) {
       button.disabled = false;
+      button.textContent = "প্রকাশ করুন";
     }
   }
-);
+});
 
+// =================================
+// DATE FORMAT
+// =================================
 
-// =====================================
+function formatDate(timestamp) {
+  if (!timestamp) return "এইমাত্র";
+
+  const date = timestamp.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp);
+
+  return date.toLocaleString("bn-BD");
+}
+
+// =================================
 // RENDER POSTS
-// =====================================
+// =================================
 
 function renderPosts(posts) {
-
-  allPosts = posts;
-
   const feed = $("postFeed");
 
-  if (!feed) {
-    console.error("postFeed HTML element missing.");
-    return;
-  }
+  if (!feed) return;
+
+  feed.replaceChildren();
 
   if (!posts.length) {
-
-    feed.textContent =
-      "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!";
-
+    feed.textContent = "এখনো কোনো পোস্ট নেই।";
     return;
   }
 
-  feed.innerHTML = posts.map(post => {
+  posts.forEach(post => {
+    const card = document.createElement("article");
+    card.className = "post-card";
+    card.dataset.id = post.id;
 
-    const date = post.createdAt?.toDate
-      ? post.createdAt.toDate().toLocaleString("bn-BD")
-      : "এইমাত্র";
+    const author = document.createElement("strong");
+    author.textContent = post.authorEmail || "AYNA BOOK সদস্য";
 
-    const own =
-      post.authorId === currentUser?.uid;
+    const date = document.createElement("small");
+    date.textContent = formatDate(post.createdAt);
 
-    return `
-      <article
-        class="post-card"
-        data-id="${escapeHTML(post.id)}"
-      >
+    const privacy = document.createElement("small");
+    privacy.textContent =
+      post.visibility === "private" ? " 🔒 ব্যক্তিগত" : " 🌍 সবার জন্য";
 
-        <div class="post-author">
-          ${escapeHTML(
-            post.authorEmail || "AYNA BOOK সদস্য"
-          )}
-        </div>
+    const content = document.createElement("p");
+    content.className = "post-content";
+    content.textContent = post.text || "";
 
-        <div class="post-date">
-          ${escapeHTML(date)}
-          ·
-          ${post.visibility === "private"
-            ? "শুধু আমি"
-            : "সবার জন্য"}
-        </div>
+    const actions = document.createElement("div");
+    actions.className = "post-actions";
 
-        <div class="post-content">
-          ${escapeHTML(post.text)}
-        </div>
+    const likeButton = document.createElement("button");
+    likeButton.type = "button";
+    likeButton.dataset.action = "like";
+    likeButton.textContent = "❤️ লাইক";
 
-        <div class="post-actions">
+    const commentButton = document.createElement("button");
+    commentButton.type = "button";
+    commentButton.dataset.action = "comments";
+    commentButton.textContent = "💬 মন্তব্য";
 
-          <button type="button" data-action="like">
-            ❤️ লাইক
-          </button>
+    actions.append(likeButton, commentButton);
 
-          <button type="button" data-action="comments">
-            💬 মন্তব্য
-          </button>
+    if (currentUser?.uid === post.authorId) {
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.dataset.action = "edit";
+      editButton.textContent = "✏️ সম্পাদনা";
 
-          <button type="button" data-action="share">
-            ↗ শেয়ার
-          </button>
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.dataset.action = "delete";
+      deleteButton.textContent = "🗑️ মুছুন";
 
-          ${own ? `
-            <button type="button" data-action="edit">
-              ✏️ সম্পাদনা
-            </button>
+      actions.append(editButton, deleteButton);
+    }
 
-            <button type="button" data-action="delete">
-              🗑 মুছুন
-            </button>
-          ` : ""}
+    const commentArea = document.createElement("div");
+    commentArea.className = "comment-area";
+    commentArea.hidden = true;
 
-        </div>
+    const commentList = document.createElement("div");
+    commentList.className = "comment-list";
 
-        <div
-          class="comment-area"
-          id="comments-${escapeHTML(post.id)}"
-        ></div>
+    const commentInput = document.createElement("textarea");
+    commentInput.placeholder = "আপনার মন্তব্য লিখুন...";
 
-      </article>
-    `;
+    const sendComment = document.createElement("button");
+    sendComment.type = "button";
+    sendComment.dataset.action = "send-comment";
+    sendComment.textContent = "মন্তব্য পাঠান";
 
-  }).join("");
+    commentArea.append(
+      commentList,
+      commentInput,
+      sendComment
+    );
+
+    card.append(
+      author,
+      date,
+      privacy,
+      content,
+      actions,
+      commentArea
+    );
+
+    feed.appendChild(card);
+
+    loadLikeState(post.id, likeButton);
+  });
 }
 
+// =================================
+// LIKE STATE
+// =================================
 
-// =====================================
+async function loadLikeState(postId, button) {
+  try {
+    const liked = await hasLiked(postId);
+
+    button.textContent = liked
+      ? "❤️ লাইক দেওয়া হয়েছে"
+      : "🤍 লাইক";
+
+  } catch (error) {
+    console.error("Like state:", error);
+  }
+}
+
+// =================================
 // POST ACTIONS
-// =====================================
+// =================================
 
-requireElement("postFeed")?.addEventListener(
-  "click",
-  async event => {
+$("postFeed")?.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
 
-    const button = event.target.closest(
-      "button[data-action]"
-    );
+  if (!button) return;
 
-    if (!button) return;
+  const card = button.closest(".post-card");
 
-    const card = button.closest(".post-card");
-    const postId = card?.dataset.id;
-    const action = button.dataset.action;
+  if (!card) return;
 
-    if (!postId) return;
+  const postId = card.dataset.id;
+  const action = button.dataset.action;
 
-    const post = allPosts.find(
-      item => item.id === postId
-    );
+  try {
+    button.disabled = true;
 
-    if (!post) return;
+    // LIKE
+    if (action === "like") {
+      const liked = await toggleLike(postId);
 
-    if (!currentUser) {
-      alert("প্রথমে লগইন করুন।");
+      button.textContent = liked
+        ? "❤️ লাইক দেওয়া হয়েছে"
+        : "🤍 লাইক";
+    }
+
+    // EDIT
+    else if (action === "edit") {
+      const post = await getPost(postId);
+
+      if (!post) {
+        throw new Error("পোস্ট পাওয়া যায়নি।");
+      }
+
+      const newText = prompt("পোস্ট সম্পাদনা করুন:", post.text);
+
+      if (newText === null) return;
+
+      await editPost(
+        postId,
+        newText,
+        post.visibility
+      );
+
+      alert("পোস্ট সম্পাদনা হয়েছে।");
+    }
+
+    // DELETE
+    else if (action === "delete") {
+      const confirmed = confirm("আপনি কি পোস্টটি মুছে ফেলতে চান?");
+
+      if (!confirmed) return;
+
+      await removePost(postId);
+
+      alert("পোস্ট মুছে ফেলা হয়েছে।");
+    }
+
+    // COMMENTS
+    else if (action === "comments") {
+      const area = card.querySelector(".comment-area");
+
+      area.hidden = !area.hidden;
+
+      if (!area.hidden) {
+        await loadComments(postId, area);
+      }
+    }
+
+    // SEND COMMENT
+    else if (action === "send-comment") {
+      const area = card.querySelector(".comment-area");
+      const input = area.querySelector("textarea");
+
+      const text = input.value.trim();
+
+      if (!text) {
+        alert("মন্তব্য লিখুন।");
+        return;
+      }
+
+      await addComment(postId, text);
+
+      input.value = "";
+
+      await loadComments(postId, area);
+
+      alert("মন্তব্য পাঠানো হয়েছে।");
+    }
+
+  } catch (error) {
+    alert(friendlyError(error));
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// =================================
+// LOAD COMMENTS
+// =================================
+
+async function loadComments(postId, area) {
+  const list = area.querySelector(".comment-list");
+
+  list.replaceChildren();
+
+  try {
+    const comments = await getComments(postId);
+
+    if (!comments.length) {
+      list.textContent = "এখনো কোনো মন্তব্য নেই।";
       return;
     }
 
-    button.disabled = true;
+    comments.forEach(comment => {
+      const item = document.createElement("p");
 
-    try {
+      const author = document.createElement("strong");
+      author.textContent =
+        comment.authorEmail || "সদস্য";
 
-      if (action === "like") {
+      const message = document.createElement("span");
+      message.textContent = `: ${comment.text}`;
 
-        const liked = await toggleLike(postId);
+      item.append(author, message);
+      list.appendChild(item);
+    });
 
-        button.textContent = liked
-          ? "❤️ লাইক দিয়েছেন"
-          : "🤍 লাইক";
-      }
-
-
-      if (action === "comments") {
-
-        const area = $(`comments-${postId}`);
-
-        if (area.innerHTML.trim()) {
-          area.innerHTML = "";
-          return;
-        }
-
-        area.innerHTML = `
-          <h4>💬 মন্তব্যসমূহ</h4>
-
-          <div class="comment-list">
-            মন্তব্য লোড হচ্ছে...
-          </div>
-
-          <div class="comment-input">
-
-            <input
-              class="new-comment"
-              type="text"
-              maxlength="3000"
-              placeholder="আপনার মন্তব্য লিখুন..."
-            >
-
-            <button type="button" data-action="send-comment">
-              পাঠান
-            </button>
-
-          </div>
-        `;
-
-        const comments = await getComments(postId);
-
-        const list = area.querySelector(".comment-list");
-
-        if (list) {
-          list.innerHTML = comments.map(comment => `
-            <div class="comment-item">
-              <strong>
-                ${escapeHTML(
-                  comment.authorEmail || "সদস্য"
-                )}
-              </strong>
-              <p>${escapeHTML(comment.text)}</p>
-            </div>
-          `).join("") || "এখনো কোনো মন্তব্য নেই।";
-        }
-      }
-
-
-      if (action === "send-comment") {
-
-        const area = $(`comments-${postId}`);
-        const input = area?.querySelector(".new-comment");
-
-        const commentText = input?.value.trim();
-
-        if (!commentText) {
-          alert("মন্তব্য লিখুন।");
-          return;
-        }
-
-        await addComment(postId, commentText);
-
-        input.value = "";
-
-        const comments = await getComments(postId);
-
-        const list = area.querySelector(".comment-list");
-
-        if (list) {
-          list.innerHTML = comments.map(comment => `
-            <div class="comment-item">
-              <strong>
-                ${escapeHTML(
-                  comment.authorEmail || "সদস্য"
-                )}
-              </strong>
-              <p>${escapeHTML(comment.text)}</p>
-            </div>
-          `).join("") || "এখনো কোনো মন্তব্য নেই।";
-        }
-      }
-
-
-      if (action === "share") {
-
-        const shareData = {
-          title: "AYNA BOOK",
-          text: post.text,
-          url: window.location.href.split("#")[0] +
-            "#post-" + postId
-        };
-
-        if (navigator.share) {
-
-          await navigator.share(shareData);
-
-        } else if (navigator.clipboard?.writeText) {
-
-          await navigator.clipboard.writeText(
-            shareData.text + "\n" + shareData.url
-          );
-
-          alert("পোস্ট কপি হয়েছে।");
-
-        } else {
-
-          alert("শেয়ার সুবিধা পাওয়া যাচ্ছে না।");
-        }
-      }
-
-
-      if (action === "edit") {
-
-        const newText = prompt(
-          "আপনার পোস্ট সম্পাদনা করুন:",
-          post.text
-        );
-
-        if (newText === null) return;
-
-        if (!newText.trim()) {
-          alert("পোস্ট খালি রাখা যাবে না।");
-          return;
-        }
-
-        const newVisibility = prompt(
-          "public অথবা private লিখুন:",
-          post.visibility
-        );
-
-        if (!["public", "private"].includes(newVisibility)) {
-          alert("সঠিক Privacy নির্বাচন করুন।");
-          return;
-        }
-
-        await editPost(
-          postId,
-          newText,
-          newVisibility
-        );
-
-        alert("পোস্ট সম্পাদনা সফল হয়েছে।");
-      }
-
-
-      if (action === "delete") {
-
-        if (confirm("আপনি কি এই পোস্টটি মুছতে চান?")) {
-
-          await removePost(postId);
-
-          alert("পোস্ট মুছে ফেলা হয়েছে।");
-        }
-      }
-
-    } catch (error) {
-
-      if (error.name !== "AbortError") {
-        alert(friendlyError(error));
-      }
-
-    } finally {
-
-      button.disabled = false;
-    }
-
+  } catch (error) {
+    list.textContent = friendlyError(error);
   }
-);
+}
 
+// =================================
+// AUTH STATE
+// =================================
 
-// =====================================
-// AUTHENTICATION STATE
-// =====================================
+onAuthStateChanged(auth, user => {
+  currentUser = user;
 
-onAuthStateChanged(
-  auth,
+  if ($("authPanel")) {
+    $("authPanel").classList.toggle("hidden", !!user);
+  }
 
-  user => {
+  if ($("userPanel")) {
+    $("userPanel").classList.toggle("hidden", !user);
+  }
 
-    currentUser = user;
+  if ($("editor")) {
+    $("editor").classList.toggle("hidden", !user);
+  }
 
-    const authPanel = $("authPanel");
-    const userPanel = $("userPanel");
-    const editor = $("editor");
+  if ($("userEmail")) {
+    $("userEmail").textContent = user?.email || "";
+  }
 
-    authPanel?.classList.toggle("hidden", !!user);
-    userPanel?.classList.toggle("hidden", !user);
-    editor?.classList.toggle("hidden", !user);
+  if (unsubscribePosts) {
+    unsubscribePosts();
+    unsubscribePosts = null;
+  }
 
-    if (unsubscribe) {
-      unsubscribe();
-      unsubscribe = null;
+  if (!user) {
+    if ($("postFeed")) {
+      $("postFeed").textContent = "পোস্ট দেখতে লগইন করুন।";
     }
+    return;
+  }
 
-    if (!user) {
-
-      if ($("userEmail")) {
-        $("userEmail").textContent = "";
-      }
+  unsubscribePosts = subscribePosts(
+    user.uid,
+    renderPosts,
+    error => {
+      console.error("Post feed error:", error);
+      showMessage("postMessage", friendlyError(error));
 
       if ($("postFeed")) {
         $("postFeed").textContent =
-          "পোস্ট দেখতে লগইন করুন।";
+          "পোস্ট লোড করা যায়নি: " + friendlyError(error);
       }
-
-      allPosts = [];
-
-      return;
     }
-
-    if ($("userEmail")) {
-      $("userEmail").textContent =
-        user.email || "AYNA BOOK সদস্য";
-    }
-
-    unsubscribe = subscribePosts(
-      user.uid,
-      renderPosts,
-      error => {
-
-        showMessage(
-          "postMessage",
-          "পোস্ট লোড সমস্যা: " +
-          friendlyError(error)
-        );
-
-        if ($("postFeed")) {
-          $("postFeed").textContent =
-            "পোস্ট লোড করা যায়নি। " +
-            friendlyError(error);
-        }
-      }
-    );
-
-  },
-
-  error => {
-
-    console.error("AUTH STATE ERROR:", error);
-
-    showMessage(
-      "authMessage",
-      friendlyError(error)
-    );
-  }
-);
-
-
-// =====================================
-// READY
-// =====================================
-
-console.log("AYNA BOOK POST SYSTEM READY");
+  );
+});
