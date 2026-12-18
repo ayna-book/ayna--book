@@ -1,25 +1,21 @@
-/**
- * ============================================================================
- * AYNA BOOK — 4-DIRECTION SWIPE ENGINE (ayna-swipe-engine.js)
- * Directions: Left (Next Page), Right (Prev Page), Up, Down
- * Supports Touch (Mobile/Android/PWA) & Pointer/Mouse Drag Gestures
- * Theme Sync: Pure Black (#000000), White (#FFFFFF), 24K Gold (#FFD700)
- * ============================================================================
- */
-
 const SWIPE_CONFIG = Object.freeze({
-  minHorizontalDistance: 65,   // px threshold for Left / Right swipe
-  minVerticalDistance: 75,     // px threshold for Up / Down swipe
-  maxOffAxisRatio: 0.65,       // Prevents diagonal accidental page switches
-  maxSwipeDurationMs: 900,     // Max gesture duration in ms
-  cooldownMs: 280,             // Prevents double triggers on rapid gestures
-  scrollStepPx: 320            // Smooth vertical scroll distance on Up/Down swipe
+  minHorizontalDistance: 60,
+  minVerticalDistance: 85,
+  maxOffAxisRatio: 0.65,
+  maxSwipeDurationMs: 900,
+  cooldownMs: 280,
+  scrollStepPx: 320,
+  autoInit: false
 });
 
-export class AynaSwipeEngine {
+class AynaSwipeEngine {
   constructor(options = {}) {
     this.options = { ...SWIPE_CONFIG, ...options };
-    this.target = options.target || document.getElementById("pageViewport") || document.body;
+    this.target =
+      options.target ||
+      document.getElementById("swipeTrack") ||
+      document.getElementById("pageViewport") ||
+      document.body;
     this.startX = 0;
     this.startY = 0;
     this.startTime = 0;
@@ -27,6 +23,8 @@ export class AynaSwipeEngine {
     this.pointerId = null;
     this.lastSwipeAt = 0;
     this.indicatorEl = null;
+    this._badgeTimer = null;
+    this._mounted = false;
 
     this._onTouchStart = this._onTouchStart.bind(this);
     this._onTouchMove = this._onTouchMove.bind(this);
@@ -35,19 +33,15 @@ export class AynaSwipeEngine {
     this._onPointerUp = this._onPointerUp.bind(this);
   }
 
-  /**
-   * Ignore swipe gestures when starting inside form controls or opt-out nodes
-   */
   _shouldIgnoreTarget(el) {
     if (!el || typeof el.closest !== "function") return false;
     return Boolean(
-      el.closest("input, textarea, select, [contenteditable='true'], [data-no-swipe], .no-swipe")
+      el.closest(
+        "input, textarea, select, button, a, video, audio, [contenteditable='true'], [data-no-swipe], .no-swipe, .tv-list, .drawer, .story-strip"
+      )
     );
   }
 
-  /**
-   * Optional visual 24K gold swipe feedback badge
-   */
   _ensureIndicator() {
     if (this.indicatorEl) return this.indicatorEl;
     const badge = document.createElement("div");
@@ -55,22 +49,21 @@ export class AynaSwipeEngine {
     badge.setAttribute("aria-hidden", "true");
     Object.assign(badge.style, {
       position: "fixed",
-      top: "78px",
+      top: "74px",
       left: "50%",
       transform: "translateX(-50%) translateY(-8px)",
       backgroundColor: "#000000",
       color: "#FFD700",
-      border: "2px solid #FFD700",
+      border: "1px solid #FFD700",
       borderRadius: "999px",
-      padding: "6px 16px",
-      fontSize: "0.85rem",
+      padding: "6px 14px",
+      fontSize: "0.82rem",
       fontWeight: "800",
-      letterSpacing: "0.5px",
+      letterSpacing: "0.4px",
       zIndex: "990",
       pointerEvents: "none",
       opacity: "0",
-      boxShadow: "0 0 16px rgba(255, 215, 0, 0.35)",
-      transition: "opacity 0.18s ease, transform 0.18s ease"
+      transition: "opacity 0.16s ease, transform 0.16s ease"
     });
     document.body.appendChild(badge);
     this.indicatorEl = badge;
@@ -86,7 +79,7 @@ export class AynaSwipeEngine {
     this._badgeTimer = setTimeout(() => {
       badge.style.opacity = "0";
       badge.style.transform = "translateX(-50%) translateY(-8px)";
-    }, 650);
+    }, 600);
   }
 
   _emitSwipe(direction, meta = {}) {
@@ -94,61 +87,51 @@ export class AynaSwipeEngine {
     if (now - this.lastSwipeAt < this.options.cooldownMs) return;
     this.lastSwipeAt = now;
 
-    const detail = {
-      direction, // "left" | "right" | "up" | "down"
-      ...meta,
-      timestamp: now
-    };
-
+    const detail = { direction, ...meta, timestamp: now };
     document.dispatchEvent(new CustomEvent("ayna:swipe", { detail }));
-    document.dispatchEvent(new CustomEvent(`ayna:swipe${direction.charAt(0).toUpperCase()}${direction.slice(1)}`, { detail }));
+    document.dispatchEvent(
+      new CustomEvent(`ayna:swipe${direction.charAt(0).toUpperCase()}${direction.slice(1)}`, { detail })
+    );
 
     if (window.AYNA_FIREBASE_BRIDGE && typeof window.AYNA_FIREBASE_BRIDGE.emit === "function") {
-      window.AYNA_FIREBASE_BRIDGE.emit("swipe", detail);
+      try {
+        window.AYNA_FIREBASE_BRIDGE.emit("swipe", detail);
+      } catch (_) {}
     }
 
     this._handleDefaultAction(direction, detail);
   }
 
+  _isHorizontalSnapTrack() {
+    if (!this.target) return false;
+    const cs = getComputedStyle(this.target);
+    return (cs.overflowX === "auto" || cs.overflowX === "scroll") && this.target.scrollWidth > this.target.clientWidth + 16;
+  }
+
   _handleDefaultAction(direction, detail) {
     const app = window.aynaApp;
+    const hasSnap = this._isHorizontalSnapTrack();
 
     if (direction === "left") {
-      // Swipe Left -> Next Page (পরের পেজ)
-      if (app && typeof app.nextPage === "function") {
-        app.nextPage();
-      } else {
-        document.getElementById("nextPage")?.click();
+      if (!hasSnap) {
+        if (app && typeof app.nextPage === "function") app.nextPage();
+        else document.getElementById("nextPage")?.click();
       }
-      this._showBadge("◀ পরের পেজ (Swipe Left)");
+      this._showBadge("◀ পরের পেজ");
     } else if (direction === "right") {
-      // Swipe Right -> Previous Page (আগের পেজ)
-      if (app && typeof app.prevPage === "function") {
-        app.prevPage();
-      } else {
-        document.getElementById("previousPage")?.click();
+      if (!hasSnap) {
+        if (app && typeof app.prevPage === "function") app.prevPage();
+        else document.getElementById("previousPage")?.click();
       }
-      this._showBadge("▶ আগের পেজ (Swipe Right)");
+      this._showBadge("▶ আগের পেজ");
     } else if (direction === "up") {
-      // Swipe Up -> Smooth scroll down through content / notify
-      window.scrollBy({
-        top: this.options.scrollStepPx,
-        left: 0,
-        behavior: "smooth"
-      });
-      this._showBadge("▲ নিচে স্ক্রল / Swipe Up");
+      this._showBadge("▲ নিচে");
     } else if (direction === "down") {
-      // Swipe Down -> Smooth scroll up or top refresh trigger
       if (window.scrollY <= 10 && Math.abs(detail.deltaY || 0) >= 130) {
         window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-        this._showBadge("▼ শীর্ষে ফেরা / Top Ready");
+        this._showBadge("▼ শীর্ষে ফেরা");
       } else {
-        window.scrollBy({
-          top: -this.options.scrollStepPx,
-          left: 0,
-          behavior: "smooth"
-        });
-        this._showBadge("▼ উপরে স্ক্রল / Swipe Down");
+        this._showBadge("▼ উপরে");
       }
     }
   }
@@ -176,72 +159,48 @@ export class AynaSwipeEngine {
     const absX = Math.abs(deltaX);
     const absY = Math.abs(deltaY);
 
-    // Horizontal Swipe: Left or Right
-    if (
-      absX >= this.options.minHorizontalDistance &&
-      absY <= absX * this.options.maxOffAxisRatio
-    ) {
-      const direction = deltaX < 0 ? "left" : "right";
-      this._emitSwipe(direction, {
-        deltaX,
-        deltaY,
-        durationMs: elapsed
-      });
+    if (absX >= this.options.minHorizontalDistance && absY <= absX * this.options.maxOffAxisRatio) {
+      this._emitSwipe(deltaX < 0 ? "left" : "right", { deltaX, deltaY, durationMs: elapsed });
       return;
     }
 
-    // Vertical Swipe: Up or Down
-    if (
-      absY >= this.options.minVerticalDistance &&
-      absX <= absY * this.options.maxOffAxisRatio
-    ) {
-      const direction = deltaY < 0 ? "up" : "down";
-      this._emitSwipe(direction, {
-        deltaX,
-        deltaY,
-        durationMs: elapsed
-      });
+    if (absY >= this.options.minVerticalDistance && absX <= absY * this.options.maxOffAxisRatio) {
+      this._emitSwipe(deltaY < 0 ? "up" : "down", { deltaX, deltaY, durationMs: elapsed });
     }
   }
 
   _onTouchStart(e) {
     if (!e.touches || e.touches.length !== 1) return;
-    const touch = e.touches[0];
-    this._beginGesture(touch.clientX, touch.clientY, e.target);
+    const t = e.touches[0];
+    this._beginGesture(t.clientX, t.clientY, e.target);
   }
 
-  _onTouchMove() {
-    // Kept passive so native vertical page scrolling remains smooth
-  }
+  _onTouchMove() {}
 
   _onTouchEnd(e) {
     if (!this.isTracking) return;
-    const touch = (e.changedTouches && e.changedTouches[0]) || null;
-    if (!touch) {
-      this.isTracking = false;
-      return;
-    }
-    this._finishGesture(touch.clientX, touch.clientY);
+    const t = e.changedTouches && e.changedTouches[0];
+    this.isTracking = false;
+    if (t) this._finishGesture(t.clientX, t.clientY);
   }
 
   _onPointerDown(e) {
-    // Only track mouse drag if primary button; touch events use touch handlers on touch devices
-    if (e.pointerType === "mouse" && e.button !== 0) return;
     if (e.pointerType === "touch") return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     this.pointerId = e.pointerId;
     this._beginGesture(e.clientX, e.clientY, e.target);
   }
 
   _onPointerUp(e) {
-    if (!this.isTracking) return;
-    if (e.pointerType === "touch") return;
+    if (!this.isTracking || e.pointerType === "touch") return;
     if (this.pointerId !== null && e.pointerId !== this.pointerId) return;
     this.pointerId = null;
     this._finishGesture(e.clientX, e.clientY);
   }
 
   mount() {
-    if (!this.target) return;
+    if (!this.target || this._mounted) return;
+    this._mounted = true;
 
     this.target.addEventListener("touchstart", this._onTouchStart, { passive: true });
     this.target.addEventListener("touchmove", this._onTouchMove, { passive: true });
@@ -254,7 +213,8 @@ export class AynaSwipeEngine {
   }
 
   unmount() {
-    if (!this.target) return;
+    if (!this.target || !this._mounted) return;
+    this._mounted = false;
 
     this.target.removeEventListener("touchstart", this._onTouchStart);
     this.target.removeEventListener("touchmove", this._onTouchMove);
@@ -265,19 +225,17 @@ export class AynaSwipeEngine {
   }
 }
 
-export function initSwipeEngine(options = {}) {
+function initSwipeEngine(options = {}) {
+  if (window.AYNA_SWIPE_ENGINE && typeof window.AYNA_SWIPE_ENGINE.unmount === "function") {
+    window.AYNA_SWIPE_ENGINE.unmount();
+  }
   const engine = new AynaSwipeEngine(options);
   engine.mount();
   return engine;
 }
 
-// Auto-initialize when imported as a module
-if (typeof document !== "undefined") {
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => initSwipeEngine(), { once: true });
-  } else {
-    initSwipeEngine();
-  }
+if (typeof window !== "undefined") {
+  window.AynaSwipeEngine = AynaSwipeEngine;
+  window.initSwipeEngine = initSwipeEngine;
 }
-
-export default AynaSwipeEngine;
+// ES module হিসেবে ব্যবহার করলে: export { AynaSwipeEngine, initSwipeEngine }; export default AynaSwipeEngine;
