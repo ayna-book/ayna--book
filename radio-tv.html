@@ -22,11 +22,11 @@
   </header>
 
   <main class="container" style="padding-top:12px;">
-    <div class="tv-frameless-wrap" id="tvStage">
+    <div class="tv-frameless-wrap" id="tvStage" data-swipe-section>
       <video id="satTvPlayer" controls autoplay playsinline preload="none"></video>
     </div>
 
-    <div class="panel-3d" style="margin-top:12px;">
+    <div class="panel-3d" data-swipe-section style="margin-top:12px;">
       <div class="section-head">
         <span class="badge-3d" id="tvStatus">এশিয়া চ্যানেল প্রস্তুত</span>
         <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="playRadioBtn">📻 লাইভ রেডিও</button>
@@ -39,21 +39,15 @@
       </div>
       <div class="tv-grid" id="tvGrid"></div>
     </div>
-
-    <div style="display:flex; gap:10px; margin:14px 0;">
-      <button type="button" class="btn-3d mini-3d-btn" id="prevPageBtn" style="flex:1;">⬅ আগের পাতা</button>
-      <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="nextPageBtn" style="flex:1;">পরের পাতা ➡</button>
-    </div>
   </main>
 
   <script type="module">
-    import { requireAuthGate, bindPageSwipe, buildAsiaPriority300TV } from "./ayna-core-pages.js";
+    import { requireAuthGate, buildAsiaPriority300TV } from "./ayna-core-pages.js";
     import { aynaSoundBus } from "./ayna-universal-sound-bus.js";
+    import { initOmniSwipe } from "./js/ayna-omni-swipe.js";
 
     requireAuthGate();
-    const swipe = bindPageSwipe("radio-tv");
-    document.getElementById("prevPageBtn").onclick = swipe.prev;
-    document.getElementById("nextPageBtn").onclick = swipe.next;
+    initOmniSwipe();
 
     const videoEl = document.getElementById("satTvPlayer");
     const radioEl = document.getElementById("radioPlayer");
@@ -65,6 +59,8 @@
     radioEl.addEventListener("play", () => aynaSoundBus.attachMedia(radioEl));
 
     function tune(url, label) {
+      videoEl.muted = false;
+      videoEl.volume = 1.0;
       videoEl.src = url;
       videoEl.play().catch(() => {});
       statusEl.textContent = `📡 ${label}`;
@@ -72,12 +68,18 @@
 
     function render(q = "") {
       const term = q.trim().toLowerCase();
-      const rows = channels.filter((c) => !term || `${c.id} ${c.name} ${c.beam}`.toLowerCase().includes(term)).slice(0, 60);
-      tvGrid.innerHTML = rows.map((c) => `
+      const rows = channels
+        .filter((c) => !term || `${c.id} ${c.name} ${c.beam}`.toLowerCase().includes(term))
+        .slice(0, 60);
+      tvGrid.innerHTML = rows
+        .map(
+          (c) => `
         <button type="button" class="btn-3d mini-3d-btn tv-pick" data-url="${c.url}" data-name="#${c.id} ${c.name}" style="text-align:left;">
           #${c.id} ${c.name}
         </button>
-      `).join("");
+      `
+        )
+        .join("");
     }
 
     tvGrid.addEventListener("click", (e) => {
@@ -90,6 +92,8 @@
       tune(u, "কাস্টম স্যাটেলাইট স্ট্রিম");
     });
     document.getElementById("playRadioBtn").addEventListener("click", () => {
+      radioEl.muted = false;
+      radioEl.volume = 1.0;
       radioEl.src = "https://stream.zeno.fm/0r0xa792kwzuv";
       radioEl.play().catch(() => {});
       statusEl.textContent = "📻 বাংলা রেডিও লাইভ";
