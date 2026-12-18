@@ -1,0 +1,403 @@
+
+import { db, auth } from "./firebase.js";
+
+import {
+  collection,
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+// ======================================
+// AYNA BOOK POST DATABASE
+// ======================================
+
+const postsRef = collection(db, "posts");
+
+
+// ======================================
+// CREATE / PUBLISH POST
+// ======================================
+
+export async function createPost(text, visibility = "public") {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("প্রথমে লগইন করুন।");
+  }
+
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("পোস্টের লেখা খালি রাখা যাবে না।");
+  }
+
+  if (text.trim().length > 10000) {
+    throw new Error("পোস্টের লেখা সর্বোচ্চ ১০,০০০ অক্ষর হতে পারবে।");
+  }
+
+  if (!["public", "private"].includes(visibility)) {
+    throw new Error("সঠিক Privacy নির্বাচন করুন।");
+  }
+
+  const postData = {
+    text: text.trim(),
+    authorId: user.uid,
+    authorEmail: user.email || "",
+    visibility: visibility,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+
+    const result = await addDoc(postsRef, postData);
+
+    console.log("AYNA BOOK: Post published:", result.id);
+
+    return result;
+
+  } catch (error) {
+
+    console.error(
+      "AYNA BOOK POST ERROR:",
+      error.code,
+      error.message
+    );
+
+    throw error;
+  }
+}
+
+
+// ======================================
+// REAL-TIME POST FEED
+// ======================================
+
+export function subscribePosts(uid, callback, onError) {
+
+  const posts = new Map();
+
+  const publish = () => {
+
+    const sortedPosts = [...posts.values()].sort(
+      (a, b) =>
+        (b.createdAt?.seconds || 0) -
+        (a.createdAt?.seconds || 0)
+    );
+
+    callback(sortedPosts);
+  };
+
+
+  // PUBLIC POSTS
+
+  const publicQuery = query(
+    postsRef,
+    where("visibility", "==", "public"),
+    orderBy("createdAt", "desc")
+  );
+
+
+  // USER'S OWN POSTS
+
+  const ownQuery = query(
+    postsRef,
+    where("authorId", "==", uid),
+    orderBy("createdAt", "desc")
+  );
+
+
+  const unsubPublic = onSnapshot(
+    publicQuery,
+
+    snapshot => {
+
+      snapshot.docs.forEach(d => {
+
+        posts.set(d.id, {
+          id: d.id,
+          ...d.data()
+        });
+
+      });
+
+      const publicIds = new Set(
+        snapshot.docs.map(d => d.id)
+      );
+
+      for (const [id, post] of posts) {
+
+        if (
+          post.visibility === "public" &&
+          !publicIds.has(id)
+        ) {
+          posts.delete(id);
+        }
+
+      }
+
+      publish();
+
+    },
+
+    error => {
+
+      console.error("PUBLIC FEED ERROR:", error);
+
+      if (onError) onError(error);
+
+    }
+  );
+
+
+  const unsubOwn = onSnapshot(
+    ownQuery,
+
+    snapshot => {
+
+      snapshot.docs.forEach(d => {
+
+        posts.set(d.id, {
+          id: d.id,
+          ...d.data()
+        });
+
+      });
+
+      const ownIds = new Set(
+        snapshot.docs.map(d => d.id)
+      );
+
+      for (const [id, post] of posts) {
+
+        if (
+          post.authorId === uid &&
+          !ownIds.has(id)
+        ) {
+          posts.delete(id);
+        }
+
+      }
+
+      publish();
+
+    },
+
+    error => {
+
+      console.error("OWN POSTS ERROR:", error);
+
+      if (onError) onError(error);
+
+    }
+  );
+
+
+  return () => {
+
+    unsubPublic();
+
+    unsubOwn();
+
+  };
+
+}
+
+
+// ======================================
+// EDIT POST
+// ======================================
+
+export async function editPost(postId, text, visibility) {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("লগইন প্রয়োজন।");
+  }
+
+  if (!text || !text.trim()) {
+    throw new Error("পোস্টের লেখা খালি রাখা যাবে না।");
+  }
+
+  if (!["public", "private"].includes(visibility)) {
+    throw new Error("সঠিক Privacy নির্বাচন করুন।");
+  }
+
+  try {
+
+    await updateDoc(
+      doc(db, "posts", postId),
+      {
+        text: text.trim(),
+        visibility: visibility,
+        updatedAt: serverTimestamp()
+      }
+    );
+
+  } catch (error) {
+
+    console.error("EDIT POST ERROR:", error);
+
+    throw error;
+  }
+
+}
+
+
+// ======================================
+// DELETE POST
+// ======================================
+
+export async function removePost(postId) {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("লগইন প্রয়োজন।");
+  }
+
+  try {
+
+    await deleteDoc(
+      doc(db, "posts", postId)
+    );
+
+  } catch (error) {
+
+    console.error("DELETE POST ERROR:", error);
+
+    throw error;
+  }
+
+}
+
+
+// ======================================
+// LIKE / UNLIKE POST
+// ======================================
+
+export async function toggleLike(postId) {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("Like করতে লগইন করুন।");
+  }
+
+  const likeRef = doc(
+    db,
+    "posts",
+    postId,
+    "likes",
+    user.uid
+  );
+
+  try {
+
+    const existing = await getDoc(likeRef);
+
+    if (existing.exists()) {
+
+      await deleteDoc(likeRef);
+
+      return false;
+
+    }
+
+    await setDoc(likeRef, {
+
+      userId: user.uid,
+
+      createdAt: serverTimestamp()
+
+    });
+
+    return true;
+
+  } catch (error) {
+
+    console.error("LIKE ERROR:", error);
+
+    throw error;
+  }
+
+}
+
+
+// ======================================
+// CHECK USER LIKE
+// ======================================
+
+export async function hasLiked(postId) {
+
+  const user = auth.currentUser;
+
+  if (!user) return false;
+
+  const likeRef = doc(
+    db,
+    "posts",
+    postId,
+    "likes",
+    user.uid
+  );
+
+  try {
+
+    const result = await getDoc(likeRef);
+
+    return result.exists();
+
+  } catch (error) {
+
+    console.error("CHECK LIKE ERROR:", error);
+
+    throw error;
+  }
+
+}
+
+
+// ======================================
+// GET SINGLE POST
+// ======================================
+
+export async function getPost(postId) {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("লগইন প্রয়োজন।");
+  }
+
+  const postRef = doc(db, "posts", postId);
+
+  const result = await getDoc(postRef);
+
+  if (!result.exists()) {
+    return null;
+  }
+
+  return {
+    id: result.id,
+    ...result.data()
+  };
+
+}
+
+
+// ======================================
+// AYNA BOOK POST SERVICE READY
+// ======================================
+
+console.log("AYNA BOOK POST SERVICE READY");
