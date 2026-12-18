@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK — Swipe Ecosystem (100 Pages Ready)</title>
+  <title>AYNA BOOK — Facebook-Style Swipe Ecosystem</title>
   <meta name="theme-color" content="#050505" />
   <style>
     :root {
       --bg: #050505;
-      --surface: #0b0e14;
-      --surface-2: #121722;
+      --surface: #0c0f16;
+      --surface-2: #151a24;
       --gold: #ffd700;
       --gold-hi: #fff0a8;
       --gold-dim: #8d6b12;
@@ -42,6 +42,7 @@
       grid-template-rows: auto 1fr;
     }
 
+    /* Facebook-স্টাইল টপবার (কাটা বা ওভারল্যাপ ছাড়া) */
     .topbar {
       position: sticky;
       top: 0;
@@ -50,7 +51,7 @@
       align-items: center;
       gap: 8px;
       padding: 10px 12px;
-      background: rgba(5, 5, 5, 0.97);
+      background: rgba(5, 5, 5, 0.98);
       border-bottom: var(--hairline);
     }
 
@@ -69,8 +70,9 @@
 
     .brand {
       margin: 0;
-      font-size: clamp(16px, 4vw, 21px);
+      font-size: clamp(16px, 4.2vw, 21px);
       font-weight: 900;
+      letter-spacing: 0.3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -81,6 +83,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .pill {
@@ -97,7 +100,7 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.68);
+      background: rgba(0, 0, 0, 0.7);
       display: none;
     }
     .drawer-backdrop.open { display: block; }
@@ -106,7 +109,7 @@
       position: fixed;
       inset: 0 auto 0 0;
       z-index: 90;
-      width: min(310px, 86vw);
+      width: min(300px, 85vw);
       background: var(--surface);
       border-right: var(--hairline);
       padding: 14px;
@@ -119,6 +122,7 @@
     }
     .drawer.open { transform: translateX(0); }
 
+    /* আয়না বুকের সোনালী বাটন স্টাইল */
     .btn {
       min-height: 40px;
       padding: 8px 11px;
@@ -165,6 +169,7 @@
       gap: 12px;
     }
 
+    /* স্টোরি স্ট্রিপ */
     .story-strip {
       display: flex;
       gap: 8px;
@@ -173,16 +178,18 @@
     }
     .story-chip {
       flex: 0 0 auto;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 12px;
       background: var(--surface);
       border: var(--hairline);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--gold);
       cursor: pointer;
+      white-space: nowrap;
     }
 
+    /* ফ্ল্যাট কার্ড (নেস্টেড বর্ডার ছাড়া) */
     .feed-card {
       background: var(--surface);
       border-radius: 12px;
@@ -191,6 +198,25 @@
       gap: 10px;
     }
 
+    .post-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold), var(--gold-dim));
+      color: #050505;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Marketplace-এর মতো ২-কলাম কমপ্যাক্ট গ্রিড */
     .market-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -232,11 +258,12 @@
       color: var(--ink);
       font: inherit;
     }
-    textarea { min-height: 92px; resize: vertical; }
+    textarea { min-height: 88px; resize: vertical; }
 
     .tv-video { width: 100%; height: 42vh; min-height: 210px; background: #000; display: block; object-fit: cover; }
     .tv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; max-height: 230px; overflow-y: auto; }
 
+    /* স্থির বটম বার (৬ ট্যাব, পরিষ্কার স্পেসিং) */
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -258,8 +285,11 @@
       font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1.15;
     }
-    .bottom-bar button.active { color: var(--gold); background: rgba(255, 215, 0, 0.1); }
+    .bottom-bar button.active { color: var(--gold); background: rgba(255, 215, 0, 0.12); }
   </style>
 </head>
 <body>
@@ -268,56 +298,56 @@
       <button type="button" class="menu-btn" id="menuBtn" aria-label="মেনু">☰</button>
       <h1 class="brand">AYNA BOOK</h1>
       <div class="header-meta">
-        <span class="pill" id="pageIndicator">1/100</span>
+        <span class="pill" id="onlinePill">ONLINE</span>
+        <span class="pill" id="pageIndicator">১/৬</span>
       </div>
     </header>
 
     <div class="drawer-backdrop" id="drawerBackdrop"></div>
     <aside class="drawer" id="drawer">
-      <div class="muted">মূল সেকশন (সোয়াইপ/জাম্প)</div>
+      <div class="muted">সোয়াইপ পেজ নেভিগেশন</div>
       <button type="button" class="btn btn-gold" data-jump="0">১. ফিড ও স্টোরি</button>
       <button type="button" class="btn" data-jump="1">২. সব বাজার (৯ ও ১০ সহ)</button>
       <button type="button" class="btn" data-jump="2">৩. রেডিও ও ৩০০ টিভি</button>
-      <button type="button" class="btn" data-jump="3">৪. মিডিয়া ও কোড স্টুডিও</button>
+      <button type="button" class="btn" data-jump="3">৪. মিডিয়া ও কোড</button>
       <button type="button" class="btn" data-jump="4">৫. কল, AI ও SOS</button>
       <button type="button" class="btn" data-jump="5">৬. প্রোফাইল ও ব্যাকআপ</button>
-      <div class="muted" style="margin-top:6px;">ফাইল/পেইজ ডিরেক্টরি (১০০ পেজ)</div>
-      <div id="drawerPageList" class="row-flex"></div>
       <button type="button" class="btn btn-danger" id="resetCacheBtn">ক্যাশ রিসেট ও রিলোড</button>
     </aside>
 
     <main class="swipe-track" id="swipeTrack">
-      <!-- পেজ 1: ফিড ও স্টোরি -->
+      <!-- ১. ফিড ও স্টোরি -->
       <section class="page-slide" data-page-index="0">
         <div class="story-strip" id="storyStrip"></div>
         <form id="postForm" class="feed-card">
-          <textarea id="postText" placeholder="My World. My Story. My AYNA BOOK — কী ভাবছেন?" required></textarea>
-          <div class="row-flex">
-            <select id="postVis" style="max-width:150px;">
+          <div class="post-head">
+            <div class="avatar-circle">A</div>
+            <strong id="feedAuthor">AYNA BOOK</strong>
+            <select id="postVis" style="max-width:130px; margin-left:auto;">
               <option value="Public">Public</option>
               <option value="Friends">Friends</option>
               <option value="Private">Private</option>
             </select>
-            <button type="submit" class="btn btn-gold" style="flex:1;">পোস্ট প্রকাশ</button>
           </div>
+          <textarea id="postText" placeholder="My World. My Story. My AYNA BOOK — কী ভাবছেন?" required></textarea>
+          <button type="submit" class="btn btn-gold">পোস্ট প্রকাশ করুন</button>
         </form>
         <div id="postFeed"></div>
       </section>
 
-      <!-- পেজ 2: সব বাজার (দৈনিক + ৯. শিল্প ও বাণিজ্যিক + ১০. আধুনিক ও গ্লোবাল) -->
+      <!-- ২. সব বাজার -->
       <section class="page-slide" data-page-index="1">
         <div class="row-flex" id="marketGroupTabs">
-          <button type="button" class="btn" data-mgroup="daily">দৈনিক ৪ বাজার</button>
-          <button type="button" class="btn btn-gold" data-mgroup="industrial">৯. শিল্প ও বাণিজ্যিক</button>
+          <button type="button" class="btn btn-gold" data-mgroup="daily">দৈনিক ৪ বাজার</button>
+          <button type="button" class="btn" data-mgroup="industrial">৯. শিল্প ও বাণিজ্যিক</button>
           <button type="button" class="btn" data-mgroup="modern">১০. আধুনিক ও গ্লোবাল</button>
-          <button type="button" class="btn btn-cyan" id="marketRefreshBtn">অটো আপডেট</button>
         </div>
         <div class="row-flex" id="marketSubTabs"></div>
         <div class="muted" id="marketStamp"></div>
         <div class="market-grid-2" id="marketGrid"></div>
       </section>
 
-      <!-- পেজ 3: রেডিও ও ৩০০ টিভি -->
+      <!-- ৩. রেডিও ও ৩০০ টিভি -->
       <section class="page-slide" data-page-index="2">
         <video id="tvPlayer" class="tv-video" controls playsinline preload="none"></video>
         <audio id="radioPlayer" controls preload="none" style="width:100%;"></audio>
@@ -335,7 +365,7 @@
         <div class="tv-list" id="tvList"></div>
       </section>
 
-      <!-- পেজ 4: মিডিয়া ও কোড স্টুডিও -->
+      <!-- ৪. মিডিয়া ও কোড -->
       <section class="page-slide" data-page-index="3">
         <form id="mediaForm" class="feed-card">
           <input type="text" id="mediaTitle" placeholder="মিডিয়া বা টেক ফাইলের শিরোনাম..." required />
@@ -348,7 +378,7 @@
         <div id="mediaFeed"></div>
       </section>
 
-      <!-- পেজ 5: কল, AI ও SOS -->
+      <!-- ৫. কল, AI ও SOS -->
       <section class="page-slide" data-page-index="4">
         <div class="feed-card">
           <div class="row-flex">
@@ -364,7 +394,7 @@
         </div>
       </section>
 
-      <!-- পেজ 6: প্রোফাইল ও ব্যাকআপ -->
+      <!-- ৬. প্রোফাইল ও ব্যাকআপ -->
       <section class="page-slide" data-page-index="5">
         <div class="feed-card">
           <strong>প্রোফাইল ও ব্যাকআপ</strong>
@@ -377,7 +407,6 @@
           <div class="muted" id="profStatus">লোকাল স্টোরেজে সংরক্ষিত।</div>
         </div>
       </section>
-      <!-- পেজ 7..100 JS দিয়ে ডাইনামিক যুক্ত হবে -->
     </main>
 
     <nav class="bottom-bar" id="bottomBar">
@@ -392,61 +421,31 @@
 
   <script>
     (function () {
-      const TOTAL_PAGES = 100;
-      const POST_KEY = "ayna_swipe_posts_v1";
-      const MEDIA_KEY = "ayna_swipe_media_v1";
-      const PROFILE_KEY = "ayna_swipe_profile_v1";
+      const TOTAL_PAGES = 6;
+      const POST_KEY = "ayna_fb_posts_v1";
+      const MEDIA_KEY = "ayna_fb_media_v1";
+      const PROFILE_KEY = "ayna_fb_profile_v1";
 
       const swipeTrack = document.getElementById("swipeTrack");
       const esc = (s = "") => String(s)
         .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 
-      // ১০০ পেজ/ফাইল রেজিস্ট্রি (৭ থেকে ১০০ পর্যন্ত ডাইনামিক স্লাইড)
-      const EXTRA_PAGES = Array.from({ length: TOTAL_PAGES - 6 }, (_, i) => {
-        const num = i + 7;
-        return {
-          index: num - 1,
-          title: `পেইজ #${num} — ফাইল মডিউল`,
-          file: `pages/page-${String(num).padStart(3, "0")}.html`
-        };
-      });
-
-      function mountExtraPages() {
-        const frag = document.createDocumentFragment();
-        EXTRA_PAGES.forEach((p) => {
-          const sec = document.createElement("section");
-          sec.className = "page-slide";
-          sec.dataset.pageIndex = String(p.index);
-          sec.innerHTML = `
-            <div class="feed-card">
-              <strong>${esc(p.title)}</strong>
-              <div class="muted">সংযুক্ত ফাইল: ${esc(p.file)}</div>
-              <div class="row-flex">
-                <button type="button" class="btn btn-gold" data-jump="0">ফিডে ফিরুন</button>
-                <button type="button" class="btn btn-cyan" data-jump="1">বাজারে যান</button>
-              </div>
-            </div>
-          `;
-          frag.appendChild(sec);
-        });
-        swipeTrack.appendChild(frag);
-
-        const drawerList = document.getElementById("drawerPageList");
-        drawerList.innerHTML = EXTRA_PAGES.slice(0, 24).map((p) => (
-          `<button type="button" class="btn" data-jump="${p.index}">#${p.index + 1}</button>`
-        )).join("");
-      }
+      const toBnDigits = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 
       function jumpToPage(idx) {
         const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, Number(idx) || 0));
         swipeTrack.scrollTo({ left: clamped * swipeTrack.clientWidth, behavior: "smooth" });
-        document.getElementById("pageIndicator").textContent = `${clamped + 1}/${TOTAL_PAGES}`;
-        document.querySelectorAll("#bottomBar button").forEach((b) => {
-          b.classList.toggle("active", Number(b.dataset.jump) === clamped);
-        });
+        syncNav(clamped);
         document.getElementById("drawer").classList.remove("open");
         document.getElementById("drawerBackdrop").classList.remove("open");
+      }
+
+      function syncNav(idx) {
+        document.getElementById("pageIndicator").textContent = `${toBnDigits(idx + 1)}/${toBnDigits(TOTAL_PAGES)}`;
+        document.querySelectorAll("#bottomBar button").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.jump) === idx);
+        });
       }
 
       document.addEventListener("click", (e) => {
@@ -456,10 +455,7 @@
 
       swipeTrack.addEventListener("scroll", () => {
         const idx = Math.round(swipeTrack.scrollLeft / Math.max(1, swipeTrack.clientWidth));
-        document.getElementById("pageIndicator").textContent = `${Math.min(TOTAL_PAGES, idx + 1)}/${TOTAL_PAGES}`;
-        document.querySelectorAll("#bottomBar button").forEach((b) => {
-          b.classList.toggle("active", Number(b.dataset.jump) === idx);
-        });
+        syncNav(Math.max(0, Math.min(TOTAL_PAGES - 1, idx)));
       }, { passive: true });
 
       document.getElementById("menuBtn").onclick = () => {
@@ -471,10 +467,29 @@
         document.getElementById("drawerBackdrop").classList.remove("open");
       };
 
-      // স্টোরি স্ট্রিপ (দ্রুত সোয়াইপ জাম্প)
+      // স্টোরি স্ট্রিপ
       document.getElementById("storyStrip").innerHTML = [
-        ["ফিড", 0], ["৯. শিল্প বাজার", 1], ["১০. আধুনিক বাজার", 1], ["৩০০ টিভি", 2], ["মিডিয়া", 3], ["পেইজ #7", 6], ["পেইজ #50", 49], ["পেইজ #100", 99]
-      ].map(([label, idx]) => `<button type="button" class="story-chip" data-jump="${idx}">${label}</button>`).join("");
+        ["ফিড", 0, "daily", ""],
+        ["মুদি বাজার", 1, "daily", "মুদি বাজার"],
+        ["কৃষি বাজার", 1, "daily", "কৃষি বাজার"],
+        ["৯. শিল্প বাজার", 1, "industrial", "শিল্পকারখানা বাজার"],
+        ["১০. আধুনিক বাজার", 1, "modern", "জমি ও প্লট বাজার"],
+        ["৩০০ টিভি", 2, "", ""]
+      ].map(([label, pIdx, grp, sub]) => (
+        `<button type="button" class="story-chip" data-p="${pIdx}" data-g="${grp}" data-s="${esc(sub)}">${label}</button>`
+      )).join("");
+
+      document.getElementById("storyStrip").onclick = (e) => {
+        const chip = e.target.closest(".story-chip");
+        if (!chip) return;
+        if (chip.dataset.g) {
+          activeGroup = chip.dataset.g;
+          activeSub = chip.dataset.s || MARKET_GROUPS[activeGroup][0];
+          renderMarketTabs();
+          renderMarket();
+        }
+        jumpToPage(Number(chip.dataset.p || 0));
+      };
 
       // পোস্ট ফিড
       const readPosts = () => { try { return JSON.parse(localStorage.getItem(POST_KEY) || "[]"); } catch (_) { return []; } };
@@ -483,13 +498,17 @@
         const list = readPosts();
         document.getElementById("postFeed").innerHTML = list.length ? list.map((p, i) => `
           <div class="feed-card">
-            <div class="row-flex" style="justify-content:space-between;">
-              <span class="muted">${esc(p.time)} • ${esc(p.vis)}</span>
-              <button type="button" class="btn p-del" data-i="${i}">🗑️</button>
+            <div class="post-head">
+              <div class="avatar-circle">A</div>
+              <div>
+                <strong>AYNA BOOK</strong>
+                <div class="muted">${esc(p.time)} • ${esc(p.vis)}</div>
+              </div>
+              <button type="button" class="btn p-del" data-i="${i}" style="margin-left:auto;">🗑️</button>
             </div>
             <div style="white-space:pre-wrap;">${esc(p.text)}</div>
           </div>
-        `).join("") : `<div class="muted">প্রথম পোস্টটি লিখুন।</div>`;
+        `).join("") : `<div class="feed-card muted">প্রথম পোস্টটি লিখুন।</div>`;
       }
       document.getElementById("postForm").onsubmit = (e) => {
         e.preventDefault();
@@ -504,63 +523,57 @@
         const list = readPosts(); list.splice(Number(d.dataset.i), 1); writePosts(list); renderPosts();
       };
 
-      // বাজার (দৈনিক + ৯. শিল্প ও বাণিজ্যিক + ১০. আধুনিক ও গ্লোবাল)
+      // বাজার (আনুমানিক/রেফারেন্স মূল্য + ইউনিট)
       const MARKET_GROUPS = {
         daily: ["মুদি বাজার", "কৃষি বাজার", "বিশ্ববাজার", "কসমেটিক বাজার"],
         industrial: ["শিল্পকারখানা বাজার", "মেশিনারি বাজার", "কাঁচামাল বাজার", "পাইকারি বাজার", "খুচরা বাজার", "আমদানি-রপ্তানি বাজার", "প্যাকেজিং বাজার", "রাসায়নিক পণ্য বাজার", "গার্মেন্টস সামগ্রী বাজার", "ব্যবসায়িক সরঞ্জাম বাজার"],
         modern: ["জমি ও প্লট বাজার", "বাড়ি ও ফ্ল্যাট বাজার", "ভাড়া বাড়ি বাজার", "চাকরি বাজার", "ফ্রিল্যান্সিং বাজার", "ডিজিটাল পণ্য বাজার", "সফটওয়্যার ও অ্যাপ বাজার", "হস্তশিল্প বাজার", "পুরোনো ও ব্যবহৃত পণ্য বাজার", "আন্তর্জাতিক গ্লোবাল বাজার"]
       };
       const MARKET_ITEMS = {
-        "মুদি বাজার": [["মিনিকেট চাল (৫ কেজি)", 370], ["সয়াবিন তেল (১ লিটার)", 176], ["মসুর ডাল (১ কেজি)", 122], ["চিনি (১ কেজি)", 132]],
-        "কৃষি বাজার": [["দেশি আলু", 57], ["রুই মাছ", 345], ["ডিম (ডজন)", 150], ["গরুর মাংস", 760]],
-        "বিশ্ববাজার": [["২২K স্বর্ণ", 138411], ["২৪K স্বর্ণ", 148000], ["USD/BDT", 120], ["বিটকয়েন", 98000]],
-        "কসমেটিক বাজার": [["সানস্ক্রিন", 672], ["ফেসওয়াশ", 324], ["সিরাম", 890], ["ময়েশ্চারাইজার", 740]],
-        "শিল্পকারখানা বাজার": [["রেডি শেড ফ্যাক্টরি", 4200], ["জেনারেটর প্ল্যান্ট", 3850000], ["বয়লার ইউনিট", 2400000], ["ETP প্ল্যান্ট", 5200000]],
-        "মেশিনারি বাজার": [["CNC রাউটার", 1450000], ["লেজার কাটিং", 2950000], ["প্যাকিং মেশিন", 680000], ["এয়ার কম্প্রেসার", 115000]],
-        "কাঁচামাল বাজার": [["এমএস রড (টন)", 88500], ["সিমেন্ট (ব্যাগ)", 540], ["কপার কয়েল", 1420], ["কটন ইয়ার্ন", 520]],
-        "পাইকারি বাজার": [["চাল বস্তা (৫০ কেজি)", 3450], ["আটা বস্তা", 2650], ["সয়াবিন ড্রাম", 34800], ["মসলা কার্টন", 4200]],
-        "খুচরা বাজার": [["গ্রোসারি বাস্কেট", 1250], ["মিনি প্যাক তেল", 95], ["টুথপেস্ট", 110], ["সাবান বার", 65]],
-        "আমদানি-রপ্তানি বাজার": [["২০ft কন্টেইনার", 265000], ["৪০ft HC", 410000], ["C&F প্যাকেজ", 45000], ["এয়ার কার্গো/কেজি", 780]],
-        "প্যাকেজিং বাজার": [["কোরুগেটেড কার্টন", 6800], ["বাবল র‍্যাপ", 1450], ["ফুড পাউচ", 5400], ["লেবেল রোল", 650]],
-        "রাসায়নিক পণ্য বাজার": [["কস্টিক সোডা", 145], ["SLES", 290], ["সলভেন্ট", 210], ["পিগমেন্ট পেস্ট", 480]],
-        "গার্মেন্টস সামগ্রী বাজার": [["নিট ফেব্রিক", 640], ["ওভেন ডেনিম", 310], ["জিপার লট", 12500], ["পলিব্যাগ", 1850]],
-        "ব্যবসায়িক সরঞ্জাম বাজার": [["POS টার্মিনাল", 34000], ["বারকোড স্ক্যানার", 6800], ["ওয়েট স্কেল", 9500], ["CCTV কিট", 29500]],
-        "জমি ও প্লট বাজার": [["আবাসিক প্লট", 2850000], ["বাণিজ্যিক প্লট", 5400000], ["শিল্প প্লট", 3600000], ["কৃষি জমি", 145000]],
-        "বাড়ি ও ফ্ল্যাট বাজার": [["১৫০০ sq.ft ফ্ল্যাট", 11800000], ["২২০০ sq.ft ফ্ল্যাট", 19500000], ["ডুপ্লেক্স", 28500000], ["স্টুডিও", 5400000]],
-        "ভাড়া বাড়ি বাজার": [["২ বেড ভাড়া", 18000], ["৩ বেড ভাড়া", 28000], ["অফিস ভাড়া", 55000], ["গুদাম ভাড়া", 85000]],
-        "চাকরি বাজার": [["ওয়েব ডেভেলপার", 75000], ["মার্কেটিং লিড", 52000], ["অ্যাকাউন্টস", 38000], ["সাপ্লাই চেইন", 82000]],
-        "ফ্রিল্যান্সিং বাজার": [["ওয়েব প্রজেক্ট", 35000], ["ব্র্যান্ড কিট", 12000], ["ভিডিও এডিট", 6500], ["SEO অডিট", 15000]],
-        "ডিজিটাল পণ্য বাজার": [["টেমপ্লেট বান্ডেল", 2400], ["৩D অ্যাসেট", 4800], ["ই-বুক", 950], ["সাউন্ড প্যাক", 1900]],
-        "সফটওয়্যার ও অ্যাপ বাজার": [["PWA কিট", 18500], ["POS SaaS/মাস", 3500], ["CRM", 14000], ["AI উইজেট", 9500]],
-        "হস্তশিল্প বাজার": [["নকশী কাঁথা", 4800], ["বাঁশ-বেত", 7500], ["টেরাকোটা", 3200], ["হ্যান্ডলুম শাল", 2900]],
-        "পুরোনো ও ব্যবহৃত পণ্য বাজার": [["ল্যাপটপ", 32000], ["স্মার্টফোন", 18500], ["ফ্রিজ", 16000], ["বাইক", 115000]],
-        "আন্তর্জাতিক গ্লোবাল বাজার": [["গোল্ড স্পট", 312000], ["ব্রেন্ট ক্রুড", 9850], ["শিপিং ইনডেক্স", 1840], ["ক্লাউড নোড", 12500]]
+        "মুদি বাজার": [["মিনিকেট চাল (৫ কেজি)", "৳৩৭০"], ["সয়াবিন তেল (১ লিটার)", "৳১৭৬"], ["মসুর ডাল (১ কেজি)", "৳১২২"], ["চিনি (১ কেজি)", "৳১৩২"]],
+        "কৃষি বাজার": [["দেশি আলু (১ কেজি)", "৳৫৭"], ["রুই মাছ (১ কেজি)", "৳৩৪৫"], ["ডিম (ডজন)", "৳১৫০"], ["গরুর মাংস (১ কেজি)", "৳৭৬০"]],
+        "বিশ্ববাজার": [["২২K স্বর্ণ (ভরি, রেফারেন্স)", "৳১,৩৮,৪১১"], ["২৪K স্বর্ণ (ভরি, রেফারেন্স)", "৳১,৪৮,০০০"], ["USD/BDT (রেফারেন্স)", "৳১২০"], ["ক্রুড অয়েল/ব্যারেল (রেফারেন্স)", "$৮৪"]],
+        "কসমেটিক বাজার": [["সানস্ক্রিন", "৳৬৭২"], ["ফেসওয়াশ", "৳৩২৪"], ["সিরাম", "৳৮৯০"], ["টোনার", "৳৬৮০"]],
+        "শিল্পকারখানা বাজার": [["রেডি শেড ফ্যাক্টরি/বর্গফুট", "৳৪,২০০"], ["জেনারেটর (২৫০ KVA)", "৳৩৮,৫০,০০০"], ["বয়লার ইউনিট", "৳২৪,০০,০০০"], ["ETP প্ল্যান্ট", "৳৫২,০০,০০০"]],
+        "মেশিনারি বাজার": [["CNC রাউটার", "৳১৪,৫০,০০০"], ["লেজার কাটিং", "৳২৯,৫০,০০০"], ["প্যাকিং মেশিন", "৳৬,৮০,০০০"], ["এয়ার কম্প্রেসার", "৳১,১৫,০০০"]],
+        "কাঁচামাল বাজার": [["এমএস রড (টন)", "৳৮৮,৫০০"], ["সিমেন্ট (ব্যাগ)", "৳৫৪০"], ["কপার কয়েল (কেজি)", "৳১,৪২০"], ["কটন ইয়ার্ন (কেজি)", "৳৫২০"]],
+        "পাইকারি বাজার": [["চাল বস্তা (৫০ কেজি)", "৳৩,৪৫০"], ["আটা বস্তা (৫০ কেজি)", "৳২,৬৫০"], ["সয়াবিন ড্রাম", "৳৩৪,৮০০"], ["মসলা কার্টন", "৳৪,২০০"]],
+        "খুচরা বাজার": [["গ্রোসারি বাস্কেট", "৳১,২৫০"], ["মিনি প্যাক তেল", "৳৯৫"], ["টুথপেস্ট", "৳১১০"], ["সাবান বার", "৳৬৫"]],
+        "আমদানি-রপ্তানি বাজার": [["২০ft কন্টেইনার", "৳২,৬৫,০০০"], ["৪০ft HC", "৳৪,১০,০০০"], ["C&F প্যাকেজ", "৳৪৫,০০০"], ["এয়ার কার্গো/কেজি", "৳৭৮০"]],
+        "প্যাকেজিং বাজার": [["কোরুগেটেড কার্টন", "৳৬,৮০০"], ["বাবল র‍্যাপ", "৳১,৪৫০"], ["ফুড পাউচ", "৳৫,৪০০"], ["লেবেল রোল", "৳৬৫০"]],
+        "রাসায়নিক পণ্য বাজার": [["কস্টিক সোডা", "৳১৪৫"], ["SLES", "৳২৯০"], ["সলভেন্ট", "৳২১০"], ["পিগমেন্ট পেস্ট", "৳৪৮০"]],
+        "গার্মেন্টস সামগ্রী বাজার": [["নিট ফেব্রিক", "৳৬৪০"], ["ওভেন ডেনিম", "৳৩১০"], ["জিপার লট", "৳১২,৫০০"], ["পলিব্যাগ", "৳১,৮৫০"]],
+        "ব্যবসায়িক সরঞ্জাম বাজার": [["POS টার্মিনাল", "৳৩৪,০০০"], ["বারকোড স্ক্যানার", "৳৬,৮০০"], ["ওয়েট স্কেল", "৳৯,৫০০"], ["CCTV কিট", "৳২৯,৫০০"]],
+        "জমি ও প্লট বাজার": [["আবাসিক প্লট/কাঠা", "৳২৮,৫০,০০০"], ["বাণিজ্যিক প্লট/কাঠা", "৳৫৪,০০,০০০"], ["শিল্প প্লট/কাঠা", "৳৩৬,০০,০০০"], ["কৃষি জমি/শতাংশ", "৳১,৪৫,০০০"]],
+        "বাড়ি ও ফ্ল্যাট বাজার": [["১৫০০ sq.ft ফ্ল্যাট", "৳১,১৮,০০,০০০"], ["২২০০ sq.ft ফ্ল্যাট", "৳১,৯৫,০০,০০০"], ["ডুপ্লেক্স হাউস", "৳২,৮৫,০০,০০০"], ["স্টুডিও", "৳৫৪,০০,০০০"]],
+        "ভাড়া বাড়ি বাজার": [["২ বেড ভাড়া/মাস", "৳১৮,০০০"], ["৩ বেড ভাড়া/মাস", "৳২৮,০০০"], ["অফিস ভাড়া/মাস", "৳৫৫,০০০"], ["গুদাম ভাড়া/মাস", "৳৮৫,০০০"]],
+        "চাকরি বাজার": [["ওয়েব ডেভেলপার", "৳৭৫,০০০"], ["মার্কেটিং লিড", "৳৫২,০০০"], ["অ্যাকাউন্টস", "৳৩৮,০০০"], ["সাপ্লাই চেইন", "৳৮২,০০০"]],
+        "ফ্রিল্যান্সিং বাজার": [["ওয়েব প্রজেক্ট", "৳৩৫,০০০"], ["ব্র্যান্ড কিট", "৳১২,০০০"], ["ভিডিও এডিট", "৳৬,৫০০"], ["SEO অডিট", "৳১৫,০০০"]],
+        "ডিজিটাল পণ্য বাজার": [["টেমপ্লেট বান্ডেল", "৳২,৪০০"], ["৩D অ্যাসেট", "৳৪,৮০০"], ["ই-বুক", "৳৯৫০"], ["সাউন্ড প্যাক", "৳১,৯০০"]],
+        "সফটওয়্যার ও অ্যাপ বাজার": [["PWA কিট", "৳১৮,৫০০"], ["POS SaaS/মাস", "৳৩,৫০০"], ["CRM", "৳১৪,০০০"], ["AI উইজেট", "৳৯,৫০০"]],
+        "হস্তশিল্প বাজার": [["নকশী কাঁথা", "৳৪,৮০০"], ["বাঁশ-বেত", "৳৭,৫০০"], ["টেরাকোটা", "৳৩,২০০"], ["হ্যান্ডলুম শাল", "৳২,৯০০"]],
+        "পুরোনো ও ব্যবহৃত পণ্য বাজার": [["ল্যাপটপ", "৳৩২,০০০"], ["স্মার্টফোন", "৳১৮,৫০০"], ["ফ্রিজ", "৳১৬,০০০"], ["বাইক", "৳১,১৫,০০০"]],
+        "আন্তর্জাতিক গ্লোবাল বাজার": [["গোল্ড স্পট/oz", "$২,৬৫০"], ["ব্রেন্ট ক্রুড/ব্যারেল", "$৮২"], ["শিপিং ইনডেক্স", "১,৮৪০"], ["ক্লাউড নোড", "৳১২,৫০০"]]
       };
 
-      let activeGroup = "industrial", activeSub = "শিল্পকারখানা বাজার";
+      let activeGroup = "daily", activeSub = "মুদি বাজার";
       function renderMarketTabs() {
         document.querySelectorAll("#marketGroupTabs [data-mgroup]").forEach((b) => b.classList.toggle("btn-gold", b.dataset.mgroup === activeGroup));
         const subs = MARKET_GROUPS[activeGroup];
         if (!subs.includes(activeSub)) activeSub = subs[0];
         document.getElementById("marketSubTabs").innerHTML = subs.map((s) => `<button type="button" class="btn ${s === activeSub ? "btn-gold" : ""}" data-msub="${esc(s)}">${esc(s)}</button>`).join("");
       }
-      function renderMarket(force = false) {
-        const day = new Date().toISOString().slice(0, 10);
-        const seed = Number(day.replaceAll("-", "")) + (force ? Math.floor(Math.random() * 17) + 1 : 0);
-        const rows = (MARKET_ITEMS[activeSub] || []).map(([name, base], i) => {
-          const pct = (((seed + i * 5) % 9) - 4) * 0.012;
-          return { name, price: Math.max(1, Math.round(base * (1 + pct))) };
-        });
-        document.getElementById("marketStamp").textContent = `${activeSub} • ${day}`;
-        document.getElementById("marketGrid").innerHTML = rows.map((it) => `
-          <div class="m-card"><div class="sq-badge">৳</div><strong>${esc(it.name)}</strong><div class="price">৳${it.price.toLocaleString("bn-BD")}</div></div>
+      function renderMarket() {
+        const rows = MARKET_ITEMS[activeSub] || [];
+        document.getElementById("marketStamp").textContent = `${activeSub} • রেফারেন্স তালিকা • ${toBnDigits(rows.length)}টি আইটেম`;
+        document.getElementById("marketGrid").innerHTML = rows.map(([name, price]) => `
+          <div class="m-card"><div class="sq-badge">৳</div><strong>${esc(name)}</strong><div class="price">${esc(price)}</div></div>
         `).join("");
       }
-      document.getElementById("marketGroupTabs").onclick = (e) => { const b = e.target.closest("[data-mgroup]"); if (!b) return; activeGroup = b.dataset.mgroup; activeSub = MARKET_GROUPS[activeGroup][0]; renderMarketTabs(); renderMarket(false); };
-      document.getElementById("marketSubTabs").onclick = (e) => { const b = e.target.closest("[data-msub]"); if (!b) return; activeSub = b.dataset.msub; renderMarketTabs(); renderMarket(false); };
-      document.getElementById("marketRefreshBtn").onclick = () => renderMarket(true);
+      document.getElementById("marketGroupTabs").onclick = (e) => { const b = e.target.closest("[data-mgroup]"); if (!b) return; activeGroup = b.dataset.mgroup; activeSub = MARKET_GROUPS[activeGroup][0]; renderMarketTabs(); renderMarket(); };
+      document.getElementById("marketSubTabs").onclick = (e) => { const b = e.target.closest("[data-msub]"); if (!b) return; activeSub = b.dataset.msub; renderMarketTabs(); renderMarket(); };
 
-      // রেডিও + ৩০০ টিভি (Direct-First + HLS ফলব্যাক)
+      // রেডিও + ৩০০ টিভি
       const tvPlayer = document.getElementById("tvPlayer"), radioPlayer = document.getElementById("radioPlayer"), tvStatus = document.getElementById("tvStatus");
       let hlsInstance = null;
       function loadHls() {
@@ -573,7 +586,7 @@
           const Hls = await loadHls();
           if (Hls && Hls.isSupported()) { hlsInstance = new Hls({ enableWorker: true }); hlsInstance.loadSource(url); hlsInstance.attachMedia(el); hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => el.play().then(() => { tvStatus.textContent = `HLS চালু: ${label}`; }).catch(() => {})); return; }
         }
-        el.src = url; el.play().then(() => { tvStatus.textContent = `চালু: ${label}`; }).catch((err) => { tvStatus.textContent = `ত্রুটি: ${err?.name || "CORS"}`; });
+        el.src = url; el.play().then(() => { tvStatus.textContent = `চালু: ${label}`; }).catch((err) => { tvStatus.textContent = `ত্রুটি: ${err?.name || "CORS/নেটওয়ার্ক"}`; });
       }
       const channels = Array.from({ length: 300 }, (_, i) => ({ name: `চ্যানেল #${i + 1}`, url: i % 2 === 0 ? "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" : "https://stream.zeno.fm/0r0xa792kwzuv" }));
       document.getElementById("tvList").innerHTML = channels.slice(0, 60).map((c) => `<button type="button" class="btn tv-ch" data-url="${c.url}" data-name="${esc(c.name)}">${esc(c.name)}</button>`).join("");
@@ -603,7 +616,7 @@
         e.target.reset(); renderMedia();
       };
 
-      // কল, ভলিউম ও SOS
+      // কল ও SOS
       let stream = null;
       async function startCall(video) {
         if (!navigator.mediaDevices?.getUserMedia) return;
@@ -617,8 +630,19 @@
       document.getElementById("sosBtn").onclick = () => { const list = readPosts(); list.unshift({ text: `🚨 SOS জরুরি সংকেত (${new Date().toLocaleTimeString("bn-BD")})`, vis: "Public", time: new Date().toLocaleString("bn-BD") }); writePosts(list); renderPosts(); jumpToPage(0); };
 
       // প্রোফাইল, ব্যাকআপ ও ক্যাশ রিসেট
-      try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); document.getElementById("profName").value = p.name || ""; document.getElementById("profEmail").value = p.email || ""; } catch (_) {}
-      document.getElementById("saveProfBtn").onclick = () => { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: document.getElementById("profName").value.trim(), email: document.getElementById("profEmail").value.trim() })); document.getElementById("profStatus").textContent = "সংরক্ষিত হয়েছে।"; };
+      try {
+        const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+        document.getElementById("profName").value = p.name || "";
+        document.getElementById("profEmail").value = p.email || "";
+        if (p.name) document.getElementById("feedAuthor").textContent = p.name;
+      } catch (_) {}
+      document.getElementById("saveProfBtn").onclick = () => {
+        const name = document.getElementById("profName").value.trim();
+        const email = document.getElementById("profEmail").value.trim();
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, email }));
+        if (name) document.getElementById("feedAuthor").textContent = name;
+        document.getElementById("profStatus").textContent = "সংরক্ষিত হয়েছে।";
+      };
       document.getElementById("backupAllBtn").onclick = () => { const b = new Blob([JSON.stringify({ posts: readPosts(), media: readMedia() }, null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = "ayna-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
       document.getElementById("resetCacheBtn").onclick = async () => {
         if ("serviceWorker" in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.unregister())); }
@@ -626,11 +650,16 @@
         location.replace(`${location.pathname}?v=${Date.now()}`);
       };
 
-      mountExtraPages();
+      function updateOnlinePill() { document.getElementById("onlinePill").textContent = navigator.onLine ? "ONLINE" : "OFFLINE"; }
+      window.addEventListener("online", updateOnlinePill);
+      window.addEventListener("offline", updateOnlinePill);
+
+      updateOnlinePill();
       renderPosts();
       renderMedia();
       renderMarketTabs();
-      renderMarket(false);
+      renderMarket();
+      syncNav(0);
     })();
   </script>
 </body>
