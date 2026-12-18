@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK — 24K 3D Gold Edition</title>
+  <title>AYNA BOOK — Firebase 24K 3D Edition</title>
   <meta name="theme-color" content="#050505" />
   <style>
     :root {
@@ -17,26 +17,17 @@
       --ink: #ffffff;
       --muted: #c2cad6;
       --danger: #ff5d5d;
-      --hairline: 1px solid rgba(255, 215, 0, 0.45);
       --bottom-h: 66px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
       font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
       overflow-x: hidden;
     }
 
-    /* ========== 24K 3D উঁচু সোনার পাত বাটন ও টাইল ========== */
-    .gold-3d,
-    .btn-gold,
-    .feature-tile,
-    .menu-btn {
+    .gold-3d, .btn-gold, .feature-tile, .menu-btn {
       position: relative;
       background: linear-gradient(180deg, var(--g24-top) 0%, var(--g24-mid) 36%, var(--g24-low) 82%, #9e7108 100%);
       color: #140f00;
@@ -44,395 +35,157 @@
       border-bottom: 4px solid var(--g24-edge);
       border-radius: 14px;
       font-weight: 900;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
-      box-shadow:
-        0 6px 0 var(--g24-edge),
-        0 12px 22px rgba(0, 0, 0, 0.85),
-        0 0 14px rgba(255, 215, 0, 0.25),
-        inset 0 2px 2px rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.55);
+      box-shadow: 0 6px 0 var(--g24-edge), 0 12px 22px rgba(0,0,0,0.85), inset 0 2px 2px rgba(255,255,255,0.85);
       cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
-
-    .gold-3d:hover,
-    .btn-gold:hover,
-    .feature-tile:hover,
-    .menu-btn:hover {
-      filter: brightness(1.06);
-    }
-
-    .gold-3d:active,
-    .btn-gold:active,
-    .feature-tile:active,
-    .menu-btn:active {
-      transform: translateY(4px);
-      border-bottom-width: 1px;
-      box-shadow:
-        0 2px 0 var(--g24-edge),
-        0 4px 10px rgba(0, 0, 0, 0.9),
-        inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    .gold-3d:active, .btn-gold:active, .feature-tile:active, .menu-btn:active {
+      transform: translateY(4px); border-bottom-width: 1px;
     }
 
     .btn {
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 215, 0, 0.55);
-      border-bottom: 3px solid #6b4c06;
-      background: linear-gradient(180deg, #2a2410, #121008);
-      color: var(--g24-mid);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 4px 0 #0a0803, inset 0 1px 0 rgba(255, 240, 168, 0.25);
+      min-height: 42px; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid rgba(255,215,0,0.55); border-bottom: 3px solid #6b4c06;
+      background: linear-gradient(180deg, #2a2410, #121008); color: var(--g24-mid);
+      font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a0803; }
-
     .btn-danger {
-      border-color: rgba(255, 93, 93, 0.8);
-      border-bottom-color: #7d1515;
-      color: #ffd6d6;
-      background: linear-gradient(180deg, #591616, #2d0909);
+      border-color: rgba(255,93,93,0.8); border-bottom-color: #7d1515;
+      color: #ffd6d6; background: linear-gradient(180deg, #591616, #2d0909);
     }
 
-    /* ========== Auth Gate (১ম রেজিস্ট্রেশন / লগইন / ফরগেট পাসওয়ার্ড) ========== */
+    /* Auth Gate */
     .auth-gate {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
+      position: fixed; inset: 0; z-index: 200;
       background: radial-gradient(circle at top, #2a1e03 0%, #000000 62%);
-      display: grid;
-      place-items: center;
-      padding: 16px;
-      overflow-y: auto;
+      display: grid; place-items: center; padding: 16px; overflow-y: auto;
     }
     .auth-gate.hidden { display: none; }
-
     .auth-card {
-      width: min(440px, 100%);
-      background: #07080b;
-      border: 2px solid var(--g24-mid);
-      border-radius: 20px;
-      padding: 20px;
-      display: grid;
-      gap: 12px;
-      box-shadow: 0 0 36px rgba(255, 215, 0, 0.22), 0 18px 40px rgba(0, 0, 0, 0.95);
+      width: min(440px, 100%); background: #07080b;
+      border: 2px solid var(--g24-mid); border-radius: 20px; padding: 20px;
+      display: grid; gap: 12px; box-shadow: 0 0 36px rgba(255,215,0,0.22);
     }
-
-    .auth-logo {
-      text-align: center;
-    }
-    .auth-logo h1 {
-      margin: 0;
-      font-size: 26px;
-      color: var(--g24-mid);
-      letter-spacing: 1px;
-    }
-    .auth-logo p {
-      margin: 4px 0 0;
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 1.2px;
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .pw-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .pw-wrap input {
-      padding-right: 48px;
-    }
+    .auth-logo { text-align: center; }
+    .auth-logo h1 { margin: 0; font-size: 26px; color: var(--g24-mid); }
+    .auth-logo p { margin: 4px 0 0; font-size: 11px; color: var(--muted); letter-spacing: 1.2px; }
+    .auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 48px; }
     .pw-eye {
-      position: absolute;
-      right: 6px;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 215, 0, 0.45);
-      background: #141108;
-      color: var(--g24-mid);
-      cursor: pointer;
-      font-size: 16px;
-      display: grid;
-      place-items: center;
+      position: absolute; right: 6px; width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid rgba(255,215,0,0.45); background: #141108; color: var(--g24-mid);
+      cursor: pointer; font-size: 16px; display: grid; place-items: center;
     }
+    .auth-msg { font-size: 12px; color: #ffe88a; text-align: center; min-height: 18px; }
 
-    .auth-msg {
-      font-size: 12px;
-      color: #ffe88a;
-      text-align: center;
-      min-height: 18px;
-    }
-
-    /* ========== মূল অ্যাপ শেল ========== */
-    .ayna-shell {
-      width: min(1280px, 100%);
-      margin: 0 auto;
-      min-height: 100dvh;
-      border: var(--hairline);
-      display: grid;
-      grid-template-rows: auto 1fr;
-    }
+    /* Shell */
+    .ayna-shell { width: min(1280px,100%); margin: 0 auto; min-height: 100dvh; border: 1px solid rgba(255,215,0,0.45); display: grid; grid-template-rows: auto 1fr; }
     .ayna-shell.locked { display: none; }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: rgba(0, 0, 0, 0.96);
-      border-bottom: 1px solid rgba(255, 215, 0, 0.4);
-    }
-
-    .menu-btn {
-      width: 46px;
-      height: 46px;
-      flex: 0 0 46px;
-      font-size: 20px;
-    }
-
-    .brand { margin: 0; font-size: clamp(16px, 4vw, 21px); color: var(--g24-mid); font-weight: 900; }
-    .tagline { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.8px; }
+    .topbar { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(0,0,0,0.96); border-bottom: 1px solid rgba(255,215,0,0.4); }
+    .menu-btn { width: 46px; height: 46px; flex: 0 0 46px; font-size: 20px; }
+    .brand { margin: 0; font-size: clamp(16px,4vw,21px); color: var(--g24-mid); font-weight: 900; }
+    .tagline { font-size: 10px; color: var(--muted); font-weight: 700; }
     .header-meta { margin-left: auto; display: flex; gap: 6px; }
+    .pill { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--g24-mid); font-size: 11px; font-weight: 800; color: var(--g24-mid); background: #100d04; }
 
-    .pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--g24-mid);
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--g24-mid);
-      background: #100d04;
-    }
-
-    .drawer-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.72); display: none; }
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.72); display: none; }
     .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed;
-      inset: 0 auto 0 0;
-      z-index: 90;
-      width: min(300px, 85vw);
-      background: var(--surface);
-      border-right: 2px solid var(--g24-mid);
-      padding: 14px;
-      display: grid;
-      align-content: start;
-      gap: 10px;
-      overflow-y: auto;
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
-    }
+    .drawer { position: fixed; inset: 0 auto 0 0; z-index: 90; width: min(300px,85vw); background: var(--surface); border-right: 2px solid var(--g24-mid); padding: 14px; display: grid; align-content: start; gap: 10px; transform: translateX(-100%); transition: transform 0.2s ease; }
     .drawer.open { transform: translateX(0); }
 
-    .swipe-track {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      padding-bottom: calc(var(--bottom-h) + 30px);
-    }
+    .swipe-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding-bottom: calc(var(--bottom-h) + 30px); }
     .swipe-track::-webkit-scrollbar { display: none; }
+    .page-slide { flex: 0 0 100%; width: 100%; scroll-snap-align: start; padding: 12px; display: grid; align-content: start; gap: 12px; }
 
-    .page-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      scroll-snap-align: start;
-      padding: 12px;
-      display: grid;
-      align-content: start;
-      gap: 12px;
-    }
+    .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .feature-tile { min-height: 112px; padding: 14px 10px; display: grid; place-items: center; align-content: center; gap: 6px; font-size: 13px; }
+    .feature-tile .f-icon { font-size: 28px; line-height: 1; }
 
-    /* ২-কলাম 3D ২৪কে গোল্ড ফিচার বক্স */
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .feature-tile {
-      min-height: 116px;
-      padding: 14px 10px;
-      display: grid;
-      place-items: center;
-      align-content: center;
-      gap: 6px;
-      font-size: 13.5px;
-      letter-spacing: 0.4px;
-    }
-    .feature-tile .f-icon { font-size: 30px; line-height: 1; }
-
-    .feed-card {
-      position: relative;
-      background: var(--surface);
-      border: 1.5px solid rgba(255, 215, 0, 0.45);
-      border-radius: 14px;
-      padding: 12px;
-      display: grid;
-      gap: 10px;
-    }
-
+    .feed-card { position: relative; background: var(--surface); border: 1.5px solid rgba(255,215,0,0.45); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
     .post-head { display: flex; align-items: center; gap: 10px; }
-    .avatar-circle {
-      width: 42px; height: 42px; border-radius: 999px;
-      background: linear-gradient(180deg, var(--g24-top), var(--g24-low));
-      color: #050505; display: grid; place-items: center; font-weight: 900;
-      overflow: hidden; border: 1.5px solid var(--g24-mid); flex-shrink: 0;
-    }
+    .avatar-circle { width: 42px; height: 42px; border-radius: 999px; background: linear-gradient(180deg, var(--g24-top), var(--g24-low)); color: #050505; display: grid; place-items: center; font-weight: 900; overflow: hidden; border: 1.5px solid var(--g24-mid); flex-shrink: 0; }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
-
     .menu-wrap { position: relative; margin-left: auto; }
-    .dots-btn {
-      width: 38px; height: 38px; border-radius: 10px;
-      border: 1px solid rgba(255, 215, 0, 0.45); background: #141108;
-      color: var(--g24-mid); font-size: 20px; font-weight: 900; cursor: pointer;
-    }
-    .dots-menu {
-      position: absolute; top: calc(100% + 4px); right: 0; z-index: 50;
-      min-width: 155px; background: var(--surface-2); border: 1.5px solid var(--g24-mid);
-      border-radius: 12px; padding: 6px; display: none; gap: 4px;
-    }
+    .dots-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,215,0,0.45); background: #141108; color: var(--g24-mid); font-size: 20px; font-weight: 900; cursor: pointer; }
+    .dots-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 50; min-width: 155px; background: var(--surface-2); border: 1.5px solid var(--g24-mid); border-radius: 12px; padding: 6px; display: none; gap: 4px; }
     .dots-menu.open { display: grid; }
-    .dots-menu button {
-      background: transparent; border: 0; color: #fff; text-align: left;
-      padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px;
-    }
+    .dots-menu button { background: transparent; border: 0; color: #fff; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px; }
     .dots-menu button.danger { color: #ff9c9c; }
+    .card-actions { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; border-top: 1px solid rgba(255,215,0,0.25); padding-top: 8px; }
 
-    .card-actions {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px; border-top: 1px solid rgba(255, 215, 0, 0.25); padding-top: 8px;
-    }
-
-    .cover-box {
-      position: relative; height: 155px; border-radius: 14px;
-      border: 2px solid var(--g24-mid);
-      background: linear-gradient(135deg, #2a1e04, #000000);
-      overflow: hidden;
-    }
+    .cover-box { position: relative; height: 155px; border-radius: 14px; border: 2px solid var(--g24-mid); background: linear-gradient(135deg, #2a1e04, #000000); overflow: hidden; }
     .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .profile-avatar-row { display: flex; align-items: flex-end; gap: 10px; margin-top: -36px; padding: 0 8px; position: relative; z-index: 2; flex-wrap: wrap; }
-    .profile-avatar-big {
-      width: 82px; height: 82px; border-radius: 999px;
-      border: 3px solid var(--g24-mid); background: #000; color: var(--g24-mid);
-      overflow: hidden; display: grid; place-items: center; font-size: 30px; font-weight: 900; flex-shrink: 0;
-    }
+    .profile-avatar-big { width: 82px; height: 82px; border-radius: 999px; border: 3px solid var(--g24-mid); background: #000; color: var(--g24-mid); overflow: hidden; display: grid; place-items: center; font-size: 30px; font-weight: 900; flex-shrink: 0; }
     .profile-avatar-big img { width: 100%; height: 100%; object-fit: cover; }
 
-    .market-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .m-card {
-      background: linear-gradient(180deg, #171d29, #090c12);
-      border: 1px solid rgba(255, 215, 0, 0.35);
-      border-radius: 12px; padding: 10px; display: grid; gap: 6px; text-align: center;
-    }
-    .sq-badge {
-      width: 44px; height: 44px; margin: 0 auto; border-radius: 10px;
-      background: linear-gradient(180deg, var(--g24-top), var(--g24-mid), var(--g24-low));
-      color: #050505; display: grid; place-items: center; font-size: 20px; font-weight: 900;
-      border-bottom: 3px solid var(--g24-edge);
-    }
+    .market-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .m-card { background: linear-gradient(180deg, #171d29, #090c12); border: 1px solid rgba(255,215,0,0.35); border-radius: 12px; padding: 10px; display: grid; gap: 6px; text-align: center; }
+    .sq-badge { width: 44px; height: 44px; margin: 0 auto; border-radius: 10px; background: linear-gradient(180deg, var(--g24-top), var(--g24-mid), var(--g24-low)); color: #050505; display: grid; place-items: center; font-size: 20px; font-weight: 900; border-bottom: 3px solid var(--g24-edge); }
     .price { color: var(--g24-mid); font-weight: 900; font-size: 14px; }
     .muted { color: var(--muted); font-size: 12px; }
     .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1.5px solid rgba(255, 215, 0, 0.45);
-      background: #020305; color: var(--ink); font: inherit;
-    }
+    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgba(255,215,0,0.45); background: #020305; color: var(--ink); font: inherit; }
     textarea { min-height: 82px; resize: vertical; }
 
-    .tv-video { width: 100%; height: 36vh; min-height: 200px; background: #000; border-radius: 12px; border: 1.5px solid rgba(255, 215, 0, 0.45); }
-    .tv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 230px; overflow-y: auto; }
+    .tv-video { width: 100%; height: 36vh; min-height: 200px; background: #000; border-radius: 12px; border: 1.5px solid rgba(255,215,0,0.45); }
+    .tv-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; max-height: 230px; overflow-y: auto; }
 
-    .toast {
-      position: fixed; left: 50%; bottom: calc(var(--bottom-h) + 14px);
-      transform: translateX(-50%); z-index: 250;
-      background: #141108; color: var(--g24-mid); border: 1.5px solid var(--g24-mid);
-      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; display: none;
-    }
+    .toast { position: fixed; left: 50%; bottom: calc(var(--bottom-h) + 14px); transform: translateX(-50%); z-index: 250; background: #141108; color: var(--g24-mid); border: 1.5px solid var(--g24-mid); padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; display: none; }
     .toast.show { display: block; }
 
-    .bottom-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
-      height: calc(var(--bottom-h) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-      background: rgba(0, 0, 0, 0.98); border-top: 2px solid var(--g24-mid);
-    }
-    .bottom-bar button {
-      border: 0; background: transparent; color: #fff; font: inherit;
-      font-size: 10.5px; font-weight: 800; cursor: pointer; display: grid; place-items: center; line-height: 1.15;
-    }
-    .bottom-bar button.active { color: var(--g24-mid); background: rgba(255, 215, 0, 0.14); }
+    .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; height: calc(var(--bottom-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); background: rgba(0,0,0,0.98); border-top: 2px solid var(--g24-mid); }
+    .bottom-bar button { border: 0; background: transparent; color: #fff; font: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer; display: grid; place-items: center; line-height: 1.15; }
+    .bottom-bar button.active { color: var(--g24-mid); background: rgba(255,215,0,0.14); }
   </style>
 </head>
 <body>
-  <!-- ========== ১ম গেট: রেজিস্ট্রেশন / লগইন / ফরগেট পাসওয়ার্ড ========== -->
+  <!-- Auth Gate -->
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div class="auth-logo">
         <h1>AYNA BOOK</h1>
         <p>MY WORLD. MY STORY.</p>
       </div>
-
       <div class="auth-tabs">
-        <button type="button" class="btn-gold" id="tabRegister" style="min-height:40px;font-size:12px;">রেজিস্ট্রেশন</button>
-        <button type="button" class="btn" id="tabLogin">লগইন</button>
+        <button type="button" class="btn" id="tabRegister">রেজিস্ট্রেশন</button>
+        <button type="button" class="gold-3d" id="tabLogin" style="min-height:40px;font-size:12px;">লগইন</button>
         <button type="button" class="btn" id="tabForgot">ফরগেট</button>
       </div>
 
-      <!-- রেজিস্ট্রেশন ফর্ম -->
-      <form id="registerForm" style="display:grid;gap:10px;">
+      <form id="registerForm" style="display:none;gap:10px;">
         <input type="text" id="regName" placeholder="আপনার পূর্ণ নাম" required />
         <input type="email" id="regEmail" placeholder="ইমেইল ঠিকানা" required />
         <div class="pw-wrap">
-          <input type="password" id="regPass" placeholder="পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)" required minlength="4" />
-          <button type="button" class="pw-eye" data-eye="regPass" aria-label="পাসওয়ার্ড দেখুন">👁</button>
+          <input type="password" id="regPass" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required minlength="6" />
+          <button type="button" class="pw-eye" data-eye="regPass">👁</button>
         </div>
         <button type="submit" class="gold-3d" style="min-height:44px;font-size:14px;">রেজিস্ট্রেশন করে ওপেন করুন</button>
       </form>
 
-      <!-- লগইন ফর্ম -->
-      <form id="loginForm" style="display:none;gap:10px;">
+      <form id="loginForm" style="display:grid;gap:10px;">
         <input type="email" id="logEmail" placeholder="নিবন্ধিত ইমেইল" required />
         <div class="pw-wrap">
           <input type="password" id="logPass" placeholder="পাসওয়ার্ড" required />
-          <button type="button" class="pw-eye" data-eye="logPass" aria-label="পাসওয়ার্ড দেখুন">👁</button>
+          <button type="button" class="pw-eye" data-eye="logPass">👁</button>
         </div>
         <button type="submit" class="gold-3d" style="min-height:44px;font-size:14px;">লগইন করুন</button>
       </form>
 
-      <!-- ফরগেট পাসওয়ার্ড ফর্ম -->
       <form id="forgotForm" style="display:none;gap:10px;">
-        <input type="email" id="fgEmail" placeholder="নিবন্ধিত ইমেইল লিখুন" required />
-        <div class="pw-wrap">
-          <input type="password" id="fgNewPass" placeholder="নতুন পাসওয়ার্ড দিন" required minlength="4" />
-          <button type="button" class="pw-eye" data-eye="fgNewPass" aria-label="পাসওয়ার্ড দেখুন">👁</button>
-        </div>
-        <button type="submit" class="gold-3d" style="min-height:44px;font-size:14px;">পাসওয়ার্ড রিসেট করুন</button>
+        <input type="email" id="fgEmail" placeholder="রিসেট লিংক পাঠানোর ইমেইল" required />
+        <button type="submit" class="gold-3d" style="min-height:44px;font-size:14px;">রিসেট ইমেইল পাঠান</button>
       </form>
 
       <div class="auth-msg" id="authMsg"></div>
     </div>
   </div>
 
-  <!-- ========== মূল অ্যাপ শেল ========== -->
+  <!-- Main App -->
   <div class="ayna-shell locked" id="aynaShell">
     <header class="topbar">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="মেনু">☰</button>
@@ -459,7 +212,6 @@
     </aside>
 
     <main class="swipe-track" id="swipeTrack">
-      <!-- ১. ফিড ও ফিচার বক্স -->
       <section class="page-slide" data-page-index="0">
         <div class="feature-grid" id="featureGrid"></div>
         <form id="postForm" class="feed-card">
@@ -478,7 +230,6 @@
         <div id="postFeed"></div>
       </section>
 
-      <!-- ২. বাজার -->
       <section class="page-slide" data-page-index="1">
         <div class="row-flex" id="marketGroupTabs">
           <button type="button" class="gold-3d" style="min-height:40px;padding:0 12px;" data-mgroup="daily">দৈনিক ৪ বাজার</button>
@@ -492,7 +243,6 @@
           <button type="button" class="btn" id="resetPriceBtn">ডিফল্ট দাম</button>
         </div>
         <form id="priceEditorForm" class="feed-card" style="display:none;">
-          <strong class="muted">পণ্য যোগ বা দৈনিক মূল্য আপডেট</strong>
           <div class="row-flex">
             <input type="text" id="priceItemName" placeholder="পণ্যের নাম ও ইউনিট" style="flex:2;min-width:150px;" required />
             <input type="text" id="priceItemVal" placeholder="যেমন: ৳১২৫" style="flex:1;min-width:100px;" required />
@@ -503,7 +253,6 @@
         <div class="market-grid-2" id="marketGrid"></div>
       </section>
 
-      <!-- ৩. রেডিও ও টিভি -->
       <section class="page-slide" data-page-index="2">
         <video id="tvPlayer" class="tv-video" controls playsinline preload="none"></video>
         <audio id="radioPlayer" controls preload="none" style="width:100%;"></audio>
@@ -517,11 +266,10 @@
           <input type="url" id="customStreamInput" placeholder="কাস্টম MP3 / AAC / M3U8 / MP4 লিংক..." style="flex:1;min-width:180px;" />
           <button type="button" class="gold-3d" style="min-height:42px;padding:0 14px;" id="customPlayBtn">▶ চালু</button>
         </div>
-        <div class="muted" id="tvStatus">স্ট্রিম প্রস্তুত। চালু করতে উপরের বাটনে চাপুন।</div>
+        <div class="muted" id="tvStatus">স্ট্রিম প্রস্তুত।</div>
         <div class="tv-list" id="tvList"></div>
       </section>
 
-      <!-- ৪. মিডিয়া ও ফাইল -->
       <section class="page-slide" data-page-index="3">
         <form id="mediaForm" class="feed-card">
           <input type="text" id="mediaTitle" placeholder="ফাইল বা মিডিয়ার শিরোনাম..." required />
@@ -534,7 +282,6 @@
         <div id="mediaFeed"></div>
       </section>
 
-      <!-- ৫. কল ও SOS -->
       <section class="page-slide" data-page-index="4">
         <div class="feed-card">
           <div class="row-flex">
@@ -548,7 +295,6 @@
         </div>
       </section>
 
-      <!-- ৬. প্রোফাইল -->
       <section class="page-slide" data-page-index="5">
         <div class="feed-card">
           <div class="cover-box"><img id="coverPreview" alt="কভার" style="display:none;" /></div>
@@ -565,14 +311,14 @@
             <button type="button" class="btn btn-danger" id="clearPhotosBtn">ছবি মুছুন</button>
           </div>
           <input type="text" id="profName" placeholder="নাম" />
-          <input type="email" id="profEmail" placeholder="ইমেইল" />
+          <input type="email" id="profEmail" placeholder="ইমেইল" readonly />
           <textarea id="profBio" placeholder="বায়ো / নিজের সম্পর্কে..."></textarea>
           <div class="row-flex">
             <button type="button" class="gold-3d" style="min-height:42px;padding:0 16px;" id="saveProfBtn">সংরক্ষণ</button>
             <button type="button" class="btn" id="backupAllBtn">JSON ব্যাকআপ</button>
             <button type="button" class="btn btn-danger" id="logoutBtn">লগআউট</button>
           </div>
-          <div class="muted" id="profStatus">লোকাল স্টোরেজে সংরক্ষিত।</div>
+          <div class="muted" id="profStatus">Firebase-এ সিঙ্ক হচ্ছে।</div>
         </div>
       </section>
     </main>
@@ -588,346 +334,402 @@
     <div class="toast" id="toast"></div>
   </div>
 
-  <script>
-    (function () {
-      const USERS_KEY = "ayna_users_v3";
-      const SESSION_KEY = "ayna_session_v3";
-      const POST_KEY = "ayna_posts_v3";
-      const MEDIA_KEY = "ayna_media_v3";
-      const PRICE_KEY = "ayna_prices_v3";
-      const PROFILE_KEY = "ayna_profile_v3";
-      const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "👏"];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      onAuthStateChanged,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      set,
+      update,
+      remove,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-      const esc = (s = "") => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
-      const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-      const toastEl = document.getElementById("toast");
-      function showToast(msg) {
-        toastEl.textContent = msg; toastEl.classList.add("show");
-        clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2100);
-      }
+    const firebaseConfig = {
+      apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+      authDomain: "ayna-book.firebaseapp.com",
+      databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ayna-book",
+      storageBucket: "ayna-book.firebasestorage.app",
+      messagingSenderId: "805601138500",
+      appId: "1:805601138500:web:47acdc90cb0cb521626911",
+      measurementId: "G-RKHHSKNB4B"
+    };
 
-      /* ========== Auth গেট (রেজিস্ট্রেশন / লগইন / ফরগেট / পাসওয়ার্ড দেখা-লুকানো) ========== */
-      const readUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch { return []; } };
-      const writeUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
-      const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } };
-      const setAuthMsg = (m) => { document.getElementById("authMsg").textContent = m; };
+    const app = initializeApp(firebaseConfig);
+    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+    const auth = getAuth(app);
+    const db = getDatabase(app);
 
-      function switchAuthTab(mode) {
-        document.getElementById("registerForm").style.display = mode === "register" ? "grid" : "none";
-        document.getElementById("loginForm").style.display = mode === "login" ? "grid" : "none";
-        document.getElementById("forgotForm").style.display = mode === "forgot" ? "grid" : "none";
-        document.getElementById("tabRegister").className = mode === "register" ? "gold-3d" : "btn";
-        document.getElementById("tabLogin").className = mode === "login" ? "gold-3d" : "btn";
-        document.getElementById("tabForgot").className = mode === "forgot" ? "gold-3d" : "btn";
-        setAuthMsg("");
-      }
-      document.getElementById("tabRegister").onclick = () => switchAuthTab("register");
-      document.getElementById("tabLogin").onclick = () => switchAuthTab("login");
-      document.getElementById("tabForgot").onclick = () => switchAuthTab("forgot");
+    const PRICE_KEY = "ayna_prices_fb_v1";
+    const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "👏"];
+    const esc = (s = "") => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 
-      // পাসওয়ার্ড দেখা / লুকানো
-      document.querySelectorAll("[data-eye]").forEach((btn) => {
-        btn.onclick = () => {
-          const inp = document.getElementById(btn.dataset.eye);
-          if (!inp) return;
-          const hidden = inp.type === "password";
-          inp.type = hidden ? "text" : "password";
-          btn.textContent = hidden ? "🙈" : "👁";
-        };
-      });
+    const toastEl = document.getElementById("toast");
+    const showToast = (m) => { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200); };
+    const setAuthMsg = (m) => { document.getElementById("authMsg").textContent = m; };
 
-      function openApp(user) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-        const prof = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
-        if (!prof.name) prof.name = user.name;
-        if (!prof.email) prof.email = user.email;
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(prof));
-        document.getElementById("authGate").classList.add("hidden");
-        document.getElementById("aynaShell").classList.remove("locked");
-        applyProfileUI();
-        renderPosts();
-      }
+    // Auth Tabs & Password Eye
+    function switchAuthTab(mode) {
+      document.getElementById("registerForm").style.display = mode === "register" ? "grid" : "none";
+      document.getElementById("loginForm").style.display = mode === "login" ? "grid" : "none";
+      document.getElementById("forgotForm").style.display = mode === "forgot" ? "grid" : "none";
+      document.getElementById("tabRegister").className = mode === "register" ? "gold-3d" : "btn";
+      document.getElementById("tabLogin").className = mode === "login" ? "gold-3d" : "btn";
+      document.getElementById("tabForgot").className = mode === "forgot" ? "gold-3d" : "btn";
+      setAuthMsg("");
+    }
+    document.getElementById("tabRegister").onclick = () => switchAuthTab("register");
+    document.getElementById("tabLogin").onclick = () => switchAuthTab("login");
+    document.getElementById("tabForgot").onclick = () => switchAuthTab("forgot");
 
-      document.getElementById("registerForm").onsubmit = (e) => {
-        e.preventDefault();
-        const name = document.getElementById("regName").value.trim();
-        const email = document.getElementById("regEmail").value.trim().toLowerCase();
-        const pass = document.getElementById("regPass").value;
-        const users = readUsers();
-        if (users.some((u) => u.email === email)) { setAuthMsg("এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন।"); return; }
-        const user = { name, email, pass };
-        users.push(user); writeUsers(users);
-        openApp({ name, email });
-        showToast("রেজিস্ট্রেশন সফল!");
+    document.querySelectorAll("[data-eye]").forEach((btn) => {
+      btn.onclick = () => {
+        const inp = document.getElementById(btn.dataset.eye);
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "🙈" : "👁";
       };
+    });
 
-      document.getElementById("loginForm").onsubmit = (e) => {
-        e.preventDefault();
-        const email = document.getElementById("logEmail").value.trim().toLowerCase();
-        const pass = document.getElementById("logPass").value;
-        const found = readUsers().find((u) => u.email === email && u.pass === pass);
-        if (!found) { setAuthMsg("ইমেইল বা পাসওয়ার্ড মেলেনি।"); return; }
-        openApp({ name: found.name, email: found.email });
+    function mapAuthError(err) {
+      const code = err?.code || "";
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "ইমেইল বা পাসওয়ার্ড সঠিক নয়।";
+      if (code.includes("email-already-in-use")) return "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।";
+      if (code.includes("weak-password")) return "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
+      if (code.includes("network-request-failed")) return "ইন্টারনেট সংযোগ যাচাই করুন।";
+      return err?.message || "লগইন ব্যর্থ হয়েছে।";
+    }
+
+    document.getElementById("registerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const pass = document.getElementById("regPass").value;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        await set(ref(db, `users/${cred.user.uid}/profile`), { name, email, bio: "", updatedAt: Date.now() });
+        showToast("রেজিস্ট্রেশন ও লগইন সফল!");
+      } catch (err) { setAuthMsg(mapAuthError(err)); }
+    };
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("logEmail").value.trim();
+      const pass = document.getElementById("logPass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
         showToast("লগইন সফল!");
-      };
+      } catch (err) { setAuthMsg(mapAuthError(err)); }
+    };
 
-      document.getElementById("forgotForm").onsubmit = (e) => {
-        e.preventDefault();
-        const email = document.getElementById("fgEmail").value.trim().toLowerCase();
-        const newPass = document.getElementById("fgNewPass").value;
-        const users = readUsers();
-        const idx = users.findIndex((u) => u.email === email);
-        if (idx < 0) { setAuthMsg("এই ইমেইলটি পাওয়া যায়নি।"); return; }
-        users[idx].pass = newPass; writeUsers(users);
-        switchAuthTab("login");
-        setAuthMsg("পাসওয়ার্ড পরিবর্তন হয়েছে! এখন লগইন করুন।");
-      };
+    document.getElementById("forgotForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("fgEmail").value.trim();
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setAuthMsg("রিসেট লিংক পাঠানো হয়েছে! ইনবক্স/স্প্যাম চেক করুন।");
+      } catch (err) { setAuthMsg(mapAuthError(err)); }
+    };
 
-      function doLogout() {
-        localStorage.removeItem(SESSION_KEY);
-        document.getElementById("aynaShell").classList.add("locked");
-        document.getElementById("authGate").classList.remove("hidden");
-        document.getElementById("drawer").classList.remove("open");
-        document.getElementById("drawerBackdrop").classList.remove("open");
-        switchAuthTab("login");
-      }
-      document.getElementById("logoutBtn").onclick = doLogout;
-      document.getElementById("logoutDrawerBtn").onclick = doLogout;
+    const doLogout = async () => { await signOut(auth); showToast("লগআউট সম্পন্ন।"); };
+    document.getElementById("logoutBtn").onclick = doLogout;
+    document.getElementById("logoutDrawerBtn").onclick = doLogout;
 
-      /* ========== ফিচার বক্স ও নেভিগেশন ========== */
-      const swipeTrack = document.getElementById("swipeTrack");
-      const FEATURES = [
-        ["🏠","HOME",0],["🌍","EXPLORE WORLD",2],["✍️","CREATE POST",0],["💬","MESSENGER",4],
-        ["👤","MY PROFILE",5],["📚","EDUCATION",3],["🤖","AI CENTER",4],["🛰️","SATELLITE",2],
-        ["🌐","HUMANITY",1],["🛡️","SAFETY CENTER",4]
-      ];
-      document.getElementById("featureGrid").innerHTML = FEATURES.map(([icon,label,p]) =>
-        `<button type="button" class="feature-tile" data-jump="${p}"><span class="f-icon">${icon}</span><span>${label}</span></button>`
-      ).join("");
+    // Navigation & Features
+    const swipeTrack = document.getElementById("swipeTrack");
+    const FEATURES = [
+      ["🏠","HOME",0],["🌍","EXPLORE WORLD",2],["✍️","CREATE POST",0],["💬","MESSENGER",4],
+      ["👤","MY PROFILE",5],["📚","EDUCATION",3],["🤖","AI CENTER",4],["🛰️","SATELLITE",2],
+      ["🌐","HUMANITY",1],["🛡️","SAFETY CENTER",4]
+    ];
+    document.getElementById("featureGrid").innerHTML = FEATURES.map(([icon,label,p]) =>
+      `<button type="button" class="feature-tile" data-jump="${p}"><span class="f-icon">${icon}</span><span>${label}</span></button>`
+    ).join("");
+    function syncNav(i) {
+      document.getElementById("pageIndicator").textContent = `${toBn(i+1)}/৬`;
+      document.querySelectorAll("#bottomBar button").forEach((b) => b.classList.toggle("active", Number(b.dataset.jump) === i));
+    }
+    function jumpTo(i) {
+      const c = Math.max(0, Math.min(5, Number(i)||0));
+      swipeTrack.scrollTo({ left: c * swipeTrack.clientWidth, behavior: "smooth" });
+      syncNav(c);
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+    document.addEventListener("click", (e) => {
+      const j = e.target.closest("[data-jump]"); if (j) jumpTo(Number(j.dataset.jump));
+      if (!e.target.closest(".menu-wrap")) document.querySelectorAll(".dots-menu.open").forEach((m) => m.classList.remove("open"));
+    });
+    swipeTrack.addEventListener("scroll", () => syncNav(Math.round(swipeTrack.scrollLeft / Math.max(1, swipeTrack.clientWidth))), { passive: true });
+    document.getElementById("menuBtn").onclick = () => { document.getElementById("drawer").classList.toggle("open"); document.getElementById("drawerBackdrop").classList.toggle("open"); };
+    document.getElementById("drawerBackdrop").onclick = () => { document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBackdrop").classList.remove("open"); };
 
-      function syncNav(i) {
-        document.getElementById("pageIndicator").textContent = `${toBn(i+1)}/৬`;
-        document.querySelectorAll("#bottomBar button").forEach((b) => b.classList.toggle("active", Number(b.dataset.jump) === i));
-      }
-      function jumpTo(i) {
-        const c = Math.max(0, Math.min(5, Number(i)||0));
-        swipeTrack.scrollTo({ left: c * swipeTrack.clientWidth, behavior: "smooth" });
-        syncNav(c);
-        document.getElementById("drawer").classList.remove("open");
-        document.getElementById("drawerBackdrop").classList.remove("open");
-      }
-      document.addEventListener("click", (e) => {
-        const j = e.target.closest("[data-jump]"); if (j) jumpTo(Number(j.dataset.jump));
-        if (!e.target.closest(".menu-wrap")) document.querySelectorAll(".dots-menu.open").forEach((m) => m.classList.remove("open"));
-      });
-      swipeTrack.addEventListener("scroll", () => {
-        syncNav(Math.round(swipeTrack.scrollLeft / Math.max(1, swipeTrack.clientWidth)));
-      }, { passive: true });
-      document.getElementById("menuBtn").onclick = () => {
-        document.getElementById("drawer").classList.toggle("open");
-        document.getElementById("drawerBackdrop").classList.toggle("open");
-      };
-      document.getElementById("drawerBackdrop").onclick = () => {
-        document.getElementById("drawer").classList.remove("open");
-        document.getElementById("drawerBackdrop").classList.remove("open");
-      };
+    // User State & Realtime Posts/Profile
+    let currentUser = null;
+    let currentProfile = { name: "AYNA BOOK", email: "", bio: "", avatar: "", cover: "" };
+    let postsList = [];
 
-      /* ========== প্রোফাইল ও ছবি ========== */
-      const readProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); } catch { return {}; } };
-      function applyProfileUI() {
-        const p = readProfile(); const name = p.name || "AYNA BOOK";
-        document.getElementById("profName").value = p.name || "";
-        document.getElementById("profEmail").value = p.email || "";
-        document.getElementById("profBio").value = p.bio || "";
-        document.getElementById("feedAuthor").textContent = name;
-        const av = p.avatar ? `<img src="${p.avatar}" alt="" />` : esc((name[0]||"A").toUpperCase());
-        document.getElementById("composerAvatar").innerHTML = av;
-        document.getElementById("profileAvatarBox").innerHTML = av;
-        const cv = document.getElementById("coverPreview");
-        if (p.cover) { cv.src = p.cover; cv.style.display = "block"; } else { cv.removeAttribute("src"); cv.style.display = "none"; }
-      }
-      function resizeImg(file, max, cb) {
-        if (!file || !file.type.startsWith("image/") || file.type === "image/svg+xml") return;
-        const fr = new FileReader();
-        fr.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const c = document.createElement("canvas");
-            const s = Math.min(1, max / Math.max(img.width, img.height));
-            c.width = Math.max(1, Math.round(img.width*s)); c.height = Math.max(1, Math.round(img.height*s));
-            c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-            cb(c.toDataURL("image/jpeg", 0.82));
-          };
-          img.src = fr.result;
-        };
-        fr.readAsDataURL(file);
-      }
-      document.getElementById("avatarInput").onchange = (e) => resizeImg(e.target.files?.[0], 360, (d) => { const p = readProfile(); p.avatar = d; localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); applyProfileUI(); renderPosts(); showToast("প্রোফাইল ছবি সেভ হয়েছে।"); });
-      document.getElementById("coverInput").onchange = (e) => resizeImg(e.target.files?.[0], 900, (d) => { const p = readProfile(); p.cover = d; localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); applyProfileUI(); showToast("কভার ছবি সেভ হয়েছে।"); });
-      document.getElementById("clearPhotosBtn").onclick = () => { const p = readProfile(); delete p.avatar; delete p.cover; localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); applyProfileUI(); renderPosts(); };
-      document.getElementById("saveProfBtn").onclick = () => {
-        const p = readProfile(); p.name = document.getElementById("profName").value.trim(); p.email = document.getElementById("profEmail").value.trim(); p.bio = document.getElementById("profBio").value.trim();
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); applyProfileUI(); renderPosts(); showToast("প্রোফাইল সংরক্ষিত।");
-      };
+    function applyProfileUI() {
+      const name = currentProfile.name || currentUser?.displayName || "AYNA BOOK";
+      document.getElementById("profName").value = name;
+      document.getElementById("profEmail").value = currentUser?.email || "";
+      document.getElementById("profBio").value = currentProfile.bio || "";
+      document.getElementById("feedAuthor").textContent = name;
+      const av = currentProfile.avatar ? `<img src="${currentProfile.avatar}" alt="" />` : esc((name[0]||"A").toUpperCase());
+      document.getElementById("composerAvatar").innerHTML = av;
+      document.getElementById("profileAvatarBox").innerHTML = av;
+      const cv = document.getElementById("coverPreview");
+      if (currentProfile.cover) { cv.src = currentProfile.cover; cv.style.display = "block"; }
+      else { cv.removeAttribute("src"); cv.style.display = "none"; }
+    }
 
-      /* ========== পোস্ট ফিড (⋯ মেনু + লাইক/কমেন্ট/রিঅ্যাক্ট/শেয়ার) ========== */
-      const readPosts = () => { try { return JSON.parse(localStorage.getItem(POST_KEY) || "[]"); } catch { return []; } };
-      const writePosts = (a) => localStorage.setItem(POST_KEY, JSON.stringify(a.slice(0, 120)));
-      function renderPosts() {
-        const list = readPosts(), prof = readProfile(), nm = prof.name || "AYNA BOOK";
-        const av = prof.avatar ? `<img src="${prof.avatar}" alt="" />` : esc((nm[0]||"A").toUpperCase());
-        document.getElementById("postFeed").innerHTML = list.length ? list.map((p,i) => `
+    function renderPosts() {
+      const el = document.getElementById("postFeed");
+      if (!postsList.length) { el.innerHTML = `<div class="feed-card muted">প্রথম পোস্টটি লিখুন।</div>`; return; }
+      el.innerHTML = postsList.map((p) => {
+        const isOwner = currentUser && p.authorId === currentUser.uid;
+        const av = p.authorAvatar ? `<img src="${p.authorAvatar}" alt="" />` : esc(((p.authorName||"A")[0]||"A").toUpperCase());
+        const comments = p.comments ? Object.values(p.comments) : [];
+        return `
           <article class="feed-card">
             <div class="post-head">
               <div class="avatar-circle">${av}</div>
-              <div><strong>${esc(nm)}</strong><div class="muted">${esc(p.time)} • ${esc(p.vis)}</div></div>
+              <div><strong>${esc(p.authorName || "AYNA BOOK")}</strong><div class="muted">${esc(p.time || "")} • ${esc(p.vis || "Public")}</div></div>
               <div class="menu-wrap">
-                <button type="button" class="dots-btn" data-menu="${i}">⋯</button>
-                <div class="dots-menu" id="pm-${i}">
-                  <button type="button" data-edit="${i}">এডিট / সংশোধন</button>
-                  <button type="button" data-copy="${i}">লিংক কপি</button>
-                  <button type="button" class="danger" data-del="${i}">ডিলেট</button>
+                <button type="button" class="dots-btn" data-menu="${p.id}">⋯</button>
+                <div class="dots-menu" id="pm-${p.id}">
+                  ${isOwner ? `<button type="button" data-edit="${p.id}">এডিট / সংশোধন</button>` : ""}
+                  <button type="button" data-copy="${p.id}">লিংক কপি</button>
+                  ${isOwner ? `<button type="button" class="danger" data-del="${p.id}">ডিলেট</button>` : ""}
                 </div>
               </div>
             </div>
-            <div style="white-space:pre-wrap;">${esc(p.text)}</div>
-            <div class="muted">${p.reaction||""} ${toBn(p.likes||0)} লাইক • ${toBn((p.comments||[]).length)} কমেন্ট</div>
+            <div style="white-space:pre-wrap;">${esc(p.text || "")}</div>
+            <div class="muted">${p.reaction||""} ${toBn(p.likes||0)} লাইক • ${toBn(comments.length)} কমেন্ট</div>
             <div class="card-actions">
-              <button type="button" class="btn" data-like="${i}">👍 লাইক</button>
-              <button type="button" class="btn" data-cbox="${i}">💬 কমেন্ট</button>
-              <button type="button" class="btn" data-react="${i}">${p.reaction||"😊"} রিঅ্যাক্ট</button>
-              <button type="button" class="btn" data-copy="${i}">↗ শেয়ার</button>
+              <button type="button" class="btn" data-like="${p.id}">👍 লাইক</button>
+              <button type="button" class="btn" data-cbox="${p.id}">💬 কমেন্ট</button>
+              <button type="button" class="btn" data-react="${p.id}">${p.reaction||"😊"} রিঅ্যাক্ট</button>
+              <button type="button" class="btn" data-copy="${p.id}">↗ শেয়ার</button>
             </div>
           </article>
-        `).join("") : `<div class="feed-card muted">প্রথম পোস্টটি লিখুন।</div>`;
+        `;
+      }).join("");
+    }
+
+    document.getElementById("postForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const ta = document.getElementById("postText");
+      const text = ta.value.trim();
+      if (!text) return;
+      await push(ref(db, "posts"), {
+        authorId: currentUser.uid,
+        authorName: currentProfile.name || currentUser.displayName || "AYNA BOOK",
+        authorAvatar: currentProfile.avatar || "",
+        text,
+        vis: document.getElementById("postVis").value,
+        time: new Date().toLocaleString("bn-BD"),
+        likes: 0,
+        createdAt: Date.now()
+      });
+      ta.value = "";
+      showToast("Firebase-এ পোস্ট প্রকাশিত।");
+    };
+
+    document.getElementById("postFeed").onclick = async (e) => {
+      const t = e.target;
+      const mb = t.closest("[data-menu]");
+      if (mb) { document.getElementById(`pm-${mb.dataset.menu}`)?.classList.toggle("open"); return; }
+      const dl = t.closest("[data-del]");
+      if (dl && currentUser) { await remove(ref(db, `posts/${dl.dataset.del}`)); showToast("ডিলেট হয়েছে।"); return; }
+      const ed = t.closest("[data-edit]");
+      if (ed && currentUser) {
+        const p = postsList.find((x) => x.id === ed.dataset.edit);
+        const next = prompt("পোস্ট সংশোধন করুন:", p?.text || "");
+        if (next?.trim()) { await update(ref(db, `posts/${ed.dataset.edit}`), { text: next.trim() }); showToast("সংশোধন হয়েছে।"); }
+        return;
       }
-      document.getElementById("postForm").onsubmit = (e) => {
-        e.preventDefault(); const t = document.getElementById("postText"); if (!t.value.trim()) return;
-        const l = readPosts(); l.unshift({ text: t.value.trim(), vis: document.getElementById("postVis").value, time: new Date().toLocaleString("bn-BD"), likes: 0, comments: [] });
-        writePosts(l); t.value = ""; renderPosts(); showToast("পোস্ট প্রকাশিত।");
-      };
-      document.getElementById("postFeed").onclick = (e) => {
-        const l = readPosts(), t = e.target;
-        const mb = t.closest("[data-menu]"); if (mb) { document.getElementById(`pm-${mb.dataset.menu}`)?.classList.toggle("open"); return; }
-        const dl = t.closest("[data-del]"); if (dl) { l.splice(Number(dl.dataset.del),1); writePosts(l); renderPosts(); return; }
-        const ed = t.closest("[data-edit]"); if (ed) { const i = Number(ed.dataset.edit); const n = prompt("সংশোধন করুন:", l[i].text); if (n?.trim()) { l[i].text = n.trim(); writePosts(l); renderPosts(); } return; }
-        const lk = t.closest("[data-like]"); if (lk) { const p = l[Number(lk.dataset.like)]; p.likes = (p.likes||0)+1; writePosts(l); renderPosts(); return; }
-        const rb = t.closest("[data-react]"); if (rb) { const p = l[Number(rb.dataset.react)]; const idx = REACTIONS.indexOf(p.reaction); p.reaction = REACTIONS[(idx+1)%REACTIONS.length]; writePosts(l); renderPosts(); return; }
-        const cb = t.closest("[data-cbox]"); if (cb) { const i = Number(cb.dataset.cbox); const n = prompt("কমেন্ট লিখুন:"); if (n?.trim()) { l[i].comments = l[i].comments||[]; l[i].comments.push(n.trim()); writePosts(l); renderPosts(); } return; }
-        const cp = t.closest("[data-copy]"); if (cp) { navigator.clipboard?.writeText(location.href).catch(()=>{}); showToast("লিংক কপি হয়েছে।"); }
-      };
-
-      /* ========== বাজার ========== */
-      const GROUPS = {
-        daily: ["মুদি বাজার","কৃষি বাজার","বিশ্ববাজার","কসমেটিক বাজার"],
-        industrial: ["শিল্পকারখানা বাজার","মেশিনারি বাজার","কাঁচামাল বাজার","পাইকারি বাজার","খুচরা বাজার","ব্যবসায়িক সরঞ্জাম বাজার"],
-        modern: ["জমি ও প্লট বাজার","বাড়ি ও ফ্ল্যাট বাজার","ডিজিটাল পণ্য বাজার","পুরোনো ও ব্যবহৃত পণ্য বাজার","আন্তর্জাতিক গ্লোবাল বাজার"]
-      };
-      const DEF_PRICES = {
-        "মুদি বাজার": [["মিনিকেট চাল (৫ কেজি)","৳৩৭০"],["সয়াবিন তেল (১ লিটার)","৳১৭৬"],["মসুর ডাল (১ কেজি)","৳১২২"],["চিনি (১ কেজি)","৳১৩২"]],
-        "কৃষি বাজার": [["দেশি আলু (১ কেজি)","৳৫৭"],["রুই মাছ (১ কেজি)","৳৩৪৫"],["ডিম (ডজন)","৳১৫০"],["গরুর মাংস (১ কেজি)","৳৭৬০"]],
-        "বিশ্ববাজার": [["২২K স্বর্ণ (রেফারেন্স)","৳১,৩৮,৪১১"],["USD/BDT","৳১২০"],["GBP/BDT","৳১৫৭"],["SAR/BDT","৳৩২"]],
-        "কসমেটিক বাজার": [["সানস্ক্রিন","৳৬৭২"],["ফেসওয়াশ","৳৩২৪"],["সিরাম","৳৮৯০"],["টোনার","৳৬৮০"]],
-        "শিল্পকারখানা বাজার": [["রেডি শেড/বর্গফুট","৳৪,২০০"],["জেনারেটর (২৫০ KVA)","৳৩৮,৫০,০০০"],["বয়লার ইউনিট","৳২৪,০০,০০০"],["ETP প্ল্যান্ট","৳৫২,০০,০০০"]],
-        "মেশিনারি বাজার": [["CNC রাউটার","৳১৪,৫০,০০০"],["লেজার কাটিং","৳২৯,৫০,০০০"],["প্যাকিং মেশিন","৳৬,৮০,০০০"],["এয়ার কম্প্রেসার","৳১,১৫,০০০"]],
-        "কাঁচামাল বাজার": [["এমএস রড (টন)","৳৮৮,৫০০"],["সিমেন্ট (ব্যাগ)","৳৫৪০"],["কপার কয়েল (কেজি)","৳১,৪২০"],["কটন ইয়ার্ন (কেজি)","৳৫২০"]],
-        "পাইকারি বাজার": [["চাল বস্তা (৫০ কেজি)","৳৩,৪৫০"],["আটা বস্তা (৫০ কেজি)","৳২,৬৫০"],["সয়াবিন ড্রাম","৳৩৪,৮০০"],["মসলা কার্টন","৳৪,২০০"]],
-        "খুচরা বাজার": [["গ্রোসারি বাস্কেট","৳১,২৫০"],["মিনি প্যাক তেল","৳৯৫"],["টুথপেস্ট","৳১১০"],["সাবান বার","৳৬৫"]],
-        "ব্যবসায়িক সরঞ্জাম বাজার": [["POS টার্মিনাল","৳৩৪,০০০"],["বারকোড স্ক্যানার","৳৬,৮০০"],["ওয়েট স্কেল","৳৯,৫০০"],["CCTV কিট","৳২৯,৫০০"]],
-        "জমি ও প্লট বাজার": [["আবাসিক প্লট/কাঠা","৳২৮,৫০,০০০"],["বাণিজ্যিক প্লট/কাঠা","৳৫৪,০০,০০০"]],
-        "বাড়ি ও ফ্ল্যাট বাজার": [["১৫০০ sq.ft ফ্ল্যাট","৳১,১৮,০০,০০০"],["২২০০ sq.ft ফ্ল্যাট","৳১,৯৫,০০,০০০"]],
-        "ডিজিটাল পণ্য বাজার": [["টেমপ্লেট বান্ডেল","৳২,৪০০"],["ই-বুক","৳৯৫০"]],
-        "পুরোনো ও ব্যবহৃত পণ্য বাজার": [["ল্যাপটপ","৳৩২,০০০"],["স্মার্টফোন","৳১৮,৫০০"],["ফ্রিজ","৳১৬,০০০"],["বাইক","৳১,১৫,০০০"]],
-        "আন্তর্জাতিক গ্লোবাল বাজার": [["গোল্ড স্পট/oz","$২,৬৫০"],["ব্রেন্ট ক্রুড","$৮২"]]
-      };
-      const readPrices = () => { try { return JSON.parse(localStorage.getItem(PRICE_KEY) || "null") || JSON.parse(JSON.stringify(DEF_PRICES)); } catch { return JSON.parse(JSON.stringify(DEF_PRICES)); } };
-      let mGrp = "daily", mSub = "মুদি বাজার", mQ = "";
-      function renderMarket() {
-        const subs = GROUPS[mGrp]; if (!subs.includes(mSub)) mSub = subs[0];
-        document.getElementById("marketSubTabs").innerHTML = subs.map((s) => `<button type="button" class="${s===mSub?"gold-3d":"btn"}" style="min-height:36px;padding:0 10px;font-size:11px;" data-ms="${esc(s)}">${esc(s)}</button>`).join("");
-        const rows = (readPrices()[mSub]||[]).filter(([n,p]) => !mQ || `${n} ${p}`.toLowerCase().includes(mQ.toLowerCase()));
-        document.getElementById("marketStamp").textContent = `${mSub} • দৈনিক রেফারেন্স মূল্যতালিকা • ${toBn(rows.length)}টি আইটেম`;
-        document.getElementById("marketGrid").innerHTML = rows.map(([n,p]) => `<div class="m-card"><div class="sq-badge">৳</div><strong>${esc(n)}</strong><div class="price">${esc(p)}</div></div>`).join("");
+      const lk = t.closest("[data-like]");
+      if (lk) {
+        const p = postsList.find((x) => x.id === lk.dataset.like);
+        await update(ref(db, `posts/${lk.dataset.like}`), { likes: (p?.likes || 0) + 1 });
+        return;
       }
-      document.getElementById("marketGroupTabs").onclick = (e) => { const b = e.target.closest("[data-mgroup]"); if (!b) return; mGrp = b.dataset.mgroup; mSub = GROUPS[mGrp][0]; renderMarket(); };
-      document.getElementById("marketSubTabs").onclick = (e) => { const b = e.target.closest("[data-ms]"); if (!b) return; mSub = b.dataset.ms; renderMarket(); };
-      document.getElementById("marketSearch").oninput = (e) => { mQ = e.target.value.trim(); renderMarket(); };
-      document.getElementById("updatePriceBtn").onclick = () => { const f = document.getElementById("priceEditorForm"); f.style.display = f.style.display==="none"?"grid":"none"; };
-      document.getElementById("priceEditorForm").onsubmit = (e) => {
-        e.preventDefault(); const n = document.getElementById("priceItemName").value.trim(), v = document.getElementById("priceItemVal").value.trim();
-        const c = readPrices(); c[mSub] = c[mSub]||[]; c[mSub].unshift([n,v]); localStorage.setItem(PRICE_KEY, JSON.stringify(c)); e.target.reset(); renderMarket(); showToast("দাম আপডেট হয়েছে।");
-      };
-      document.getElementById("resetPriceBtn").onclick = () => { localStorage.removeItem(PRICE_KEY); renderMarket(); showToast("ডিফল্ট দাম রিসেট হয়েছে।"); };
-
-      /* ========== রেডিও ও টিভি (সংশোধিত স্ট্রিম লজিক) ========== */
-      const tvEl = document.getElementById("tvPlayer"), radEl = document.getElementById("radioPlayer"), stEl = document.getElementById("tvStatus");
-      let hls = null;
-      const loadHls = () => new Promise((r) => { if (window.Hls) return r(window.Hls); const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1"; s.onload = () => r(window.Hls||null); s.onerror = () => r(null); document.head.appendChild(s); });
-      async function playMedia(el, url, label) {
-        tvEl.pause(); radEl.pause(); el.muted = false;
-        stEl.textContent = `লোড হচ্ছে: ${label}...`;
-        if (hls) { hls.destroy(); hls = null; }
-        if (/\.m3u8(\?|$)/i.test(url) && !el.canPlayType("application/vnd.apple.mpegurl")) {
-          const Hls = await loadHls();
-          if (Hls?.isSupported()) {
-            hls = new Hls({ enableWorker: true }); hls.loadSource(url); hls.attachMedia(el);
-            hls.on(Hls.Events.MANIFEST_PARSED, () => el.play().then(() => { stEl.textContent = `চালু: ${label}`; }).catch(() => { stEl.textContent = "প্লে বাটনে আবার চাপুন।"; }));
-            hls.on(Hls.Events.ERROR, () => { stEl.textContent = "এই লিংকে স্ট্রিম পাওয়া যায়নি (CORS বা অফলাইন)।"; });
-            return;
-          }
-        }
-        el.src = url;
-        el.play().then(() => { stEl.textContent = `চালু: ${label}`; }).catch((err) => { stEl.textContent = `চালু হয়নি (${err?.name || "CORS/নেটওয়ার্ক"})। অন্য লিংক চেষ্টা করুন।`; });
+      const rb = t.closest("[data-react]");
+      if (rb) {
+        const p = postsList.find((x) => x.id === rb.dataset.react);
+        const next = REACTIONS[(REACTIONS.indexOf(p?.reaction) + 1) % REACTIONS.length];
+        await update(ref(db, `posts/${rb.dataset.react}`), { reaction: next });
+        return;
       }
-      const CH = [
-        { name: "বাংলা রেডিও (লাইভ)", url: "https://stream.zeno.fm/0r0xa792kwzuv", type: "audio" },
-        { name: "টিভি HLS টেস্ট", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", type: "video" },
-        { name: "ভিডিও MP4 টেস্ট", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", type: "video" }
-      ];
-      document.getElementById("tvList").innerHTML = CH.map((c) => `<button type="button" class="gold-3d" style="min-height:42px;font-size:12px;" data-u="${c.url}" data-t="${c.type}" data-n="${esc(c.name)}">${esc(c.name)}</button>`).join("");
-      document.getElementById("tvList").onclick = (e) => { const b = e.target.closest("[data-u]"); if (!b) return; playMedia(b.dataset.t==="audio"?radEl:tvEl, b.dataset.u, b.dataset.n); };
-      document.getElementById("radioPlayBtn").onclick = () => playMedia(radEl, CH[0].url, CH[0].name);
-      document.getElementById("tvDemoBtn").onclick = () => playMedia(tvEl, CH[2].url, CH[2].name);
-      document.getElementById("beepTestBtn").onclick = () => { const AC = window.AudioContext||window.webkitAudioContext; if (!AC) return; const c=new AC(),o=c.createOscillator(),g=c.createGain(); o.frequency.value=784; g.gain.value=0.18; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.25); stEl.textContent="সাউন্ড টেস্ট বাজছে।"; };
-      document.getElementById("unmuteBtn").onclick = () => { tvEl.muted=false; radEl.muted=false; stEl.textContent="Unmute সম্পন্ন।"; };
-      document.getElementById("customPlayBtn").onclick = () => { const u = document.getElementById("customStreamInput").value.trim(); if (u) playMedia(/\.(mp3|aac|ogg|wav)(\?|$)/i.test(u)?radEl:tvEl, u, "কাস্টম লিংক"); };
-
-      /* ========== মিডিয়া ও ফাইল ========== */
-      const readMedia = () => { try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; } };
-      function renderMedia() {
-        document.getElementById("mediaFeed").innerHTML = readMedia().map((m,i) => `
-          <div class="feed-card">
-            <div class="post-head"><strong>${esc(m.title)}</strong><button type="button" class="btn btn-danger md" data-i="${i}" style="margin-left:auto;">🗑️</button></div>
-            ${m.dataUrl?.startsWith("data:image/") ? `<img src="${m.dataUrl}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;" />` : ""}
-            ${m.tech ? `<pre style="margin:0;overflow:auto;font-size:12px;">${esc(m.tech)}</pre>` : ""}
-          </div>
-        `).join("") || `<div class="feed-card muted">এখনো কোনো ফাইল নেই।</div>`;
+      const cb = t.closest("[data-cbox]");
+      if (cb && currentUser) {
+        const txt = prompt("কমেন্ট লিখুন:");
+        if (txt?.trim()) await push(ref(db, `posts/${cb.dataset.cbox}/comments`), { by: currentProfile.name || "User", text: txt.trim() });
+        return;
       }
-      document.getElementById("mediaFeed").onclick = (e) => { const b = e.target.closest(".md"); if (!b) return; const l = readMedia(); l.splice(Number(b.dataset.i),1); localStorage.setItem(MEDIA_KEY,JSON.stringify(l)); renderMedia(); };
-      document.getElementById("mediaForm").onsubmit = (e) => {
-        e.preventDefault(); const title = document.getElementById("mediaTitle").value.trim();
-        const f = document.getElementById("mediaFile").files[0], tf = document.getElementById("techFile").files[0];
-        const save = (dataUrl, tech) => { const l = readMedia(); l.unshift({ title, dataUrl: dataUrl?.length<1600000?dataUrl:"", tech }); localStorage.setItem(MEDIA_KEY,JSON.stringify(l.slice(0,15))); e.target.reset(); renderMedia(); showToast("ফাইল যুক্ত হয়েছে।"); };
-        if (f && f.type!=="image/svg+xml") { const fr = new FileReader(); fr.onload = () => save(String(fr.result||""), ""); fr.readAsDataURL(f); }
-        else if (tf) { const fr = new FileReader(); fr.onload = () => save("", String(fr.result||"").slice(0,3000)); fr.readAsText(tf); }
-        else save("", "");
+      if (t.closest("[data-copy]")) { navigator.clipboard?.writeText(location.href).catch(()=>{}); showToast("লিংক কপি হয়েছে।"); }
+    };
+
+    function resizeImg(file, max, cb) {
+      if (!file || !file.type.startsWith("image/") || file.type === "image/svg+xml") return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const s = Math.min(1, max / Math.max(img.width, img.height));
+          c.width = Math.max(1, Math.round(img.width*s)); c.height = Math.max(1, Math.round(img.height*s));
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          cb(c.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = fr.result;
       };
+      fr.readAsDataURL(file);
+    }
+    document.getElementById("avatarInput").onchange = (e) => resizeImg(e.target.files?.[0], 300, async (d) => {
+      if (!currentUser) return;
+      currentProfile.avatar = d;
+      await update(ref(db, `users/${currentUser.uid}/profile`), { avatar: d });
+      applyProfileUI(); showToast("প্রোফাইল ছবি সেভ হয়েছে।");
+    });
+    document.getElementById("coverInput").onchange = (e) => resizeImg(e.target.files?.[0], 800, async (d) => {
+      if (!currentUser) return;
+      currentProfile.cover = d;
+      await update(ref(db, `users/${currentUser.uid}/profile`), { cover: d });
+      applyProfileUI(); showToast("কভার ছবি সেভ হয়েছে।");
+    });
+    document.getElementById("clearPhotosBtn").onclick = async () => {
+      if (!currentUser) return;
+      currentProfile.avatar = ""; currentProfile.cover = "";
+      await update(ref(db, `users/${currentUser.uid}/profile`), { avatar: "", cover: "" });
+      applyProfileUI();
+    };
+    document.getElementById("saveProfBtn").onclick = async () => {
+      if (!currentUser) return;
+      currentProfile.name = document.getElementById("profName").value.trim();
+      currentProfile.bio = document.getElementById("profBio").value.trim();
+      await update(ref(db, `users/${currentUser.uid}/profile`), { name: currentProfile.name, bio: currentProfile.bio });
+      applyProfileUI(); showToast("প্রোফাইল সংরক্ষিত।");
+    };
 
-      /* ========== কল / SOS / ব্যাকআপ ========== */
-      let cs = null;
-      async function callStart(v) { if (!navigator.mediaDevices?.getUserMedia) return; try { cs = await navigator.mediaDevices.getUserMedia({ audio: true, video: v }); document.getElementById("callPreview").srcObject = v?cs:null; document.getElementById("toolsStatus").textContent = v?"ভিডিও কল সক্রিয়":"ভয়েস কল সক্রিয়"; } catch { document.getElementById("toolsStatus").textContent = "মাইক/ক্যামেরা অনুমতি দিন।"; } }
-      document.getElementById("voiceCallBtn").onclick = () => callStart(false);
-      document.getElementById("videoCallBtn").onclick = () => callStart(true);
-      document.getElementById("endCallBtn").onclick = () => { if (cs) cs.getTracks().forEach((t)=>t.stop()); document.getElementById("callPreview").srcObject=null; document.getElementById("toolsStatus").textContent="কল শেষ।"; };
-      document.getElementById("sosBtn").onclick = () => { const l = readPosts(); l.unshift({ text: `🚨 SOS জরুরি সংকেত (${new Date().toLocaleTimeString("bn-BD")})`, vis:"Public", time:new Date().toLocaleString("bn-BD"), likes:0, comments:[] }); writePosts(l); renderPosts(); jumpTo(0); showToast("SOS পাঠানো হয়েছে।"); };
-      document.getElementById("backupAllBtn").onclick = () => { const b = new Blob([JSON.stringify({ profile: readProfile(), posts: readPosts(), media: readMedia(), prices: readPrices() }, null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href=u; a.download="ayna-backup.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); };
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (!user) {
+        document.getElementById("aynaShell").classList.add("locked");
+        document.getElementById("authGate").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("aynaShell").classList.remove("locked");
 
-      // শুরুতে সেশন চেক: লগইন না থাকলে Auth Gate দেখাবে
-      renderMarket();
-      renderMedia();
-      const s = readSession();
-      if (s) openApp(s);
-    })();
+      onValue(ref(db, `users/${user.uid}/profile`), (snap) => {
+        const val = snap.val() || {};
+        currentProfile = { name: val.name || user.displayName || "AYNA BOOK", email: user.email || "", bio: val.bio || "", avatar: val.avatar || "", cover: val.cover || "" };
+        applyProfileUI();
+      });
+
+      onValue(ref(db, "posts"), (snap) => {
+        const raw = snap.val() || {};
+        postsList = Object.entries(raw).map(([id, v]) => ({ id, ...v })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+        renderPosts();
+      });
+    });
+
+    // বাজার, রেডিও ও টিভি
+    const GROUPS = {
+      daily: ["মুদি বাজার","কৃষি বাজার","বিশ্ববাজার","কসমেটিক বাজার"],
+      industrial: ["শিল্পকারখানা বাজার","মেশিনারি বাজার","কাঁচামাল বাজার","পাইকারি বাজার","খুচরা বাজার","ব্যবসায়িক সরঞ্জাম বাজার"],
+      modern: ["জমি ও প্লট বাজার","বাড়ি ও ফ্ল্যাট বাজার","ডিজিটাল পণ্য বাজার","পুরোনো ও ব্যবহৃত পণ্য বাজার","আন্তর্জাতিক গ্লোবাল বাজার"]
+    };
+    const DEF_PRICES = {
+      "মুদি বাজার": [["মিনিকেট চাল (৫ কেজি)","৳৩৭০"],["সয়াবিন তেল (১ লিটার)","৳১৭৬"],["মসুর ডাল (১ কেজি)","৳১২২"],["চিনি (১ কেজি)","৳১৩২"]],
+      "কৃষি বাজার": [["দেশি আলু (১ কেজি)","৳৫৭"],["রুই মাছ (১ কেজি)","৳৩৪৫"],["ডিম (ডজন)","৳১৫০"],["গরুর মাংস (১ কেজি)","৳৭৬০"]],
+      "বিশ্ববাজার": [["২২K স্বর্ণ (রেফারেন্স)","৳১,৩৮,৪১১"],["USD/BDT","৳১২০"],["GBP/BDT","৳১৫৭"],["SAR/BDT","৳৩২"]],
+      "কসমেটিক বাজার": [["সানস্ক্রিন","৳৬৭২"],["ফেসওয়াশ","৳৩২৪"],["সিরাম","৳৮৯০"],["টোনার","৳৬৮০"]],
+      "শিল্পকারখানা বাজার": [["রেডি শেড/বর্গফুট","৳৪,২০০"],["জেনারেটর (২৫০ KVA)","৳৩৮,৫০,০০০"],["বয়লার ইউনিট","৳২৪,০০,০০০"],["ETP প্ল্যান্ট","৳৫২,০০,০০০"]],
+      "মেশিনারি বাজার": [["CNC রাউটার","৳১৪,৫০,০০০"],["লেজার কাটিং","৳২৯,৫০,০০০"],["প্যাকিং মেশিন","৳৬,৮০,০০০"],["এয়ার কম্প্রেসার","৳১,১৫,০০০"]],
+      "কাঁচামাল বাজার": [["এমএস রড (টন)","৳৮৮,৫০০"],["সিমেন্ট (ব্যাগ)","৳৫৪০"],["কপার কয়েল (কেজি)","৳১,৪২০"],["কটন ইয়ার্ন (কেজি)","৳৫২০"]],
+      "পাইকারি বাজার": [["চাল বস্তা (৫০ কেজি)","৳৩,৪৫০"],["আটা বস্তা (৫০ কেজি)","৳২,৬৫০"],["সয়াবিন ড্রাম","৳৩৪,৮০০"],["মসলা কার্টন","৳৪,২০০"]],
+      "খুচরা বাজার": [["গ্রোসারি বাস্কেট","৳১,২৫০"],["মিনি প্যাক তেল","৳৯৫"],["টুথপেস্ট","৳১১০"],["সাবান বার","৳৬৫"]],
+      "ব্যবসায়িক সরঞ্জাম বাজার": [["POS টার্মিনাল","৳৩৪,০০০"],["বারকোড স্ক্যানার","৳৬,৮০০"],["ওয়েট স্কেল","৳৯,৫০০"],["CCTV কিট","৳২৯,৫০০"]],
+      "জমি ও প্লট বাজার": [["আবাসিক প্লট/কাঠা","৳২৮,৫০,০০০"],["বাণিজ্যিক প্লট/কাঠা","৳৫৪,০০,০০০"]],
+      "বাড়ি ও ফ্ল্যাট বাজার": [["১৫০০ sq.ft ফ্ল্যাট","৳১,১৮,০০,০০০"],["২২০০ sq.ft ফ্ল্যাট","৳১,৯৫,০০,০০০"]],
+      "ডিজিটাল পণ্য বাজার": [["টেমপ্লেট বান্ডেল","৳২,৪০০"],["ই-বুক","৳৯৫০"]],
+      "পুরোনো ও ব্যবহৃত পণ্য বাজার": [["ল্যাপটপ","৳৩২,০০০"],["স্মার্টফোন","৳১৮,৫০০"],["ফ্রিজ","৳১৬,০০০"],["বাইক","৳১,১৫,০০০"]],
+      "আন্তর্জাতিক গ্লোবাল বাজার": [["গোল্ড স্পট/oz","$২,৬৫০"],["ব্রেন্ট ক্রুড","$৮২"]]
+    };
+    const readPrices = () => { try { return JSON.parse(localStorage.getItem(PRICE_KEY) || "null") || JSON.parse(JSON.stringify(DEF_PRICES)); } catch { return JSON.parse(JSON.stringify(DEF_PRICES)); } };
+    let mGrp = "daily", mSub = "মুদি বাজার", mQ = "";
+    function renderMarket() {
+      const subs = GROUPS[mGrp]; if (!subs.includes(mSub)) mSub = subs[0];
+      document.getElementById("marketSubTabs").innerHTML = subs.map((s) => `<button type="button" class="${s===mSub?"gold-3d":"btn"}" style="min-height:36px;padding:0 10px;font-size:11px;" data-ms="${esc(s)}">${esc(s)}</button>`).join("");
+      const rows = (readPrices()[mSub]||[]).filter(([n,p]) => !mQ || `${n} ${p}`.toLowerCase().includes(mQ.toLowerCase()));
+      document.getElementById("marketStamp").textContent = `${mSub} • দৈনিক রেফারেন্স মূল্যতালিকা • ${toBn(rows.length)}টি আইটেম`;
+      document.getElementById("marketGrid").innerHTML = rows.map(([n,p]) => `<div class="m-card"><div class="sq-badge">৳</div><strong>${esc(n)}</strong><div class="price">${esc(p)}</div></div>`).join("");
+    }
+    document.getElementById("marketGroupTabs").onclick = (e) => { const b = e.target.closest("[data-mgroup]"); if (!b) return; mGrp = b.dataset.mgroup; mSub = GROUPS[mGrp][0]; renderMarket(); };
+    document.getElementById("marketSubTabs").onclick = (e) => { const b = e.target.closest("[data-ms]"); if (!b) return; mSub = b.dataset.ms; renderMarket(); };
+    document.getElementById("marketSearch").oninput = (e) => { mQ = e.target.value.trim(); renderMarket(); };
+    document.getElementById("updatePriceBtn").onclick = () => { const f = document.getElementById("priceEditorForm"); f.style.display = f.style.display==="none"?"grid":"none"; };
+    document.getElementById("priceEditorForm").onsubmit = (e) => {
+      e.preventDefault(); const n = document.getElementById("priceItemName").value.trim(), v = document.getElementById("priceItemVal").value.trim();
+      const c = readPrices(); c[mSub] = c[mSub]||[]; c[mSub].unshift([n,v]); localStorage.setItem(PRICE_KEY, JSON.stringify(c)); e.target.reset(); renderMarket(); showToast("দাম আপডেট হয়েছে।");
+    };
+    document.getElementById("resetPriceBtn").onclick = () => { localStorage.removeItem(PRICE_KEY); renderMarket(); showToast("ডিফল্ট দাম রিসেট হয়েছে।"); };
+
+    const tvEl = document.getElementById("tvPlayer"), radEl = document.getElementById("radioPlayer"), stEl = document.getElementById("tvStatus");
+    let hls = null;
+    const loadHls = () => new Promise((r) => { if (window.Hls) return r(window.Hls); const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1"; s.onload = () => r(window.Hls||null); s.onerror = () => r(null); document.head.appendChild(s); });
+    async function playMedia(el, url, label) {
+      tvEl.pause(); radEl.pause(); el.muted = false; stEl.textContent = `লোড হচ্ছে: ${label}...`;
+      if (hls) { hls.destroy(); hls = null; }
+      if (/\.m3u8(\?|$)/i.test(url) && !el.canPlayType("application/vnd.apple.mpegurl")) {
+        const Hls = await loadHls();
+        if (Hls?.isSupported()) { hls = new Hls({ enableWorker: true }); hls.loadSource(url); hls.attachMedia(el); hls.on(Hls.Events.MANIFEST_PARSED, () => el.play().then(()=>{stEl.textContent=`চালু: ${label}`;}).catch(()=>{})); return; }
+      }
+      el.src = url; el.play().then(()=>{stEl.textContent=`চালু: ${label}`;}).catch((err)=>{stEl.textContent=`ত্রুটি (${err?.name||"CORS/নেটওয়ার্ক"})`;});
+    }
+    const CH = [
+      { name: "বাংলা রেডিও (লাইভ)", url: "https://stream.zeno.fm/0r0xa792kwzuv", type: "audio" },
+      { name: "টিভি HLS টেস্ট", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", type: "video" },
+      { name: "ভিডিও MP4 টেস্ট", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", type: "video" }
+    ];
+    document.getElementById("tvList").innerHTML = CH.map((c) => `<button type="button" class="gold-3d" style="min-height:42px;font-size:12px;" data-u="${c.url}" data-t="${c.type}" data-n="${esc(c.name)}">${esc(c.name)}</button>`).join("");
+    document.getElementById("tvList").onclick = (e) => { const b = e.target.closest("[data-u]"); if (!b) return; playMedia(b.dataset.t==="audio"?radEl:tvEl, b.dataset.u, b.dataset.n); };
+    document.getElementById("radioPlayBtn").onclick = () => playMedia(radEl, CH[0].url, CH[0].name);
+    document.getElementById("tvDemoBtn").onclick = () => playMedia(tvEl, CH[2].url, CH[2].name);
+    document.getElementById("beepTestBtn").onclick = () => { const AC = window.AudioContext||window.webkitAudioContext; if (!AC) return; const c=new AC(),o=c.createOscillator(),g=c.createGain(); o.frequency.value=784; g.gain.value=0.18; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.25); stEl.textContent="সাউন্ড টেস্ট বাজছে।"; };
+    document.getElementById("unmuteBtn").onclick = () => { tvEl.muted=false; radEl.muted=false; stEl.textContent="Unmute সম্পন্ন।"; };
+    document.getElementById("customPlayBtn").onclick = () => { const u = document.getElementById("customStreamInput").value.trim(); if (u) playMedia(/\.(mp3|aac|ogg|wav)(\?|$)/i.test(u)?radEl:tvEl, u, "কাস্টম লিংক"); };
+
+    let cs = null;
+    async function callStart(v) { if (!navigator.mediaDevices?.getUserMedia) return; try { cs = await navigator.mediaDevices.getUserMedia({ audio: true, video: v }); document.getElementById("callPreview").srcObject = v?cs:null; document.getElementById("toolsStatus").textContent = v?"ভিডিও কল সক্রিয়":"ভয়েস কল সক্রিয়"; } catch { document.getElementById("toolsStatus").textContent = "মাইক/ক্যামেরা অনুমতি দিন।"; } }
+    document.getElementById("voiceCallBtn").onclick = () => callStart(false);
+    document.getElementById("videoCallBtn").onclick = () => callStart(true);
+    document.getElementById("endCallBtn").onclick = () => { if (cs) cs.getTracks().forEach((t)=>t.stop()); document.getElementById("callPreview").srcObject=null; document.getElementById("toolsStatus").textContent="কল শেষ।"; };
+    document.getElementById("sosBtn").onclick = async () => { if (!currentUser) return; await push(ref(db, "posts"), { authorId: currentUser.uid, authorName: currentProfile.name || "AYNA BOOK", text: `🚨 SOS জরুরি সংকেত (${new Date().toLocaleTimeString("bn-BD")})`, vis:"Public", time:new Date().toLocaleString("bn-BD"), likes:0, createdAt:Date.now() }); jumpTo(0); showToast("SOS পাঠানো হয়েছে।"); };
+    document.getElementById("backupAllBtn").onclick = () => { const b = new Blob([JSON.stringify({ profile: currentProfile, posts: postsList, prices: readPrices() }, null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href=u; a.download="ayna-backup.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); };
+
+    const updateOnline = () => { document.getElementById("onlinePill").textContent = navigator.onLine ? "ONLINE" : "OFFLINE"; };
+    window.addEventListener("online", updateOnline); window.addEventListener("offline", updateOnline);
+    updateOnline();
+    renderMarket();
   </script>
 </body>
 </html>
