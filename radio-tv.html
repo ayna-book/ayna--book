@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK — রেডিও ও ৩০০ লাইভ টিভি</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .tv-frameless-wrap { position: relative; width: 100%; background: #000; overflow: hidden; }
+    .tv-frameless-wrap video { width: 100%; height: 56vh; min-height: 260px; object-fit: cover; display: block; border: 0; }
+    .tv-frameless-wrap:fullscreen video { width: 100vw; height: 100vh; object-fit: contain; }
+    .tv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="btn-3d btn-gold-3d mini-3d-btn" href="./index.html">🏠 হোম</a>
+      <strong>রেডিও ও ৩০০ লাইভ টিভি</strong>
+      <button type="button" class="btn-3d btn-cyan-3d mini-3d-btn" id="tvFsBtn">⛶ ফুলস্ক্রিন</button>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:12px;">
+    <div class="tv-frameless-wrap" id="tvStage">
+      <video id="satTvPlayer" controls autoplay playsinline preload="none"></video>
+    </div>
+
+    <div class="panel-3d" style="margin-top:12px;">
+      <div class="section-head">
+        <span class="badge-3d" id="tvStatus">এশিয়া চ্যানেল প্রস্তুত</span>
+        <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="playRadioBtn">📻 লাইভ রেডিও</button>
+      </div>
+      <audio id="radioPlayer" controls preload="none" style="width:100%; margin:8px 0;"></audio>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <input type="search" id="tvSearch" placeholder="চ্যানেল খুঁজুন..." style="flex:1; min-width:180px;" />
+        <input type="text" id="customStreamUrl" placeholder="কাস্টম M3U8/MP4 লিংক..." style="flex:1; min-width:180px;" />
+        <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="playCustomBtn">▶ চালু</button>
+      </div>
+      <div class="tv-grid" id="tvGrid"></div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin:14px 0;">
+      <button type="button" class="btn-3d mini-3d-btn" id="prevPageBtn" style="flex:1;">⬅ আগের পাতা</button>
+      <button type="button" class="btn-3d btn-gold-3d mini-3d-btn" id="nextPageBtn" style="flex:1;">পরের পাতা ➡</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireAuthGate, bindPageSwipe, buildAsiaPriority300TV } from "./ayna-core-pages.js";
+    import { aynaSoundBus } from "./ayna-universal-sound-bus.js";
+
+    requireAuthGate();
+    const swipe = bindPageSwipe("radio-tv");
+    document.getElementById("prevPageBtn").onclick = swipe.prev;
+    document.getElementById("nextPageBtn").onclick = swipe.next;
+
+    const videoEl = document.getElementById("satTvPlayer");
+    const radioEl = document.getElementById("radioPlayer");
+    const statusEl = document.getElementById("tvStatus");
+    const tvGrid = document.getElementById("tvGrid");
+    const channels = buildAsiaPriority300TV();
+
+    videoEl.addEventListener("play", () => aynaSoundBus.attachMedia(videoEl));
+    radioEl.addEventListener("play", () => aynaSoundBus.attachMedia(radioEl));
+
+    function tune(url, label) {
+      videoEl.src = url;
+      videoEl.play().catch(() => {});
+      statusEl.textContent = `📡 ${label}`;
+    }
+
+    function render(q = "") {
+      const term = q.trim().toLowerCase();
+      const rows = channels.filter((c) => !term || `${c.id} ${c.name} ${c.beam}`.toLowerCase().includes(term)).slice(0, 60);
+      tvGrid.innerHTML = rows.map((c) => `
+        <button type="button" class="btn-3d mini-3d-btn tv-pick" data-url="${c.url}" data-name="#${c.id} ${c.name}" style="text-align:left;">
+          #${c.id} ${c.name}
+        </button>
+      `).join("");
+    }
+
+    tvGrid.addEventListener("click", (e) => {
+      const b = e.target.closest(".tv-pick");
+      if (b) tune(b.dataset.url, b.dataset.name);
+    });
+    document.getElementById("tvSearch").addEventListener("input", (e) => render(e.target.value));
+    document.getElementById("playCustomBtn").addEventListener("click", () => {
+      const u = document.getElementById("customStreamUrl").value.trim() || channels[0].url;
+      tune(u, "কাস্টম স্যাটেলাইট স্ট্রিম");
+    });
+    document.getElementById("playRadioBtn").addEventListener("click", () => {
+      radioEl.src = "https://stream.zeno.fm/0r0xa792kwzuv";
+      radioEl.play().catch(() => {});
+      statusEl.textContent = "📻 বাংলা রেডিও লাইভ";
+    });
+    document.getElementById("tvFsBtn").addEventListener("click", () => {
+      const stage = document.getElementById("tvStage");
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else stage.requestFullscreen?.().catch(() => {});
+    });
+
+    render();
+  </script>
+</body>
+</html>
