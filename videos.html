@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK — ভিডিও পাতা</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="btn-3d btn-gold-3d nav-mega-btn" href="./index.html">🏠 হোম</a>
+      <h1 class="ayna-3d-title">ভিডিও পাতা</h1>
+      <a class="btn-3d btn-cyan-3d nav-mega-btn" href="./posts.html">📝 পোস্ট</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:12px;">
+    <form class="panel-3d" id="videoForm" data-swipe-section>
+      <input type="text" id="videoTitle" placeholder="ভিডিওর শিরোনাম লিখুন..." required />
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <input type="file" id="videoFile" accept="video/*" required />
+        <button type="submit" class="btn-3d btn-gold-3d feature-action-btn">🎬 ভিডিও পোস্ট করুন</button>
+      </div>
+    </form>
+
+    <div id="videoFeed" data-swipe-section style="display:grid; gap:14px; margin-top:14px;"></div>
+  </main>
+
+  <script type="module">
+    import { requireAuthGate, loadMediaPosts, saveMediaPost } from "./ayna-core-pages.js";
+    import { aynaSoundBus } from "./ayna-universal-sound-bus.js";
+    import { initOmniSwipe } from "./js/ayna-omni-swipe.js";
+
+    requireAuthGate();
+    initOmniSwipe();
+
+    const feed = document.getElementById("videoFeed");
+
+    function renderVideos() {
+      const vids = loadMediaPosts().filter((p) => p.media?.type?.startsWith("video/"));
+      if (!vids.length) {
+        feed.innerHTML = `<div class="panel-3d muted">এখনো কোনো ভিডিও পোস্ট নেই।</div>`;
+        return;
+      }
+      feed.innerHTML = vids
+        .map(
+          (v) => `
+        <article class="post-card-3d">
+          <strong>${v.text}</strong>
+          <div class="small muted" style="margin-bottom:8px;">${v.time}</div>
+          <video class="ayna-vid" src="${v.media.dataUrl}" controls playsinline style="width:100%; max-height:360px; border-radius:12px; background:#000;"></video>
+        </article>
+      `
+        )
+        .join("");
+
+      feed.querySelectorAll(".ayna-vid").forEach((el) => {
+        el.addEventListener("play", () => aynaSoundBus.attachMedia(el), { once: true });
+      });
+    }
+
+    document.getElementById("videoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("videoTitle").value.trim();
+      const file = document.getElementById("videoFile").files[0];
+      if (!title || !file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        saveMediaPost({
+          text: title,
+          media: { name: file.name, type: file.type, dataUrl: reader.result }
+        });
+        e.target.reset();
+        renderVideos();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    renderVideos();
+  </script>
+</body>
+</html>
