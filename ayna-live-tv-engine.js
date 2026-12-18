@@ -1,3 +1,9 @@
+/* =========================================================
+   AYNA BOOK — LIVE TV ENGINE
+   File: ayna-live-tv-engine.js
+   Version: 1.3.0
+   ========================================================= */
+
 function createAynaLiveTVEngine(options = {}) {
   const PRIORITY_COUNTRIES = {
     BD: 1, BANGLADESH: 1, বাংলাদেশ: 1,
@@ -5,16 +11,17 @@ function createAynaLiveTVEngine(options = {}) {
     PK: 3, PAKISTAN: 3, পাকিস্তান: 3
   };
 
-  const DEFAULT_GLOBAL_CHANNELS = [
-    { id: "global-mux-demo", name: "Global Test HD", country: "GLOBAL", language: "EN", format: "hls", streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-    { id: "global-bbc-hls", name: "BBC World (Verify URL)", country: "GB", language: "EN", format: "hls", streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-    { id: "global-aljazeera-hls", name: "Al Jazeera (Verify URL)", country: "QA", language: "AR/EN", format: "hls", streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-  ];
+  const COUNTRY_LABELS = {
+    BD: "বাংলাদেশ (BD)",
+    IN: "ভারত (IN)",
+    PK: "পাকিস্তান (PK)",
+    GLOBAL: "বিশ্বের জনপ্রিয় (Global)"
+  };
 
   const config = {
     videoElement: options.videoElement || null,
     hlsLibrary: options.hlsLibrary || null,
-    channels: Array.isArray(options.channels) && options.channels.length ? options.channels : DEFAULT_GLOBAL_CHANNELS,
+    channels: Array.isArray(options.channels) ? options.channels : [],
     autoplay: false,
     ...options
   };
@@ -25,8 +32,16 @@ function createAynaLiveTVEngine(options = {}) {
   const listeners = new Map();
   let channels = [];
 
+  function normalizeCountry(country = "") {
+    const raw = String(country || "GLOBAL").trim().toUpperCase();
+    if (raw === "BANGLADESH" || raw === "বাংলাদেশ") return "BD";
+    if (raw === "INDIA" || raw === "ভারত") return "IN";
+    if (raw === "PAKISTAN" || raw === "পাকিস্তান") return "PK";
+    return raw || "GLOBAL";
+  }
+
   function countryRank(country = "") {
-    const key = String(country || "").trim().toUpperCase();
+    const key = normalizeCountry(country);
     return PRIORITY_COUNTRIES[key] ?? 99;
   }
 
@@ -38,10 +53,12 @@ function createAynaLiveTVEngine(options = {}) {
     if (url.protocol !== "https:") {
       throw new Error("Only HTTPS stream URLs are accepted.");
     }
+    const country = normalizeCountry(channel.country);
     return {
       id: String(channel.id || channel.name),
       name: String(channel.name),
-      country: String(channel.country || "GLOBAL").toUpperCase(),
+      country,
+      groupLabel: COUNTRY_LABELS[country] || `${country} (Global)`,
       language: String(channel.language || ""),
       streamUrl: url.href,
       format: String(channel.format || (/\.m3u8(\?|$)/i.test(url.href) ? "hls" : "auto"))
@@ -135,10 +152,6 @@ function createAynaLiveTVEngine(options = {}) {
           }
         }
       });
-    } else if (isHls && video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = channel.streamUrl;
-      await video.play();
-      emit("playing", channel);
     } else {
       video.src = channel.streamUrl;
       await video.play();
@@ -191,13 +204,43 @@ function createAynaLiveTVEngine(options = {}) {
   }
 
   function setChannels(list = []) {
-    channels = sortChannels(list.map(validateChannel));
+    const validList = [];
+    for (const item of list) {
+      try {
+        validList.push(validateChannel(item));
+      } catch (_) {}
+    }
+    channels = sortChannels(validList);
     emit("channels-updated", channels);
     return getChannels();
   }
 
-  function getChannels() {
-    return channels.map((c) => ({ ...c, priorityRank: countryRank(c.country) }));
+  function getChannels(filterCountry = "ALL") {
+    const code = String(filterCountry || "ALL").toUpperCase();
+    const base = code === "ALL" ? channels : channels.filter((c) => c.country === code);
+    return base.map((c) => ({ ...c, priorityRank: countryRank(c.country) }));
+  }
+
+  function renderList(containerEl, filterCountry = "ALL") {
+    if (!containerEl) return;
+    const list = getChannels(filterCountry);
+    containerEl.innerHTML = "";
+
+    if (!list.length) {
+      containerEl.innerHTML = '<div class="muted">কোনো চ্যানেল পাওয়া যায়নি। channels.json চেক করুন।</div>';
+      return;
+    }
+
+    list.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn tv-ch";
+      btn.textContent = `[${ch.country}] ${ch.name}`;
+      btn.addEventListener("click", () => {
+        playChannel(ch).catch((err) => emit("play-error", { channel: ch, error: err.message }));
+      });
+      containerEl.appendChild(btn);
+    });
   }
 
   function getCurrentChannel() {
@@ -207,7 +250,7 @@ function createAynaLiveTVEngine(options = {}) {
   function getStatus() {
     return {
       engine: "AYNA LIVE TV",
-      version: "1.1.0",
+      version: "1.3.0",
       currentChannel,
       playing: !!video && !video.paused,
       volume: video ? video.volume : null,
@@ -233,13 +276,43 @@ function createAynaLiveTVEngine(options = {}) {
     addChannel,
     setChannels,
     getChannels,
+    renderList,
     getCurrentChannel,
     getStatus,
     destroy
   });
 }
 
+async function loadChannelsFromJson(tvEngine, listContainer, jsonUrl = "./channels.json") {
+  const cacheKey = "ayna_tv_channels_cache_v1";
+  let loaded = false;
+
+  try {
+    const sep = jsonUrl.includes("?") ? "&" : "?";
+    const res = await fetch(`${jsonUrl}${sep}v=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const list = Array.isArray(data?.channels) ? data.channels : [];
+    if (list.length) {
+      try { localStorage.setItem(cacheKey, JSON.stringify(list)); } catch (_) {}
+      tvEngine.setChannels(list);
+      loaded = true;
+    }
+  } catch (_) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+      if (Array.isArray(cached) && cached.length) {
+        tvEngine.setChannels(cached);
+        loaded = true;
+      }
+    } catch (__) {}
+  }
+
+  if (listContainer) tvEngine.renderList(listContainer, "ALL");
+  return loaded;
+}
+
 if (typeof window !== "undefined") {
   window.createAynaLiveTVEngine = createAynaLiveTVEngine;
+  window.loadChannelsFromJson = loadChannelsFromJson;
 }
-// ES module হিসেবে ব্যবহার করলে: export { createAynaLiveTVEngine }; export default createAynaLiveTVEngine;
