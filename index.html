@@ -308,16 +308,24 @@
         <div id="mediaFeed"></div>
       </section>
 
-      <!-- ৩. রেডিও ও ৩০০ লাইভ টিভি -->
+      <!-- ৩. রেডিও ও ৩০০ লাইভ টিভি (ডাইরেক্ট সাউন্ড + HLS ফলব্যাক) -->
       <section class="section-flat" data-tab-panel="tv" data-swipe-section hidden>
         <video id="tvPlayer" class="tv-video" controls playsinline preload="none"></video>
         <audio id="radioPlayer" controls preload="none" style="width:100%;"></audio>
         <div class="row-flex">
           <button type="button" class="btn btn-gold" id="radioPlayBtn">📻 রেডিও চালু</button>
+          <button type="button" class="btn btn-cyan" id="beepTestBtn">🔊 সাউন্ড টেস্ট</button>
+          <button type="button" class="btn" id="unmuteBtn">🔈 Unmute</button>
           <button type="button" class="btn btn-cyan" id="tvFsBtn">⛶ ফুলস্ক্রিন</button>
+        </div>
+        <div class="row-flex">
+          <input type="url" id="customStreamInput" placeholder="কাস্টম MP3 / AAC / M3U8 HTTPS লিংক দিন..." style="flex:1; min-width:190px;" />
+          <button type="button" class="btn btn-gold" id="customPlayBtn">▶ চালু</button>
+        </div>
+        <div class="row-flex">
           <input type="search" id="tvSearch" placeholder="৩০০ চ্যানেল খুঁজুন..." style="flex:1; min-width:160px;" />
         </div>
-        <div class="muted" id="tvStatus">সাউন্ড বাস প্রস্তুত।</div>
+        <div class="muted" id="tvStatus">সাউন্ড প্রস্তুত। রেডিও বা চ্যানেলে চাপুন।</div>
         <div class="tv-list" id="tvList"></div>
       </section>
 
@@ -343,9 +351,9 @@
           <button type="button" class="btn" id="sosBtn" style="border-color:#ff5555; color:#ff8080;">🚨 SOS</button>
         </div>
         <label class="muted">মাস্টার ভলিউম: <span id="volLabel">100%</span></label>
-        <input type="range" id="volRange" min="0" max="150" value="100" />
+        <input type="range" id="volRange" min="0" max="100" value="100" />
         <video id="callPreview" autoplay playsinline muted style="width:100%; max-height:200px; background:#000;"></video>
-        <div class="muted" id="toolsStatus">অডিও লেভেল: 0%</div>
+        <div class="muted" id="toolsStatus">অডিও প্রস্তুত</div>
       </section>
     </main>
 
@@ -367,10 +375,14 @@
 
       let activeTab = "posts";
       let activeMarketCat = "grocery";
+      let hlsInstance = null;
 
-      // Universal Sound Bus (ইনলাইন একক ইঞ্জিন)
+      // নিরাপদ সাউন্ড ইঞ্জিন (CORS স্ট্রিমে createMediaElementSource ব্লক না করে সরাসরি সাউন্ড রাখে)
       const SoundBus = {
-        ctx: null, gain: null, analyser: null, wired: new WeakSet(), normalVol: 1, inCall: false,
+        ctx: null,
+        gain: null,
+        normalVol: 1,
+        inCall: false,
         init() {
           if (this.ctx) {
             if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
@@ -381,40 +393,36 @@
           this.ctx = new AC();
           this.gain = this.ctx.createGain();
           this.gain.gain.value = this.normalVol;
-          this.analyser = this.ctx.createAnalyser();
-          this.analyser.fftSize = 128;
-          this.gain.connect(this.analyser);
-          this.analyser.connect(this.ctx.destination);
+          this.gain.connect(this.ctx.destination);
           return this.ctx;
         },
-        attach(el) {
-          if (!el) return;
+        beep(freq = 660, duration = 0.22) {
           const ctx = this.init();
-          if (!ctx || this.wired.has(el)) return;
-          try {
-            const src = ctx.createMediaElementSource(el);
-            src.connect(this.gain);
-            this.wired.add(el);
-          } catch (_) {}
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          g.gain.setValueAtTime(0.18, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(g);
+          g.connect(this.gain || ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
         },
         setVolume(v) {
-          this.normalVol = Math.max(0, Math.min(1.5, Number(v) || 0));
+          this.normalVol = Math.max(0, Math.min(1, Number(v) || 0));
+          const eff = this.inCall ? Math.min(this.normalVol, 0.4) : this.normalVol;
           if (this.gain && this.ctx) {
-            const eff = this.inCall ? Math.min(this.normalVol, 0.4) : this.normalVol;
             this.gain.gain.setTargetAtTime(eff, this.ctx.currentTime, 0.05);
           }
+          [tvPlayer, radioPlayer].forEach((el) => {
+            if (el) el.volume = eff;
+          });
         },
         setCall(active) {
           this.inCall = Boolean(active);
           this.setVolume(this.normalVol);
-        },
-        level() {
-          if (!this.analyser) return 0;
-          const arr = new Uint8Array(this.analyser.frequencyBinCount);
-          this.analyser.getByteFrequencyData(arr);
-          let s = 0;
-          for (let i = 0; i < arr.length; i += 1) s += arr[i];
-          return Math.round((s / (arr.length * 255)) * 100);
         }
       };
 
@@ -472,7 +480,7 @@
         }
       }, { passive: true });
 
-      // পোস্ট ফিড + ⋯ মেনু
+      // পোস্ট ফিড
       const readPosts = () => {
         try { return JSON.parse(localStorage.getItem(POST_KEY) || "[]"); } catch (_) { return []; }
       };
@@ -568,16 +576,66 @@
         renderMedia();
       };
 
-      // ৩০০ লাইভ টিভি + রেডিও
+      // ৩০০ লাইভ টিভি + রেডিও (hls.js ডাইনামিক লোড + ডাইরেক্ট সাউন্ড)
       const tvPlayer = document.getElementById("tvPlayer");
       const radioPlayer = document.getElementById("radioPlayer");
-      tvPlayer.addEventListener("play", () => SoundBus.attach(tvPlayer));
-      radioPlayer.addEventListener("play", () => SoundBus.attach(radioPlayer));
+      const tvStatus = document.getElementById("tvStatus");
+
+      function loadHlsScript() {
+        return new Promise((resolve) => {
+          if (window.Hls) return resolve(window.Hls);
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/hls.js@1";
+          s.onload = () => resolve(window.Hls || null);
+          s.onerror = () => resolve(null);
+          document.head.appendChild(s);
+        });
+      }
+
+      async function playStream(targetEl, url, label) {
+        SoundBus.init();
+        targetEl.muted = false;
+        targetEl.volume = SoundBus.inCall ? Math.min(SoundBus.normalVol, 0.4) : SoundBus.normalVol;
+        if (hlsInstance) {
+          hlsInstance.destroy();
+          hlsInstance = null;
+        }
+
+        const isHls = /\.m3u8(\?|$)/i.test(url);
+        if (isHls && !targetEl.canPlayType("application/vnd.apple.mpegurl")) {
+          const Hls = await loadHlsScript();
+          if (Hls && Hls.isSupported()) {
+            hlsInstance = new Hls({ enableWorker: true });
+            hlsInstance.loadSource(url);
+            hlsInstance.attachMedia(targetEl);
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+              targetEl.play().then(() => {
+                tvStatus.textContent = `HLS সাউন্ড চালু: ${label}`;
+              }).catch((err) => {
+                tvStatus.textContent = `প্লে ব্লক (${err?.name || "autoplay"}): প্লে বাটনে চাপুন।`;
+              });
+            });
+            hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+              if (data?.fatal) tvStatus.textContent = `HLS স্ট্রিম অনুপলব্ধ (${data.type})। অন্য লিংক দিন।`;
+            });
+            return;
+          }
+        }
+
+        targetEl.src = url;
+        targetEl.play().then(() => {
+          tvStatus.textContent = `চালু: ${label}`;
+        }).catch((err) => {
+          tvStatus.textContent = `সাউন্ড/স্ট্রিম ত্রুটি (${err?.name || "CORS/Codec"}): সাউন্ড টেস্ট বা অন্য HTTPS লিংক দিন।`;
+        });
+      }
 
       const channels = Array.from({ length: 300 }, (_, i) => ({
         id: i + 1,
         name: `এশিয়া/গ্লোবাল চ্যানেল #${i + 1}`,
-        url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        url: i % 2 === 0
+          ? "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+          : "https://stream.zeno.fm/0r0xa792kwzuv"
       }));
 
       function renderTv(q = "") {
@@ -591,20 +649,45 @@
       document.getElementById("tvList").onclick = (e) => {
         const b = e.target.closest(".tv-ch");
         if (!b) return;
-        tvPlayer.muted = false;
-        tvPlayer.volume = 1;
-        tvPlayer.src = b.dataset.url;
-        tvPlayer.play().catch(() => {});
-        document.getElementById("tvStatus").textContent = `চালু: ${b.dataset.name}`;
+        const isAudioOnly = /zeno\.fm|\.(mp3|aac|ogg)(\?|$)/i.test(b.dataset.url);
+        if (isAudioOnly) {
+          tvPlayer.pause();
+          playStream(radioPlayer, b.dataset.url, b.dataset.name);
+        } else {
+          radioPlayer.pause();
+          playStream(tvPlayer, b.dataset.url, b.dataset.name);
+        }
       };
+
       document.getElementById("tvSearch").oninput = (e) => renderTv(e.target.value);
+
       document.getElementById("radioPlayBtn").onclick = () => {
-        radioPlayer.muted = false;
-        radioPlayer.volume = 1;
-        radioPlayer.src = "https://stream.zeno.fm/0r0xa792kwzuv";
-        radioPlayer.play().catch(() => {});
-        document.getElementById("tvStatus").textContent = "রেডিও চালু হচ্ছে...";
+        tvPlayer.pause();
+        playStream(radioPlayer, "https://stream.zeno.fm/0r0xa792kwzuv", "বাংলা রেডিও লাইভ");
       };
+
+      document.getElementById("beepTestBtn").onclick = () => {
+        SoundBus.beep(784, 0.25);
+        tvStatus.textContent = "লোকাল সাউন্ড টেস্ট বাজছে (স্পিকার/হেডফোন ঠিক আছে)।";
+      };
+
+      document.getElementById("unmuteBtn").onclick = () => {
+        [tvPlayer, radioPlayer].forEach((el) => {
+          el.muted = false;
+          el.volume = SoundBus.normalVol;
+          if (el.src) el.play().catch(() => {});
+        });
+        SoundBus.init();
+        tvStatus.textContent = "Unmute ও AudioContext আনলক করা হয়েছে।";
+      };
+
+      document.getElementById("customPlayBtn").onclick = () => {
+        const url = document.getElementById("customStreamInput").value.trim();
+        if (!url) return;
+        const isAudio = /\.(mp3|aac|ogg|wav|m4a)(\?|$)/i.test(url);
+        playStream(isAudio ? radioPlayer : tvPlayer, url, "কাস্টম স্ট্রিম");
+      };
+
       document.getElementById("tvFsBtn").onclick = () => {
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         else tvPlayer.requestFullscreen?.().catch(() => {});
@@ -690,12 +773,6 @@
         renderPosts();
       };
 
-      setInterval(() => {
-        const el = document.getElementById("toolsStatus");
-        if (el && activeTab === "tools") el.textContent = `অডিও লেভেল: ${SoundBus.level()}%`;
-      }, 300);
-
-      // পুরনো SW আনরেজিস্টার বাটন
       document.getElementById("resetCacheBtn").onclick = async () => {
         if ("serviceWorker" in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
