@@ -1,607 +1,1110 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#070b14">
-    <meta name="description" content="AYNA BOOK — My World. My Story. My AYNA BOOK.">
-    <title>AYNA BOOK — Supreme Digital Ecosystem</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080604">
+<meta name="description" content="AYNA BOOK - My World. My Story. Connect, Create, Share, Protect.">
+<title>AYNA BOOK — 24K 3D Gold Edition</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
 
-    <style>
-        :root {
-            --bg-void: #070b14;
-            --bg-surface: rgba(15, 23, 42, 0.85);
-            --bg-card: rgba(17, 25, 44, 0.9);
-            --bg-elevated: rgba(30, 41, 59, 0.96);
-            --border: rgba(148, 163, 184, 0.16);
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --accent: #38bdf8;
-            --accent-2: #818cf8;
-            --danger: #f43f5e;
-            --header-h: 64px;
-            --footer-h: 44px;
-        }
+<style>
+:root{
+  --black:#080604;
+  --panel:#15110b;
+  --gold:#f6c453;
+  --gold2:#b77a17;
+  --light:#ffe8a3;
+  --white:#fff;
+  --border:#a87929;
+  --danger:#e53935;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--black);
+  color:white;
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  padding-bottom:78px;
+  overscroll-behavior-y:contain;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.gold-3d{
+  background:linear-gradient(145deg,#fff1a8,#e5ae35 35%,#9c6110 75%,#f5d36c);
+  color:#211300;
+  border:1px solid #ffe49a;
+  border-radius:11px;
+  font-weight:900;
+  padding:11px 15px;
+  box-shadow:0 4px 0 #68400c,0 6px 14px #000;
+  text-shadow:0 1px 1px #fff7;
+}
+.gold-3d:active{transform:translateY(3px);box-shadow:0 1px 0 #68400c}
+.btn{
+  background:#211a10;
+  color:#ffe6a0;
+  border:1px solid var(--border);
+  padding:10px 14px;
+  border-radius:10px;
+}
+.btn-danger{
+  background:#5c1713;
+  color:white;
+  border:1px solid #e65a4f;
+  border-radius:10px;
+  padding:10px 14px;
+}
+input,textarea,select{
+  background:#0c0a07;
+  border:1px solid #72521e;
+  color:white;
+  border-radius:9px;
+  padding:12px;
+  width:100%;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:#ffdc76;
+  box-shadow:0 0 8px #d9a43855;
+}
+textarea{min-height:90px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#a99b7d}
+h1,h2,h3{color:var(--light)}
+.gold-text{
+  background:linear-gradient(#fff4b6,#f6c453,#a96b0d);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  text-shadow:0 2px 8px #c38b2c55;
+}
+.muted{color:#b5a78c;font-size:12px;margin:8px 0}
+.row-flex{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row-flex>*{max-width:100%}
+.container{width:min(100%,850px);margin:auto;padding:12px}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;
+  background:#0b0805ee;
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.logo{font-size:25px;font-weight:1000;letter-spacing:2px}
+.top-info{margin-left:auto;text-align:right;font-size:11px;color:#f5d68b}
+.online-dot{
+  display:inline-block;width:8px;height:8px;
+  border-radius:50%;background:#42e68a;margin-right:5px;
+}
+.card{
+  background:linear-gradient(145deg,#1b150d,#0e0b07);
+  border:1px solid #76521c;
+  border-radius:15px;padding:15px;margin:12px 0;
+  box-shadow:0 5px 20px #0008,inset 0 1px #ffffff12;
+}
+.auth-screen{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:18px;
+  background:radial-gradient(ellipse at top,#45300f,#080604 65%);
+}
+.auth-box{
+  width:min(100%,430px);padding:25px;
+  border:2px solid #c18c32;border-radius:20px;
+  background:#100c07;box-shadow:0 0 35px #c58c3040;
+}
+.auth-logo{text-align:center;font-size:38px;font-weight:1000;letter-spacing:2px}
+.auth-sub{text-align:center;color:#e9c77d;margin:10px 0 25px}
+.auth-tabs{display:flex;gap:7px;margin-bottom:15px}
+.auth-tabs button{flex:1}
+.auth-form{display:grid;gap:12px}
+.pw-wrap{position:relative}
+.pw-eye{
+  position:absolute;right:8px;top:6px;
+  background:none;border:0;color:gold;font-size:20px;
+}
+.auth-msg{font-size:13px;color:#f7d37b;margin-top:12px;min-height:20px}
+.drawer-backdrop{
+  display:none;position:fixed;inset:0;background:#000a;z-index:30
+}
+.drawer{
+  position:fixed;left:-290px;top:0;bottom:0;width:270px;
+  z-index:31;background:#100c07;border-right:2px solid var(--gold);
+  padding:20px;transition:.2s;overflow-y:auto;
+}
+.drawer.open{left:0}
+.drawer-backdrop.show{display:block}
+.drawer button{width:100%;margin:7px 0;text-align:left}
+.menu-btn{font-size:25px;background:none;color:gold;border:0}
+.page-slide{display:none;animation:fade .18s}
+.page-slide.active{display:block}
+@keyframes fade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.feature-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;
+}
+.feature{
+  min-height:88px;padding:12px 5px;text-align:center;
+  border:1px solid #916722;border-radius:12px;
+  background:linear-gradient(145deg,#2c2110,#100c07);
+  color:#ffe3a0;font-weight:bold;font-size:12px;
+}
+.feature span{display:block;font-size:25px;margin-bottom:7px}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.avatar-circle,.profile-avatar-big{
+  width:45px;height:45px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#fff0a4,#ae7316);
+  color:#291800;font-size:20px;font-weight:bold;
+  overflow:hidden;
+}
+.avatar-circle img,.profile-avatar-big img{width:100%;height:100%;object-fit:cover}
+.post-item{padding:14px;border-bottom:1px solid #59421c}
+.post-item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.post-image{width:100%;max-height:400px;object-fit:contain;border-radius:10px}
+.tv-video{width:100%;max-height:390px;background:black;border-radius:12px}
+.market-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.market-item{padding:12px;border:1px solid #795b29;border-radius:10px;background:#171109;min-width:0}
+.market-item strong{color:#ffe2a0}
+.price{color:#60e69b;font-weight:bold;margin-top:7px}
+.market-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0}
+.market-tabs button{white-space:nowrap}
+.media-item{padding:12px;border:1px solid #795b29;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
+.media-item a{color:#ffda7d}
+.cover-box{height:120px;border-radius:12px;background:#302313;overflow:hidden}
+.cover-box img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.profile-avatar-big{width:90px;height:90px;font-size:30px}
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:25;
+  display:grid;grid-template-columns:repeat(6,1fr);
+  background:#0e0a05;border-top:1px solid #ae7b25;
+  padding:6px 2px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom-bar button{border:0;background:none;color:#bca979;font-size:10px;padding:5px 0;min-width:0}
+.bottom-bar button.active{color:#ffda70;text-shadow:0 0 8px gold}
+.bottom-bar button span{font-size:20px;display:block;margin-bottom:3px}
+.toast{
+  position:fixed;bottom:85px;left:50%;transform:translateX(-50%);
+  z-index:100;background:#f4cb69;color:#251700;
+  border-radius:12px;padding:12px 18px;
+  display:none;max-width:90%;font-size:13px;font-weight:bold;
+}
+.status{color:#e9c77d;font-size:12px;margin-top:8px}
 
-        .light-theme {
-            --bg-void: #f1f5f9;
-            --bg-surface: rgba(255, 255, 255, 0.9);
-            --bg-card: #ffffff;
-            --bg-elevated: #ffffff;
-            --border: rgba(15, 23, 42, 0.12);
-            --text: #0f172a;
-            --muted: #475569;
-        }
+/* Supreme Settings Modal */
+.settings-modal{
+  position:fixed;inset:0;z-index:60;background:#000c;
+  display:flex;align-items:center;justify-content:center;padding:12px;
+}
+.settings-panel{
+  width:min(100%,920px);max-height:90vh;overflow-y:auto;
+  background:#100c07;border:2px solid var(--gold);border-radius:18px;padding:16px;
+}
+.settings-layout{display:grid;grid-template-columns:250px 1fr;gap:14px;margin-top:12px}
+.settings-nav{display:flex;flex-direction:column;gap:6px;max-height:68vh;overflow-y:auto}
+.settings-nav button{
+  text-align:left;padding:9px 11px;border-radius:9px;
+  border:1px solid #59421c;background:#18120a;color:#ffe6a0;font-size:12px;
+}
+.settings-nav button.active{background:var(--gold);color:#211300;font-weight:900}
+.setting-row{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid #3c2c12;
+}
+.setting-row label{font-size:13px;color:#ffe8a3}
+.setting-row input[type="checkbox"]{width:auto;transform:scale(1.25)}
+.setting-row select,.setting-row input[type="text"]{width:min(240px,48%)}
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html, body {
-            width: 100%; height: 100%; overflow: hidden;
-            background: radial-gradient(circle at 15% 10%, rgba(56,189,248,0.14), transparent 45%),
-                        radial-gradient(circle at 85% 90%, rgba(129,140,248,0.14), transparent 45%),
-                        var(--bg-void);
-            color: var(--text);
-            font-family: 'Hind Siliguri', system-ui, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .hidden { display: none !important; }
-
-        /* Header */
-        .app-header {
-            position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
-            padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
-            background: var(--bg-surface); backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--border); z-index: 100;
-        }
-        .header-left, .header-right { display: flex; align-items: center; min-width: 72px; }
-        .header-right { justify-content: flex-end; }
-        .header-center { text-align: center; line-height: 1.15; }
-        .brand-title {
-            font-size: 1.05rem; font-weight: 700; letter-spacing: 0.08em;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-        .current-page-badge { font-size: 0.68rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; }
-
-        .icon-btn {
-            width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
-            background: var(--bg-elevated); color: var(--text); display: grid; place-items: center; cursor: pointer;
-        }
-        .auth-btn {
-            padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35);
-            background: rgba(56,189,248,0.14); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
-            white-space: nowrap;
-        }
-
-        /* Dropdown Menu */
-        .backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.55); backdrop-filter: blur(4px); z-index: 190; }
-        .dropdown-menu {
-            position: fixed; top: calc(var(--header-h) + 8px); left: 14px; width: min(310px, calc(100vw - 28px));
-            background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
-            box-shadow: 0 24px 60px rgba(0,0,0,0.45); z-index: 200;
-        }
-        .menu-divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
-        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-        .menu-list button {
-            width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
-            border: none; background: transparent; color: var(--text); font-size: 0.92rem; cursor: pointer;
-        }
-        .menu-list button:hover { background: rgba(148,163,184,0.12); }
-
-        /* Swipe Viewport */
-        .swipe-viewport {
-            position: fixed; top: var(--header-h); bottom: var(--footer-h); left: 0; right: 0;
-            overflow: hidden; touch-action: pan-y;
-        }
-        .swipe-track {
-            display: flex; width: 800%; height: 100%;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
-        }
-        .ayna-page {
-            flex: 0 0 12.5%; width: 12.5%; height: 100%; overflow-y: auto;
-            padding: 14px 14px 28px;
-        }
-        .container { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-
-        /* Cards & UI Elements */
-        .card {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 18px; padding: 16px;
-        }
-        .card h2 { font-size: 1.05rem; margin-bottom: 6px; }
-        .card p.sub { font-size: 0.84rem; color: var(--muted); }
-
-        .post-textarea {
-            width: 100%; min-height: 110px; resize: vertical; border-radius: 14px;
-            border: 1px solid var(--border); background: var(--bg-void); color: var(--text);
-            padding: 12px; font-family: inherit; font-size: 0.95rem; margin: 10px 0;
-        }
-        .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-        .chip {
-            padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
-            background: rgba(148,163,184,0.08); color: var(--text); font-size: 0.82rem; cursor: pointer;
-        }
-        .chip.primary {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #06101d; border: none; font-weight: 700;
-        }
-
-        .search-input {
-            width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
-            background: var(--bg-void); color: var(--text); font-family: inherit; font-size: 0.92rem;
-        }
-        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .grid-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
-        .cat-item {
-            padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-            background: rgba(148,163,184,0.06); font-size: 0.82rem; text-align: center;
-        }
-        .notice-box {
-            padding: 12px; border-radius: 12px; border: 1px dashed rgba(56,189,248,0.4);
-            background: rgba(56,189,248,0.06); font-size: 0.84rem; color: var(--muted);
-        }
-
-        /* Buttons */
-        .btn {
-            width: 100%; padding: 10px 14px; border-radius: 12px; font-weight: 600;
-            font-size: 0.88rem; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text);
-        }
-        .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06101d; border: none; }
-        .btn-google { background: #fff; color: #0f172a; border: none; }
-
-        /* Footer Indicator */
-        .page-indicator-bar {
-            position: fixed; bottom: 0; left: 0; right: 0; height: var(--footer-h);
-            display: flex; align-items: center; justify-content: center;
-            background: var(--bg-surface); backdrop-filter: blur(14px);
-            border-top: 1px solid var(--border); z-index: 90;
-        }
-        .indicator-dots { display: flex; align-items: center; gap: 8px; }
-        .dot {
-            width: 7px; height: 7px; border-radius: 999px; background: rgba(148,163,184,0.35);
-            transition: width 0.25s ease, background 0.25s ease; cursor: pointer;
-        }
-        .dot.active { width: 22px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-
-        /* Modal & Toast */
-        .modal {
-            position: fixed; inset: 0; background: rgba(2,6,23,0.72); backdrop-filter: blur(8px);
-            display: grid; place-items: center; padding: 16px; z-index: 300;
-        }
-        .modal-content {
-            width: min(400px, 100%); background: var(--bg-elevated);
-            border: 1px solid var(--border); border-radius: 20px; padding: 20px;
-            box-shadow: 0 28px 70px rgba(0,0,0,0.55);
-        }
-        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-        .auth-form { display: flex; flex-direction: column; gap: 10px; }
-        .toast {
-            position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
-            background: #1e293b; color: #fff; padding: 8px 16px; border-radius: 999px;
-            border: 1px solid var(--border); font-size: 0.84rem; z-index: 400;
-            white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
-        }
-    </style>
+@media(max-width:720px){
+  .settings-layout{grid-template-columns:1fr}
+  .settings-nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;max-height:none;padding-bottom:6px}
+  .settings-nav button{white-space:nowrap;flex:0 0 auto}
+}
+@media(min-width:700px){
+  .container{padding:22px}
+  .feature-grid{grid-template-columns:repeat(4,1fr)}
+  .market-grid-2{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:360px){
+  .feature-grid{grid-template-columns:repeat(2,1fr)}
+  .logo{font-size:19px}
+  .bottom-bar button{font-size:9px}
+}
+</style>
 </head>
+
 <body>
 
-    <!-- উপরের হেডার -->
-    <header class="app-header">
-        <div class="header-left">
-            <button id="menu-btn" type="button" class="icon-btn" aria-label="মেনু">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                    <circle cx="12" cy="5" r="2"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
-                    <circle cx="12" cy="19" r="2"></circle>
-                </svg>
-            </button>
-        </div>
-        <div class="header-center">
-            <div class="brand-title">AYNA BOOK</div>
-            <div id="page-label" class="current-page-badge">HOME / POST</div>
-        </div>
-        <div class="header-right">
-            <button id="login-open-btn" type="button" class="auth-btn">লগইন</button>
-        </div>
-    </header>
+<!-- AUTHENTICATION -->
+<section class="auth-screen" id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo gold-text">AYNA BOOK</div>
+    <div class="auth-sub">MY WORLD. MY STORY.</div>
 
-    <!-- তিন ডট ড্রপডাউন মেনু -->
-    <div id="menu-backdrop" class="backdrop hidden"></div>
-    <nav id="dropdown-menu" class="dropdown-menu hidden" aria-label="প্রধান মেনু">
-        <p id="menu-user-name" style="font-weight:700;">অতিথি ব্যবহারকারী</p>
-        <p id="menu-user-sub" style="font-size:0.8rem;color:var(--muted);">সাইন-ইন করা হয়নি</p>
-        <hr class="menu-divider">
-        <ul class="menu-list">
-            <li><button type="button" onclick="window.showToast('প্রোফাইল দেখতে লগইন করুন')">আমার প্রোফাইল</button></li>
-            <li><button type="button" onclick="window.showToast('সংরক্ষিত পোস্ট খালি')">সংরক্ষিত পোস্ট</button></li>
-            <li><button type="button" onclick="window.showToast('GPS ও মিডিয়া অনুমতি নিয়ন্ত্রিত')">প্রাইভেসি ও অনুমতি</button></li>
-            <li><button type="button" onclick="window.showToast('AI অনুবাদ সেটিংস প্রস্তুত')">ভাষা ও AI অনুবাদ</button></li>
-            <li><button type="button" id="theme-toggle-btn">থিম পরিবর্তন (Dark / Light)</button></li>
-        </ul>
-    </nav>
-
-    <!-- মূল সোয়াইপযোগ্য ভিউপোর্ট -->
-    <main id="swipe-viewport" class="swipe-viewport">
-        <div id="swipe-track" class="swipe-track">
-
-            <!-- 01: HOME / POST -->
-            <section class="ayna-page" data-title="HOME / POST" data-url="#/home">
-                <div class="container">
-                    <div class="card">
-                        <h2>নতুন পোস্ট প্রকাশ করুন</h2>
-                        <textarea id="post-input" class="post-textarea" placeholder="আপনার গল্প, লেখা বা চিন্তা এখানে লিখুন..."></textarea>
-                        <div class="chip-row">
-                            <button class="chip" type="button" onclick="window.showToast('ছবি আপলোড: Firebase Storage সংযুক্ত করুন')">📷 ছবি</button>
-                            <button class="chip" type="button" onclick="window.showToast('ভিডিও আপলোড: Firebase Storage সংযুক্ত করুন')">🎬 ভিডিও</button>
-                            <button class="chip" type="button" onclick="window.showToast('অডিও রেকর্ড/আপলোড প্রস্তুত')">🎙️ অডিও</button>
-                            <button class="chip" type="button" onclick="window.showToast('লাইভ ভিডিওর জন্য ক্যামেরা ও সার্ভার API প্রয়োজন')">🔴 লাইভ</button>
-                            <button class="chip primary" type="button" id="publish-post-btn" style="margin-left:auto;">পোস্ট করুন</button>
-                        </div>
-                    </div>
-                    <div id="posts-feed" class="card">
-                        <h2>সাম্প্রতিক পোস্ট</h2>
-                        <p class="sub">Firestore থেকে পোস্ট লোড হচ্ছে...</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 02: VIDEO -->
-            <section class="ayna-page" data-title="VIDEO" data-url="#/video">
-                <div class="container">
-                    <div class="card">
-                        <h2>ভিডিও</h2>
-                        <input class="search-input" type="search" placeholder="ভিডিও অনুসন্ধান করুন..." style="margin:10px 0;">
-                        <div class="chip-row">
-                            <button class="chip primary" type="button">Vertical Video</button>
-                            <button class="chip" type="button">Horizontal Video</button>
-                            <button class="chip" type="button">সংরক্ষিত ভিডিও</button>
-                        </div>
-                    </div>
-                    <div class="notice-box">কোনো ভিডিও API/স্টোরেজ এখনো সংযুক্ত নয়—ভুয়া ভিডিও দেখানো হবে না। Firebase Storage যুক্ত করলে ভিডিও এখানে দেখা যাবে।</div>
-                </div>
-            </section>
-
-            <!-- 03: RADIO & TELEVISION -->
-            <section class="ayna-page" data-title="RADIO & TELEVISION" data-url="#/radio-tv">
-                <div class="container">
-                    <div class="card">
-                        <h2>রেডিও ও টেলিভিশন</h2>
-                        <input class="search-input" type="search" placeholder="দেশ বা চ্যানেল অনুসন্ধান করুন..." style="margin:10px 0;">
-                        <div class="grid-2">
-                            <div class="card" style="padding:12px;"><strong>লাইভ রেডিও</strong><p class="sub">বৈধ সম্প্রচার লিংক যুক্ত করুন</p></div>
-                            <div class="card" style="padding:12px;"><strong>লাইভ টিভি</strong><p class="sub">বৈধ স্ট্রিম লিংক যুক্ত করুন</p></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 04: FRIENDSHIP -->
-            <section class="ayna-page" data-title="FRIENDSHIP" data-url="#/friendship">
-                <div class="container">
-                    <div class="card">
-                        <h2>বন্ধুত্ব ও সামাজিক যোগাযোগ</h2>
-                        <input class="search-input" type="search" placeholder="বন্ধু অনুসন্ধান করুন..." style="margin:10px 0;">
-                        <div class="chip-row">
-                            <button class="chip primary" type="button">বন্ধু তালিকা</button>
-                            <button class="chip" type="button">অনুরোধসমূহ</button>
-                            <button class="chip" type="button">ফলো / আনফলো</button>
-                            <button class="chip" type="button">ব্লক তালিকা</button>
-                        </div>
-                    </div>
-                    <div class="notice-box">Firestore সংযুক্ত হলে রিয়েল বন্ধু তালিকা ও অনুরোধ এখানে লোড হবে।</div>
-                </div>
-            </section>
-
-            <!-- 05: GLOBAL MARKETPLACE -->
-            <section class="ayna-page" data-title="GLOBAL MARKETPLACE" data-url="#/marketplace">
-                <div class="container">
-                    <div class="card">
-                        <h2>গ্লোবাল মার্কেটপ্লেস (২৫ ক্যাটাগরি)</h2>
-                        <input class="search-input" type="search" placeholder="পণ্য বা দেশ অনুসন্ধান করুন..." style="margin:10px 0;">
-                        <div class="grid-cats" id="market-cats"></div>
-                    </div>
-                    <div class="notice-box">কোনো কাল্পনিক পণ্য বা ভুয়া মূল্য দেখানো হচ্ছে না। যাচাইকৃত বিক্রেতা যুক্ত হলে এখানে পণ্য প্রদর্শিত হবে।</div>
-                </div>
-            </section>
-
-            <!-- 06: GLOBAL RADAR & ALERT -->
-            <section class="ayna-page" data-title="GLOBAL RADAR & ALERT" data-url="#/radar-alert">
-                <div class="container">
-                    <div class="card">
-                        <h2>গ্লোবাল রাডার ও সতর্কতা</h2>
-                        <p class="sub">বাস্তব বিমান চলাচল, আবহাওয়া ও ১৫০ ধরনের সতর্কতা প্রযুক্তি।</p>
-                        <div class="grid-2" style="margin-top:10px;">
-                            <div class="card" style="padding:12px;"><strong>বিমান রাডার</strong><p class="sub">API সংযুক্ত নয়</p></div>
-                            <div class="card" style="padding:12px;"><strong>আবহাওয়া</strong><p class="sub">API সংযুক্ত নয়</p></div>
-                            <div class="card" style="padding:12px;"><strong>দুর্যোগ সতর্কতা</strong><p class="sub">যাচাইকৃত ফিড অপেক্ষমাণ</p></div>
-                            <div class="card" style="padding:12px;"><strong>GPS ও নেটওয়ার্ক</strong><p class="sub">অনুমতি প্রয়োজন</p></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 07: AI MESSENGER -->
-            <section class="ayna-page" data-title="AI MESSENGER" data-url="#/messenger">
-                <div class="container">
-                    <div class="card">
-                        <h2>AI Messenger</h2>
-                        <p class="sub">ব্যক্তিগত/গ্রুপ চ্যাট, অডিও-ভিডিও কল এবং রিয়েল-টাইম বাংলা অনুবাদ (ইংরেজি, চীনা, আরবি, উর্দু, ফার্সি)।</p>
-                        <div class="chip-row" style="margin-top:10px;">
-                            <button class="chip primary" type="button">চ্যাট</button>
-                            <button class="chip" type="button">কল ইতিহাস</button>
-                            <button class="chip" type="button">AI অনুবাদ সেটিংস</button>
-                        </div>
-                    </div>
-                    <div class="notice-box">রিয়েল-টাইম মেসেজিং ও ভয়েস অনুবাদের জন্য WebRTC / Translation API ও Firebase সংযুক্ত করুন।</div>
-                </div>
-            </section>
-
-            <!-- 08: GPS & GLOBAL GAMING -->
-            <section class="ayna-page" data-title="GPS & GLOBAL GAMING" data-url="#/gps-gaming">
-                <div class="container">
-                    <div class="card">
-                        <h2>GPS ও গ্লোবাল গেমিং</h2>
-                        <p class="sub">বাস্তব GPS লোকেশন, মানচিত্র, সমুদ্রপথ ও অবস্থানভিত্তিক মাল্টিপ্লেয়ার গেম।</p>
-                        <button class="btn btn-primary" type="button" style="margin-top:12px;" id="gps-btn">আমার GPS লোকেশন যাচাই করুন</button>
-                        <p id="gps-output" class="sub" style="margin-top:8px;"></p>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-    </main>
-
-    <!-- নিচের ডট ইন্ডিকেটর (কোনো তীর চিহ্ন নেই) -->
-    <footer class="page-indicator-bar">
-        <div class="indicator-dots" id="dots">
-            <span class="dot active" data-i="0"></span>
-            <span class="dot" data-i="1"></span>
-            <span class="dot" data-i="2"></span>
-            <span class="dot" data-i="3"></span>
-            <span class="dot" data-i="4"></span>
-            <span class="dot" data-i="5"></span>
-            <span class="dot" data-i="6"></span>
-            <span class="dot" data-i="7"></span>
-        </div>
-    </footer>
-
-    <!-- Login / Sign Up Modal -->
-    <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>AYNA BOOK অ্যাকাউন্ট</h3>
-                <button id="login-close-btn" type="button" class="icon-btn">&times;</button>
-            </div>
-            <form id="auth-form" class="auth-form">
-                <input id="auth-email" class="search-input" type="email" placeholder="আপনার ইমেইল দিন" required autocomplete="email">
-                <input id="auth-password" class="search-input" type="password" placeholder="পাসওয়ার্ড দিন" required autocomplete="current-password">
-                <button id="auth-submit-btn" class="btn btn-primary" type="submit">লগইন করুন</button>
-                <button id="auth-mode-toggle" class="btn" type="button">নতুন অ্যাকাউন্ট খুলুন (Sign Up)</button>
-                <button id="google-login-btn" class="btn btn-google" type="button">Google দিয়ে সাইন-ইন করুন</button>
-            </form>
-        </div>
+    <div class="auth-tabs">
+      <button class="gold-3d" type="button" data-auth="login">লগইন</button>
+      <button class="btn" type="button" data-auth="register">রেজিস্ট্রেশন</button>
+      <button class="btn" type="button" data-auth="forgot">ফরগেট</button>
     </div>
 
-    <div id="toast" class="toast hidden"></div>
+    <form id="registerForm" class="auth-form hidden">
+      <input id="regName" placeholder="আপনার পূর্ণ নাম" required>
+      <input id="regEmail" type="email" placeholder="ইমেইল ঠিকানা" required>
+      <div class="pw-wrap">
+        <input id="regPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" minlength="6" required>
+        <button class="pw-eye" type="button" data-eye="regPass">👁</button>
+      </div>
+      <button class="gold-3d">রেজিস্ট্রেশন করে ওপেন করুন</button>
+    </form>
 
-    <!-- কোর UI ও সোয়াইপ স্ক্রিপ্ট -->
-    <script>
-        const track = document.getElementById('swipe-track');
-        const pages = document.querySelectorAll('.ayna-page');
-        const dots = document.querySelectorAll('.dot');
-        const pageLabel = document.getElementById('page-label');
-        let current = 0;
+    <form id="loginForm" class="auth-form">
+      <input id="logEmail" type="email" placeholder="নিবন্ধিত ইমেইল" required>
+      <div class="pw-wrap">
+        <input id="logPass" type="password" placeholder="পাসওয়ার্ড" required>
+        <button class="pw-eye" type="button" data-eye="logPass">👁</button>
+      </div>
+      <button class="gold-3d">লগইন করুন</button>
+    </form>
 
-        function goToPage(index) {
-            current = Math.max(0, Math.min(pages.length - 1, index));
-            track.style.transform = `translate3d(-${current * 12.5}%, 0, 0)`;
-            pageLabel.textContent = pages[current].dataset.title;
-            dots.forEach((d, i) => d.classList.toggle('active', i === current));
-            if (pages[current].dataset.url) {
-                history.replaceState(null, '', pages[current].dataset.url);
-            }
-        }
+    <form id="forgotForm" class="auth-form hidden">
+      <input id="fgEmail" type="email" placeholder="আপনার ইমেইল" required>
+      <button class="gold-3d">রিসেট ইমেইল পাঠান</button>
+    </form>
 
-        dots.forEach(d => d.addEventListener('click', () => goToPage(Number(d.dataset.i))));
+    <div class="auth-msg" id="authMsg"></div>
+  </div>
+</section>
 
-        // আঙুলের সোয়াইপ (পোস্ট বক্স, ভিডিও, বাটন ও ইনপুটে সংঘর্ষ প্রতিরোধসহ)
-        let startX = 0, startY = 0, tracking = false;
-        const viewport = document.getElementById('swipe-viewport');
+<!-- MAIN APPLICATION -->
+<div id="appScreen" class="hidden">
 
-        viewport.addEventListener('touchstart', (e) => {
-            if (e.target.closest('input, textarea, button, video, audio')) return;
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-            tracking = true;
-        }, { passive: true });
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+  <div class="logo gold-text">AYNA BOOK</div>
+  <div class="top-info">
+    <span class="online-dot"></span><span id="networkStatus">ONLINE</span>
+    <div id="pageCounter">১/৬</div>
+  </div>
+</header>
 
-        viewport.addEventListener('touchend', (e) => {
-            if (!tracking) return;
-            tracking = false;
-            const dx = e.changedTouches[0].clientX - startX;
-            const dy = e.changedTouches[0].clientY - startY;
-            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-                goToPage(dx < 0 ? current + 1 : current - 1);
-            }
-        }, { passive: true });
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+  <h3 class="gold-text">AYNA NAVIGATION</h3>
+  <div class="muted">আপনার ডিজিটাল বিশ্ব</div>
+  <button class="gold-3d" type="button" data-jump="0">১. ফিড ও ভিডিও</button>
+  <button class="gold-3d" type="button" data-jump="1">২. সব বাজার</button>
+  <button class="gold-3d" type="button" data-jump="2">৩. রেডিও ও টিভি</button>
+  <button class="gold-3d" type="button" data-jump="3">৪. ফাইল ও মিডিয়া</button>
+  <button class="gold-3d" type="button" data-jump="4">৫. কল, AI ও SOS</button>
+  <button class="gold-3d" type="button" data-jump="5">৬. প্রোফাইল</button>
+  <button class="gold-3d" type="button" id="openSettingsDrawerBtn">⚙️ Supreme Settings (30)</button>
+  <button class="btn-danger" type="button" id="logoutDrawerBtn">🚪 লগআউট</button>
+</aside>
 
-        // কিবোর্ড নেভিগেশন (কম্পিউটারের জন্য)
-        window.addEventListener('keydown', (e) => {
-            if (e.target.closest('input, textarea')) return;
-            if (e.key === 'ArrowRight') goToPage(current + 1);
-            if (e.key === 'ArrowLeft') goToPage(current - 1);
-        });
+<main class="container">
 
-        // তিন ডট মেনু ও থিম
-        const menu = document.getElementById('dropdown-menu');
-        const backdrop = document.getElementById('menu-backdrop');
-        const toggleMenu = (open) => {
-            menu.classList.toggle('hidden', !open);
-            backdrop.classList.toggle('hidden', !open);
-        };
-        document.getElementById('menu-btn').onclick = () => toggleMenu(menu.classList.contains('hidden'));
-        backdrop.onclick = () => toggleMenu(false);
+<!-- PAGE 1: FEED -->
+<section class="page-slide active" data-page-index="0">
+  <h2 class="gold-text">MY WORLD. MY STORY.</h2>
+  <div class="feature-grid" id="featureGrid">
+    <button class="feature" type="button" data-jump="0"><span>🏠</span>হোম ফিড</button>
+    <button class="feature" type="button" data-jump="1"><span>🛒</span>গ্লোবাল বাজার</button>
+    <button class="feature" type="button" data-jump="2"><span>📡</span>রেডিও ও টিভি</button>
+    <button class="feature" type="button" data-jump="3"><span>📁</span>ফাইল ও মিডিয়া</button>
+    <button class="feature" type="button" data-jump="4"><span>🤖</span>AI ও যোগাযোগ</button>
+    <button class="feature" type="button" data-jump="4"><span>🆘</span>জরুরি SOS</button>
+    <button class="feature" type="button" data-jump="5"><span>👤</span>প্রোফাইল</button>
+    <button class="feature" type="button" data-open-settings="04"><span>🔐</span>অ্যাকাউন্ট নিরাপত্তা</button>
+  </div>
 
-        const authModal = document.getElementById('auth-modal');
-        document.getElementById('login-open-btn').onclick = () => authModal.classList.remove('hidden');
-        document.getElementById('login-close-btn').onclick = () => authModal.classList.add('hidden');
-        document.getElementById('theme-toggle-btn').onclick = () => {
-            document.body.classList.toggle('light-theme');
-            toggleMenu(false);
-        };
+  <form id="postForm" class="card">
+    <div class="post-head">
+      <div class="avatar-circle" id="composerAvatar">A</div>
+      <strong id="feedAuthor">AYNA BOOK</strong>
+      <select id="postVis" style="width:110px;margin-left:auto">
+        <option value="Public">Public</option>
+        <option value="Friends">Friends</option>
+        <option value="Private">Private</option>
+      </select>
+    </div>
+    <textarea id="postText" placeholder="My World. My Story. — কী ভাবছেন?" required></textarea>
+    <div class="row-flex">
+      <button class="gold-3d">পোস্ট প্রকাশ করুন</button>
+      <label class="btn">📷 ছবি
+        <input id="postImage" type="file" accept="image/*" hidden>
+      </label>
+    </div>
+    <div class="status" id="postStatus"></div>
+  </form>
 
-        // গ্লোবাল টোস্ট মেসেজ
-        let toastTimer;
-        window.showToast = function(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
-        };
+  <section class="card" id="feedVideoBox">
+    <h3>🎬 ভিডিও দেখার বক্স</h3>
+    <input type="file" id="feedVideoUpload" accept="video/*">
+    <video id="feedVideoPlayer" class="tv-video" controls playsinline></video>
+    <div class="row-flex">
+      <input type="url" id="feedVideoUrl" placeholder="ভিডিও লিংক..." style="flex:1">
+      <button class="gold-3d" type="button" id="feedVideoLoadBtn">▶ প্লে</button>
+    </div>
+    <div class="status" id="feedVideoStatus">ভিডিও ফাইল বা লিংক নির্বাচন করুন।</div>
+  </section>
 
-        // ২৫টি মার্কেটপ্লেস ক্যাটাগরি
-        const categories = [
-            '১. মুদি বাজার','২. কৃষি বাজার','৩. খাদ্য ও পানীয়','৪. মাছ ও মাংস','৫. ফলমূল ও শাকসবজি',
-            '৬. কসমেটিকস','৭. স্বাস্থ্য ও পরিচর্যা','৮. ইলেকট্রনিক','৯. মোবাইল ও কম্পিউটার','১০. নির্মাণসামগ্রী',
-            '১১. ফার্নিচার','১২. পোশাক ও ফ্যাশন','১৩. জুতা ও চামড়াজাত','১৪. গৃহস্থালি সামগ্রী','১৫. বৈদ্যুতিক সরঞ্জাম',
-            '১৬. গাড়ি ও মোটরসাইকেল','১৭. বৈদ্যুতিক যানবাহন','১৮. যন্ত্রপাতি ও মেশিনারি','১৯. শিল্প ও কারখানা','২০. বই ও শিক্ষা',
-            '২১. খেলাধুলা','২২. শিশুদের সামগ্রী','২৩. অফিস ও স্টেশনারি','২৪. জমি ও সম্পত্তি','২৫. অন্যান্য'
-        ];
-        document.getElementById('market-cats').innerHTML = categories.map(c => `<div class="cat-item">${c}</div>`).join('');
+  <h3>🌍 গ্লোবাল নিউজফিড</h3>
+  <div class="card" id="postFeed">পোস্ট লোড হচ্ছে...</div>
+</section>
 
-        // অনুমতি সাপেক্ষে GPS
-        document.getElementById('gps-btn').onclick = () => {
-            const out = document.getElementById('gps-output');
-            if (!navigator.geolocation) return out.textContent = 'এই ডিভাইসে GPS সমর্থিত নয়।';
-            out.textContent = 'লোকেশন যাচাই করা হচ্ছে...';
-            navigator.geolocation.getCurrentPosition(
-                (pos) => out.textContent = `অক্ষাংশ: ${pos.coords.latitude.toFixed(4)}, দ্রাঘিমাংশ: ${pos.coords.longitude.toFixed(4)}`,
-                () => out.textContent = 'লোকেশন অনুমতি দেওয়া হয়নি।'
-            );
-        };
-    </script>
+<!-- PAGE 2: MARKET -->
+<section class="page-slide" data-page-index="1">
+  <h2 class="gold-text">🛒 AYNA GLOBAL MARKETPLACE</h2>
+  <p class="muted">দৈনিক, কৃষি, শিল্প, নির্মাণ ও আন্তর্জাতিক বাজার।</p>
 
-    <!-- Firebase Authentication ও Firestore মডিউল -->
-    <script type="module">
-        import {
-            signUpWithEmail,
-            signInWithEmail,
-            signInWithGoogle,
-            logoutUser,
-            watchAuthState,
-            publishHomePost,
-            subscribeHomePosts
-        } from "./firebase.js";
+  <div class="market-tabs" id="marketGroupTabs">
+    <button class="gold-3d" type="button" data-mgroup="daily">দৈনিক বাজার</button>
+    <button class="btn" type="button" data-mgroup="agri">কৃষি বাজার</button>
+    <button class="btn" type="button" data-mgroup="industrial">শিল্প বাজার</button>
+    <button class="btn" type="button" data-mgroup="modern">গ্লোবাল বাজার</button>
+  </div>
 
-        const loginBtn = document.getElementById("login-open-btn");
-        const authModal = document.getElementById("auth-modal");
-        const authForm = document.getElementById("auth-form");
-        const emailEl = document.getElementById("auth-email");
-        const passEl = document.getElementById("auth-password");
-        const submitBtn = document.getElementById("auth-submit-btn");
-        const modeToggle = document.getElementById("auth-mode-toggle");
-        const googleBtn = document.getElementById("google-login-btn");
-        const menuUserName = document.getElementById("menu-user-name");
-        const menuUserSub = document.getElementById("menu-user-sub");
-        const postInput = document.getElementById("post-input");
-        const publishBtn = document.getElementById("publish-post-btn");
-        const postsFeed = document.getElementById("posts-feed");
+  <div class="market-tabs" id="marketSubTabs"></div>
 
-        let isSignUpMode = false;
+  <div class="row-flex">
+    <input type="search" id="marketSearch" placeholder="পণ্য বা বাজার খুঁজুন..." style="flex:1">
+    <button class="gold-3d" type="button" id="updatePriceBtn">দাম আপডেট</button>
+  </div>
 
-        modeToggle.addEventListener("click", () => {
-            isSignUpMode = !isSignUpMode;
-            submitBtn.textContent = isSignUpMode ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন";
-            modeToggle.textContent = isSignUpMode
-                ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন"
-                : "নতুন অ্যাকাউন্ট খুলুন (Sign Up)";
-        });
+  <form id="priceEditorForm" class="card hidden">
+    <h3>নতুন মূল্য সংরক্ষণ</h3>
+    <input id="priceItemName" placeholder="পণ্যের নাম ও ইউনিট" required>
+    <input id="priceItemVal" placeholder="যেমন: ৳১২৫" required>
+    <button class="gold-3d">সংরক্ষণ</button>
+  </form>
 
-        watchAuthState((user) => {
-            if (user) {
-                loginBtn.textContent = "লগআউট";
-                loginBtn.onclick = async () => {
-                    await logoutUser();
-                    window.showToast("লগআউট সম্পন্ন হয়েছে");
-                };
-                menuUserName.textContent = user.displayName || user.email || "AYNA User";
-                menuUserSub.textContent = user.email || "Firebase সংযুক্ত";
-            } else {
-                loginBtn.textContent = "লগইন";
-                loginBtn.onclick = () => authModal.classList.remove("hidden");
-                menuUserName.textContent = "অতিথি ব্যবহারকারী";
-                menuUserSub.textContent = "সাইন-ইন করা হয়নি";
-            }
-        });
+  <div class="status" id="marketStamp">মূল্যতালিকা প্রস্তুত।</div>
+  <div class="market-grid-2" id="marketGrid"></div>
+</section>
 
-        authForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            try {
-                if (isSignUpMode) {
-                    await signUpWithEmail(emailEl.value.trim(), passEl.value);
-                    window.showToast("অ্যাকাউন্ট তৈরি হয়েছে");
-                } else {
-                    await signInWithEmail(emailEl.value.trim(), passEl.value);
-                    window.showToast("সফলভাবে লগইন হয়েছে");
-                }
-                authModal.classList.add("hidden");
-                authForm.reset();
-            } catch (err) {
-                window.showToast(err.message || "অথেনটিকেশন ব্যর্থ হয়েছে");
-            }
-        });
+<!-- PAGE 3: RADIO & TV -->
+<section class="page-slide" data-page-index="2">
+  <h2 class="gold-text">📡 GLOBAL RADIO & TV</h2>
+  <div class="card">
+    <h3>📺 TV Player</h3>
+    <video id="tvPlayer" class="tv-video" controls playsinline></video>
+    <h3>📻 Radio Player</h3>
+    <audio id="radioPlayer" controls style="width:100%"></audio>
+    <div class="row-flex">
+      <button class="gold-3d" type="button" id="radioPlayBtn">📻 রেডিও চালু</button>
+      <button class="gold-3d" type="button" id="tvDemoBtn">📺 ভিডিও টেস্ট</button>
+      <button class="btn" type="button" id="beepTestBtn">🔊 সাউন্ড টেস্ট</button>
+    </div>
+    <div class="row-flex">
+      <input id="customStreamInput" type="url" placeholder="MP3 / MP4 / HLS Stream URL" style="flex:1">
+      <button class="gold-3d" type="button" id="customPlayBtn">▶ চালু</button>
+    </div>
+    <div class="status" id="tvStatus">নিজস্ব বৈধ স্ট্রিম URL ব্যবহার করুন।</div>
+  </div>
+</section>
 
-        googleBtn.addEventListener("click", async () => {
-            try {
-                await signInWithGoogle();
-                authModal.classList.add("hidden");
-                window.showToast("Google দিয়ে সাইন-ইন সফল");
-            } catch (err) {
-                window.showToast(err.message || "Google লগইন ব্যর্থ হয়েছে");
-            }
-        });
+<!-- PAGE 4: FILES -->
+<section class="page-slide" data-page-index="3">
+  <h2 class="gold-text">📁 AYNA FILE & MEDIA CENTER</h2>
+  <form id="mediaForm" class="card">
+    <input id="mediaTitle" placeholder="ফাইলের শিরোনাম (ঐচ্ছিক)">
+    <input type="file" id="allFilesInput" multiple>
+    <button class="gold-3d">ফাইল আপলোড ও সংরক্ষণ</button>
+    <div class="status" id="mediaStatus">Firebase Storage-এ সংরক্ষণ হবে।</div>
+  </form>
+  <div id="mediaFeed" class="card">ফাইল লোড হচ্ছে...</div>
+</section>
 
-        publishBtn.addEventListener("click", async () => {
-            try {
-                await publishHomePost(postInput.value);
-                postInput.value = "";
-                window.showToast("পোস্ট Firestore-এ প্রকাশ হয়েছে");
-            } catch (err) {
-                window.showToast(err.message || "পোস্ট প্রকাশ করতে আগে লগইন করুন");
-            }
-        });
+<!-- PAGE 5: CALL / SOS -->
+<section class="page-slide" data-page-index="4">
+  <h2 class="gold-text">🤖 AI • COMMUNICATION • SOS</h2>
+  <div class="card">
+    <h3>🎙️ ভয়েস ও ভিডিও কল</h3>
+    <div class="row-flex">
+      <button class="gold-3d" id="voiceCallBtn" type="button">🎙️ ভয়েস</button>
+      <button class="gold-3d" id="videoCallBtn" type="button">📹 ভিডিও</button>
+      <button class="btn-danger" id="endCallBtn" type="button">📴 শেষ</button>
+    </div>
+    <video id="callPreview" autoplay playsinline muted class="tv-video"></video>
+    <div id="toolsStatus" class="status">ক্যামেরা ও মাইক্রোফোন প্রস্তুত।</div>
+    <p class="muted">স্থানীয় ক্যামেরা/মাইক্রোফোন পরীক্ষা। অন্য ব্যবহারকারীর সঙ্গে কলের জন্য WebRTC signaling ও STUN/TURN সার্ভার প্রয়োজন।</p>
+  </div>
 
-        subscribeHomePosts(
-            (posts) => {
-                const heading = `<h2>সাম্প্রতিক পোস্ট</h2>`;
-                if (!posts.length) {
-                    postsFeed.innerHTML = `${heading}<p class="sub">এখনো কোনো পোস্ট নেই।</p>`;
-                    return;
-                }
-                const cards = posts.map((p) => {
-                    const safeText = (p.text || "")
-                        .replace(/&/g, "&amp;")
-                        .replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;");
-                    const safeAuthor = (p.authorName || "AYNA User")
-                        .replace(/&/g, "&amp;")
-                        .replace(/</g, "&lt;");
-                    return `<div class="card" style="margin-top:10px;"><div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">${safeAuthor}</div><div>${safeText}</div></div>`;
-                }).join("");
-                postsFeed.innerHTML = heading + cards;
-            },
-            () => {
-                postsFeed.innerHTML = `<h2>সাম্প্রতিক পোস্ট</h2><p class="sub">Firestore সংযুক্ত করা যায়নি (Rules বা নেটওয়ার্ক যাচাই করুন)।</p>`;
-            }
-        );
-    </script>
+  <div class="card">
+    <h3>🚨 জরুরি SOS</h3>
+    <button class="btn-danger" type="button" id="sosBtn">🚨 আমার অবস্থান শনাক্ত করুন</button>
+    <div class="status" id="sosStatus"></div>
+  </div>
+
+  <div class="card">
+    <h3>🌐 AI প্রযুক্তি সংযোগ</h3>
+    <button class="gold-3d" type="button" id="translationInfoBtn">AI অনুবাদ সংযোগের তথ্য</button>
+    <div class="status" id="aiStatus">AI API সার্ভার সংযুক্ত হলে অনুবাদ ও ভয়েস AI চালু হবে।</div>
+  </div>
+</section>
+
+<!-- PAGE 6: PROFILE -->
+<section class="page-slide" data-page-index="5">
+  <h2 class="gold-text">👤 MY AYNA PROFILE</h2>
+  <div class="card">
+    <div class="cover-box">
+      <img id="coverPreview" alt="Cover" class="hidden">
+    </div>
+    <div class="profile-avatar-row">
+      <div class="profile-avatar-big" id="profileAvatarBox">A</div>
+      <label class="gold-3d">🖼️ প্রোফাইল ছবি
+        <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>
+      </label>
+      <label class="gold-3d">🌄 কভার ছবি
+        <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden>
+      </label>
+      <button class="btn-danger" id="clearPhotosBtn" type="button">ছবি মুছুন</button>
+    </div>
+    <input id="profName" placeholder="আপনার নাম">
+    <input id="profEmail" type="email" readonly>
+    <textarea id="profBio" placeholder="আপনার সম্পর্কে লিখুন..."></textarea>
+    <div class="row-flex">
+      <button class="gold-3d" id="saveProfBtn" type="button">সংরক্ষণ</button>
+      <button class="gold-3d" id="openSettingsProfBtn" type="button">⚙️ Supreme Settings</button>
+      <button class="btn" id="backupAllBtn" type="button">JSON ব্যাকআপ</button>
+      <button class="btn-danger" id="logoutBtn" type="button">লগআউট</button>
+    </div>
+    <div id="profStatus" class="status"></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom-bar" id="bottomBar">
+  <button class="active" type="button" data-jump="0"><span>🏠</span>ফিড</button>
+  <button type="button" data-jump="1"><span>🛒</span>বাজার</button>
+  <button type="button" data-jump="2"><span>📡</span>টিভি</button>
+  <button type="button" data-jump="3"><span>📁</span>ফাইল</button>
+  <button type="button" data-jump="4"><span>🚨</span>কল/SOS</button>
+  <button type="button" data-jump="5"><span>👤</span>প্রোফাইল</button>
+</nav>
+
+</div>
+
+<!-- SUPREME SETTINGS MODAL (30 SECTIONS) -->
+<div class="settings-modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-label="Supreme Settings">
+  <div class="settings-panel" id="settingsPanel">
+    <div class="row-flex" style="justify-content:space-between">
+      <div>
+        <h2 class="gold-text" style="margin:0">AYNA BOOK — SUPREME SETTINGS</h2>
+        <div class="muted" style="margin:2px 0 0">30 Unified Sections • Local + Firestore Sync</div>
+      </div>
+      <div class="row-flex">
+        <button class="gold-3d" type="button" id="saveSettingsBtn">Save</button>
+        <button class="btn-danger" type="button" id="closeSettingsBtn">✕</button>
+      </div>
+    </div>
+
+    <input type="search" id="settingsSearch" placeholder="Search 30 settings sections or options..." style="margin-top:10px">
+
+    <div class="settings-layout">
+      <div class="settings-nav" id="settingsNav"></div>
+      <div class="card" id="settingsBody" style="margin:0"></div>
+    </div>
+    <div class="status" id="settingsStatus">Ready.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey:"AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+  authDomain:"ayna-book.firebaseapp.com",
+  databaseURL:"https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"ayna-book",
+  storageBucket:"ayna-book.firebasestorage.app",
+  messagingSenderId:"805601138500",
+  appId:"1:805601138500:web:47acdc90cb0cb521626911",
+  measurementId:"G-RKHHSKNB4B"
+};
+
+let auth, db, storage, currentUser = null;
+let postUnsubscribe = null;
+let marketGroup = "daily";
+let selectedMarket = "সব";
+let callStream = null;
+let page = 0;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  storage = firebase.storage();
+} catch (error) {
+  console.error(error);
+  alert("Firebase চালু হয়নি। কনফিগারেশন পরীক্ষা করুন।");
+}
+
+const $ = id => document.getElementById(id);
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.style.display = "block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => el.style.display = "none", 2600);
+}
+function setStatus(id, message) { if ($(id)) $(id).textContent = message; }
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function formatDate(date) { return new Date(date).toLocaleString("bn-BD"); }
+
+// 30 SETTINGS ARCHITECTURE
+const SETTINGS_SECTIONS = [
+  ["01", "Account Center", ["Name","Username","Email Address","Mobile Number","Date of Birth","Gender","Account Verification","Account Status","Account Ownership","Account Deactivation","Account Deletion","Account Recovery","Account Switching","Logout"]],
+  ["02", "Profile Settings", ["Profile Photo","Cover Photo","Profile Name","Username","Bio","Location","Education","Workplace","Website","Profile Visibility","Profile Lock","Profile Preview","Profile Editing","Profile Activity"]],
+  ["03", "Privacy Settings", ["Who Can See My Posts","Who Can See My Profile","Who Can Send Friend Requests","Who Can Follow Me","Who Can Message Me","Who Can Comment","Who Can Tag Me","Who Can Search My Account","Online Status","Last Seen","Friends List Visibility","Story Privacy","Post Privacy","Location Privacy","Blocked Users","Restricted Users","Muted Accounts"]],
+  ["04", "Security Center", ["Password Change","Two-Factor Authentication","Fingerprint Authentication","Passkey Login","Face Authentication Support","Login Alerts","Active Sessions","Trusted Devices","Device Management","Login History","Suspicious Activity Detection","Account Recovery","Security Checkup","Session Logout","Security Notifications"]],
+  ["05", "Password & Login", ["Change Password","Forgot Password","Reset Password","Password Visibility","Saved Login","Remember Device","Login Approval","Recovery Email","Recovery Phone"]],
+  ["06", "Notification Settings", ["All Notifications","Friend Requests","Messages","Calls","Video Calls","Likes","Comments","Mentions","Tags","Followers","Marketplace","Orders","Global Alerts","Weather Alerts","Security Alerts","Email Notifications","Push Notifications","Sound & Vibration","Notification Schedule"]],
+  ["07", "Friendship Settings", ["Friend Requests","Accept Requests","Reject Requests","Cancel Requests","Friend List","Follow Settings","Unfollow","Block","Unblock","Restrict","Remove Friend","Friendship Privacy","Friend Suggestions"]],
+  ["08", "Post Settings", ["Post Audience","Public Posts","Private Posts","Friends Only","Post Editing","Post Deletion","Post Archive","Saved Posts","Post History","Comment Permissions","Sharing Permissions","Tagging Permissions","Post Scheduling","Media Permissions"]],
+  ["09", "Story Settings", ["Story Privacy","Public Story","Friends Story","Custom Audience","Hide Story","Story Archive","Story Highlights","Story Replies","Story Sharing","Story Download Permissions"]],
+  ["10", "Video Settings", ["Video Quality","Auto Play","Data Saver","Video Download","Video Privacy","Video Comments","Video Sharing","Playback Speed","Caption","Subtitle Language","Watch History","Saved Videos"]],
+  ["11", "Audio & Live Settings", ["Audio Upload","Audio Privacy","Audio Playback","Live Video Permissions","Live Audience","Live Comments","Live Moderation","Live Notifications","Recording Permissions","Broadcast Settings"]],
+  ["12", "Messenger Settings", ["Message Requests","Message Privacy","Read Receipts","Typing Indicator","Online Status","Chat Themes","Chat Background","Message Archive","Message Delete","Message Search","Group Settings","Voice Messages","Video Messages","File Sharing","End-to-End Encryption","Blocked Contacts"]],
+  ["13", "AI Translation Settings", ["Automatic Translation","Source Language","Preferred Language (Bengali, English, Arabic, Chinese, Urdu, Persian, Hindi)","Text Translation","Voice Translation","Live Call Translation","Translation History","Original Text Display","Translation Voice Selection"]],
+  ["14", "Call Settings", ["Audio Call","Video Call","Group Calling","Conference Calling","Call Privacy","Incoming Call Permissions","Microphone Permissions","Camera Permissions","Speaker Settings","Call Notifications","Call History","Call Recording Consent"]],
+  ["15", "Marketplace Settings", ["Buyer Account","Seller Account","Shop Profile","Product Listing","Product Editing","Product Deletion","Product Visibility","Price Management","Stock Management","Order Management","Delivery Settings","Payment Settings","Seller Verification","Buyer Protection","Seller Reviews","Marketplace Notifications","Currency Selection","Country & Region"]],
+  ["16", "Payment & Transactions", ["Payment Methods","Transaction History","Payment Notifications","Order Payments","Refund Management","Billing Information","Payment Security","Transaction Verification"]],
+  ["17", "GPS & Location Settings", ["GPS Permissions","Current Location","Location Sharing","Live Location","Location History","Location Accuracy","Navigation Preferences","Map Preferences","Location Privacy","Emergency Location Sharing","Background Location Permission"]],
+  ["18", "Global Radar Settings", ["Aircraft Tracking","Flight Information","Weather Radar","Satellite Information","Temperature","Climate Information","Rainfall","Wind Information","Marine Tracking","Ship Information","Radar Data Source","Map Layers","Radar Notifications"]],
+  ["19", "Global Alert Settings", ["Emergency Alerts","Cyclone Alerts","Flood Alerts","Earthquake Alerts","Fire Alerts","Lightning Alerts","Landslide Alerts","Marine Alerts","Aviation Alerts","Road Safety Alerts","Environmental Alerts","Humanitarian Alerts","Alert Language","Alert Location","Alert Sound","Alert Priority","Alert History"]],
+  ["20", "Radio & Television Settings", ["Country Selection","Radio Channels","TV Channels","Favorite Channels","Channel Notifications","Audio Quality","Video Quality","Auto Play","Data Saver","Playback History","Parental Restrictions"]],
+  ["21", "Gaming Settings", ["Gaming Profile","GPS Gaming","Location Permissions","Multiplayer Settings","Friend Invitations","Game Notifications","Game Privacy","Game History","Scoreboard","Ranking","Voice Chat","Gaming Data Usage"]],
+  ["22", "Appearance & Design", ["Light Mode","Dark Mode","System Default","Royal Blue Theme","Gold Theme","Pink Accent","Cyan Accent","Purple Accent","Custom Theme","Font Size","Font Style","Icon Size","Button Size","Animation","Screen Layout","Accessibility Display"]],
+  ["23", "Language & Region", ["App Language (Bengali, English, Arabic, Hindi, Chinese, Urdu, Persian)","Country","Region","Time Zone","Date Format","Time Format","Number Format","Currency"]],
+  ["24", "Data & Storage", ["Data Usage","Low Data Mode","Media Auto Download","Photo Quality","Video Quality","Storage Management","Cache Management","Download Management","Offline Mode","Data Export","Data Backup","Restore Data","Account Data Download"]],
+  ["25", "Accessibility Settings", ["Screen Reader Support","Text Enlargement","High Contrast","Reduced Motion","Voice Commands","Caption Support","Keyboard Navigation","Touch Sensitivity","Audio Assistance","Accessibility Shortcuts"]],
+  ["26", "Content & Safety", ["Content Preferences","Sensitive Content Control","Restricted Content","Spam Protection","Fake Account Reporting","Report Content","Report User","Block Content","Comment Moderation","Community Standards","Safe Search","Age-Appropriate Controls"]],
+  ["27", "Advertisement Settings", ["Ad Preferences","Personalized Ads","Ad Topics","Ad History","Advertiser Information","Advertising Privacy","Ad Interaction Controls"]],
+  ["28", "Connected Apps & Devices", ["Connected Applications","Connected Websites","Device Permissions","Camera Access","Microphone Access","Location Access","File Access","Third-Party Access","Revoke Permissions","Active Device Sessions"]],
+  ["29", "Help & Support", ["Help Center","FAQ","Technical Support","Report a Problem","Account Support","Security Help","Privacy Help","Community Guidelines","Contact Support","Feedback"]],
+  ["30", "About AYNA BOOK", ["About AYNA BOOK","App Version","Terms of Service","Privacy Policy","Cookie Policy","Community Standards","Open Source Licenses","Developer Information","Copyright","Official Announcements"]]
+];
+
+const SETTINGS_KEY = "ayna_supreme_settings_v1";
+let activeSectionCode = "01";
+let settingsState = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+
+function getSettingVal(code, item) {
+  const key = `${code}:${item}`;
+  if (key in settingsState) return settingsState[key];
+  if (/Audience|Visibility|Mode|Theme|Language|Quality|Currency|Country/i.test(item)) return "Default";
+  return false;
+}
+
+function renderSettings(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const nav = $("settingsNav");
+  nav.innerHTML = "";
+
+  const matches = SETTINGS_SECTIONS.filter(([code, title, items]) =>
+    !q || code.includes(q) || title.toLowerCase().includes(q) || items.some(i => i.toLowerCase().includes(q))
+  );
+  const list = matches.length ? matches : SETTINGS_SECTIONS;
+  if (!list.some(([c]) => c === activeSectionCode)) activeSectionCode = list[0][0];
+
+  list.forEach(([code, title]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `${code}. ${title}`;
+    b.className = code === activeSectionCode ? "active" : "";
+    b.onclick = () => { activeSectionCode = code; renderSettings(q); };
+    nav.appendChild(b);
+  });
+
+  const current = SETTINGS_SECTIONS.find(([c]) => c === activeSectionCode) || SETTINGS_SECTIONS[0];
+  const [code, title, items] = current;
+  const body = $("settingsBody");
+  body.innerHTML = `<h3 class="gold-text" style="margin-top:0">${code}. ${title}</h3>`;
+
+  items.forEach(item => {
+    const key = `${code}:${item}`;
+    const val = getSettingVal(code, item);
+    const row = document.createElement("div");
+    row.className = "setting-row";
+
+    const lbl = document.createElement("label");
+    lbl.textContent = item;
+
+    if (typeof val === "boolean") {
+      const inp = document.createElement("input");
+      inp.type = "checkbox";
+      inp.checked = val;
+      inp.onchange = () => { settingsState[key] = inp.checked; setStatus("settingsStatus", `Updated: ${item}`); };
+      row.append(lbl, inp);
+    } else {
+      const sel = document.createElement("select");
+      const opts = ["Default", "Public", "Friends", "Private", "English", "Bengali", "Auto", "High", "Data Saver"];
+      if (!opts.includes(val)) opts.unshift(String(val));
+      opts.forEach(o => {
+        const op = document.createElement("option");
+        op.value = o; op.textContent = o;
+        if (o === val) op.selected = true;
+        sel.appendChild(op);
+      });
+      sel.onchange = () => { settingsState[key] = sel.value; setStatus("settingsStatus", `Updated: ${item}`); };
+      row.append(lbl, sel);
+    }
+    body.appendChild(row);
+  });
+}
+
+function openSettings(code = "01") {
+  activeSectionCode = code;
+  closeDrawer();
+  renderSettings($("settingsSearch").value);
+  $("settingsModal").classList.remove("hidden");
+}
+
+async function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsState));
+  if (currentUser) {
+    try {
+      await db.collection("users").doc(currentUser.uid).set({ settings: settingsState }, { merge: true });
+      setStatus("settingsStatus", "Saved locally & synced to Firestore.");
+      toast("Settings saved!");
+      return;
+    } catch (e) {
+      setStatus("settingsStatus", "Saved locally. Cloud error: " + e.message);
+      return;
+    }
+  }
+  setStatus("settingsStatus", "Saved locally.");
+  toast("Settings saved!");
+}
+
+$("openSettingsDrawerBtn").onclick = () => openSettings("01");
+$("openSettingsProfBtn").onclick = () => openSettings("02");
+document.querySelectorAll("[data-open-settings]").forEach(b => b.onclick = () => openSettings(b.dataset.openSettings));
+$("closeSettingsBtn").onclick = () => $("settingsModal").classList.add("hidden");
+$("saveSettingsBtn").onclick = saveSettings;
+$("settingsSearch").oninput = e => renderSettings(e.target.value);
+
+// AUTH
+function showAuth(type) {
+  ["login","register","forgot"].forEach(name => $(name+"Form").classList.toggle("hidden", name !== type));
+  document.querySelectorAll("[data-auth]").forEach(btn => btn.className = btn.dataset.auth === type ? "gold-3d" : "btn");
+  $("authMsg").textContent = "";
+}
+document.querySelectorAll("[data-auth]").forEach(btn => btn.addEventListener("click", () => showAuth(btn.dataset.auth)));
+document.querySelectorAll("[data-eye]").forEach(btn => btn.addEventListener("click", () => {
+  const input = $(btn.dataset.eye);
+  input.type = input.type === "password" ? "text" : "password";
+}));
+
+$("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("regName").value.trim(), email = $("regEmail").value.trim(), password = $("regPass").value;
+  try {
+    const result = await auth.createUserWithEmailAndPassword(email, password);
+    await result.user.updateProfile({ displayName: name });
+    await db.collection("users").doc(result.user.uid).set({
+      uid: result.user.uid, name, email, bio: "",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast("রেজিস্ট্রেশন সফল!");
+  } catch (error) { $("authMsg").textContent = error.message; }
+});
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await auth.signInWithEmailAndPassword($("logEmail").value.trim(), $("logPass").value); }
+  catch (error) { $("authMsg").textContent = error.message; }
+});
+
+$("forgotForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try {
+    await auth.sendPasswordResetEmail($("fgEmail").value.trim());
+    $("authMsg").textContent = "পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।";
+  } catch (error) { $("authMsg").textContent = error.message; }
+});
+
+function logout() { if (confirm("আপনি কি লগআউট করতে চান?")) auth.signOut(); }
+$("logoutBtn").onclick = logout;
+$("logoutDrawerBtn").onclick = logout;
+
+auth.onAuthStateChanged(async user => {
+  currentUser = user;
+  if (user) {
+    $("authScreen").classList.add("hidden");
+    $("appScreen").classList.remove("hidden");
+    $("profEmail").value = user.email || "";
+    $("feedAuthor").textContent = user.displayName || "AYNA BOOK";
+    $("profName").value = user.displayName || "";
+    await loadProfile();
+    loadPosts();
+    loadMedia();
+  } else {
+    $("appScreen").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+    if (postUnsubscribe) { postUnsubscribe(); postUnsubscribe = null; }
+  }
+});
+
+// NAVIGATION + FAST 4-DIRECTION SWIPE
+function jumpTo(index) {
+  page = Math.max(0, Math.min(5, index));
+  document.querySelectorAll(".page-slide").forEach((el, i) => el.classList.toggle("active", i === page));
+  document.querySelectorAll("[data-jump]").forEach(el => {
+    if (el.closest("#bottomBar")) el.classList.toggle("active", Number(el.dataset.jump) === page);
+  });
+  $("pageCounter").textContent = (page + 1) + "/৬";
+  closeDrawer();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-jump]").forEach(btn => btn.addEventListener("click", () => jumpTo(Number(btn.dataset.jump))));
+
+function openDrawer() { $("drawer").classList.add("open"); $("drawerBackdrop").classList.add("show"); }
+function closeDrawer() { $("drawer").classList.remove("open"); $("drawerBackdrop").classList.remove("show"); }
+$("menuBtn").onclick = openDrawer;
+$("drawerBackdrop").onclick = closeDrawer;
+
+let tStartX = 0, tStartY = 0, tActive = false;
+$("appScreen").addEventListener("touchstart", e => {
+  if (e.target.closest("input,textarea,select,button,video,audio,#drawer,#settingsModal")) return;
+  const t = e.changedTouches[0];
+  tStartX = t.clientX; tStartY = t.clientY; tActive = true;
+}, { passive: true });
+
+$("appScreen").addEventListener("touchend", e => {
+  if (!tActive) return;
+  tActive = false;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - tStartX;
+  const dy = t.clientY - tStartY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+    jumpTo(page + (dx < 0 ? 1 : -1));
+  } else if (dy < -140 && Math.abs(dy) > Math.abs(dx) * 1.6) {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  } else if (dy > 140 && window.scrollY > 80 && Math.abs(dy) > Math.abs(dx) * 1.6) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}, { passive: true });
+
+// POSTS
+$("postForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const text = $("postText").value.trim();
+  if (!text) return;
+  const file = $("postImage").files[0];
+  try {
+    setStatus("postStatus", "পোস্ট সংরক্ষণ হচ্ছে...");
+    let imageURL = "";
+    if (file) {
+      if (file.size > 10 * 1024 * 1024) throw Error("ছবি ১০ MB-এর মধ্যে রাখুন।");
+      const ref = storage.ref("posts/" + currentUser.uid + "/" + Date.now() + "_" + file.name);
+      const snap = await ref.put(file);
+      imageURL = await snap.ref.getDownloadURL();
+    }
+    await db.collection("posts").add({
+      uid: currentUser.uid, author: currentUser.displayName || "AYNA BOOK",
+      text, visibility: $("postVis").value, imageURL,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $("postText").value = ""; $("postImage").value = "";
+    setStatus("postStatus", "পোস্ট প্রকাশিত হয়েছে।");
+    toast("পোস্ট সফল!");
+  } catch (error) { setStatus("postStatus", error.message); }
+});
+
+function loadPosts() {
+  if (postUnsubscribe) postUnsubscribe();
+  postUnsubscribe = db.collection("posts").orderBy("createdAt", "desc").limit(50).onSnapshot(snapshot => {
+    const feed = $("postFeed");
+    feed.innerHTML = "";
+    if (snapshot.empty) { feed.textContent = "এখনো কোনো পোস্ট নেই।"; return; }
+    snapshot.forEach(doc => {
+      const p = doc.data();
+      const item = document.createElement("article");
+      item.className = "post-item";
+      item.innerHTML = `
+        <div class="post-head"><div class="avatar-circle">A</div><strong>${safeText(p.author)}</strong><span class="muted">${safeText(p.visibility)}</span></div>
+        <p>${safeText(p.text)}</p>
+        ${p.imageURL ? `<img class="post-image" src="${safeText(p.imageURL)}" alt="Post image" loading="lazy">` : ""}
+        <div class="muted">${p.createdAt ? formatDate(p.createdAt.toDate()) : "এইমাত্র"}</div>`;
+      feed.appendChild(item);
+    });
+  }, error => { $("postFeed").textContent = "পোস্ট লোড হয়নি: " + error.message; });
+}
+
+// MARKETPLACE
+const markets = {
+  daily:[["মুদি বাজার","চাল","৳৬০/কেজি"],["মুদি বাজার","ডাল","৳১২০/কেজি"],["মুদি বাজার","সয়াবিন তেল","৳১৭০/লিটার"],["মাছ বাজার","রুই মাছ","৳৩৫০/কেজি"],["মাছ বাজার","ইলিশ মাছ","দৈনিক মূল্য"],["মাংস বাজার","গরুর মাংস","৳৭৫০/কেজি"],["সবজি বাজার","আলু","৳৩০/কেজি"],["ফল বাজার","আপেল","৳২০০/কেজি"],["পোল্ট্রি বাজার","ডিম","৳১৪০/ডজন"]],
+  agri:[["কৃষি বাজার","ধান","স্থানীয় মূল্য"],["কৃষি বাজার","গম","স্থানীয় মূল্য"],["কৃষি বাজার","ভুট্টা","স্থানীয় মূল্য"],["বীজ বাজার","ধানের বীজ","বাজারদর"],["সার বাজার","ইউরিয়া","বাজারদর"],["কৃষি যন্ত্রপাতি","ট্রাক্টর","বিক্রেতার মূল্য"]],
+  industrial:[["নির্মাণ বাজার","সিমেন্ট","বাজারদর"],["নির্মাণ বাজার","রড","বাজারদর"],["নির্মাণ বাজার","ইট","বাজারদর"],["ইলেকট্রনিক্স বাজার","কম্পিউটার","বিক্রেতার মূল্য"],["গার্মেন্টস বাজার","কাপড়","বাজারদর"],["জ্বালানি বাজার","জ্বালানি","সরকারি মূল্য যাচাই করুন"],["পরিবহন বাজার","যন্ত্রাংশ","বাজারদর"]],
+  modern:[["আন্তর্জাতিক বাজার","স্বর্ণ","লাইভ মূল্য সংযুক্ত নয়"],["আন্তর্জাতিক বাজার","রূপা","লাইভ মূল্য সংযুক্ত নয়"],["ডিজিটাল বাজার","সফটওয়্যার","বিক্রেতার মূল্য"],["ই-কমার্স বাজার","অনলাইন পণ্য","বিক্রেতার মূল্য"],["সেবা বাজার","ডিজিটাল সেবা","বিক্রেতার মূল্য"],["রপ্তানি বাজার","কৃষিপণ্য","চুক্তিভিত্তিক মূল্য"]]
+};
+let customPrices = {};
+
+function renderMarkets() {
+  const search = $("marketSearch").value.toLowerCase();
+  const list = markets[marketGroup] || [];
+  const categories = ["সব", ...new Set(list.map(x => x[0]))];
+  $("marketSubTabs").innerHTML = "";
+  categories.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = selectedMarket === cat ? "gold-3d" : "btn";
+    btn.textContent = cat;
+    btn.onclick = () => { selectedMarket = cat; renderMarkets(); };
+    $("marketSubTabs").appendChild(btn);
+  });
+  const filtered = list.filter(x => (selectedMarket === "সব" || x[0] === selectedMarket) && x[1].toLowerCase().includes(search));
+  $("marketGrid").innerHTML = "";
+  filtered.forEach(item => {
+    const price = customPrices[item[1]] || item[2];
+    const div = document.createElement("div");
+    div.className = "market-item";
+    div.innerHTML = `<div class="muted">${safeText(item[0])}</div><strong>${safeText(item[1])}</strong><div class="price">${safeText(price)}</div>`;
+    $("marketGrid").appendChild(div);
+  });
+  $("marketStamp").textContent = "দেখানো মূল্য নমুনা; যাচাইকৃত লাইভ বাজারদর নয়।";
+}
+
+document.querySelectorAll("[data-mgroup]").forEach(btn => btn.onclick = () => {
+  marketGroup = btn.dataset.mgroup; selectedMarket = "সব";
+  document.querySelectorAll("[data-mgroup]").forEach(b => b.className = b === btn ? "gold-3d" : "btn");
+  renderMarkets();
+});
+$("marketSearch").addEventListener("input", renderMarkets);
+$("updatePriceBtn").onclick = () => $("priceEditorForm").classList.toggle("hidden");
+$("priceEditorForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("priceItemName").value.trim(), price = $("priceItemVal").value.trim();
+  try {
+    await db.collection("marketPrices").doc(name).set({ name, price, updatedBy: currentUser.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    customPrices[name] = price; renderMarkets(); toast("মূল্য সংরক্ষিত!"); e.target.reset();
+  } catch (error) { toast(error.message); }
+});
+db.collection("marketPrices").onSnapshot(snapshot => {
+  snapshot.forEach(doc => { const d = doc.data(); if (d.name && d.price) customPrices[d.name] = d.price; });
+  renderMarkets();
+});
+renderMarkets();
+
+// MEDIA
+$("mediaForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const files = Array.from($("allFilesInput").files);
+  if (!files.length) { toast("ফাইল নির্বাচন করুন।"); return; }
+  try {
+    setStatus("mediaStatus", "ফাইল আপলোড হচ্ছে...");
+    for (const file of files) {
+      if (file.size > 100 * 1024 * 1024) throw Error(file.name + " ১০০ MB-এর বেশি।");
+      const ref = storage.ref("media/" + currentUser.uid + "/" + Date.now() + "_" + file.name);
+      const snap = await ref.put(file);
+      const url = await snap.ref.getDownloadURL();
+      await db.collection("media").add({
+        uid: currentUser.uid, title: $("mediaTitle").value.trim() || file.name,
+        name: file.name, type: file.type, size: file.size, url,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+    $("mediaForm").reset(); setStatus("mediaStatus", "সফলভাবে আপলোড হয়েছে।"); loadMedia();
+  } catch (error) { setStatus("mediaStatus", error.message); }
+});
+
+async function loadMedia() {
+  if (!currentUser) return;
+  try {
+    const snapshot = await db.collection("media").where("uid", "==", currentUser.uid).limit(100).get();
+    const feed = $("mediaFeed"); feed.innerHTML = "";
+    if (snapshot.empty) { feed.textContent = "এখনো কোনো ফাইল নেই।"; return; }
+    snapshot.forEach(doc => {
+      const d = doc.data();
+      const div = document.createElement("div"); div.className = "media-item";
+      div.innerHTML = `<strong>${safeText(d.title)}</strong><div class="muted">${safeText(d.type||"ফাইল")} • ${Math.round((d.size||0)/1024)} KB</div><a href="${safeText(d.url)}" target="_blank" rel="noopener">ফাইল খুলুন / দেখুন</a>`;
+      feed.appendChild(div);
+    });
+  } catch (error) { $("mediaFeed").textContent = error.message; }
+}
+
+// VIDEO & RADIO/TV
+let localVideoURL = null;
+$("feedVideoUpload").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  if (localVideoURL) URL.revokeObjectURL(localVideoURL);
+  localVideoURL = URL.createObjectURL(file);
+  $("feedVideoPlayer").src = localVideoURL;
+  setStatus("feedVideoStatus", "ডিভাইসের ভিডিও প্রস্তুত।");
+});
+$("feedVideoLoadBtn").onclick = () => {
+  const url = $("feedVideoUrl").value.trim(); if (!url) { toast("ভিডিও লিংক দিন।"); return; }
+  try {
+    const parsed = new URL(url);
+    if (!["https:","http:"].includes(parsed.protocol)) throw Error();
+    $("feedVideoPlayer").src = parsed.href; $("feedVideoPlayer").play().catch(() => {});
+    setStatus("feedVideoStatus", "ভিডিও চালুর চেষ্টা চলছে।");
+  } catch (error) { toast("সঠিক ভিডিও URL দিন।"); }
+};
+$("customPlayBtn").onclick = () => {
+  const url = $("customStreamInput").value.trim(); if (!url) { toast("স্ট্রিম URL দিন।"); return; }
+  try {
+    const parsed = new URL(url);
+    if (!["http:","https:"].includes(parsed.protocol)) throw Error();
+    const isAudio = /\.(mp3|aac|ogg|m4a)(\?|$)/i.test(parsed.pathname);
+    const player = isAudio ? $("radioPlayer") : $("tvPlayer");
+    player.src = parsed.href;
+    player.play().then(() => setStatus("tvStatus", "স্ট্রিম চালু হয়েছে।")).catch(e => setStatus("tvStatus", "স্ট্রিম চালু হয়নি: " + e.message));
+  } catch (error) { toast("সঠিক HTTP/HTTPS লিংক দিন।"); }
+};
+$("radioPlayBtn").onclick = () => { $("customStreamInput").placeholder = "Radio MP3 / AAC URL দিন"; $("customStreamInput").focus(); };
+$("tvDemoBtn").onclick = () => { $("customStreamInput").placeholder = "TV MP4 / HLS URL দিন"; $("customStreamInput").focus(); };
+$("beepTestBtn").onclick = () => {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext(), osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 600; osc.start();
+    gain.gain.setValueAtTime(.15, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .4);
+    osc.stop(ctx.currentTime + .4);
+  } catch (error) { toast("সাউন্ড চালু করা যায়নি।"); }
+};
+
+// PROFILE
+let avatarURL = "", coverURL = "";
+async function loadProfile() {
+  try {
+    const doc = await db.collection("users").doc(currentUser.uid).get();
+    if (doc.exists) {
+      const d = doc.data();
+      $("profName").value = d.name || currentUser.displayName || "";
+      $("profBio").value = d.bio || "";
+      avatarURL = d.avatarURL || ""; coverURL = d.coverURL || "";
+      if (d.settings && typeof d.settings === "object") {
+        settingsState = { ...settingsState, ...d.settings };
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsState));
+      }
+      updateProfileImages();
+    }
+  } catch (error) { setStatus("profStatus", error.message); }
+}
+function updateProfileImages() {
+  const ch = safeText(($("profName").value || "A").charAt(0));
+  $("profileAvatarBox").innerHTML = avatarURL ? `<img src="${safeText(avatarURL)}" alt="Profile">` : ch;
+  $("composerAvatar").innerHTML = avatarURL ? `<img src="${safeText(avatarURL)}" alt="Profile">` : ch;
+  $("coverPreview").classList.toggle("hidden", !coverURL);
+  if (coverURL) $("coverPreview").src = coverURL;
+}
+async function uploadProfileImage(file, type) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast("ছবি ৫ MB-এর মধ্যে রাখুন।"); return; }
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) { toast("JPG, PNG অথবা WebP ছবি দিন।"); return; }
+  try {
+    setStatus("profStatus", "ছবি আপলোড হচ্ছে...");
+    const ref = storage.ref("users/" + currentUser.uid + "/" + type + "_" + Date.now());
+    const snap = await ref.put(file);
+    const url = await snap.ref.getDownloadURL();
+    if (type === "avatar") avatarURL = url; else coverURL = url;
+    await db.collection("users").doc(currentUser.uid).set({ [type === "avatar" ? "avatarURL" : "coverURL"]: url }, { merge: true });
+    updateProfileImages(); setStatus("profStatus", "ছবি সংরক্ষিত হয়েছে।");
+  } catch (error) { setStatus("profStatus", error.message); }
+}
+$("avatarInput").onchange = e => uploadProfileImage(e.target.files[0], "avatar");
+$("coverInput").onchange = e => uploadProfileImage(e.target.files[0], "cover");
+
+$("saveProfBtn").onclick = async () => {
+  try {
+    const name = $("profName").value.trim();
+    await currentUser.updateProfile({ displayName: name });
+    await db.collection("users").doc(currentUser.uid).set({ name, email: currentUser.email, bio: $("profBio").value, avatarURL, coverURL }, { merge: true });
+    $("feedAuthor").textContent = name; updateProfileImages();
+    setStatus("profStatus", "প্রোফাইল সংরক্ষিত হয়েছে।"); toast("প্রোফাইল আপডেট সফল!");
+  } catch (error) { setStatus("profStatus", error.message); }
+};
+$("clearPhotosBtn").onclick = async () => {
+  if (!confirm("প্রোফাইল ও কভার ছবি মুছবেন?")) return;
+  try {
+    avatarURL = ""; coverURL = "";
+    await db.collection("users").doc(currentUser.uid).set({ avatarURL: "", coverURL: "" }, { merge: true });
+    updateProfileImages(); toast("ছবির সংযোগ সরানো হয়েছে।");
+  } catch (error) { toast(error.message); }
+};
+
+// BACKUP, CALL, SOS, AI, NETWORK, SW
+$("backupAllBtn").onclick = async () => {
+  try {
+    const profile = await db.collection("users").doc(currentUser.uid).get();
+    const posts = await db.collection("posts").where("uid", "==", currentUser.uid).get();
+    const media = await db.collection("media").where("uid", "==", currentUser.uid).get();
+    const data = { profile: profile.exists ? profile.data() : {}, posts: posts.docs.map(d => d.data()), media: media.docs.map(d => d.data()), settings: settingsState, backupDate: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "ayna-book-backup.json"; a.click(); URL.revokeObjectURL(url);
+    toast("ব্যাকআপ তৈরি হয়েছে।");
+  } catch (error) { toast(error.message); }
+};
+
+async function startCallPreview(video) {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw Error("HTTPS সংযোগ অথবা অনুমতি প্রয়োজন।");
+    stopCallPreview();
+    callStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+    $("callPreview").srcObject = callStream;
+    setStatus("toolsStatus", "ক্যামেরা ও মাইক্রোফোন চালু।");
+  } catch (error) { setStatus("toolsStatus", error.message); }
+}
+function stopCallPreview() {
+  if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; }
+  $("callPreview").srcObject = null;
+}
+$("voiceCallBtn").onclick = () => startCallPreview(false);
+$("videoCallBtn").onclick = () => startCallPreview(true);
+$("endCallBtn").onclick = () => { stopCallPreview(); setStatus("toolsStatus", "কল/ক্যামেরা বন্ধ হয়েছে।"); };
+
+$("sosBtn").onclick = () => {
+  if (!navigator.geolocation) { setStatus("sosStatus", "এই ডিভাইসে GPS সুবিধা নেই।"); return; }
+  setStatus("sosStatus", "অবস্থান শনাক্ত করা হচ্ছে...");
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude, lon = pos.coords.longitude;
+    const map = "https://www.google.com/maps?q=" + lat + "," + lon;
+    setStatus("sosStatus", "অবস্থান পাওয়া গেছে: " + lat.toFixed(5) + ", " + lon.toFixed(5));
+    const link = document.createElement("a");
+    link.href = map; link.target = "_blank"; link.rel = "noopener";
+    link.textContent = "📍 Google Maps-এ অবস্থান দেখুন"; link.style.color = "#ffda70";
+    $("sosStatus").appendChild(document.createElement("br")); $("sosStatus").appendChild(link);
+    if (confirm("আপনার অবস্থান SMS/মেসেজে শেয়ার করতে চান?")) {
+      location.href = "sms:?body=" + encodeURIComponent("জরুরি সহায়তা প্রয়োজন। আমার অবস্থান: " + map);
+    }
+  }, err => setStatus("sosStatus", "GPS অনুমতি বা অবস্থান পাওয়া যায়নি: " + err.message), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+};
+
+$("translationInfoBtn").onclick = () => setStatus("aiStatus", "AI অনুবাদের জন্য নিরাপদ Backend API, ভাষা নির্বাচন ও সার্ভার সংযোগ প্রয়োজন। API Key কখনো index.html-এ রাখবেন না।");
+
+function updateNetwork() {
+  $("networkStatus").textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+  $("networkStatus").style.color = navigator.onLine ? "#65e8a0" : "#ff6868";
+}
+window.addEventListener("online", updateNetwork);
+window.addEventListener("offline", updateNetwork);
+updateNetwork();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./offline.js").catch(() => {}));
+}
+
+showAuth("login");
+jumpTo(0);
+</script>
 </body>
 </html>
