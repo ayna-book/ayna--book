@@ -1,216 +1,507 @@
 <!DOCTYPE html>
-<html lang="bn" dir="ltr">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080604">
-<meta name="description" content="AYNA BOOK — Global 24K 3D Gold Super Module Index">
-<title>AYNA BOOK — 5-Page Global Index</title>
+<meta name="description" content="AYNA BOOK - My World. My Story. Connect, Create, Share, Protect.">
+<title>AYNA BOOK — 24K 3D Gold Edition</title>
+
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+
 <style>
 :root{
-  --bg:#070503;--panel:#14100a;--card:#19140d;--line:#8f6520;
-  --gold:#f6c453;--gold2:#b57714;--light:#ffe9a8;--muted:#b9aa8c;--ok:#3ce08c;--bad:#ff5b5b;
+  --black:#080604;
+  --panel:#15110b;
+  --gold:#f6c453;
+  --gold2:#b77a17;
+  --light:#ffe8a3;
+  --white:#fff;
+  --border:#a87929;
+  --danger:#e53935;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:"Noto Sans Bengali",Arial,sans-serif;padding-bottom:84px;overflow-x:hidden}
+body{
+  margin:0;
+  background:var(--black);
+  color:white;
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  padding-bottom:84px;
+}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.hidden{display:none!important}
-.gold-btn{
-  background:linear-gradient(145deg,#fff0a6,#e4ad34 45%,#9a5e0d);
-  color:#1f1200;border:1px solid #ffe59c;border-radius:12px;padding:12px 16px;
-  font-weight:900;box-shadow:0 3px 0 #5e3908;
+button:disabled{opacity:.5;cursor:not-allowed}
+.gold-3d{
+  background:linear-gradient(145deg,#fff1a8,#e5ae35 35%,#9c6110 75%,#f5d36c);
+  color:#211300;
+  border:1px solid #ffe49a;
+  border-radius:11px;
+  font-weight:900;
+  padding:10px 14px;
+  box-shadow:0 4px 0 #68400c,0 6px 14px #000;
+  text-shadow:0 1px 1px #fff7;
 }
-.gold-btn:active{transform:translateY(2px)}
-.dark-btn{
-  background:#221a0f;color:var(--light);border:1px solid var(--line);
-  border-radius:12px;padding:11px 14px;font-weight:700;
+.gold-3d:active{transform:translateY(3px);box-shadow:0 1px 0 #68400c}
+.btn{
+  background:#211a10;
+  color:#ffe6a0;
+  border:1px solid var(--border);
+  padding:9px 13px;
+  border-radius:10px;
 }
-.danger-btn{
-  background:#5a1714;color:#fff;border:1px solid #e35d52;
-  border-radius:12px;padding:11px 14px;font-weight:700;
+.btn-danger{
+  background:#5c1713;
+  color:white;
+  border:1px solid #e65a4f;
+  border-radius:10px;
+  padding:9px 13px;
 }
 input,textarea,select{
-  width:100%;background:#0c0906;color:#fff;border:1px solid #6f501d;
-  border-radius:10px;padding:12px;outline:none;
+  background:#0c0a07;
+  border:1px solid #72521e;
+  color:white;
+  border-radius:9px;
+  padding:11px;
+  width:100%;
+  outline:none;
 }
-input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+input:focus,textarea:focus,select:focus{
+  border-color:#ffdc76;
+  box-shadow:0 0 8px #d9a43855;
+}
+textarea{min-height:88px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#a99b7d}
+h1,h2,h3{color:var(--light);margin-top:0}
+.gold-text{
+  background:linear-gradient(#fff4b6,#f6c453,#a96b0d);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  text-shadow:0 2px 8px #c38b2c55;
+}
+.hidden{display:none!important}
+.muted{color:#b5a78c;font-size:12px;margin:6px 0}
+.row-flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row-flex>*{max-width:100%}
+.container{width:min(100%,880px);margin:auto;padding:12px}
 .topbar{
-  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:10px 14px;background:#0b0805f2;border-bottom:1px solid var(--line);backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:#0b0805ee;
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
 }
-.brand{font-size:21px;font-weight:1000;color:var(--gold);letter-spacing:1px}
-.pill{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#17120b;color:var(--light)}
-.wrap{width:min(100%,1020px);margin:0 auto;padding:14px}
-.card{background:linear-gradient(145deg,#1b150d,#0e0b07);border:1px solid #75521b;border-radius:16px;padding:16px;margin:12px 0}
-h2,h3{margin:0 0 10px;color:var(--light)}
-.muted{color:var(--muted);font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.page{display:none;animation:fade .18s ease}
-.page.active{display:block}
-@keyframes fade{from{opacity:.35}to{opacity:1}}
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at top,#412d0e,#070503 68%)}
-.auth-card{width:min(100%,430px);background:#100c07;border:2px solid var(--gold);border-radius:20px;padding:24px}
-.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-top:12px}
-.mkt-card{background:#151009;border:1px solid #6b4c1c;border-radius:12px;padding:12px}
-.price{color:var(--ok);font-weight:900;margin-top:6px}
-.video-box,.tv-box{width:100%;max-height:420px;background:#000;border-radius:12px}
-.file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
-.file-item{background:#141009;border:1px solid #594018;border-radius:10px;padding:10px;font-size:12px;word-break:break-all}
-.dock{
-  position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);
-  gap:4px;padding:6px;background:#090704;border-top:1px solid var(--gold);
+.logo{font-size:23px;font-weight:1000;letter-spacing:2px}
+.top-info{margin-left:auto;text-align:right;font-size:11px;color:#f5d68b}
+.online-dot{
+  display:inline-block;width:8px;height:8px;
+  border-radius:50%;background:#42e68a;margin-right:5px;
 }
-.dock button{background:#17120a;color:#cbb88a;border:1px solid #3c2b10;border-radius:10px;padding:8px 4px;font-size:11px;font-weight:800}
-.dock button.active{background:var(--gold);color:#190f00;border-color:var(--gold)}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--gold);color:#1d1100;padding:10px 16px;border-radius:12px;font-weight:900;z-index:99;display:none}
+.card{
+  background:linear-gradient(145deg,#1b150d,#0e0b07);
+  border:1px solid #76521c;
+  border-radius:15px;padding:15px;margin:12px 0;
+  box-shadow:0 5px 20px #0008,inset 0 1px #ffffff12;
+}
+.auth-screen{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:18px;
+  background:radial-gradient(ellipse at top,#45300f,#080604 65%);
+}
+.auth-box{
+  width:min(100%,430px);padding:25px;
+  border:2px solid #c18c32;border-radius:20px;
+  background:#100c07;box-shadow:0 0 35px #c58c3040;
+}
+.auth-logo{text-align:center;font-size:36px;font-weight:1000;letter-spacing:2px}
+.auth-sub{text-align:center;color:#e9c77d;margin:10px 0 22px}
+.auth-tabs{display:flex;gap:7px;margin-bottom:15px}
+.auth-tabs button{flex:1}
+.auth-form{display:grid;gap:12px}
+.pw-wrap{position:relative}
+.pw-eye{
+  position:absolute;right:8px;top:6px;
+  background:none;border:0;color:gold;font-size:20px;
+}
+.auth-msg{font-size:13px;color:#f7d37b;margin-top:12px;min-height:20px}
+.drawer-backdrop{display:none;position:fixed;inset:0;background:#000a;z-index:30}
+.drawer{
+  position:fixed;left:-290px;top:0;bottom:0;width:270px;
+  z-index:31;background:#100c07;border-right:2px solid var(--gold);
+  padding:20px;transition:.25s;overflow-y:auto;
+}
+.drawer.open{left:0}
+.drawer-backdrop.show{display:block}
+.drawer button{width:100%;margin:6px 0;text-align:left}
+.menu-btn{font-size:25px;background:none;color:gold;border:0}
+.page-slide{display:none;animation:fade .18s ease-out}
+.page-slide.active{display:block}
+@keyframes fade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.feature-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0;
+}
+.feature{
+  min-height:82px;padding:10px 5px;text-align:center;
+  border:1px solid #916722;border-radius:12px;
+  background:linear-gradient(145deg,#2c2110,#100c07);
+  color:#ffe3a0;font-weight:bold;font-size:12px;
+}
+.feature span{display:block;font-size:22px;margin-bottom:5px}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar-circle,.profile-avatar-big{
+  width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#fff0a4,#ae7316);
+  color:#291800;font-size:19px;font-weight:bold;
+  overflow:hidden;flex-shrink:0;
+}
+.avatar-circle img,.profile-avatar-big img{width:100%;height:100%;object-fit:cover}
+.post-item{padding:14px;border-bottom:1px solid #59421c}
+.post-item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.post-image{width:100%;max-height:400px;object-fit:contain;border-radius:10px}
+.tv-video{width:100%;max-height:380px;background:black;border-radius:12px}
+.market-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.market-item{padding:12px;border:1px solid #795b29;border-radius:10px;background:#171109;min-width:0}
+.market-item strong{color:#ffe2a0}
+.price{color:#60e69b;font-weight:bold;margin-top:6px}
+.market-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0}
+.market-tabs button{white-space:nowrap}
+.media-item{
+  padding:12px;border:1px solid #795b29;border-radius:10px;
+  margin:8px 0;overflow-wrap:anywhere;background:#140f09;
+}
+.media-item a{color:#ffda7d}
+.media-preview{width:100%;max-height:240px;object-fit:contain;border-radius:8px;margin-top:8px;background:#000}
+.cover-box{height:125px;border-radius:12px;background:#302313;overflow:hidden}
+.cover-box img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.profile-avatar-big{width:88px;height:88px;font-size:28px}
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:25;
+  display:grid;grid-template-columns:repeat(8,1fr);
+  background:#0e0a05;border-top:1px solid #ae7b25;
+  padding:5px 2px calc(5px + env(safe-area-inset-bottom));
+}
+.bottom-bar button{
+  border:0;background:none;color:#bca979;
+  font-size:9px;padding:4px 1px;min-width:0;
+}
+.bottom-bar button.active{color:#ffda70;text-shadow:0 0 8px gold}
+.bottom-bar button span{font-size:17px;display:block;margin-bottom:2px}
+.toast{
+  position:fixed;bottom:88px;left:50%;transform:translateX(-50%);
+  z-index:100;background:#f4cb69;color:#251700;
+  border-radius:12px;padding:11px 17px;
+  display:none;max-width:90%;font-size:13px;font-weight:bold;
+}
+.status{color:#e9c77d;font-size:12px;margin-top:8px}
+.swipe-hint{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:#cbb582;margin-bottom:8px;
+}
+@media(max-width:699px){
+  .feature-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:700px){
+  .container{padding:20px}
+  .market-grid-2{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
+
 <body>
 
-<!-- STRICT EMAIL AUTH GATE (NO BYPASS) -->
-<section id="authGate" class="auth-wrap">
-  <div class="auth-card">
-    <div class="brand" style="text-align:center;font-size:30px;">AYNA BOOK</div>
-    <p class="muted" style="text-align:center;">ইমেইল ও পাসওয়ার্ড দিয়ে Firebase Auth যাচাই ছাড়া অ্যাপ খুলবে না।</p>
-    <div class="row" style="margin-bottom:10px;">
-      <button id="tabLogin" class="gold-btn" type="button" style="flex:1;">লগইন</button>
-      <button id="tabReg" class="dark-btn" type="button" style="flex:1;">রেজিস্ট্রেশন</button>
+<!-- AUTHENTICATION -->
+<section class="auth-screen" id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo gold-text">AYNA BOOK</div>
+    <div class="auth-sub">MY WORLD. MY STORY.</div>
+
+    <div class="auth-tabs">
+      <button class="gold-3d" type="button" data-auth="login">লগইন</button>
+      <button class="btn" type="button" data-auth="register">রেজিস্ট্রেশন</button>
+      <button class="btn" type="button" data-auth="forgot">ফরগেট</button>
     </div>
-    <form id="loginForm" style="display:grid;gap:10px;">
-      <input id="loginEmail" type="email" required placeholder="ইমেইল ঠিকানা">
-      <input id="loginPass" type="password" required minlength="6" placeholder="পাসওয়ার্ড">
-      <button class="gold-btn" type="submit">প্রবেশ করুন</button>
+
+    <form id="registerForm" class="auth-form hidden">
+      <input id="regName" placeholder="আপনার পূর্ণ নাম" required>
+      <input id="regEmail" type="email" placeholder="ইমেইল ঠিকানা" required>
+      <div class="pw-wrap">
+        <input id="regPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" minlength="6" required>
+        <button class="pw-eye" type="button" data-eye="regPass">👁</button>
+      </div>
+      <button class="gold-3d">রেজিস্ট্রেশন করে ওপেন করুন</button>
     </form>
-    <form id="regForm" class="hidden" style="display:grid;gap:10px;">
-      <input id="regName" type="text" required placeholder="পূর্ণ নাম">
-      <input id="regEmail" type="email" required placeholder="ইমেইল ঠিকানা">
-      <input id="regPass" type="password" required minlength="6" placeholder="পাসওয়ার্ড (৬+ অক্ষর)">
-      <button class="gold-btn" type="submit">অ্যাকাউন্ট তৈরি করুন</button>
+
+    <form id="loginForm" class="auth-form">
+      <input id="logEmail" type="email" placeholder="নিবন্ধিত ইমেইল" required>
+      <div class="pw-wrap">
+        <input id="logPass" type="password" placeholder="পাসওয়ার্ড" required>
+        <button class="pw-eye" type="button" data-eye="logPass">👁</button>
+      </div>
+      <button class="gold-3d">লগইন করুন</button>
     </form>
-    <div id="authStatus" class="muted" style="color:var(--gold);margin-top:10px;text-align:center;"></div>
+
+    <form id="forgotForm" class="auth-form hidden">
+      <input id="fgEmail" type="email" placeholder="আপনার ইমেইল" required>
+      <button class="gold-3d">রিসেট ইমেইল পাঠান</button>
+    </form>
+
+    <div class="auth-msg" id="authMsg"></div>
   </div>
 </section>
 
-<!-- 5-PAGE SUPER MODULE APP -->
-<div id="appShell" class="hidden">
-  <header class="topbar">
-    <div class="brand">AYNA BOOK</div>
-    <span id="pageIndicator" class="pill">পেজ ১/৫</span>
-    <span id="userBadge" class="pill">Verified</span>
-    <span id="netBadge" class="pill">ONLINE</span>
-    <button id="logoutBtn" class="danger-btn" type="button" style="padding:7px 12px;">লগআউট</button>
-  </header>
+<!-- MAIN APPLICATION -->
+<div id="appScreen" class="hidden">
 
-  <main id="gestureArea" class="wrap">
-    <!-- PAGE 1: HOSTING / POSTING FEED -->
-    <section class="page active" data-p="0">
-      <div class="card">
-        <h2>১. হোস্টিং ও পোস্ট ফিড</h2>
-        <form id="postForm" style="display:grid;gap:10px;">
-          <textarea id="postInput" required placeholder="আপনার পোস্ট বা ঘোষণা লিখুন..."></textarea>
-          <div class="row">
-            <input id="postImgFile" type="file" accept="image/*" style="flex:1;">
-            <button class="gold-btn" type="submit">পোস্ট করুন</button>
-          </div>
-        </form>
-        <div id="postStatus" class="muted"></div>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="মেনু">☰</button>
+  <div class="logo gold-text">AYNA BOOK</div>
+  <div class="top-info">
+    <span class="online-dot"></span><span id="networkStatus">ONLINE</span>
+    <div id="pageCounter">১/৮</div>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+  <h3 class="gold-text">AYNA 8-PAGE NAV</h3>
+  <div class="muted">ডানে-বামে ও ওপরে-নিচে সোয়াইপ করুন</div>
+  <button class="gold-3d" data-jump="0">১. ফিড ও ভিডিও</button>
+  <button class="gold-3d" data-jump="1">২. সব বাজার</button>
+  <button class="gold-3d" data-jump="2">৩. রেডিও ও টিভি</button>
+  <button class="gold-3d" data-jump="3">৪. ফাইল ও মিডিয়া</button>
+  <button class="gold-3d" data-jump="4">৫. কল, AI ও SOS</button>
+  <button class="gold-3d" data-jump="5">৬. প্রোফাইল</button>
+  <button class="gold-3d" data-jump="6">৭. নিরাপত্তা ও গাইড</button>
+  <button class="gold-3d" data-jump="7">৮. ব্যাকআপ ও সিস্টেম</button>
+  <button class="btn-danger" id="logoutDrawerBtn">🚪 লগআউট</button>
+</aside>
+
+<main class="container" id="swipeZone">
+  <div class="swipe-hint">
+    <button class="btn" type="button" id="prevPageBtn">◀ আগের পেজ</button>
+    <span>দ্রুত সোয়াইপ: ◀ ▶ ▲ ▼</span>
+    <button class="btn" type="button" id="nextPageBtn">পরের পেজ ▶</button>
+  </div>
+
+  <!-- PAGE 1: FEED -->
+  <section class="page-slide active" data-page-index="0">
+    <h2 class="gold-text">MY WORLD. MY STORY.</h2>
+    <div class="feature-grid">
+      <button class="feature" data-jump="0"><span>🏠</span>হোম ফিড</button>
+      <button class="feature" data-jump="1"><span>🛒</span>গ্লোবাল বাজার</button>
+      <button class="feature" data-jump="2"><span>📡</span>রেডিও ও টিভি</button>
+      <button class="feature" data-jump="3"><span>📁</span>ফাইল ও মিডিয়া</button>
+      <button class="feature" data-jump="4"><span>🤖</span>AI ও কল</button>
+      <button class="feature" data-jump="5"><span>👤</span>প্রোফাইল</button>
+      <button class="feature" data-jump="6"><span>🛡️</span>নিরাপত্তা</button>
+      <button class="feature" data-jump="7"><span>💾</span>ব্যাকআপ</button>
+    </div>
+
+    <form id="postForm" class="card">
+      <div class="post-head">
+        <div class="avatar-circle" id="composerAvatar">A</div>
+        <strong id="feedAuthor">AYNA BOOK</strong>
+        <select id="postVis" style="width:115px;margin-left:auto">
+          <option value="Public">Public</option>
+          <option value="Friends">Friends</option>
+          <option value="Private">Private</option>
+        </select>
       </div>
-      <div id="feedContainer" class="card">ফিড লোড হচ্ছে...</div>
+      <textarea id="postText" placeholder="My World. My Story. — কী ভাবছেন?" required></textarea>
+      <div class="row-flex">
+        <button class="gold-3d">পোস্ট প্রকাশ করুন</button>
+        <label class="btn">📷 ছবি
+          <input id="postImage" type="file" accept="image/*" hidden>
+        </label>
+      </div>
+      <div class="status" id="postStatus"></div>
+    </form>
+
+    <section class="card">
+      <h3>🎬 ভিডিও দেখার বক্স</h3>
+      <input type="file" id="feedVideoUpload" accept="video/*">
+      <video id="feedVideoPlayer" class="tv-video" controls playsinline></video>
+      <div class="row-flex">
+        <input type="url" id="feedVideoUrl" placeholder="ভিডিও লিংক..." style="flex:1">
+        <button class="gold-3d" type="button" id="feedVideoLoadBtn">▶ প্লে</button>
+      </div>
+      <div class="status" id="feedVideoStatus">ভিডিও ফাইল বা লিংক নির্বাচন করুন।</div>
     </section>
 
-    <!-- PAGE 2: VIDEO PAGE -->
-    <section class="page" data-p="1">
-      <div class="card">
-        <h2>২. ভিডিও দেখার পেজ</h2>
-        <div class="row" style="margin-bottom:10px;">
-          <input id="vidFile" type="file" accept="video/*" style="flex:1;">
-          <input id="vidUrl" type="url" placeholder="MP4 / HLS (.m3u8) লিংক..." style="flex:2;">
-          <button id="vidPlayBtn" class="gold-btn" type="button">▶ প্লে</button>
-        </div>
-        <video id="mainVideo" class="video-box" controls playsinline></video>
-        <div id="vidStatus" class="muted">ফাইল বা স্ট্রিম লিংক নির্বাচন করুন।</div>
-      </div>
-    </section>
+    <h3>🌍 গ্লোবাল নিউজফিড</h3>
+    <div class="card" id="postFeed">পোস্ট লোড হচ্ছে...</div>
+  </section>
 
-    <!-- PAGE 3: RADIO & TV PAGE -->
-    <section class="page" data-p="2">
-      <div class="card">
-        <h2>৩. রেডিও ও টিভি দেখার পেজ</h2>
-        <div class="row" style="margin-bottom:10px;">
-          <input id="tvUrl" type="url" placeholder="TV স্ট্রিম (.m3u8 / .mp4) URL..." style="flex:2;">
-          <button id="tvLoadBtn" class="gold-btn" type="button">📺 টিভি চালু</button>
-          <input id="playlistFile" type="file" accept=".m3u,.m3u8,.json" style="flex:1;">
-        </div>
-        <video id="tvPlayer" class="tv-box" controls playsinline></video>
-        <div class="row" style="margin:10px 0;">
-          <input id="radioUrl" type="url" placeholder="Radio অডিও (.mp3 / .aac) URL..." style="flex:2;">
-          <button id="radioLoadBtn" class="dark-btn" type="button">📻 রেডিও চালু</button>
-        </div>
-        <audio id="radioPlayer" controls style="width:100%;"></audio>
-        <div id="channelList" class="file-grid"></div>
-        <div id="tvStatus" class="muted">নিজস্ব চালু থাকা প্লেলিস্ট (.m3u/.json) লোড করুন।</div>
-      </div>
-    </section>
+  <!-- PAGE 2: MARKET -->
+  <section class="page-slide" data-page-index="1">
+    <h2 class="gold-text">🛒 AYNA GLOBAL MARKETPLACE</h2>
+    <p class="muted">দৈনিক, কৃষি, শিল্প, নির্মাণ ও আন্তর্জাতিক বাজার।</p>
+    <div class="market-tabs" id="marketGroupTabs">
+      <button class="gold-3d" data-mgroup="daily">দৈনিক বাজার</button>
+      <button class="btn" data-mgroup="agri">কৃষি বাজার</button>
+      <button class="btn" data-mgroup="industrial">শিল্প বাজার</button>
+      <button class="btn" data-mgroup="modern">গ্লোবাল বাজার</button>
+    </div>
+    <div class="market-tabs" id="marketSubTabs"></div>
+    <div class="row-flex">
+      <input type="search" id="marketSearch" placeholder="পণ্য বা বাজার খুঁজুন..." style="flex:1">
+      <button class="gold-3d" type="button" id="updatePriceBtn">দাম আপডেট</button>
+    </div>
+    <form id="priceEditorForm" class="card hidden">
+      <h3>নতুন মূল্য সংরক্ষণ</h3>
+      <input id="priceItemName" placeholder="পণ্যের নাম ও ইউনিট" required>
+      <input id="priceItemVal" placeholder="যেমন: ৳১২৫" required>
+      <button class="gold-3d">সংরক্ষণ</button>
+    </form>
+    <div class="status" id="marketStamp">মূল্যতালিকা প্রস্তুত।</div>
+    <div class="market-grid-2" id="marketGrid"></div>
+  </section>
 
-    <!-- PAGE 4: OPEN MARKETPLACE (LARGE CATALOG + IMPORT) -->
-    <section class="page" data-p="3">
-      <div class="card">
-        <h2>৪. উন্মুক্ত মার্কেটপ্লেস ও বাজারদর</h2>
-        <div class="row">
-          <input id="mktSearch" type="search" placeholder="পণ্য, মাছ, ফল, সবজি বা বাজার খুঁজুন..." style="flex:2;">
-          <select id="mktCat" style="flex:1;">
-            <option value="ALL">সব বিভাগ</option>
-            <option value="গ্রোসারি">গ্রোসারি</option>
-            <option value="ফল">ফল</option>
-            <option value="সবজি">সবজি</option>
-            <option value="মাছ">মাছ</option>
-            <option value="মাংস">মাংস</option>
-            <option value="শিল্প">শিল্প</option>
-          </select>
-          <button id="genCatalogBtn" class="gold-btn" type="button">২,০০০+ ক্যাটালগ জেনারেট</button>
-          <label class="dark-btn">CSV/JSON ইমপোর্ট <input id="mktImport" type="file" accept=".json,.csv" hidden></label>
-        </div>
-        <div id="mktMeta" class="muted"></div>
-        <div id="mktGrid" class="market-grid"></div>
+  <!-- PAGE 3: RADIO & TV -->
+  <section class="page-slide" data-page-index="2">
+    <h2 class="gold-text">📡 GLOBAL RADIO & TV</h2>
+    <div class="card">
+      <h3>📺 TV Player</h3>
+      <video id="tvPlayer" class="tv-video" controls playsinline></video>
+      <h3>📻 Radio Player</h3>
+      <audio id="radioPlayer" controls style="width:100%"></audio>
+      <div class="row-flex">
+        <button class="gold-3d" type="button" id="radioPlayBtn">📻 রেডিও চালু</button>
+        <button class="gold-3d" type="button" id="tvDemoBtn">📺 ভিডিও টেস্ট</button>
+        <button class="btn" type="button" id="beepTestBtn">🔊 সাউন্ড টেস্ট</button>
       </div>
-    </section>
-
-    <!-- PAGE 5: OTHER MODULES, RADAR, AI, SOS & ALL FILES -->
-    <section class="page" data-p="4">
-      <div class="card">
-        <h2>৫. অন্যান্য ফেজ, রাডার, AI, SOS ও সব ফাইল</h2>
-        <div class="row" style="margin-bottom:10px;">
-          <button id="btnRadarFlight" class="gold-btn" type="button">✈ এভিয়েশন রাডার</button>
-          <button id="btnRadarWeather" class="dark-btn" type="button">🌦 আবহাওয়া রাডার</button>
-          <button id="btnSos" class="danger-btn" type="button">🚨 SOS GPS</button>
-          <button id="btnLoadTree" class="dark-btn" type="button">📁 TXT ফাইল লোড</button>
-        </div>
-        <div id="otherStatus" class="muted"></div>
-        <iframe id="radarFrame" style="width:100%;height:340px;border:1px solid var(--line);border-radius:12px;background:#000;" src="https://www.flightradar24.com/" loading="lazy"></iframe>
-        <div id="allFilesGrid" class="file-grid"></div>
+      <div class="row-flex">
+        <input id="customStreamInput" type="url" placeholder="MP3 / MP4 / HLS Stream URL" style="flex:1">
+        <button class="gold-3d" type="button" id="customPlayBtn">▶ চালু</button>
       </div>
-    </section>
-  </main>
+      <div class="status" id="tvStatus">নিজস্ব বৈধ স্ট্রিম URL ব্যবহার করুন।</div>
+    </div>
+  </section>
 
-  <nav class="dock">
-    <button class="active" data-go="0">১. হোস্টিং</button>
-    <button data-go="1">২. ভিডিও</button>
-    <button data-go="2">৩. টিভি/রেডিও</button>
-    <button data-go="3">৪. মার্কেট</button>
-    <button data-go="4">৫. অন্যান্য</button>
-  </nav>
+  <!-- PAGE 4: FILES & MEDIA -->
+  <section class="page-slide" data-page-index="3">
+    <h2 class="gold-text">📁 AYNA FILE & MEDIA CENTER</h2>
+    <form id="mediaForm" class="card">
+      <input id="mediaTitle" placeholder="ফাইলের শিরোনাম (ঐচ্ছিক)">
+      <input type="file" id="allFilesInput" multiple>
+      <div class="row-flex">
+        <button class="gold-3d">ফাইল আপলোড ও সংরক্ষণ</button>
+        <select id="mediaFilter" style="width:150px">
+          <option value="all">সব ফাইল</option>
+          <option value="image">ছবি</option>
+          <option value="video">ভিডিও</option>
+          <option value="audio">অডিও</option>
+          <option value="doc">ডকুমেন্ট</option>
+        </select>
+      </div>
+      <div class="status" id="mediaStatus">Firebase Storage + Firestore-এ সংরক্ষণ হবে।</div>
+    </form>
+    <div id="mediaFeed" class="card">ফাইল লোড হচ্ছে...</div>
+  </section>
+
+  <!-- PAGE 5: CALL / AI / SOS -->
+  <section class="page-slide" data-page-index="4">
+    <h2 class="gold-text">🤖 AI • COMMUNICATION • SOS</h2>
+    <div class="card">
+      <h3>🎙️ ভয়েস ও ভিডিও কল</h3>
+      <div class="row-flex">
+        <button class="gold-3d" id="voiceCallBtn" type="button">🎙️ ভয়েস</button>
+        <button class="gold-3d" id="videoCallBtn" type="button">📹 ভিডিও</button>
+        <button class="btn-danger" id="endCallBtn" type="button">📴 শেষ</button>
+      </div>
+      <video id="callPreview" autoplay playsinline muted class="tv-video"></video>
+      <div id="toolsStatus" class="status">ক্যামেরা ও মাইক্রোফোন প্রস্তুত।</div>
+    </div>
+    <div class="card">
+      <h3>🚨 জরুরি SOS</h3>
+      <button class="btn-danger" type="button" id="sosBtn">🚨 আমার অবস্থান শনাক্ত করুন</button>
+      <div class="status" id="sosStatus"></div>
+    </div>
+    <div class="card">
+      <h3>🌐 AI প্রযুক্তি সংযোগ</h3>
+      <button class="gold-3d" type="button" id="translationInfoBtn">AI অনুবাদ সংযোগের তথ্য</button>
+      <div class="status" id="aiStatus">নিরাপদ Backend API সংযুক্ত করলে অনুবাদ ও ভয়েস AI চালু হবে।</div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: PROFILE -->
+  <section class="page-slide" data-page-index="5">
+    <h2 class="gold-text">👤 MY AYNA PROFILE</h2>
+    <div class="card">
+      <div class="cover-box"><img id="coverPreview" alt="Cover" class="hidden"></div>
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-big" id="profileAvatarBox">A</div>
+        <label class="gold-3d">🖼️ প্রোফাইল ছবি
+          <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>
+        </label>
+        <label class="gold-3d">🌄 কভার ছবি
+          <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden>
+        </label>
+        <button class="btn-danger" id="clearPhotosBtn" type="button">ছবি মুছুন</button>
+      </div>
+      <input id="profName" placeholder="আপনার নাম">
+      <input id="profEmail" type="email" readonly>
+      <textarea id="profBio" placeholder="আপনার সম্পর্কে লিখুন..."></textarea>
+      <div class="row-flex">
+        <button class="gold-3d" id="saveProfBtn" type="button">সংরক্ষণ</button>
+        <button class="btn-danger" id="logoutBtn" type="button">লগআউট</button>
+      </div>
+      <div id="profStatus" class="status"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 7: SECURITY & GUIDE -->
+  <section class="page-slide" data-page-index="6">
+    <h2 class="gold-text">🛡️ SECURITY, PWA & GUIDE</h2>
+    <div class="card">
+      <h3>ফাইল সক্রিয়তা যাচাই</h3>
+      <div class="status" id="manifestCheck">manifest.json যাচাই হচ্ছে...</div>
+      <div class="status" id="swCheck">offline.js Service Worker যাচাই হচ্ছে...</div>
+      <div class="status" id="iconCheck">icon-192.png যাচাই হচ্ছে...</div>
+      <div class="row-flex" style="margin-top:10px">
+        <button class="gold-3d" type="button" id="recheckFilesBtn">সব ফাইল পুনরায় যাচাই</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>সোয়াইপ কন্ট্রোল</h3>
+      <p class="muted">ডানে/বামে দ্রুত সোয়াইপ করলে ১–৮ পেজ বদলায়; ওপরে/নিচে দ্রুত সোয়াইপ করলে (পেজের শুরু বা শেষে) পরবর্তী/পূর্ববর্তী পেজে যায়।</p>
+    </div>
+  </section>
+
+  <!-- PAGE 8: BACKUP & SYSTEM -->
+  <section class="page-slide" data-page-index="7">
+    <h2 class="gold-text">💾 BACKUP & SYSTEM</h2>
+    <div class="card">
+      <h3>সম্পূর্ণ JSON ব্যাকআপ</h3>
+      <p class="muted">আপনার প্রোফাইল, পোস্ট ও মিডিয়া মেটাডাটা JSON ফাইলে নামান।</p>
+      <button class="gold-3d" id="backupAllBtn" type="button">JSON ব্যাকআপ ডাউনলোড</button>
+      <div id="backupStatus" class="status"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-bar" id="bottomBar">
+  <button class="active" data-jump="0"><span>🏠</span>ফিড</button>
+  <button data-jump="1"><span>🛒</span>বাজার</button>
+  <button data-jump="2"><span>📡</span>টিভি</button>
+  <button data-jump="3"><span>📁</span>ফাইল</button>
+  <button data-jump="4"><span>🚨</span>SOS</button>
+  <button data-jump="5"><span>👤</span>প্রোফাইল</button>
+  <button data-jump="6"><span>🛡️</span>সুরক্ষা</button>
+  <button data-jump="7"><span>💾</span>ব্যাকআপ</button>
+</nav>
 </div>
 
-<div id="toast" class="toast"></div>
+<div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -224,202 +515,513 @@ const firebaseConfig = {
   measurementId:"G-RKHHSKNB4B"
 };
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const storage = firebase.storage();
+let auth, db, storage, currentUser = null;
+let postUnsubscribe = null, marketUnsubscribe = null;
+let marketGroup = "daily", selectedMarket = "সব";
+let callStream = null, page = 0;
+const TOTAL_PAGES = 8;
+const BN_DIGITS = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+const toBn = n => String(n).replace(/\d/g, d => BN_DIGITS[Number(d)]);
 
-const $ = (id) => document.getElementById(id);
-let currentUser = null;
-let pageIndex = 0;
-let postUnsub = null;
-let hls = null;
+try{
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  storage = firebase.storage();
+}catch(err){
+  console.error(err);
+  alert("Firebase চালু হয়নি। কনফিগারেশন পরীক্ষা করুন।");
+}
 
-function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",2800);}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function safeUrl(u){try{const x=new URL(u);return["https:","http:"].includes(x.protocol)?x.href:"";}catch{return"";}}
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => el.style.display = "none", 2800);
+}
+function setStatus(id, msg){ if($(id)) $(id).textContent = msg; }
+function safeText(v){
+  return String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function isSafeUrl(url){
+  try{
+    const u = new URL(url);
+    return ["http:","https:"].includes(u.protocol);
+  }catch(_){ return false; }
+}
+function formatDate(d){ return new Date(d).toLocaleString("bn-BD"); }
 
-// Auth toggles
-$("tabLogin").onclick=()=>{ $("loginForm").classList.remove("hidden"); $("regForm").classList.add("hidden"); };
-$("tabReg").onclick=()=>{ $("regForm").classList.remove("hidden"); $("loginForm").classList.add("hidden"); };
+// Auth
+function showAuth(type){
+  ["login","register","forgot"].forEach(n => $(n+"Form").classList.toggle("hidden", n !== type));
+  document.querySelectorAll("[data-auth]").forEach(b => b.className = b.dataset.auth === type ? "gold-3d" : "btn");
+  $("authMsg").textContent = "";
+}
+document.querySelectorAll("[data-auth]").forEach(b => b.addEventListener("click", () => showAuth(b.dataset.auth)));
+document.querySelectorAll("[data-eye]").forEach(b => b.addEventListener("click", () => {
+  const inp = $(b.dataset.eye);
+  inp.type = inp.type === "password" ? "text" : "password";
+}));
 
-$("loginForm").onsubmit=async(e)=>{
+$("registerForm").addEventListener("submit", async e => {
   e.preventDefault();
-  try{ await auth.signInWithEmailAndPassword($("loginEmail").value.trim(),$("loginPass").value); }
-  catch(err){ $("authStatus").textContent=err.message; }
-};
-$("regForm").onsubmit=async(e)=>{
+  const name = $("regName").value.trim(), email = $("regEmail").value.trim(), password = $("regPass").value;
+  try{
+    const res = await auth.createUserWithEmailAndPassword(email, password);
+    await res.user.updateProfile({displayName:name});
+    await db.collection("users").doc(res.user.uid).set({
+      uid:res.user.uid, name, email, bio:"", createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast("রেজিস্ট্রেশন সফল!");
+  }catch(err){ $("authMsg").textContent = err.message; }
+});
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try{ await auth.signInWithEmailAndPassword($("logEmail").value.trim(), $("logPass").value); }
+  catch(err){ $("authMsg").textContent = err.message; }
+});
+$("forgotForm").addEventListener("submit", async e => {
   e.preventDefault();
   try{
-    const r=await auth.createUserWithEmailAndPassword($("regEmail").value.trim(),$("regPass").value);
-    await r.user.updateProfile({displayName:$("regName").value.trim()});
-    await db.collection("users").doc(r.user.uid).set({uid:r.user.uid,name:$("regName").value.trim(),email:r.user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    toast("রেজিস্ট্রেশন সফল");
-  }catch(err){ $("authStatus").textContent=err.message; }
-};
-$("logoutBtn").onclick=()=>auth.signOut();
+    await auth.sendPasswordResetEmail($("fgEmail").value.trim());
+    $("authMsg").textContent = "পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।";
+  }catch(err){ $("authMsg").textContent = err.message; }
+});
+function logout(){ if(confirm("আপনি কি লগআউট করতে চান?")) auth.signOut(); }
+$("logoutBtn").onclick = logout;
+$("logoutDrawerBtn").onclick = logout;
 
-// Strict Auth Gate: no email session => no appShell
-auth.onAuthStateChanged((user)=>{
-  if(user && user.email){
-    currentUser=user;
-    $("authGate").classList.add("hidden");
-    $("appShell").classList.remove("hidden");
-    $("userBadge").textContent=user.email;
-    subscribePosts();
+auth.onAuthStateChanged(async user => {
+  currentUser = user;
+  if(user){
+    $("authScreen").classList.add("hidden");
+    $("appScreen").classList.remove("hidden");
+    $("profEmail").value = user.email || "";
+    $("feedAuthor").textContent = user.displayName || "AYNA BOOK";
+    $("profName").value = user.displayName || "";
+    await loadProfile();
+    loadPosts();
+    loadMedia();
+    checkCompanionFiles();
   }else{
-    currentUser=null;
-    if(postUnsub){postUnsub();postUnsub=null;}
-    $("appShell").classList.add("hidden");
-    $("authGate").classList.remove("hidden");
+    $("appScreen").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+    if(postUnsubscribe){ postUnsubscribe(); postUnsubscribe = null; }
   }
 });
 
-// 5-Page Navigation + Fast Horizontal & Vertical Swipe
-function goPage(i){
-  pageIndex=Math.max(0,Math.min(4,i));
-  document.querySelectorAll(".page").forEach((s,idx)=>s.classList.toggle("active",idx===pageIndex));
-  document.querySelectorAll(".dock button").forEach((b,idx)=>b.classList.toggle("active",idx===pageIndex));
-  $("pageIndicator").textContent=`পেজ ${pageIndex+1}/৫`;
-  window.scrollTo({top:0,behavior:"smooth"});
+// 8-Page Navigation + Fast 4-way Swipe
+function jumpTo(index){
+  page = (Number(index) + TOTAL_PAGES) % TOTAL_PAGES;
+  document.querySelectorAll(".page-slide").forEach((el,i) => el.classList.toggle("active", i === page));
+  document.querySelectorAll("[data-jump]").forEach(el => {
+    if(el.closest("#bottomBar")) el.classList.toggle("active", Number(el.dataset.jump) === page);
+  });
+  $("pageCounter").textContent = toBn(page + 1) + "/" + toBn(TOTAL_PAGES);
+  closeDrawer();
+  window.scrollTo({top:0, behavior:"smooth"});
 }
-document.querySelectorAll(".dock button").forEach(b=>b.onclick=()=>goPage(Number(b.dataset.go)));
+document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => jumpTo(Number(b.dataset.jump))));
+$("prevPageBtn").onclick = () => jumpTo(page - 1);
+$("nextPageBtn").onclick = () => jumpTo(page + 1);
 
-let sx=0, sy=0, st=0;
-$("gestureArea").addEventListener("touchstart",(e)=>{
-  const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now();
-},{passive:true});
-$("gestureArea").addEventListener("touchend",(e)=>{
-  const t=e.changedTouches[0];
-  const dx=t.clientX-sx, dy=t.clientY-sy, dt=Math.max(1,Date.now()-st);
-  const vx=Math.abs(dx)/dt, vy=Math.abs(dy)/dt;
-  if(Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)*1.35 && vx>0.25){
-    goPage(pageIndex+(dx<0?1:-1));
-  }else if(Math.abs(dy)>260 && vy>0.85){
-    window.scrollTo({top:dy<0?document.body.scrollHeight:0,behavior:"smooth"});
+function openDrawer(){ $("drawer").classList.add("open"); $("drawerBackdrop").classList.add("show"); }
+function closeDrawer(){ $("drawer").classList.remove("open"); $("drawerBackdrop").classList.remove("show"); }
+$("menuBtn").onclick = openDrawer;
+$("drawerBackdrop").onclick = closeDrawer;
+
+let startX = 0, startY = 0, startT = 0;
+$("swipeZone").addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  startX = t.screenX; startY = t.screenY; startT = Date.now();
+}, {passive:true});
+$("swipeZone").addEventListener("touchend", e => {
+  const t = e.changedTouches[0];
+  const dx = t.screenX - startX;
+  const dy = t.screenY - startY;
+  const dt = Date.now() - startT;
+  if(dt > 700) return;
+  const absX = Math.abs(dx), absY = Math.abs(dy);
+  if(absX > 55 && absX > absY * 1.25){
+    jumpTo(page + (dx < 0 ? 1 : -1));
+    return;
   }
-},{passive:true});
+  const atTop = window.scrollY <= 4;
+  const atBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 8);
+  if(absY > 95 && absY > absX * 1.5){
+    if(dy < 0 && atBottom) jumpTo(page + 1);
+    else if(dy > 0 && atTop) jumpTo(page - 1);
+  }
+}, {passive:true});
 
-// Page 1: Firestore Posts
-$("postForm").onsubmit=async(e)=>{
+// Posts
+$("postForm").addEventListener("submit", async e => {
   e.preventDefault();
-  if(!currentUser||!currentUser.email)return;
-  const text=$("postInput").value.trim();
-  const file=$("postImgFile").files[0];
-  let imageURL="";
-  if(file){
-    const ref=storage.ref(`posts/${currentUser.uid}/${Date.now()}_${file.name}`);
-    const snap=await ref.put(file);
-    imageURL=await snap.ref.getDownloadURL();
-  }
-  await db.collection("posts").add({
-    uid:currentUser.uid,email:currentUser.email,author:currentUser.displayName||currentUser.email,
-    text,imageURL,createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  $("postForm").reset();
-  toast("পোস্ট প্রকাশিত");
-};
-function subscribePosts(){
-  if(postUnsub||!currentUser)return;
-  postUnsub=db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>{
-    const box=$("feedContainer"); box.innerHTML="";
-    snap.forEach((d)=>{
-      const p=d.data(); const u=safeUrl(p.imageURL);
-      box.innerHTML+=`<article style="padding:12px 0;border-bottom:1px solid #3c2a10;"><strong>${esc(p.author)}</strong><p style="white-space:pre-wrap;">${esc(p.text)}</p>${u?`<img src="${esc(u)}" style="max-width:100%;max-height:360px;border-radius:10px;" loading="lazy">`:""}</article>`;
-    });
-  });
-}
-
-// Page 2: Video
-function playStream(el,url){
-  const safe=safeUrl(url); if(!safe)return toast("সঠিক URL দিন");
-  if(hls){hls.destroy();hls=null;}
-  if(/\.m3u8(\?|$)/i.test(safe)&&window.Hls&&window.Hls.isSupported()){
-    hls=new window.Hls(); hls.loadSource(safe); hls.attachMedia(el);
-    hls.on(window.Hls.Events.MANIFEST_PARSED,()=>el.play().catch(()=>{}));
-  }else{ el.src=safe; el.play().catch(()=>{}); }
-}
-$("vidFile").onchange=(e)=>{const f=e.target.files[0];if(f){$("mainVideo").src=URL.createObjectURL(f);$("mainVideo").play().catch(()=>{});}};
-$("vidPlayBtn").onclick=()=>playStream($("mainVideo"),$("vidUrl").value.trim());
-
-// Page 3: Radio & TV + Playlist Loader
-$("tvLoadBtn").onclick=()=>{playStream($("tvPlayer"),$("tvUrl").value.trim());$("tvStatus").textContent="TV স্ট্রিম লোড হচ্ছে...";};
-$("radioLoadBtn").onclick=()=>{const u=safeUrl($("radioUrl").value.trim());if(!u)return toast("Radio URL দিন");$("radioPlayer").src=u;$("radioPlayer").play().catch(()=>{});};
-$("playlistFile").onchange=async(e)=>{
-  const f=e.target.files[0]; if(!f)return;
-  const txt=await f.text();
-  const list=[];
-  if(f.name.endsWith(".json")){
-    const arr=JSON.parse(txt);
-    (Array.isArray(arr)?arr:[]).forEach(x=>x.url&&list.push({name:x.name||"Channel",url:x.url}));
-  }else{
-    const lines=txt.split(/\r?\n/);
-    for(let i=0;i<lines.length;i++){
-      if(lines[i].startsWith("#EXTINF:")&&lines[i+1]){
-        list.push({name:lines[i].split(",").pop().trim(),url:lines[i+1].trim()});
-      }
+  if(!currentUser) return;
+  const text = $("postText").value.trim();
+  if(!text) return;
+  const file = $("postImage").files[0];
+  try{
+    setStatus("postStatus","পোস্ট সংরক্ষণ হচ্ছে...");
+    let imageURL = "";
+    if(file){
+      if(file.size > 10*1024*1024) throw Error("ছবি ১০ MB-এর মধ্যে রাখুন।");
+      const ref = storage.ref("posts/"+currentUser.uid+"/"+Date.now()+"_"+file.name);
+      const snap = await ref.put(file);
+      imageURL = await snap.ref.getDownloadURL();
     }
-  }
-  $("channelList").innerHTML=list.map(c=>`<button class="file-item" type="button" onclick="playStream(document.getElementById('tvPlayer'),'${esc(c.url)}')">▶ ${esc(c.name)}</button>`).join("");
-  $("tvStatus").textContent=`${list.length}টি চ্যানেল লোড হয়েছে।`;
-};
-
-// Page 4: Open Marketplace (Large Catalog Generator + CSV/JSON Import)
-let catalog=[];
-function seedCatalog(count=2000){
-  const cats=["গ্রোসারি","ফল","সবজি","মাছ","মাংস","শিল্প"];
-  const base=["চাল","ডাল","তেল","আপেল","আম","কলা","কমলা","আলু","টমেটো","রুই","ইলিশ","গরু","মুরগি","সিমেন্ট","রড"];
-  catalog=Array.from({length:count},(_,i)=>{
-    const cat=cats[i%cats.length];
-    const name=`${base[i%base.length]} গ্রেড-${(i%20)+1} #${i+1}`;
-    return {cat,name,price:`৳${40+(i%900)}/ইউনিট`};
-  });
-  renderCatalog();
-}
-function renderCatalog(){
-  const q=$("mktSearch").value.trim().toLowerCase();
-  const cat=$("mktCat").value;
-  const rows=catalog.filter(x=>(cat==="ALL"||x.cat===cat)&&(!q||x.name.toLowerCase().includes(q)));
-  $("mktMeta").textContent=`মোট পণ্য: ${catalog.length} | দেখাচ্ছে: ${rows.length}`;
-  $("mktGrid").innerHTML=rows.slice(0,120).map(x=>`<div class="mkt-card"><div class="muted">${esc(x.cat)}</div><strong>${esc(x.name)}</strong><div class="price">${esc(x.price)}</div></div>`).join("");
-}
-$("genCatalogBtn").onclick=()=>seedCatalog(2000);
-$("mktSearch").oninput=renderCatalog;
-$("mktCat").onchange=renderCatalog;
-$("mktImport").onchange=async(e)=>{
-  const f=e.target.files[0]; if(!f)return;
-  const txt=await f.text();
-  if(f.name.endsWith(".json")){
-    const d=JSON.parse(txt);
-    if(Array.isArray(d)) catalog=d.map((x,i)=>({cat:x.cat||"গ্রোসারি",name:x.name||`Item ${i+1}`,price:x.price||"দর যাচাই"}));
-  }else{
-    catalog=txt.split(/\r?\n/).slice(1).filter(Boolean).map(line=>{
-      const [cat,name,price]=line.split(",");
-      return {cat:(cat||"গ্রোসারি").trim(),name:(name||"Item").trim(),price:(price||"দর যাচাই").trim()};
+    await db.collection("posts").add({
+      uid:currentUser.uid, author:currentUser.displayName || "AYNA BOOK",
+      text, visibility:$("postVis").value, imageURL,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-  }
-  renderCatalog();
-};
-seedCatalog(200);
-
-// Page 5: Radar, SOS, TXT File Loader
-$("btnRadarFlight").onclick=()=>$("radarFrame").src="https://www.flightradar24.com/";
-$("btnRadarWeather").onclick=()=>$("radarFrame").src="https://embed.windy.com/";
-$("btnSos").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{
-  const u=`https://www.google.com/maps?q=${p.coords.latitude},${p.coords.longitude}`;
-  $("otherStatus").innerHTML=`GPS: <a href="${u}" target="_blank" style="color:var(--gold);">${u}</a>`;
+    $("postText").value = ""; $("postImage").value = "";
+    setStatus("postStatus","পোস্ট প্রকাশিত হয়েছে।");
+    toast("পোস্ট সফল!");
+  }catch(err){ setStatus("postStatus", err.message); }
 });
-$("btnLoadTree").onclick=async()=>{
+
+function loadPosts(){
+  if(postUnsubscribe) postUnsubscribe();
+  postUnsubscribe = db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot(snap => {
+    const feed = $("postFeed"); feed.innerHTML = "";
+    if(snap.empty){ feed.textContent = "এখনো কোনো পোস্ট নেই।"; return; }
+    snap.forEach(doc => {
+      const p = doc.data();
+      const safeImg = p.imageURL && isSafeUrl(p.imageURL) ? safeText(p.imageURL) : "";
+      const item = document.createElement("article");
+      item.className = "post-item";
+      item.innerHTML = `
+        <div class="post-head">
+          <div class="avatar-circle">A</div>
+          <strong>${safeText(p.author)}</strong>
+          <span class="muted">${safeText(p.visibility)}</span>
+        </div>
+        <p>${safeText(p.text)}</p>
+        ${safeImg ? `<img class="post-image" src="${safeImg}" alt="Post image" loading="lazy">` : ""}
+        <div class="muted">${p.createdAt ? formatDate(p.createdAt.toDate()) : "এইমাত্র"}</div>`;
+      feed.appendChild(item);
+    });
+  }, err => { $("postFeed").textContent = "পোস্ট লোড হয়নি: " + err.message; });
+}
+
+// Marketplace
+const markets = {
+  daily:[["মুদি বাজার","চাল","৳৬০/কেজি"],["মুদি বাজার","ডাল","৳১২০/কেজি"],["মুদি বাজার","সয়াবিন তেল","৳১৭০/লিটার"],["মাছ বাজার","রুই মাছ","৳৩৫০/কেজি"],["মাছ বাজার","ইলিশ মাছ","দৈনিক মূল্য"],["মাংস বাজার","গরুর মাংস","৳৭৫০/কেজি"],["সবজি বাজার","আলু","৳৩০/কেজি"],["ফল বাজার","আপেল","৳২০০/কেজি"],["পোল্ট্রি বাজার","ডিম","৳১৪০/ডজন"]],
+  agri:[["কৃষি বাজার","ধান","স্থানীয় মূল্য"],["কৃষি বাজার","গম","স্থানীয় মূল্য"],["কৃষি বাজার","ভুট্টা","স্থানীয় মূল্য"],["বীজ বাজার","ধানের বীজ","বাজারদর"],["সার বাজার","ইউরিয়া","বাজারদর"],["কৃষি যন্ত্রপাতি","ট্রাক্টর","বিক্রেতার মূল্য"]],
+  industrial:[["নির্মাণ বাজার","সিমেন্ট","বাজারদর"],["নির্মাণ বাজার","রড","বাজারদর"],["নির্মাণ বাজার","ইট","বাজারদর"],["ইলেকট্রনিক্স বাজার","কম্পিউটার","বিক্রেতার মূল্য"],["গার্মেন্টস বাজার","কাপড়","বাজারদর"],["জ্বালানি বাজার","জ্বালানি","সরকারি মূল্য যাচাই করুন"],["পরিবহন বাজার","যন্ত্রাংশ","বাজারদর"]],
+  modern:[["আন্তর্জাতিক বাজার","স্বর্ণ","লাইভ মূল্য সংযুক্ত নয়"],["আন্তর্জাতিক বাজার","রূপা","লাইভ মূল্য সংযুক্ত নয়"],["ডিজিটাল বাজার","সফটওয়্যার","বিক্রেতার মূল্য"],["ই-কমার্স বাজার","অনলাইন পণ্য","বিক্রেতার মূল্য"],["সেবা বাজার","ডিজিটাল সেবা","বিক্রেতার মূল্য"],["রপ্তানি বাজার","কৃষিপণ্য","চুক্তিভিত্তিক মূল্য"]]
+};
+let customPrices = {};
+function renderMarkets(){
+  const search = $("marketSearch").value.toLowerCase();
+  const list = markets[marketGroup] || [];
+  const cats = ["সব", ...new Set(list.map(x => x[0]))];
+  $("marketSubTabs").innerHTML = "";
+  cats.forEach(cat => {
+    const b = document.createElement("button");
+    b.className = selectedMarket === cat ? "gold-3d" : "btn";
+    b.textContent = cat;
+    b.onclick = () => { selectedMarket = cat; renderMarkets(); };
+    $("marketSubTabs").appendChild(b);
+  });
+  const grid = $("marketGrid"); grid.innerHTML = "";
+  list.filter(x => (selectedMarket === "সব" || x[0] === selectedMarket) && x[1].toLowerCase().includes(search))
+    .forEach(item => {
+      const div = document.createElement("div");
+      div.className = "market-item";
+      div.innerHTML = `<div class="muted">${safeText(item[0])}</div><strong>${safeText(item[1])}</strong><div class="price">${safeText(customPrices[item[1]] || item[2])}</div>`;
+      grid.appendChild(div);
+    });
+  $("marketStamp").textContent = "দেখানো মূল্য নমুনা; যাচাইকৃত লাইভ বাজারদর নয়।";
+}
+document.querySelectorAll("[data-mgroup]").forEach(b => b.onclick = () => {
+  marketGroup = b.dataset.mgroup; selectedMarket = "সব";
+  document.querySelectorAll("[data-mgroup]").forEach(x => x.className = x === b ? "gold-3d" : "btn");
+  renderMarkets();
+});
+$("marketSearch").addEventListener("input", renderMarkets);
+$("updatePriceBtn").onclick = () => $("priceEditorForm").classList.toggle("hidden");
+$("priceEditorForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return;
+  const name = $("priceItemName").value.trim(), price = $("priceItemVal").value.trim();
   try{
-    const r=await fetch("./AYNA-BOOK-FILE-STRUCTURE.txt",{cache:"no-store"});
-    const lines=(await r.text()).split(/\r?\n/).map(l=>l.replace(/^\s*\d+\.\s*/,"").trim()).filter(Boolean);
-    $("allFilesGrid").innerHTML=lines.map(l=>`<div class="file-item">${esc(l)}</div>`).join("");
-    $("otherStatus").textContent=`${lines.length}টি ফাইল/এন্ট্রি লোড হয়েছে।`;
-  }catch{ $("otherStatus").textContent="AYNA-BOOK-FILE-STRUCTURE.txt পাওয়া যায়নি।"; }
+    await db.collection("marketPrices").doc(name).set({name, price, updatedBy:currentUser.uid, updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    customPrices[name] = price; renderMarkets(); toast("মূল্য সংরক্ষিত!"); e.target.reset();
+  }catch(err){ toast(err.message); }
+});
+marketUnsubscribe = db.collection("marketPrices").onSnapshot(snap => {
+  snap.forEach(doc => { const d = doc.data(); if(d.name && d.price) customPrices[d.name] = d.price; });
+  renderMarkets();
+});
+renderMarkets();
+
+// Media Center
+$("mediaForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return;
+  const files = Array.from($("allFilesInput").files);
+  if(!files.length){ toast("ফাইল নির্বাচন করুন।"); return; }
+  try{
+    setStatus("mediaStatus","ফাইল আপলোড হচ্ছে...");
+    for(const file of files){
+      if(file.size > 100*1024*1024) throw Error(file.name + " ১০০ MB-এর বেশি।");
+      const path = "media/"+currentUser.uid+"/"+Date.now()+"_"+file.name;
+      const snap = await storage.ref(path).put(file);
+      const url = await snap.ref.getDownloadURL();
+      await db.collection("media").add({
+        uid:currentUser.uid, title:$("mediaTitle").value.trim() || file.name,
+        name:file.name, type:file.type || "application/octet-stream", size:file.size, path, url,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+    $("mediaForm").reset();
+    setStatus("mediaStatus","সফলভাবে আপলোড হয়েছে।");
+    loadMedia();
+  }catch(err){ setStatus("mediaStatus", err.message); }
+});
+$("mediaFilter").addEventListener("change", loadMedia);
+
+async function loadMedia(){
+  if(!currentUser) return;
+  try{
+    const filter = $("mediaFilter").value;
+    const snap = await db.collection("media").where("uid","==",currentUser.uid).limit(100).get();
+    const feed = $("mediaFeed"); feed.innerHTML = "";
+    const docs = snap.docs.filter(doc => {
+      const t = (doc.data().type || "").toLowerCase();
+      if(filter === "image") return t.startsWith("image/");
+      if(filter === "video") return t.startsWith("video/");
+      if(filter === "audio") return t.startsWith("audio/");
+      if(filter === "doc") return !t.startsWith("image/") && !t.startsWith("video/") && !t.startsWith("audio/");
+      return true;
+    });
+    if(!docs.length){ feed.textContent = "এই ক্যাটাগরিতে কোনো ফাইল নেই।"; return; }
+    docs.forEach(doc => {
+      const d = doc.data();
+      const safeUrl = d.url && isSafeUrl(d.url) ? safeText(d.url) : "";
+      const t = (d.type || "").toLowerCase();
+      let preview = "";
+      if(safeUrl && t.startsWith("image/")) preview = `<img class="media-preview" src="${safeUrl}" loading="lazy" alt="${safeText(d.title)}">`;
+      else if(safeUrl && t.startsWith("video/")) preview = `<video class="media-preview" src="${safeUrl}" controls playsinline></video>`;
+      else if(safeUrl && t.startsWith("audio/")) preview = `<audio class="media-preview" src="${safeUrl}" controls></audio>`;
+      const div = document.createElement("div");
+      div.className = "media-item";
+      div.innerHTML = `
+        <strong>${safeText(d.title)}</strong>
+        <div class="muted">${safeText(d.type || "ফাইল")} • ${Math.round((d.size||0)/1024)} KB</div>
+        <div class="row-flex">
+          ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener">খুলুন / ডাউনলোড</a>` : ""}
+          <button class="btn-danger" type="button" data-del-id="${doc.id}" data-del-path="${safeText(d.path||"")}">মুছুন</button>
+        </div>
+        ${preview}`;
+      feed.appendChild(div);
+    });
+    feed.querySelectorAll("[data-del-id]").forEach(btn => {
+      btn.onclick = async () => {
+        if(!confirm("এই ফাইলটি মুছবেন?")) return;
+        try{
+          if(btn.dataset.delPath) await storage.ref(btn.dataset.delPath).delete().catch(()=>{});
+          await db.collection("media").doc(btn.dataset.delId).delete();
+          toast("ফাইল মুছে ফেলা হয়েছে।");
+          loadMedia();
+        }catch(err){ toast(err.message); }
+      };
+    });
+  }catch(err){ $("mediaFeed").textContent = err.message; }
+}
+
+// Local Video & Radio/TV
+let localVideoURL = null;
+$("feedVideoUpload").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  if(localVideoURL) URL.revokeObjectURL(localVideoURL);
+  localVideoURL = URL.createObjectURL(f);
+  $("feedVideoPlayer").src = localVideoURL;
+  setStatus("feedVideoStatus","ডিভাইসের ভিডিও প্রস্তুত।");
+});
+$("feedVideoLoadBtn").onclick = () => {
+  const url = $("feedVideoUrl").value.trim();
+  if(!url || !isSafeUrl(url)){ toast("সঠিক HTTP/HTTPS ভিডিও URL দিন।"); return; }
+  $("feedVideoPlayer").src = url;
+  $("feedVideoPlayer").play().catch(()=>{});
+  setStatus("feedVideoStatus","ভিডিও চালুর চেষ্টা চলছে।");
+};
+$("customPlayBtn").onclick = () => {
+  const url = $("customStreamInput").value.trim();
+  if(!url || !isSafeUrl(url)){ toast("সঠিক HTTP/HTTPS লিংক দিন।"); return; }
+  const isAudio = /\.(mp3|aac|ogg|m4a)(\?|$)/i.test(new URL(url).pathname);
+  const player = isAudio ? $("radioPlayer") : $("tvPlayer");
+  player.src = url;
+  player.play().then(() => setStatus("tvStatus","স্ট্রিম চালু হয়েছে।")).catch(err => setStatus("tvStatus","স্ট্রিম চালু হয়নি: "+err.message));
+};
+$("radioPlayBtn").onclick = () => { $("customStreamInput").placeholder = "Radio MP3 / AAC URL দিন"; $("customStreamInput").focus(); };
+$("tvDemoBtn").onclick = () => { $("customStreamInput").placeholder = "TV MP4 / HLS URL দিন"; $("customStreamInput").focus(); };
+$("beepTestBtn").onclick = () => {
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx(), osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = 600; osc.start();
+    gain.gain.setValueAtTime(.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .4);
+    osc.stop(ctx.currentTime + .4);
+  }catch(_){ toast("সাউন্ড চালু করা যায়নি।"); }
 };
 
-const syncNet=()=>{$("netBadge").textContent=navigator.onLine?"ONLINE":"OFFLINE";};
-window.addEventListener("online",syncNet);window.addEventListener("offline",syncNet);syncNet();
+// Profile
+let avatarURL = "", coverURL = "";
+async function loadProfile(){
+  try{
+    const doc = await db.collection("users").doc(currentUser.uid).get();
+    if(doc.exists){
+      const d = doc.data();
+      $("profName").value = d.name || currentUser.displayName || "";
+      $("profBio").value = d.bio || "";
+      avatarURL = d.avatarURL || ""; coverURL = d.coverURL || "";
+      updateProfileImages();
+    }
+  }catch(err){ setStatus("profStatus", err.message); }
+}
+function updateProfileImages(){
+  const initial = safeText(($("profName").value || "A").charAt(0));
+  $("profileAvatarBox").innerHTML = avatarURL && isSafeUrl(avatarURL) ? `<img src="${safeText(avatarURL)}" alt="Profile">` : initial;
+  $("composerAvatar").innerHTML = avatarURL && isSafeUrl(avatarURL) ? `<img src="${safeText(avatarURL)}" alt="Profile">` : initial;
+  $("coverPreview").classList.toggle("hidden", !coverURL);
+  if(coverURL && isSafeUrl(coverURL)) $("coverPreview").src = coverURL;
+}
+async function uploadProfileImage(file, type){
+  if(!file || !currentUser) return;
+  if(file.size > 5*1024*1024){ toast("ছবি ৫ MB-এর মধ্যে রাখুন।"); return; }
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){ toast("JPG, PNG অথবা WebP ছবি দিন।"); return; }
+  try{
+    setStatus("profStatus","ছবি আপলোড হচ্ছে...");
+    const ref = storage.ref("users/"+currentUser.uid+"/"+type+"_"+Date.now());
+    const snap = await ref.put(file);
+    const url = await snap.ref.getDownloadURL();
+    if(type === "avatar") avatarURL = url; else coverURL = url;
+    await db.collection("users").doc(currentUser.uid).set({[type==="avatar"?"avatarURL":"coverURL"]:url}, {merge:true});
+    updateProfileImages(); setStatus("profStatus","ছবি সংরক্ষিত হয়েছে।");
+  }catch(err){ setStatus("profStatus", err.message); }
+}
+$("avatarInput").onchange = e => uploadProfileImage(e.target.files[0], "avatar");
+$("coverInput").onchange = e => uploadProfileImage(e.target.files[0], "cover");
+$("saveProfBtn").onclick = async () => {
+  try{
+    const name = $("profName").value.trim();
+    await currentUser.updateProfile({displayName:name});
+    await db.collection("users").doc(currentUser.uid).set({name, email:currentUser.email, bio:$("profBio").value, avatarURL, coverURL}, {merge:true});
+    $("feedAuthor").textContent = name; updateProfileImages();
+    setStatus("profStatus","প্রোফাইল সংরক্ষিত হয়েছে।"); toast("প্রোফাইল আপডেট সফল!");
+  }catch(err){ setStatus("profStatus", err.message); }
+};
+$("clearPhotosBtn").onclick = async () => {
+  if(!confirm("প্রোফাইল ও কভার ছবি মুছবেন?")) return;
+  avatarURL = ""; coverURL = "";
+  await db.collection("users").doc(currentUser.uid).set({avatarURL:"", coverURL:""}, {merge:true});
+  updateProfileImages(); toast("ছবির সংযোগ সরানো হয়েছে।");
+};
+
+// Backup
+$("backupAllBtn").onclick = async () => {
+  try{
+    setStatus("backupStatus","ব্যাকআপ তৈরি হচ্ছে...");
+    const [profile, posts, media] = await Promise.all([
+      db.collection("users").doc(currentUser.uid).get(),
+      db.collection("posts").where("uid","==",currentUser.uid).get(),
+      db.collection("media").where("uid","==",currentUser.uid).get()
+    ]);
+    const data = {
+      profile: profile.exists ? profile.data() : {},
+      posts: posts.docs.map(d => d.data()),
+      media: media.docs.map(d => d.data()),
+      backupDate: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "ayna-book-backup.json"; a.click();
+    URL.revokeObjectURL(url);
+    setStatus("backupStatus","ব্যাকআপ ডাউনলোড সম্পন্ন।"); toast("ব্যাকআপ তৈরি হয়েছে।");
+  }catch(err){ setStatus("backupStatus", err.message); }
+};
+
+// Camera, GPS, AI
+async function startCallPreview(video){
+  try{
+    if(!navigator.mediaDevices?.getUserMedia) throw Error("HTTPS সংযোগ অথবা অনুমতি প্রয়োজন।");
+    stopCallPreview();
+    callStream = await navigator.mediaDevices.getUserMedia({audio:true, video});
+    $("callPreview").srcObject = callStream;
+    setStatus("toolsStatus","ক্যামেরা ও মাইক্রোফোন চালু।");
+  }catch(err){ setStatus("toolsStatus", err.message); }
+}
+function stopCallPreview(){
+  if(callStream){ callStream.getTracks().forEach(t => t.stop()); callStream = null; }
+  $("callPreview").srcObject = null;
+}
+$("voiceCallBtn").onclick = () => startCallPreview(false);
+$("videoCallBtn").onclick = () => startCallPreview(true);
+$("endCallBtn").onclick = () => { stopCallPreview(); setStatus("toolsStatus","কল/ক্যামেরা বন্ধ হয়েছে।"); };
+
+$("sosBtn").onclick = () => {
+  if(!navigator.geolocation){ setStatus("sosStatus","এই ডিভাইসে GPS সুবিধা নেই।"); return; }
+  setStatus("sosStatus","অবস্থান শনাক্ত করা হচ্ছে...");
+  navigator.geolocation.getCurrentPosition(pos => {
+    const {latitude:lat, longitude:lon} = pos.coords;
+    const map = `https://www.google.com/maps?q=${lat},${lon}`;
+    setStatus("sosStatus",`অবস্থান পাওয়া গেছে: ${lat.toFixed(5)}, ${lon.toFixed(5)}`);
+    const a = document.createElement("a"); a.href = map; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "📍 Google Maps-এ অবস্থান দেখুন"; a.style.color = "#ffda70";
+    $("sosStatus").append(document.createElement("br"), a);
+    if(confirm("আপনার অবস্থান SMS/মেসেজে শেয়ার করতে চান?")){
+      location.href = "sms:?body=" + encodeURIComponent("জরুরি সহায়তা প্রয়োজন। আমার অবস্থান: " + map);
+    }
+  }, err => setStatus("sosStatus","GPS অনুমতি বা অবস্থান পাওয়া যায়নি: "+err.message), {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+};
+$("translationInfoBtn").onclick = () => setStatus("aiStatus","AI অনুবাদের জন্য নিরাপদ Backend API ও সার্ভার সংযোগ প্রয়োজন। API Key কখনো index.html-এ রাখবেন না।");
+
+// Network & Companion File Verification
+function updateNetwork(){
+  $("networkStatus").textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+  $("networkStatus").style.color = navigator.onLine ? "#65e8a0" : "#ff6868";
+}
+window.addEventListener("online", updateNetwork);
+window.addEventListener("offline", updateNetwork);
+updateNetwork();
+
+async function checkCompanionFiles(){
+  try{
+    const r = await fetch("./manifest.json", {cache:"no-store"});
+    setStatus("manifestCheck", r.ok ? "manifest.json সক্রিয় (OK)।" : "manifest.json পাওয়া যায়নি।");
+  }catch(_){ setStatus("manifestCheck","manifest.json যাচাই করা যায়নি।"); }
+
+  const img = new Image();
+  img.onload = () => setStatus("iconCheck","icon-192.png সক্রিয় (OK)।");
+  img.onerror = () => setStatus("iconCheck","icon-192.png পাওয়া যায়নি।");
+  img.src = "./icon-192.png?v=" + Date.now();
+
+  if("serviceWorker" in navigator){
+    const reg = await navigator.serviceWorker.getRegistration();
+    setStatus("swCheck", reg ? "offline.js Service Worker সক্রিয়।" : "offline.js এখনো রেজিস্টার হয়নি।");
+  }
+}
+$("recheckFilesBtn").onclick = () => { checkCompanionFiles(); toast("ফাইল যাচাই সম্পন্ন।"); };
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./offline.js")
+      .then(() => setStatus("swCheck","offline.js Service Worker সক্রিয়।"))
+      .catch(err => { console.log("Service Worker:", err); setStatus("swCheck","offline.js রেজিস্টার হয়নি।"); });
+  });
+}
+
+showAuth("login");
+jumpTo(0);
 </script>
 </body>
 </html>
