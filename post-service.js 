@@ -1,316 +1,52 @@
 
-import { db, auth } from "./firebase.js";
-
-import {
-  collection,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
-  orderBy,
-  onSnapshot,
-  serverTimestamp,
-  getDoc,
-  setDoc,
-  deleteField
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const postsRef = collection(db, "posts");
-
-// ===============================
-// লগইন যাচাই
-// ===============================
-
-function getCurrentUser() {
+export async function createPost(text, visibility = "public") {
   const user = auth.currentUser;
 
   if (!user) {
-    throw new Error("প্রথমে AYNA BOOK-এ লগইন করুন।");
+    throw new Error("প্রথমে লগইন করুন।");
   }
-
-  return user;
-}
-
-// ===============================
-// নতুন পোস্ট তৈরি
-// ===============================
-
-export async function createPost(text, visibility = "public") {
-  const user = getCurrentUser();
 
   const cleanText = String(text || "").trim();
 
   if (!cleanText) {
-    throw new Error("পোস্টের লেখা খালি রাখা যাবে না।");
+    throw new Error("পোস্টের লেখা লিখুন।");
   }
 
   if (cleanText.length > 10000) {
-    throw new Error("পোস্টের লেখা সর্বোচ্চ ১০,০০০ অক্ষর হতে পারবে।");
+    throw new Error("পোস্ট ১০,০০০ অক্ষরের বেশি হতে পারবে না।");
   }
 
   if (!["public", "private"].includes(visibility)) {
-    throw new Error("পোস্টের Privacy নির্বাচন সঠিক নয়।");
+    throw new Error("সঠিক Privacy নির্বাচন করুন।");
   }
 
   const postData = {
     text: cleanText,
     authorId: user.uid,
     authorEmail: user.email || "",
-    visibility,
+    visibility: visibility,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   };
 
   try {
-    const result = await addDoc(postsRef, postData);
+    const result = await addDoc(
+      collection(db, "posts"),
+      postData
+    );
 
-    return {
-      id: result.id,
-      ...postData
-    };
+    console.log("POST PUBLISHED:", result.id);
+
+    return result.id;
+
   } catch (error) {
-    console.error("AYNA BOOK Post Error:", {
+    console.error("POST PUBLISH FAILED:", {
       projectId: db.app.options.projectId,
       uid: user.uid,
-      code: error.code,
-      message: error.message
+      errorCode: error.code,
+      errorMessage: error.message
     });
 
     throw error;
   }
-}
-
-// ===============================
-// পোস্ট লোড ও লাইভ আপডেট
-// ===============================
-
-export function subscribePosts(uid, callback, onError = console.error) {
-  if (!uid) {
-    throw new Error("ব্যবহারকারীর UID পাওয়া যায়নি।");
-  }
-
-  const publicQuery = query(
-    postsRef,
-    where("visibility", "==", "public"),
-    orderBy("createdAt", "desc")
-  );
-
-  const ownQuery = query(
-    postsRef,
-    where("authorId", "==", uid),
-    orderBy("createdAt", "desc")
-  );
-
-  const postsMap = new Map();
-
-  function publishPosts() {
-    const posts = Array.from(postsMap.values());
-
-    posts.sort((a, b) => {
-      const timeA = a.createdAt?.seconds || 0;
-      const timeB = b.createdAt?.seconds || 0;
-
-      return timeB - timeA;
-    });
-
-    callback(posts);
-  }
-
-  let publicLoaded = false;
-  let ownLoaded = false;
-
-  const unsubscribePublic = onSnapshot(
-    publicQuery,
-    snapshot => {
-      snapshot.forEach(item => {
-        postsMap.set(item.id, {
-          id: item.id,
-          ...item.data()
-        });
-      });
-
-      publicLoaded = true;
-
-      if (publicLoaded && ownLoaded) {
-        publishPosts();
-      }
-    },
-    error => {
-      console.error("Public Posts Error:", error);
-      onError(error);
-    }
-  );
-
-  const unsubscribeOwn = onSnapshot(
-    ownQuery,
-    snapshot => {
-      snapshot.forEach(item => {
-        postsMap.set(item.id, {
-          id: item.id,
-          ...item.data()
-        });
-      });
-
-      ownLoaded = true;
-
-      if (publicLoaded && ownLoaded) {
-        publishPosts();
-      }
-    },
-    error => {
-      console.error("My Posts Error:", error);
-      onError(error);
-    }
-  );
-
-  return function unsubscribe() {
-    unsubscribePublic();
-    unsubscribeOwn();
-  };
-}
-
-// ===============================
-// পোস্ট সম্পাদনা
-// ===============================
-
-export async function editPost(postId, text, visibility = "public") {
-  const user = getCurrentUser();
-
-  const cleanText = String(text || "").trim();
-
-  if (!postId) {
-    throw new Error("পোস্ট ID পাওয়া যায়নি।");
-  }
-
-  if (!cleanText || cleanText.length > 10000) {
-    throw new Error("পোস্টের লেখা সঠিক নয়।");
-  }
-
-  if (!["public", "private"].includes(visibility)) {
-    throw new Error("Privacy নির্বাচন সঠিক নয়।");
-  }
-
-  const postDoc = doc(db, "posts", postId);
-
-  const snapshot = await getDoc(postDoc);
-
-  if (!snapshot.exists()) {
-    throw new Error("পোস্টটি পাওয়া যায়নি।");
-  }
-
-  if (snapshot.data().authorId !== user.uid) {
-    throw new Error("শুধু নিজের পোস্ট সম্পাদনা করতে পারবেন।");
-  }
-
-  await updateDoc(postDoc, {
-    text: cleanText,
-    visibility,
-    updatedAt: serverTimestamp()
-  });
-
-  return true;
-}
-
-// ===============================
-// পোস্ট মুছে ফেলা
-// ===============================
-
-export async function removePost(postId) {
-  const user = getCurrentUser();
-
-  if (!postId) {
-    throw new Error("পোস্ট ID পাওয়া যায়নি।");
-  }
-
-  const postDoc = doc(db, "posts", postId);
-  const snapshot = await getDoc(postDoc);
-
-  if (!snapshot.exists()) {
-    throw new Error("পোস্টটি পাওয়া যায়নি।");
-  }
-
-  if (snapshot.data().authorId !== user.uid) {
-    throw new Error("শুধু নিজের পোস্ট মুছতে পারবেন।");
-  }
-
-  await deleteDoc(postDoc);
-
-  return true;
-}
-
-// ===============================
-// লাইক দেওয়া
-// ===============================
-
-export async function toggleLike(postId) {
-  const user = getCurrentUser();
-
-  if (!postId) {
-    throw new Error("পোস্ট ID পাওয়া যায়নি।");
-  }
-
-  const likeRef = doc(
-    db,
-    "posts",
-    postId,
-    "likes",
-    user.uid
-  );
-
-  const likeSnapshot = await getDoc(likeRef);
-
-  if (likeSnapshot.exists()) {
-    await deleteDoc(likeRef);
-
-    return false;
-  }
-
-  await setDoc(likeRef, {
-    userId: user.uid,
-    createdAt: serverTimestamp()
-  });
-
-  return true;
-}
-
-// ===============================
-// লাইক দেওয়া হয়েছে কি না
-// ===============================
-
-export async function hasLiked(postId) {
-  const user = getCurrentUser();
-
-  const likeRef = doc(
-    db,
-    "posts",
-    postId,
-    "likes",
-    user.uid
-  );
-
-  const snapshot = await getDoc(likeRef);
-
-  return snapshot.exists();
-}
-
-// ===============================
-// নির্দিষ্ট পোস্ট পাওয়া
-// ===============================
-
-export async function getPost(postId) {
-  getCurrentUser();
-
-  const postRef = doc(db, "posts", postId);
-  const snapshot = await getDoc(postRef);
-
-  if (!snapshot.exists()) {
-    return null;
-  }
-
-  return {
-    id: snapshot.id,
-    ...snapshot.data()
-  };
 }
