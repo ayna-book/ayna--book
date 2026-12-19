@@ -56,6 +56,7 @@
             position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
             padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
             background: var(--bg-surface); backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--border); z-index: 100;
         }
         .header-left, .header-right { display: flex; align-items: center; min-width: 72px; }
@@ -75,6 +76,7 @@
         .auth-btn {
             padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35);
             background: rgba(56,189,248,0.14); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+            white-space: nowrap;
         }
 
         /* Dropdown Menu */
@@ -168,7 +170,7 @@
         }
         .dot.active { width: 22px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 
-        /* Modal */
+        /* Modal & Toast */
         .modal {
             position: fixed; inset: 0; background: rgba(2,6,23,0.72); backdrop-filter: blur(8px);
             display: grid; place-items: center; padding: 16px; z-index: 300;
@@ -176,6 +178,7 @@
         .modal-content {
             width: min(400px, 100%); background: var(--bg-elevated);
             border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+            box-shadow: 0 28px 70px rgba(0,0,0,0.55);
         }
         .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
         .auth-form { display: flex; flex-direction: column; gap: 10px; }
@@ -183,11 +186,13 @@
             position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
             background: #1e293b; color: #fff; padding: 8px 16px; border-radius: 999px;
             border: 1px solid var(--border); font-size: 0.84rem; z-index: 400;
+            white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
         }
     </style>
 </head>
 <body>
 
+    <!-- উপরের হেডার -->
     <header class="app-header">
         <div class="header-left">
             <button id="menu-btn" type="button" class="icon-btn" aria-label="মেনু">
@@ -207,45 +212,48 @@
         </div>
     </header>
 
+    <!-- তিন ডট ড্রপডাউন মেনু -->
     <div id="menu-backdrop" class="backdrop hidden"></div>
-    <nav id="dropdown-menu" class="dropdown-menu hidden">
-        <p style="font-weight:700;">অতিথি ব্যবহারকারী</p>
-        <p style="font-size:0.8rem;color:var(--muted);">Firebase সংযুক্ত হয়নি</p>
+    <nav id="dropdown-menu" class="dropdown-menu hidden" aria-label="প্রধান মেনু">
+        <p id="menu-user-name" style="font-weight:700;">অতিথি ব্যবহারকারী</p>
+        <p id="menu-user-sub" style="font-size:0.8rem;color:var(--muted);">সাইন-ইন করা হয়নি</p>
         <hr class="menu-divider">
         <ul class="menu-list">
-            <li><button type="button" onclick="showToast('প্রোফাইল খুলতে লগইন করুন')">আমার প্রোফাইল</button></li>
-            <li><button type="button" onclick="showToast('সংরক্ষিত পোস্ট খালি')">সংরক্ষিত পোস্ট</button></li>
-            <li><button type="button" onclick="showToast('GPS ও মিডিয়া অনুমতি নিয়ন্ত্রিত')">প্রাইভেসি ও অনুমতি</button></li>
+            <li><button type="button" onclick="window.showToast('প্রোফাইল দেখতে লগইন করুন')">আমার প্রোফাইল</button></li>
+            <li><button type="button" onclick="window.showToast('সংরক্ষিত পোস্ট খালি')">সংরক্ষিত পোস্ট</button></li>
+            <li><button type="button" onclick="window.showToast('GPS ও মিডিয়া অনুমতি নিয়ন্ত্রিত')">প্রাইভেসি ও অনুমতি</button></li>
+            <li><button type="button" onclick="window.showToast('AI অনুবাদ সেটিংস প্রস্তুত')">ভাষা ও AI অনুবাদ</button></li>
             <li><button type="button" id="theme-toggle-btn">থিম পরিবর্তন (Dark / Light)</button></li>
         </ul>
     </nav>
 
+    <!-- মূল সোয়াইপযোগ্য ভিউপোর্ট -->
     <main id="swipe-viewport" class="swipe-viewport">
         <div id="swipe-track" class="swipe-track">
 
             <!-- 01: HOME / POST -->
-            <section class="ayna-page" data-title="HOME / POST">
+            <section class="ayna-page" data-title="HOME / POST" data-url="#/home">
                 <div class="container">
                     <div class="card">
                         <h2>নতুন পোস্ট প্রকাশ করুন</h2>
                         <textarea id="post-input" class="post-textarea" placeholder="আপনার গল্প, লেখা বা চিন্তা এখানে লিখুন..."></textarea>
                         <div class="chip-row">
-                            <button class="chip" type="button" onclick="showToast('ছবি আপলোড: Firebase Storage সংযুক্ত করুন')">📷 ছবি</button>
-                            <button class="chip" type="button" onclick="showToast('ভিডিও আপলোড: Firebase Storage সংযুক্ত করুন')">🎬 ভিডিও</button>
-                            <button class="chip" type="button" onclick="showToast('অডিও রেকর্ড/আপলোড প্রস্তুত')">🎙️ অডিও</button>
-                            <button class="chip" type="button" onclick="showToast('লাইভ ভিডিওর জন্য ক্যামেরা ও সার্ভার API প্রয়োজন')">🔴 লাইভ</button>
+                            <button class="chip" type="button" onclick="window.showToast('ছবি আপলোড: Firebase Storage সংযুক্ত করুন')">📷 ছবি</button>
+                            <button class="chip" type="button" onclick="window.showToast('ভিডিও আপলোড: Firebase Storage সংযুক্ত করুন')">🎬 ভিডিও</button>
+                            <button class="chip" type="button" onclick="window.showToast('অডিও রেকর্ড/আপলোড প্রস্তুত')">🎙️ অডিও</button>
+                            <button class="chip" type="button" onclick="window.showToast('লাইভ ভিডিওর জন্য ক্যামেরা ও সার্ভার API প্রয়োজন')">🔴 লাইভ</button>
                             <button class="chip primary" type="button" id="publish-post-btn" style="margin-left:auto;">পোস্ট করুন</button>
                         </div>
                     </div>
                     <div id="posts-feed" class="card">
                         <h2>সাম্প্রতিক পোস্ট</h2>
-                        <p class="sub">এখনো কোনো যাচাইকৃত পোস্ট নেই। উপরে প্রথম পোস্টটি লিখুন (লোকাল প্রিভিউ) অথবা Firestore সংযুক্ত করুন।</p>
+                        <p class="sub">Firestore থেকে পোস্ট লোড হচ্ছে...</p>
                     </div>
                 </div>
             </section>
 
             <!-- 02: VIDEO -->
-            <section class="ayna-page" data-title="VIDEO">
+            <section class="ayna-page" data-title="VIDEO" data-url="#/video">
                 <div class="container">
                     <div class="card">
                         <h2>ভিডিও</h2>
@@ -261,7 +269,7 @@
             </section>
 
             <!-- 03: RADIO & TELEVISION -->
-            <section class="ayna-page" data-title="RADIO & TELEVISION">
+            <section class="ayna-page" data-title="RADIO & TELEVISION" data-url="#/radio-tv">
                 <div class="container">
                     <div class="card">
                         <h2>রেডিও ও টেলিভিশন</h2>
@@ -275,7 +283,7 @@
             </section>
 
             <!-- 04: FRIENDSHIP -->
-            <section class="ayna-page" data-title="FRIENDSHIP">
+            <section class="ayna-page" data-title="FRIENDSHIP" data-url="#/friendship">
                 <div class="container">
                     <div class="card">
                         <h2>বন্ধুত্ব ও সামাজিক যোগাযোগ</h2>
@@ -292,7 +300,7 @@
             </section>
 
             <!-- 05: GLOBAL MARKETPLACE -->
-            <section class="ayna-page" data-title="GLOBAL MARKETPLACE">
+            <section class="ayna-page" data-title="GLOBAL MARKETPLACE" data-url="#/marketplace">
                 <div class="container">
                     <div class="card">
                         <h2>গ্লোবাল মার্কেটপ্লেস (২৫ ক্যাটাগরি)</h2>
@@ -304,7 +312,7 @@
             </section>
 
             <!-- 06: GLOBAL RADAR & ALERT -->
-            <section class="ayna-page" data-title="GLOBAL RADAR & ALERT">
+            <section class="ayna-page" data-title="GLOBAL RADAR & ALERT" data-url="#/radar-alert">
                 <div class="container">
                     <div class="card">
                         <h2>গ্লোবাল রাডার ও সতর্কতা</h2>
@@ -320,7 +328,7 @@
             </section>
 
             <!-- 07: AI MESSENGER -->
-            <section class="ayna-page" data-title="AI MESSENGER">
+            <section class="ayna-page" data-title="AI MESSENGER" data-url="#/messenger">
                 <div class="container">
                     <div class="card">
                         <h2>AI Messenger</h2>
@@ -336,7 +344,7 @@
             </section>
 
             <!-- 08: GPS & GLOBAL GAMING -->
-            <section class="ayna-page" data-title="GPS & GLOBAL GAMING">
+            <section class="ayna-page" data-title="GPS & GLOBAL GAMING" data-url="#/gps-gaming">
                 <div class="container">
                     <div class="card">
                         <h2>GPS ও গ্লোবাল গেমিং</h2>
@@ -350,6 +358,7 @@
         </div>
     </main>
 
+    <!-- নিচের ডট ইন্ডিকেটর (কোনো তীর চিহ্ন নেই) -->
     <footer class="page-indicator-bar">
         <div class="indicator-dots" id="dots">
             <span class="dot active" data-i="0"></span>
@@ -363,24 +372,26 @@
         </div>
     </footer>
 
-    <!-- Login Modal -->
-    <div id="auth-modal" class="modal hidden">
+    <!-- Login / Sign Up Modal -->
+    <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>AYNA BOOK অ্যাকাউন্ট</h3>
                 <button id="login-close-btn" type="button" class="icon-btn">&times;</button>
             </div>
-            <form class="auth-form" onsubmit="event.preventDefault(); showToast('Firebase Auth কনফিগারেশন যুক্ত করুন');">
-                <input class="search-input" type="email" placeholder="আপনার ইমেইল দিন" required>
-                <input class="search-input" type="password" placeholder="পাসওয়ার্ড দিন" required>
-                <button class="btn btn-primary" type="submit">চালিয়ে যান</button>
-                <button class="btn btn-google" type="button" onclick="showToast('Google Auth: firebase.js যুক্ত করুন')">Google দিয়ে সাইন-ইন করুন</button>
+            <form id="auth-form" class="auth-form">
+                <input id="auth-email" class="search-input" type="email" placeholder="আপনার ইমেইল দিন" required autocomplete="email">
+                <input id="auth-password" class="search-input" type="password" placeholder="পাসওয়ার্ড দিন" required autocomplete="current-password">
+                <button id="auth-submit-btn" class="btn btn-primary" type="submit">লগইন করুন</button>
+                <button id="auth-mode-toggle" class="btn" type="button">নতুন অ্যাকাউন্ট খুলুন (Sign Up)</button>
+                <button id="google-login-btn" class="btn btn-google" type="button">Google দিয়ে সাইন-ইন করুন</button>
             </form>
         </div>
     </div>
 
     <div id="toast" class="toast hidden"></div>
 
+    <!-- কোর UI ও সোয়াইপ স্ক্রিপ্ট -->
     <script>
         const track = document.getElementById('swipe-track');
         const pages = document.querySelectorAll('.ayna-page');
@@ -393,12 +404,14 @@
             track.style.transform = `translate3d(-${current * 12.5}%, 0, 0)`;
             pageLabel.textContent = pages[current].dataset.title;
             dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            if (pages[current].dataset.url) {
+                history.replaceState(null, '', pages[current].dataset.url);
+            }
         }
 
-        // ডটে ট্যাপ করলেও পাতা পরিবর্তন হবে
         dots.forEach(d => d.addEventListener('click', () => goToPage(Number(d.dataset.i))));
 
-        // আঙুলের সোয়াইপ (ইনপুট/টেক্সটএরিয়ায় সংঘর্ষ রোধসহ)
+        // আঙুলের সোয়াইপ (পোস্ট বক্স, ভিডিও, বাটন ও ইনপুটে সংঘর্ষ প্রতিরোধসহ)
         let startX = 0, startY = 0, tracking = false;
         const viewport = document.getElementById('swipe-viewport');
 
@@ -426,7 +439,7 @@
             if (e.key === 'ArrowLeft') goToPage(current - 1);
         });
 
-        // তিন ডট মেনু ও মোডাল
+        // তিন ডট মেনু ও থিম
         const menu = document.getElementById('dropdown-menu');
         const backdrop = document.getElementById('menu-backdrop');
         const toggleMenu = (open) => {
@@ -444,15 +457,15 @@
             toggleMenu(false);
         };
 
-        // টোস্ট মেসেজ
+        // গ্লোবাল টোস্ট মেসেজ
         let toastTimer;
-        function showToast(msg) {
+        window.showToast = function(msg) {
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-        }
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        };
 
         // ২৫টি মার্কেটপ্লেস ক্যাটাগরি
         const categories = [
@@ -464,21 +477,6 @@
         ];
         document.getElementById('market-cats').innerHTML = categories.map(c => `<div class="cat-item">${c}</div>`).join('');
 
-        // লোকাল পোস্ট প্রিভিউ
-        document.getElementById('publish-post-btn').onclick = () => {
-            const input = document.getElementById('post-input');
-            const text = input.value.trim();
-            if (!text) return showToast('পোস্টের লেখা লিখুন');
-            const feed = document.getElementById('posts-feed');
-            const item = document.createElement('div');
-            item.className = 'card';
-            item.style.marginTop = '10px';
-            item.textContent = text;
-            feed.appendChild(item);
-            input.value = '';
-            showToast('লোকাল প্রিভিউতে পোস্ট যোগ হয়েছে');
-        };
-
         // অনুমতি সাপেক্ষে GPS
         document.getElementById('gps-btn').onclick = () => {
             const out = document.getElementById('gps-output');
@@ -489,6 +487,121 @@
                 () => out.textContent = 'লোকেশন অনুমতি দেওয়া হয়নি।'
             );
         };
+    </script>
+
+    <!-- Firebase Authentication ও Firestore মডিউল -->
+    <script type="module">
+        import {
+            signUpWithEmail,
+            signInWithEmail,
+            signInWithGoogle,
+            logoutUser,
+            watchAuthState,
+            publishHomePost,
+            subscribeHomePosts
+        } from "./firebase.js";
+
+        const loginBtn = document.getElementById("login-open-btn");
+        const authModal = document.getElementById("auth-modal");
+        const authForm = document.getElementById("auth-form");
+        const emailEl = document.getElementById("auth-email");
+        const passEl = document.getElementById("auth-password");
+        const submitBtn = document.getElementById("auth-submit-btn");
+        const modeToggle = document.getElementById("auth-mode-toggle");
+        const googleBtn = document.getElementById("google-login-btn");
+        const menuUserName = document.getElementById("menu-user-name");
+        const menuUserSub = document.getElementById("menu-user-sub");
+        const postInput = document.getElementById("post-input");
+        const publishBtn = document.getElementById("publish-post-btn");
+        const postsFeed = document.getElementById("posts-feed");
+
+        let isSignUpMode = false;
+
+        modeToggle.addEventListener("click", () => {
+            isSignUpMode = !isSignUpMode;
+            submitBtn.textContent = isSignUpMode ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন";
+            modeToggle.textContent = isSignUpMode
+                ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন"
+                : "নতুন অ্যাকাউন্ট খুলুন (Sign Up)";
+        });
+
+        watchAuthState((user) => {
+            if (user) {
+                loginBtn.textContent = "লগআউট";
+                loginBtn.onclick = async () => {
+                    await logoutUser();
+                    window.showToast("লগআউট সম্পন্ন হয়েছে");
+                };
+                menuUserName.textContent = user.displayName || user.email || "AYNA User";
+                menuUserSub.textContent = user.email || "Firebase সংযুক্ত";
+            } else {
+                loginBtn.textContent = "লগইন";
+                loginBtn.onclick = () => authModal.classList.remove("hidden");
+                menuUserName.textContent = "অতিথি ব্যবহারকারী";
+                menuUserSub.textContent = "সাইন-ইন করা হয়নি";
+            }
+        });
+
+        authForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                if (isSignUpMode) {
+                    await signUpWithEmail(emailEl.value.trim(), passEl.value);
+                    window.showToast("অ্যাকাউন্ট তৈরি হয়েছে");
+                } else {
+                    await signInWithEmail(emailEl.value.trim(), passEl.value);
+                    window.showToast("সফলভাবে লগইন হয়েছে");
+                }
+                authModal.classList.add("hidden");
+                authForm.reset();
+            } catch (err) {
+                window.showToast(err.message || "অথেনটিকেশন ব্যর্থ হয়েছে");
+            }
+        });
+
+        googleBtn.addEventListener("click", async () => {
+            try {
+                await signInWithGoogle();
+                authModal.classList.add("hidden");
+                window.showToast("Google দিয়ে সাইন-ইন সফল");
+            } catch (err) {
+                window.showToast(err.message || "Google লগইন ব্যর্থ হয়েছে");
+            }
+        });
+
+        publishBtn.addEventListener("click", async () => {
+            try {
+                await publishHomePost(postInput.value);
+                postInput.value = "";
+                window.showToast("পোস্ট Firestore-এ প্রকাশ হয়েছে");
+            } catch (err) {
+                window.showToast(err.message || "পোস্ট প্রকাশ করতে আগে লগইন করুন");
+            }
+        });
+
+        subscribeHomePosts(
+            (posts) => {
+                const heading = `<h2>সাম্প্রতিক পোস্ট</h2>`;
+                if (!posts.length) {
+                    postsFeed.innerHTML = `${heading}<p class="sub">এখনো কোনো পোস্ট নেই।</p>`;
+                    return;
+                }
+                const cards = posts.map((p) => {
+                    const safeText = (p.text || "")
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;");
+                    const safeAuthor = (p.authorName || "AYNA User")
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;");
+                    return `<div class="card" style="margin-top:10px;"><div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">${safeAuthor}</div><div>${safeText}</div></div>`;
+                }).join("");
+                postsFeed.innerHTML = heading + cards;
+            },
+            () => {
+                postsFeed.innerHTML = `<h2>সাম্প্রতিক পোস্ট</h2><p class="sub">Firestore সংযুক্ত করা যায়নি (Rules বা নেটওয়ার্ক যাচাই করুন)।</p>`;
+            }
+        );
     </script>
 </body>
 </html>
