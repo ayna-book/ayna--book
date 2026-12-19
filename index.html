@@ -2,30 +2,411 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#070b14">
     <meta name="description" content="AYNA BOOK — My World. My Story. My AYNA BOOK. Connect. Create. Share. Protect.">
     <title>AYNA BOOK — Supreme Digital Ecosystem</title>
 
-    <!-- কোর স্টাইলশিট -->
-    <link rel="stylesheet" href="styles.css">
-
-    <!-- ডাইনামিক পেজ স্টাইলশিট (app.js/swipe-controller.js দ্বারা পরিবর্তিত হবে) -->
-    <link id="dynamic-page-css" rel="stylesheet" href="css/home.css">
-
-    <!-- বাংলা ফন্ট (Hind Siliguri) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- বাহ্যিক স্টাইলশিট (থাকলে ওভাররাইড করবে) -->
+    <link rel="stylesheet" href="styles.css">
+    <link id="dynamic-page-css" rel="stylesheet" href="css/home.css">
+
+    <!-- Critical Layout Guard: CSS লোড না হলেও লেআউট ভাঙবে না -->
+    <style>
+        :root {
+            --bg-void: #070b14;
+            --bg-surface: rgba(15, 23, 42, 0.82);
+            --bg-elevated: rgba(30, 41, 59, 0.92);
+            --border-subtle: rgba(148, 163, 184, 0.18);
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #818cf8;
+            --danger: #f43f5e;
+            --header-h: 64px;
+            --footer-h: 44px;
+        }
+
+        .ayna-theme-light {
+            --bg-void: #f1f5f9;
+            --bg-surface: rgba(255, 255, 255, 0.88);
+            --bg-elevated: #ffffff;
+            --border-subtle: rgba(15, 23, 42, 0.12);
+            --text-primary: #0f172a;
+            --text-muted: #475569;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 45%),
+                        radial-gradient(circle at 85% 90%, rgba(129, 140, 248, 0.14), transparent 45%),
+                        var(--bg-void);
+            color: var(--text-primary);
+            font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-h);
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-subtle);
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            min-width: 72px;
+        }
+
+        .header-right {
+            justify-content: flex-end;
+        }
+
+        .header-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.15;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .current-page-badge {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+
+        .auth-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* Backdrop + Dropdown Drawer */
+        .menu-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 190;
+        }
+
+        .dropdown-menu {
+            position: fixed;
+            top: calc(var(--header-h) + 8px);
+            left: 14px;
+            width: min(320px, calc(100vw - 28px));
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            z-index: 200;
+        }
+
+        .menu-user-name {
+            font-weight: 700;
+            font-size: 0.98rem;
+        }
+
+        .menu-user-email {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .menu-divider {
+            border: none;
+            border-top: 1px solid var(--border-subtle);
+            margin: 12px 0;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-list button {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .menu-list button:hover {
+            background: rgba(148, 163, 184, 0.12);
+        }
+
+        .menu-auth-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-primary, .btn-secondary, .btn-danger, .btn-google {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #06101d;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border-color: var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .btn-google {
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(244, 63, 94, 0.4);
+            color: #fda4af;
+        }
+
+        /* 8-Page Swipe Viewport */
+        .swipe-viewport {
+            position: fixed;
+            top: var(--header-h);
+            bottom: var(--footer-h);
+            left: 0;
+            right: 0;
+            overflow: hidden;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        .swipe-track {
+            display: flex;
+            width: 800%;
+            height: 100%;
+            transform: translate3d(0, 0, 0);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .ayna-page {
+            flex: 0 0 12.5%;
+            width: 12.5%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 18px 16px 28px;
+        }
+
+        .page-skeleton {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 24px;
+            border-radius: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .skeleton-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .skeleton-line {
+            height: 14px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(148,163,184,0.12), rgba(148,163,184,0.28), rgba(148,163,184,0.12));
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            margin-bottom: 10px;
+        }
+
+        .skeleton-line.short { width: 62%; }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Bottom Dot Indicator (No Arrows) */
+        .page-indicator-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--footer-h);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-surface);
+            backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-subtle);
+            z-index: 90;
+        }
+
+        .indicator-dots {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.35);
+            transition: width 0.25s ease, background 0.25s ease;
+        }
+
+        .dot.active {
+            width: 22px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+
+        /* Modal & Toast */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(8px);
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            z-index: 300;
+        }
+
+        .modal-content {
+            width: min(420px, 100%);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .auth-form input {
+            padding: 11px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .auth-divider {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 12px 0;
+        }
+
+        .error-text {
+            color: #fda4af;
+            font-size: 0.84rem;
+            margin-top: 10px;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: calc(var(--footer-h) + 12px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 400;
+            pointer-events: none;
+        }
+    </style>
 </head>
 <body class="ayna-theme-dark">
 
-    <!-- উপরের হেডার (স্থায়ী অংশ) -->
     <header id="app-header" class="app-header">
-        <!-- উপরের বাম কোণে তিন ডট মেনু -->
         <div class="header-left">
-            <button id="three-dot-menu-btn" class="icon-btn" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="main-dropdown-menu">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <button id="three-dot-menu-btn" type="button" class="icon-btn" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="main-dropdown-menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <circle cx="12" cy="5" r="2"></circle>
                     <circle cx="12" cy="12" r="2"></circle>
                     <circle cx="12" cy="19" r="2"></circle>
@@ -33,21 +414,20 @@
             </button>
         </div>
 
-        <!-- ব্র্যান্ড ও বর্তমান পাতার শিরোনাম -->
         <div class="header-center">
             <h1 class="brand-title">AYNA BOOK</h1>
             <span id="current-page-label" class="current-page-badge">HOME / POST</span>
         </div>
 
-        <!-- ডান পাশে ব্যবহারকারীর অ্যাকাউন্ট / অথেনটিকেশন স্ট্যাটাস -->
         <div class="header-right">
-            <button id="auth-status-btn" class="auth-btn" aria-label="অ্যাকাউন্ট">
+            <button id="auth-status-btn" type="button" class="auth-btn" aria-label="অ্যাকাউন্ট">
                 <span id="user-avatar-placeholder">লগইন</span>
             </button>
         </div>
     </header>
 
-    <!-- তিন ডট ড্রপডাউন মেনু -->
+    <div id="menu-backdrop" class="menu-backdrop hidden"></div>
+
     <nav id="main-dropdown-menu" class="dropdown-menu hidden" aria-label="প্রধান মেনু">
         <div class="menu-user-info" id="menu-user-info">
             <p class="menu-user-name" id="menu-user-name">অতিথি ব্যবহারকারী</p>
@@ -64,50 +444,44 @@
         <hr class="menu-divider">
         <div class="menu-auth-actions">
             <button type="button" id="btn-email-login" class="btn-secondary">Email দিয়ে সাইন-আপ / লগইন</button>
-            <button type="button" id="btn-google-login" class="btn-primary">Google দিয়ে চালিয়ে যান</button>
+            <button type="button" id="btn-google-login" class="btn-google">Google দিয়ে চালিয়ে যান</button>
             <button type="button" id="btn-logout" class="btn-danger hidden">লগআউট</button>
         </div>
     </nav>
 
-    <!-- মূল সোয়াইপযোগ্য ভিউপোর্ট (কোনো তীর চিহ্ন নেই) -->
     <main id="swipe-viewport" class="swipe-viewport" role="region" aria-live="polite">
         <div id="swipe-track" class="swipe-track">
-            <!-- ৮টি প্রধান পাতার কন্টেইনার (বাম/ডান সোয়াইপে পরিবর্তন হবে) -->
             <section class="ayna-page" id="page-0" data-page="home" data-title="HOME / POST" data-url="#/home" data-css="css/home.css" data-js="js/home.js">
-                <div class="page-loader">লোড হচ্ছে: HOME / POST...</div>
+                <div class="page-skeleton">
+                    <div class="skeleton-title">HOME / POST</div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
             </section>
-
             <section class="ayna-page" id="page-1" data-page="video" data-title="VIDEO" data-url="#/video" data-css="css/video.css" data-js="js/video.js">
-                <div class="page-loader">লোড হচ্ছে: VIDEO...</div>
+                <div class="page-skeleton"><div class="skeleton-title">VIDEO</div><div class="skeleton-line"></div></div>
             </section>
-
             <section class="ayna-page" id="page-2" data-page="radio-tv" data-title="RADIO & TELEVISION" data-url="#/radio-tv" data-css="css/radio-tv.css" data-js="js/radio-tv.js">
-                <div class="page-loader">লোড হচ্ছে: RADIO & TELEVISION...</div>
+                <div class="page-skeleton"><div class="skeleton-title">RADIO & TELEVISION</div><div class="skeleton-line"></div></div>
             </section>
-
             <section class="ayna-page" id="page-3" data-page="friendship" data-title="FRIENDSHIP" data-url="#/friendship" data-css="css/friendship.css" data-js="js/friendship.js">
-                <div class="page-loader">লোড হচ্ছে: FRIENDSHIP...</div>
+                <div class="page-skeleton"><div class="skeleton-title">FRIENDSHIP</div><div class="skeleton-line"></div></div>
             </section>
-
             <section class="ayna-page" id="page-4" data-page="marketplace" data-title="GLOBAL MARKETPLACE" data-url="#/marketplace" data-css="css/marketplace.css" data-js="js/marketplace.js">
-                <div class="page-loader">লোড হচ্ছে: GLOBAL MARKETPLACE...</div>
+                <div class="page-skeleton"><div class="skeleton-title">GLOBAL MARKETPLACE</div><div class="skeleton-line"></div></div>
             </section>
-
             <section class="ayna-page" id="page-5" data-page="radar-alert" data-title="GLOBAL RADAR & ALERT" data-url="#/radar-alert" data-css="css/radar-alert.css" data-js="js/radar-alert.js">
-                <div class="page-loader">লোড হচ্ছে: GLOBAL RADAR & ALERT...</div>
+                <div class="page-skeleton"><div class="skeleton-title">GLOBAL RADAR & ALERT</div><div class="skeleton-line"></div></div>
             </section>
-
             <section class="ayna-page" id="page-6" data-page="messenger" data-title="AI MESSENGER" data-url="#/messenger" data-css="css/messenger.css" data-js="js/messenger.js">
-                <div class="page-loader">লোড হচ্ছে: AI MESSENGER...</div>
+                <div class="page-skeleton"><div class="skeleton-title">AI MESSENGER</div><div class="skeleton-line"></div></div>
             </section>
-
             <section class="ayna-page" id="page-7" data-page="gps-gaming" data-title="GPS & GLOBAL GAMING" data-url="#/gps-gaming" data-css="css/gps-gaming.css" data-js="js/gps-gaming.js">
-                <div class="page-loader">লোড হচ্ছে: GPS & GLOBAL GAMING...</div>
+                <div class="page-skeleton"><div class="skeleton-title">GPS & GLOBAL GAMING</div><div class="skeleton-line"></div></div>
             </section>
         </div>
     </main>
 
-    <!-- পাতার অবস্থান নির্দেশক (শুধু ভিজ্যুয়াল ডট, কোনো তীর বা ভারী বাটন নয়) -->
     <footer class="page-indicator-bar" aria-label="বর্তমান পাতার অবস্থান">
         <div class="indicator-dots" id="indicator-dots">
             <span class="dot active" data-index="0" title="HOME / POST"></span>
@@ -121,10 +495,8 @@
         </div>
     </footer>
 
-    <!-- গ্লোবাল নোটিফিকেশন / টোস্ট (বাস্তব অ্যালার্ট ও স্ট্যাটাসের জন্য) -->
     <div id="toast-container" class="toast-container" role="status" aria-live="assertive"></div>
 
-    <!-- অথেনটিকেশন মোডাল (Email ও Google সাইন-আপ/লগইন) -->
     <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
         <div class="modal-content">
             <div class="modal-header">
@@ -142,8 +514,6 @@
         </div>
     </div>
 
-    <!-- কোর জাভাস্ক্রিপ্ট মডিউল (ES Modules) -->
-    <!-- firebase.js এর সাথে আপনার আগে তৈরি করা Email/Google auth কোড সংযুক্ত হবে -->
     <script type="module" src="firebase.js"></script>
     <script type="module" src="js/swipe-controller.js"></script>
     <script type="module" src="app.js"></script>
