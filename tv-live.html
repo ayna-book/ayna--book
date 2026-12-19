@@ -3,213 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYNA BOOK TV | অটো-লিংক গ্লোবাল টিভি</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <title>AYNA BOOK — Live TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <style>
-    :root {
-      --bg: #04060b;
-      --panel: #080c16;
-      --card: #0c1220;
-      --gold: #ffd700;
-      --gold-bright: #fff380;
-      --gold-foil: linear-gradient(125deg, #c68b00 0%, #fff176 25%, #ffd700 50%, #ffffff 60%, #b87d00 100%);
-      --text: #ffffff;
-    }
-    * { box-sizing: border-box; color: var(--text); }
-    body { margin: 0; background: var(--bg); font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; padding-bottom: 40px; }
-    .container { width: min(1260px, 100%); margin: auto; padding: 14px; }
-    .panel { background: var(--panel); border: 1.5px solid var(--gold); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-    .sq-btn-50 {
-      width: 50px; height: 50px; min-width: 50px; min-height: 50px;
-      border-radius: 10px; border: 1.5px solid var(--gold-bright);
-      background: var(--gold-foil); background-size: 220% 220%;
-      color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-      font-size: 18px; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .video-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--gold); }
-    video { width: 100%; height: 100%; display: block; }
-    .tv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .tv-card {
-      background: var(--card); border: 1.5px solid rgba(255, 215, 0, 0.75); border-radius: 12px;
-      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
-    }
-    .tv-card.playing { border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(255, 215, 0, 0.4); }
-    .tv-name { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tv-sub { font-size: 12px; opacity: 0.85; }
+    body { margin: 0; padding: 16px; background: #0d0d0d; color: #f5d37a; font-family: system-ui, sans-serif; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
+    .bar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #5c4918; font-size: 14px; }
+    input { flex: 1; min-width: 240px; background: #191919; color: #fff; }
+    button { background: #d4a838; color: #111; font-weight: 600; cursor: pointer; }
+    .status { font-size: 13px; color: #ccc; min-height: 20px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <h1 style="margin:0; font-size:26px;">📺 AYNA BOOK TV — অটো-লিংক ওয়ান-ক্লিক প্লেয়ার</h1>
-          <div id="tvStatus" style="font-size:13px; color:#fff380;">মহাদেশভিত্তিক অটো-লিংক লোড হচ্ছে...</div>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="sq-btn-50" id="reloadTvBtn" title="অটো-লিংক রিফ্রেশ">🔄</button>
-          <button type="button" class="sq-btn-50" id="stopTvBtn" title="বন্ধ">⏹</button>
-        </div>
-      </div>
-
-      <div class="video-box" style="margin-top:12px;">
-        <video id="tvVideo" controls playsinline autoplay></video>
-      </div>
-      <div id="tvNowPlaying" style="margin-top:10px; font-weight:800; font-size:17px;">একটি চ্যানেলে ক্লিক করুন</div>
+  <div class="wrap">
+    <video id="video" controls playsinline></video>
+    <div class="bar">
+      <input id="streamUrl" type="url" placeholder="বৈধ .m3u8 লিংক দিন (অথবা নিচের লিস্ট থেকে বেছে নিন)" />
+      <button id="playBtn" type="button">চালান</button>
     </div>
-
-    <div id="tvContinents"></div>
+    <div class="bar" id="presets"></div>
+    <div class="status" id="status">প্রস্তুত</div>
   </div>
 
   <script>
-    // এশিয়া সবার উপরে রেখে ক্রমানুসারে ৬ মহাদেশের দেশভিত্তিক অটো-লিংক উৎস
-    const tvSources = [
-      { continent: "এশিয়া মহাদেশ (Asia)", countries: ["bd", "in", "jp", "kr", "sg", "ae"] },
-      { continent: "ইউরোপ মহাদেশ (Europe)", countries: ["gb", "de", "fr", "it", "es"] },
-      { continent: "উত্তর আমেরিকা মহাদেশ (North America)", countries: ["us", "ca", "mx"] },
-      { continent: "দক্ষিণ আমেরিকা মহাদেশ (South America)", countries: ["br", "ar", "pe"] },
-      { continent: "আফ্রিকা মহাদেশ (Africa)", countries: ["za", "ke", "ng", "eg"] },
-      { continent: "ওশেনিয়া মহাদেশ (Oceania)", countries: ["au", "nz"] }
+    const video = document.getElementById("video");
+    const input = document.getElementById("streamUrl");
+    const statusEl = document.getElementById("status");
+    const presetsEl = document.getElementById("presets");
+
+    // এখানে নিজের বা বৈধভাবে অনুমোদিত স্ট্রিম URL যোগ করুন
+    const channels = [
+      { name: "HLS Demo", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
     ];
 
-    const videoEl = document.getElementById("tvVideo");
-    const tvStatus = document.getElementById("tvStatus");
-    const tvNowPlaying = document.getElementById("tvNowPlaying");
-    const tvContinentsEl = document.getElementById("tvContinents");
-
     let hls = null;
-    let currentList = [];
-    let currentIdx = -1;
 
-    function parseM3U(text, countryCode, maxPerCountry = 6) {
-      const lines = text.split(/\r?\n/);
-      const items = [];
-      let pendingName = "";
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (line.startsWith("#EXTINF:")) {
-          const commaIdx = line.lastIndexOf(",");
-          pendingName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "Live Channel";
-        } else if (line && !line.startsWith("#") && /^https?:\/\//i.test(line)) {
-          items.push({
-            name: pendingName || `${countryCode.toUpperCase()} TV`,
-            region: countryCode.toUpperCase(),
-            url: line
-          });
-          pendingName = "";
-          if (items.length >= maxPerCountry) break;
-        }
-      }
-      return items;
+    function setStatus(msg) {
+      statusEl.textContent = msg;
     }
 
-    function playByGlobalIndex(idx) {
-      if (idx < 0 || idx >= currentList.length) return;
-      currentIdx = idx;
-      const ch = currentList[idx];
-
-      document.querySelectorAll(".tv-card").forEach((el, i) => {
-        el.classList.toggle("playing", i === idx);
-      });
-
-      tvNowPlaying.textContent = `#${ch.localNum} ${ch.name} (${ch.region})`;
-      tvStatus.textContent = "সরাসরি স্ট্রিম চালু হচ্ছে...";
+    function playStream(url) {
+      const cleanUrl = (url || "").trim();
+      if (!cleanUrl) return setStatus("আগে একটি .m3u8 লিংক দিন।");
 
       if (hls) {
         hls.destroy();
         hls = null;
       }
 
-      if (ch.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
-        hls = new window.Hls();
-        hls.loadSource(ch.url);
-        hls.attachMedia(videoEl);
-        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          videoEl.play().catch(() => {});
-          tvStatus.textContent = `লাইভ চলছে • ${ch.name}`;
+      setStatus("লোড হচ্ছে...");
+
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = cleanUrl;
+        video.play().catch(() => setStatus("অটো-প্লে ব্লকড; প্লে চাপুন।"));
+      } else if (window.Hls && Hls.isSupported()) {
+        hls = new Hls({ enableWorker: true });
+        hls.loadSource(cleanUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          setStatus("লাইভ চলছে");
+          video.play().catch(() => {});
         });
-        hls.on(window.Hls.Events.ERROR, (_, data) => {
-          if (data.fatal && idx + 1 < currentList.length) {
-            playByGlobalIndex(idx + 1);
-          }
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) setStatus(`স্ট্রিম চলেনি (${data.type} / ${data.details})`);
         });
       } else {
-        videoEl.src = ch.url;
-        videoEl.play().then(() => {
-          tvStatus.textContent = `লাইভ চলছে • ${ch.name}`;
-        }).catch(() => {
-          if (idx + 1 < currentList.length) {
-            playByGlobalIndex(idx + 1);
-          }
-        });
+        setStatus("এই ব্রাউজারে HLS সাপোর্ট নেই।");
       }
     }
 
-    videoEl.addEventListener("error", () => {
-      if (currentIdx + 1 < currentList.length) {
-        playByGlobalIndex(currentIdx + 1);
-      }
+    channels.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = ch.name;
+      btn.onclick = () => {
+        input.value = ch.url;
+        playStream(ch.url);
+      };
+      presetsEl.appendChild(btn);
     });
 
-    async function loadAllAutoTvLinks() {
-      tvStatus.textContent = "অটো-লিংক সংগ্রহ করা হচ্ছে...";
-      currentList = [];
-      let globalCounter = 0;
-      let html = "";
-
-      for (const block of tvSources) {
-        let blockChannels = [];
-        for (const cc of block.countries) {
-          try {
-            const res = await fetch(`https://iptv-org.github.io/iptv/countries/${cc}.m3u`);
-            if (res.ok) {
-              const txt = await res.text();
-              const parsed = parseM3U(txt, cc, 4);
-              blockChannels.push(...parsed);
-            }
-          } catch (_) {}
-        }
-
-        const cardsHtml = blockChannels.map((ch, idx) => {
-          const gIdx = globalCounter++;
-          ch.localNum = idx + 1;
-          currentList.push(ch);
-          return `
-            <div class="tv-card" onclick="playByGlobalIndex(${gIdx})">
-              <div style="min-width:0;">
-                <div class="tv-name">${ch.localNum}. ${ch.name}</div>
-                <div class="tv-sub">${ch.region} • অটো-লিংক</div>
-              </div>
-              <button type="button" class="sq-btn-50" onclick="event.stopPropagation(); playByGlobalIndex(${gIdx})">▶</button>
-            </div>
-          `;
-        }).join("");
-
-        html += `
-          <section class="panel">
-            <h2 style="margin:0 0 12px;">${block.continent} (${blockChannels.length})</h2>
-            <div class="tv-grid">${cardsHtml || "<div>লিংক লোড হচ্ছে...</div>"}</div>
-          </section>
-        `;
-      }
-
-      tvContinentsEl.innerHTML = html;
-      tvStatus.textContent = `মোট ${currentList.length}টি অটো-লিংক চ্যানেল প্রস্তুত • এক ক্লিকে চালু করুন`;
-    }
-
-    document.getElementById("reloadTvBtn").addEventListener("click", loadAllAutoTvLinks);
-    document.getElementById("stopTvBtn").addEventListener("click", () => {
-      if (hls) { hls.destroy(); hls = null; }
-      videoEl.pause();
-      videoEl.removeAttribute("src");
-      videoEl.load();
-      tvStatus.textContent = "বন্ধ করা হয়েছে";
-    });
-
-    loadAllAutoTvLinks();
+    document.getElementById("playBtn").onclick = () => playStream(input.value);
   </script>
 </body>
 </html>
