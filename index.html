@@ -1,748 +1,353 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#080604">
-<meta name="description" content="AYNA BOOK - My World. My Story. Connect, Create, Share, Protect.">
-<title>AYNA BOOK — Supreme Gold Edition</title>
-
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-
+<title>AYNA BOOK — Unified Setup Edition</title>
 <style>
 :root{
-  --bg:#090806;
-  --surface:#14110c;
-  --card:#1b160f;
-  --elev:#241d13;
-  --line:#5e451b;
-  --gold:#f6c453;
-  --gold2:#b77a17;
-  --light:#ffe8a3;
-  --text:#f5f5f5;
-  --muted:#b7a98d;
-  --blue:#1877f2;
-  --danger:#d93829;
-  --ok:#3dd68c;
+  --bg:#090806;--surface:#14110c;--card:#1b160f;--elev:#261f14;--line:#5f461b;
+  --gold:#f6c453;--light:#ffe8a3;--text:#f6f4ee;--muted:#b7a88c;--blue:#1877f2;--ok:#3dd68c;--danger:#d93829;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Arial,"Noto Sans Bengali",sans-serif;overscroll-behavior-y:contain}
-body{padding-bottom:78px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Arial,"Noto Sans Bengali",sans-serif;overscroll-behavior-y:contain;padding-bottom:78px}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
 .muted{color:var(--muted);font-size:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .gold-text{background:linear-gradient(#fff4b6,#f6c453,#a96b0d);background-clip:text;-webkit-background-clip:text;color:transparent}
-.gold-3d{background:linear-gradient(145deg,#fff1a8,#e5ae35 38%,#9c6110 78%,#f5d36c);color:#1f1200;border:1px solid #ffe49a;border-radius:10px;font-weight:800;padding:10px 14px;box-shadow:0 3px 0 #68400c}
-.gold-3d:active{transform:translateY(2px)}
-.btn{background:var(--elev);color:var(--light);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
-.btn-blue{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700}
-.btn-danger{background:#531512;color:#fff;border:1px solid #e05a4f;border-radius:10px;padding:10px 13px}
-input,textarea,select{width:100%;background:#0c0a07;color:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--gold)}
-textarea{min-height:86px;resize:vertical}
+.gold-3d{background:linear-gradient(145deg,#fff1a8,#e5ae35 38%,#9c6110 78%,#f5d36c);color:#1f1200;border:1px solid #ffe49a;border-radius:10px;font-weight:800;padding:9px 13px}
+.btn{background:var(--elev);color:var(--light);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.btn-blue{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:9px 13px;font-weight:700}
+.btn-danger{background:#531512;color:#fff;border:1px solid #e05a4f;border-radius:10px;padding:9px 12px}
+input,textarea,select{width:100%;background:#0c0a07;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+textarea{min-height:76px;resize:vertical}
 
-/* Auth */
-.auth-screen{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at top,#3b280c,#090806 65%)}
-.auth-box{width:min(100%,430px);background:var(--surface);border:1.5px solid var(--gold);border-radius:18px;padding:22px}
-.auth-tabs{display:flex;gap:6px;margin:14px 0}
-.auth-tabs button{flex:1}
-.auth-form{display:grid;gap:10px}
-.pw-wrap{position:relative}
-.pw-eye{position:absolute;right:8px;top:7px;background:none;border:0;color:var(--gold)}
-
-/* Topbar & Nav */
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0d0b08ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.logo{font-size:20px;font-weight:900;letter-spacing:1.5px}
-.top-meta{margin-left:auto;text-align:right;font-size:11px;color:var(--light)}
-.dot-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:4px}
-.container{width:min(100%,880px);margin:auto;padding:12px}
-.page-slide{display:none}
-.page-slide.active{display:block}
-
-/* Drawer */
-.backdrop{position:fixed;inset:0;background:#000a;z-index:40}
-.drawer{position:fixed;top:0;bottom:0;left:0;width:min(310px,86vw);background:var(--surface);border-right:1.5px solid var(--gold);z-index:45;padding:16px;overflow-y:auto;transform:translateX(-100%);transition:transform .18s ease}
-.drawer.open{transform:translateX(0)}
-.drawer .gold-3d,.drawer .btn,.drawer .btn-danger{width:100%;text-align:left;margin:5px 0}
-.group-title{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:12px 0 6px}
-
-/* Cards & FB-inspired Sections */
+.logo{font-size:19px;font-weight:900;letter-spacing:1.4px}
+.container{width:min(100%,920px);margin:auto;padding:12px}
+.page{display:none}.page.active{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.feature{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;color:var(--light);font-size:11px;font-weight:700;text-align:center}
-.feature span{display:block;font-size:20px;margin-bottom:4px}
-.story-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.story-card{flex:0 0 104px;height:152px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:8px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px}
-.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff0a4,#ae7316);color:#1f1200;font-weight:900;overflow:hidden;flex:0 0 auto}
-.avatar img,.cover img{width:100%;height:100%;object-fit:cover}
-.cover{height:145px;border-radius:14px;background:var(--elev);overflow:hidden;border:1px solid var(--line)}
 .pill-row{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
 .pill{white-space:nowrap;border-radius:999px;padding:7px 12px;border:1px solid var(--line);background:var(--surface);color:var(--light);font-size:12px}
 .pill.active{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
-.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.market-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
-.price{color:var(--ok);font-weight:800;margin-top:4px}
-.post-item,.notif-item,.friend-item,.media-item{padding:12px 0;border-bottom:1px solid #3c2d15}
-.post-img,.tv-video{width:100%;max-height:380px;object-fit:contain;border-radius:12px;background:#000;margin-top:8px}
-.info-list{display:grid;gap:8px;font-size:13px}
+
+/* Unified Media Post + Single 3-dot menu */
+.post-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.dots-btn{background:var(--elev);color:var(--light);border:1px solid var(--line);border-radius:999px;width:34px;height:34px;display:grid;place-items:center;font-weight:900}
+.dots-menu{position:absolute;right:14px;top:52px;z-index:20;min-width:195px;background:#100d09;border:1px solid var(--gold);border-radius:12px;padding:6px;box-shadow:0 12px 28px #000a}
+.dots-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:8px 10px;border-radius:8px;font-size:13px}
+.dots-menu button:hover{background:var(--elev)}
+.media-el{width:100%;max-height:360px;border-radius:12px;margin-top:8px;background:#000;object-fit:contain}
+.react-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #382a13}
+.react-btn{background:var(--elev);border:1px solid var(--line);color:var(--light);border-radius:999px;padding:5px 10px;font-size:12px}
+.react-btn.active{border-color:var(--gold);background:#3a2b10;color:#fff}
+
+/* Messenger & Call */
+.chat-log{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:#0c0a07;border:1px solid var(--line);border-radius:12px}
+.msg{padding:8px 11px;border-radius:12px;max-width:82%;font-size:13px}
+.msg.me{align-self:flex-end;background:#263959;border:1px solid #4c78c9}
+.msg.peer{align-self:flex-start;background:var(--elev);border:1px solid var(--line)}
 
 /* Bottom Bar */
-.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:35;display:grid;grid-template-columns:repeat(6,1fr);background:#0d0b08;border-top:1px solid var(--gold2);padding:5px 2px calc(5px + env(safe-area-inset-bottom))}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:35;display:grid;grid-template-columns:repeat(6,1fr);background:#0d0b08;border-top:1px solid var(--gold);padding:5px 2px calc(5px + env(safe-area-inset-bottom))}
 .bottom-bar button{background:none;border:0;color:var(--muted);font-size:10px;padding:4px 0}
 .bottom-bar button.active{color:var(--gold);font-weight:700}
 .bottom-bar button span{display:block;font-size:18px}
 
-/* Settings Page/Modal */
-.settings-wrap{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:12px}
-.settings-grid{display:grid;grid-template-columns:270px 1fr;gap:12px;margin-top:10px}
-.settings-list{display:flex;flex-direction:column;gap:5px;max-height:74vh;overflow-y:auto}
-.settings-list button{text-align:left;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--light);font-size:12px}
-.settings-list button.active{background:var(--gold);color:#1f1200;font-weight:900}
-.s-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #362712}
-.s-row label{font-size:13px}
-.s-row input[type="checkbox"]{width:auto;transform:scale(1.2)}
-.s-row select,.s-row input[type="text"]{width:min(230px,46%)}
-
-.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);z-index:90;background:var(--gold);color:#1f1200;padding:10px 16px;border-radius:12px;font-weight:800;font-size:13px;max-width:92vw}
-.status{color:var(--light);font-size:12px;margin-top:6px}
-
-@media(max-width:740px){
-  .feature-grid{grid-template-columns:repeat(2,1fr)}
-  .settings-grid{grid-template-columns:1fr}
-  .settings-list{flex-direction:row;overflow-x:auto;max-height:none}
-  .settings-list button{white-space:nowrap;flex:0 0 auto}
-}
-@media(min-width:741px){
-  .market-grid{grid-template-columns:repeat(3,1fr)}
-}
+.modal{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:#000b;padding:14px}
+.modal-card{width:min(100%,680px);max-height:88vh;overflow-y:auto;background:var(--surface);border:1.5px solid var(--gold);border-radius:16px;padding:16px}
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);z-index:90;background:var(--gold);color:#1f1200;padding:10px 16px;border-radius:12px;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
 
-<!-- AUTH -->
-<section class="auth-screen" id="authScreen">
-  <div class="auth-box">
-    <div class="logo gold-text" style="text-align:center;font-size:32px">AYNA BOOK</div>
-    <div class="muted" style="text-align:center;margin-top:4px">MY WORLD. MY STORY. CONNECT • CREATE • SHARE • PROTECT</div>
-    <div class="auth-tabs">
-      <button class="gold-3d" type="button" data-auth="login">Login</button>
-      <button class="btn" type="button" data-auth="register">Register</button>
-      <button class="btn" type="button" data-auth="forgot">Reset</button>
+<header class="topbar">
+  <div class="logo gold-text">AYNA BOOK</div>
+  <select id="localeSelect" style="width:155px;margin-left:auto" aria-label="Language & Region">
+    <option value="auto">Auto (Device/Country)</option>
+    <option value="bn-BD">বাংলা (bn-BD)</option>
+    <option value="ja-JP">日本語 (ja-JP)</option>
+    <option value="en-US">English (en-US)</option>
+    <option value="ar-SA">العربية (ar-SA)</option>
+    <option value="hi-IN">हिन्दी (hi-IN)</option>
+    <option value="zh-CN">中文 (zh-CN)</option>
+    <option value="ur-PK">اردو (ur-PK)</option>
+    <option value="fa-IR">فارسی (fa-IR)</option>
+  </select>
+  <span class="muted" id="pageBadge">1/6</span>
+</header>
+
+<main class="container" id="swipeZone">
+  <!-- 1. FEED (Text / Image / Video / Audio with single ⋯ menu) -->
+  <section class="page active" data-p="0">
+    <div class="card">
+      <textarea id="postInput" placeholder="Write in Bengali or any language..."></textarea>
+      <div class="row" style="margin-top:8px">
+        <select id="postVis" style="width:130px"><option>Public</option><option>Friends</option><option>Private</option></select>
+        <label class="btn">Image / Video / Audio <input id="postMedia" type="file" accept="image/*,video/*,audio/*" hidden></label>
+        <button class="gold-3d" id="publishBtn" type="button">Publish</button>
+      </div>
+      <div class="muted" id="mediaInfo" style="margin-top:6px">No media attached.</div>
     </div>
-    <form id="registerForm" class="auth-form hidden">
-      <input id="regName" placeholder="Full Name" required>
-      <input id="regEmail" type="email" placeholder="Email Address" required>
-      <div class="pw-wrap"><input id="regPass" type="password" placeholder="Password (min 6)" minlength="6" required><button class="pw-eye" type="button" data-eye="regPass">👁</button></div>
-      <button class="gold-3d">Create Account</button>
-    </form>
-    <form id="loginForm" class="auth-form">
-      <input id="logEmail" type="email" placeholder="Email Address" required>
-      <div class="pw-wrap"><input id="logPass" type="password" placeholder="Password" required><button class="pw-eye" type="button" data-eye="logPass">👁</button></div>
-      <button class="gold-3d">Sign In</button>
-    </form>
-    <form id="forgotForm" class="auth-form hidden">
-      <input id="fgEmail" type="email" placeholder="Registered Email" required>
-      <button class="gold-3d">Send Reset Link</button>
-    </form>
-    <div class="status" id="authMsg"></div>
-  </div>
-</section>
+    <div id="feedList"></div>
+  </section>
 
-<!-- APP -->
-<div id="appScreen" class="hidden">
-  <header class="topbar">
-    <button class="btn" id="menuBtn" type="button">☰</button>
-    <div class="logo gold-text">AYNA BOOK</div>
-    <div class="top-meta">
-      <div><span class="dot-live"></span><span id="networkStatus">ONLINE</span></div>
-      <div id="pageCounter">1/6</div>
-    </div>
-  </header>
-
-  <div class="backdrop hidden" id="drawerBackdrop"></div>
-  <aside class="drawer" id="drawer">
-    <div class="between"><strong class="gold-text">AYNA MENU</strong><button class="btn" id="closeDrawerBtn" type="button">✕</button></div>
-    <div class="group-title">Pages</div>
-    <button class="gold-3d" type="button" data-jump="0">1. Home / Feed & Reels</button>
-    <button class="gold-3d" type="button" data-jump="1">2. Marketplace</button>
-    <button class="gold-3d" type="button" data-jump="2">3. Radio, TV & Friends</button>
-    <button class="gold-3d" type="button" data-jump="3">4. Files & Notifications</button>
-    <button class="gold-3d" type="button" data-jump="4">5. Call, AI & SOS</button>
-    <button class="gold-3d" type="button" data-jump="5">6. Profile & About</button>
-    <div class="group-title">Supreme Settings (01–30)</div>
-    <button class="btn" type="button" data-open-settings="01">01. Account Center</button>
-    <button class="btn" type="button" data-open-settings="03">03. Privacy Settings</button>
-    <button class="btn" type="button" data-open-settings="04">04. Security Center</button>
-    <button class="btn" type="button" data-open-settings="06">06. Notification Settings</button>
-    <button class="btn" type="button" data-open-settings="13">13. AI Translation</button>
-    <button class="btn" type="button" data-open-settings="22">22. Appearance & Design</button>
-    <button class="gold-3d" type="button" id="openAllSettingsBtn">All 30 Settings Pages</button>
-    <button class="btn-danger" type="button" id="logoutDrawerBtn">Log Out</button>
-  </aside>
-
-  <main class="container" id="mainScroll">
-    <!-- PAGE 1: HOME / FEED -->
-    <section class="page-slide active" data-page-index="0">
-      <div class="card">
-        <div class="row">
-          <div class="avatar" id="composerAvatar">A</div>
-          <input id="postText" placeholder="What's on your mind?" style="flex:1;min-width:190px">
-          <select id="postVis" style="width:120px">
-            <option value="Public">Public</option>
-            <option value="Friends">Friends</option>
-            <option value="Private">Private</option>
-          </select>
-        </div>
-        <div class="row" style="margin-top:8px">
-          <button class="gold-3d" type="button" id="submitPostBtn">Publish Post</button>
-          <label class="btn">Photo <input id="postImage" type="file" accept="image/*" hidden></label>
-          <button class="btn" type="button" data-jump="5">Add Story</button>
-        </div>
-        <div class="status" id="postStatus"></div>
-      </div>
-
-      <div class="story-strip" id="storyStrip">
-        <div class="story-card"><strong>+ Create story</strong><span class="muted">Photo / Note</span></div>
-        <div class="story-card"><strong>Friends Story</strong><span class="muted">Firestore sync</span></div>
-        <div class="story-card"><strong>Reels</strong><span class="muted">Vertical video</span></div>
-      </div>
-
-      <div class="feature-grid" style="margin-top:10px">
-        <button class="feature" type="button" data-jump="1"><span>🛒</span>Marketplace</button>
-        <button class="feature" type="button" data-jump="2"><span>📡</span>Radio & TV</button>
-        <button class="feature" type="button" data-jump="3"><span>🔔</span>Notifications</button>
-        <button class="feature" type="button" id="openSettingsFeedBtn"><span>⚙️</span>30 Settings</button>
-      </div>
-
-      <div class="card">
-        <h3>Reels & Video Player</h3>
-        <input type="file" id="feedVideoUpload" accept="video/*">
-        <video id="feedVideoPlayer" class="tv-video" controls playsinline></video>
-        <div class="row" style="margin-top:8px">
-          <input type="url" id="feedVideoUrl" placeholder="Direct MP4 / Stream URL" style="flex:1">
-          <button class="gold-3d" type="button" id="feedVideoLoadBtn">Play</button>
-        </div>
-        <div class="status" id="feedVideoStatus">Select a local video or stream URL.</div>
-      </div>
-
-      <div class="card" id="postFeed">Loading feed...</div>
-    </section>
-
-    <!-- PAGE 2: MARKETPLACE -->
-    <section class="page-slide" data-page-index="1">
-      <div class="between"><h2 class="gold-text" style="margin:0">Marketplace</h2><button class="btn-blue" type="button" id="updatePriceBtn">Sell / Price</button></div>
-      <div class="pill-row" id="marketGroupTabs">
-        <button class="pill active" type="button" data-mgroup="daily">Daily</button>
-        <button class="pill" type="button" data-mgroup="agri">Agriculture</button>
-        <button class="pill" type="button" data-mgroup="industrial">Industrial</button>
-        <button class="pill" type="button" data-mgroup="modern">Global</button>
-      </div>
-      <div class="pill-row" id="marketSubTabs"></div>
-      <input type="search" id="marketSearch" placeholder="Search listings, categories, regions..." style="margin:8px 0">
-      <form id="priceEditorForm" class="card hidden">
-        <h3>Update Listing Price</h3>
-        <input id="priceItemName" placeholder="Item & Unit" required>
-        <input id="priceItemVal" placeholder="Price (e.g. ৳125)" required style="margin-top:8px">
-        <button class="gold-3d" style="margin-top:8px">Save</button>
-      </form>
-      <div class="status" id="marketStamp">Sample reference prices; connect verified seller/API feeds for live trade.</div>
-      <div class="market-grid" id="marketGrid"></div>
-    </section>
-
-    <!-- PAGE 3: RADIO, TV & FRIENDS -->
-    <section class="page-slide" data-page-index="2">
-      <div class="card">
-        <h2 class="gold-text" style="margin:0 0 8px">Radio & Television</h2>
-        <video id="tvPlayer" class="tv-video" controls playsinline></video>
-        <audio id="radioPlayer" controls style="width:100%;margin-top:8px"></audio>
-        <div class="row" style="margin-top:8px">
-          <input id="customStreamInput" type="url" placeholder="MP3 / MP4 / HLS Stream URL" style="flex:1">
-          <button class="gold-3d" type="button" id="customPlayBtn">Play</button>
-          <button class="btn" type="button" id="beepTestBtn">Sound Test</button>
-        </div>
-        <div class="status" id="tvStatus">Use a valid stream URL.</div>
-      </div>
-
-      <div class="card">
-        <div class="between"><h3 style="margin:0">Friends & Requests</h3><span class="muted" id="friendCountLabel">0 online</span></div>
-        <div class="pill-row">
-          <button class="pill active" type="button" data-ftab="requests">Requests</button>
-          <button class="pill" type="button" data-ftab="suggestions">Suggestions</button>
-          <button class="pill" type="button" data-ftab="friends">Your friends</button>
-        </div>
-        <div id="friendsList"></div>
-      </div>
-    </section>
-
-    <!-- PAGE 4: FILES & NOTIFICATIONS -->
-    <section class="page-slide" data-page-index="3">
-      <div class="card">
-        <h2 class="gold-text" style="margin:0 0 8px">Notifications</h2>
-        <div id="notifList"></div>
-      </div>
-      <form id="mediaForm" class="card">
-        <h3 style="margin:0 0 8px">File & Media Center</h3>
-        <input id="mediaTitle" placeholder="File title (optional)">
-        <input type="file" id="allFilesInput" multiple style="margin-top:8px">
-        <button class="gold-3d" style="margin-top:8px">Upload to Storage</button>
-        <div class="status" id="mediaStatus">Firebase Storage ready.</div>
-      </form>
-      <div class="card" id="mediaFeed">Loading files...</div>
-    </section>
-
-    <!-- PAGE 5: CALL, AI & SOS -->
-    <section class="page-slide" data-page-index="4">
-      <div class="card">
-        <h2 class="gold-text" style="margin:0 0 8px">Call, AI & SOS</h2>
-        <div class="row">
-          <button class="gold-3d" id="voiceCallBtn" type="button">Voice Preview</button>
-          <button class="gold-3d" id="videoCallBtn" type="button">Video Preview</button>
-          <button class="btn-danger" id="endCallBtn" type="button">End</button>
-        </div>
-        <video id="callPreview" autoplay playsinline muted class="tv-video"></video>
-        <div class="status" id="toolsStatus">Camera & microphone idle.</div>
-      </div>
-      <div class="card">
-        <h3>Emergency SOS & GPS</h3>
-        <button class="btn-danger" type="button" id="sosBtn">Locate My Position</button>
-        <div class="status" id="sosStatus"></div>
-      </div>
-      <div class="card">
-        <h3>AI Translation & Radar</h3>
-        <button class="gold-3d" type="button" id="translationInfoBtn">Backend API Status</button>
-        <div class="status" id="aiStatus">No unverified live radar/translation API connected.</div>
-      </div>
-    </section>
-
-    <!-- PAGE 6: PROFILE & ABOUT -->
-    <section class="page-slide" data-page-index="5">
-      <div class="cover"><img id="coverPreview" alt="Cover" class="hidden"></div>
-      <div class="card">
-        <div class="row">
-          <div class="avatar" id="profileAvatarBox" style="width:76px;height:76px;font-size:26px">A</div>
-          <div style="flex:1">
-            <h2 id="profDisplayTitle" style="margin:0">AYNA User</h2>
-            <div class="muted" id="profFriendsMeta">Profile Lock: Controlled in Settings 02/03</div>
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn-blue" type="button" data-open-settings="09">+ Add to story</button>
-          <button class="btn" type="button" data-open-settings="02">Edit profile</button>
-          <button class="gold-3d" type="button" data-open-settings="01">30 Settings</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <label class="btn">Avatar <input id="avatarInput" type="file" accept="image/*" hidden></label>
-          <label class="btn">Cover <input id="coverInput" type="file" accept="image/*" hidden></label>
-          <button class="btn-danger" id="clearPhotosBtn" type="button">Remove Photos</button>
-        </div>
-        <div class="info-list" style="margin-top:12px">
-          <div>Lives in: <strong id="metaLocation">Not set</strong></div>
-          <div>Education: <strong id="metaEducation">Not set</strong></div>
-          <div>Workplace: <strong id="metaWork">Not set</strong></div>
-          <div>Website: <strong id="metaWebsite">Not set</strong></div>
-        </div>
-        <input id="profName" placeholder="Display Name" style="margin-top:10px">
-        <input id="profEmail" type="email" readonly style="margin-top:8px">
-        <textarea id="profBio" placeholder="Bio..." style="margin-top:8px"></textarea>
-        <div class="row" style="margin-top:8px">
-          <button class="gold-3d" id="saveProfBtn" type="button">Save Profile</button>
-          <button class="btn" id="backupAllBtn" type="button">JSON Backup</button>
-          <button class="btn-danger" id="logoutBtn" type="button">Log Out</button>
-        </div>
-        <div class="status" id="profStatus"></div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-bar" id="bottomBar">
-    <button class="active" type="button" data-jump="0"><span>🏠</span>Home</button>
-    <button type="button" data-jump="1"><span>🛒</span>Market</button>
-    <button type="button" data-jump="2"><span>📡</span>TV/Friends</button>
-    <button type="button" data-jump="3"><span>🔔</span>Alerts</button>
-    <button type="button" data-jump="4"><span>🚨</span>SOS/AI</button>
-    <button type="button" data-jump="5"><span>👤</span>Profile</button>
-  </nav>
-</div>
-
-<!-- SUPREME SETTINGS (ALL 30 SECTIONS & EVERY SUB-ITEM) -->
-<div class="settings-wrap hidden" id="settingsWrap" role="dialog" aria-modal="true">
-  <div class="container">
-    <div class="between">
-      <div><h2 class="gold-text" style="margin:0">AYNA BOOK — SUPREME SETTINGS</h2><div class="muted">All 30 Sections • Local + Firestore Sync</div></div>
+  <!-- 2. CONNECTIONS (Account-to-Account Link) -->
+  <section class="page" data-p="1">
+    <div class="card">
+      <h2 class="gold-text" style="margin:0 0 8px">Account Connections</h2>
       <div class="row">
-        <button class="gold-3d" type="button" id="saveSettingsBtn">Save All</button>
-        <button class="btn-danger" type="button" id="closeSettingsBtn">Close</button>
+        <input id="linkHandle" placeholder="Enter user handle or email (e.g. kenji@ayna.local)" style="flex:1">
+        <button class="btn-blue" id="sendReqBtn" type="button">Connect</button>
+      </div>
+      <div id="connList" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- 3. MESSENGER + AUDIO/VIDEO CALL + LIVE TRANSLATE -->
+  <section class="page" data-p="2">
+    <div class="card">
+      <div class="between">
+        <h2 class="gold-text" style="margin:0">AYNA Messenger</h2>
+        <div class="row">
+          <button class="gold-3d" id="startAudioCall" type="button">Audio Call</button>
+          <button class="gold-3d" id="startVideoCall" type="button">Video Call</button>
+          <button class="btn-danger" id="endCallBtn" type="button">Hang Up</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="targetLang" style="width:185px">
+          <option value="ja">Translate to Japanese (ja)</option>
+          <option value="bn">Translate to Bengali (bn)</option>
+          <option value="en">Translate to English (en)</option>
+          <option value="ar">Translate to Arabic (ar)</option>
+          <option value="hi">Translate to Hindi (hi)</option>
+          <option value="zh">Translate to Chinese (zh)</option>
+        </select>
+        <label class="muted"><input type="checkbox" id="autoSpeak" checked> Voice TTS</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <video id="localVid" autoplay playsinline muted class="media-el" style="max-height:190px;flex:1"></video>
+        <video id="remoteVid" autoplay playsinline class="media-el" style="max-height:190px;flex:1"></video>
+      </div>
+      <div class="muted" id="callState" style="margin-top:6px">WebRTC ready. Attach Firestore/Socket signaling + TURN server for cross-network calls.</div>
+      <div class="chat-log" id="chatLog" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="chatInput" placeholder="Type message (e.g. কেমন আছেন?)..." style="flex:1">
+        <button class="gold-3d" id="sendMsgBtn" type="button">Send & Translate</button>
       </div>
     </div>
-    <input type="search" id="settingsSearch" placeholder="Search any of the 30 sections or sub-settings..." style="margin-top:10px">
-    <div class="settings-grid">
-      <div class="settings-list" id="settingsNav"></div>
-      <div class="card" id="settingsBody" style="margin:0"></div>
+  </section>
+
+  <!-- 4. MARKETS & STREAMS -->
+  <section class="page" data-p="3">
+    <div class="card">
+      <h2 class="gold-text" style="margin:0 0 8px">Markets & Streams</h2>
+      <div class="muted">Connect verified API/seller feeds for live pricing; configure HTTPS/HLS URLs for Radio & TV.</div>
+      <div class="row" style="margin-top:8px">
+        <input id="streamInput" type="url" placeholder="HTTPS MP3 / MP4 / M3U8 URL" style="flex:1">
+        <button class="gold-3d" id="playStream" type="button">Play</button>
+      </div>
+      <video id="streamPlayer" class="media-el" controls playsinline></video>
     </div>
-    <div class="status" id="settingsStatus">Ready.</div>
+  </section>
+
+  <!-- 5. AI TRANSLATE CONFIG -->
+  <section class="page" data-p="4">
+    <div class="card">
+      <h2 class="gold-text" style="margin:0 0 8px">AI Translation Proxy Setup</h2>
+      <input id="proxyUrl" type="url" placeholder="Your backend proxy URL (e.g. https://api.example.com/translate)">
+      <div class="row" style="margin-top:8px">
+        <button class="gold-3d" id="saveProxyBtn" type="button">Save Endpoint</button>
+        <button class="btn" id="testTtsBtn" type="button">Test Voice Output</button>
+      </div>
+      <div class="muted" id="proxyStatus" style="margin-top:8px">Never put secret API keys inside index.html.</div>
+    </div>
+  </section>
+
+  <!-- 6. 30 SUPREME SETTINGS -->
+  <section class="page" data-p="5">
+    <div class="card">
+      <div class="between"><h2 class="gold-text" style="margin:0">30 Supreme Settings</h2><button class="gold-3d" id="saveSetBtn" type="button">Save</button></div>
+      <div id="setList" style="margin-top:8px"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-bar" id="bottomBar">
+  <button class="active" type="button" data-p="0"><span>🏠</span>Feed</button>
+  <button type="button" data-p="1"><span>🔗</span>Links</button>
+  <button type="button" data-p="2"><span>💬</span>Chat/Call</button>
+  <button type="button" data-p="3"><span>📡</span>Market/TV</button>
+  <button type="button" data-p="4"><span>🌐</span>AI Trans</button>
+  <button type="button" data-p="5"><span>⚙️</span>Settings</button>
+</nav>
+
+<div class="modal hidden" id="editModal">
+  <div class="modal-card">
+    <div class="between"><h3 class="gold-text" style="margin:0">Edit & History</h3><button class="btn" id="closeModal" type="button">✕</button></div>
+    <textarea id="editArea" style="margin-top:10px"></textarea>
+    <button class="gold-3d" id="saveEditBtn" type="button" style="margin-top:8px">Save Revision</button>
+    <div id="editHistory" class="muted" style="margin-top:10px"></div>
   </div>
 </div>
 
 <div class="toast hidden" id="toast"></div>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-
 <script>
-const firebaseConfig = {
-  apiKey:"AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-  authDomain:"ayna-book.firebaseapp.com",
-  databaseURL:"https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:"ayna-book",
-  storageBucket:"ayna-book.firebasestorage.app",
-  messagingSenderId:"805601138500",
-  appId:"1:805601138500:web:47acdc90cb0cb521626911",
-  measurementId:"G-RKHHSKNB4B"
-};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(window._t);window._t=setTimeout(()=>t.classList.add("hidden"),2200);}
 
-let auth, db, storage, currentUser = null, postUnsub = null;
-let page = 0, marketGroup = "daily", selectedMarket = "All", friendTab = "requests", callStream = null;
-const $ = id => document.getElementById(id);
-
-try {
-  firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth(); db = firebase.firestore(); storage = firebase.storage();
-} catch (e) { console.error(e); }
-
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),2500); }
-function setStatus(id,msg){ if($(id)) $(id).textContent=msg; }
-function esc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function fmt(d){ return new Date(d).toLocaleString(); }
-
-// COMPLETE 30 SETTINGS SECTIONS & SUB-ITEMS
-const SETTINGS_30 = [
-  ["01","Account Center",["Name","Username","Email Address","Mobile Number","Date of Birth","Gender","Account Verification","Account Status","Account Ownership","Account Deactivation","Account Deletion","Account Recovery","Account Switching","Logout"]],
-  ["02","Profile Settings",["Profile Photo","Cover Photo","Profile Name","Username","Bio","About Information","Location","Education","Workplace","Website","Profile Visibility","Profile Lock","Profile Preview","Profile Editing","Profile Activity"]],
-  ["03","Privacy Settings",["Who Can See My Posts","Who Can See My Profile","Who Can Send Friend Requests","Who Can Follow Me","Who Can Message Me","Who Can Comment","Who Can Tag Me","Who Can Search My Account","Online Status","Last Seen","Friends List Visibility","Story Privacy","Post Privacy","Location Privacy","Blocked Users","Restricted Users","Muted Accounts"]],
-  ["04","Security Center",["Password Change","Two-Factor Authentication","Fingerprint Authentication","Passkey Login","Face Authentication Support","Login Alerts","Active Sessions","Trusted Devices","Device Management","Login History","Suspicious Activity Detection","Account Recovery","Security Checkup","Session Logout","Security Notifications"]],
-  ["05","Password & Login",["Change Password","Forgot Password","Reset Password","Password Visibility","Saved Login","Remember Device","Login Approval","Recovery Email","Recovery Phone"]],
-  ["06","Notification Settings",["All Notifications","Friend Requests","Messages","Calls","Video Calls","Likes","Comments","Mentions","Tags","Followers","Marketplace","Orders","Global Alerts","Weather Alerts","Security Alerts","Email Notifications","Push Notifications","Sound & Vibration","Notification Schedule"]],
-  ["07","Friendship Settings",["Friend Requests","Accept Requests","Reject Requests","Cancel Requests","Friend List","Follow Settings","Unfollow","Block","Unblock","Restrict","Remove Friend","Friendship Privacy","Friend Suggestions"]],
-  ["08","Post Settings",["Post Audience","Public Posts","Private Posts","Friends Only","Post Editing","Post Deletion","Post Archive","Saved Posts","Post History","Comment Permissions","Sharing Permissions","Tagging Permissions","Post Scheduling","Media Permissions"]],
-  ["09","Story Settings",["Story Privacy","Public Story","Friends Story","Custom Audience","Hide Story","Story Archive","Story Highlights","Story Replies","Story Sharing","Story Download Permissions"]],
-  ["10","Video Settings",["Video Quality","Auto Play","Data Saver","Video Download","Video Privacy","Video Comments","Video Sharing","Playback Speed","Caption","Subtitle Language","Watch History","Saved Videos"]],
-  ["11","Audio & Live Settings",["Audio Upload","Audio Privacy","Audio Playback","Live Video Permissions","Live Audience","Live Comments","Live Moderation","Live Notifications","Recording Permissions","Broadcast Settings"]],
-  ["12","Messenger Settings",["Message Requests","Message Privacy","Read Receipts","Typing Indicator","Online Status","Chat Themes","Chat Background","Message Archive","Message Delete","Message Search","Group Settings","Voice Messages","Video Messages","File Sharing","End-to-End Encryption","Blocked Contacts"]],
-  ["13","AI Translation Settings",["Automatic Translation","Source Language","Preferred Language","Bengali","English","Arabic","Chinese","Urdu","Persian","Hindi","Other Supported Languages","Text Translation","Voice Translation","Live Call Translation","Translation History","Original Text Display","Translation Voice Selection"]],
-  ["14","Call Settings",["Audio Call","Video Call","Group Calling","Conference Calling","Call Privacy","Incoming Call Permissions","Microphone Permissions","Camera Permissions","Speaker Settings","Call Notifications","Call History","Call Recording Consent"]],
-  ["15","Marketplace Settings",["Buyer Account","Seller Account","Shop Profile","Product Listing","Product Editing","Product Deletion","Product Visibility","Price Management","Stock Management","Order Management","Delivery Settings","Payment Settings","Seller Verification","Buyer Protection","Seller Reviews","Marketplace Notifications","Currency Selection","Country & Region"]],
-  ["16","Payment & Transactions",["Payment Methods","Transaction History","Payment Notifications","Order Payments","Refund Management","Billing Information","Payment Security","Transaction Verification"]],
-  ["17","GPS & Location Settings",["GPS Permissions","Current Location","Location Sharing","Live Location","Location History","Location Accuracy","Navigation Preferences","Map Preferences","Location Privacy","Emergency Location Sharing","Background Location Permission"]],
-  ["18","Global Radar Settings",["Aircraft Tracking","Flight Information","Weather Radar","Satellite Information","Temperature","Climate Information","Rainfall","Wind Information","Marine Tracking","Ship Information","Radar Data Source","Map Layers","Radar Notifications"]],
-  ["19","Global Alert Settings",["Emergency Alerts","Cyclone Alerts","Flood Alerts","Earthquake Alerts","Fire Alerts","Lightning Alerts","Landslide Alerts","Marine Alerts","Aviation Alerts","Road Safety Alerts","Environmental Alerts","Humanitarian Alerts","Alert Language","Alert Location","Alert Sound","Alert Priority","Alert History"]],
-  ["20","Radio & Television Settings",["Country Selection","Radio Channels","TV Channels","Favorite Channels","Channel Notifications","Audio Quality","Video Quality","Auto Play","Data Saver","Playback History","Parental Restrictions"]],
-  ["21","Gaming Settings",["Gaming Profile","GPS Gaming","Location Permissions","Multiplayer Settings","Friend Invitations","Game Notifications","Game Privacy","Game History","Scoreboard","Ranking","Voice Chat","Gaming Data Usage"]],
-  ["22","Appearance & Design",["Light Mode","Dark Mode","System Default","Royal Blue Theme","Gold Theme","Pink Accent","Cyan Accent","Purple Accent","Custom Theme","Font Size","Font Style","Icon Size","Button Size","Animation","Screen Layout","Accessibility Display"]],
-  ["23","Language & Region",["App Language","Bengali","English","Arabic","Hindi","Chinese","Urdu","Persian","Other Supported Languages","Country","Region","Time Zone","Date Format","Time Format","Number Format","Currency"]],
-  ["24","Data & Storage",["Data Usage","Low Data Mode","Media Auto Download","Photo Quality","Video Quality","Storage Management","Cache Management","Download Management","Offline Mode","Data Export","Data Backup","Restore Data","Account Data Download"]],
-  ["25","Accessibility Settings",["Screen Reader Support","Text Enlargement","High Contrast","Reduced Motion","Voice Commands","Caption Support","Keyboard Navigation","Touch Sensitivity","Audio Assistance","Accessibility Shortcuts"]],
-  ["26","Content & Safety",["Content Preferences","Sensitive Content Control","Restricted Content","Spam Protection","Fake Account Reporting","Report Content","Report User","Block Content","Comment Moderation","Community Standards","Safe Search","Age-Appropriate Controls"]],
-  ["27","Advertisement Settings",["Ad Preferences","Personalized Ads","Ad Topics","Ad History","Advertiser Information","Advertising Privacy","Ad Interaction Controls"]],
-  ["28","Connected Apps & Devices",["Connected Applications","Connected Websites","Device Permissions","Camera Access","Microphone Access","Location Access","File Access","Third-Party Access","Revoke Permissions","Active Device Sessions"]],
-  ["29","Help & Support",["Help Center","Frequently Asked Questions","Technical Support","Report a Problem","Account Support","Security Help","Privacy Help","Community Guidelines","Contact Support","Feedback"]],
-  ["30","About AYNA BOOK",["About AYNA BOOK","App Version","Terms of Service","Privacy Policy","Cookie Policy","Community Standards","Open Source Licenses","Developer Information","Copyright","Official Announcements"]]
-];
-
-const S_KEY = "ayna_supreme_settings_v2";
-let activeCode = "01";
-let settingsData = JSON.parse(localStorage.getItem(S_KEY) || "{}");
-
-function getSVal(code, item){
-  const k = `${code}:${item}`;
-  if(k in settingsData) return settingsData[k];
-  if(/Language|Currency|Country|Region|Time Zone|Format|Theme|Quality|Audience|Visibility|Mode/i.test(item)) return "Default";
-  return false;
+// Auto-Locale & RTL by Country/Language
+const RTL_LANGS=["ar","fa","ur","he"];
+function applyLocale(code){
+  const resolved = code==="auto" ? (navigator.language || "en-US") : code;
+  const base = resolved.split("-")[0].toLowerCase();
+  document.documentElement.lang = resolved;
+  document.documentElement.dir = RTL_LANGS.includes(base) ? "rtl" : "ltr";
+  localStorage.setItem("ayna_locale", code);
 }
+$("localeSelect").value = localStorage.getItem("ayna_locale") || "auto";
+applyLocale($("localeSelect").value);
+$("localeSelect").onchange = e => applyLocale(e.target.value);
 
-function applySettingsToUI(){
-  const loc = settingsData["02:Location"] || "Not set";
-  const edu = settingsData["02:Education"] || "Not set";
-  const work = settingsData["02:Workplace"] || "Not set";
-  const web = settingsData["02:Website"] || "Not set";
-  $("metaLocation").textContent = loc;
-  $("metaEducation").textContent = edu;
-  $("metaWork").textContent = work;
-  $("metaWebsite").textContent = web;
-  const locked = !!settingsData["02:Profile Lock"];
-  $("profFriendsMeta").textContent = `Profile Lock: ${locked ? "ON" : "OFF"} • Visibility: ${settingsData["02:Profile Visibility"] || "Default"}`;
-}
-
-function renderSettings(filter=""){
-  const q = filter.trim().toLowerCase();
-  const nav = $("settingsNav"); nav.innerHTML = "";
-  const matches = SETTINGS_30.filter(([c,t,items]) => !q || c.includes(q) || t.toLowerCase().includes(q) || items.some(i=>i.toLowerCase().includes(q)));
-  const list = matches.length ? matches : SETTINGS_30;
-  if(!list.some(([c])=>c===activeCode)) activeCode = list[0][0];
-
-  list.forEach(([c,t])=>{
-    const b=document.createElement("button"); b.type="button"; b.textContent=`${c}. ${t}`;
-    b.className = c===activeCode ? "active" : "";
-    b.onclick=()=>{ activeCode=c; renderSettings(q); };
-    nav.appendChild(b);
-  });
-
-  const [c,t,items] = SETTINGS_30.find(([code])=>code===activeCode) || SETTINGS_30[0];
-  const body = $("settingsBody");
-  body.innerHTML = `<h3 class="gold-text" style="margin-top:0">${c}. ${t}</h3>`;
-
-  items.forEach(item=>{
-    const k = `${c}:${item}`;
-    const v = getSVal(c,item);
-    const row = document.createElement("div"); row.className="s-row";
-    const lbl = document.createElement("label"); lbl.textContent=item;
-
-    if(typeof v === "boolean"){
-      const inp = document.createElement("input"); inp.type="checkbox"; inp.checked=v;
-      inp.onchange=()=>{ settingsData[k]=inp.checked; setStatus("settingsStatus",`Changed: ${item}`); applySettingsToUI(); };
-      row.append(lbl,inp);
-    } else if(/Name|Username|Email|Mobile|Bio|Location|Education|Workplace|Website|Version|Copyright/i.test(item)){
-      const inp = document.createElement("input"); inp.type="text"; inp.value=v==="Default"?"":v; inp.placeholder=item;
-      inp.onchange=()=>{ settingsData[k]=inp.value; setStatus("settingsStatus",`Updated: ${item}`); applySettingsToUI(); };
-      row.append(lbl,inp);
-    } else {
-      const sel = document.createElement("select");
-      const opts = ["Default","Public","Friends","Private","Bengali","English","Arabic","Chinese","Urdu","Persian","Hindi","Auto","High","Data Saver","BDT","USD"];
-      if(!opts.includes(String(v))) opts.unshift(String(v));
-      opts.forEach(o=>{ const op=document.createElement("option"); op.value=o; op.textContent=o; if(o===String(v)) op.selected=true; sel.appendChild(op); });
-      sel.onchange=()=>{ settingsData[k]=sel.value; setStatus("settingsStatus",`Updated: ${item}`); applySettingsToUI(); };
-      row.append(lbl,sel);
-    }
-    body.appendChild(row);
-  });
-}
-
-function openSettings(code="01"){ activeCode=code; closeDrawer(); renderSettings($("settingsSearch").value); $("settingsWrap").classList.remove("hidden"); }
-$("closeSettingsBtn").onclick=()=>$("settingsWrap").classList.add("hidden");
-$("openAllSettingsBtn").onclick=()=>openSettings("01");
-$("openSettingsFeedBtn").onclick=()=>openSettings("01");
-$("settingsSearch").oninput=e=>renderSettings(e.target.value);
-document.querySelectorAll("[data-open-settings]").forEach(b=>b.onclick=()=>openSettings(b.dataset.openSettings));
-
-$("saveSettingsBtn").onclick=async()=>{
-  localStorage.setItem(S_KEY,JSON.stringify(settingsData));
-  applySettingsToUI();
-  if(currentUser){
-    try{ await db.collection("users").doc(currentUser.uid).set({settings:settingsData},{merge:true}); setStatus("settingsStatus","Saved locally & synced to Firestore."); toast("Settings saved"); return; }
-    catch(e){ setStatus("settingsStatus","Saved locally. Sync error: "+e.message); return; }
-  }
-  setStatus("settingsStatus","Saved locally."); toast("Settings saved");
-};
-
-// AUTH
-function showAuth(type){ ["login","register","forgot"].forEach(n=>$(n+"Form").classList.toggle("hidden",n!==type)); document.querySelectorAll("[data-auth]").forEach(b=>b.className=b.dataset.auth===type?"gold-3d":"btn"); $("authMsg").textContent=""; }
-document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>showAuth(b.dataset.auth));
-document.querySelectorAll("[data-eye]").forEach(b=>b.onclick=()=>{ const i=$(b.dataset.eye); i.type=i.type==="password"?"text":"password"; });
-
-$("registerForm").onsubmit=async e=>{ e.preventDefault(); try{ const r=await auth.createUserWithEmailAndPassword($("regEmail").value.trim(),$("regPass").value); await r.user.updateProfile({displayName:$("regName").value.trim()}); await db.collection("users").doc(r.user.uid).set({uid:r.user.uid,name:$("regName").value.trim(),email:$("regEmail").value.trim(),bio:"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}); toast("Registered"); }catch(err){ $("authMsg").textContent=err.message; } };
-$("loginForm").onsubmit=async e=>{ e.preventDefault(); try{ await auth.signInWithEmailAndPassword($("logEmail").value.trim(),$("logPass").value); }catch(err){ $("authMsg").textContent=err.message; } };
-$("forgotForm").onsubmit=async e=>{ e.preventDefault(); try{ await auth.sendPasswordResetEmail($("fgEmail").value.trim()); $("authMsg").textContent="Reset email sent."; }catch(err){ $("authMsg").textContent=err.message; } };
-function logout(){ if(confirm("Log out?")) auth.signOut(); }
-$("logoutBtn").onclick=logout; $("logoutDrawerBtn").onclick=logout;
-
-auth.onAuthStateChanged(async user=>{
-  currentUser=user;
-  if(user){
-    $("authScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden");
-    $("profEmail").value=user.email||""; $("profName").value=user.displayName||""; $("profDisplayTitle").textContent=user.displayName||"AYNA User";
-    await loadProfile(); loadPosts(); loadMedia();
-  } else {
-    $("appScreen").classList.add("hidden"); $("authScreen").classList.remove("hidden");
-    if(postUnsub){ postUnsub(); postUnsub=null; }
-  }
-});
-
-// NAVIGATION + FAST 4-DIRECTION SWIPE
-function jumpTo(i){
-  page=Math.max(0,Math.min(5,i));
-  document.querySelectorAll(".page-slide").forEach((el,idx)=>el.classList.toggle("active",idx===page));
-  document.querySelectorAll("#bottomBar button").forEach((el,idx)=>el.classList.toggle("active",idx===page));
-  $("pageCounter").textContent=`${page+1}/6`;
-  closeDrawer();
+// Page Navigation + Swipe
+let cur=0, menuId=null, editId=null, sx=0, sy=0;
+function go(i){
+  cur=Math.max(0,Math.min(5,i));
+  document.querySelectorAll(".page").forEach((p,idx)=>p.classList.toggle("active",idx===cur));
+  document.querySelectorAll("#bottomBar button").forEach((b,idx)=>b.classList.toggle("active",idx===cur));
+  $("pageBadge").textContent=`${cur+1}/6`;
   window.scrollTo({top:0,behavior:"smooth"});
 }
-document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>jumpTo(Number(b.dataset.jump)));
-function openDrawer(){ $("drawer").classList.add("open"); $("drawerBackdrop").classList.remove("hidden"); }
-function closeDrawer(){ $("drawer").classList.remove("open"); $("drawerBackdrop").classList.add("hidden"); }
-$("menuBtn").onclick=openDrawer; $("closeDrawerBtn").onclick=closeDrawer; $("drawerBackdrop").onclick=closeDrawer;
+document.querySelectorAll("#bottomBar button").forEach(b=>b.onclick=()=>go(Number(b.dataset.p)));
+$("swipeZone").addEventListener("touchstart",e=>{if(e.target.closest("input,textarea,select,button,video,audio"))return;const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});
+$("swipeZone").addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.35)go(cur+(dx<0?1:-1));},{passive:true});
 
-let sx=0,sy=0,track=false;
-$("appScreen").addEventListener("touchstart",e=>{ if(e.target.closest("input,textarea,select,button,video,audio,#drawer,#settingsWrap")) return; const t=e.changedTouches[0]; sx=t.clientX; sy=t.clientY; track=true; },{passive:true});
-$("appScreen").addEventListener("touchend",e=>{
-  if(!track) return; track=false;
-  const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
-  if(Math.abs(dx)>52 && Math.abs(dx)>Math.abs(dy)*1.3) jumpTo(page+(dx<0?1:-1));
-  else if(dy<-140 && Math.abs(dy)>Math.abs(dx)*1.6) window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-  else if(dy>140 && window.scrollY>70 && Math.abs(dy)>Math.abs(dx)*1.6) window.scrollTo({top:0,behavior:"smooth"});
-},{passive:true});
-
-// POSTS
-$("submitPostBtn").onclick=async()=>{
-  if(!currentUser) return;
-  const text=$("postText").value.trim(); if(!text) return toast("Write something first");
-  const file=$("postImage").files[0];
-  try{
-    setStatus("postStatus","Publishing...");
-    let imageURL="";
-    if(file){
-      if(file.size>10*1024*1024) throw Error("Image must be <= 10 MB");
-      const snap=await storage.ref(`posts/${currentUser.uid}/${Date.now()}_${file.name}`).put(file);
-      imageURL=await snap.ref.getDownloadURL();
-    }
-    await db.collection("posts").add({uid:currentUser.uid,author:currentUser.displayName||"AYNA User",text,visibility:$("postVis").value,imageURL,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    $("postText").value=""; $("postImage").value=""; setStatus("postStatus","Published."); toast("Posted");
-  }catch(e){ setStatus("postStatus",e.message); }
+// Unified Media Posts (Image / Video / Audio) with single ⋯ menu
+const PKEY="ayna_unified_posts_v1";
+let posts=JSON.parse(localStorage.getItem(PKEY)||"[]");
+let draftUrl="",draftMime="";
+$("postMedia").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  draftMime=f.type; draftUrl=URL.createObjectURL(f);
+  $("mediaInfo").textContent=`Attached: ${f.name} (${f.type||"media"})`;
 };
-
-function loadPosts(){
-  if(postUnsub) postUnsub();
-  postUnsub=db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot(snap=>{
-    const feed=$("postFeed"); feed.innerHTML="";
-    if(snap.empty){ feed.textContent="No posts yet."; return; }
-    snap.forEach(doc=>{
-      const p=doc.data(), div=document.createElement("article"); div.className="post-item";
-      div.innerHTML=`<div class="row"><strong>${esc(p.author)}</strong><span class="muted">${esc(p.visibility)}</span></div><p style="white-space:pre-wrap;margin:6px 0">${esc(p.text)}</p>${p.imageURL?`<img class="post-img" src="${esc(p.imageURL)}" alt="Post" loading="lazy">`:""}<div class="muted">${p.createdAt?fmt(p.createdAt.toDate()):"Just now"}</div>`;
-      feed.appendChild(div);
-    });
-  },e=>$("postFeed").textContent=e.message);
-}
-
-// MARKETPLACE
-const MARKETS={
-  daily:[["Grocery","Rice","৳60/kg"],["Grocery","Lentils","৳120/kg"],["Fish","Rohu","৳350/kg"],["Meat","Beef","৳750/kg"],["Produce","Potato","৳30/kg"]],
-  agri:[["Agri","Paddy","Local rate"],["Agri","Wheat","Local rate"],["Seeds","Rice Seed","Seller rate"]],
-  industrial:[["建材","Cement","Market rate"],["Steel","Rebar","Market rate"],["Electronics","Computer","Seller rate"]],
-  modern:[["Global","Gold","Connect verified feed"],["Global","Software","Seller rate"],["Export","Agro","Contract rate"]]
+$("publishBtn").onclick=()=>{
+  const text=$("postInput").value.trim(); if(!text&&!draftUrl) return toast("Write text or attach media");
+  posts.unshift({id:"p_"+Date.now(),author:"AYNA User",vis:$("postVis").value,text,media:draftUrl,mime:draftMime,reactions:{Like:0,Love:0},userReact:"",history:[],archived:false,ts:new Date().toLocaleString()});
+  localStorage.setItem(PKEY,JSON.stringify(posts));
+  $("postInput").value=""; draftUrl=""; draftMime=""; $("mediaInfo").textContent="No media attached."; renderPosts();
 };
-let customPrices={};
-function renderMarket(){
-  const q=$("marketSearch").value.toLowerCase(), list=MARKETS[marketGroup]||[];
-  const cats=["All",...new Set(list.map(x=>x[0]))];
-  $("marketSubTabs").innerHTML="";
-  cats.forEach(c=>{ const b=document.createElement("button"); b.type="button"; b.className=selectedMarket===c?"pill active":"pill"; b.textContent=c; b.onclick=()=>{selectedMarket=c;renderMarket();}; $("marketSubTabs").appendChild(b); });
-  $("marketGrid").innerHTML="";
-  list.filter(x=>(selectedMarket==="All"||x[0]===selectedMarket)&&x[1].toLowerCase().includes(q)).forEach(x=>{
-    const d=document.createElement("div"); d.className="market-item";
-    d.innerHTML=`<div class="muted">${esc(x[0])}</div><strong>${esc(x[1])}</strong><div class="price">${esc(customPrices[x[1]]||x[2])}</div>`;
-    $("marketGrid").appendChild(d);
-  });
+function mediaTag(p){
+  if(!p.media) return "";
+  if(p.mime.startsWith("video/")) return `<video class="media-el" controls playsinline src="${esc(p.media)}"></video>`;
+  if(p.mime.startsWith("audio/")) return `<audio controls style="width:100%;margin-top:8px" src="${esc(p.media)}"></audio>`;
+  return `<img class="media-el" src="${esc(p.media)}" alt="">`;
 }
-document.querySelectorAll("[data-mgroup]").forEach(b=>b.onclick=()=>{ marketGroup=b.dataset.mgroup; selectedMarket="All"; document.querySelectorAll("[data-mgroup]").forEach(x=>x.classList.toggle("active",x===b)); renderMarket(); });
-$("marketSearch").oninput=renderMarket;
-$("updatePriceBtn").onclick=()=>$("priceEditorForm").classList.toggle("hidden");
-$("priceEditorForm").onsubmit=async e=>{ e.preventDefault(); const n=$("priceItemName").value.trim(), p=$("priceItemVal").value.trim(); await db.collection("marketPrices").doc(n).set({name:n,price:p,updatedBy:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); customPrices[n]=p; renderMarket(); e.target.reset(); toast("Price saved"); };
-db.collection("marketPrices").onSnapshot(s=>{ s.forEach(d=>{ const x=d.data(); if(x.name&&x.price) customPrices[x.name]=x.price; }); renderMarket(); });
-renderMarket();
-
-// FRIENDS & NOTIFICATIONS (UI STATE UNTIL BACKEND GRAPH CONNECTED)
-function renderFriends(){
-  const map={
-    requests:[["Friend Request","Confirm / Delete actions ready in Firestore"]],
-    suggestions:[["People You May Know","Connect social graph collection"]],
-    friends:[["Friend List","Manage privacy & block in Settings 07"]]
-  };
-  $("friendsList").innerHTML=(map[friendTab]||[]).map(([t,s])=>`<div class="friend-item"><strong>${t}</strong><div class="muted">${s}</div></div>`).join("");
+function renderPosts(){
+  $("feedList").innerHTML=posts.filter(p=>!p.archived).map(p=>`
+    <article class="post-card">
+      <div class="between">
+        <div><strong>${esc(p.author)}</strong> <span class="muted">• ${esc(p.vis)} • ${esc(p.ts)}</span></div>
+        <button class="dots-btn" type="button" data-dots="${p.id}">⋯</button>
+      </div>
+      ${menuId===p.id?`<div class="dots-menu">
+        <button type="button" data-act="edit" data-id="${p.id}">Edit Post</button>
+        <button type="button" data-act="hist" data-id="${p.id}">History (${p.history.length})</button>
+        <button type="button" data-act="vis" data-id="${p.id}">Toggle Public/Friends</button>
+        <button type="button" data-act="arch" data-id="${p.id}">Archive</button>
+        <button type="button" data-act="copy" data-id="${p.id}">Copy Link</button>
+        <button type="button" data-act="del" data-id="${p.id}" style="color:#ff8a80">Delete</button>
+      </div>`:""}
+      <p style="white-space:pre-wrap;margin:8px 0">${esc(p.text)}</p>
+      ${mediaTag(p)}
+      <div class="react-bar">
+        ${["Like","Love"].map(r=>`<button class="react-btn ${p.userReact===r?"active":""}" type="button" data-r="${p.id}|${r}">${r} ${p.reactions[r]||0}</button>`).join("")}
+      </div>
+    </article>`).join("") || `<div class="card muted">No posts yet.</div>`;
 }
-document.querySelectorAll("[data-ftab]").forEach(b=>b.onclick=()=>{ friendTab=b.dataset.ftab; document.querySelectorAll("[data-ftab]").forEach(x=>x.classList.toggle("active",x===b)); renderFriends(); });
-renderFriends();
-$("notifList").innerHTML=`<div class="notif-item"><strong>System</strong><div class="muted">Real-time notifications require Firebase Cloud Messaging / Firestore feed.</div></div>`;
-
-// MEDIA, VIDEO, RADIO/TV, PROFILE, BACKUP, CALL, SOS
-$("mediaForm").onsubmit=async e=>{
-  e.preventDefault(); const files=Array.from($("allFilesInput").files); if(!files.length) return toast("Choose files");
-  try{
-    setStatus("mediaStatus","Uploading...");
-    for(const f of files){
-      if(f.size>100*1024*1024) throw Error(f.name+" exceeds 100MB");
-      const snap=await storage.ref(`media/${currentUser.uid}/${Date.now()}_${f.name}`).put(f);
-      const url=await snap.ref.getDownloadURL();
-      await db.collection("media").add({uid:currentUser.uid,title:$("mediaTitle").value.trim()||f.name,name:f.name,type:f.type,size:f.size,url,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    }
-    $("mediaForm").reset(); setStatus("mediaStatus","Uploaded."); loadMedia();
-  }catch(err){ setStatus("mediaStatus",err.message); }
-};
-async function loadMedia(){
-  if(!currentUser) return;
-  const snap=await db.collection("media").where("uid","==",currentUser.uid).limit(100).get();
-  $("mediaFeed").innerHTML = snap.empty ? "No files yet." : snap.docs.map(d=>{ const x=d.data(); return `<div class="media-item"><strong>${esc(x.title)}</strong><div class="muted">${esc(x.type||"file")} • ${Math.round((x.size||0)/1024)} KB</div><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--gold)">Open</a></div>`; }).join("");
-}
-
-let vidUrl=null;
-$("feedVideoUpload").onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(vidUrl) URL.revokeObjectURL(vidUrl); vidUrl=URL.createObjectURL(f); $("feedVideoPlayer").src=vidUrl; };
-$("feedVideoLoadBtn").onclick=()=>{ const u=$("feedVideoUrl").value.trim(); if(!u) return toast("Enter video URL"); $("feedVideoPlayer").src=u; $("feedVideoPlayer").play().catch(()=>{}); };
-$("customPlayBtn").onclick=()=>{ const u=$("customStreamInput").value.trim(); if(!u) return toast("Enter stream URL"); const p=/\.(mp3|aac|ogg|m4a)(\?|$)/i.test(u)?$("radioPlayer"):$("tvPlayer"); p.src=u; p.play().then(()=>setStatus("tvStatus","Playing")).catch(e=>setStatus("tvStatus",e.message)); };
-$("beepTestBtn").onclick=()=>{ const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value=600; o.start(); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35); o.stop(c.currentTime+.35); };
-
-let avatarURL="", coverURL="";
-async function loadProfile(){
-  const doc=await db.collection("users").doc(currentUser.uid).get();
-  if(doc.exists){
-    const d=doc.data(); $("profName").value=d.name||currentUser.displayName||""; $("profBio").value=d.bio||"";
-    $("profDisplayTitle").textContent=$("profName").value||"AYNA User";
-    avatarURL=d.avatarURL||""; coverURL=d.coverURL||"";
-    if(d.settings){ settingsData={...settingsData,...d.settings}; localStorage.setItem(S_KEY,JSON.stringify(settingsData)); }
-    updateAvatars(); applySettingsToUI();
+$("feedList").onclick=e=>{
+  const d=e.target.closest("[data-dots]"); if(d){menuId=menuId===d.dataset.dots?null:d.dataset.dots;renderPosts();return;}
+  const a=e.target.closest("[data-act]");
+  if(a){
+    const p=posts.find(x=>x.id===a.dataset.id); menuId=null; if(!p)return;
+    if(a.dataset.act==="edit"||a.dataset.act==="hist"){editId=p.id;$("editArea").value=p.text;$("editHistory").innerHTML=p.history.map(h=>`<div>• ${esc(h.at)}: ${esc(h.text)}</div>`).join("")||"No revisions.";$("editModal").classList.remove("hidden");}
+    else if(a.dataset.act==="vis")p.vis=p.vis==="Public"?"Friends":"Public";
+    else if(a.dataset.act==="arch")p.archived=true;
+    else if(a.dataset.act==="copy"){navigator.clipboard?.writeText(location.href+"#"+p.id);toast("Copied");}
+    else if(a.dataset.act==="del")posts=posts.filter(x=>x.id!==p.id);
+    localStorage.setItem(PKEY,JSON.stringify(posts)); renderPosts(); return;
   }
-}
-function updateAvatars(){
-  const ch=esc(($("profName").value||"A").charAt(0));
-  $("profileAvatarBox").innerHTML=avatarURL?`<img src="${esc(avatarURL)}" alt="">`:ch;
-  $("composerAvatar").innerHTML=avatarURL?`<img src="${esc(avatarURL)}" alt="">`:ch;
-  $("coverPreview").classList.toggle("hidden",!coverURL); if(coverURL) $("coverPreview").src=coverURL;
-}
-async function upImg(file,type){
-  if(!file) return;
-  const snap=await storage.ref(`users/${currentUser.uid}/${type}_${Date.now()}`).put(file);
-  const url=await snap.ref.getDownloadURL();
-  if(type==="avatar") avatarURL=url; else coverURL=url;
-  await db.collection("users").doc(currentUser.uid).set({[type==="avatar"?"avatarURL":"coverURL"]:url},{merge:true});
-  updateAvatars(); toast("Photo updated");
-}
-$("avatarInput").onchange=e=>upImg(e.target.files[0],"avatar");
-$("coverInput").onchange=e=>upImg(e.target.files[0],"cover");
-$("clearPhotosBtn").onclick=async()=>{ avatarURL=""; coverURL=""; await db.collection("users").doc(currentUser.uid).set({avatarURL:"",coverURL:""},{merge:true}); updateAvatars(); };
-$("saveProfBtn").onclick=async()=>{ const name=$("profName").value.trim(); await currentUser.updateProfile({displayName:name}); await db.collection("users").doc(currentUser.uid).set({name,email:currentUser.email,bio:$("profBio").value,avatarURL,coverURL},{merge:true}); $("profDisplayTitle").textContent=name||"AYNA User"; updateAvatars(); toast("Profile saved"); };
+  const r=e.target.closest("[data-r]");
+  if(r){const[id,k]=r.dataset.r.split("|");const p=posts.find(x=>x.id===id);if(!p)return;if(p.userReact&&p.reactions[p.userReact]>0)p.reactions[p.userReact]--;p.userReact=p.userReact===k?"":k;if(p.userReact)p.reactions[p.userReact]=(p.reactions[p.userReact]||0)+1;localStorage.setItem(PKEY,JSON.stringify(posts));renderPosts();}
+};
+$("closeModal").onclick=()=>$("editModal").classList.add("hidden");
+$("saveEditBtn").onclick=()=>{const p=posts.find(x=>x.id===editId);if(!p)return;p.history.unshift({at:new Date().toLocaleString(),text:p.text});p.text=$("editArea").value.trim()||p.text;localStorage.setItem(PKEY,JSON.stringify(posts));$("editModal").classList.add("hidden");renderPosts();};
+renderPosts();
 
-$("backupAllBtn").onclick=async()=>{
-  const u=await db.collection("users").doc(currentUser.uid).get();
-  const p=await db.collection("posts").where("uid","==",currentUser.uid).get();
-  const m=await db.collection("media").where("uid","==",currentUser.uid).get();
-  const blob=new Blob([JSON.stringify({profile:u.data()||{},posts:p.docs.map(d=>d.data()),media:m.docs.map(d=>d.data()),settings:settingsData},null,2)],{type:"application/json"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="ayna-book-backup.json"; a.click();
+// Account Connections
+const CKEY="ayna_links_v1"; let conns=JSON.parse(localStorage.getItem(CKEY)||"[]");
+function renderConns(){$("connList").innerHTML=conns.map(c=>`<div class="between" style="padding:8px 0;border-bottom:1px solid #382a13"><span>${esc(c.handle)}</span><span class="muted">${esc(c.status)}</span></div>`).join("")||`<div class="muted">No linked accounts yet.</div>`;}
+$("sendReqBtn").onclick=()=>{const h=$("linkHandle").value.trim();if(!h)return;conns.unshift({handle:h,status:"Connected (Local)"});localStorage.setItem(CKEY,JSON.stringify(conns));$("linkHandle").value="";renderConns();toast("Link saved");};
+renderConns();
+
+// AI Translate + TTS + Messenger
+const PROXY_KEY="ayna_translate_proxy";
+$("proxyUrl").value=localStorage.getItem(PROXY_KEY)||"";
+$("saveProxyBtn").onclick=()=>{localStorage.setItem(PROXY_KEY,$("proxyUrl").value.trim());toast("Proxy saved");};
+async function translateText(text,target){
+  const endpoint=localStorage.getItem(PROXY_KEY);
+  if(!endpoint) return `[${target}] ${text}`;
+  const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,target})});
+  const data=await res.json();
+  return data.translatedText || `[${target}] ${text}`;
+}
+function speak(text,lang){
+  if(!$("autoSpeak").checked || !("speechSynthesis" in window)) return;
+  const u=new SpeechSynthesisUtterance(text); u.lang=lang; speechSynthesis.speak(u);
+}
+$("testTtsBtn").onclick=()=>speak("こんにちは、AYNA BOOKへようこそ","ja-JP");
+
+const msgs=[];
+$("sendMsgBtn").onclick=async()=>{
+  const raw=$("chatInput").value.trim(); if(!raw)return;
+  const target=$("targetLang").value;
+  const translated=await translateText(raw,target);
+  msgs.push({me:true,raw,translated,target});
+  $("chatInput").value="";
+  $("chatLog").innerHTML=msgs.map(m=>`<div class="msg ${m.me?"me":"peer"}"><div>${esc(m.raw)}</div><div class="muted">${esc(m.translated)}</div></div>`).join("");
+  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+  speak(translated,target);
 };
 
-async function startPreview(video){ try{ if(callStream) callStream.getTracks().forEach(t=>t.stop()); callStream=await navigator.mediaDevices.getUserMedia({audio:true,video}); $("callPreview").srcObject=callStream; setStatus("toolsStatus","Preview active."); }catch(e){ setStatus("toolsStatus",e.message); } }
-$("voiceCallBtn").onclick=()=>startPreview(false); $("videoCallBtn").onclick=()=>startPreview(true);
-$("endCallBtn").onclick=()=>{ if(callStream) callStream.getTracks().forEach(t=>t.stop()); callStream=null; $("callPreview").srcObject=null; setStatus("toolsStatus","Stopped."); };
+// WebRTC Local Call Preview (Signaling + TURN required for remote peer)
+let stream=null;
+async function startCall(video){
+  try{
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video});
+    $("localVid").srcObject=stream;
+    $("callState").textContent=`Local ${video?"video/audio":"audio"} track active. Connect WebRTC offer/answer + TURN server to bridge remote peer.`;
+  }catch(e){$("callState").textContent="Media error: "+e.message;}
+}
+$("startAudioCall").onclick=()=>startCall(false);
+$("startVideoCall").onclick=()=>startCall(true);
+$("endCallBtn").onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("localVid").srcObject=null;$("callState").textContent="Call ended.";};
 
-$("sosBtn").onclick=()=>{
-  if(!navigator.geolocation) return setStatus("sosStatus","GPS unavailable.");
-  setStatus("sosStatus","Locating...");
-  navigator.geolocation.getCurrentPosition(p=>{
-    const url=`https://www.google.com/maps?q=${p.coords.latitude},${p.coords.longitude}`;
-    $("sosStatus").innerHTML=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} <a href="${url}" target="_blank" rel="noopener" style="color:var(--gold)">Open Map</a>`;
-  },e=>setStatus("sosStatus",e.message),{enableHighAccuracy:true});
-};
-$("translationInfoBtn").onclick=()=>setStatus("aiStatus","Connect a secure backend proxy for AI Translation, Voice AI, and Radar feeds.");
+// Streams
+$("playStream").onclick=()=>{const u=$("streamInput").value.trim();if(!u)return toast("Enter HTTPS URL");$("streamPlayer").src=u;$("streamPlayer").play().catch(e=>toast(e.message));};
 
-function net(){ $("networkStatus").textContent=navigator.onLine?"ONLINE":"OFFLINE"; }
-window.addEventListener("online",net); window.addEventListener("offline",net); net();
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./offline.js").catch(()=>{}));
-
-applySettingsToUI();
-showAuth("login");
-jumpTo(0);
+// 30 Settings
+const SECTIONS=Array.from({length:30},(_,i)=>`${String(i+1).padStart(2,"0")}. Section ${i+1}`);
+const SKEY="ayna_set_setup_v1"; let sets=JSON.parse(localStorage.getItem(SKEY)||"{}");
+$("setList").innerHTML=SECTIONS.map(s=>`<div class="between" style="padding:7px 0;border-bottom:1px solid #382a13"><span>${s}</span><input type="checkbox" ${sets[s]?"checked":""} data-s="${s}" style="width:auto"></div>`).join("");
+$("setList").onchange=e=>{if(e.target.dataset.s)sets[e.target.dataset.s]=e.target.checked;};
+$("saveSetBtn").onclick=()=>{localStorage.setItem(SKEY,JSON.stringify(sets));toast("Settings saved");};
 </script>
 </body>
 </html>
