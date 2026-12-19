@@ -1,16 +1,693 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AYNA BOOK</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#080604;color:#fff;font-family:Arial,sans-serif;padding:12px}
-.card{background:#1b150d;border:1px solid #76521c;border-radius:14px;padding:14px;margin:12px 0}
-input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #72521e;background:#0c0a07;color:#fff}
-button{width:100%;padding:12px;border-radius:10px;background:#f6c453;color:#211300;font-weight:900;border:none;margin-top:6px}
-.btn{background:#211a10;color:#ffe6a0;border:1px solid #a87929}
-.hidden{display:none!important}.muted{color:#b5a78c;font-size:12px}
-.post{border-bottom:1px solid #59421c;padding:12px 0}.post p{white-space:pre-wrap}
-.post img{width:100%;border-radius:10px;margin-top:8px}
-.gold
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYNA BOOK — All-in-One Super App</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0d0d0d;
+      --card: #141414;
+      --border: #2a2a2a;
+      --text: #ffffff;
+      --muted: #a0a0a0;
+      --gold: #FFD700;
+      --gold-dark: #c99700;
+      --danger: #ff4d4d;
+      --success: #00d26a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 80px;
+    }
+    .hidden { display: none !important; }
+
+    /* 3D Gold Button */
+    .btn-gold {
+      background: linear-gradient(145deg, #ffe44d, var(--gold), var(--gold-dark));
+      color: #000;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(255, 215, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 10, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #262626;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+    /* Navigation Tabs */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0a0a0a;
+      border-top: 1px solid #262626;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .nav-btn.active {
+      color: var(--gold);
+      background: rgba(255, 215, 0, 0.08);
+      font-weight: bold;
+    }
+
+    /* Layout & Cards */
+    .container { max-width: 760px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0 0 12px 0; color: var(--gold); font-size: 17px; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      margin: 6px 0;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #1c1c1c;
+      color: #fff;
+      font-size: 14px;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* Post Header & Three-Dot Menu */
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .post-meta { font-size: 12px; color: var(--muted); }
+    .menu-wrap { position: relative; }
+    .dots-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 2px 8px;
+    }
+    .dropdown {
+      position: absolute;
+      right: 0;
+      top: 30px;
+      background: #1f1f1f;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      min-width: 160px;
+      overflow: hidden;
+      z-index: 50;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+    }
+    .dropdown button {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #fff;
+      padding: 11px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .dropdown button:hover { background: #333; }
+
+    /* Post Footer Actions */
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #262626;
+      margin-top: 12px;
+      padding-top: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .action-btn {
+      background: #1b1b1b;
+      border: 1px solid #2e2e2e;
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      flex: 1;
+      text-align: center;
+    }
+    .action-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Comments Box */
+    .comment-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #333;
+      font-size: 13px;
+    }
+    .comment-item {
+      background: #1b1b1b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Market Grid */
+    .search-bar { margin-bottom: 10px; }
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+    }
+    .market-card {
+      background: #181818;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .prod-cat { font-size: 11px; color: var(--muted); }
+    .prod-name { font-weight: bold; margin: 4px 0; font-size: 14px; }
+    .prod-price { color: var(--gold); font-size: 16px; font-weight: 800; }
+
+    /* Media / Radio / Live */
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .channel-card {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .live-badge {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= AUTH SECTION (শুধুমাত্র লগআউট থাকা অবস্থায় দেখাবে) ================= -->
+  <div id="auth-section" class="container hidden" style="margin-top: 40px;">
+    <div class="card" style="border-color: var(--gold);">
+      <h2 style="text-align:center; color:var(--gold); margin-top:0;">AYNA BOOK</h2>
+      <p style="text-align:center; color:var(--muted); font-size:13px;">
+        একবার প্রবেশ করলে পেজ রিফ্রেশ করলেও আর রেজিস্ট্রেশন ফর্ম আসবে না।
+      </p>
+      <form id="auth-form">
+        <input id="auth-name" type="text" placeholder="আপনার পুরো নাম (নতুন অ্যাকাউন্টের জন্য)" />
+        <input id="auth-email" type="email" placeholder="ইমেইল ঠিকানা" required />
+        <input id="auth-pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required />
+        <button type="submit" class="btn-gold" style="width:100%; margin-top:8px;">প্রবেশ করুন / রেজিস্ট্রেশন</button>
+      </form>
+      <button id="google-btn" class="btn-outline" style="width:100%; margin-top:10px;">
+        Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন
+      </button>
+      <div id="auth-msg" style="margin-top:10px; color:var(--gold); text-align:center; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP (সব মডিউল ও ফিচার) ================= -->
+  <div id="app-section" class="hidden">
+    <header class="topbar">
+      <div class="brand">AYNA BOOK</div>
+      <div class="topbar-actions">
+        <span id="user-badge" style="font-size:12px; color:var(--muted);"></span>
+        <button id="logout-btn" class="btn-outline" style="padding:5px 10px; font-size:12px;">লগআউট</button>
+      </div>
+    </header>
+
+    <div class="container">
+
+      <!-- মডিউল ১: প্রথম পেজ - পোস্টিং ও ফিড (লেখা, অডিও, ভিডিও, লাইভ) -->
+      <section id="tab-feed">
+        <div class="card">
+          <h3 class="card-title">নতুন পোস্ট তৈরি করুন</h3>
+          <textarea id="post-text" rows="3" placeholder="আপনার লেখা, ঘোষণা বা সংবাদ লিখুন..."></textarea>
+          <select id="post-type">
+            <option value="text">📝 লেখা পোস্ট</option>
+            <option value="audio">🎙️ অডিও পোস্ট</option>
+            <option value="video">🎬 ভিডিও পোস্ট</option>
+            <option value="live">🔴 লাইভ ভিডিও</option>
+          </select>
+          <input id="post-media" type="url" placeholder="অডিও / ভিডিও / লাইভ স্ট্রিম লিংক (ঐচ্ছিক)" />
+          <button id="publish-btn" class="btn-gold" style="width:100%; margin-top:6px;">পোস্ট প্রকাশ করুন</button>
+        </div>
+
+        <div id="feed-list"></div>
+      </section>
+
+      <!-- মডিউল ২: মার্কেট লেভেল ও দৈনিক বাজার দর (অসংখ্য পণ্য আপডেটসহ) -->
+      <section id="tab-market" class="hidden">
+        <div class="card">
+          <h3 class="card-title">দৈনিক মূল্য তালিকা আপডেট (নতুন পণ্য যোগ করুন)</h3>
+          <input id="m-name" type="text" placeholder="পণ্যের নাম (যেমন: ইলিশ মাছ, মিনিকেট চাল)" />
+          <select id="m-cat">
+            <option value="চাল ও ডাল">চাল ও ডাল</option>
+            <option value="তেল ও মসলা">তেল ও মসলা</option>
+            <option value="সবজি">সবজি</option>
+            <option value="মাছ ও মাংস">মাছ ও মাংস</option>
+            <option value="ডিম ও দুধ">ডিম ও দুধ</option>
+            <option value="ফলমূল">ফলমূল</option>
+            <option value="অন্যান্য">অন্যান্য</option>
+          </select>
+          <input id="m-price" type="number" placeholder="আজকের দাম (টাকা)" />
+          <input id="m-unit" type="text" placeholder="একক (যেমন: প্রতি কেজি / লিটার / ডজন)" />
+          <button id="m-add-btn" class="btn-gold" style="width:100%; margin-top:6px;">পণ্য ও দাম যুক্ত করুন</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+            <h3 class="card-title" style="margin:0;">আজকের বাজার দর (<span id="market-date"></span>)</h3>
+            <span id="market-count" style="font-size:12px; color:var(--muted);"></span>
+          </div>
+          <input id="m-search" class="search-bar" type="text" placeholder="পণ্য খুঁজুন (যেমন: চাল, তেল, ডিম)..." />
+          <div id="market-grid" class="market-grid"></div>
+        </div>
+      </section>
+
+      <!-- মডিউল ৩: লাইভ রেডিও, টিভি ও মিডিয়া হাব -->
+      <section id="tab-media" class="hidden">
+        <div class="card">
+          <h3 class="card-title">লাইভ রেডিও ও টিভি চ্যানেল</h3>
+          <div class="channel-grid">
+            <div class="channel-card">
+              <span class="live-badge">LIVE</span>
+              <h4>AYNA Radio Bangla</h4>
+              <p style="font-size:12px; color:var(--muted);">২৪/৭ বাংলা খবর ও সংগীত</p>
+              <button class="btn-gold" onclick="alert('অডিও স্ট্রিম প্লেয়ার চালু হচ্ছে...')">▶ শুনুন</button>
+            </div>
+            <div class="channel-card">
+              <span class="live-badge">LIVE</span>
+              <h4>AYNA Live TV</h4>
+              <p style="font-size:12px; color:var(--muted);">সরাসরি ভিডিও সম্প্রচার</p>
+              <button class="btn-gold" onclick="alert('লাইভ টিভি স্ট্রিম চালু হচ্ছে...')">▶ দেখুন</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- মডিউল ৪: প্রোফাইল ও সেটিংস -->
+      <section id="tab-profile" class="hidden">
+        <div class="card">
+          <h3 class="card-title">আমার প্রোফাইল ও সিস্টেম স্ট্যাটাস</h3>
+          <p><strong>নাম:</strong> <span id="prof-name">-</span></p>
+          <p><strong>ইমেইল:</strong> <span id="prof-email">-</span></p>
+          <p><strong>মোট পোস্ট:</strong> <span id="prof-posts">0</span></p>
+          <p><strong>বাজার তালিকাভুক্ত পণ্য:</strong> <span id="prof-products">0</span></p>
+          <button class="btn-outline" onclick="clearLocalCache()" style="margin-top:10px; border-color:var(--danger); color:var(--danger);">
+            লোকাল ডেটা রিসেট করুন
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-feed">🏠<span>ফিড ও পোস্ট</span></button>
+      <button class="nav-btn" data-tab="tab-market">🛒<span>বাজার দর</span></button>
+      <button class="nav-btn" data-tab="tab-media">📻<span>লাইভ মিডিয়া</span></button>
+      <button class="nav-btn" data-tab="tab-profile">👤<span>প্রোফাইল</span></button>
+    </nav>
+  </div>
+
+  <!-- ================= সব মডিউল সক্রিয় রাখার একক Script ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+    // আপনার Firebase Config বসান (লোকাল মোডেও এটি স্বয়ংক্রিয়ভাবে নিরাপদে চলবে)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "ayna-book.firebaseapp.com",
+      projectId: "ayna-book",
+      storageBucket: "ayna-book.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let auth = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+    } catch (e) {
+      console.warn("Firebase config এখনও বসানো হয়নি, লোকাল সেশন চালু আছে।");
+    }
+
+    const authSection = document.getElementById("auth-section");
+    const appSection = document.getElementById("app-section");
+    const authMsg = document.getElementById("auth-msg");
+
+    function setLoggedInUI(userObj) {
+      localStorage.setItem("ayna_session", JSON.stringify(userObj));
+      authSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      document.getElementById("user-badge").textContent = userObj.name || userObj.email;
+      document.getElementById("prof-name").textContent = userObj.name || "ব্যবহারকারী";
+      document.getElementById("prof-email").textContent = userObj.email || "লোকাল অ্যাকাউন্ট";
+    }
+
+    function setLoggedOutUI() {
+      localStorage.removeItem("ayna_session");
+      authSection.classList.remove("hidden");
+      appSection.classList.add("hidden");
+    }
+
+    // পেজ রিফ্রেশ করলে রেজিস্ট্রেশন ফর্ম আসা বন্ধ করতে প্রথমেই সেভড সেশন চেক
+    const savedSession = localStorage.getItem("ayna_session");
+    if (savedSession) {
+      setLoggedInUI(JSON.parse(savedSession));
+    } else {
+      setLoggedOutUI();
+    }
+
+    // Firebase Auth Listener (কনফিগ সক্রিয় থাকলে)
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          setLoggedInUI({ name: user.displayName || "AYNA সদস্য", email: user.email });
+        }
+      });
+    }
+
+    // Auth Form Submit (সাইন-ইন অথবা নতুন সাইন-আপ)
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("auth-name").value.trim() || "AYNA সদস্য";
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-pass").value;
+
+      if (!auth || firebaseConfig.apiKey === "YOUR_API_KEY") {
+        setLoggedInUI({ name, email });
+        return;
+      }
+
+      try {
+        const res = await signInWithEmailAndPassword(auth, email, pass);
+        setLoggedInUI({ name: res.user.displayName || name, email: res.user.email });
+      } catch {
+        try {
+          const res = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(res.user, { displayName: name });
+          setLoggedInUI({ name, email: res.user.email });
+        } catch (err) {
+          authMsg.textContent = err.message;
+        }
+      }
+    });
+
+    // Google Login
+    document.getElementById("google-btn").addEventListener("click", async () => {
+      if (!auth || firebaseConfig.apiKey === "YOUR_API_KEY") {
+        authMsg.textContent = "Google সাইন-ইনের জন্য উপরের firebaseConfig-এ আপনার আসল apiKey বসান।";
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const res = await signInWithPopup(auth, provider);
+        setLoggedInUI({ name: res.user.displayName, email: res.user.email });
+      } catch (err) {
+        authMsg.textContent = err.message;
+      }
+    });
+
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (auth) { try { await signOut(auth); } catch {} }
+      setLoggedOutUI();
+    });
+
+    // Navigation Tabs
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tab-feed", "tab-market", "tab-media", "tab-profile"].forEach(id => {
+          document.getElementById(id).classList.add("hidden");
+        });
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // ================= পোস্ট, থ্রি-ডট মেনু (এডিট/সংশোধন) ও নিচে লাইক/কমেন্ট/শেয়ার/রিঅ্যাক্ট =================
+    let posts = JSON.parse(localStorage.getItem("ayna_posts_v2") || "null") || [
+      {
+        text: "AYNA BOOK-এ স্বাগতম! এখানে আপনি লেখা, অডিও, ভিডিও এবং লাইভ ভিডিও পোস্ট করতে পারবেন।",
+        typeLabel: "📝 লেখা পোস্ট",
+        media: "",
+        date: new Date().toLocaleDateString("bn-BD"),
+        likes: 5,
+        reacts: 3,
+        comments: ["দারুণ উদ্যোগ!"]
+      }
+    ];
+
+    function renderPosts() {
+      const list = document.getElementById("feed-list");
+      list.innerHTML = posts.map((p, i) => `
+        <article class="card">
+          <div class="post-header">
+            <div>
+              <strong>${p.typeLabel}</strong>
+              <div class="post-meta">${p.date}</div>
+            </div>
+            <div class="menu-wrap">
+              <button class="dots-btn" onclick="togglePostMenu(${i})">⋮</button>
+              <div id="p-menu-${i}" class="dropdown hidden">
+                <button onclick="editPost(${i})">✏️ এডিট / সংশোধন</button>
+                <button onclick="deletePost(${i})" style="color:var(--danger);">🗑️ ডিলিট করুন</button>
+              </div>
+            </div>
+          </div>
+          <p style="margin:8px 0; line-height:1.5;">${p.text}</p>
+          ${p.media ? `<div style="margin:8px 0; padding:8px; background:#1e1e1e; border-radius:8px; font-size:13px;">মিডিয়া: <a href="${p.media}" target="_blank" style="color:var(--gold);">${p.media}</a></div>` : ""}
+          <div class="post-actions">
+            <button class="action-btn" onclick="likePost(${i})">👍 লাইক (${p.likes})</button>
+            <button class="action-btn" onclick="reactPost(${i})">❤️ রিঅ্যাক্ট (${p.reacts})</button>
+            <button class="action-btn" onclick="commentPost(${i})">💬 কমেন্ট (${p.comments.length})</button>
+            <button class="action-btn" onclick="sharePost(${i})">↗️ শেয়ার</button>
+          </div>
+          ${p.comments.length ? `
+            <div class="comment-box">
+              ${p.comments.map(c => `<div class="comment-item">💬 ${c}</div>`).join("")}
+            </div>
+          ` : ""}
+        </article>
+      `).join("");
+      localStorage.setItem("ayna_posts_v2", JSON.stringify(posts));
+      document.getElementById("prof-posts").textContent = posts.length;
+    }
+
+    document.getElementById("publish-btn").addEventListener("click", () => {
+      const text = document.getElementById("post-text").value.trim();
+      const type = document.getElementById("post-type").value;
+      const media = document.getElementById("post-media").value.trim();
+      if (!text && !media) return;
+      const labels = {
+        text: "📝 লেখা পোস্ট",
+        audio: "🎙️ অডিও পোস্ট",
+        video: "🎬 ভিডিও পোস্ট",
+        live: "🔴 লাইভ ভিডিও"
+      };
+      posts.unshift({
+        text,
+        typeLabel: labels[type],
+        media,
+        date: new Date().toLocaleString("bn-BD"),
+        likes: 0,
+        reacts: 0,
+        comments: []
+      });
+      document.getElementById("post-text").value = "";
+      document.getElementById("post-media").value = "";
+      renderPosts();
+    });
+
+    window.togglePostMenu = (i) => document.getElementById(`p-menu-${i}`).classList.toggle("hidden");
+    window.editPost = (i) => {
+      const next = prompt("পোস্ট সংশোধন করুন:", posts[i].text);
+      if (next !== null) { posts[i].text = next; renderPosts(); }
+    };
+    window.deletePost = (i) => {
+      if (confirm("এই পোস্টটি মুছে ফেলতে চান?")) { posts.splice(i, 1); renderPosts(); }
+    };
+    window.likePost = (i) => { posts[i].likes++; renderPosts(); };
+    window.reactPost = (i) => { posts[i].reacts++; renderPosts(); };
+    window.commentPost = (i) => {
+      const c = prompt("আপনার কমেন্ট লিখুন:");
+      if (c && c.trim()) { posts[i].comments.push(c.trim()); renderPosts(); }
+    };
+    window.sharePost = (i) => {
+      navigator.clipboard?.writeText(posts[i].text);
+      alert("পোস্টের লেখা কপি হয়েছে—এখন যেকোনো জায়গায় শেয়ার করতে পারেন!");
+    };
+
+    // ================= মার্কেট লেভেল ও দৈনিক বাজার দর (অসংখ্য পণ্যসহ) =================
+    const initialMarket = [
+      { name: "মিনিকেট চাল", cat: "চাল ও ডাল", price: 72, unit: "প্রতি কেজি" },
+      { name: "নাজিরশাইল চাল", cat: "চাল ও ডাল", price: 80, unit: "প্রতি কেজি" },
+      { name: "আটাশ চাল", cat: "চাল ও ডাল", price: 62, unit: "প্রতি কেজি" },
+      { name: "পোলাও চাল (চিনিগুঁড়া)", cat: "চাল ও ডাল", price: 145, unit: "প্রতি কেজি" },
+      { name: "মসুর ডাল (দেশি)", cat: "চাল ও ডাল", price: 135, unit: "প্রতি কেজি" },
+      { name: "মুগ ডাল", cat: "চাল ও ডাল", price: 160, unit: "প্রতি কেজি" },
+      { name: "সয়াবিন তেল (বোতল)", cat: "তেল ও মসলা", price: 175, unit: "প্রতি লিটার" },
+      { name: "সরিষার তেল", cat: "তেল ও মসলা", price: 240, unit: "প্রতি লিটার" },
+      { name: "দেশি পেঁয়াজ", cat: "তেল ও মসলা", price: 95, unit: "প্রতি কেজি" },
+      { name: "রসুন (দেশি)", cat: "তেল ও মসলা", price: 220, unit: "প্রতি কেজি" },
+      { name: "আদা", cat: "তেল ও মসলা", price: 210, unit: "প্রতি কেজি" },
+      { name: "আলু", cat: "সবজি", price: 55, unit: "প্রতি কেজি" },
+      { name: "কাঁচা মরিচ", cat: "সবজি", price: 120, unit: "প্রতি কেজি" },
+      { name: "টমেটো", cat: "সবজি", price: 80, unit: "প্রতি কেজি" },
+      { name: "বেগুন", cat: "সবজি", price: 70, unit: "প্রতি কেজি" },
+      { name: "ফার্মের ডিম", cat: "ডিম ও দুধ", price: 150, unit: "প্রতি ডজন" },
+      { name: "তরল দুধ", cat: "ডিম ও দুধ", price: 90, unit: "প্রতি লিটার" },
+      { name: "ব্রয়লার মুরগি", cat: "মাছ ও মাংস", price: 195, unit: "প্রতি কেজি" },
+      { name: "সোনালি মুরগি", cat: "মাছ ও মাংস", price: 320, unit: "প্রতি কেজি" },
+      { name: "গরুর মাংস", cat: "মাছ ও মাংস", price: 750, unit: "প্রতি কেজি" },
+      { name: "খাসির মাংস", cat: "মাছ ও মাংস", price: 1100, unit: "প্রতি কেজি" },
+      { name: "রুই মাছ (বড়)", cat: "মাছ ও মাংস", price: 380, unit: "প্রতি কেজি" },
+      { name: "পাঙ্গাস মাছ", cat: "মাছ ও মাংস", price: 200, unit: "প্রতি কেজি" },
+      { name: "চিনি", cat: "অন্যান্য", price: 130, unit: "প্রতি কেজি" }
+    ];
+
+    let market = JSON.parse(localStorage.getItem("ayna_market_v2") || "null") || initialMarket;
+    document.getElementById("market-date").textContent = new Date().toLocaleDateString("bn-BD");
+
+    function renderMarket(filter = "") {
+      const grid = document.getElementById("market-grid");
+      const filtered = market.filter(item =>
+        item.name.toLowerCase().includes(filter.toLowerCase()) ||
+        item.cat.toLowerCase().includes(filter.toLowerCase())
+      );
+      grid.innerHTML = filtered.map((item) => {
+        const realIdx = market.indexOf(item);
+        return `
+          <div class="market-card">
+            <div>
+              <div class="prod-cat">${item.cat}</div>
+              <div class="prod-name">${item.name}</div>
+              <div class="prod-price">৳ ${item.price} <small style="color:var(--muted);font-weight:normal;">(${item.unit})</small></div>
+            </div>
+            <button class="btn-outline" style="margin-top:8px;padding:5px;font-size:12px;" onclick="updatePrice(${realIdx})">দাম আপডেট</button>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("market-count").textContent = `মোট পণ্য: ${market.length}টি`;
+      document.getElementById("prof-products").textContent = market.length;
+      localStorage.setItem("ayna_market_v2", JSON.stringify(market));
+    }
+
+    document.getElementById("m-add-btn").addEventListener("click", () => {
+      const name = document.getElementById("m-name").value.trim();
+      const cat = document.getElementById("m-cat").value;
+      const price = Number(document.getElementById("m-price").value);
+      const unit = document.getElementById("m-unit").value.trim() || "প্রতি কেজি";
+      if (!name || !price) return;
+      market.unshift({ name, cat, price, unit });
+      document.getElementById("m-name").value = "";
+      document.getElementById("m-price").value = "";
+      document.getElementById("m-unit").value = "";
+      renderMarket(document.getElementById("m-search").value);
+    });
+
+    document.getElementById("m-search").addEventListener("input", (e) => renderMarket(e.target.value));
+
+    window.updatePrice = (idx) => {
+      const val = prompt(`${market[idx].name}-এর আজকের নতুন দাম (টাকা):`, market[idx].price);
+      if (val && !isNaN(val)) {
+        market[idx].price = Number(val);
+        renderMarket(document.getElementById("m-search").value);
+      }
+    };
+
+    window.clearLocalCache = () => {
+      if (confirm("সব লোকাল পোস্ট ও বাজার ডেটা রিসেট করতে চান?")) {
+        localStorage.removeItem("ayna_posts_v2");
+        localStorage.removeItem("ayna_market_v2");
+        location.reload();
+      }
+    };
+
+    renderPosts();
+    renderMarket();
+  </script>
+</body>
+</html>
