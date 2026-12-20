@@ -1,4 +1,4 @@
-// app.js — AYNA BOOK Full Entry Module (Auth, Messenger, TURN, Market Sync, Hazards & Alarms)
+// App.js — AYNA BOOK Unified Application Entry (Full Module Integration)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
@@ -27,17 +27,18 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
 import { AynaAuthManager } from "./auth.js";
+import { AynaOfficerModule } from "./officer-module.js";
 import { AynaMessengerEngine } from "./messenger.js";
 import { bindMessengerUI } from "./messenger-bind.js";
 import { importMarketFile } from "./market-importer.js";
-import { loadMarketCatalog } from "./market-store.js";
-import { saveTelemetrySnapshot, readTelemetrySnapshot } from "./offline-radar-cache.js";
 import { filterAlertsByRadius } from "./hazard-geo-filter.js";
 import { renderTelemetryBadge } from "./telemetry-status-ui.js";
 
 const MARKET_DB_KEY = "ayna_market_persistent_v1";
 const MARKET_META_KEY = "ayna_market_sync_meta_v1";
+const TELEMETRY_CACHE_PREFIX = "ayna_telemetry_cache_v1_";
 const TRANSLATE_PROXY_KEY = "ayna_translate_proxy";
+const RTL_LANGS = new Set(["ar", "fa", "ur", "he"]);
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
@@ -50,38 +51,40 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-export class AynaBookUnifiedApp {
+export class AynaBookApp {
   constructor(cfg = firebaseConfig) {
     this.cfg = cfg;
     this.app = null;
     this.auth = null;
     this.db = null;
     this.storage = null;
+
     this.authManager = null;
+    this.officer = new AynaOfficerModule();
     this.messenger = null;
 
     this.posts = [];
     this.openMenuPostId = null;
     this.likedIds = new Set();
     this.selectedMedia = { file: null, type: "", objectUrl: "" };
-    this.marketSyncTimer = null;
-    this.clockTimer = null;
-    this.heartbeatTimer = null;
+
     this.marketPage = 0;
     this.marketPageSize = 24;
+    this.clockTimer = null;
+    this.heartbeatTimer = null;
+    this.marketSyncTimer = null;
   }
 
   async boot() {
     this._initFirebase();
-    this._applyNativeTurnServers();
-    this._bindLocaleAndTheme();
+    this._bindGlobalControls();
     this._bindNavigationAndSwipe();
     this._bindClockAndHeartbeat();
     this._bindAuth();
     this._bindComposerAndFeed();
     this._bindNativeAlarmBridge();
     this._bindMessenger();
-    this._bindPersistentMarketSync();
+    this._bindMarketSync();
     this._bindTelemetryAndHazards();
 
     await this.authManager.init({
@@ -93,7 +96,7 @@ export class AynaBookUnifiedApp {
 
     this._subscribePosts();
     this._renderMarket();
-    this._startMarketAutoSyncLoop();
+    this._startMarketAutoSync();
   }
 
   _initFirebase() {
@@ -103,7 +106,7 @@ export class AynaBookUnifiedApp {
       this.db = getDatabase(this.app);
       this.storage = getStorage(this.app);
     } catch (err) {
-      console.error("Firebase init error:", err);
+      console.error("Firebase init failed:", err);
     }
 
     this.authManager = new AynaAuthManager({
@@ -119,57 +122,52 @@ export class AynaBookUnifiedApp {
     });
   }
 
-  _applyNativeTurnServers() {
-    const turnBridge = window.AynaTurnConfig;
-    if (!turnBridge?.getIceServersJson) return;
-    try {
-      const parsed = JSON.parse(turnBridge.getIceServersJson());
-      if (Array.isArray(parsed) && parsed.length > 0 && this.messenger) {
-        this.messenger.setIceServers(parsed);
-      }
-    } catch (_) {}
-  }
-
   _esc(v) {
     return String(v ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
   }
 
-  toast(title, msg) {
+  toast(title, body) {
     const box = document.getElementById("toastBox");
     if (!box) return;
     const t = document.getElementById("toastTitle");
     const b = document.getElementById("toastBody");
     if (t) t.textContent = title;
-    if (b) b.textContent = msg;
+    if (b) b.textContent = body;
     box.style.display = "block";
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3000);
   }
 
-  _bindLocaleAndTheme() {
+  _bindGlobalControls() {
     const sel = document.getElementById("globalWorldLangSelect");
     const saved = localStorage.getItem("ayna_locale") || "bn-BD";
     if (sel) {
       const base = saved.split("-")[0];
       if ([...sel.options].some((o) => o.value === base)) sel.value = base;
-      sel.addEventListener("change", (e) => {
-        const code = e.target.value;
-        document.documentElement.lang = code;
-        document.documentElement.dir = ["ar", "fa", "ur", "he"].includes(code) ? "rtl" : "ltr";
-        localStorage.setItem("ayna_locale", code);
-      });
+      this._applyLocale(sel.value);
+      sel.addEventListener("change", (e) => this._applyLocale(e.target.value));
     }
+
     document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
       document.body.classList.toggle("light-mode");
     });
+
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".post-menu-wrap") && this.openMenuPostId !== null) {
         this.openMenuPostId = null;
         this._renderFeed();
       }
     });
+  }
+
+  _applyLocale(code) {
+    const resolved = code === "auto" ? (navigator.language || "bn-BD") : code;
+    const base = String(resolved).split("-")[0].toLowerCase();
+    document.documentElement.lang = resolved;
+    document.documentElement.dir = RTL_LANGS.has(base) ? "rtl" : "ltr";
+    localStorage.setItem("ayna_locale", resolved);
   }
 
   _bindNavigationAndSwipe() {
@@ -258,6 +256,7 @@ export class AynaBookUnifiedApp {
         this.toast("AYNA BOOK", "লগইন সফল");
       } catch (e) { this.toast("AYNA BOOK", e.message); }
     });
+
     document.getElementById("registerEmailBtn")?.addEventListener("click", async () => {
       try {
         await this.authManager.registerEmail(
@@ -268,6 +267,7 @@ export class AynaBookUnifiedApp {
         this.toast("AYNA BOOK", "রেজিস্ট্রেশন সফল");
       } catch (e) { this.toast("AYNA BOOK", e.message); }
     });
+
     document.getElementById("logoutBtn")?.addEventListener("click", async () => {
       await this.authManager.logout({ signOut, signInAnonymously }).catch(() => {});
       this.toast("AYNA BOOK", "লগআউট সম্পন্ন");
@@ -317,10 +317,12 @@ export class AynaBookUnifiedApp {
       };
       if (this.db) await push(dbRef(this.db, "posts"), payload).catch(() => {});
       else { this.posts.unshift({ ...payload, _key: `local_${Date.now()}` }); this._renderFeed(); }
+
       if (ta) ta.value = "";
       this.selectedMedia = { file: null, type: "", objectUrl: "" };
       const prev = document.getElementById("mediaPreview");
       if (prev) prev.innerHTML = "";
+      this.toast("AYNA BOOK", "Published");
     });
   }
 
@@ -410,7 +412,14 @@ export class AynaBookUnifiedApp {
         if (el && (st.callState || st.qualityProfile)) el.textContent = st.callState || `Profile: ${st.qualityProfile}`;
       }
     });
-    this._applyNativeTurnServers();
+
+    try {
+      const rawIce = window.AynaTurnConfig?.getIceServersJson?.();
+      if (rawIce) {
+        const parsed = JSON.parse(rawIce);
+        if (Array.isArray(parsed) && parsed.length) this.messenger.setIceServers(parsed);
+      }
+    } catch (_) {}
 
     const translateFn = async (text, target) => {
       const proxy = localStorage.getItem(TRANSLATE_PROXY_KEY);
@@ -428,8 +437,7 @@ export class AynaBookUnifiedApp {
     bindMessengerUI({ messenger: this.messenger, translateFn, esc: (v) => this._esc(v) });
   }
 
-  // Persistent market catalog with ETag/Last-Modified incremental sync + offline cache
-  _bindPersistentMarketSync() {
+  _bindMarketSync() {
     document.getElementById("marketImportFile")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -438,7 +446,6 @@ export class AynaBookUnifiedApp {
       this._renderMarket();
       this.toast("Market", `${items.length} items saved`);
     });
-
     document.getElementById("marketSyncNowBtn")?.addEventListener("click", () => this.syncMarketFeed(true));
     document.getElementById("marketSearch")?.addEventListener("input", () => { this.marketPage = 0; this._renderMarket(); });
     document.getElementById("mPrev")?.addEventListener("click", () => { if (this.marketPage > 0) { this.marketPage--; this._renderMarket(); } });
@@ -449,22 +456,42 @@ export class AynaBookUnifiedApp {
     const meta = { savedAt: new Date().toISOString(), source, count: items.length };
     localStorage.setItem(MARKET_DB_KEY, JSON.stringify(items));
     localStorage.setItem(MARKET_META_KEY, JSON.stringify(meta));
-    saveTelemetrySnapshot("market", meta);
+    this._saveTelemetry("market", meta);
   }
 
   _loadMarketItems() {
     try { return JSON.parse(localStorage.getItem(MARKET_DB_KEY) || "[]"); } catch { return []; }
   }
 
+  _saveTelemetry(key, data) {
+    try {
+      localStorage.setItem(`${TELEMETRY_CACHE_PREFIX}${key}`, JSON.stringify({ savedAt: new Date().toISOString(), data }));
+    } catch (_) {}
+  }
+
+  _readTelemetry(key) {
+    try {
+      return JSON.parse(localStorage.getItem(`${TELEMETRY_CACHE_PREFIX}${key}`) || "null");
+    } catch (_) {
+      return null;
+    }
+  }
+
   async syncMarketFeed(manual = false) {
     const url = (document.getElementById("marketFeedUrl")?.value || localStorage.getItem("ayna_market_feed_url") || "").trim();
     if (url) localStorage.setItem("ayna_market_feed_url", url);
     const meta = (() => { try { return JSON.parse(localStorage.getItem(MARKET_META_KEY) || "{}"); } catch { return {}; } })();
-
     const badge = document.getElementById("badge_market");
+    const check = this.officer.verifyTelemetrySource({
+      key: "market",
+      url,
+      hasCache: Boolean(meta.savedAt),
+      isVerifiedSource: url.startsWith("https://")
+    });
+    renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
+
     if (!url) {
-      renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
-      if (manual) this.toast("Market", "Verified JSON/CSV feed URL দিন।");
+      if (manual) this.toast("Market", "Verified HTTPS feed URL দিন।");
       return;
     }
 
@@ -480,22 +507,21 @@ export class AynaBookUnifiedApp {
       const data = await res.json();
       const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
       const etag = res.headers.get("ETag") || meta.etag || "";
-      localStorage.setItem(MARKET_DB_KEY, JSON.stringify(items));
       const nextMeta = { savedAt: new Date().toISOString(), source: "LIVE_FEED", count: items.length, etag };
+      localStorage.setItem(MARKET_DB_KEY, JSON.stringify(items));
       localStorage.setItem(MARKET_META_KEY, JSON.stringify(nextMeta));
-      saveTelemetrySnapshot("market", nextMeta);
+      this._saveTelemetry("market", nextMeta);
       renderTelemetryBadge(badge, { connected: true, savedAt: nextMeta.savedAt, label: "MARKET" });
       this._renderMarket();
-      if (manual) this.toast("Market", `Synced ${items.length} items`);
+      if (manual) this.toast("Market", `Synced ${items.length} items (${check.state})`);
     } catch (err) {
       renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
-      if (manual) this.toast("Market", `Offline/Cache: ${err.message}`);
+      if (manual) this.toast("Market", `Cached fallback: ${err.message}`);
     }
   }
 
-  _startMarketAutoSyncLoop() {
+  _startMarketAutoSync() {
     this.syncMarketFeed(false);
-    // Re-sync every 15 minutes while app is active; persistent cache survives restarts
     this.marketSyncTimer = setInterval(() => this.syncMarketFeed(false), 15 * 60 * 1000);
   }
 
@@ -513,7 +539,7 @@ export class AynaBookUnifiedApp {
     if (info) info.textContent = `Page ${this.marketPage + 1} / ${totalPages} (${filtered.length})`;
 
     if (!slice.length) {
-      grid.innerHTML = `<div class="muted">কোনো যাচাইকৃত পণ্য তালিকা নেই (ভুয়া দাম দেখানো হচ্ছে না)।</div>`;
+      grid.innerHTML = `<div class="muted">কোনো যাচাইকৃত মূল্য তালিকা নেই (ভুয়া দাম দেখানো হচ্ছে না)।</div>`;
       return;
     }
     grid.innerHTML = slice.map((it) => `
@@ -531,22 +557,23 @@ export class AynaBookUnifiedApp {
         const url = (document.getElementById(btn.getAttribute("data-input-id"))?.value || "").trim();
         const badge = document.getElementById(`badge_${key}`);
         const out = document.getElementById(`${key}Output`);
-        const cached = readTelemetrySnapshot(key);
+        const cached = this._readTelemetry(key);
 
         if (!url) {
-          renderTelemetryBadge(badge, { connected: false, savedAt: cached.savedAt, label: key.toUpperCase() });
-          if (out) out.textContent = cached.data ? JSON.stringify(cached.data).slice(0, 800) : `${key}: NO_FEED_CONNECTED`;
+          renderTelemetryBadge(badge, { connected: false, savedAt: cached?.savedAt || null, label: key.toUpperCase() });
+          if (out) out.textContent = cached?.data ? JSON.stringify(cached.data).slice(0, 800) : `${key}: NO_FEED_CONNECTED`;
           return;
         }
         try {
           const res = await fetch(url, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          saveTelemetrySnapshot(key, data);
+          this._saveTelemetry(key, data);
           renderTelemetryBadge(badge, { connected: true, savedAt: new Date().toISOString(), label: key.toUpperCase() });
           if (key === "hazards" && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition((pos) => {
-              const near = filterAlertsByRadius(data.alerts || [], pos.coords.latitude, pos.coords.longitude, 150);
+              const alerts = (data.alerts || []).filter((a) => this.officer.verifyAlertPayload(a).approved);
+              const near = filterAlertsByRadius(alerts, pos.coords.latitude, pos.coords.longitude, 150);
               if (out) out.textContent = JSON.stringify(near, null, 2).slice(0, 1400);
             }, () => {
               if (out) out.textContent = JSON.stringify(data).slice(0, 1400);
@@ -555,7 +582,7 @@ export class AynaBookUnifiedApp {
             out.textContent = JSON.stringify(data).slice(0, 1400);
           }
         } catch (err) {
-          renderTelemetryBadge(badge, { connected: false, savedAt: cached.savedAt, label: key.toUpperCase() });
+          renderTelemetryBadge(badge, { connected: false, savedAt: cached?.savedAt || null, label: key.toUpperCase() });
           if (out) out.textContent = `${key} error: ${err.message}`;
         }
       });
@@ -572,7 +599,7 @@ export class AynaBookUnifiedApp {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  const app = new AynaBookUnifiedApp(firebaseConfig);
+  const app = new AynaBookApp(firebaseConfig);
   window.AynaBook = app;
   app.boot();
 });
