@@ -24,6 +24,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.aynabook.call.TurnConfig
 import com.aynabook.clock.AlarmChannelManager
 import com.aynabook.clock.AynaClockBridge
 
@@ -138,6 +139,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         view.addJavascriptInterface(AynaClockBridge(this), "AynaClockBridge")
+        view.addJavascriptInterface(TurnConfig(this), "AynaTurnConfig")
 
         view.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -159,9 +161,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         view.webChromeClient = object : WebChromeClient() {
-            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                return super.onConsoleMessage(consoleMessage)
-            }
+            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean =
+                super.onConsoleMessage(consoleMessage)
 
             override fun onGeolocationPermissionsShowPrompt(
                 origin: String?,
@@ -241,7 +242,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestInitialPermissionsIfNeeded() {
         val toRequest = mutableListOf<String>()
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED
@@ -249,7 +249,6 @@ class MainActivity : AppCompatActivity() {
                 toRequest.add(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-
         if (toRequest.isNotEmpty()) {
             runtimePermissionsLauncher.launch(toRequest.toTypedArray())
         }
@@ -283,9 +282,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        if (::webView.isInitialized) {
-            webView.saveState(outState)
-        }
+        if (::webView.isInitialized) webView.saveState(outState)
     }
 
     override fun onResume() {
