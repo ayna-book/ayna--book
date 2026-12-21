@@ -1,4 +1,4 @@
-// App.js — AYNA BOOK Unified Application Entry (Full Module Integration)
+// App.js — AYNA BOOK Full Application Entry (Auth, Officer Guard, Storage+RTDB Media, Messenger, TURN, Market & Hazards)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
@@ -12,7 +12,6 @@ import {
 import {
   getDatabase,
   ref as dbRef,
-  push,
   set,
   remove,
   onValue,
@@ -22,14 +21,14 @@ import {
 import {
   getStorage,
   ref as storageRef,
-  uploadBytesResumable,
-  getDownloadURL
+  deleteObject
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
 import { AynaAuthManager } from "./auth.js";
 import { AynaOfficerModule } from "./officer-module.js";
 import { AynaMessengerEngine } from "./messenger.js";
 import { bindMessengerUI } from "./messenger-bind.js";
+import { publishPostWithMedia } from "./storage-rtdb-post.js";
 import { importMarketFile } from "./market-importer.js";
 import { filterAlertsByRadius } from "./hazard-geo-filter.js";
 import { renderTelemetryBadge } from "./telemetry-status-ui.js";
@@ -73,6 +72,7 @@ export class AynaBookApp {
     this.clockTimer = null;
     this.heartbeatTimer = null;
     this.marketSyncTimer = null;
+    this._toastTimer = null;
   }
 
   async boot() {
@@ -294,35 +294,41 @@ export class AynaBookApp {
     document.getElementById("publishBtn")?.addEventListener("click", async () => {
       const ta = document.getElementById("postText");
       const text = (ta?.value || "").trim();
-      if (!text && !this.selectedMedia.file) return this.toast("AYNA BOOK", "লিখুন বা মিডিয়া দিন।");
+      const btn = document.getElementById("publishBtn");
+      const prog = document.getElementById("uploadProgress");
+      const status = document.getElementById("uploadStatus");
 
-      let mediaUrl = this.selectedMedia.objectUrl || "";
-      const mediaType = this.selectedMedia.type || "";
-      if (this.selectedMedia.file && this.storage) {
-        try {
-          const ref = storageRef(this.storage, `posts/${Date.now()}_${this.selectedMedia.file.name}`);
-          const task = uploadBytesResumable(ref, this.selectedMedia.file);
-          mediaUrl = await new Promise((res, rej) => {
-            task.on("state_changed", null, rej, async () => res(await getDownloadURL(task.snapshot.ref)));
-          });
-        } catch (_) {}
+      if (!text && !this.selectedMedia.file) {
+        return this.toast("AYNA BOOK", "লিখুন বা অডিও/ভিডিও/ছবি দিন।");
       }
 
-      const snap = this.authManager.getSessionSnapshot();
-      const payload = {
-        author: snap.email || "AYNA BOOK",
-        authorUid: snap.uid || "guest",
-        text, mediaUrl, mediaType,
-        likes: 0, revisions: [], createdAt: Date.now()
-      };
-      if (this.db) await push(dbRef(this.db, "posts"), payload).catch(() => {});
-      else { this.posts.unshift({ ...payload, _key: `local_${Date.now()}` }); this._renderFeed(); }
+      if (btn) btn.disabled = true;
+      try {
+        await publishPostWithMedia({
+          auth: this.auth,
+          storage: this.storage,
+          db: this.db,
+          text,
+          file: this.selectedMedia.file,
+          onProgress: (pct) => {
+            if (prog) { prog.hidden = false; prog.value = pct; }
+            if (status) status.textContent = `${pct}%`;
+          }
+        });
 
-      if (ta) ta.value = "";
-      this.selectedMedia = { file: null, type: "", objectUrl: "" };
-      const prev = document.getElementById("mediaPreview");
-      if (prev) prev.innerHTML = "";
-      this.toast("AYNA BOOK", "Published");
+        if (ta) ta.value = "";
+        if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
+        this.selectedMedia = { file: null, type: "", objectUrl: "" };
+        const prev = document.getElementById("mediaPreview");
+        if (prev) prev.innerHTML = "";
+        if (prog) { prog.hidden = true; prog.value = 0; }
+        if (status) status.textContent = "";
+        this.toast("AYNA BOOK", "Published");
+      } catch (err) {
+        this.toast("AYNA BOOK", err.message || "Publish failed");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
   }
 
@@ -366,23 +372,40 @@ export class AynaBookApp {
 
     el.onclick = async (e) => {
       const d = e.target.closest("[data-dots]");
-      if (d) { this.openMenuPostId = this.openMenuPostId === d.dataset.dots ? null : d.dataset.dots; return this._renderFeed(); }
+      if (d) {
+        this.openMenuPostId = this.openMenuPostId === d.dataset.dots ? null : d.dataset.dots;
+        return this._renderFeed();
+      }
       const ed = e.target.closest("[data-edit]");
       if (ed) {
         const p = this.posts.find((x) => x._key === ed.dataset.edit);
         if (!p) return;
         const next = prompt("Edit:", p.text || "");
         if (next === null) return;
+        const revs = Array.isArray(p.revisions) ? [...p.revisions] : [];
+        revs.push({ previousText: p.text || "", editedAt: Date.now() });
         p.text = next.trim();
+        p.revisions = revs;
         this.openMenuPostId = null;
-        if (this.db && !p._key.startsWith("local_")) { const c = { ...p }; delete c._key; await set(dbRef(this.db, `posts/${p._key}`), c).catch(() => {}); }
+        if (this.db && !p._key.startsWith("local_")) {
+          const c = { ...p };
+          delete c._key;
+          await set(dbRef(this.db, `posts/${p._key}`), c).catch(() => {});
+        }
         return this._renderFeed();
       }
       const dl = e.target.closest("[data-del]");
       if (dl) {
-        this.posts = this.posts.filter((x) => x._key !== dl.dataset.del);
+        const key = dl.dataset.del;
+        const target = this.posts.find((x) => x._key === key);
+        this.posts = this.posts.filter((x) => x._key !== key);
         this.openMenuPostId = null;
-        if (this.db && !dl.dataset.del.startsWith("local_")) await remove(dbRef(this.db, `posts/${dl.dataset.del}`)).catch(() => {});
+        if (target?.storagePath && this.storage) {
+          await deleteObject(storageRef(this.storage, target.storagePath)).catch(() => {});
+        }
+        if (this.db && !key.startsWith("local_")) {
+          await remove(dbRef(this.db, `posts/${key}`)).catch(() => {});
+        }
         this._renderFeed();
       }
     };
@@ -409,7 +432,9 @@ export class AynaBookApp {
       onToast: (t, b) => this.toast(t, b),
       onStateChange: (st) => {
         const el = document.getElementById("dmCallState");
-        if (el && (st.callState || st.qualityProfile)) el.textContent = st.callState || `Profile: ${st.qualityProfile}`;
+        if (el && (st.callState || st.qualityProfile)) {
+          el.textContent = st.callState || `Profile: ${st.qualityProfile}`;
+        }
       }
     });
 
@@ -593,6 +618,8 @@ export class AynaBookApp {
     clearInterval(this.clockTimer);
     clearInterval(this.heartbeatTimer);
     clearInterval(this.marketSyncTimer);
+    clearTimeout(this._toastTimer);
+    if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
     this.messenger?.destroy();
     this.authManager?.destroy();
   }
