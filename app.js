@@ -1,4 +1,4 @@
-// App.js — AYNA BOOK Full Application Entry (Auth, Officer Guard, Storage+RTDB Media, Messenger, TURN, Market & Hazards)
+// app.js (v11) — AYNA BOOK Unified Application Entry
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
@@ -7,11 +7,13 @@ import {
   signInAnonymously,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut
+  signOut,
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
   getDatabase,
   ref as dbRef,
+  push,
   set,
   remove,
   onValue,
@@ -21,6 +23,8 @@ import {
 import {
   getStorage,
   ref as storageRef,
+  uploadBytesResumable,
+  getDownloadURL,
   deleteObject
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
@@ -50,7 +54,7 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-export class AynaBookApp {
+export class AynaBookAppV11 {
   constructor(cfg = firebaseConfig) {
     this.cfg = cfg;
     this.app = null;
@@ -64,8 +68,14 @@ export class AynaBookApp {
 
     this.posts = [];
     this.openMenuPostId = null;
+    this.openCommentPostId = null;
     this.likedIds = new Set();
+    this.reactedMap = new Map();
     this.selectedMedia = { file: null, type: "", objectUrl: "" };
+
+    this.liveStream = null;
+    this.liveRecorder = null;
+    this.liveChunks = [];
 
     this.marketPage = 0;
     this.marketPageSize = 24;
@@ -77,14 +87,17 @@ export class AynaBookApp {
 
   async boot() {
     this._initFirebase();
-    this._bindGlobalControls();
+    this._injectHeaderAndDrawer();
+    this._bindLocaleAndTheme();
     this._bindNavigationAndSwipe();
     this._bindClockAndHeartbeat();
     this._bindAuth();
-    this._bindComposerAndFeed();
+    this._bindComposerAndLiveMedia();
+    this._bindFeedActions();
     this._bindNativeAlarmBridge();
     this._bindMessenger();
     this._bindMarketSync();
+    this._bindRouteAndStreams();
     this._bindTelemetryAndHazards();
 
     await this.authManager.init({
@@ -113,12 +126,64 @@ export class AynaBookApp {
       auth: this.auth,
       db: this.db,
       onAuthChange: (snap) => {
-        const label = snap.email || (snap.authenticated ? "AYNA BOOK (Guest)" : "AYNA BOOK");
+        const displayName = this._resolveUserName(snap);
         const chip = document.getElementById("firebaseStatusChip");
         const status = document.getElementById("authUserStatus");
-        if (chip) chip.textContent = label;
-        if (status) status.textContent = label;
+        const nameInput = document.getElementById("authDisplayName");
+        if (chip) chip.textContent = displayName;
+        if (status) status.textContent = displayName;
+        if (nameInput && !nameInput.value && snap.displayName && snap.displayName !== "AYNA BOOK") {
+          nameInput.value = snap.displayName;
+        }
       }
+    });
+  }
+
+  _resolveUserName(snap = {}) {
+    const saved = (localStorage.getItem("ayna_display_name") || "").trim();
+    if (saved) return saved;
+    if (snap.displayName && snap.displayName !== "AYNA BOOK") return snap.displayName;
+    if (snap.email) return snap.email.split("@")[0];
+    return snap.uid ? `Member_${String(snap.uid).slice(0, 6)}` : "AYNA BOOK";
+  }
+
+  // Header: remove top feature boxes, left 4-dot/menu bar + large 3D AYNA BOOK title
+  _injectHeaderAndDrawer() {
+    const header = document.querySelector("header.topbar");
+    if (!header) return;
+
+    header.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;width:100%;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button type="button" id="aynaDrawerBtn" aria-label="Menu" style="font-size:18px;padding:6px 10px">::::</button>
+          <span style="font-size:24px;font-weight:900;letter-spacing:1px;color:#f5c542;text-shadow:0 2px 0 #7a5800,0 5px 14px rgba(0,0,0,.65)">AYNA BOOK</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="chip" id="firebaseStatusChip">AYNA BOOK</span>
+          <span class="lamp" id="onlineLamp"></span><span id="onlineText">Offline</span>
+          <span class="chip" id="clockText">--:--:--</span>
+          <button type="button" id="speakClockBtn">🔊</button>
+          <button type="button" id="themeToggleBtn">🌓</button>
+        </div>
+      </div>
+      <div id="aynaDrawer" style="display:none;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #3a4354;background:#121722">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" data-page-idx="0">Feed</button>
+          <button type="button" data-page-idx="1">Messenger</button>
+          <button type="button" data-page-idx="2">Market & Alerts</button>
+          <select id="globalWorldLangSelect">
+            <option value="bn">বাংলা (bn-BD)</option>
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("aynaDrawerBtn")?.addEventListener("click", () => {
+      const d = document.getElementById("aynaDrawer");
+      if (d) d.style.display = d.style.display === "none" ? "block" : "none";
     });
   }
 
@@ -140,7 +205,7 @@ export class AynaBookApp {
     this._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3000);
   }
 
-  _bindGlobalControls() {
+  _bindLocaleAndTheme() {
     const sel = document.getElementById("globalWorldLangSelect");
     const saved = localStorage.getItem("ayna_locale") || "bn-BD";
     if (sel) {
@@ -189,7 +254,11 @@ export class AynaBookApp {
     };
 
     document.querySelectorAll("[data-page-idx]").forEach((el) => {
-      el.addEventListener("click", () => go(el.getAttribute("data-page-idx")));
+      el.addEventListener("click", () => {
+        go(el.getAttribute("data-page-idx"));
+        const d = document.getElementById("aynaDrawer");
+        if (d) d.style.display = "none";
+      });
     });
 
     if (!viewport || !track) return;
@@ -246,6 +315,20 @@ export class AynaBookApp {
   }
 
   _bindAuth() {
+    document.getElementById("saveProfileNameBtn")?.addEventListener("click", async () => {
+      const name = (document.getElementById("authDisplayName")?.value || "").trim();
+      if (!name) return this.toast("Profile", "আপনার নাম লিখুন।");
+      localStorage.setItem("ayna_display_name", name);
+      if (this.auth?.currentUser) {
+        await updateProfile(this.auth.currentUser, { displayName: name }).catch(() => {});
+        if (this.db) {
+          await set(dbRef(this.db, `users/${this.auth.currentUser.uid}/profile/displayName`), name).catch(() => {});
+        }
+      }
+      this.authManager._emit?.();
+      this.toast("Profile", `নাম সংরক্ষিত: ${name}`);
+    });
+
     document.getElementById("loginEmailBtn")?.addEventListener("click", async () => {
       try {
         await this.authManager.loginEmail(
@@ -259,11 +342,16 @@ export class AynaBookApp {
 
     document.getElementById("registerEmailBtn")?.addEventListener("click", async () => {
       try {
-        await this.authManager.registerEmail(
+        const cred = await this.authManager.registerEmail(
           document.getElementById("authEmail")?.value,
           document.getElementById("authPassword")?.value,
           { createUserWithEmailAndPassword, set, dbRef }
         );
+        const name = (document.getElementById("authDisplayName")?.value || "").trim();
+        if (name && cred) {
+          localStorage.setItem("ayna_display_name", name);
+          await updateProfile(cred, { displayName: name }).catch(() => {});
+        }
         this.toast("AYNA BOOK", "রেজিস্ট্রেশন সফল");
       } catch (e) { this.toast("AYNA BOOK", e.message); }
     });
@@ -274,7 +362,34 @@ export class AynaBookApp {
     });
   }
 
-  _bindComposerAndFeed() {
+  _bindComposerAndLiveMedia() {
+    const composer = document.getElementById("publishBtn")?.closest(".panel");
+    if (composer && !document.getElementById("mediaAttachBar")) {
+      const bar = document.createElement("div");
+      bar.id = "mediaAttachBar";
+      bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";
+      bar.innerHTML = `
+        <label class="gold-btn" style="cursor:pointer">🖼️ ছবি<input type="file" id="postImage" accept="image/*" hidden></label>
+        <label class="gold-btn" style="cursor:pointer">🎵 অডিও<input type="file" id="postAudio" accept="audio/*" hidden></label>
+        <label class="gold-btn" style="cursor:pointer">🎬 ভিডিও<input type="file" id="postVideo" accept="video/*" hidden></label>
+        <button type="button" id="toggleLiveCamBtn">🔴 লাইভ ভিডিও</button>
+        <button type="button" id="toggleVoiceRecBtn">🎙️ ভয়েস লিখুন</button>
+      `;
+      composer.appendChild(bar);
+
+      const stage = document.createElement("div");
+      stage.id = "livePostStage";
+      stage.style.cssText = "display:none;margin-top:8px";
+      stage.innerHTML = `
+        <video id="livePostPreview" autoplay playsinline muted style="width:100%;max-height:220px;background:#000;border-radius:10px"></video>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button type="button" id="recLiveClipBtn">⏺️ ক্লিপ রেকর্ড</button>
+          <button type="button" id="stopLiveCamBtn">⏹️ বন্ধ করুন</button>
+        </div>
+      `;
+      composer.appendChild(stage);
+    }
+
     const bindFile = (id, type) => document.getElementById(id)?.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -283,13 +398,63 @@ export class AynaBookApp {
       this.selectedMedia = { file, type, objectUrl };
       const prev = document.getElementById("mediaPreview");
       if (!prev) return;
-      if (type === "image") prev.innerHTML = `<img src="${objectUrl}" alt="">`;
-      if (type === "video") prev.innerHTML = `<video src="${objectUrl}" controls></video>`;
+      if (type === "image") prev.innerHTML = `<img src="${objectUrl}" alt="" style="max-width:100%;border-radius:8px">`;
+      if (type === "video") prev.innerHTML = `<video src="${objectUrl}" controls style="max-width:100%;border-radius:8px"></video>`;
       if (type === "audio") prev.innerHTML = `<audio src="${objectUrl}" controls></audio>`;
     });
     bindFile("postImage", "image");
     bindFile("postAudio", "audio");
     bindFile("postVideo", "video");
+
+    document.getElementById("toggleVoiceRecBtn")?.addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return this.toast("Voice", "এই ডিভাইসে ভয়েস ইনপুট নেই।");
+      const rec = new SR();
+      rec.lang = localStorage.getItem("ayna_locale") || "bn-BD";
+      rec.onresult = (e) => {
+        const ta = document.getElementById("postText");
+        if (ta) ta.value = (ta.value ? `${ta.value} ` : "") + (e.results?.[0]?.[0]?.transcript || "");
+      };
+      rec.start();
+    });
+
+    document.getElementById("toggleLiveCamBtn")?.addEventListener("click", async () => {
+      try {
+        this.liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const stage = document.getElementById("livePostStage");
+        const vid = document.getElementById("livePostPreview");
+        if (vid) vid.srcObject = this.liveStream;
+        if (stage) stage.style.display = "block";
+      } catch (err) {
+        this.toast("Live Camera", err.message);
+      }
+    });
+
+    document.getElementById("recLiveClipBtn")?.addEventListener("click", () => {
+      if (!this.liveStream) return;
+      this.liveChunks = [];
+      this.liveRecorder = new MediaRecorder(this.liveStream);
+      this.liveRecorder.ondataavailable = (e) => { if (e.data.size) this.liveChunks.push(e.data); };
+      this.liveRecorder.onstop = () => {
+        const file = new File(this.liveChunks, `live_${Date.now()}.webm`, { type: "video/webm" });
+        if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
+        const objectUrl = URL.createObjectURL(file);
+        this.selectedMedia = { file, type: "video", objectUrl };
+        const prev = document.getElementById("mediaPreview");
+        if (prev) prev.innerHTML = `<video src="${objectUrl}" controls style="max-width:100%;border-radius:8px"></video>`;
+        this.toast("Live Clip", "ক্লিপ প্রস্তুত — Post চাপুন");
+      };
+      this.liveRecorder.start();
+      setTimeout(() => { if (this.liveRecorder?.state === "recording") this.liveRecorder.stop(); }, 15000);
+    });
+
+    document.getElementById("stopLiveCamBtn")?.addEventListener("click", () => {
+      if (this.liveRecorder?.state === "recording") this.liveRecorder.stop();
+      this.liveStream?.getTracks().forEach((t) => t.stop());
+      this.liveStream = null;
+      const stage = document.getElementById("livePostStage");
+      if (stage) stage.style.display = "none";
+    });
 
     document.getElementById("publishBtn")?.addEventListener("click", async () => {
       const ta = document.getElementById("postText");
@@ -299,12 +464,12 @@ export class AynaBookApp {
       const status = document.getElementById("uploadStatus");
 
       if (!text && !this.selectedMedia.file) {
-        return this.toast("AYNA BOOK", "লিখুন বা অডিও/ভিডিও/ছবি দিন।");
+        return this.toast("AYNA BOOK", "লিখুন বা মিডিয়া দিন।");
       }
 
       if (btn) btn.disabled = true;
       try {
-        await publishPostWithMedia({
+        const post = await publishPostWithMedia({
           auth: this.auth,
           storage: this.storage,
           db: this.db,
@@ -315,6 +480,12 @@ export class AynaBookApp {
             if (status) status.textContent = `${pct}%`;
           }
         });
+
+        const snap = this.authManager.getSessionSnapshot();
+        const authorName = this._resolveUserName(snap);
+        if (this.db && post.postId) {
+          await set(dbRef(this.db, `posts/${post.postId}/author`), authorName).catch(() => {});
+        }
 
         if (ta) ta.value = "";
         if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
@@ -334,69 +505,103 @@ export class AynaBookApp {
 
   _subscribePosts() {
     if (!this.db) return this._renderFeed();
-    onValue(query(dbRef(this.db, "posts"), limitToLast(30)), (snap) => {
+    onValue(query(dbRef(this.db, "posts"), limitToLast(40)), (snap) => {
       const val = snap.val() || {};
       this.posts = Object.entries(val).map(([k, v]) => ({ ...v, _key: k })).reverse();
       this._renderFeed();
     });
   }
 
-  // Minimalist top-right three-dot (`…`) menu across text, image, video, and audio posts
+  // Minimalist top-right three-dot (`…`) menu + direct name, media, Like, Comment, React, Share
   _renderFeed() {
     const el = document.getElementById("feed");
     if (!el) return;
+
     el.innerHTML = this.posts.map((p) => {
       const id = p._key;
-      const open = this.openMenuPostId === id;
+      const menuOpen = this.openMenuPostId === id;
+      const commentsOpen = this.openCommentPostId === id;
+      const authorName = p.author && p.author !== "AYNA USER" ? p.author : (p.authorUid || "Member");
       const media = p.mediaUrl
-        ? (p.mediaType === "video" ? `<video src="${this._esc(p.mediaUrl)}" controls></video>`
-          : p.mediaType === "audio" ? `<audio src="${this._esc(p.mediaUrl)}" controls></audio>`
-          : `<img src="${this._esc(p.mediaUrl)}" alt="" loading="lazy">`)
+        ? (p.mediaType === "video"
+            ? `<video src="${this._esc(p.mediaUrl)}" controls style="width:100%;border-radius:10px;margin-top:8px"></video>`
+            : p.mediaType === "audio"
+              ? `<audio src="${this._esc(p.mediaUrl)}" controls style="width:100%;margin-top:8px"></audio>`
+              : `<img src="${this._esc(p.mediaUrl)}" alt="" loading="lazy" style="width:100%;border-radius:10px;margin-top:8px">`)
         : "";
+      const comments = Array.isArray(p.comments) ? p.comments : [];
+      const myReact = this.reactedMap.get(id) || "";
+
       return `
         <article class="post-card">
           <div class="post-header-row">
-            <strong>${this._esc(p.author || "AYNA BOOK")}</strong>
+            <div>
+              <strong>${this._esc(authorName)}</strong>
+              <span class="chip">${p.createdAt ? new Date(p.createdAt).toLocaleTimeString() : ""}</span>
+            </div>
             <div class="post-menu-wrap" style="position:relative">
-              <button type="button" class="mini-action-btn" data-dots="${this._esc(id)}">…</button>
-              ${open ? `<div class="dots-menu" style="display:block">
-                <button type="button" data-edit="${this._esc(id)}">Edit</button>
-                <button type="button" data-del="${this._esc(id)}">Delete</button>
-              </div>` : ""}
+              <button type="button" data-dots="${this._esc(id)}">…</button>
+              ${menuOpen ? `
+                <div class="dots-menu" style="display:block">
+                  <button type="button" data-edit="${this._esc(id)}">Edit</button>
+                  <button type="button" data-del="${this._esc(id)}">Delete</button>
+                </div>
+              ` : ""}
             </div>
           </div>
           ${p.text ? `<p style="margin:8px 0 0;white-space:pre-line">${this._esc(p.text)}</p>` : ""}
           ${media}
-        </article>`;
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+            <button type="button" data-like="${this._esc(id)}">${this.likedIds.has(id) ? "💛" : "👍"} Like (${Number(p.likes || 0)})</button>
+            <button type="button" data-comment-toggle="${this._esc(id)}">💬 Comment (${comments.length})</button>
+            <button type="button" data-react="${this._esc(id)}" data-emoji="❤️">❤️ ${myReact === "❤️" ? "✓" : ""}</button>
+            <button type="button" data-react="${this._esc(id)}" data-emoji="🔥">🔥 ${myReact === "🔥" ? "✓" : ""}</button>
+            <button type="button" data-share="${this._esc(id)}">↗️ Share (${Number(p.shares || 0)})</button>
+          </div>
+          ${commentsOpen ? `
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid #2b3240">
+              ${comments.map((c) => `<div class="chat-msg" style="margin-bottom:6px"><strong>${this._esc(c.by || "Member")}:</strong> ${this._esc(c.text || "")}</div>`).join("")}
+              <div style="display:flex;gap:6px">
+                <input type="text" data-comment-input="${this._esc(id)}" placeholder="কমেন্ট লিখুন..." style="flex:1">
+                <button type="button" class="gold-btn" data-comment-send="${this._esc(id)}">পাঠান</button>
+              </div>
+            </div>
+          ` : ""}
+        </article>
+      `;
     }).join("") || `<div class="post-card muted">কোনো পোস্ট নেই।</div>`;
+  }
 
-    el.onclick = async (e) => {
-      const d = e.target.closest("[data-dots]");
-      if (d) {
-        this.openMenuPostId = this.openMenuPostId === d.dataset.dots ? null : d.dataset.dots;
+  _bindFeedActions() {
+    const feed = document.getElementById("feed");
+    if (!feed) return;
+
+    feed.addEventListener("click", async (e) => {
+      const dots = e.target.closest("[data-dots]");
+      if (dots) {
+        const id = dots.dataset.dots;
+        this.openMenuPostId = this.openMenuPostId === id ? null : id;
         return this._renderFeed();
       }
-      const ed = e.target.closest("[data-edit]");
-      if (ed) {
-        const p = this.posts.find((x) => x._key === ed.dataset.edit);
+
+      const edit = e.target.closest("[data-edit]");
+      if (edit) {
+        const p = this.posts.find((x) => x._key === edit.dataset.edit);
         if (!p) return;
         const next = prompt("Edit:", p.text || "");
         if (next === null) return;
-        const revs = Array.isArray(p.revisions) ? [...p.revisions] : [];
-        revs.push({ previousText: p.text || "", editedAt: Date.now() });
         p.text = next.trim();
-        p.revisions = revs;
         this.openMenuPostId = null;
         if (this.db && !p._key.startsWith("local_")) {
-          const c = { ...p };
-          delete c._key;
+          const c = { ...p }; delete c._key;
           await set(dbRef(this.db, `posts/${p._key}`), c).catch(() => {});
         }
         return this._renderFeed();
       }
-      const dl = e.target.closest("[data-del]");
-      if (dl) {
-        const key = dl.dataset.del;
+
+      const del = e.target.closest("[data-del]");
+      if (del) {
+        const key = del.dataset.del;
         const target = this.posts.find((x) => x._key === key);
         this.posts = this.posts.filter((x) => x._key !== key);
         this.openMenuPostId = null;
@@ -406,9 +611,80 @@ export class AynaBookApp {
         if (this.db && !key.startsWith("local_")) {
           await remove(dbRef(this.db, `posts/${key}`)).catch(() => {});
         }
+        return this._renderFeed();
+      }
+
+      const like = e.target.closest("[data-like]");
+      if (like) {
+        const id = like.dataset.like;
+        const p = this.posts.find((x) => x._key === id);
+        if (!p) return;
+        const on = !this.likedIds.has(id);
+        if (on) this.likedIds.add(id); else this.likedIds.delete(id);
+        p.likes = Math.max(0, Number(p.likes || 0) + (on ? 1 : -1));
+        if (this.db && !id.startsWith("local_")) {
+          await set(dbRef(this.db, `posts/${id}/likes`), p.likes).catch(() => {});
+        }
+        return this._renderFeed();
+      }
+
+      const react = e.target.closest("[data-react]");
+      if (react) {
+        const id = react.dataset.react;
+        const emoji = react.dataset.emoji;
+        const p = this.posts.find((x) => x._key === id);
+        if (!p) return;
+        this.reactedMap.set(id, this.reactedMap.get(id) === emoji ? "" : emoji);
+        p.reacts = Number(p.reacts || 0) + 1;
+        if (this.db && !id.startsWith("local_")) {
+          await set(dbRef(this.db, `posts/${id}/reacts`), p.reacts).catch(() => {});
+        }
+        return this._renderFeed();
+      }
+
+      const cToggle = e.target.closest("[data-comment-toggle]");
+      if (cToggle) {
+        const id = cToggle.dataset.commentToggle;
+        this.openCommentPostId = this.openCommentPostId === id ? null : id;
+        return this._renderFeed();
+      }
+
+      const cSend = e.target.closest("[data-comment-send]");
+      if (cSend) {
+        const id = cSend.dataset.commentSend;
+        const input = feed.querySelector(`[data-comment-input="${id}"]`);
+        const text = (input?.value || "").trim();
+        const p = this.posts.find((x) => x._key === id);
+        if (!text || !p) return;
+        const by = this._resolveUserName(this.authManager.getSessionSnapshot());
+        const list = Array.isArray(p.comments) ? [...p.comments] : [];
+        list.push({ by, text, at: Date.now() });
+        p.comments = list;
+        if (this.db && !id.startsWith("local_")) {
+          await set(dbRef(this.db, `posts/${id}/comments`), list).catch(() => {});
+        }
+        return this._renderFeed();
+      }
+
+      const share = e.target.closest("[data-share]");
+      if (share) {
+        const id = share.dataset.share;
+        const p = this.posts.find((x) => x._key === id);
+        if (!p) return;
+        p.shares = Number(p.shares || 0) + 1;
+        const shareText = `${p.author || "AYNA BOOK"}: ${p.text || p.mediaUrl || ""}`;
+        if (navigator.share) {
+          await navigator.share({ title: "AYNA BOOK", text: shareText, url: p.mediaUrl || location.href }).catch(() => {});
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(shareText).catch(() => {});
+        }
+        if (this.db && !id.startsWith("local_")) {
+          await set(dbRef(this.db, `posts/${id}/shares`), p.shares).catch(() => {});
+        }
+        this.toast("Share", "পোস্ট শেয়ার/কপি হয়েছে");
         this._renderFeed();
       }
-    };
+    });
   }
 
   _bindNativeAlarmBridge() {
@@ -432,12 +708,9 @@ export class AynaBookApp {
       onToast: (t, b) => this.toast(t, b),
       onStateChange: (st) => {
         const el = document.getElementById("dmCallState");
-        if (el && (st.callState || st.qualityProfile)) {
-          el.textContent = st.callState || `Profile: ${st.qualityProfile}`;
-        }
+        if (el && (st.callState || st.qualityProfile)) el.textContent = st.callState || `Profile: ${st.qualityProfile}`;
       }
     });
-
     try {
       const rawIce = window.AynaTurnConfig?.getIceServersJson?.();
       if (rawIce) {
@@ -458,7 +731,6 @@ export class AynaBookApp {
       const j = await r.json();
       return j.translatedText || "";
     };
-
     bindMessengerUI({ messenger: this.messenger, translateFn, esc: (v) => this._esc(v) });
   }
 
@@ -489,17 +761,11 @@ export class AynaBookApp {
   }
 
   _saveTelemetry(key, data) {
-    try {
-      localStorage.setItem(`${TELEMETRY_CACHE_PREFIX}${key}`, JSON.stringify({ savedAt: new Date().toISOString(), data }));
-    } catch (_) {}
+    try { localStorage.setItem(`${TELEMETRY_CACHE_PREFIX}${key}`, JSON.stringify({ savedAt: new Date().toISOString(), data })); } catch (_) {}
   }
 
   _readTelemetry(key) {
-    try {
-      return JSON.parse(localStorage.getItem(`${TELEMETRY_CACHE_PREFIX}${key}`) || "null");
-    } catch (_) {
-      return null;
-    }
+    try { return JSON.parse(localStorage.getItem(`${TELEMETRY_CACHE_PREFIX}${key}`) || "null"); } catch { return null; }
   }
 
   async syncMarketFeed(manual = false) {
@@ -507,38 +773,21 @@ export class AynaBookApp {
     if (url) localStorage.setItem("ayna_market_feed_url", url);
     const meta = (() => { try { return JSON.parse(localStorage.getItem(MARKET_META_KEY) || "{}"); } catch { return {}; } })();
     const badge = document.getElementById("badge_market");
-    const check = this.officer.verifyTelemetrySource({
-      key: "market",
-      url,
-      hasCache: Boolean(meta.savedAt),
-      isVerifiedSource: url.startsWith("https://")
-    });
     renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
-
-    if (!url) {
-      if (manual) this.toast("Market", "Verified HTTPS feed URL দিন।");
-      return;
-    }
+    if (!url) return;
 
     try {
-      const headers = { "Cache-Control": "no-cache" };
-      if (meta.etag) headers["If-None-Match"] = meta.etag;
-      const res = await fetch(url, { headers });
-      if (res.status === 304) {
-        renderTelemetryBadge(badge, { connected: true, savedAt: meta.savedAt, label: "MARKET" });
-        return;
-      }
+      const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
-      const etag = res.headers.get("ETag") || meta.etag || "";
-      const nextMeta = { savedAt: new Date().toISOString(), source: "LIVE_FEED", count: items.length, etag };
+      const nextMeta = { savedAt: new Date().toISOString(), source: "LIVE_FEED", count: items.length };
       localStorage.setItem(MARKET_DB_KEY, JSON.stringify(items));
       localStorage.setItem(MARKET_META_KEY, JSON.stringify(nextMeta));
       this._saveTelemetry("market", nextMeta);
       renderTelemetryBadge(badge, { connected: true, savedAt: nextMeta.savedAt, label: "MARKET" });
       this._renderMarket();
-      if (manual) this.toast("Market", `Synced ${items.length} items (${check.state})`);
+      if (manual) this.toast("Market", `Synced ${items.length} items`);
     } catch (err) {
       renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
       if (manual) this.toast("Market", `Cached fallback: ${err.message}`);
@@ -554,7 +803,7 @@ export class AynaBookApp {
     const grid = document.getElementById("marketImportedGrid");
     if (!grid) return;
     const q = (document.getElementById("marketSearch")?.value || "").trim().toLowerCase();
-    const all = this._loadMarketItems();
+    const all = this._loadMarketItems().filter((x) => !String(x.name || "").startsWith("#1 Commodity Item"));
     const filtered = all.filter((x) => !q || String(x.name || "").toLowerCase().includes(q) || String(x.category || "").toLowerCase().includes(q));
     const totalPages = Math.max(1, Math.ceil(filtered.length / this.marketPageSize));
     this.marketPage = Math.min(this.marketPage, totalPages - 1);
@@ -562,9 +811,8 @@ export class AynaBookApp {
 
     const info = document.getElementById("mPageInfo");
     if (info) info.textContent = `Page ${this.marketPage + 1} / ${totalPages} (${filtered.length})`;
-
     if (!slice.length) {
-      grid.innerHTML = `<div class="muted">কোনো যাচাইকৃত মূল্য তালিকা নেই (ভুয়া দাম দেখানো হচ্ছে না)।</div>`;
+      grid.innerHTML = `<div class="muted">কোনো যাচাইকৃত পণ্য তালিকা নেই (JSON/CSV ইমপোর্ট বা Feed URL দিন)।</div>`;
       return;
     }
     grid.innerHTML = slice.map((it) => `
@@ -573,6 +821,43 @@ export class AynaBookApp {
         <small>${this._esc(it.category || "General")} • ${this._esc(it.price ?? "N/A")} / ${this._esc(it.unit || "unit")}</small>
       </div>
     `).join("");
+  }
+
+  _bindRouteAndStreams() {
+    const routeBtn = document.querySelector("#routeBtn, [data-route-fetch]");
+    routeBtn?.addEventListener("click", async () => {
+      const url = (localStorage.getItem("ayna_route_proxy_url") || "").trim();
+      const out = document.getElementById("routeOutput");
+      if (!url) {
+        if (out) out.textContent = "ROUTE: NO_FEED_CONNECTED (configure ayna_route_proxy_url)";
+        return;
+      }
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const text = await res.text();
+        if (!res.ok || text.trim().startsWith("<!doctype html") || text.includes("Page not found")) {
+          throw new Error(`Invalid route feed (HTTP ${res.status})`);
+        }
+        if (out) out.textContent = text.slice(0, 1200);
+      } catch (err) {
+        if (out) out.textContent = `ROUTE_OFFLINE: ${err.message}`;
+      }
+    });
+
+    document.querySelectorAll("[data-stream-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const inputId = btn.getAttribute("data-stream-input");
+        const raw = (document.getElementById(inputId)?.value || "").trim();
+        const player = document.getElementById("streamPlayer");
+        if (!raw.startsWith("https://")) {
+          return this.toast("Stream", "সচল HTTPS (.m3u8 / .mp3) URL দিন।");
+        }
+        if (player) {
+          player.src = raw;
+          player.play().catch((e) => this.toast("Stream", e.message));
+        }
+      });
+    });
   }
 
   _bindTelemetryAndHazards() {
@@ -591,8 +876,9 @@ export class AynaBookApp {
         }
         try {
           const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
+          const text = await res.text();
+          if (!res.ok || text.trim().startsWith("<!doctype html")) throw new Error(`HTTP ${res.status}`);
+          const data = JSON.parse(text);
           this._saveTelemetry(key, data);
           renderTelemetryBadge(badge, { connected: true, savedAt: new Date().toISOString(), label: key.toUpperCase() });
           if (key === "hazards" && navigator.geolocation) {
@@ -619,6 +905,8 @@ export class AynaBookApp {
     clearInterval(this.heartbeatTimer);
     clearInterval(this.marketSyncTimer);
     clearTimeout(this._toastTimer);
+    if (this.liveRecorder?.state === "recording") this.liveRecorder.stop();
+    this.liveStream?.getTracks().forEach((t) => t.stop());
     if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
     this.messenger?.destroy();
     this.authManager?.destroy();
@@ -626,7 +914,7 @@ export class AynaBookApp {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  const app = new AynaBookApp(firebaseConfig);
+  const app = new AynaBookAppV11(firebaseConfig);
   window.AynaBook = app;
   app.boot();
 });
