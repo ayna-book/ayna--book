@@ -1,4 +1,4 @@
-// app.js — AYNA BOOK Unified Application (Storage + RTDB + IndexedDB v12 + Pages 0..5)
+// app.js — AYNA BOOK Unified Application (Full Standalone + Safe Module Integration)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
@@ -28,21 +28,14 @@ import {
   deleteObject
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
-import { AynaAuthManager } from "./auth.js";
-import { AynaOfficerModule } from "./officer-module.js";
-import { AynaMessengerEngine } from "./messenger.js";
-import { bindMessengerUI } from "./messenger-bind.js";
-import { importMarketFile } from "./market-importer.js";
-import { renderTelemetryBadge } from "./telemetry-status-ui.js";
-import {
-  saveMediaBlob,
-  getMediaObjectUrl,
-  deleteMediaBlob,
-  saveMarketBulk,
-  getMarketAll,
-  getDeviceGps,
-  filterVerifiedAlerts
-} from "./ayna-modules-v12.js";
+async function safeImport(path) {
+  try {
+    return await import(path);
+  } catch (err) {
+    console.warn(`Optional module fallback for ${path}:`, err?.message || err);
+    return null;
+  }
+}
 
 const POSTS_LOCAL_KEY = "ayna_posts_meta_v12";
 const PROFILE_LOCAL_KEY = "ayna_profile_v12";
@@ -68,7 +61,83 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-export class AynaBookUnifiedV12 {
+// IndexedDB helper for persistent media & market catalog
+const IDB_NAME = "ayna_book_v12_db";
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("media_blobs")) db.createObjectStore("media_blobs", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("market_items")) db.createObjectStore("market_items", { keyPath: "id" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbPut(storeName, value) {
+  try {
+    const db = await openIDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(value);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (_) {}
+}
+
+async function idbGet(storeName, key) {
+  try {
+    const db = await openIDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function idbGetAll(storeName) {
+  try {
+    const db = await openIDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function idbDelete(storeName, key) {
+  try {
+    const db = await openIDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).delete(key);
+      tx.oncomplete = resolve;
+      tx.onerror = resolve;
+    });
+  } catch (_) {}
+}
+
+function parseCsvFallback(text = "") {
+  const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) return [];
+  return lines.slice(1).map((line, i) => {
+    const [name, category, price, unit] = line.split(",").map((s) => s?.trim());
+    return { id: `csv_${i + 1}`, name: name || `Item ${i + 1}`, category: category || "General", price: price || "", unit: unit || "unit" };
+  });
+}
+
+export class AynaBookApp {
   constructor(cfg = firebaseConfig) {
     this.cfg = cfg;
     this.app = null;
@@ -76,8 +145,15 @@ export class AynaBookUnifiedV12 {
     this.db = null;
     this.storage = null;
 
-    this.authManager = null;
-    this.officer = new AynaOfficerModule();
+    this.modules = {
+      authMod: null,
+      officerMod: null,
+      messengerMod: null,
+      messengerBindMod: null,
+      importerMod: null,
+      v12Mod: null
+    };
+    this.officer = null;
     this.messenger = null;
 
     this.currentPage = 0;
@@ -85,7 +161,6 @@ export class AynaBookUnifiedV12 {
     this.mediaUrlCache = new Map();
     this.openMenuPostId = null;
     this.openCommentPostId = null;
-    this.reactedMap = new Map();
     this.selectedMedia = { file: null, type: "", objectUrl: "" };
     this.profile = this._loadProfile();
 
@@ -96,30 +171,34 @@ export class AynaBookUnifiedV12 {
     this.marketItems = [];
     this.marketPage = 0;
     this.marketPageSize = 24;
-    this.marketSyncTimer = null;
     this.clockTimer = null;
     this.heartbeatTimer = null;
+    this.marketSyncTimer = null;
     this._toastTimer = null;
   }
 
   async boot() {
     this._initFirebase();
-    this._applyNativeTurnServers();
+    await this._loadOptionalModules();
+
     this._bindHeaderAndPages();
+    this._bindSwipeGesture();
     this._bindClockAndHeartbeat();
+    this._bindAccessibility();
     this._bindProfileAndAuth();
     this._bindComposerAndLiveMedia();
     this._bindFeedActions();
     this._bindNativeAlarmBridge();
-    this._bindMessenger();
+    await this._bindMessenger();
     this._bindMarket();
     this._bindRadarStreamsAndAlerts();
 
-    await this.authManager.init({ onAuthStateChanged, signInAnonymously, dbRef, onValue });
     this._loadLocalPostsFallback();
+    this._subscribeFirebaseAuth();
     this._subscribePosts();
     await this.reloadMarketFromStore();
     this._startMarketAutoSync();
+    this.showPage(0);
   }
 
   _initFirebase() {
@@ -129,22 +208,23 @@ export class AynaBookUnifiedV12 {
       this.db = getDatabase(this.app);
       this.storage = getStorage(this.app);
     } catch (err) {
-      console.error("Firebase init error:", err);
+      console.error("Firebase init failed:", err);
     }
+  }
 
-    this.authManager = new AynaAuthManager({
-      auth: this.auth,
-      db: this.db,
-      onAuthChange: (snap) => {
-        const name = this._resolveAuthorName(snap);
-        const chip = document.getElementById("firebaseStatusChip");
-        const status = document.getElementById("authUserStatus");
-        const curName = document.getElementById("currentUserName");
-        if (chip) chip.textContent = name;
-        if (status) status.textContent = name;
-        if (curName) curName.textContent = name;
-      }
-    });
+  async _loadOptionalModules() {
+    const [authMod, officerMod, messengerMod, messengerBindMod, importerMod, v12Mod] = await Promise.all([
+      safeImport("./auth.js"),
+      safeImport("./officer-module.js"),
+      safeImport("./messenger.js"),
+      safeImport("./messenger-bind.js"),
+      safeImport("./market-importer.js"),
+      safeImport("./ayna-modules-v12.js")
+    ]);
+    this.modules = { authMod, officerMod, messengerMod, messengerBindMod, importerMod, v12Mod };
+    if (officerMod?.AynaOfficerModule) {
+      this.officer = new officerMod.AynaOfficerModule();
+    }
   }
 
   _loadProfile() {
@@ -155,27 +235,37 @@ export class AynaBookUnifiedV12 {
     }
   }
 
-  _resolveAuthorName(snap = {}) {
+  _resolveAuthorName(user = this.auth?.currentUser) {
     if (this.profile?.name?.trim()) return this.profile.name.trim();
-    if (snap.displayName && snap.displayName !== "AYNA BOOK") return snap.displayName;
-    if (snap.email) return snap.email.split("@")[0];
-    return snap.uid ? `Member_${String(snap.uid).slice(0, 6)}` : "সদস্য";
-  }
-
-  _applyNativeTurnServers() {
-    try {
-      const raw = window.AynaTurnConfig?.getIceServersJson?.();
-      if (raw && this.messenger) {
-        const list = JSON.parse(raw);
-        if (Array.isArray(list) && list.length) this.messenger.setIceServers(list);
-      }
-    } catch (_) {}
+    if (user?.displayName && user.displayName !== "AYNA BOOK") return user.displayName;
+    if (user?.email) return user.email.split("@")[0];
+    return user?.uid ? `Member_${String(user.uid).slice(0, 6)}` : "সদস্য";
   }
 
   _esc(v) {
     return String(v ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
+  }
+
+  announce(msg) {
+    const el = document.getElementById("aynaLiveAnnouncer");
+    if (!el) return;
+    el.textContent = "";
+    setTimeout(() => { el.textContent = String(msg || ""); }, 40);
+  }
+
+  speak(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    this.announce(clean);
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean.slice(0, 600));
+      u.lang = document.getElementById("langSelect")?.value || "bn-BD";
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
   }
 
   toast(title, body) {
@@ -193,24 +283,31 @@ export class AynaBookUnifiedV12 {
   showPage(idx) {
     this.currentPage = Math.max(0, Math.min(PAGE_COUNT - 1, Number(idx) || 0));
     const track = document.getElementById("swipeTrack");
-    if (track) track.style.transform = `translateX(-${this.currentPage * (100 / PAGE_COUNT)}%)`;
-    document.querySelectorAll(".swipe-track > .page").forEach((p, i) => {
-      p.classList.toggle("active", i === this.currentPage);
-    });
+    if (track) {
+      track.classList.remove("dragging");
+      track.style.transform = `translateX(-${this.currentPage * (100 / PAGE_COUNT)}%)`;
+    }
+    const pages = Array.from(document.querySelectorAll(".swipe-track > .page"));
+    pages.forEach((p, i) => p.classList.toggle("active", i === this.currentPage));
     const drawer = document.getElementById("drawerMenu");
     if (drawer) drawer.classList.remove("open");
+    this.announce(pages[this.currentPage]?.dataset?.pageTitle || `পাতা ${this.currentPage + 1}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   _bindHeaderAndPages() {
     document.getElementById("drawerBtn")?.addEventListener("click", () => {
-      document.getElementById("drawerMenu")?.classList.toggle("open");
+      const open = document.getElementById("drawerMenu")?.classList.toggle("open");
+      this.announce(open ? "মেনু খোলা হয়েছে" : "মেনু বন্ধ হয়েছে");
     });
     document.getElementById("themeBtn")?.addEventListener("click", () => {
       document.body.classList.toggle("light-mode");
     });
     document.querySelectorAll("[data-p]").forEach((btn) => {
-      btn.addEventListener("click", () => this.showPage(Number(btn.dataset.p)));
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        this.showPage(Number(btn.dataset.p));
+      });
     });
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".post-menu-wrap") && this.openMenuPostId !== null) {
@@ -225,30 +322,115 @@ export class AynaBookUnifiedV12 {
     if (nameInput) nameInput.value = this.profile.name || "";
   }
 
+  _bindSwipeGesture() {
+    const viewport = document.querySelector(".swipe-viewport");
+    const track = document.getElementById("swipeTrack");
+    if (!viewport || !track) return;
+
+    let startX = 0, startY = 0, deltaX = 0, tracking = false, locked = false;
+
+    viewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      if (e.target.closest("input, textarea, select, video, audio, canvas, .chat-stream")) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      deltaX = 0;
+      tracking = true;
+      locked = false;
+      track.classList.add("dragging");
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (e) => {
+      if (!tracking || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (!locked && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.4) locked = true;
+      if (locked) {
+        deltaX = dx;
+        const w = viewport.clientWidth || 1;
+        const base = -(this.currentPage * (100 / PAGE_COUNT));
+        track.style.transform = `translateX(${base + (deltaX / w) * (100 / PAGE_COUNT)}%)`;
+      }
+    }, { passive: true });
+
+    viewport.addEventListener("touchend", () => {
+      if (!tracking) return;
+      tracking = false;
+      track.classList.remove("dragging");
+      const w = viewport.clientWidth || 320;
+      if (locked && Math.abs(deltaX) > w * 0.18) {
+        this.showPage(this.currentPage + (deltaX < 0 ? 1 : -1));
+      } else {
+        this.showPage(this.currentPage);
+      }
+    }, { passive: true });
+  }
+
   _bindClockAndHeartbeat() {
     const tick = () => {
       const lang = document.getElementById("langSelect")?.value || "bn-BD";
       const el = document.getElementById("clockText");
       if (el) el.textContent = new Date().toLocaleTimeString(lang);
-    };
-    tick();
-    this.clockTimer = setInterval(tick, 1000);
-
-    document.getElementById("speakClockBtn")?.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      const u = new SpeechSynthesisUtterance(new Date().toLocaleTimeString("bn-BD"));
-      u.lang = document.getElementById("langSelect")?.value || "bn-BD";
-      speechSynthesis.speak(u);
-    });
-
-    const pulse = () => {
       const on = navigator.onLine;
       document.getElementById("onlineLamp")?.classList.toggle("on", on);
       const t = document.getElementById("onlineText");
       if (t) t.textContent = on ? "Online" : "Offline";
     };
-    pulse();
-    this.heartbeatTimer = setInterval(pulse, 30000);
+    tick();
+    this.clockTimer = setInterval(tick, 1000);
+
+    document.getElementById("speakClockBtn")?.addEventListener("click", () => {
+      const now = document.getElementById("clockText")?.textContent || new Date().toLocaleTimeString("bn-BD");
+      this.speak(`এখন সময় ${now}`);
+    });
+    this.heartbeatTimer = setInterval(tick, 30000);
+  }
+
+  _bindAccessibility() {
+    document.getElementById("readScreenBtn")?.addEventListener("click", () => {
+      const active = document.querySelector(".swipe-track > .page.active");
+      this.speak(active?.innerText || "");
+    });
+
+    document.getElementById("micBtn")?.addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const ta = document.getElementById("postInput");
+      if (!SR) {
+        this.speak("এই WebView-তে সরাসরি ভয়েস টাইপিং সাপোর্ট নেই। কিবোর্ডের মাইক্রোফোন ব্যবহার করুন।");
+        ta?.focus();
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = document.getElementById("langSelect")?.value || "bn-BD";
+        rec.onstart = () => this.announce("কথা বলুন, লেখা হচ্ছে");
+        rec.onresult = (e) => {
+          const text = e.results?.[0]?.[0]?.transcript || "";
+          if (ta && text) {
+            ta.value = (ta.value ? `${ta.value} ` : "") + text;
+            this.announce(`যুক্ত হয়েছে: ${text}`);
+          }
+        };
+        rec.onerror = () => this.speak("মাইক্রোফোন চালু করা যায়নি।");
+        rec.start();
+      } catch (_) {
+        this.speak("মাইক্রোফোন চালু করা যায়নি।");
+      }
+    });
+  }
+
+  _subscribeFirebaseAuth() {
+    if (!this.auth) return;
+    onAuthStateChanged(this.auth, (user) => {
+      const label = this._resolveAuthorName(user);
+      const chip = document.getElementById("firebaseStatusChip");
+      const status = document.getElementById("authUserStatus");
+      const curName = document.getElementById("currentUserName");
+      if (chip) chip.textContent = label;
+      if (status) status.textContent = label;
+      if (curName) curName.textContent = label;
+      if (!user) signInAnonymously(this.auth).catch(() => {});
+    });
   }
 
   _bindProfileAndAuth() {
@@ -272,40 +454,31 @@ export class AynaBookUnifiedV12 {
       localStorage.setItem(PROFILE_LOCAL_KEY, JSON.stringify(this.profile));
       if (this.auth?.currentUser) {
         await updateProfile(this.auth.currentUser, { displayName: name }).catch(() => {});
-        if (this.db) {
-          await set(dbRef(this.db, `users/${this.auth.currentUser.uid}/profile/displayName`), name).catch(() => {});
-        }
+        if (this.db) await set(dbRef(this.db, `users/${this.auth.currentUser.uid}/profile/displayName`), name).catch(() => {});
       }
-      this.authManager._emit?.();
+      this._subscribeFirebaseAuth();
       this._renderFeed();
       this.toast("প্রোফাইল", "নাম ও ছবি সংরক্ষিত হয়েছে।");
     });
 
     document.getElementById("loginEmailBtn")?.addEventListener("click", async () => {
       try {
-        await this.authManager.loginEmail(
-          document.getElementById("authEmail")?.value,
-          document.getElementById("authPassword")?.value,
-          { signInWithEmailAndPassword, set, dbRef }
-        );
-        this.toast("AYNA BOOK", "লগইন সফল");
-      } catch (e) { this.toast("AYNA BOOK", e.message); }
+        await signInWithEmailAndPassword(this.auth, document.getElementById("authEmail")?.value || "", document.getElementById("authPassword")?.value || "");
+        this.toast("Auth", "লগইন সফল");
+      } catch (e) { this.toast("Auth", e.message); }
     });
 
     document.getElementById("registerEmailBtn")?.addEventListener("click", async () => {
       try {
-        await this.authManager.registerEmail(
-          document.getElementById("authEmail")?.value,
-          document.getElementById("authPassword")?.value,
-          { createUserWithEmailAndPassword, set, dbRef }
-        );
-        this.toast("AYNA BOOK", "রেজিস্ট্রেশন সফল");
-      } catch (e) { this.toast("AYNA BOOK", e.message); }
+        const cred = await createUserWithEmailAndPassword(this.auth, document.getElementById("authEmail")?.value || "", document.getElementById("authPassword")?.value || "");
+        if (this.profile.name) await updateProfile(cred.user, { displayName: this.profile.name }).catch(() => {});
+        this.toast("Auth", "রেজিস্ট্রেশন সফল");
+      } catch (e) { this.toast("Auth", e.message); }
     });
 
     document.getElementById("logoutBtn")?.addEventListener("click", async () => {
-      await this.authManager.logout({ signOut, signInAnonymously }).catch(() => {});
-      this.toast("AYNA BOOK", "লগআউট সম্পন্ন");
+      await signOut(this.auth).catch(() => {});
+      this.toast("Auth", "লগআউট সম্পন্ন");
     });
   }
 
@@ -314,8 +487,7 @@ export class AynaBookUnifiedV12 {
       const file = e.target.files?.[0];
       if (!file) return;
       if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
-      const objectUrl = URL.createObjectURL(file);
-      this.selectedMedia = { file, type, objectUrl };
+      this.selectedMedia = { file, type, objectUrl: URL.createObjectURL(file) };
       this._renderComposerPreview();
     });
     pick("postImageInput", "image");
@@ -328,25 +500,13 @@ export class AynaBookUnifiedV12 {
       this._renderComposerPreview();
     });
 
-    document.getElementById("micBtn")?.addEventListener("click", () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return this.toast("Voice", "SpeechRecognition নেই।");
-      const rec = new SR();
-      rec.lang = document.getElementById("langSelect")?.value || "bn-BD";
-      rec.onresult = (e) => {
-        const ta = document.getElementById("postInput");
-        if (ta) ta.value += (ta.value ? " " : "") + (e.results?.[0]?.[0]?.transcript || "");
-      };
-      rec.start();
-    });
-
     document.getElementById("liveCamToggleBtn")?.addEventListener("click", async () => {
       try {
         this.liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        const vid = document.getElementById("livePreview");
-        if (vid) vid.srcObject = this.liveStream;
-        const stage = document.getElementById("liveStage");
-        if (stage) stage.style.display = "block";
+        const v = document.getElementById("livePreview");
+        if (v) v.srcObject = this.liveStream;
+        const s = document.getElementById("liveStage");
+        if (s) s.style.display = "block";
       } catch (e) { this.toast("Live Cam", e.message); }
     });
 
@@ -370,8 +530,8 @@ export class AynaBookUnifiedV12 {
       if (this.liveRecorder?.state === "recording") this.liveRecorder.stop();
       this.liveStream?.getTracks().forEach((t) => t.stop());
       this.liveStream = null;
-      const stage = document.getElementById("liveStage");
-      if (stage) stage.style.display = "none";
+      const s = document.getElementById("liveStage");
+      if (s) s.style.display = "none";
     });
 
     document.getElementById("postBtn")?.addEventListener("click", () => this._publishPost());
@@ -394,25 +554,22 @@ export class AynaBookUnifiedV12 {
     if (!text && !file) return this.toast("পোস্ট", "লেখা বা মিডিয়া দিন।");
 
     const user = this.auth?.currentUser;
-    const authorName = this._resolveAuthorName(this.authManager.getSessionSnapshot());
+    const authorName = this._resolveAuthorName(user);
     const postRef = this.db ? push(dbRef(this.db, "posts")) : null;
     const postId = postRef?.key || `local_${Date.now()}`;
 
-    let mediaUrl = "";
-    let storagePath = "";
-    let blobId = "";
+    let mediaUrl = "", storagePath = "", blobId = "";
     const mediaType = this.selectedMedia.type || (file?.type?.startsWith("video/") ? "video" : file?.type?.startsWith("audio/") ? "audio" : file ? "image" : "");
 
     if (file) {
       blobId = `blob_${postId}`;
-      await saveMediaBlob(blobId, file, file.type).catch(() => {});
+      await idbPut("media_blobs", { id: blobId, blob: file, mimeType: file.type, savedAt: Date.now() });
 
       if (user && !user.isAnonymous && this.storage) {
         try {
           const safe = String(file.name || "media").replace(/[^a-zA-Z0-9._-]/g, "_");
           storagePath = `posts/${user.uid}/${Date.now()}_${safe}`;
-          const ref = storageRef(this.storage, storagePath);
-          const task = uploadBytesResumable(ref, file, { contentType: file.type });
+          const task = uploadBytesResumable(storageRef(this.storage, storagePath), file, { contentType: file.type });
           const prog = document.getElementById("uploadProgress");
           mediaUrl = await new Promise((resolve, reject) => {
             task.on(
@@ -490,8 +647,8 @@ export class AynaBookUnifiedV12 {
       if (m.url && /^https?:\/\//i.test(m.url)) {
         this.mediaUrlCache.set(p.postId, m.url);
       } else if (m.blobId && !this.mediaUrlCache.has(p.postId)) {
-        const objUrl = await getMediaObjectUrl(m.blobId);
-        if (objUrl) this.mediaUrlCache.set(p.postId, objUrl);
+        const rec = await idbGet("media_blobs", m.blobId);
+        if (rec?.blob) this.mediaUrlCache.set(p.postId, URL.createObjectURL(rec.blob));
       }
     }
   }
@@ -548,7 +705,7 @@ export class AynaBookUnifiedV12 {
           ${commentsOpen ? `
             <div class="comment-box">
               ${comments.map((c) => `<div class="comment-item"><strong>${this._esc(c.by || "সদস্য")}:</strong> ${this._esc(c.text || "")}</div>`).join("")}
-              <div class="row">
+              <div class="row" style="width:100%">
                 <input data-cinput="${this._esc(id)}" placeholder="কমেন্ট লিখুন..." style="flex:1">
                 <button class="btn-3d btn-mini" type="button" data-csend="${this._esc(id)}">পাঠান</button>
               </div>
@@ -586,7 +743,7 @@ export class AynaBookUnifiedV12 {
         this.posts = this.posts.filter((x) => x.postId !== id);
         this.openMenuPostId = null;
         this._saveLocalPostsFallback();
-        if (target?.media?.blobId) await deleteMediaBlob(target.media.blobId);
+        if (target?.media?.blobId) await idbDelete("media_blobs", target.media.blobId);
         if (target?.media?.storagePath && this.storage) await deleteObject(storageRef(this.storage, target.media.storagePath)).catch(() => {});
         if (this.db && !id.startsWith("local_")) await remove(dbRef(this.db, `posts/${id}`)).catch(() => {});
         this.mediaUrlCache.delete(id);
@@ -625,7 +782,7 @@ export class AynaBookUnifiedV12 {
         const p = this.posts.find((x) => x.postId === id);
         if (!text || !p) return;
         p.comments = p.comments || [];
-        p.comments.push({ by: this._resolveAuthorName(this.authManager.getSessionSnapshot()), text, at: Date.now() });
+        p.comments.push({ by: this._resolveAuthorName(), text, at: Date.now() });
         this._saveLocalPostsFallback();
         if (this.db && !id.startsWith("local_")) await set(dbRef(this.db, `posts/${id}/comments`), p.comments).catch(() => {});
         return this._renderFeed();
@@ -637,8 +794,9 @@ export class AynaBookUnifiedV12 {
         if (!p) return;
         p.shares = (p.shares || 0) + 1;
         this._saveLocalPostsFallback();
-        if (navigator.share) await navigator.share({ title: "AYNA BOOK", text: `${p.authorName}: ${p.text || ""}` }).catch(() => {});
-        else if (navigator.clipboard) await navigator.clipboard.writeText(`${p.authorName}: ${p.text || ""}`).catch(() => {});
+        const txt = `${p.authorName}: ${p.text || ""}`;
+        if (navigator.share) await navigator.share({ title: "AYNA BOOK", text: txt }).catch(() => {});
+        else if (navigator.clipboard) await navigator.clipboard.writeText(txt).catch(() => {});
         this.toast("Share", "শেয়ার/কপি হয়েছে।");
         this._renderFeed();
       }
@@ -658,38 +816,56 @@ export class AynaBookUnifiedV12 {
     document.getElementById("openDndPolicyBtn")?.addEventListener("click", () => b?.openDndPolicySettings?.());
   }
 
-  _bindMessenger() {
-    this.messenger = new AynaMessengerEngine({
+  async _bindMessenger() {
+    const Engine = this.modules.messengerMod?.AynaMessengerEngine;
+    const bindUI = this.modules.messengerBindMod?.bindMessengerUI;
+    if (!Engine || !bindUI) return;
+    this.messenger = new Engine({
       db: this.db,
-      authManager: this.authManager,
+      authManager: { getSessionSnapshot: () => ({ uid: this.auth?.currentUser?.uid, email: this.auth?.currentUser?.email, displayName: this._resolveAuthorName() }) },
       onToast: (t, b) => this.toast(t, b),
       onStateChange: (st) => {
         const el = document.getElementById("dmCallState");
-        if (el && (st.callState || st.qualityProfile)) el.textContent = st.callState || `Profile: ${st.qualityProfile}`;
+        if (el && (st.callState || st.qualityProfile)) el.textContent = st.callState || st.qualityProfile;
       }
     });
-    this._applyNativeTurnServers();
-
+    try {
+      const raw = window.AynaTurnConfig?.getIceServersJson?.();
+      if (raw) {
+        const list = JSON.parse(raw);
+        if (Array.isArray(list) && list.length) this.messenger.setIceServers(list);
+      }
+    } catch (_) {}
     const translateFn = async (text, target) => {
       const proxy = localStorage.getItem(TRANSLATE_PROXY_KEY);
       if (!proxy) return "";
       const r = await fetch(proxy, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, target }) });
-      if (!r.ok) return "";
-      const j = await r.json();
-      return j.translatedText || "";
+      return r.ok ? ((await r.json()).translatedText || "") : "";
     };
-    bindMessengerUI({ messenger: this.messenger, translateFn, esc: (v) => this._esc(v) });
+    bindUI({ messenger: this.messenger, translateFn, esc: (v) => this._esc(v) });
   }
 
   _bindMarket() {
     document.getElementById("marketImportFile")?.addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      const items = await importMarketFile(f);
-      await saveMarketBulk(items, { replace: true });
+      const text = await f.text();
+      let items = [];
+      if (this.modules.importerMod?.parseMarketText) {
+        items = this.modules.importerMod.parseMarketText(text, f.name);
+      } else if (f.name.toLowerCase().endsWith(".json")) {
+        const j = JSON.parse(text);
+        items = Array.isArray(j) ? j : (j.items || []);
+      } else {
+        items = parseCsvFallback(text);
+      }
+      for (let i = 0; i < items.length; i += 1) {
+        const it = items[i];
+        await idbPut("market_items", { id: String(it.id || `mkt_${i + 1}`), name: it.name || `Item ${i + 1}`, category: it.category || "General", price: it.price ?? "", unit: it.unit || "unit" });
+      }
       localStorage.setItem(MARKET_META_KEY, JSON.stringify({ savedAt: new Date().toISOString(), count: items.length }));
       await this.reloadMarketFromStore();
-      this.toast("Market", `${items.length} items saved in IndexedDB`);
+      this.toast("Market", `${items.length} items saved`);
     });
     document.getElementById("marketSyncNowBtn")?.addEventListener("click", () => this.syncMarketFeed(true));
     document.getElementById("marketSearch")?.addEventListener("input", () => { this.marketPage = 0; this._renderMarket(); });
@@ -698,31 +874,28 @@ export class AynaBookUnifiedV12 {
   }
 
   async reloadMarketFromStore() {
-    this.marketItems = await getMarketAll();
+    this.marketItems = await idbGetAll("market_items");
     this._renderMarket();
   }
 
   async syncMarketFeed(manual = false) {
     const url = (document.getElementById("marketFeedUrl")?.value || localStorage.getItem("ayna_market_feed_url") || "").trim();
     if (url) localStorage.setItem("ayna_market_feed_url", url);
-    const meta = (() => { try { return JSON.parse(localStorage.getItem(MARKET_META_KEY) || "{}"); } catch { return {}; } })();
-    const badge = document.getElementById("badge_market");
-    renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
     if (!url) return;
-
     try {
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
-      await saveMarketBulk(items, { replace: true });
-      const nextMeta = { savedAt: new Date().toISOString(), count: items.length };
-      localStorage.setItem(MARKET_META_KEY, JSON.stringify(nextMeta));
-      renderTelemetryBadge(badge, { connected: true, savedAt: nextMeta.savedAt, label: "MARKET" });
+      for (let i = 0; i < items.length; i += 1) {
+        const it = items[i];
+        await idbPut("market_items", { id: String(it.id || `mkt_${i + 1}`), name: it.name || `Item ${i + 1}`, category: it.category || "General", price: it.price ?? "", unit: it.unit || "unit" });
+      }
+      const badge = document.getElementById("badge_market");
+      if (badge) badge.textContent = `MARKET: SYNCED (${items.length})`;
       await this.reloadMarketFromStore();
       if (manual) this.toast("Market", `Synced ${items.length} items`);
     } catch (err) {
-      renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
       if (manual) this.toast("Market", `Cached fallback: ${err.message}`);
     }
   }
@@ -740,71 +913,58 @@ export class AynaBookUnifiedV12 {
     const totalPages = Math.max(1, Math.ceil(filtered.length / this.marketPageSize));
     this.marketPage = Math.min(this.marketPage, totalPages - 1);
     const slice = filtered.slice(this.marketPage * this.marketPageSize, (this.marketPage + 1) * this.marketPageSize);
-
     const info = document.getElementById("mPageInfo");
     if (info) info.textContent = `Page ${this.marketPage + 1} / ${totalPages} (${filtered.length})`;
-    if (!slice.length) {
-      grid.innerHTML = `<div class="muted">কোনো যাচাইকৃত পণ্য তালিকা নেই।</div>`;
-      return;
-    }
-    grid.innerHTML = slice.map((it) => `
-      <div class="feature" style="min-height:auto">
-        <strong>${this._esc(it.name)}</strong>
-        <small>${this._esc(it.category)} • ${this._esc(it.price ?? "N/A")} / ${this._esc(it.unit)}</small>
-      </div>
-    `).join("");
+    grid.innerHTML = slice.length
+      ? slice.map((it) => `<div class="feature"><strong>${this._esc(it.name)}</strong><div class="muted">${this._esc(it.category)} • ${this._esc(it.price ?? "N/A")} / ${this._esc(it.unit)}</div></div>`).join("")
+      : `<div class="muted">কোনো যাচাইকৃত পণ্য তালিকা নেই।</div>`;
   }
 
   _bindRadarStreamsAndAlerts() {
+    const savedStream = localStorage.getItem(STREAMS_LOCAL_KEY) || "";
+    const streamInp = document.getElementById("presetStreamUrl");
+    if (streamInp && savedStream) streamInp.value = savedStream;
+
     document.getElementById("saveStreamPresetBtn")?.addEventListener("click", () => {
       const url = (document.getElementById("presetStreamUrl")?.value || "").trim();
       if (!url.startsWith("https://")) return this.toast("Stream", "সচল HTTPS স্ট্রিম URL দিন।");
       localStorage.setItem(STREAMS_LOCAL_KEY, url);
       const p = document.getElementById("tvPlayer");
       if (p) { p.src = url; p.play().catch(() => {}); }
-      this.toast("Stream", "সংরক্ষিত ও চালু হয়েছে।");
     });
 
-    document.getElementById("refreshGpsAlertsBtn")?.addEventListener("click", async () => {
+    document.getElementById("refreshGpsAlertsBtn")?.addEventListener("click", () => {
       const gpsEl = document.getElementById("gpsStatusText");
       const out = document.getElementById("weatherAlertsOutput");
-      try {
-        const gps = await getDeviceGps();
-        if (gpsEl) gpsEl.textContent = `GPS: ${gps.lat.toFixed(4)}, ${gps.lon.toFixed(4)} (±${gps.accuracyM}m)`;
-        const alertsUrl = (document.getElementById("alertsProxyUrl")?.value || "").trim();
-        if (!alertsUrl) {
-          if (out) out.textContent = "Verified Alerts Proxy URL দিন (150 km ফিল্টার প্রস্তুত)।";
-          return;
+      if (!("geolocation" in navigator)) return;
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const gps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        if (gpsEl) gpsEl.textContent = `GPS: ${gps.lat.toFixed(4)}, ${gps.lon.toFixed(4)}`;
+        const url = (document.getElementById("alertsProxyUrl")?.value || "").trim();
+        if (!url) { if (out) out.textContent = "Verified Alerts JSON URL দিন (150 km ফিল্টার প্রস্তুত)।"; return; }
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          const text = await res.text();
+          if (!res.ok || text.trim().startsWith("<!doctype html")) throw new Error(`HTTP ${res.status}`);
+          const data = JSON.parse(text);
+          const filterFn = this.modules.v12Mod?.filterVerifiedAlerts;
+          const list = filterFn ? filterFn(data.alerts || [], gps, 150) : (data.alerts || []);
+          if (out) out.textContent = JSON.stringify(list, null, 2);
+        } catch (err) {
+          if (out) out.textContent = `ALERTS_OFFLINE: ${err.message}`;
         }
-        const res = await fetch(alertsUrl, { cache: "no-store" });
-        const data = await res.json();
-        const filtered = filterVerifiedAlerts(data.alerts || [], gps, 150);
-        if (out) out.textContent = JSON.stringify(filtered, null, 2);
-      } catch (err) {
+      }, (err) => {
         if (gpsEl) gpsEl.textContent = `GPS Error: ${err.message}`;
-      }
+      }, { enableHighAccuracy: true, timeout: 10000 });
     });
 
     const auditOut = document.getElementById("officerAuditOutput");
-    if (auditOut) auditOut.textContent = JSON.stringify(this.officer.exportReport(), null, 2);
-  }
-
-  destroy() {
-    clearInterval(this.clockTimer);
-    clearInterval(this.heartbeatTimer);
-    clearInterval(this.marketSyncTimer);
-    clearTimeout(this._toastTimer);
-    if (this.liveRecorder?.state === "recording") this.liveRecorder.stop();
-    this.liveStream?.getTracks().forEach((t) => t.stop());
-    if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
-    for (const u of this.mediaUrlCache.values()) URL.revokeObjectURL(u);
-    this.messenger?.destroy();
-    this.authManager?.destroy();
+    if (auditOut) auditOut.textContent = JSON.stringify(this.officer?.exportReport?.() || { officer: "READY" }, null, 2);
   }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  const app = new AynaBookUnifiedV12(firebaseConfig);
+  const app = new AynaBookApp(firebaseConfig);
   window.AynaBook = app;
   app.boot();
 });
