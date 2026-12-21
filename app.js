@@ -1,4 +1,4 @@
-// app.js (v11) — AYNA BOOK Unified Application Entry
+// app.js — AYNA BOOK Unified Application (Storage + RTDB + IndexedDB v12 + Pages 0..5)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
@@ -32,16 +32,30 @@ import { AynaAuthManager } from "./auth.js";
 import { AynaOfficerModule } from "./officer-module.js";
 import { AynaMessengerEngine } from "./messenger.js";
 import { bindMessengerUI } from "./messenger-bind.js";
-import { publishPostWithMedia } from "./storage-rtdb-post.js";
 import { importMarketFile } from "./market-importer.js";
-import { filterAlertsByRadius } from "./hazard-geo-filter.js";
 import { renderTelemetryBadge } from "./telemetry-status-ui.js";
+import {
+  saveMediaBlob,
+  getMediaObjectUrl,
+  deleteMediaBlob,
+  saveMarketBulk,
+  getMarketAll,
+  getDeviceGps,
+  filterVerifiedAlerts
+} from "./ayna-modules-v12.js";
 
-const MARKET_DB_KEY = "ayna_market_persistent_v1";
-const MARKET_META_KEY = "ayna_market_sync_meta_v1";
-const TELEMETRY_CACHE_PREFIX = "ayna_telemetry_cache_v1_";
+const POSTS_LOCAL_KEY = "ayna_posts_meta_v12";
+const PROFILE_LOCAL_KEY = "ayna_profile_v12";
+const MARKET_META_KEY = "ayna_market_meta_v12";
+const STREAMS_LOCAL_KEY = "ayna_streams_v12";
 const TRANSLATE_PROXY_KEY = "ayna_translate_proxy";
-const RTL_LANGS = new Set(["ar", "fa", "ur", "he"]);
+const PAGE_COUNT = 6;
+
+const DEFAULT_AVATAR =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="#1b2438"/><circle cx="48" cy="36" r="16" fill="#ffd700"/><path d="M20 82c4-18 18-26 28-26s24 8 28 26" fill="#ffd700"/></svg>`
+  );
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
@@ -54,7 +68,7 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-export class AynaBookAppV11 {
+export class AynaBookUnifiedV12 {
   constructor(cfg = firebaseConfig) {
     this.cfg = cfg;
     this.app = null;
@@ -66,49 +80,45 @@ export class AynaBookAppV11 {
     this.officer = new AynaOfficerModule();
     this.messenger = null;
 
+    this.currentPage = 0;
     this.posts = [];
+    this.mediaUrlCache = new Map();
     this.openMenuPostId = null;
     this.openCommentPostId = null;
-    this.likedIds = new Set();
     this.reactedMap = new Map();
     this.selectedMedia = { file: null, type: "", objectUrl: "" };
+    this.profile = this._loadProfile();
 
     this.liveStream = null;
     this.liveRecorder = null;
     this.liveChunks = [];
 
+    this.marketItems = [];
     this.marketPage = 0;
     this.marketPageSize = 24;
+    this.marketSyncTimer = null;
     this.clockTimer = null;
     this.heartbeatTimer = null;
-    this.marketSyncTimer = null;
     this._toastTimer = null;
   }
 
   async boot() {
     this._initFirebase();
-    this._injectHeaderAndDrawer();
-    this._bindLocaleAndTheme();
-    this._bindNavigationAndSwipe();
+    this._applyNativeTurnServers();
+    this._bindHeaderAndPages();
     this._bindClockAndHeartbeat();
-    this._bindAuth();
+    this._bindProfileAndAuth();
     this._bindComposerAndLiveMedia();
     this._bindFeedActions();
     this._bindNativeAlarmBridge();
     this._bindMessenger();
-    this._bindMarketSync();
-    this._bindRouteAndStreams();
-    this._bindTelemetryAndHazards();
+    this._bindMarket();
+    this._bindRadarStreamsAndAlerts();
 
-    await this.authManager.init({
-      onAuthStateChanged,
-      signInAnonymously,
-      dbRef,
-      onValue
-    });
-
+    await this.authManager.init({ onAuthStateChanged, signInAnonymously, dbRef, onValue });
+    this._loadLocalPostsFallback();
     this._subscribePosts();
-    this._renderMarket();
+    await this.reloadMarketFromStore();
     this._startMarketAutoSync();
   }
 
@@ -119,72 +129,47 @@ export class AynaBookAppV11 {
       this.db = getDatabase(this.app);
       this.storage = getStorage(this.app);
     } catch (err) {
-      console.error("Firebase init failed:", err);
+      console.error("Firebase init error:", err);
     }
 
     this.authManager = new AynaAuthManager({
       auth: this.auth,
       db: this.db,
       onAuthChange: (snap) => {
-        const displayName = this._resolveUserName(snap);
+        const name = this._resolveAuthorName(snap);
         const chip = document.getElementById("firebaseStatusChip");
         const status = document.getElementById("authUserStatus");
-        const nameInput = document.getElementById("authDisplayName");
-        if (chip) chip.textContent = displayName;
-        if (status) status.textContent = displayName;
-        if (nameInput && !nameInput.value && snap.displayName && snap.displayName !== "AYNA BOOK") {
-          nameInput.value = snap.displayName;
-        }
+        const curName = document.getElementById("currentUserName");
+        if (chip) chip.textContent = name;
+        if (status) status.textContent = name;
+        if (curName) curName.textContent = name;
       }
     });
   }
 
-  _resolveUserName(snap = {}) {
-    const saved = (localStorage.getItem("ayna_display_name") || "").trim();
-    if (saved) return saved;
-    if (snap.displayName && snap.displayName !== "AYNA BOOK") return snap.displayName;
-    if (snap.email) return snap.email.split("@")[0];
-    return snap.uid ? `Member_${String(snap.uid).slice(0, 6)}` : "AYNA BOOK";
+  _loadProfile() {
+    try {
+      return JSON.parse(localStorage.getItem(PROFILE_LOCAL_KEY) || "null") || { name: "", avatar: DEFAULT_AVATAR };
+    } catch {
+      return { name: "", avatar: DEFAULT_AVATAR };
+    }
   }
 
-  // Header: remove top feature boxes, left 4-dot/menu bar + large 3D AYNA BOOK title
-  _injectHeaderAndDrawer() {
-    const header = document.querySelector("header.topbar");
-    if (!header) return;
+  _resolveAuthorName(snap = {}) {
+    if (this.profile?.name?.trim()) return this.profile.name.trim();
+    if (snap.displayName && snap.displayName !== "AYNA BOOK") return snap.displayName;
+    if (snap.email) return snap.email.split("@")[0];
+    return snap.uid ? `Member_${String(snap.uid).slice(0, 6)}` : "সদস্য";
+  }
 
-    header.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;width:100%;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:10px">
-          <button type="button" id="aynaDrawerBtn" aria-label="Menu" style="font-size:18px;padding:6px 10px">::::</button>
-          <span style="font-size:24px;font-weight:900;letter-spacing:1px;color:#f5c542;text-shadow:0 2px 0 #7a5800,0 5px 14px rgba(0,0,0,.65)">AYNA BOOK</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span class="chip" id="firebaseStatusChip">AYNA BOOK</span>
-          <span class="lamp" id="onlineLamp"></span><span id="onlineText">Offline</span>
-          <span class="chip" id="clockText">--:--:--</span>
-          <button type="button" id="speakClockBtn">🔊</button>
-          <button type="button" id="themeToggleBtn">🌓</button>
-        </div>
-      </div>
-      <div id="aynaDrawer" style="display:none;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #3a4354;background:#121722">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button type="button" data-page-idx="0">Feed</button>
-          <button type="button" data-page-idx="1">Messenger</button>
-          <button type="button" data-page-idx="2">Market & Alerts</button>
-          <select id="globalWorldLangSelect">
-            <option value="bn">বাংলা (bn-BD)</option>
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-            <option value="ja">日本語</option>
-          </select>
-        </div>
-      </div>
-    `;
-
-    document.getElementById("aynaDrawerBtn")?.addEventListener("click", () => {
-      const d = document.getElementById("aynaDrawer");
-      if (d) d.style.display = d.style.display === "none" ? "block" : "none";
-    });
+  _applyNativeTurnServers() {
+    try {
+      const raw = window.AynaTurnConfig?.getIceServersJson?.();
+      if (raw && this.messenger) {
+        const list = JSON.parse(raw);
+        if (Array.isArray(list) && list.length) this.messenger.setIceServers(list);
+      }
+    } catch (_) {}
   }
 
   _esc(v) {
@@ -205,120 +190,86 @@ export class AynaBookAppV11 {
     this._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3000);
   }
 
-  _bindLocaleAndTheme() {
-    const sel = document.getElementById("globalWorldLangSelect");
-    const saved = localStorage.getItem("ayna_locale") || "bn-BD";
-    if (sel) {
-      const base = saved.split("-")[0];
-      if ([...sel.options].some((o) => o.value === base)) sel.value = base;
-      this._applyLocale(sel.value);
-      sel.addEventListener("change", (e) => this._applyLocale(e.target.value));
-    }
+  showPage(idx) {
+    this.currentPage = Math.max(0, Math.min(PAGE_COUNT - 1, Number(idx) || 0));
+    const track = document.getElementById("swipeTrack");
+    if (track) track.style.transform = `translateX(-${this.currentPage * (100 / PAGE_COUNT)}%)`;
+    document.querySelectorAll(".swipe-track > .page").forEach((p, i) => {
+      p.classList.toggle("active", i === this.currentPage);
+    });
+    const drawer = document.getElementById("drawerMenu");
+    if (drawer) drawer.classList.remove("open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-    document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+  _bindHeaderAndPages() {
+    document.getElementById("drawerBtn")?.addEventListener("click", () => {
+      document.getElementById("drawerMenu")?.classList.toggle("open");
+    });
+    document.getElementById("themeBtn")?.addEventListener("click", () => {
       document.body.classList.toggle("light-mode");
     });
-
+    document.querySelectorAll("[data-p]").forEach((btn) => {
+      btn.addEventListener("click", () => this.showPage(Number(btn.dataset.p)));
+    });
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".post-menu-wrap") && this.openMenuPostId !== null) {
         this.openMenuPostId = null;
         this._renderFeed();
       }
     });
-  }
 
-  _applyLocale(code) {
-    const resolved = code === "auto" ? (navigator.language || "bn-BD") : code;
-    const base = String(resolved).split("-")[0].toLowerCase();
-    document.documentElement.lang = resolved;
-    document.documentElement.dir = RTL_LANGS.has(base) ? "rtl" : "ltr";
-    localStorage.setItem("ayna_locale", resolved);
-  }
-
-  _bindNavigationAndSwipe() {
-    const track = document.getElementById("swipeTrack");
-    const viewport = document.getElementById("swipeViewport");
-    const pages = Array.from(document.querySelectorAll(".swipe-track > .page"));
-    const count = Math.max(1, pages.length);
-    let active = 0;
-
-    const go = (idx) => {
-      active = Math.max(0, Math.min(count - 1, Number(idx) || 0));
-      if (track) track.style.transform = `translateX(-${active * (100 / count)}%)`;
-      pages.forEach((p, i) => p.classList.toggle("active", i === active));
-      const num = document.getElementById("currentPageNum");
-      const name = document.getElementById("currentPageName");
-      if (num) num.textContent = String(active + 1);
-      if (name) name.textContent = pages[active]?.dataset.pageTitle || "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    document.querySelectorAll("[data-page-idx]").forEach((el) => {
-      el.addEventListener("click", () => {
-        go(el.getAttribute("data-page-idx"));
-        const d = document.getElementById("aynaDrawer");
-        if (d) d.style.display = "none";
-      });
-    });
-
-    if (!viewport || !track) return;
-    let sx = 0, sy = 0, dx = 0, drag = false, locked = false;
-    viewport.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1 || e.target.closest("canvas,textarea,input,select,video,audio")) return;
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; drag = true; locked = false;
-      track.classList.add("dragging");
-    }, { passive: true });
-    viewport.addEventListener("touchmove", (e) => {
-      if (!drag) return;
-      const mx = e.touches[0].clientX - sx;
-      const my = e.touches[0].clientY - sy;
-      if (!locked && Math.abs(mx) > 14 && Math.abs(mx) > Math.abs(my) * 1.3) locked = true;
-      if (locked) {
-        dx = mx;
-        const vw = viewport.clientWidth || 1;
-        track.style.transform = `translateX(${-(active * (100 / count)) + (dx / vw) * (100 / count)}%)`;
-      }
-    }, { passive: true });
-    viewport.addEventListener("touchend", () => {
-      if (!drag) return;
-      drag = false;
-      track.classList.remove("dragging");
-      if (locked && Math.abs(dx) > (viewport.clientWidth || 300) * 0.18) go(active + (dx < 0 ? 1 : -1));
-      else go(active);
-    });
+    const avatarEl = document.getElementById("currentUserAvatar");
+    const nameInput = document.getElementById("profileNameInput");
+    if (avatarEl) avatarEl.src = this.profile.avatar || DEFAULT_AVATAR;
+    if (nameInput) nameInput.value = this.profile.name || "";
   }
 
   _bindClockAndHeartbeat() {
     const tick = () => {
+      const lang = document.getElementById("langSelect")?.value || "bn-BD";
       const el = document.getElementById("clockText");
-      if (el) el.textContent = new Date().toLocaleTimeString(localStorage.getItem("ayna_locale") || "bn-BD");
+      if (el) el.textContent = new Date().toLocaleTimeString(lang);
     };
     tick();
     this.clockTimer = setInterval(tick, 1000);
 
     document.getElementById("speakClockBtn")?.addEventListener("click", () => {
       if (!("speechSynthesis" in window)) return;
-      const locale = localStorage.getItem("ayna_locale") || "bn-BD";
-      const u = new SpeechSynthesisUtterance(new Date().toLocaleTimeString(locale));
-      u.lang = locale;
-      window.speechSynthesis.speak(u);
+      const u = new SpeechSynthesisUtterance(new Date().toLocaleTimeString("bn-BD"));
+      u.lang = document.getElementById("langSelect")?.value || "bn-BD";
+      speechSynthesis.speak(u);
     });
 
     const pulse = () => {
-      const online = navigator.onLine;
-      document.getElementById("onlineLamp")?.classList.toggle("on", online);
+      const on = navigator.onLine;
+      document.getElementById("onlineLamp")?.classList.toggle("on", on);
       const t = document.getElementById("onlineText");
-      if (t) t.textContent = online ? "Online" : "Offline";
+      if (t) t.textContent = on ? "Online" : "Offline";
     };
     pulse();
     this.heartbeatTimer = setInterval(pulse, 30000);
   }
 
-  _bindAuth() {
-    document.getElementById("saveProfileNameBtn")?.addEventListener("click", async () => {
-      const name = (document.getElementById("authDisplayName")?.value || "").trim();
-      if (!name) return this.toast("Profile", "আপনার নাম লিখুন।");
-      localStorage.setItem("ayna_display_name", name);
+  _bindProfileAndAuth() {
+    let draftAvatar = this.profile.avatar || DEFAULT_AVATAR;
+    document.getElementById("profileAvatarInput")?.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        draftAvatar = String(r.result || DEFAULT_AVATAR);
+        const av = document.getElementById("currentUserAvatar");
+        if (av) av.src = draftAvatar;
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("saveProfileBtn")?.addEventListener("click", async () => {
+      const name = (document.getElementById("profileNameInput")?.value || "").trim();
+      if (!name) return this.toast("প্রোফাইল", "আগে নাম লিখুন।");
+      this.profile = { name, avatar: draftAvatar };
+      localStorage.setItem(PROFILE_LOCAL_KEY, JSON.stringify(this.profile));
       if (this.auth?.currentUser) {
         await updateProfile(this.auth.currentUser, { displayName: name }).catch(() => {});
         if (this.db) {
@@ -326,7 +277,8 @@ export class AynaBookAppV11 {
         }
       }
       this.authManager._emit?.();
-      this.toast("Profile", `নাম সংরক্ষিত: ${name}`);
+      this._renderFeed();
+      this.toast("প্রোফাইল", "নাম ও ছবি সংরক্ষিত হয়েছে।");
     });
 
     document.getElementById("loginEmailBtn")?.addEventListener("click", async () => {
@@ -342,16 +294,11 @@ export class AynaBookAppV11 {
 
     document.getElementById("registerEmailBtn")?.addEventListener("click", async () => {
       try {
-        const cred = await this.authManager.registerEmail(
+        await this.authManager.registerEmail(
           document.getElementById("authEmail")?.value,
           document.getElementById("authPassword")?.value,
           { createUserWithEmailAndPassword, set, dbRef }
         );
-        const name = (document.getElementById("authDisplayName")?.value || "").trim();
-        if (name && cred) {
-          localStorage.setItem("ayna_display_name", name);
-          await updateProfile(cred, { displayName: name }).catch(() => {});
-        }
         this.toast("AYNA BOOK", "রেজিস্ট্রেশন সফল");
       } catch (e) { this.toast("AYNA BOOK", e.message); }
     });
@@ -363,342 +310,352 @@ export class AynaBookAppV11 {
   }
 
   _bindComposerAndLiveMedia() {
-    const composer = document.getElementById("publishBtn")?.closest(".panel");
-    if (composer && !document.getElementById("mediaAttachBar")) {
-      const bar = document.createElement("div");
-      bar.id = "mediaAttachBar";
-      bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";
-      bar.innerHTML = `
-        <label class="gold-btn" style="cursor:pointer">🖼️ ছবি<input type="file" id="postImage" accept="image/*" hidden></label>
-        <label class="gold-btn" style="cursor:pointer">🎵 অডিও<input type="file" id="postAudio" accept="audio/*" hidden></label>
-        <label class="gold-btn" style="cursor:pointer">🎬 ভিডিও<input type="file" id="postVideo" accept="video/*" hidden></label>
-        <button type="button" id="toggleLiveCamBtn">🔴 লাইভ ভিডিও</button>
-        <button type="button" id="toggleVoiceRecBtn">🎙️ ভয়েস লিখুন</button>
-      `;
-      composer.appendChild(bar);
-
-      const stage = document.createElement("div");
-      stage.id = "livePostStage";
-      stage.style.cssText = "display:none;margin-top:8px";
-      stage.innerHTML = `
-        <video id="livePostPreview" autoplay playsinline muted style="width:100%;max-height:220px;background:#000;border-radius:10px"></video>
-        <div style="display:flex;gap:8px;margin-top:6px">
-          <button type="button" id="recLiveClipBtn">⏺️ ক্লিপ রেকর্ড</button>
-          <button type="button" id="stopLiveCamBtn">⏹️ বন্ধ করুন</button>
-        </div>
-      `;
-      composer.appendChild(stage);
-    }
-
-    const bindFile = (id, type) => document.getElementById(id)?.addEventListener("change", (e) => {
+    const pick = (id, type) => document.getElementById(id)?.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
       const objectUrl = URL.createObjectURL(file);
       this.selectedMedia = { file, type, objectUrl };
-      const prev = document.getElementById("mediaPreview");
-      if (!prev) return;
-      if (type === "image") prev.innerHTML = `<img src="${objectUrl}" alt="" style="max-width:100%;border-radius:8px">`;
-      if (type === "video") prev.innerHTML = `<video src="${objectUrl}" controls style="max-width:100%;border-radius:8px"></video>`;
-      if (type === "audio") prev.innerHTML = `<audio src="${objectUrl}" controls></audio>`;
+      this._renderComposerPreview();
     });
-    bindFile("postImage", "image");
-    bindFile("postAudio", "audio");
-    bindFile("postVideo", "video");
+    pick("postImageInput", "image");
+    pick("postAudioInput", "audio");
+    pick("postVideoInput", "video");
 
-    document.getElementById("toggleVoiceRecBtn")?.addEventListener("click", () => {
+    document.getElementById("clearMediaBtn")?.addEventListener("click", () => {
+      if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
+      this.selectedMedia = { file: null, type: "", objectUrl: "" };
+      this._renderComposerPreview();
+    });
+
+    document.getElementById("micBtn")?.addEventListener("click", () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return this.toast("Voice", "এই ডিভাইসে ভয়েস ইনপুট নেই।");
+      if (!SR) return this.toast("Voice", "SpeechRecognition নেই।");
       const rec = new SR();
-      rec.lang = localStorage.getItem("ayna_locale") || "bn-BD";
+      rec.lang = document.getElementById("langSelect")?.value || "bn-BD";
       rec.onresult = (e) => {
-        const ta = document.getElementById("postText");
-        if (ta) ta.value = (ta.value ? `${ta.value} ` : "") + (e.results?.[0]?.[0]?.transcript || "");
+        const ta = document.getElementById("postInput");
+        if (ta) ta.value += (ta.value ? " " : "") + (e.results?.[0]?.[0]?.transcript || "");
       };
       rec.start();
     });
 
-    document.getElementById("toggleLiveCamBtn")?.addEventListener("click", async () => {
+    document.getElementById("liveCamToggleBtn")?.addEventListener("click", async () => {
       try {
         this.liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        const stage = document.getElementById("livePostStage");
-        const vid = document.getElementById("livePostPreview");
+        const vid = document.getElementById("livePreview");
         if (vid) vid.srcObject = this.liveStream;
+        const stage = document.getElementById("liveStage");
         if (stage) stage.style.display = "block";
-      } catch (err) {
-        this.toast("Live Camera", err.message);
-      }
+      } catch (e) { this.toast("Live Cam", e.message); }
     });
 
-    document.getElementById("recLiveClipBtn")?.addEventListener("click", () => {
-      if (!this.liveStream) return;
+    document.getElementById("recordClipBtn")?.addEventListener("click", () => {
+      if (!this.liveStream) return this.toast("Live Cam", "আগে ক্যামেরা চালু করুন।");
       this.liveChunks = [];
       this.liveRecorder = new MediaRecorder(this.liveStream);
       this.liveRecorder.ondataavailable = (e) => { if (e.data.size) this.liveChunks.push(e.data); };
       this.liveRecorder.onstop = () => {
         const file = new File(this.liveChunks, `live_${Date.now()}.webm`, { type: "video/webm" });
         if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
-        const objectUrl = URL.createObjectURL(file);
-        this.selectedMedia = { file, type: "video", objectUrl };
-        const prev = document.getElementById("mediaPreview");
-        if (prev) prev.innerHTML = `<video src="${objectUrl}" controls style="max-width:100%;border-radius:8px"></video>`;
-        this.toast("Live Clip", "ক্লিপ প্রস্তুত — Post চাপুন");
+        this.selectedMedia = { file, type: "video", objectUrl: URL.createObjectURL(file) };
+        this._renderComposerPreview();
+        this.toast("Live Clip", "ক্লিপ প্রস্তুত — Post চাপুন।");
       };
       this.liveRecorder.start();
       setTimeout(() => { if (this.liveRecorder?.state === "recording") this.liveRecorder.stop(); }, 15000);
     });
 
-    document.getElementById("stopLiveCamBtn")?.addEventListener("click", () => {
+    document.getElementById("stopLiveBtn")?.addEventListener("click", () => {
       if (this.liveRecorder?.state === "recording") this.liveRecorder.stop();
       this.liveStream?.getTracks().forEach((t) => t.stop());
       this.liveStream = null;
-      const stage = document.getElementById("livePostStage");
+      const stage = document.getElementById("liveStage");
       if (stage) stage.style.display = "none";
     });
 
-    document.getElementById("publishBtn")?.addEventListener("click", async () => {
-      const ta = document.getElementById("postText");
-      const text = (ta?.value || "").trim();
-      const btn = document.getElementById("publishBtn");
-      const prog = document.getElementById("uploadProgress");
-      const status = document.getElementById("uploadStatus");
+    document.getElementById("postBtn")?.addEventListener("click", () => this._publishPost());
+  }
 
-      if (!text && !this.selectedMedia.file) {
-        return this.toast("AYNA BOOK", "লিখুন বা মিডিয়া দিন।");
+  _renderComposerPreview() {
+    const el = document.getElementById("composerPreview");
+    if (!el) return;
+    const { type, objectUrl } = this.selectedMedia;
+    if (!objectUrl) { el.innerHTML = ""; return; }
+    if (type === "video") el.innerHTML = `<video src="${objectUrl}" controls class="post-media"></video>`;
+    else if (type === "audio") el.innerHTML = `<audio src="${objectUrl}" controls style="width:100%"></audio>`;
+    else el.innerHTML = `<img src="${objectUrl}" class="post-media" alt="">`;
+  }
+
+  async _publishPost() {
+    const ta = document.getElementById("postInput");
+    const text = (ta?.value || "").trim();
+    const file = this.selectedMedia.file;
+    if (!text && !file) return this.toast("পোস্ট", "লেখা বা মিডিয়া দিন।");
+
+    const user = this.auth?.currentUser;
+    const authorName = this._resolveAuthorName(this.authManager.getSessionSnapshot());
+    const postRef = this.db ? push(dbRef(this.db, "posts")) : null;
+    const postId = postRef?.key || `local_${Date.now()}`;
+
+    let mediaUrl = "";
+    let storagePath = "";
+    let blobId = "";
+    const mediaType = this.selectedMedia.type || (file?.type?.startsWith("video/") ? "video" : file?.type?.startsWith("audio/") ? "audio" : file ? "image" : "");
+
+    if (file) {
+      blobId = `blob_${postId}`;
+      await saveMediaBlob(blobId, file, file.type).catch(() => {});
+
+      if (user && !user.isAnonymous && this.storage) {
+        try {
+          const safe = String(file.name || "media").replace(/[^a-zA-Z0-9._-]/g, "_");
+          storagePath = `posts/${user.uid}/${Date.now()}_${safe}`;
+          const ref = storageRef(this.storage, storagePath);
+          const task = uploadBytesResumable(ref, file, { contentType: file.type });
+          const prog = document.getElementById("uploadProgress");
+          mediaUrl = await new Promise((resolve, reject) => {
+            task.on(
+              "state_changed",
+              (s) => { if (prog && s.totalBytes) { prog.hidden = false; prog.value = Math.round((s.bytesTransferred / s.totalBytes) * 100); } },
+              reject,
+              async () => resolve(await getDownloadURL(task.snapshot.ref))
+            );
+          });
+          if (prog) { prog.hidden = true; prog.value = 0; }
+        } catch (_) {}
       }
+    }
 
-      if (btn) btn.disabled = true;
-      try {
-        const post = await publishPostWithMedia({
-          auth: this.auth,
-          storage: this.storage,
-          db: this.db,
-          text,
-          file: this.selectedMedia.file,
-          onProgress: (pct) => {
-            if (prog) { prog.hidden = false; prog.value = pct; }
-            if (status) status.textContent = `${pct}%`;
-          }
-        });
+    const payload = {
+      postId,
+      authorName,
+      authorAvatar: this.profile.avatar || DEFAULT_AVATAR,
+      authorUid: user?.uid || "guest",
+      privacy: document.getElementById("postPrivacy")?.value || "Public",
+      text,
+      media: file ? { type: mediaType, url: mediaUrl, storagePath, blobId } : null,
+      likes: 0,
+      shares: 0,
+      reactions: { heart: 0, laugh: 0, fire: 0 },
+      comments: [],
+      createdAt: Date.now()
+    };
 
-        const snap = this.authManager.getSessionSnapshot();
-        const authorName = this._resolveUserName(snap);
-        if (this.db && post.postId) {
-          await set(dbRef(this.db, `posts/${post.postId}/author`), authorName).catch(() => {});
-        }
+    if (postRef) await set(postRef, payload).catch(() => {});
+    this.posts = [payload, ...this.posts.filter((p) => p.postId !== postId)];
+    this._saveLocalPostsFallback();
+    await this._hydrateMediaUrls(this.posts);
+    this._renderFeed();
 
-        if (ta) ta.value = "";
-        if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
-        this.selectedMedia = { file: null, type: "", objectUrl: "" };
-        const prev = document.getElementById("mediaPreview");
-        if (prev) prev.innerHTML = "";
-        if (prog) { prog.hidden = true; prog.value = 0; }
-        if (status) status.textContent = "";
-        this.toast("AYNA BOOK", "Published");
-      } catch (err) {
-        this.toast("AYNA BOOK", err.message || "Publish failed");
-      } finally {
-        if (btn) btn.disabled = false;
+    if (ta) ta.value = "";
+    if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
+    this.selectedMedia = { file: null, type: "", objectUrl: "" };
+    this._renderComposerPreview();
+    this.toast("পোস্ট", "প্রকাশিত হয়েছে।");
+  }
+
+  _saveLocalPostsFallback() {
+    try { localStorage.setItem(POSTS_LOCAL_KEY, JSON.stringify(this.posts.slice(0, 60))); } catch (_) {}
+  }
+
+  _loadLocalPostsFallback() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(POSTS_LOCAL_KEY) || "[]");
+      if (Array.isArray(saved) && saved.length) {
+        this.posts = saved;
+        this._hydrateMediaUrls(this.posts).then(() => this._renderFeed());
       }
-    });
+    } catch (_) {}
   }
 
   _subscribePosts() {
     if (!this.db) return this._renderFeed();
-    onValue(query(dbRef(this.db, "posts"), limitToLast(40)), (snap) => {
+    onValue(query(dbRef(this.db, "posts"), limitToLast(40)), async (snap) => {
       const val = snap.val() || {};
-      this.posts = Object.entries(val).map(([k, v]) => ({ ...v, _key: k })).reverse();
+      const remote = Object.entries(val).map(([k, v]) => ({ ...v, postId: v.postId || k })).reverse();
+      if (remote.length) {
+        this.posts = remote;
+        this._saveLocalPostsFallback();
+      }
+      await this._hydrateMediaUrls(this.posts);
       this._renderFeed();
     });
   }
 
-  // Minimalist top-right three-dot (`…`) menu + direct name, media, Like, Comment, React, Share
+  async _hydrateMediaUrls(list = []) {
+    for (const p of list) {
+      const m = p?.media;
+      if (!m) continue;
+      if (m.url && /^https?:\/\//i.test(m.url)) {
+        this.mediaUrlCache.set(p.postId, m.url);
+      } else if (m.blobId && !this.mediaUrlCache.has(p.postId)) {
+        const objUrl = await getMediaObjectUrl(m.blobId);
+        if (objUrl) this.mediaUrlCache.set(p.postId, objUrl);
+      }
+    }
+  }
+
   _renderFeed() {
-    const el = document.getElementById("feed");
+    const el = document.getElementById("feedList");
     if (!el) return;
+    if (!this.posts.length) {
+      el.innerHTML = `<div class="card muted">কোনো পোস্ট নেই।</div>`;
+      return;
+    }
 
     el.innerHTML = this.posts.map((p) => {
-      const id = p._key;
-      const menuOpen = this.openMenuPostId === id;
+      const id = p.postId;
+      const menuOpen = this.openMenuPostId === id ? "open" : "";
       const commentsOpen = this.openCommentPostId === id;
-      const authorName = p.author && p.author !== "AYNA USER" ? p.author : (p.authorUid || "Member");
-      const media = p.mediaUrl
-        ? (p.mediaType === "video"
-            ? `<video src="${this._esc(p.mediaUrl)}" controls style="width:100%;border-radius:10px;margin-top:8px"></video>`
-            : p.mediaType === "audio"
-              ? `<audio src="${this._esc(p.mediaUrl)}" controls style="width:100%;margin-top:8px"></audio>`
-              : `<img src="${this._esc(p.mediaUrl)}" alt="" loading="lazy" style="width:100%;border-radius:10px;margin-top:8px">`)
+      const src = (p.media?.url && /^https?:\/\//i.test(p.media.url)) ? p.media.url : (this.mediaUrlCache.get(id) || "");
+      const mediaHtml = src
+        ? (p.media?.type === "video" ? `<video src="${src}" controls class="post-media"></video>`
+          : p.media?.type === "audio" ? `<audio src="${src}" controls style="width:100%;margin-top:10px"></audio>`
+          : `<img src="${src}" class="post-media" alt="" loading="lazy">`)
         : "";
       const comments = Array.isArray(p.comments) ? p.comments : [];
-      const myReact = this.reactedMap.get(id) || "";
+      const r = p.reactions || { heart: 0, laugh: 0, fire: 0 };
 
       return `
-        <article class="post-card">
-          <div class="post-header-row">
-            <div>
-              <strong>${this._esc(authorName)}</strong>
-              <span class="chip">${p.createdAt ? new Date(p.createdAt).toLocaleTimeString() : ""}</span>
+        <article class="card">
+          <div class="between">
+            <div class="row">
+              <img src="${p.authorAvatar || DEFAULT_AVATAR}" class="avatar" alt="">
+              <div>
+                <strong>${this._esc(p.authorName || "সদস্য")}</strong>
+                <div class="muted">${this._esc(p.privacy || "Public")} • ${new Date(p.createdAt || Date.now()).toLocaleTimeString()}</div>
+              </div>
             </div>
-            <div class="post-menu-wrap" style="position:relative">
-              <button type="button" data-dots="${this._esc(id)}">…</button>
-              ${menuOpen ? `
-                <div class="dots-menu" style="display:block">
-                  <button type="button" data-edit="${this._esc(id)}">Edit</button>
-                  <button type="button" data-del="${this._esc(id)}">Delete</button>
-                </div>
-              ` : ""}
+            <div class="post-menu-wrap">
+              <button class="btn-3d btn-mini" type="button" data-dots="${this._esc(id)}">…</button>
+              <div class="dots-popover ${menuOpen}">
+                <button class="btn-3d btn-mini" type="button" data-edit="${this._esc(id)}">Edit</button>
+                <button class="btn-3d btn-mini" type="button" data-del="${this._esc(id)}">Delete</button>
+              </div>
             </div>
           </div>
-          ${p.text ? `<p style="margin:8px 0 0;white-space:pre-line">${this._esc(p.text)}</p>` : ""}
-          ${media}
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
-            <button type="button" data-like="${this._esc(id)}">${this.likedIds.has(id) ? "💛" : "👍"} Like (${Number(p.likes || 0)})</button>
-            <button type="button" data-comment-toggle="${this._esc(id)}">💬 Comment (${comments.length})</button>
-            <button type="button" data-react="${this._esc(id)}" data-emoji="❤️">❤️ ${myReact === "❤️" ? "✓" : ""}</button>
-            <button type="button" data-react="${this._esc(id)}" data-emoji="🔥">🔥 ${myReact === "🔥" ? "✓" : ""}</button>
-            <button type="button" data-share="${this._esc(id)}">↗️ Share (${Number(p.shares || 0)})</button>
+          ${p.text ? `<p style="margin:10px 0 0;white-space:pre-line">${this._esc(p.text)}</p>` : ""}
+          ${mediaHtml}
+          <div class="action-bar">
+            <button class="btn-3d btn-mini" type="button" data-like="${this._esc(id)}">👍 Like (${p.likes || 0})</button>
+            <button class="btn-3d btn-mini" type="button" data-ctoggle="${this._esc(id)}">💬 Comment (${comments.length})</button>
+            <button class="btn-3d btn-mini" type="button" data-react="${this._esc(id)}" data-rk="heart">❤️ ${r.heart || 0}</button>
+            <button class="btn-3d btn-mini" type="button" data-react="${this._esc(id)}" data-rk="laugh">😂 ${r.laugh || 0}</button>
+            <button class="btn-3d btn-mini" type="button" data-react="${this._esc(id)}" data-rk="fire">🔥 ${r.fire || 0}</button>
+            <button class="btn-3d btn-mini" type="button" data-share="${this._esc(id)}">↗️ Share (${p.shares || 0})</button>
           </div>
           ${commentsOpen ? `
-            <div style="margin-top:10px;padding-top:8px;border-top:1px solid #2b3240">
-              ${comments.map((c) => `<div class="chat-msg" style="margin-bottom:6px"><strong>${this._esc(c.by || "Member")}:</strong> ${this._esc(c.text || "")}</div>`).join("")}
-              <div style="display:flex;gap:6px">
-                <input type="text" data-comment-input="${this._esc(id)}" placeholder="কমেন্ট লিখুন..." style="flex:1">
-                <button type="button" class="gold-btn" data-comment-send="${this._esc(id)}">পাঠান</button>
+            <div class="comment-box">
+              ${comments.map((c) => `<div class="comment-item"><strong>${this._esc(c.by || "সদস্য")}:</strong> ${this._esc(c.text || "")}</div>`).join("")}
+              <div class="row">
+                <input data-cinput="${this._esc(id)}" placeholder="কমেন্ট লিখুন..." style="flex:1">
+                <button class="btn-3d btn-mini" type="button" data-csend="${this._esc(id)}">পাঠান</button>
               </div>
             </div>
           ` : ""}
         </article>
       `;
-    }).join("") || `<div class="post-card muted">কোনো পোস্ট নেই।</div>`;
+    }).join("");
   }
 
   _bindFeedActions() {
-    const feed = document.getElementById("feed");
+    const feed = document.getElementById("feedList");
     if (!feed) return;
-
     feed.addEventListener("click", async (e) => {
       const dots = e.target.closest("[data-dots]");
-      if (dots) {
-        const id = dots.dataset.dots;
-        this.openMenuPostId = this.openMenuPostId === id ? null : id;
-        return this._renderFeed();
-      }
+      if (dots) { this.openMenuPostId = this.openMenuPostId === dots.dataset.dots ? null : dots.dataset.dots; return this._renderFeed(); }
 
       const edit = e.target.closest("[data-edit]");
       if (edit) {
-        const p = this.posts.find((x) => x._key === edit.dataset.edit);
+        const p = this.posts.find((x) => x.postId === edit.dataset.edit);
         if (!p) return;
         const next = prompt("Edit:", p.text || "");
         if (next === null) return;
         p.text = next.trim();
         this.openMenuPostId = null;
-        if (this.db && !p._key.startsWith("local_")) {
-          const c = { ...p }; delete c._key;
-          await set(dbRef(this.db, `posts/${p._key}`), c).catch(() => {});
-        }
+        this._saveLocalPostsFallback();
+        if (this.db && !p.postId.startsWith("local_")) await set(dbRef(this.db, `posts/${p.postId}`), p).catch(() => {});
         return this._renderFeed();
       }
 
       const del = e.target.closest("[data-del]");
       if (del) {
-        const key = del.dataset.del;
-        const target = this.posts.find((x) => x._key === key);
-        this.posts = this.posts.filter((x) => x._key !== key);
+        const id = del.dataset.del;
+        const target = this.posts.find((x) => x.postId === id);
+        this.posts = this.posts.filter((x) => x.postId !== id);
         this.openMenuPostId = null;
-        if (target?.storagePath && this.storage) {
-          await deleteObject(storageRef(this.storage, target.storagePath)).catch(() => {});
-        }
-        if (this.db && !key.startsWith("local_")) {
-          await remove(dbRef(this.db, `posts/${key}`)).catch(() => {});
-        }
+        this._saveLocalPostsFallback();
+        if (target?.media?.blobId) await deleteMediaBlob(target.media.blobId);
+        if (target?.media?.storagePath && this.storage) await deleteObject(storageRef(this.storage, target.media.storagePath)).catch(() => {});
+        if (this.db && !id.startsWith("local_")) await remove(dbRef(this.db, `posts/${id}`)).catch(() => {});
+        this.mediaUrlCache.delete(id);
         return this._renderFeed();
       }
 
       const like = e.target.closest("[data-like]");
       if (like) {
-        const id = like.dataset.like;
-        const p = this.posts.find((x) => x._key === id);
+        const p = this.posts.find((x) => x.postId === like.dataset.like);
         if (!p) return;
-        const on = !this.likedIds.has(id);
-        if (on) this.likedIds.add(id); else this.likedIds.delete(id);
-        p.likes = Math.max(0, Number(p.likes || 0) + (on ? 1 : -1));
-        if (this.db && !id.startsWith("local_")) {
-          await set(dbRef(this.db, `posts/${id}/likes`), p.likes).catch(() => {});
-        }
+        p.likes = (p.likes || 0) + 1;
+        this._saveLocalPostsFallback();
+        if (this.db && !p.postId.startsWith("local_")) await set(dbRef(this.db, `posts/${p.postId}/likes`), p.likes).catch(() => {});
         return this._renderFeed();
       }
 
       const react = e.target.closest("[data-react]");
       if (react) {
-        const id = react.dataset.react;
-        const emoji = react.dataset.emoji;
-        const p = this.posts.find((x) => x._key === id);
+        const p = this.posts.find((x) => x.postId === react.dataset.react);
         if (!p) return;
-        this.reactedMap.set(id, this.reactedMap.get(id) === emoji ? "" : emoji);
-        p.reacts = Number(p.reacts || 0) + 1;
-        if (this.db && !id.startsWith("local_")) {
-          await set(dbRef(this.db, `posts/${id}/reacts`), p.reacts).catch(() => {});
-        }
+        p.reactions = p.reactions || { heart: 0, laugh: 0, fire: 0 };
+        p.reactions[react.dataset.rk] = (p.reactions[react.dataset.rk] || 0) + 1;
+        this._saveLocalPostsFallback();
+        if (this.db && !p.postId.startsWith("local_")) await set(dbRef(this.db, `posts/${p.postId}/reactions`), p.reactions).catch(() => {});
         return this._renderFeed();
       }
 
-      const cToggle = e.target.closest("[data-comment-toggle]");
-      if (cToggle) {
-        const id = cToggle.dataset.commentToggle;
-        this.openCommentPostId = this.openCommentPostId === id ? null : id;
-        return this._renderFeed();
-      }
+      const ctoggle = e.target.closest("[data-ctoggle]");
+      if (ctoggle) { this.openCommentPostId = this.openCommentPostId === ctoggle.dataset.ctoggle ? null : ctoggle.dataset.ctoggle; return this._renderFeed(); }
 
-      const cSend = e.target.closest("[data-comment-send]");
-      if (cSend) {
-        const id = cSend.dataset.commentSend;
-        const input = feed.querySelector(`[data-comment-input="${id}"]`);
-        const text = (input?.value || "").trim();
-        const p = this.posts.find((x) => x._key === id);
+      const csend = e.target.closest("[data-csend]");
+      if (csend) {
+        const id = csend.dataset.csend;
+        const inp = feed.querySelector(`[data-cinput="${id}"]`);
+        const text = (inp?.value || "").trim();
+        const p = this.posts.find((x) => x.postId === id);
         if (!text || !p) return;
-        const by = this._resolveUserName(this.authManager.getSessionSnapshot());
-        const list = Array.isArray(p.comments) ? [...p.comments] : [];
-        list.push({ by, text, at: Date.now() });
-        p.comments = list;
-        if (this.db && !id.startsWith("local_")) {
-          await set(dbRef(this.db, `posts/${id}/comments`), list).catch(() => {});
-        }
+        p.comments = p.comments || [];
+        p.comments.push({ by: this._resolveAuthorName(this.authManager.getSessionSnapshot()), text, at: Date.now() });
+        this._saveLocalPostsFallback();
+        if (this.db && !id.startsWith("local_")) await set(dbRef(this.db, `posts/${id}/comments`), p.comments).catch(() => {});
         return this._renderFeed();
       }
 
       const share = e.target.closest("[data-share]");
       if (share) {
-        const id = share.dataset.share;
-        const p = this.posts.find((x) => x._key === id);
+        const p = this.posts.find((x) => x.postId === share.dataset.share);
         if (!p) return;
-        p.shares = Number(p.shares || 0) + 1;
-        const shareText = `${p.author || "AYNA BOOK"}: ${p.text || p.mediaUrl || ""}`;
-        if (navigator.share) {
-          await navigator.share({ title: "AYNA BOOK", text: shareText, url: p.mediaUrl || location.href }).catch(() => {});
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(shareText).catch(() => {});
-        }
-        if (this.db && !id.startsWith("local_")) {
-          await set(dbRef(this.db, `posts/${id}/shares`), p.shares).catch(() => {});
-        }
-        this.toast("Share", "পোস্ট শেয়ার/কপি হয়েছে");
+        p.shares = (p.shares || 0) + 1;
+        this._saveLocalPostsFallback();
+        if (navigator.share) await navigator.share({ title: "AYNA BOOK", text: `${p.authorName}: ${p.text || ""}` }).catch(() => {});
+        else if (navigator.clipboard) await navigator.clipboard.writeText(`${p.authorName}: ${p.text || ""}`).catch(() => {});
+        this.toast("Share", "শেয়ার/কপি হয়েছে।");
         this._renderFeed();
       }
     });
   }
 
   _bindNativeAlarmBridge() {
-    const bridge = window.AynaClockBridge;
+    const b = window.AynaClockBridge;
     document.getElementById("saveNativeAlarmBtn")?.addEventListener("click", () => {
       const enabled = Boolean(document.getElementById("nativeAlarmEnabled")?.checked);
-      const intervalHours = Number(document.getElementById("nativeAlarmInterval")?.value || 0);
+      const interval = Number(document.getElementById("nativeAlarmInterval")?.value || 0);
       const [h, m] = (document.getElementById("nativeAlarmTime")?.value || "07:00").split(":").map(Number);
-      const locale = localStorage.getItem("ayna_locale") || "bn-BD";
-      bridge?.setAlarm?.(enabled, intervalHours, h || 7, m || 0, locale);
-      this.toast("AYNA BOOK", "Alarm updated");
+      b?.setAlarm?.(enabled, interval, h || 7, m || 0, document.getElementById("langSelect")?.value || "bn-BD");
+      this.toast("Alarm", "Updated");
     });
-    document.getElementById("openAlarmChannelBtn")?.addEventListener("click", () => bridge?.openChannelSettings?.());
-    document.getElementById("openDndPolicyBtn")?.addEventListener("click", () => bridge?.openDndPolicySettings?.());
+    document.getElementById("openAlarmChannelBtn")?.addEventListener("click", () => b?.openChannelSettings?.());
+    document.getElementById("openDndPolicyBtn")?.addEventListener("click", () => b?.openDndPolicySettings?.());
   }
 
   _bindMessenger() {
@@ -711,22 +668,12 @@ export class AynaBookAppV11 {
         if (el && (st.callState || st.qualityProfile)) el.textContent = st.callState || `Profile: ${st.qualityProfile}`;
       }
     });
-    try {
-      const rawIce = window.AynaTurnConfig?.getIceServersJson?.();
-      if (rawIce) {
-        const parsed = JSON.parse(rawIce);
-        if (Array.isArray(parsed) && parsed.length) this.messenger.setIceServers(parsed);
-      }
-    } catch (_) {}
+    this._applyNativeTurnServers();
 
     const translateFn = async (text, target) => {
       const proxy = localStorage.getItem(TRANSLATE_PROXY_KEY);
       if (!proxy) return "";
-      const r = await fetch(proxy, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, target })
-      });
+      const r = await fetch(proxy, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, target }) });
       if (!r.ok) return "";
       const j = await r.json();
       return j.translatedText || "";
@@ -734,14 +681,15 @@ export class AynaBookAppV11 {
     bindMessengerUI({ messenger: this.messenger, translateFn, esc: (v) => this._esc(v) });
   }
 
-  _bindMarketSync() {
+  _bindMarket() {
     document.getElementById("marketImportFile")?.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const items = await importMarketFile(file);
-      this._saveMarketItems(items, "USER_FILE_IMPORT");
-      this._renderMarket();
-      this.toast("Market", `${items.length} items saved`);
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const items = await importMarketFile(f);
+      await saveMarketBulk(items, { replace: true });
+      localStorage.setItem(MARKET_META_KEY, JSON.stringify({ savedAt: new Date().toISOString(), count: items.length }));
+      await this.reloadMarketFromStore();
+      this.toast("Market", `${items.length} items saved in IndexedDB`);
     });
     document.getElementById("marketSyncNowBtn")?.addEventListener("click", () => this.syncMarketFeed(true));
     document.getElementById("marketSearch")?.addEventListener("input", () => { this.marketPage = 0; this._renderMarket(); });
@@ -749,23 +697,9 @@ export class AynaBookAppV11 {
     document.getElementById("mNext")?.addEventListener("click", () => { this.marketPage++; this._renderMarket(); });
   }
 
-  _saveMarketItems(items, source) {
-    const meta = { savedAt: new Date().toISOString(), source, count: items.length };
-    localStorage.setItem(MARKET_DB_KEY, JSON.stringify(items));
-    localStorage.setItem(MARKET_META_KEY, JSON.stringify(meta));
-    this._saveTelemetry("market", meta);
-  }
-
-  _loadMarketItems() {
-    try { return JSON.parse(localStorage.getItem(MARKET_DB_KEY) || "[]"); } catch { return []; }
-  }
-
-  _saveTelemetry(key, data) {
-    try { localStorage.setItem(`${TELEMETRY_CACHE_PREFIX}${key}`, JSON.stringify({ savedAt: new Date().toISOString(), data })); } catch (_) {}
-  }
-
-  _readTelemetry(key) {
-    try { return JSON.parse(localStorage.getItem(`${TELEMETRY_CACHE_PREFIX}${key}`) || "null"); } catch { return null; }
+  async reloadMarketFromStore() {
+    this.marketItems = await getMarketAll();
+    this._renderMarket();
   }
 
   async syncMarketFeed(manual = false) {
@@ -781,12 +715,11 @@ export class AynaBookAppV11 {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
-      const nextMeta = { savedAt: new Date().toISOString(), source: "LIVE_FEED", count: items.length };
-      localStorage.setItem(MARKET_DB_KEY, JSON.stringify(items));
+      await saveMarketBulk(items, { replace: true });
+      const nextMeta = { savedAt: new Date().toISOString(), count: items.length };
       localStorage.setItem(MARKET_META_KEY, JSON.stringify(nextMeta));
-      this._saveTelemetry("market", nextMeta);
       renderTelemetryBadge(badge, { connected: true, savedAt: nextMeta.savedAt, label: "MARKET" });
-      this._renderMarket();
+      await this.reloadMarketFromStore();
       if (manual) this.toast("Market", `Synced ${items.length} items`);
     } catch (err) {
       renderTelemetryBadge(badge, { connected: false, savedAt: meta.savedAt || null, label: "MARKET" });
@@ -803,8 +736,7 @@ export class AynaBookAppV11 {
     const grid = document.getElementById("marketImportedGrid");
     if (!grid) return;
     const q = (document.getElementById("marketSearch")?.value || "").trim().toLowerCase();
-    const all = this._loadMarketItems().filter((x) => !String(x.name || "").startsWith("#1 Commodity Item"));
-    const filtered = all.filter((x) => !q || String(x.name || "").toLowerCase().includes(q) || String(x.category || "").toLowerCase().includes(q));
+    const filtered = this.marketItems.filter((x) => !q || String(x.name || "").toLowerCase().includes(q) || String(x.category || "").toLowerCase().includes(q));
     const totalPages = Math.max(1, Math.ceil(filtered.length / this.marketPageSize));
     this.marketPage = Math.min(this.marketPage, totalPages - 1);
     const slice = filtered.slice(this.marketPage * this.marketPageSize, (this.marketPage + 1) * this.marketPageSize);
@@ -812,92 +744,49 @@ export class AynaBookAppV11 {
     const info = document.getElementById("mPageInfo");
     if (info) info.textContent = `Page ${this.marketPage + 1} / ${totalPages} (${filtered.length})`;
     if (!slice.length) {
-      grid.innerHTML = `<div class="muted">কোনো যাচাইকৃত পণ্য তালিকা নেই (JSON/CSV ইমপোর্ট বা Feed URL দিন)।</div>`;
+      grid.innerHTML = `<div class="muted">কোনো যাচাইকৃত পণ্য তালিকা নেই।</div>`;
       return;
     }
     grid.innerHTML = slice.map((it) => `
       <div class="feature" style="min-height:auto">
         <strong>${this._esc(it.name)}</strong>
-        <small>${this._esc(it.category || "General")} • ${this._esc(it.price ?? "N/A")} / ${this._esc(it.unit || "unit")}</small>
+        <small>${this._esc(it.category)} • ${this._esc(it.price ?? "N/A")} / ${this._esc(it.unit)}</small>
       </div>
     `).join("");
   }
 
-  _bindRouteAndStreams() {
-    const routeBtn = document.querySelector("#routeBtn, [data-route-fetch]");
-    routeBtn?.addEventListener("click", async () => {
-      const url = (localStorage.getItem("ayna_route_proxy_url") || "").trim();
-      const out = document.getElementById("routeOutput");
-      if (!url) {
-        if (out) out.textContent = "ROUTE: NO_FEED_CONNECTED (configure ayna_route_proxy_url)";
-        return;
-      }
+  _bindRadarStreamsAndAlerts() {
+    document.getElementById("saveStreamPresetBtn")?.addEventListener("click", () => {
+      const url = (document.getElementById("presetStreamUrl")?.value || "").trim();
+      if (!url.startsWith("https://")) return this.toast("Stream", "সচল HTTPS স্ট্রিম URL দিন।");
+      localStorage.setItem(STREAMS_LOCAL_KEY, url);
+      const p = document.getElementById("tvPlayer");
+      if (p) { p.src = url; p.play().catch(() => {}); }
+      this.toast("Stream", "সংরক্ষিত ও চালু হয়েছে।");
+    });
+
+    document.getElementById("refreshGpsAlertsBtn")?.addEventListener("click", async () => {
+      const gpsEl = document.getElementById("gpsStatusText");
+      const out = document.getElementById("weatherAlertsOutput");
       try {
-        const res = await fetch(url, { cache: "no-store" });
-        const text = await res.text();
-        if (!res.ok || text.trim().startsWith("<!doctype html") || text.includes("Page not found")) {
-          throw new Error(`Invalid route feed (HTTP ${res.status})`);
-        }
-        if (out) out.textContent = text.slice(0, 1200);
-      } catch (err) {
-        if (out) out.textContent = `ROUTE_OFFLINE: ${err.message}`;
-      }
-    });
-
-    document.querySelectorAll("[data-stream-play]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const inputId = btn.getAttribute("data-stream-input");
-        const raw = (document.getElementById(inputId)?.value || "").trim();
-        const player = document.getElementById("streamPlayer");
-        if (!raw.startsWith("https://")) {
-          return this.toast("Stream", "সচল HTTPS (.m3u8 / .mp3) URL দিন।");
-        }
-        if (player) {
-          player.src = raw;
-          player.play().catch((e) => this.toast("Stream", e.message));
-        }
-      });
-    });
-  }
-
-  _bindTelemetryAndHazards() {
-    document.querySelectorAll("[data-proxy-fetch]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const key = btn.getAttribute("data-proxy-fetch");
-        const url = (document.getElementById(btn.getAttribute("data-input-id"))?.value || "").trim();
-        const badge = document.getElementById(`badge_${key}`);
-        const out = document.getElementById(`${key}Output`);
-        const cached = this._readTelemetry(key);
-
-        if (!url) {
-          renderTelemetryBadge(badge, { connected: false, savedAt: cached?.savedAt || null, label: key.toUpperCase() });
-          if (out) out.textContent = cached?.data ? JSON.stringify(cached.data).slice(0, 800) : `${key}: NO_FEED_CONNECTED`;
+        const gps = await getDeviceGps();
+        if (gpsEl) gpsEl.textContent = `GPS: ${gps.lat.toFixed(4)}, ${gps.lon.toFixed(4)} (±${gps.accuracyM}m)`;
+        const alertsUrl = (document.getElementById("alertsProxyUrl")?.value || "").trim();
+        if (!alertsUrl) {
+          if (out) out.textContent = "Verified Alerts Proxy URL দিন (150 km ফিল্টার প্রস্তুত)।";
           return;
         }
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          const text = await res.text();
-          if (!res.ok || text.trim().startsWith("<!doctype html")) throw new Error(`HTTP ${res.status}`);
-          const data = JSON.parse(text);
-          this._saveTelemetry(key, data);
-          renderTelemetryBadge(badge, { connected: true, savedAt: new Date().toISOString(), label: key.toUpperCase() });
-          if (key === "hazards" && navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition((pos) => {
-              const alerts = (data.alerts || []).filter((a) => this.officer.verifyAlertPayload(a).approved);
-              const near = filterAlertsByRadius(alerts, pos.coords.latitude, pos.coords.longitude, 150);
-              if (out) out.textContent = JSON.stringify(near, null, 2).slice(0, 1400);
-            }, () => {
-              if (out) out.textContent = JSON.stringify(data).slice(0, 1400);
-            });
-          } else if (out) {
-            out.textContent = JSON.stringify(data).slice(0, 1400);
-          }
-        } catch (err) {
-          renderTelemetryBadge(badge, { connected: false, savedAt: cached?.savedAt || null, label: key.toUpperCase() });
-          if (out) out.textContent = `${key} error: ${err.message}`;
-        }
-      });
+        const res = await fetch(alertsUrl, { cache: "no-store" });
+        const data = await res.json();
+        const filtered = filterVerifiedAlerts(data.alerts || [], gps, 150);
+        if (out) out.textContent = JSON.stringify(filtered, null, 2);
+      } catch (err) {
+        if (gpsEl) gpsEl.textContent = `GPS Error: ${err.message}`;
+      }
     });
+
+    const auditOut = document.getElementById("officerAuditOutput");
+    if (auditOut) auditOut.textContent = JSON.stringify(this.officer.exportReport(), null, 2);
   }
 
   destroy() {
@@ -908,13 +797,14 @@ export class AynaBookAppV11 {
     if (this.liveRecorder?.state === "recording") this.liveRecorder.stop();
     this.liveStream?.getTracks().forEach((t) => t.stop());
     if (this.selectedMedia.objectUrl) URL.revokeObjectURL(this.selectedMedia.objectUrl);
+    for (const u of this.mediaUrlCache.values()) URL.revokeObjectURL(u);
     this.messenger?.destroy();
     this.authManager?.destroy();
   }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  const app = new AynaBookAppV11(firebaseConfig);
+  const app = new AynaBookUnifiedV12(firebaseConfig);
   window.AynaBook = app;
   app.boot();
 });
