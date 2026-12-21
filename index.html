@@ -24,8 +24,9 @@
     .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
     input,textarea,select{width:100%;background:#060912;color:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px}
     body.light-mode input,body.light-mode textarea,body.light-mode select{background:#f8fafc;color:#111827}
-    .swipe-viewport{overflow:hidden;width:100%}
+    .swipe-viewport{overflow:hidden;width:100%;touch-action:pan-y}
     .swipe-track{display:flex;width:600%;transition:transform .25s ease}
+    .swipe-track.dragging{transition:none}
     .page{width:16.6666%;flex:0 0 16.6666%}
     .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
     .post-media{width:100%;max-height:420px;border-radius:12px;margin-top:10px;object-fit:cover;background:#000}
@@ -41,9 +42,11 @@
     .toast{position:fixed;right:14px;bottom:92px;z-index:80;display:none;background:var(--elev);border:1.5px solid var(--gold);border-radius:12px;padding:10px 14px}
     .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;background:var(--bg);border-top:1.5px solid var(--line)}
     .bottom-nav button{min-height:58px;font-size:12px}
+    .sr-only{position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden}
   </style>
 </head>
 <body>
+<div id="aynaLiveAnnouncer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 <div class="wrap">
   <header class="card hero-header">
     <div class="row">
@@ -60,10 +63,10 @@
     <nav class="drawer-menu" id="drawerMenu">
       <div class="row">
         <button class="btn-3d btn-mini" type="button" data-p="0">Feed</button>
-        <button class="btn-3d btn-mini" type="button" data-p="1">Radar/GPS</button>
-        <button class="btn-3d btn-mini" type="button" data-p="2">Messenger</button>
+        <button class="btn-3d btn-mini" type="button" data-p="1">Alarm</button>
+        <button class="btn-3d btn-mini" type="button" data-p="2">DM</button>
         <button class="btn-3d btn-mini" type="button" data-p="3">Market</button>
-        <button class="btn-3d btn-mini" type="button" data-p="4">150km Alerts</button>
+        <button class="btn-3d btn-mini" type="button" data-p="4">150km</button>
         <button class="btn-3d btn-mini" type="button" data-p="5">Officer</button>
         <select id="langSelect" style="width:auto"><option value="bn-BD">bn-BD</option><option value="en-US">en-US</option></select>
       </div>
@@ -79,8 +82,7 @@
 
   <main class="swipe-viewport">
     <div class="swipe-track" id="swipeTrack">
-      <!-- Page 0: Feed -->
-      <section class="page active">
+      <section class="page active" data-page-title="Feed">
         <div class="card">
           <div class="grid-2">
             <input type="email" id="authEmail" placeholder="Email">
@@ -124,8 +126,7 @@
         <div id="feedList"></div>
       </section>
 
-      <!-- Page 1: Radar / Alarm -->
-      <section class="page">
+      <section class="page" data-page-title="Alarm">
         <div class="card">
           <strong>⏰ Native Alarm</strong>
           <div class="row" style="margin-top:8px">
@@ -139,8 +140,7 @@
         </div>
       </section>
 
-      <!-- Page 2: Messenger -->
-      <section class="page">
+      <section class="page" data-page-title="Messenger">
         <div class="card">
           <div class="between"><strong>💬 Messenger</strong><span class="online-pill" id="dmCallState">Idle</span></div>
           <div class="grid-2" style="margin-top:8px">
@@ -162,7 +162,7 @@
                 <video id="dmLocalVideo" autoplay playsinline muted style="width:100%;background:#000"></video>
                 <video id="dmRemoteVideo" autoplay playsinline style="width:100%;background:#000"></video>
               </div>
-              <div id="dmMessagesBox" style="max-height:220px;overflow:auto;margin-top:8px"></div>
+              <div id="dmMessagesBox" class="chat-stream" style="max-height:220px;overflow:auto;margin-top:8px"></div>
               <div class="row" style="margin-top:8px">
                 <input id="dmMessageInput" placeholder="Message..." style="flex:1">
                 <select id="dmTranslateLang" style="width:auto"><option value="">Off</option><option value="bn">BN</option><option value="en">EN</option></select>
@@ -173,8 +173,7 @@
         </div>
       </section>
 
-      <!-- Page 3: Market -->
-      <section class="page">
+      <section class="page" data-page-title="Market">
         <div class="card">
           <div class="between"><strong>🛒 Market (IndexedDB)</strong><span class="online-pill" id="badge_market">MARKET</span></div>
           <div class="row" style="margin-top:8px">
@@ -192,22 +191,18 @@
         </div>
       </section>
 
-      <!-- Page 4: GPS + 150km Verified Alerts -->
-      <section class="page">
+      <section class="page" data-page-title="150km Alerts">
         <div class="card">
           <div class="between"><strong>🛰️ GPS & 150km Alerts</strong><button class="btn-3d btn-mini" id="refreshGpsAlertsBtn">GPS</button></div>
           <div id="gpsStatusText" class="muted" style="margin-top:6px">GPS: অপেক্ষমাণ</div>
           <div class="row" style="margin-top:8px">
-            <input id="weatherProxyUrl" placeholder="Weather JSON URL" style="flex:1">
             <input id="alertsProxyUrl" placeholder="Verified Alerts JSON URL" style="flex:1">
-            <button class="btn-3d btn-mini" id="fetchWeatherAlertsBtn">Load</button>
           </div>
           <pre id="weatherAlertsOutput" class="muted" style="white-space:pre-wrap;margin-top:8px"></pre>
         </div>
       </section>
 
-      <!-- Page 5: Streams & Officer -->
-      <section class="page">
+      <section class="page" data-page-title="Officer">
         <div class="card">
           <strong>📡 Streams & Officer</strong>
           <div class="row" style="margin-top:8px">
