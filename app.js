@@ -16,6 +16,8 @@ export const firebaseConfig = {
 
 const TOTAL_PAGES = 6;
 const MARKET_PAGE_SIZE = 30;
+const LOCAL_POSTS_KEY = "ayna_posts_fallback_v1";
+const DM_KEY = "ayna_dm_local_v15";
 const safeImport = (p) => import(p).catch(() => null);
 
 class AynaBookCore {
@@ -31,10 +33,18 @@ class AynaBookCore {
     this.recorder = null;
     this.chunks = [];
     this.liveStream = null;
+    this.dmState = JSON.parse(localStorage.getItem(DM_KEY) || "null") || { active: "demo", msgs: {} };
     this.mods = {};
   }
 
-  esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+
+  setPostStatus(msg) {
+    const el = document.getElementById("postStatus");
+    if (el) el.textContent = msg;
+  }
 
   applyFontScale(next) {
     this.fontScale = Math.max(0.85, Math.min(1.5, Number(next.toFixed(2))));
@@ -88,7 +98,9 @@ class AynaBookCore {
 
     this.bindUI();
     this.bindSwipe();
+    this.loadLocalPosts();
     this.subscribePosts();
+    this.renderDm();
     this.generateBulkMarket(5000);
     await this.loadModules();
     this.goToPage(0);
@@ -133,7 +145,7 @@ class AynaBookCore {
     document.getElementById("readPageBtn")?.addEventListener("click", readActive);
     document.getElementById("speakNowBtn")?.addEventListener("click", () => this.speak(`এখন সময় ${new Date().toLocaleTimeString("bn-BD")}`, true));
 
-    // Registration Avatar Upload
+    // Auth & Avatar
     document.getElementById("regAvatarInput")?.addEventListener("change", (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
@@ -187,7 +199,7 @@ class AynaBookCore {
     });
     document.getElementById("logoutBtn")?.addEventListener("click", () => this.authCtl.logout());
 
-    // Media Recording (Audio & Video) + Live Camera
+    // Media Recording + Live Preview
     const startRec = async (mode, btn) => {
       if (!this.recorder || this.recorder.state === "inactive") {
         const stream = await navigator.mediaDevices.getUserMedia(mode === "video" ? { video: true, audio: true } : { audio: true });
@@ -198,7 +210,7 @@ class AynaBookCore {
           const mime = mode === "video" ? "video/webm" : "audio/webm";
           this.recordedMedia = new File([new Blob(this.chunks, { type: mime })], `${mode}_${Date.now()}.webm`, { type: mime });
           stream.getTracks().forEach((t) => t.stop());
-          document.getElementById("mediaDraftStatus").textContent = `সংরক্ষিত: ${this.recordedMedia.name}`;
+          this.setPostStatus(`সংরক্ষিত: ${this.recordedMedia.name}`);
         };
         this.recorder.start();
         btn.textContent = "⏹️ বন্ধ";
@@ -225,44 +237,124 @@ class AynaBookCore {
       }
     });
 
+    // Publish with Storage + RTDB fallback to local feed
     document.getElementById("publishPostBtn")?.addEventListener("click", async () => {
       const text = (document.getElementById("postInput")?.value || "").trim();
       const file = document.getElementById("mediaFileInput")?.files?.[0] || this.recordedMedia;
-      if (!text && !file) return;
-      let mediaUrl = "", mediaType = "";
+      if (!text && !file) { this.setPostStatus("লেখা বা ফাইল দিন।"); return; }
+
+      let mediaUrl = "";
+      let mediaType = file?.type || "";
       if (file) {
-        mediaType = file.type || "application/octet-stream";
-        const ref = sRef(this.storage, `posts_media/${Date.now()}_${file.name}`);
-        await uploadBytesResumable(ref, file);
-        mediaUrl = await getDownloadURL(ref);
+        try {
+          this.setPostStatus("মিডিয়া আপলোড হচ্ছে...");
+          const ref = sRef(this.storage, `posts_media/${Date.now()}_${file.name || "media.webm"}`);
+          const task = uploadBytesResumable(ref, file);
+          await new Promise((res, rej) => task.on("state_changed", null, rej, res));
+          mediaUrl = await getDownloadURL(task.snapshot.ref);
+        } catch (err) {
+          mediaUrl = URL.createObjectURL(file);
+          this.setPostStatus(`Storage অনুমতি নেই (${err.code || err.message}) — লোকাল প্রিভিউ যুক্ত হয়েছে।`);
+        }
       }
+
       const ref = push(dbRef(this.db, "posts"));
-      await set(ref, {
-        postId: ref.key,
+      const post = {
+        postId: ref.key || String(Date.now()),
         authorName: this.authCtl.readProfile().name || "Member",
         text, mediaUrl, mediaType, createdAt: Date.now()
-      });
+      };
+
+      try {
+        await set(ref, post);
+        this.setPostStatus("পোস্ট প্রকাশিত হয়েছে।");
+      } catch (err) {
+        const prev = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || "[]");
+        localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify([post, ...prev].slice(0, 50)));
+        this.posts = [post, ...this.posts];
+        this.renderFeed();
+        this.setPostStatus(`RTDB অনুমতি নেই (${err.code || err.message}) — লোকাল ফিডে দেখানো হচ্ছে।`);
+      }
+
       document.getElementById("postInput").value = "";
       document.getElementById("mediaFileInput").value = "";
-      document.getElementById("mediaDraftStatus").textContent = "";
       this.recordedMedia = null;
       this.speak("পোস্ট প্রকাশিত হয়েছে", true);
     });
 
-    // Market controls
+    // DM
+    document.getElementById("dmSendBtn")?.addEventListener("click", () => {
+      const inp = document.getElementById("dmInput");
+      const txt = (inp?.value || "").trim();
+      if (!txt) return;
+      (this.dmState.msgs[this.dmState.active] ||= []).push({ by: this.authCtl.readProfile().name || "You", text: txt });
+      localStorage.setItem(DM_KEY, JSON.stringify(this.dmState));
+      inp.value = "";
+      this.renderDm();
+    });
+
+    // Market + Category Sheet
     document.getElementById("loadBulkMarketBtn")?.addEventListener("click", () => { this.generateBulkMarket(5000); this.renderMarket(); });
-    document.getElementById("marketCategorySelect")?.addEventListener("change", () => { this.marketPage = 0; this.renderMarket(); });
+    document.getElementById("marketCatSelect")?.addEventListener("change", () => { this.marketPage = 0; this.renderMarket(); });
     document.getElementById("marketSearch")?.addEventListener("input", () => { this.marketPage = 0; this.renderMarket(); });
     document.getElementById("marketPrevBtn")?.addEventListener("click", () => { this.marketPage = Math.max(0, this.marketPage - 1); this.renderMarket(); });
     document.getElementById("marketNextBtn")?.addEventListener("click", () => { this.marketPage += 1; this.renderMarket(); });
+    document.getElementById("openCategorySheetBtn")?.addEventListener("click", () => {
+      const cat = document.getElementById("marketCatSelect")?.value || "ALL";
+      const list = this.market.filter((i) => cat === "ALL" || i.category === cat);
+      const sheet = document.getElementById("marketCategorySheet");
+      const rows = list.slice(0, 100).map((i) =>
+        `<tr><td>${this.esc(i.id)}</td><td>${this.esc(i.name)}</td><td>${this.esc(i.category)}</td><td>${this.esc(i.price)}</td></tr>`
+      ).join("");
+      sheet.innerHTML = `
+        <div class="row" style="justify-content:space-between">
+          <strong>${this.esc(cat)} মূল্য তালিকা (${list.length}টি)</strong>
+          <button id="closeCatSheetBtn" type="button">বন্ধ</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>নাম</th><th>মার্কেট</th><th>মূল্য</th></tr></thead><tbody>${rows}</tbody></table>
+      `;
+      sheet.style.display = "block";
+      document.getElementById("closeCatSheetBtn")?.addEventListener("click", () => { sheet.style.display = "none"; });
+    });
 
-    // Real NOAA + USGS Alerts
+    // Radio/TV Stream
+    document.getElementById("playStreamBtn")?.addEventListener("click", () => {
+      const url = (document.getElementById("streamUrlInput")?.value || "").trim();
+      const player = document.getElementById("radioAudioPlayer");
+      if (!url || !player) return;
+      player.src = url;
+      player.play().catch(() => {});
+    });
+
+    // GPS Anomaly Monitor
+    document.getElementById("checkGpsBtn")?.addEventListener("click", () => {
+      const out = document.getElementById("gpsMonitorOut");
+      if (!navigator.geolocation) { out.textContent = "Geolocation সমর্থিত নয়।"; return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy, speed } = pos.coords;
+          const status = accuracy > 120 ? "HIGH_DRIFT_OR_JAMMING_SUSPECTED" : "NOMINAL";
+          out.textContent = JSON.stringify({ latitude, longitude, accuracy, speed, status }, null, 2);
+        },
+        (err) => { out.textContent = JSON.stringify({ error: err.message, status: "SIGNAL_LOST" }, null, 2); },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    // NOAA + USGS Alerts
     document.getElementById("fetchAlertsBtn")?.addEventListener("click", async () => {
       const mod = await safeImport("./ayna-alert-relay.js");
       const data = mod?.fetchNormalizedEarthAlerts ? await mod.fetchNormalizedEarthAlerts() : { error: "relay missing" };
       document.getElementById("alertsOut").textContent = JSON.stringify(data, null, 2);
       this.speak(`NOAA ${data.noaa?.length || 0} এবং USGS ${data.usgs?.length || 0} অ্যালার্ট`, true);
     });
+  }
+
+  renderDm() {
+    const box = document.getElementById("dmMessages");
+    if (!box) return;
+    const list = this.dmState.msgs[this.dmState.active] || [];
+    box.innerHTML = list.map((m) => `<div class="muted">${this.esc(m.by)}: ${this.esc(m.text)}</div>`).join("");
   }
 
   generateBulkMarket(count = 5000) {
@@ -276,18 +368,18 @@ class AynaBookCore {
   }
 
   renderMarket() {
-    const cat = document.getElementById("marketCategorySelect")?.value || "ALL";
+    const cat = document.getElementById("marketCatSelect")?.value || "ALL";
     const q = (document.getElementById("marketSearch")?.value || "").trim().toLowerCase();
     const filtered = this.market.filter((m) =>
       (cat === "ALL" || m.category === cat) &&
-      (!q || m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q))
+      (!q || m.name.toLowerCase().includes(q) || m.price.toLowerCase().includes(q))
     );
     const totalPages = Math.max(1, Math.ceil(filtered.length / MARKET_PAGE_SIZE));
     this.marketPage = Math.min(this.marketPage, totalPages - 1);
     const slice = filtered.slice(this.marketPage * MARKET_PAGE_SIZE, (this.marketPage + 1) * MARKET_PAGE_SIZE);
     document.getElementById("marketMeta").textContent = `মোট পণ্য: ${filtered.length} | Page ${this.marketPage + 1} / ${totalPages}`;
     document.getElementById("marketGrid").innerHTML = slice.map((m) =>
-      `<div class="card"><strong>${this.esc(m.name)}</strong><div>${this.esc(m.category)} • ${this.esc(m.price)}</div></div>`
+      `<div class="card"><strong>${this.esc(m.name)}</strong><div class="muted">${this.esc(m.category)} • ${this.esc(m.price)}</div></div>`
     ).join("");
   }
 
@@ -311,10 +403,16 @@ class AynaBookCore {
     }, { passive: true });
   }
 
+  loadLocalPosts() {
+    try { this.posts = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || "[]"); } catch { this.posts = []; }
+    this.renderFeed();
+  }
+
   subscribePosts() {
     onValue(query(dbRef(this.db, "posts"), limitToLast(25)), (snap) => {
       const val = snap.val() || {};
-      this.posts = Object.entries(val).map(([k, v]) => ({ ...v, postId: v?.postId || k })).reverse();
+      const remote = Object.entries(val).map(([k, v]) => ({ ...v, postId: v?.postId || k })).reverse();
+      if (remote.length) this.posts = remote;
       this.renderFeed();
     });
   }
