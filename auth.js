@@ -12,15 +12,15 @@ export const DEFAULT_AVATAR =
 
 export function formatAuthError(err) {
   const code = String(err?.code || err?.message || "");
-  if (code.includes("password-mismatch")) return "পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না।";
-  if (code.includes("invalid-email")) return "ইমেইল ঠিকানা সঠিক নয় (যেমন: name@gmail.com দিন)।";
-  if (code.includes("weak-password")) return "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
+  if (code.includes("password-mismatch")) return "পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না।";
+  if (code.includes("invalid-email")) return "ইমেইল ঠিকানা সঠিক নয় (যেমন: name@gmail.com দিন)।";
+  if (code.includes("weak-password")) return "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
   if (code.includes("email-already-in-use")) return "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। Login চাপুন।";
-  if (code.includes("too-many-requests")) return "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।";
+  if (code.includes("too-many-requests")) return "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।";
   if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
-    return "ইমেইল বা পাসওয়ার্ড মিলছে না।";
+    return "ইমেইল বা পাসওয়ার্ড মিলছে না।";
   }
-  return err?.message || "Authentication ব্যর্থ হয়েছে।";
+  return err?.message || "Authentication ব্যর্থ হয়েছে।";
 }
 
 export function initAuthController(app, onState) {
