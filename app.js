@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getDatabase, ref as dbRef, push, set, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+import { getDatabase, ref as dbRef, push, set, update, remove, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 import { DEFAULT_AVATAR, formatAuthError, initAuthController } from "./auth.js";
 
@@ -16,8 +16,8 @@ export const firebaseConfig = {
 
 const TOTAL_PAGES = 6;
 const MARKET_PAGE_SIZE = 30;
-const LOCAL_POSTS_KEY = "ayna_posts_fallback_v2";
-const DAILY_MARKET_KEY = "ayna_daily_market_v1";
+const LOCAL_POSTS_KEY = "ayna_posts_fallback_v3";
+const DAILY_MARKET_KEY = "ayna_daily_market_v2";
 const DM_KEY = "ayna_dm_local_v15";
 const safeImport = (p) => import(p).catch(() => null);
 
@@ -36,9 +36,10 @@ class AynaBookCore {
     this.chunks = [];
     this.liveStream = null;
     this.postingLock = false;
+    this.openComments = new Set();
     this.dmState = JSON.parse(localStorage.getItem(DM_KEY) || "null") || { active: "demo", msgs: {} };
     this.mods = {};
-    this.manifestAudit = null;
+    this.manifestStatus = "optional-skipped";
   }
 
   esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
@@ -48,13 +49,6 @@ class AynaBookCore {
   setPostStatus(msg) {
     const el = document.getElementById("postStatus");
     if (el) el.textContent = msg;
-  }
-
-  applyFontScale(next) {
-    this.fontScale = Math.max(0.85, Math.min(1.5, Number(next.toFixed(2))));
-    document.documentElement.style.setProperty("--font-scale", String(this.fontScale));
-    localStorage.setItem("ayna_font_scale", String(this.fontScale));
-    this.speak(`লেখার সাইজ ${Math.round(this.fontScale * 100)} শতাংশ`, true);
   }
 
   speak(text, force = false) {
@@ -67,7 +61,7 @@ class AynaBookCore {
       try {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(clean.slice(0, 800));
-        u.lang = document.getElementById("langSelect")?.value || "bn-BD";
+        u.lang = "bn-BD";
         speechSynthesis.speak(u);
       } catch (_) {}
     }
@@ -78,16 +72,9 @@ class AynaBookCore {
     const track = document.getElementById("pagesTrack");
     const pages = [...document.querySelectorAll("#pagesTrack > .page")];
     const btns = [...document.querySelectorAll("#bottomDock button")];
-    if (track) {
-      track.classList.remove("dragging");
-      track.style.transform = `translateX(-${this.page * (100 / TOTAL_PAGES)}%)`;
-    }
+    if (track) track.style.transform = `translateX(-${this.page * (100 / TOTAL_PAGES)}%)`;
     btns.forEach((b, i) => b.classList.toggle("active", i === this.page));
-    const active = pages[this.page];
-    if (active) {
-      active.scrollTop = 0;
-      this.speak(`${active.dataset.title || ""} পেজ`, false);
-    }
+    if (pages[this.page]) pages[this.page].scrollTop = 0;
   }
 
   async boot() {
@@ -95,25 +82,21 @@ class AynaBookCore {
     this.app = initializeApp(firebaseConfig);
     this.db = getDatabase(this.app);
     this.storage = getStorage(this.app);
-
     this.authCtl = initAuthController(this.app, (u) => {
       const p = this.authCtl.readProfile();
       this.draftAvatar = p.avatar || DEFAULT_AVATAR;
-      const av = document.getElementById("drawerAvatarPreview");
-      if (av) av.src = this.draftAvatar;
       document.getElementById("currentUserName").textContent = p.name || u?.email || "Member";
       document.getElementById("authStatusText").textContent = u ? (u.isAnonymous ? "Guest" : u.email) : "Signed out";
     });
 
     this.bindUI();
+    this.bindFeedActions();
     this.bindSwipe();
     this.loadLocalPosts();
     this.subscribePosts();
     this.renderDm();
-    await this.syncDailyMarket();
-    setInterval(() => { this.syncDailyMarket(); }, 24 * 60 * 60 * 1000);
+    await this.syncDailyMarket(false);
     await this.loadModules();
-    await this.loadManifestModules();
     this.renderAudit();
     this.goToPage(0);
   }
@@ -128,26 +111,6 @@ class AynaBookCore {
     names.forEach((n, i) => { this.mods[n] = Boolean(res[i]); });
   }
 
-  async loadManifestModules() {
-    try {
-      const res = await fetch("./modules-manifest.json", { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const manifest = await res.json();
-      const jsFiles = (manifest.files || []).filter((f) => f.ext === ".js" && !/app\.js$|auth\.js$/.test(f.path));
-      const settled = await Promise.allSettled(jsFiles.map((f) => import(f.path)));
-      const loaded = settled.filter((s) => s.status === "fulfilled").length;
-      const failed = jsFiles.filter((_, i) => settled[i].status === "rejected").map((f) => f.path);
-      this.manifestAudit = {
-        manifestTotal: manifest.count,
-        jsChecked: jsFiles.length,
-        jsLoaded: loaded,
-        jsFailedSample: failed.slice(0, 25)
-      };
-    } catch (err) {
-      this.manifestAudit = { error: err.message };
-    }
-  }
-
   renderAudit() {
     const out = document.getElementById("moduleAuditOut");
     if (!out) return;
@@ -156,93 +119,41 @@ class AynaBookCore {
       hasNativeClockBridge: Boolean(window.AynaClockBridge),
       marketCount: this.market.length,
       marketSource: this.marketSource,
-      coreModules: this.mods,
-      manifestAudit: this.manifestAudit
+      manifest: this.manifestStatus,
+      coreModules: this.mods
     }, null, 2);
+  }
+
+  toDataUrlSafe(file) {
+    return new Promise((resolve) => {
+      if (!file || file.size > 6 * 1024 * 1024) return resolve("");
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ""));
+      r.onerror = () => resolve("");
+      r.readAsDataURL(file);
+    });
   }
 
   bindUI() {
     const drawer = document.getElementById("settingsDrawer");
     document.getElementById("menuBarBtn")?.addEventListener("click", () => drawer?.classList.toggle("open"));
     document.getElementById("closeDrawerBtn")?.addEventListener("click", () => drawer?.classList.remove("open"));
-    document.getElementById("scrollTopBtn")?.addEventListener("click", () => {
-      const pages = [...document.querySelectorAll("#pagesTrack > .page")];
-      if (pages[this.page]) pages[this.page].scrollTop = 0;
-      drawer?.classList.remove("open");
-    });
+    document.querySelectorAll("#bottomDock button").forEach((b) => b.addEventListener("click", () => this.goToPage(Number(b.dataset.page))));
 
-    document.querySelectorAll("#bottomDock button").forEach((b) =>
-      b.addEventListener("click", () => this.goToPage(Number(b.dataset.page)))
-    );
-
-    document.getElementById("fontSmallerBtn")?.addEventListener("click", () => this.applyFontScale(this.fontScale - 0.1));
-    document.getElementById("fontResetBtn")?.addEventListener("click", () => this.applyFontScale(1));
-    document.getElementById("fontLargerBtn")?.addEventListener("click", () => this.applyFontScale(this.fontScale + 0.1));
-
-    document.getElementById("blindReaderBtn")?.addEventListener("click", (e) => {
-      this.blindReader = !this.blindReader;
-      e.currentTarget.textContent = this.blindReader ? "অন্ধ রিডার: ON" : "অন্ধ রিডার: OFF";
-      this.speak(this.blindReader ? "অন্ধ রিডার চালু" : "অন্ধ রিডার বন্ধ", true);
-    });
-    const readActive = () => this.speak(document.querySelectorAll("#pagesTrack > .page")[this.page]?.innerText || "", true);
-    document.getElementById("readScreenBtn")?.addEventListener("click", readActive);
-    document.getElementById("readPageBtn")?.addEventListener("click", readActive);
-    document.getElementById("speakNowBtn")?.addEventListener("click", () => {
-      const msg = `এখন সময় ${new Date().toLocaleTimeString("bn-BD")}`;
-      this.speak(msg, true);
-      window.AynaClockBridge?.speakNow?.(msg);
-    });
-
-    document.getElementById("regAvatarInput")?.addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        this.draftAvatar = String(r.result || DEFAULT_AVATAR);
-        const av = document.getElementById("drawerAvatarPreview");
-        if (av) av.src = this.draftAvatar;
-      };
-      r.readAsDataURL(f);
-    });
+    document.getElementById("fontSmallerBtn")?.addEventListener("click", () => { this.fontScale = Math.max(0.85, this.fontScale - 0.1); document.documentElement.style.setProperty("--font-scale", String(this.fontScale)); });
+    document.getElementById("fontResetBtn")?.addEventListener("click", () => { this.fontScale = 1; document.documentElement.style.setProperty("--font-scale", "1"); });
+    document.getElementById("fontLargerBtn")?.addEventListener("click", () => { this.fontScale = Math.min(1.5, this.fontScale + 0.1); document.documentElement.style.setProperty("--font-scale", String(this.fontScale)); });
+    document.getElementById("blindReaderBtn")?.addEventListener("click", (e) => { this.blindReader = !this.blindReader; e.currentTarget.textContent = this.blindReader ? "অন্ধ রিডার: ON" : "অন্ধ রিডার: OFF"; });
+    document.getElementById("readScreenBtn")?.addEventListener("click", () => this.speak(document.querySelectorAll("#pagesTrack > .page")[this.page]?.innerText || "", true));
+    document.getElementById("speakNowBtn")?.addEventListener("click", () => this.speak(`এখন সময় ${new Date().toLocaleTimeString("bn-BD")}`, true));
 
     document.getElementById("drawerSaveProfileBtn")?.addEventListener("click", async () => {
-      await this.authCtl.saveProfile({
-        name: document.getElementById("drawerProfileName")?.value.trim() || "",
-        phone: document.getElementById("drawerPhone")?.value.trim() || "",
-        avatar: this.draftAvatar
-      });
+      await this.authCtl.saveProfile({ name: document.getElementById("drawerProfileName")?.value.trim() || "", phone: document.getElementById("drawerPhone")?.value.trim() || "", avatar: this.draftAvatar });
       this.speak("প্রোফাইল সেভ হয়েছে", true);
     });
-
-    document.getElementById("registerBtn")?.addEventListener("click", async () => {
-      try {
-        await this.authCtl.register({
-          email: document.getElementById("regEmail")?.value.trim() || "",
-          password: document.getElementById("regPass")?.value || "",
-          confirmPassword: document.getElementById("regConfirm")?.value || "",
-          name: document.getElementById("drawerProfileName")?.value.trim() || "",
-          phone: document.getElementById("drawerPhone")?.value.trim() || "",
-          avatar: this.draftAvatar
-        });
-        this.speak("রেজিস্ট্রেশন সফল", true);
-      } catch (err) { this.speak(formatAuthError(err), true); }
-    });
-
     document.getElementById("loginBtn")?.addEventListener("click", async () => {
-      try {
-        await this.authCtl.login(
-          document.getElementById("loginEmail")?.value.trim() || "",
-          document.getElementById("loginPass")?.value || ""
-        );
-        this.speak("লগইন সফল", true);
-      } catch (err) { this.speak(formatAuthError(err), true); }
-    });
-
-    document.getElementById("forgotBtn")?.addEventListener("click", async () => {
-      try {
-        await this.authCtl.resetPassword(document.getElementById("loginEmail")?.value.trim() || "");
-        this.speak("রিসেট লিংক পাঠানো হয়েছে", true);
-      } catch (err) { this.speak(formatAuthError(err), true); }
+      try { await this.authCtl.login(document.getElementById("loginEmail")?.value.trim() || "", document.getElementById("loginPass")?.value || ""); }
+      catch (err) { this.speak(formatAuthError(err), true); }
     });
     document.getElementById("logoutBtn")?.addEventListener("click", () => this.authCtl.logout());
 
@@ -297,15 +208,15 @@ class AynaBookCore {
 
         let mediaUrl = "", mediaType = file?.type || "";
         if (file) {
-          this.setPostStatus("মিডিয়া আপলোড হচ্ছে...");
+          this.setPostStatus(`${file.name || "মিডিয়া"} আপলোড হচ্ছে...`);
           try {
             const ref = sRef(this.storage, `posts_media/${Date.now()}_${file.name || "media.webm"}`);
             const task = uploadBytesResumable(ref, file);
             await new Promise((res, rej) => task.on("state_changed", null, rej, res));
             mediaUrl = await getDownloadURL(task.snapshot.ref);
           } catch (err) {
-            mediaUrl = URL.createObjectURL(file);
-            this.setPostStatus(`Storage ব্লক (${err.code || err.message}) — লোকাল প্রিভিউ যুক্ত হয়েছে।`);
+            mediaUrl = (await this.toDataUrlSafe(file)) || URL.createObjectURL(file);
+            this.setPostStatus(`Storage ব্লক (${err.code || err.message}) — লোকাল মিডিয়া যুক্ত হয়েছে।`);
           }
         }
 
@@ -313,28 +224,25 @@ class AynaBookCore {
         const post = {
           postId: ref.key || String(Date.now()),
           authorName: this.authCtl.readProfile().name || "Member",
-          text, mediaUrl, mediaType, createdAt: Date.now()
+          text, mediaUrl, mediaType,
+          likes: 0, reactions: { "👍": 0, "❤️": 0, "😂": 0, "😮": 0 },
+          comments: [], shares: 0, createdAt: Date.now()
         };
 
         try {
           await set(ref, post);
           this.setPostStatus("পোস্ট প্রকাশিত হয়েছে।");
         } catch (err) {
-          const prev = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || "[]");
-          const next = [post, ...prev].slice(0, 60);
-          localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(next));
-          this.posts = next;
+          this.posts = [post, ...this.posts].slice(0, 60);
+          localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(this.posts));
           this.renderFeed();
-          this.setPostStatus(`RTDB অনুমতি নেই (${err.code || err.message}) — লোকাল ফিডে পোস্ট যুক্ত হয়েছে।`);
+          this.setPostStatus(`RTDB ব্লক (${err.code || err.message}) — লোকাল ফিডে সংরক্ষিত।`);
         }
 
         if (textarea) textarea.value = "";
         if (fileInput) fileInput.value = "";
         this.recordedMedia = null;
-        this.speak("পোস্ট প্রকাশিত হয়েছে", true);
-      } finally {
-        this.postingLock = false;
-      }
+      } finally { this.postingLock = false; }
     });
 
     document.getElementById("dmSendBtn")?.addEventListener("click", () => {
@@ -347,7 +255,7 @@ class AynaBookCore {
       this.renderDm();
     });
 
-    document.getElementById("loadBulkMarketBtn")?.addEventListener("click", () => { this.syncDailyMarket(); });
+    document.getElementById("loadBulkMarketBtn")?.addEventListener("click", () => this.syncDailyMarket(true));
     document.getElementById("marketCatSelect")?.addEventListener("change", () => { this.marketPage = 0; this.renderMarket(); });
     document.getElementById("marketSearch")?.addEventListener("input", () => { this.marketPage = 0; this.renderMarket(); });
     document.getElementById("marketPrevBtn")?.addEventListener("click", () => { this.marketPage = Math.max(0, this.marketPage - 1); this.renderMarket(); });
@@ -356,86 +264,129 @@ class AynaBookCore {
       const cat = document.getElementById("marketCatSelect")?.value || "ALL";
       const list = this.market.filter((i) => cat === "ALL" || i.category === cat);
       const sheet = document.getElementById("marketCategorySheet");
-      const rows = list.slice(0, 100).map((i) =>
-        `<tr><td>${this.esc(i.id)}</td><td>${this.esc(i.name)}</td><td>${this.esc(i.category)}</td><td>${this.esc(i.price)}</td></tr>`
-      ).join("");
-      sheet.innerHTML = `
-        <div class="row" style="justify-content:space-between">
-          <strong>${this.esc(cat)} মূল্য তালিকা (${list.length}টি)</strong>
-          <button id="closeCatSheetBtn" type="button">বন্ধ</button>
-        </div>
-        <table><thead><tr><th>ID</th><th>নাম</th><th>মার্কেট</th><th>মূল্য</th></tr></thead><tbody>${rows}</tbody></table>
-      `;
+      const rows = list.slice(0, 100).map((i) => `<tr><td>${this.esc(i.id)}</td><td>${this.esc(i.name)}</td><td>${this.esc(i.category)}</td><td>${this.esc(i.price)}</td></tr>`).join("");
+      sheet.innerHTML = `<div class="post-head"><strong>${this.esc(cat)} (${list.length})</strong><button type="button" onclick="this.parentElement.parentElement.style.display='none'">বন্ধ</button></div><table><thead><tr><th>ID</th><th>নাম</th><th>মার্কেট</th><th>মূল্য</th></tr></thead><tbody>${rows}</tbody></table>`;
       sheet.style.display = "block";
-      document.getElementById("closeCatSheetBtn")?.addEventListener("click", () => { sheet.style.display = "none"; });
     });
 
     document.getElementById("playStreamBtn")?.addEventListener("click", () => {
-      const url = (document.getElementById("streamUrlInput")?.value || "").trim();
       const player = document.getElementById("radioAudioPlayer");
-      if (!url || !player) return;
-      player.src = url;
-      player.play().catch(() => {});
+      const url = (document.getElementById("streamUrlInput")?.value || "").trim();
+      if (url && player) { player.src = url; player.play().catch(() => {}); }
     });
-
     document.getElementById("checkGpsBtn")?.addEventListener("click", () => {
       const out = document.getElementById("gpsMonitorOut");
-      if (!navigator.geolocation) { out.textContent = "Geolocation সমর্থিত নয়।"; return; }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude, accuracy, speed } = pos.coords;
-          const status = accuracy > 120 ? "HIGH_DRIFT_OR_JAMMING_SUSPECTED" : "NOMINAL";
-          out.textContent = JSON.stringify({ latitude, longitude, accuracy, speed, status }, null, 2);
-        },
-        (err) => { out.textContent = JSON.stringify({ error: err.message, status: "SIGNAL_LOST" }, null, 2); },
-        { enableHighAccuracy: true, timeout: 8000 }
+      navigator.geolocation?.getCurrentPosition(
+        (pos) => { out.textContent = JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy }, null, 2); },
+        (err) => { out.textContent = JSON.stringify({ error: err.message }, null, 2); }
       );
     });
-
     document.getElementById("fetchAlertsBtn")?.addEventListener("click", async () => {
       const mod = await safeImport("./ayna-alert-relay.js");
       const data = mod?.fetchNormalizedEarthAlerts ? await mod.fetchNormalizedEarthAlerts() : { error: "relay missing" };
       document.getElementById("alertsOut").textContent = JSON.stringify(data, null, 2);
-      this.speak(`NOAA ${data.noaa?.length || 0} এবং USGS ${data.usgs?.length || 0} অ্যালার্ট`, true);
     });
   }
 
-  async syncDailyMarket() {
+  bindFeedActions() {
+    const feed = document.getElementById("feedList");
+    if (!feed) return;
+    feed.addEventListener("click", async (e) => {
+      const card = e.target.closest("article[data-id]");
+      if (!card) return;
+      const id = card.dataset.id;
+      const post = this.posts.find((p) => String(p.postId) === id);
+      if (!post) return;
+
+      if (e.target.closest(".dots3-btn")) {
+        document.querySelectorAll(".dots3-menu.open").forEach((m) => { if (m !== card.querySelector(".dots3-menu")) m.classList.remove("open"); });
+        card.querySelector(".dots3-menu")?.classList.toggle("open");
+        return;
+      }
+      if (e.target.matches("[data-act='edit']")) {
+        const nextText = prompt("পোস্ট সংশোধন করুন:", post.text || "");
+        if (nextText === null) return;
+        post.text = nextText;
+        await this.persistPostUpdate(post);
+      } else if (e.target.matches("[data-act='delete']")) {
+        this.posts = this.posts.filter((p) => String(p.postId) !== id);
+        localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(this.posts));
+        remove(dbRef(this.db, `posts/${id}`)).catch(() => {});
+        this.renderFeed();
+      } else if (e.target.matches("[data-act='like']")) {
+        post.likes = (post.likes || 0) + 1;
+        await this.persistPostUpdate(post);
+      } else if (e.target.matches("[data-act='react']")) {
+        const em = e.target.dataset.em || "👍";
+        post.reactions = { ...(post.reactions || {}), [em]: ((post.reactions || {})[em] || 0) + 1 };
+        await this.persistPostUpdate(post);
+      } else if (e.target.matches("[data-act='comment-toggle']")) {
+        if (this.openComments.has(id)) this.openComments.delete(id); else this.openComments.add(id);
+        this.renderFeed();
+      } else if (e.target.matches("[data-act='comment-add']")) {
+        const inp = card.querySelector(".comment-input");
+        const txt = (inp?.value || "").trim();
+        if (!txt) return;
+        post.comments = [...(post.comments || []), { by: this.authCtl.readProfile().name || "Member", text: txt }];
+        await this.persistPostUpdate(post);
+      } else if (e.target.matches("[data-act='share']")) {
+        post.shares = (post.shares || 0) + 1;
+        navigator.clipboard?.writeText(post.mediaUrl || post.text || location.href).catch(() => {});
+        await this.persistPostUpdate(post);
+      }
+    });
+  }
+
+  async persistPostUpdate(post) {
+    localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(this.posts));
+    update(dbRef(this.db, `posts/${post.postId}`), {
+      text: post.text, likes: post.likes || 0, reactions: post.reactions || {}, comments: post.comments || [], shares: post.shares || 0
+    }).catch(() => {});
+    this.renderFeed();
+  }
+
+  async syncDailyMarket(includeBulk5000 = false) {
     const today = new Date().toISOString().slice(0, 10);
+    let liveItems = [];
     try {
       const res = await fetch(`./products.json?day=${today}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        const items = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
-        if (items.length) {
-          this.market = items;
-          this.marketSource = `live:${today}`;
-          localStorage.setItem(DAILY_MARKET_KEY, JSON.stringify({ date: today, items }));
-          this.renderMarket();
-          this.renderAudit();
-          return;
-        }
+        liveItems = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
       }
     } catch (_) {}
 
-    const cached = JSON.parse(localStorage.getItem(DAILY_MARKET_KEY) || "null");
-    if (cached?.items?.length) {
-      this.market = cached.items;
-      this.marketSource = `cache:${cached.date || today}`;
-      this.renderMarket();
-      this.renderAudit();
-      return;
-    }
-
     const cats = ["Agriculture", "Construction", "Grocery", "Fish", "Gold", "EV", "Medicine"];
-    this.market = Array.from({ length: 5000 }, (_, i) => {
+    const bulk5000 = Array.from({ length: 5000 }, (_, i) => {
       const category = cats[i % cats.length];
       return { id: `mk-${i + 1}`, name: `${category} Item #${i + 1}`, category, price: `${150 + (i % 900) * 10} BDT`, updatedDate: today };
     });
-    this.marketSource = `local-seed:${today}`;
+
+    if (includeBulk5000) {
+      this.market = [...liveItems, ...bulk5000];
+      this.marketSource = `live+5000:${today}`;
+    } else if (liveItems.length) {
+      this.market = liveItems;
+      this.marketSource = `live:${today}`;
+    } else {
+      const cached = JSON.parse(localStorage.getItem(DAILY_MARKET_KEY) || "null");
+      this.market = cached?.items?.length ? cached.items : bulk5000;
+      this.marketSource = cached?.items?.length ? `cache:${cached.date}` : `local-5000:${today}`;
+    }
     localStorage.setItem(DAILY_MARKET_KEY, JSON.stringify({ date: today, items: this.market }));
     this.renderMarket();
     this.renderAudit();
+  }
+
+  renderMarket() {
+    const cat = document.getElementById("marketCatSelect")?.value || "ALL";
+    const q = (document.getElementById("marketSearch")?.value || "").trim().toLowerCase();
+    const filtered = this.market.filter((m) => (cat === "ALL" || m.category === cat) && (!q || m.name.toLowerCase().includes(q) || String(m.price || "").toLowerCase().includes(q)));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / MARKET_PAGE_SIZE));
+    this.marketPage = Math.min(this.marketPage, totalPages - 1);
+    const slice = filtered.slice(this.marketPage * MARKET_PAGE_SIZE, (this.marketPage + 1) * MARKET_PAGE_SIZE);
+    document.getElementById("marketMeta").textContent = `মোট পণ্য: ${filtered.length} | Page ${this.marketPage + 1} / ${totalPages} | ${this.marketSource}`;
+    document.getElementById("marketGrid").innerHTML = slice.map((m) => `<div class="card"><strong>${this.esc(m.name)}</strong><div class="muted">${this.esc(m.category)} • ${this.esc(m.price)}</div></div>`).join("");
   }
 
   renderDm() {
@@ -445,40 +396,13 @@ class AynaBookCore {
     box.innerHTML = list.map((m) => `<div class="muted">${this.esc(m.by)}: ${this.esc(m.text)}</div>`).join("");
   }
 
-  renderMarket() {
-    const cat = document.getElementById("marketCatSelect")?.value || "ALL";
-    const q = (document.getElementById("marketSearch")?.value || "").trim().toLowerCase();
-    const filtered = this.market.filter((m) =>
-      (cat === "ALL" || m.category === cat) &&
-      (!q || m.name.toLowerCase().includes(q) || String(m.price || "").toLowerCase().includes(q))
-    );
-    const totalPages = Math.max(1, Math.ceil(filtered.length / MARKET_PAGE_SIZE));
-    this.marketPage = Math.min(this.marketPage, totalPages - 1);
-    const slice = filtered.slice(this.marketPage * MARKET_PAGE_SIZE, (this.marketPage + 1) * MARKET_PAGE_SIZE);
-    document.getElementById("marketMeta").textContent = `মোট পণ্য: ${filtered.length} | Page ${this.marketPage + 1} / ${totalPages} | ${this.marketSource}`;
-    document.getElementById("marketGrid").innerHTML = slice.map((m) =>
-      `<div class="card"><strong>${this.esc(m.name)}</strong><div class="muted">${this.esc(m.category)} • ${this.esc(m.price)}</div></div>`
-    ).join("");
-  }
-
   bindSwipe() {
     const stage = document.getElementById("stage");
     if (!stage) return;
     let sx = 0, sy = 0, axis = null;
-    stage.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1 || e.target.closest("input,textarea,select,video,audio")) return;
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; axis = null;
-    }, { passive: true });
-    stage.addEventListener("touchmove", (e) => {
-      if (e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
-      if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) axis = Math.abs(dx) > Math.abs(dy) * 1.4 ? "x" : "y";
-      if (axis === "x") e.preventDefault();
-    }, { passive: false });
-    stage.addEventListener("touchend", (e) => {
-      const dx = (e.changedTouches[0]?.clientX ?? sx) - sx;
-      if (axis === "x" && Math.abs(dx) > 65) this.goToPage(this.page + (dx < 0 ? 1 : -1));
-    }, { passive: true });
+    stage.addEventListener("touchstart", (e) => { if (e.touches.length === 1 && !e.target.closest("input,textarea,select,video,audio,.dots3-menu")) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; axis = null; } }, { passive: true });
+    stage.addEventListener("touchmove", (e) => { if (e.touches.length === 1) { const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy; if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) axis = Math.abs(dx) > Math.abs(dy) * 1.4 ? "x" : "y"; if (axis === "x") e.preventDefault(); } }, { passive: false });
+    stage.addEventListener("touchend", (e) => { const dx = (e.changedTouches[0]?.clientX ?? sx) - sx; if (axis === "x" && Math.abs(dx) > 65) this.goToPage(this.page + (dx < 0 ? 1 : -1)); }, { passive: true });
   }
 
   loadLocalPosts() {
@@ -487,13 +411,10 @@ class AynaBookCore {
   }
 
   subscribePosts() {
-    onValue(query(dbRef(this.db, "posts"), limitToLast(25)), (snap) => {
+    onValue(query(dbRef(this.db, "posts"), limitToLast(30)), (snap) => {
       const val = snap.val() || {};
       const remote = Object.entries(val).map(([k, v]) => ({ ...v, postId: v?.postId || k })).reverse();
-      if (remote.length) {
-        this.posts = remote;
-        this.renderFeed();
-      }
+      if (remote.length) { this.posts = remote; this.renderFeed(); }
     }, () => {});
   }
 
@@ -501,14 +422,47 @@ class AynaBookCore {
     const el = document.getElementById("feedList");
     if (!el) return;
     el.innerHTML = this.posts.map((p) => {
+      const id = this.esc(p.postId);
       const media = p.mediaUrl
         ? (p.mediaType?.startsWith("video/")
-            ? `<video controls src="${this.esc(p.mediaUrl)}"></video>`
+            ? `<video controls preload="metadata" src="${this.esc(p.mediaUrl)}" onerror="this.outerHTML='<div class=muted>ভিডিও লোড হয়নি — পুনরায় আপলোড/Storage রুলস চেক করুন।</div>'"></video>`
             : p.mediaType?.startsWith("audio/")
-              ? `<audio controls src="${this.esc(p.mediaUrl)}"></audio>`
+              ? `<audio controls preload="metadata" src="${this.esc(p.mediaUrl)}"></audio>`
               : `<img src="${this.esc(p.mediaUrl)}" alt="" style="width:100%;border-radius:12px;margin-top:8px" />`)
         : "";
-      return `<article class="card"><strong>${this.esc(p.authorName || "Member")}</strong><p style="white-space:pre-line">${this.esc(p.text || "")}</p>${media}</article>`;
+      const r = p.reactions || {};
+      const comments = (p.comments || []).map((c) => `<div class="muted"><strong>${this.esc(c.by)}:</strong> ${this.esc(c.text)}</div>`).join("");
+      const showC = this.openComments.has(String(p.postId));
+      return `
+        <article class="card" data-id="${id}">
+          <div class="post-head">
+            <strong>${this.esc(p.authorName || "Member")}</strong>
+            <button type="button" class="dots3-btn" aria-label="পোস্ট অপশন">⋮</button>
+          </div>
+          <div class="dots3-menu">
+            <button type="button" data-act="edit">✏️ Edit / সংশোধন</button>
+            <button type="button" data-act="delete">🗑️ Delete / মুছুন</button>
+          </div>
+          <p style="white-space:pre-line;margin:8px 0 0">${this.esc(p.text || "")}</p>
+          ${media}
+          <div class="emoji-row">
+            ${["👍","❤️","😂","😮"].map((em) => `<button type="button" data-act="react" data-em="${em}">${em} ${r[em] || 0}</button>`).join("")}
+          </div>
+          <div class="react-bar">
+            <button type="button" data-act="like">Like (${p.likes || 0})</button>
+            <button type="button" data-act="react" data-em="❤️">React</button>
+            <button type="button" data-act="comment-toggle">Comment (${(p.comments || []).length})</button>
+            <button type="button" data-act="share">Share (${p.shares || 0})</button>
+          </div>
+          <div class="comment-box" style="display:${showC ? "block" : "none"}">
+            ${comments}
+            <div class="row" style="margin-top:6px">
+              <input class="comment-input" style="flex:1" placeholder="কমেন্ট লিখুন..." />
+              <button type="button" class="gold" data-act="comment-add">দিন</button>
+            </div>
+          </div>
+        </article>
+      `;
     }).join("");
   }
 }
