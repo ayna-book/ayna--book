@@ -1,387 +1,190 @@
-/* AYNA BOOK — Clean 1px Outer Shell, Zero Nested Borders, Full-Width Mobile */
 :root {
-  --bg-0: #050505;
-  --bg-1: #0b0e14;
-  --bg-2: #121722;
-  --gold-hi: #fff0a8;
-  --gold-24k: #ffd700;
-  --gold-mid: #c89b24;
-  --gold-lo: #6b4e09;
-  --cyan: #00d9ff;
-  --ink: #ffffff;
-  --muted: #b8c0cc;
-  --border-1px: 1px solid rgba(255, 215, 0, 0.35);
-  --radius-shell: 14px;
-  --radius-btn: 10px;
+  --bg: #070b16;
+  --card: #10172a;
+  --gold: #f5c400;
+  --gold-dark: #9e6b00;
+  --txt: #f8fafc;
+  --muted: #94a3b8;
+  --radius: 16px;
 }
 
-* {
-  box-sizing: border-box;
+body.light-mode {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --txt: #0f172a;
+  --muted: #475569;
 }
 
-html,
-body {
+* { box-sizing: border-box; }
+
+html, body {
   margin: 0;
   padding: 0;
-  min-height: 100dvh;
-  background: var(--bg-0);
-  color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
-  line-height: 1.5;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
-  overscroll-behavior: contain;
-  touch-action: pan-x pan-y;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* শুধু বাইরের মূল শেল ১px বর্ডার; ভেতরের কন্টেইনারে বর্ডার নেই */
-.ayna-shell,
-.container {
-  width: min(1260px, 100%);
-  margin: 0 auto;
-  border: var(--border-1px);
-  padding-bottom: 78px;
-}
-
-.panel-3d,
-.post-card-3d,
-.feature-box-3d,
-.section-flat,
-.ayna-panel,
-.ayna-card {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 10px 0;
-}
-
-/* হেডার: এক লাইনে, ওভারল্যাপ ছাড়া */
-.topbar,
-.ayna-topbar {
+.ayna-header {
   position: sticky;
   top: 0;
-  z-index: 70;
-  min-height: 60px;
-  padding: 8px 12px;
-  background: rgba(5, 5, 5, 0.96);
-  border-bottom: var(--border-1px);
-  backdrop-filter: blur(10px);
-}
-
-.topbar-inner {
+  z-index: 50;
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-}
-
-.brand-cluster {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.ayna-3d-title,
-.ayna-brand {
-  margin: 0;
-  font-size: clamp(1rem, 4vw, 1.75rem);
-  font-weight: 900;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--ink);
-  text-shadow: 0 2px 0 #5b5b66, 0 0 12px rgba(255, 215, 0, 0.22);
-}
-
-/* 3D বাটন (ভেতরে অতিরিক্ত বর্ডার নেই) */
-.btn-3d,
-.btn,
-.ayna-menu-btn,
-.ayna-uniform-btn {
-  min-height: 42px;
-  padding: 8px 12px;
-  border-radius: var(--radius-btn);
-  border: var(--border-1px);
-  background: var(--bg-2);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: 0 4px 0 var(--gold-lo);
-  transition: transform 0.1s ease;
-}
-
-.btn-3d:active,
-.btn:active,
-.ayna-menu-btn:active,
-.ayna-uniform-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--gold-lo);
-}
-
-.btn-gold-3d,
-.btn-gold,
-.ayna-menu-btn {
-  background: linear-gradient(180deg, var(--gold-hi), var(--gold-24k), var(--gold-mid));
-  color: #050505;
-  border-color: #fff5c0;
-}
-
-.btn-cyan-3d,
-.btn-cyan {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  background: rgba(0, 217, 255, 0.08);
-}
-
-.mini-3d-btn {
-  min-height: 38px;
-  padding: 6px 10px;
-  font-size: 0.82rem;
-}
-
-/* ৬০x৬০ সোনালী 3D টাইল গ্রিড */
-.feature-grid,
-.tile-grid,
-.ayna-gold-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
   gap: 10px;
-}
-
-.tile-60,
-.ayna-gold-tile {
-  padding: 10px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #161b26, #090b10);
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  text-align: center;
-}
-
-.sq-60,
-.ayna-sq-60 {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, var(--gold-hi), var(--gold-24k), var(--gold-mid));
-  color: #050505;
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-  font-weight: 900;
-  box-shadow: 0 5px 0 var(--gold-lo);
-}
-
-/* সোয়াইপ পেজার (ক্লিপ ছাড়া) */
-.big-swipe-pager {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 6px;
-  align-items: center;
-  margin: 10px 0;
-}
-
-.big-swipe-pager > * {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* চিপ ও ফর্ম */
-.chip-row,
-.row-flex,
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.section-head {
-  justify-content: space-between;
-}
-
-.chip {
-  min-height: 38px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: var(--border-1px);
-  background: var(--bg-1);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.chip.active {
-  background: var(--gold-24k);
-  color: #050505;
-}
-
-input,
-select,
-textarea {
-  width: 100%;
   padding: 10px 12px;
-  border-radius: var(--radius-btn);
-  border: var(--border-1px);
-  background: #030406;
-  color: var(--ink);
-  font: inherit;
+  background: var(--card);
+  border-bottom: 2px solid var(--gold-dark);
 }
 
-.muted,
-.small {
-  color: var(--muted);
-  font-size: 0.84rem;
-}
+.hdr-left { display: flex; align-items: center; gap: 10px; }
 
-.badge-3d {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: var(--border-1px);
-  color: var(--gold-24k);
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
-/* ড্রয়ার */
-.drawer-backdrop,
-.ayna-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 85;
-  background: rgba(0, 0, 0, 0.65);
-  display: none;
-}
-
-.drawer-backdrop.open,
-.ayna-drawer-backdrop.open {
-  display: block;
-}
-
-.drawer,
-.ayna-drawer {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 95;
-  width: min(275px, 82vw);
-  background: var(--bg-1);
-  border-right: var(--border-1px);
-  padding: 14px;
+.dot4-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(145deg, #ffe066, var(--gold-dark));
   display: grid;
-  align-content: start;
-  gap: 8px;
-  transform: translateX(-100%);
-  transition: transform 0.2s ease;
+  grid-template-columns: repeat(2, 6px);
+  gap: 4px;
+  place-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #4a2f00;
+}
+.dot4-btn span { width: 6px; height: 6px; border-radius: 50%; background: #111; }
+.dot4-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #4a2f00; }
+
+.title-3d {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #fff;
+  text-shadow:
+    0 1px 0 #cbd5e1,
+    0 2px 0 #94a3b8,
+    0 3px 0 #475569,
+    0 7px 14px rgba(245, 196, 0, 0.35);
 }
 
-.drawer.open,
-.ayna-drawer.open {
-  transform: translateX(0);
+.eq-btn {
+  width: 46px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #ffe066, var(--gold-dark));
+  color: #111;
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #4a2f00;
 }
 
-/* ফ্রেমলেস মিডিয়া ও টিভি */
-.tv-video,
-.ayna-tv-frameless {
-  width: 100%;
-  height: 48vh;
-  min-height: 220px;
-  background: #000;
-  border: 0;
-  display: block;
-  object-fit: cover;
-}
-
-.tv-list,
-.tv-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 6px;
-  max-height: 300px;
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(90vw, 380px);
+  height: 100dvh;
+  background: var(--card);
+  border-left: 2px solid var(--gold);
+  padding: 16px;
+  transform: translateX(105%);
+  transition: transform 0.22s ease;
+  z-index: 80;
   overflow-y: auto;
 }
+.drawer.open { transform: translateX(0); }
 
-/* বটম বার */
-.bottom-nav-3d,
-.bottom-bar {
+.stage {
+  height: calc(100dvh - 122px);
+  overflow: hidden;
+  position: relative;
+}
+
+.pages {
+  display: flex;
+  width: 600%;
+  height: 100%;
+  transition: transform 0.24s ease;
+}
+.pages.dragging { transition: none; }
+
+.page {
+  width: 16.6667%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 12px 36px;
+}
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--gold-dark);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.muted { color: var(--muted); font-size: 13px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
+.post-media { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; margin-top: 10px; }
+
+input, select, textarea, button {
+  border-radius: 12px;
+  border: 1px solid var(--gold-dark);
+  background: var(--bg);
+  color: var(--txt);
+  padding: 10px 12px;
+  font-size: 14px;
+}
+button { cursor: pointer; font-weight: 700; }
+button.gold { background: linear-gradient(180deg, #ffe066, var(--gold-dark)); color: #111; }
+
+.dock {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 75;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: rgba(5, 5, 5, 0.97);
-  border-top: var(--border-1px);
-}
-
-.bottom-nav-3d a,
-.bottom-nav-3d button,
-.bottom-bar button {
-  min-height: 54px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.74rem;
-  font-weight: 800;
+  z-index: 50;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  background: var(--bg);
+  border-top: 1px solid var(--gold-dark);
 }
-
-.bottom-nav-3d a.active,
-.bottom-nav-3d button.active,
-.bottom-bar button.active {
-  color: var(--gold-24k);
-  background: rgba(255, 215, 0, 0.08);
+.dock button {
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, #ffe066, var(--gold-dark));
+  color: #111;
 }
+.dock button.active { outline: 3px solid #fff; }
 
-/* লো-ডেটা / ইকোনমি মোড */
-.ayna-economy-mode *,
-.ayna-economy-mode *::before,
-.ayna-economy-mode *::after {
-  animation: none !important;
-  transition: none !important;
-  box-shadow: none !important;
+.toast {
+  position: fixed;
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  border: 1px solid var(--gold);
+  padding: 10px 16px;
+  border-radius: 12px;
+  z-index: 99;
+  display: none;
 }
-
-@media (max-width: 600px) {
-  .topbar-inner .btn-3d,
-  .topbar-inner .btn,
-  .big-swipe-pager .btn-3d {
-    min-height: 40px;
-    padding: 6px 8px;
-    font-size: 0.78rem;
-  }
+.toast.show { display: block; }
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 12px;
 }
