@@ -4,54 +4,96 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>AYNA BOOK</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root {
+      --bg:#070b16; --card:#10172a; --gold:#f5c400; --gold2:#9e6b00;
+      --txt:#ffffff; --muted:#e2e8f0; --radius:16px;
+    }
+    * { box-sizing:border-box; color:var(--txt); }
+    html,body { margin:0; padding:0; background:var(--bg); font-family:system-ui,-apple-system,sans-serif; overflow-x:hidden; }
+    .ayna-header {
+      position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:14px;
+      padding:12px 14px; background:linear-gradient(180deg,#15203b,#0b1120);
+      border-bottom:2px solid var(--gold); box-shadow:0 10px 26px rgba(0,0,0,.65);
+    }
+    .dot4-btn {
+      flex:0 0 54px; width:54px; height:54px; border-radius:15px; border:2px solid #fff3b0;
+      background:linear-gradient(145deg,#ffe875,#b8860b); display:grid; grid-template-columns:repeat(2,8px);
+      gap:6px; place-content:center; cursor:pointer; box-shadow:0 6px 0 #4a2f00,0 12px 22px rgba(245,196,0,.35);
+    }
+    .dot4-btn span { width:8px; height:8px; border-radius:50%; background:#0b1120; }
+    .title-3d {
+      margin:0; font-size:clamp(26px,7.5vw,38px); font-weight:950; letter-spacing:1px; line-height:1.05;
+      color:#ffffff; text-transform:uppercase;
+      text-shadow:
+        0 1px 0 #e2e8f0, 0 2px 0 #cbd5e1, 0 3px 0 #94a3b8,
+        0 4px 0 #64748b, 0 6px 0 #334155, 0 12px 24px rgba(245,196,0,.45);
+    }
+    .drawer {
+      position:fixed; top:0; left:0; width:min(92vw,390px); height:100dvh; z-index:90;
+      background:var(--card); border-right:2px solid var(--gold); padding:16px;
+      transform:translateX(-106%); transition:transform .22s ease; overflow-y:auto;
+    }
+    .drawer.open { transform:translateX(0); }
+    .stage { height:calc(100dvh - 148px); overflow:hidden; position:relative; touch-action:pan-y; }
+    .pages { display:flex; width:600%; height:100%; transition:transform .24s ease; }
+    .page { width:16.6667%; height:100%; overflow-y:auto; padding:12px 12px 44px; }
+    .card { background:var(--card); border:2px solid var(--gold2); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+    input,select,textarea,button { border-radius:12px; border:1px solid var(--gold2); background:#0b1120; color:#fff; padding:10px 12px; font-size:14px; }
+    button { cursor:pointer; font-weight:800; }
+    button.gold { background:linear-gradient(180deg,#ffe066,#9e6b00); color:#ffffff; text-shadow:0 1px 2px #000; }
+    .dock {
+      position:fixed; left:0; right:0; bottom:0; z-index:60;
+      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px;
+      padding:8px 8px calc(8px + env(safe-area-inset-bottom)); background:#070b16; border-top:2px solid var(--gold2);
+    }
+    .dock button {
+      min-width:0; padding:11px 4px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      background:linear-gradient(180deg,#ffe066,#9e6b00); color:#ffffff; text-shadow:0 1px 2px #000;
+    }
+    .dock button.active { outline:3px solid #ffffff; }
+    video,audio { width:100%; border-radius:12px; margin-top:8px; background:#000; }
+    pre { white-space:pre-wrap; word-break:break-word; background:#060913; padding:10px; border-radius:12px; font-size:12px; }
+  </style>
 </head>
 <body>
-  <div id="aynaLiveAnnouncer" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;"></div>
+  <div id="aynaLiveAnnouncer" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;"></div>
 
   <header class="ayna-header">
-    <div class="hdr-left">
-      <button id="qrDotsBtn" class="dot4-btn" type="button" aria-label="QR ও বারকোড">
-        <span></span><span></span><span></span><span></span>
-      </button>
-      <h1 class="title-3d">AYNA BOOK</h1>
-    </div>
-    <button id="eqDrawerBtn" class="eq-btn" type="button" aria-label="অ্যাপ ও প্রোফাইল সেটিংস">=</button>
+    <button id="menuDotsBtn" class="dot4-btn" type="button" aria-label="সব সেটিংস ও মেনু">
+      <span></span><span></span><span></span><span></span>
+    </button>
+    <h1 class="title-3d">AYNA BOOK</h1>
   </header>
 
   <aside id="settingsDrawer" class="drawer" aria-label="অ্যাপ ও প্রোফাইল সেটিংস">
-    <div class="between">
-      <div class="row">
-        <img id="currentUserAvatar" class="avatar" alt="" />
-        <div>
-          <strong id="currentUserName">Signed out</strong>
-          <div id="authStatusText" class="muted">Guest</div>
-        </div>
-      </div>
+    <div class="row" style="justify-content:space-between">
+      <div><strong id="currentUserName">Member</strong><div id="authStatusText" style="font-size:12px;opacity:.85">Ready</div></div>
       <button id="closeDrawerBtn" type="button">✕</button>
     </div>
-    <hr style="border-color:var(--gold-dark)" />
+    <hr style="border-color:var(--gold2)" />
     <div class="grid-2">
-      <label>১. ছবি <input id="regPhotoInput" type="file" accept="image/*" /></label>
-      <label>২. ইমেইল <input id="regEmail" type="email" placeholder="name@example.com" /></label>
-      <label>৩. ফোন <input id="drawerPhone" type="tel" placeholder="+8801..." /></label>
-      <label>৪. পাসওয়ার্ড <input id="regPass" type="password" placeholder="৬+ অক্ষর" /></label>
-      <label>৫. রি-পাসওয়ার্ড <input id="regConfirm" type="password" placeholder="আবার দিন" /></label>
-      <label>নাম <input id="drawerProfileName" placeholder="যেকোনো স্টাইল" /></label>
+      <input id="drawerProfileName" placeholder="প্রোফাইল নাম" />
+      <input id="drawerPhone" placeholder="ফোন নম্বর" />
+      <input id="regEmail" type="email" placeholder="ইমেইল" />
+      <input id="regPass" type="password" placeholder="পাসওয়ার্ড" />
+      <input id="regConfirm" type="password" placeholder="রি-পাসওয়ার্ড" />
     </div>
     <div class="row" style="margin-top:10px">
       <button id="drawerSaveProfileBtn" class="gold" type="button">সেভ</button>
-      <button id="registerBtn" type="button">৬. Register</button>
+      <button id="registerBtn" type="button">Register</button>
       <button id="loginBtn" type="button">Login</button>
       <button id="forgotBtn" type="button">Forgot</button>
       <button id="logoutBtn" type="button">Logout</button>
     </div>
-    <hr style="border-color:var(--gold-dark)" />
+    <hr style="border-color:var(--gold2)" />
     <div class="row">
-      <select id="langSelect"><option value="bn-BD" selected>বাংলা</option><option value="en-US">English</option></select>
-      <button id="autoTtsBtn" type="button">Auto-TTS: OFF</button>
-      <button id="themeToggleBtn" type="button">Theme</button>
-      <button id="scrollTopBtn" class="gold" type="button">↑ উপরে</button>
+      <select id="langSelect"><option value="bn-BD" selected>বাংলা TTS</option><option value="en-US">English TTS</option></select>
+      <button id="blindReaderBtn" class="gold" type="button">অন্ধ রিডার: ON</button>
+      <button id="readScreenBtn" type="button">স্ক্রিন পড়ে শোনান</button>
+      <button id="scrollTopBtn" type="button">↑ উপরে</button>
     </div>
   </aside>
 
@@ -59,10 +101,14 @@
     <div id="pagesTrack" class="pages">
       <section class="page" data-title="Feed">
         <div class="card">
-          <textarea id="postInput" rows="3" style="width:100%" placeholder="কী ভাবছেন?"></textarea>
+          <textarea id="postInput" rows="3" style="width:100%" placeholder="লেখা পোস্ট করুন..."></textarea>
           <div class="row" style="margin-top:8px">
+            <input id="mediaFileInput" type="file" accept="audio/*,video/*,image/*" />
+            <button id="recordAudioBtn" type="button">🎙️ অডিও রেকর্ড</button>
+            <button id="toggleLiveCamBtn" type="button">🔴 লাইভ ভিডিও</button>
             <button id="publishPostBtn" class="gold" type="button">Post</button>
           </div>
+          <video id="livePreviewVideo" playsinline autoplay muted style="display:none"></video>
         </div>
         <div id="feedList"></div>
       </section>
@@ -70,7 +116,10 @@
       <section class="page" data-title="Alarm">
         <div class="card">
           <h3>Talking Clock</h3>
-          <button id="speakNowBtn" class="gold" type="button">এখনকার সময় বলুন</button>
+          <div class="row">
+            <button id="speakNowBtn" class="gold" type="button">এখনকার সময় বলুন</button>
+            <button id="readPageBtn" type="button">এই পেজ পড়ে শোনান</button>
+          </div>
         </div>
       </section>
 
@@ -90,7 +139,7 @@
           <h3>Market</h3>
           <div class="row">
             <input id="marketSearch" style="flex:1" placeholder="Search..." />
-            <button id="seedMarketBtn" class="gold" type="button">ডেমো পণ্য লোড</button>
+            <button id="syncMarketBtn" class="gold" type="button">Delta Sync</button>
           </div>
           <div id="marketGrid" class="grid-2" style="margin-top:10px"></div>
         </div>
@@ -99,14 +148,14 @@
       <section class="page" data-title="150km">
         <div class="card">
           <h3>150km Radar & Alerts</h3>
-          <button id="fetchAlertsBtn" class="gold" type="button">NOAA Alerts</button>
+          <button id="fetchAlertsBtn" class="gold" type="button">NOAA + USGS Alerts</button>
           <pre id="alertsOut"></pre>
         </div>
       </section>
 
       <section class="page" data-title="Officer">
         <div class="card">
-          <h3>Module Audit</h3>
+          <h3>Module Audit & Real Telemetry</h3>
           <pre id="moduleAuditOut"></pre>
         </div>
       </section>
@@ -122,7 +171,6 @@
     <button data-page="5" type="button">Officer</button>
   </nav>
 
-  <div id="aynaToast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
