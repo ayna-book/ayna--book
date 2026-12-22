@@ -4,58 +4,112 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>AYNA BOOK</title>
-  <style>
-    :root { --bg:#070b16; --card:#10172a; --gold:#f5c400; --gold2:#b8860b; --txt:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; }
-    html,body { margin:0; padding:0; background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; overflow-x:hidden; }
-    .ayna-header { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--card); border-bottom:2px solid var(--gold2); }
-    .hdr-left { display:flex; align-items:center; gap:10px; }
-    .dot4-btn { width:44px; height:44px; border-radius:12px; border:1px solid var(--gold); background:linear-gradient(145deg,#ffd84d,#9e6b00); color:#111; display:grid; grid-template-columns:repeat(2,6px); gap:4px; place-content:center; cursor:pointer; box-shadow:0 4px 0 #5c3d00; }
-    .dot4-btn span { width:6px; height:6px; border-radius:50%; background:#111; }
-    .title-3d { margin:0; font-size:22px; font-weight:900; letter-spacing:.5px; color:#fff; text-shadow:0 1px 0 #cbd5e1,0 2px 0 #94a3b8,0 3px 0 #475569,0 6px 14px rgba(245,196,0,.35); }
-    .eq-btn { width:46px; height:44px; border-radius:12px; border:1px solid var(--gold); background:linear-gradient(180deg,#ffd84d,#b8860b); color:#111; font-size:22px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 #5c3d00; }
-    .drawer { position:fixed; top:0; left:0; width:min(86vw,340px); height:100dvh; background:var(--card); border-right:2px solid var(--gold); padding:16px; transform:translateX(-105%); transition:transform .22s ease; z-index:80; overflow-y:auto; }
-    .drawer.open { transform:translateX(0); }
-    .stage { height:calc(100dvh - 128px); overflow:hidden; position:relative; }
-    .pages { display:flex; width:600%; height:100%; transition:transform .24s ease; }
-    .page { width:16.6667%; height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 12px 28px; }
-    .card { border:2px solid var(--gold2); border-radius:18px; padding:14px; margin-bottom:12px; background:var(--card); }
-    .dock { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:8px; padding:8px; overflow-x:auto; background:var(--bg); border-top:1px solid var(--gold2); }
-    .dock button { flex:0 0 auto; padding:10px 16px; border-radius:14px; border:1px solid var(--gold); background:linear-gradient(180deg,#ffe066,#b8860b); color:#111; font-weight:800; }
-    .dock button.active { outline:3px solid #fff; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    input,button { border-radius:12px; border:1px solid var(--gold2); padding:10px 12px; background:#0b1120; color:var(--txt); }
-    button.gold { background:linear-gradient(180deg,#ffd84d,#b8860b); color:#111; font-weight:800; }
-  </style>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div id="aynaLiveAnnouncer" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;"></div>
+
   <header class="ayna-header">
     <div class="hdr-left">
-      <button id="qrDotsBtn" class="dot4-btn" type="button" aria-label="QR ও বারকোড"><span></span><span></span><span></span><span></span></button>
+      <button id="qrDotsBtn" class="dot4-btn" type="button" aria-label="QR ও বারকোড">
+        <span></span><span></span><span></span><span></span>
+      </button>
       <h1 class="title-3d">AYNA BOOK</h1>
     </div>
     <button id="eqDrawerBtn" class="eq-btn" type="button" aria-label="অ্যাপ ও প্রোফাইল সেটিংস">=</button>
   </header>
 
   <aside id="settingsDrawer" class="drawer" aria-label="অ্যাপ ও প্রোফাইল সেটিংস">
-    <div class="row" style="justify-content:space-between"><strong>অ্যাপ ও প্রোফাইল সেটিংস</strong><button id="closeDrawerBtn" type="button">✕</button></div>
-    <hr style="border-color:var(--gold2)" />
-    <label>প্রোফাইল নাম<br><input id="drawerProfileName" style="width:100%" placeholder="নাম লিখুন" /></label>
+    <div class="between">
+      <div class="row">
+        <img id="currentUserAvatar" class="avatar" alt="" />
+        <div>
+          <strong id="currentUserName">Signed out</strong>
+          <div id="authStatusText" class="muted">Guest</div>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" type="button">✕</button>
+    </div>
+    <hr style="border-color:var(--gold-dark)" />
+    <div class="grid-2">
+      <label>১. ছবি <input id="regPhotoInput" type="file" accept="image/*" /></label>
+      <label>২. ইমেইল <input id="regEmail" type="email" placeholder="name@example.com" /></label>
+      <label>৩. ফোন <input id="drawerPhone" type="tel" placeholder="+8801..." /></label>
+      <label>৪. পাসওয়ার্ড <input id="regPass" type="password" placeholder="৬+ অক্ষর" /></label>
+      <label>৫. রি-পাসওয়ার্ড <input id="regConfirm" type="password" placeholder="আবার দিন" /></label>
+      <label>নাম <input id="drawerProfileName" placeholder="যেকোনো স্টাইল" /></label>
+    </div>
     <div class="row" style="margin-top:10px">
-      <button id="drawerSaveProfile" class="gold" type="button">সেভ</button>
-      <button id="drawerTtsBtn" type="button">Auto-TTS</button>
-      <button id="drawerTopBtn" type="button">↑ উপরে যান</button>
+      <button id="drawerSaveProfileBtn" class="gold" type="button">সেভ</button>
+      <button id="registerBtn" type="button">৬. Register</button>
+      <button id="loginBtn" type="button">Login</button>
+      <button id="forgotBtn" type="button">Forgot</button>
+      <button id="logoutBtn" type="button">Logout</button>
+    </div>
+    <hr style="border-color:var(--gold-dark)" />
+    <div class="row">
+      <select id="langSelect"><option value="bn-BD" selected>বাংলা</option><option value="en-US">English</option></select>
+      <button id="autoTtsBtn" type="button">Auto-TTS: OFF</button>
+      <button id="themeToggleBtn" type="button">Theme</button>
+      <button id="scrollTopBtn" class="gold" type="button">↑ উপরে</button>
     </div>
   </aside>
 
   <main id="stage" class="stage">
     <div id="pagesTrack" class="pages">
-      <section class="page" data-title="Feed"><div class="card"><h3>Feed</h3><p>ডানে-বামে সোয়াইপ করে পেজ বদলান, নিচে-উপরে স্ক্রল করুন।</p></div></section>
-      <section class="page" data-title="Alarm"><div class="card"><h3>Alarm & Clock</h3><button id="speakNowBtn" class="gold" type="button">এখনকার সময় বলুন</button></div></section>
-      <section class="page" data-title="DM"><div class="card"><h3>Messenger</h3><input id="dmHandle" placeholder="handle" /></div></section>
-      <section class="page" data-title="Market"><div class="card"><h3>Market</h3><input id="marketSearch" placeholder="Search..." /></div></section>
-      <section class="page" data-title="150km"><div class="card"><h3>150km Radar & Alerts</h3><div id="radarStatus">Ready</div></div></section>
-      <section class="page" data-title="Officer"><div class="card"><h3>Streams & Officer</h3><input id="streamUrl" placeholder="https://.../stream.m3u8" /></div></section>
+      <section class="page" data-title="Feed">
+        <div class="card">
+          <textarea id="postInput" rows="3" style="width:100%" placeholder="কী ভাবছেন?"></textarea>
+          <div class="row" style="margin-top:8px">
+            <button id="publishPostBtn" class="gold" type="button">Post</button>
+          </div>
+        </div>
+        <div id="feedList"></div>
+      </section>
+
+      <section class="page" data-title="Alarm">
+        <div class="card">
+          <h3>Talking Clock</h3>
+          <button id="speakNowBtn" class="gold" type="button">এখনকার সময় বলুন</button>
+        </div>
+      </section>
+
+      <section class="page" data-title="DM">
+        <div class="card">
+          <h3>Messenger</h3>
+          <div id="dmMessages"></div>
+          <div class="row" style="margin-top:8px">
+            <input id="dmInput" style="flex:1" placeholder="মেসেজ..." />
+            <button id="dmSendBtn" class="gold" type="button">পাঠান</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-title="Market">
+        <div class="card">
+          <h3>Market</h3>
+          <div class="row">
+            <input id="marketSearch" style="flex:1" placeholder="Search..." />
+            <button id="seedMarketBtn" class="gold" type="button">ডেমো পণ্য লোড</button>
+          </div>
+          <div id="marketGrid" class="grid-2" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <section class="page" data-title="150km">
+        <div class="card">
+          <h3>150km Radar & Alerts</h3>
+          <button id="fetchAlertsBtn" class="gold" type="button">NOAA Alerts</button>
+          <pre id="alertsOut"></pre>
+        </div>
+      </section>
+
+      <section class="page" data-title="Officer">
+        <div class="card">
+          <h3>Module Audit</h3>
+          <pre id="moduleAuditOut"></pre>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -67,6 +121,8 @@
     <button data-page="4" type="button">150km</button>
     <button data-page="5" type="button">Officer</button>
   </nav>
+
+  <div id="aynaToast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
