@@ -1,279 +1,72 @@
-<!DOCTYPE html>
-<html lang="bn" dir="ltr">
+<!doctype html>
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#05070d">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>AYNA BOOK</title>
   <style>
-    :root{--bg:#05070d;--panel:#0b0f1b;--elev:#12182b;--gold:#ffd700;--gold2:#fff176;--text:#fff;--muted:#d6d0be;--ok:#22c55e;--line:rgba(255,215,0,.85)}
-    body.light-mode{--bg:#f4f6fb;--panel:#fff;--elev:#eef2f8;--text:#111827;--muted:#4b5563;--line:#b45309}
-    *{box-sizing:border-box}
-    html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
-    body{padding-bottom:112px}
-    .wrap{width:min(1180px,100%);margin:auto;padding:10px}
-    .card,.feature{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-    .hero-header{display:flex;flex-direction:column;gap:10px}
-    .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-    .brand-3d-white{
-      margin:0;font-size:clamp(30px,7vw,52px);font-weight:900;letter-spacing:1px;color:#ffffff;
-      text-shadow:0 1px 0 #d1d5db,0 2px 0 #9ca3af,0 3px 0 #6b7280,0 4px 0 #374151,0 8px 18px rgba(0,0,0,.85);
-      transform:translateY(-1px);
-    }
-    .bars4-btn{
-      width:54px;height:46px;border-radius:12px;border:1.5px solid var(--gold2);
-      background:linear-gradient(180deg,#fff176,#ffd700 48%,#9e6d00);
-      display:inline-flex;flex-direction:column;justify-content:center;gap:4px;padding:0 11px;cursor:pointer;flex:0 0 auto
-    }
-    .bars4-btn span{display:block;height:2.5px;width:100%;background:#090b10;border-radius:2px}
-    .drawer-menu{display:none;width:100%;padding:12px;border-radius:12px;background:var(--elev);border:1.5px solid var(--line)}
-    .drawer-menu.open{display:block}
-    .btn-3d{background:linear-gradient(180deg,#fff176,#ffd700 45%,#a87400);color:#090b10;font-weight:900;border:1.5px solid var(--gold2);border-radius:12px;padding:10px 13px;cursor:pointer}
-    .btn-mini{padding:7px 11px;font-size:13px}
-    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-    input,textarea,select{width:100%;background:#060912;color:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px}
-    body.light-mode input,body.light-mode textarea,body.light-mode select{background:#f8fafc;color:#111827}
-    .swipe-viewport{overflow-x:hidden;overflow-y:visible;width:100%;touch-action:pan-y pinch-zoom}
-    .swipe-track{display:flex;align-items:flex-start;width:600%;transition:transform .25s ease}
-    .swipe-track.dragging{transition:none}
-    .page{width:16.6666%;flex:0 0 16.6666%;min-height:60vh}
-    .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
-    .post-media{width:100%;max-height:420px;border-radius:12px;margin-top:10px;object-fit:cover;background:#000}
-    .post-menu-wrap{position:relative}
-    .dots-popover{display:none;position:absolute;right:0;top:110%;z-index:30;background:var(--elev);border:1.5px solid var(--line);border-radius:10px;padding:6px;gap:6px}
-    .dots-popover.open{display:flex;flex-direction:column}
-    .action-bar,.comment-box{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,215,0,.25)}
-    .comment-item{width:100%;padding:8px 10px;border-radius:10px;background:var(--elev)}
-    .lamp-2px{width:12px;height:12px;border-radius:50%;border:2px solid #bbf7d0;background:#334155;display:inline-block}
-    .lamp-2px.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
-    .online-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--elev);font-size:13px;font-weight:800}
-    .muted{color:var(--muted);font-size:13px}
-    .toast{position:fixed;right:14px;bottom:96px;z-index:120;display:none;max-width:360px;background:var(--elev);border:1.5px solid var(--gold);border-radius:12px;padding:10px 14px;box-shadow:0 12px 26px rgba(0,0,0,.75)}
-    .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;background:var(--bg);border-top:1.5px solid var(--line)}
-    .bottom-nav button{min-height:58px;font-size:12px}
-    .sr-only{position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden}
-    a.live-link{color:var(--gold2);font-weight:700;text-decoration:underline}
+    :root { --bg:#070b16; --card:#10172a; --gold:#f5c400; --gold2:#b8860b; --txt:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; overflow-x:hidden; }
+    .ayna-header { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--card); border-bottom:2px solid var(--gold2); }
+    .hdr-left { display:flex; align-items:center; gap:10px; }
+    .dot4-btn { width:44px; height:44px; border-radius:12px; border:1px solid var(--gold); background:linear-gradient(145deg,#ffd84d,#9e6b00); color:#111; display:grid; grid-template-columns:repeat(2,6px); gap:4px; place-content:center; cursor:pointer; box-shadow:0 4px 0 #5c3d00; }
+    .dot4-btn span { width:6px; height:6px; border-radius:50%; background:#111; }
+    .title-3d { margin:0; font-size:22px; font-weight:900; letter-spacing:.5px; color:#fff; text-shadow:0 1px 0 #cbd5e1,0 2px 0 #94a3b8,0 3px 0 #475569,0 6px 14px rgba(245,196,0,.35); }
+    .eq-btn { width:46px; height:44px; border-radius:12px; border:1px solid var(--gold); background:linear-gradient(180deg,#ffd84d,#b8860b); color:#111; font-size:22px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 #5c3d00; }
+    .drawer { position:fixed; top:0; left:0; width:min(86vw,340px); height:100dvh; background:var(--card); border-right:2px solid var(--gold); padding:16px; transform:translateX(-105%); transition:transform .22s ease; z-index:80; overflow-y:auto; }
+    .drawer.open { transform:translateX(0); }
+    .stage { height:calc(100dvh - 128px); overflow:hidden; position:relative; }
+    .pages { display:flex; width:600%; height:100%; transition:transform .24s ease; }
+    .page { width:16.6667%; height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 12px 28px; }
+    .card { border:2px solid var(--gold2); border-radius:18px; padding:14px; margin-bottom:12px; background:var(--card); }
+    .dock { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:8px; padding:8px; overflow-x:auto; background:var(--bg); border-top:1px solid var(--gold2); }
+    .dock button { flex:0 0 auto; padding:10px 16px; border-radius:14px; border:1px solid var(--gold); background:linear-gradient(180deg,#ffe066,#b8860b); color:#111; font-weight:800; }
+    .dock button.active { outline:3px solid #fff; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input,button { border-radius:12px; border:1px solid var(--gold2); padding:10px 12px; background:#0b1120; color:var(--txt); }
+    button.gold { background:linear-gradient(180deg,#ffd84d,#b8860b); color:#111; font-weight:800; }
   </style>
 </head>
 <body>
-<div id="aynaLiveAnnouncer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
-<div class="wrap">
-  <header class="card hero-header">
-    <div class="hero-top">
-      <h1 class="brand-3d-white">AYNA BOOK</h1>
-      <button class="bars4-btn" type="button" id="drawerBtn" aria-label="মেনু">
-        <span></span><span></span><span></span><span></span>
-      </button>
+  <header class="ayna-header">
+    <div class="hdr-left">
+      <button id="qrDotsBtn" class="dot4-btn" type="button" aria-label="QR ও বারকোড"><span></span><span></span><span></span><span></span></button>
+      <h1 class="title-3d">AYNA BOOK</h1>
     </div>
-    <div class="row">
-      <span class="online-pill"><span class="lamp-2px" id="onlineLamp"></span><span id="onlineText">Offline</span></span>
-      <span class="online-pill" id="clockText">--:--:--</span>
-      <button class="btn-3d btn-mini" type="button" id="speakClockBtn">🔊</button>
-      <button class="btn-3d btn-mini" type="button" id="autoReadToggleBtn">👁️‍🗨️ Auto-TTS</button>
-      <button class="btn-3d btn-mini" type="button" id="themeBtn">🌓</button>
-      <span class="online-pill" id="firebaseStatusChip">সদস্য</span>
-    </div>
-
-    <div class="row" style="margin-top:4px">
-      <input id="aiPromptInput" placeholder="AI সহকারী: এই পেজ বা ফিচার সম্পর্কে প্রশ্ন/সারসংক্ষেপ..." style="flex:1;min-width:200px">
-      <button class="btn-3d btn-mini" type="button" id="aiAskBtn">🤖 AI</button>
-      <button class="btn-3d btn-mini" type="button" id="aiSpeakBtn">🔊 AI</button>
-    </div>
-    <div id="aiOutputBox" class="muted" style="white-space:pre-wrap"></div>
-
-    <nav class="drawer-menu" id="drawerMenu">
-      <div class="row">
-        <button class="btn-3d btn-mini" type="button" data-p="0">Feed</button>
-        <button class="btn-3d btn-mini" type="button" data-p="1">Alarm</button>
-        <button class="btn-3d btn-mini" type="button" data-p="2">DM</button>
-        <button class="btn-3d btn-mini" type="button" data-p="3">Market</button>
-        <button class="btn-3d btn-mini" type="button" data-p="4">150km</button>
-        <button class="btn-3d btn-mini" type="button" data-p="5">Officer</button>
-        <select id="langSelect" style="width:auto">
-          <option value="bn-BD">bn-BD</option>
-          <option value="en-US">en-US</option>
-        </select>
-      </div>
-      <div class="grid-2" style="margin-top:8px">
-        <input id="profileNameInput" placeholder="আপনার নাম">
-        <div class="row">
-          <label class="btn-3d btn-mini" style="cursor:pointer">ছবি<input type="file" id="profileAvatarInput" accept="image/*" hidden></label>
-          <button class="btn-3d btn-mini" type="button" id="saveProfileBtn">Save</button>
-        </div>
-      </div>
-    </nav>
+    <button id="eqDrawerBtn" class="eq-btn" type="button" aria-label="অ্যাপ ও প্রোফাইল সেটিংস">=</button>
   </header>
 
-  <main class="swipe-viewport">
-    <div class="swipe-track" id="swipeTrack">
-      <section class="page active" data-page-title="Feed">
-        <div class="card">
-          <div class="grid-2">
-            <input type="email" id="authEmail" placeholder="Email (e.g. name@gmail.com)" autocomplete="email">
-            <div class="row" style="flex-wrap:nowrap">
-              <input type="password" id="authPassword" placeholder="Password (min 6 chars)" autocomplete="current-password" style="flex:1">
-              <button class="btn-3d btn-mini" type="button" id="togglePassBtn">Show</button>
-            </div>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button class="btn-3d btn-mini" type="button" id="loginEmailBtn">Login</button>
-            <button class="btn-3d btn-mini" type="button" id="registerEmailBtn">Register</button>
-            <button class="btn-3d btn-mini" type="button" id="logoutBtn">Logout</button>
-            <span class="online-pill" id="authUserStatus">সদস্য</span>
-          </div>
-        </div>
+  <aside id="settingsDrawer" class="drawer" aria-label="অ্যাপ ও প্রোফাইল সেটিংস">
+    <div class="row" style="justify-content:space-between"><strong>অ্যাপ ও প্রোফাইল সেটিংস</strong><button id="closeDrawerBtn" type="button">✕</button></div>
+    <hr style="border-color:var(--gold2)" />
+    <label>প্রোফাইল নাম<br><input id="drawerProfileName" style="width:100%" placeholder="নাম লিখুন" /></label>
+    <div class="row" style="margin-top:10px">
+      <button id="drawerSaveProfile" class="gold" type="button">সেভ</button>
+      <button id="drawerTtsBtn" type="button">Auto-TTS</button>
+      <button id="drawerTopBtn" type="button">↑ উপরে যান</button>
+    </div>
+  </aside>
 
-        <div class="card">
-          <div class="between">
-            <div class="row">
-              <img id="currentUserAvatar" class="avatar" alt="">
-              <strong id="currentUserName">সদস্য</strong>
-            </div>
-            <div class="row">
-              <select id="postPrivacy" style="width:auto"><option value="Public">Public</option><option value="Friends">Friends</option></select>
-              <button class="btn-3d btn-mini" type="button" id="micBtn">🎙️</button>
-              <button class="btn-3d btn-mini" type="button" id="readScreenBtn">📖</button>
-              <button class="btn-3d btn-mini" type="button" id="postBtn">Post</button>
-            </div>
-          </div>
-          <textarea id="postInput" rows="3" placeholder="লিখুন..." style="margin-top:8px"></textarea>
-          <div class="row" style="margin-top:8px">
-            <label class="btn-3d btn-mini" style="cursor:pointer">🖼️<input type="file" id="postImageInput" accept="image/*" hidden></label>
-            <label class="btn-3d btn-mini" style="cursor:pointer">🎵<input type="file" id="postAudioInput" accept="audio/*" hidden></label>
-            <label class="btn-3d btn-mini" style="cursor:pointer">🎬<input type="file" id="postVideoInput" accept="video/*" hidden></label>
-            <button class="btn-3d btn-mini" type="button" id="liveCamToggleBtn">🔴 Live</button>
-            <button class="btn-3d btn-mini" type="button" id="clearMediaBtn">✖</button>
-          </div>
-          <progress id="uploadProgress" value="0" max="100" hidden style="width:100%;margin-top:8px"></progress>
-          <div id="liveStage" style="display:none;margin-top:8px">
-            <video id="livePreview" autoplay playsinline muted class="post-media" style="max-height:220px"></video>
-            <div class="row" style="margin-top:6px">
-              <button class="btn-3d btn-mini" type="button" id="recordClipBtn">⏺️ 15s</button>
-              <button class="btn-3d btn-mini" type="button" id="stopLiveBtn">⏹️</button>
-            </div>
-          </div>
-          <div id="composerPreview"></div>
-        </div>
-        <div id="feedList"></div>
-      </section>
-
-      <section class="page" data-page-title="Alarm">
-        <div class="card">
-          <strong>⏰ Native Alarm + AI</strong>
-          <div class="row" style="margin-top:8px">
-            <label><input type="checkbox" id="nativeAlarmEnabled" style="width:auto"> Enable</label>
-            <select id="nativeAlarmInterval" style="width:auto"><option value="0">Daily</option><option value="1">1h</option></select>
-            <input type="time" id="nativeAlarmTime" value="07:00" style="width:auto">
-            <button class="btn-3d btn-mini" type="button" id="saveNativeAlarmBtn">Save</button>
-            <button class="btn-3d btn-mini" type="button" id="openAlarmChannelBtn">Channel</button>
-            <button class="btn-3d btn-mini" type="button" id="openDndPolicyBtn">DND</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" data-page-title="Messenger">
-        <div class="card">
-          <div class="between"><strong>💬 Messenger + AI</strong><span class="online-pill" id="dmCallState">Idle</span></div>
-          <div class="grid-2" style="margin-top:8px">
-            <div class="card">
-              <div class="row"><input id="dmFriendInput" placeholder="handle"><button class="btn-3d btn-mini" type="button" id="dmAddFriendBtn">Add</button></div>
-              <div id="dmFriendsList" style="margin-top:8px"></div>
-            </div>
-            <div class="card">
-              <div class="between">
-                <strong id="dmActivePeerLabel">Peer</strong>
-                <div class="row">
-                  <button class="btn-3d btn-mini" type="button" id="dmAudioCallBtn">📞</button>
-                  <button class="btn-3d btn-mini" type="button" id="dmVideoCallBtn">🎥</button>
-                  <button class="btn-3d btn-mini" type="button" id="dmAnswerCallBtn">📲</button>
-                  <button class="btn-3d btn-mini" type="button" id="dmHangupBtn">✖</button>
-                </div>
-              </div>
-              <div class="grid-2" style="margin-top:8px">
-                <video id="dmLocalVideo" autoplay playsinline muted style="width:100%;background:#000"></video>
-                <video id="dmRemoteVideo" autoplay playsinline style="width:100%;background:#000"></video>
-              </div>
-              <div id="dmMessagesBox" class="chat-stream" style="max-height:220px;overflow:auto;margin-top:8px"></div>
-              <div class="row" style="margin-top:8px">
-                <input id="dmMessageInput" placeholder="Message..." style="flex:1">
-                <select id="dmTranslateLang" style="width:auto"><option value="">Off</option><option value="bn">BN</option><option value="en">EN</option></select>
-                <button class="btn-3d btn-mini" type="button" id="dmSendBtn">Send</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" data-page-title="Market">
-        <div class="card">
-          <div class="between"><strong>🛒 Market + AI</strong><span class="online-pill" id="badge_market">MARKET</span></div>
-          <div class="row" style="margin-top:8px">
-            <input id="marketFeedUrl" placeholder="https://.../market.json" style="flex:1">
-            <button class="btn-3d btn-mini" type="button" id="marketSyncNowBtn">Sync</button>
-            <input type="file" id="marketImportFile" accept=".json,.csv" style="width:auto">
-            <input id="marketSearch" placeholder="Search..." style="width:200px">
-          </div>
-          <div id="marketImportedGrid" class="grid-2" style="margin-top:8px"></div>
-          <div class="row" style="margin-top:8px">
-            <button class="btn-3d btn-mini" type="button" id="mPrev">Prev</button>
-            <span id="mPageInfo" class="muted"></span>
-            <button class="btn-3d btn-mini" type="button" id="mNext">Next</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" data-page-title="150km Alerts">
-        <div class="card">
-          <div class="between"><strong>🛰️ GPS + US/Israel Direct Alerts + AI</strong><button class="btn-3d btn-mini" type="button" id="refreshGpsAlertsBtn">Sync Now</button></div>
-          <div id="gpsStatusText" class="muted" style="margin-top:6px">GPS: অপেক্ষমাণ</div>
-          <div class="row" style="margin-top:8px">
-            <a class="live-link" href="https://api.weather.gov/alerts/active" target="_blank" rel="noopener">US NOAA Active Alerts</a>
-            <a class="live-link" href="https://www.fema.gov/emergency-managers/practitioners/integrated-public-alert-warning-system/ipaws-open" target="_blank" rel="noopener">FEMA IPAWS</a>
-            <a class="live-link" href="https://www.oref.org.il/eng" target="_blank" rel="noopener">Israel Pikud HaOref</a>
-          </div>
-          <pre id="weatherAlertsOutput" class="muted" style="white-space:pre-wrap;margin-top:8px"></pre>
-        </div>
-      </section>
-
-      <section class="page" data-page-title="Officer">
-        <div class="card">
-          <strong>📡 Streams & Officer + AI</strong>
-          <div class="row" style="margin-top:8px">
-            <input id="presetStreamUrl" placeholder="https://.../stream.m3u8" style="flex:1">
-            <button class="btn-3d btn-mini" type="button" id="saveStreamPresetBtn">Play</button>
-          </div>
-          <video id="tvPlayer" controls playsinline style="width:100%;max-height:260px;margin-top:8px;background:#000"></video>
-          <pre id="officerAuditOutput" class="muted" style="white-space:pre-wrap;margin-top:8px"></pre>
-        </div>
-      </section>
+  <main id="stage" class="stage">
+    <div id="pagesTrack" class="pages">
+      <section class="page" data-title="Feed"><div class="card"><h3>Feed</h3><p>ডানে-বামে সোয়াইপ করে পেজ বদলান, নিচে-উপরে স্ক্রল করুন।</p></div></section>
+      <section class="page" data-title="Alarm"><div class="card"><h3>Alarm & Clock</h3><button id="speakNowBtn" class="gold" type="button">এখনকার সময় বলুন</button></div></section>
+      <section class="page" data-title="DM"><div class="card"><h3>Messenger</h3><input id="dmHandle" placeholder="handle" /></div></section>
+      <section class="page" data-title="Market"><div class="card"><h3>Market</h3><input id="marketSearch" placeholder="Search..." /></div></section>
+      <section class="page" data-title="150km"><div class="card"><h3>150km Radar & Alerts</h3><div id="radarStatus">Ready</div></div></section>
+      <section class="page" data-title="Officer"><div class="card"><h3>Streams & Officer</h3><input id="streamUrl" placeholder="https://.../stream.m3u8" /></div></section>
     </div>
   </main>
-</div>
 
-<div class="toast" id="toastBox"><strong id="toastTitle"></strong><div id="toastBody" class="muted"></div></div>
-<nav class="bottom-nav">
-  <button class="btn-3d" type="button" data-p="0">Feed</button>
-  <button class="btn-3d" type="button" data-p="1">Alarm</button>
-  <button class="btn-3d" type="button" data-p="2">DM</button>
-  <button class="btn-3d" type="button" data-p="3">Market</button>
-  <button class="btn-3d" type="button" data-p="4">150km</button>
-  <button class="btn-3d" type="button" data-p="5">Officer</button>
-</nav>
-
-<script>
-  function aynaShowToast(title, body) {
-    const box = document.getElementById("toastBox"); if (!box) return;
-    document.getElementById("toastTitle").textContent = title;
-    document.getElementById("toastBody").textContent = body;
-    box.style.display = "block";
-    clearTimeout(window.__aynaToastTimer);
-    window.__aynaToastTimer = setTimeout(() => { box.style.display = "none"; }, 4500);
-  }
-  window.addEventListener("error", (e) => aynaShowToast("Script Error", `${e.filename || "inline"}:${e.lineno || ""} — ${e.message}`));
-  window.addEventListener("unhandledrejection", (e) => aynaShowToast("Promise Error", e.reason?.message || String(e.reason)));
-</script>
-<script type="module" src="./app.js"></script>
+  <nav id="bottomDock" class="dock" aria-label="নেভিগেশন">
+    <button data-page="0" class="active" type="button">Feed</button>
+    <button data-page="1" type="button">Alarm</button>
+    <button data-page="2" type="button">DM</button>
+    <button data-page="3" type="button">Market</button>
+    <button data-page="4" type="button">150km</button>
+    <button data-page="5" type="button">Officer</button>
+  </nav>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
