@@ -1,10 +1,8 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
-  getDatabase, ref as dbRef, push, set, remove, onValue, query, limitToLast
+  getDatabase, ref as dbRef, push, set, onValue, query, limitToLast
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
-import {
-  getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 import { DEFAULT_AVATAR, formatAuthError, initAuthController } from "./auth.js";
 
 export const firebaseConfig = {
@@ -133,7 +131,7 @@ class AynaBookApp {
       const name = (document.getElementById("drawerProfileName")?.value || "").trim();
       const phone = (document.getElementById("drawerPhone")?.value || "").trim();
       await this.authCtl.saveProfile({ name, phone, avatar: draftAvatar || this.authCtl.readProfile().avatar });
-      showToast("প্রোফাইল", "সংরক্ষিত হয়েছে");
+      showToast("প্রোফাইল", "সংরক্ষিত হয়েছে");
       this._renderFeed();
     });
 
@@ -164,7 +162,7 @@ class AynaBookApp {
     document.getElementById("forgotBtn")?.addEventListener("click", async () => {
       try {
         await this.authCtl.resetPassword((document.getElementById("regEmail")?.value || "").trim());
-        showToast("Reset", "রিসেট লিংক পাঠানো হয়েছে");
+        showToast("Reset", "রিসেট লিংক পাঠানো হয়েছে");
       } catch (e) { showToast("Reset", formatAuthError(e)); }
     });
 
@@ -212,7 +210,7 @@ class AynaBookApp {
       this.speak(this.autoTts ? "অটো টিটিএস চালু" : "অটো টিটিএস বন্ধ");
     });
     document.getElementById("speakNowBtn")?.addEventListener("click", () => {
-      const msg = `এখন সময় ${new Date().toLocaleTimeString("bn-BD")}`;
+      const msg = `এখন সময় ${new Date().toLocaleTimeString("bn-BD")}`;
       this.speak(msg);
       window.AynaClockBridge?.speakNow?.(msg);
     });
