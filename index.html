@@ -9,7 +9,7 @@
     :root{--bg:#05070d;--panel:#0b0f1b;--elev:#12182b;--gold:#ffd700;--gold2:#fff176;--text:#fff;--muted:#d6d0be;--ok:#22c55e;--line:rgba(255,215,0,.85)}
     body.light-mode{--bg:#f4f6fb;--panel:#fff;--elev:#eef2f8;--text:#111827;--muted:#4b5563;--line:#b45309}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;padding-bottom:105px}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;padding-bottom:108px}
     .wrap{width:min(1180px,100%);margin:auto;padding:10px}
     .card,.feature{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
     .hero-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
@@ -24,8 +24,8 @@
     .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
     input,textarea,select{width:100%;background:#060912;color:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px}
     body.light-mode input,body.light-mode textarea,body.light-mode select{background:#f8fafc;color:#111827}
-    .swipe-viewport{overflow:hidden;width:100%;touch-action:pan-y}
-    .swipe-track{display:flex;width:600%;transition:transform .25s ease}
+    .swipe-viewport{overflow-x:hidden;overflow-y:visible;width:100%;touch-action:pan-y pinch-zoom}
+    .swipe-track{display:flex;align-items:flex-start;width:600%;transition:transform .25s ease}
     .swipe-track.dragging{transition:none}
     .page{width:16.6666%;flex:0 0 16.6666%}
     .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
@@ -39,7 +39,7 @@
     .lamp-2px.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
     .online-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--elev);font-size:13px;font-weight:800}
     .muted{color:var(--muted);font-size:13px}
-    .toast{position:fixed;right:14px;bottom:92px;z-index:120;display:none;max-width:360px;background:var(--elev);border:1.5px solid var(--gold);border-radius:12px;padding:10px 14px;box-shadow:0 12px 26px rgba(0,0,0,.75)}
+    .toast{position:fixed;right:14px;bottom:96px;z-index:120;display:none;max-width:360px;background:var(--elev);border:1.5px solid var(--gold);border-radius:12px;padding:10px 14px;box-shadow:0 12px 26px rgba(0,0,0,.75)}
     .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;background:var(--bg);border-top:1.5px solid var(--line)}
     .bottom-nav button{min-height:58px;font-size:12px}
     .sr-only{position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -89,7 +89,10 @@
         <div class="card">
           <div class="grid-2">
             <input type="email" id="authEmail" placeholder="Email (e.g. name@gmail.com)" autocomplete="email">
-            <input type="password" id="authPassword" placeholder="Password (min 6 chars)" autocomplete="current-password">
+            <div class="row" style="flex-wrap:nowrap">
+              <input type="password" id="authPassword" placeholder="Password (min 6 chars)" autocomplete="current-password" style="flex:1">
+              <button class="btn-3d btn-mini" type="button" id="togglePassBtn">Show</button>
+            </div>
           </div>
           <div class="row" style="margin-top:8px">
             <button class="btn-3d btn-mini" type="button" id="loginEmailBtn">Login</button>
@@ -241,20 +244,14 @@
   function aynaShowToast(title, body) {
     const box = document.getElementById("toastBox");
     if (!box) return;
-    const t = document.getElementById("toastTitle");
-    const b = document.getElementById("toastBody");
-    if (t) t.textContent = title;
-    if (b) b.textContent = body;
+    document.getElementById("toastTitle").textContent = title;
+    document.getElementById("toastBody").textContent = body;
     box.style.display = "block";
     clearTimeout(window.__aynaToastTimer);
     window.__aynaToastTimer = setTimeout(() => { box.style.display = "none"; }, 4500);
   }
-  window.addEventListener("error", (e) => {
-    aynaShowToast("Script Error", `${e.filename || "inline"}:${e.lineno || ""} — ${e.message}`);
-  });
-  window.addEventListener("unhandledrejection", (e) => {
-    aynaShowToast("Promise Error", e.reason?.message || String(e.reason));
-  });
+  window.addEventListener("error", (e) => aynaShowToast("Script Error", `${e.filename || "inline"}:${e.lineno || ""} — ${e.message}`));
+  window.addEventListener("unhandledrejection", (e) => aynaShowToast("Promise Error", e.reason?.message || String(e.reason)));
 </script>
 <script type="module" src="./app.js"></script>
 </body>
