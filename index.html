@@ -45,17 +45,31 @@
     .drawer.open { transform: translateX(0); }
     .stage { height: calc(100dvh - 146px); overflow: hidden; touch-action: pan-y; }
     .pages { display: flex; width: 600%; height: 100%; transition: transform .22s ease; }
-    .page { width: 16.6667%; height: 100%; overflow-y: auto; padding: 12px 12px 54px; }
+    .page { width: 16.6667%; height: 100%; overflow-y: auto; padding: 12px 12px 56px; }
     .card { background: var(--card); border: 2px solid var(--gold2); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .composer-half {
+      min-height: 48dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .muted { opacity: .85; font-size: 13px; }
+    .muted { opacity: .88; font-size: 13px; }
     input, select, textarea, button {
       border-radius: 12px; border: 1px solid var(--gold2);
       background: #0b1120; padding: 10px 12px; font-size: inherit;
     }
-    button { cursor: pointer; font-weight: 800; }
-    button.gold { background: linear-gradient(180deg, #ffe066, #9e6b00); text-shadow: 0 1px 2px #000; }
+    button {
+      cursor: pointer; font-weight: 800;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    }
+    button.gold {
+      background: linear-gradient(180deg, #ffe066, #9e6b00);
+      text-shadow: 0 1px 2px #000;
+      position: relative; z-index: 20;
+    }
     .avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
     video, audio { width: 100%; border-radius: 12px; margin-top: 8px; background: #000; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
@@ -135,17 +149,19 @@
   <main id="stage" class="stage">
     <div id="pagesTrack" class="pages">
       <section class="page" data-title="Feed">
-        <div class="card">
-          <textarea id="postInput" rows="3" style="width:100%" placeholder="লেখা পোস্ট করুন..."></textarea>
-          <div class="row" style="margin-top:8px">
-            <input id="mediaFileInput" type="file" accept="image/*,audio/*,video/*" />
-            <button id="recordAudioBtn" type="button">🎙️ অডিও</button>
-            <button id="recordVideoBtn" type="button">🎥 ভিডিও</button>
-            <button id="toggleLiveCamBtn" type="button">🔴 লাইভ ভিডিও</button>
-            <button id="publishPostBtn" class="gold" type="button">Post</button>
+        <div class="card composer-half">
+          <textarea id="postInput" rows="5" style="width:100%;min-height:140px" placeholder="লেখা পোস্ট করুন..."></textarea>
+          <div>
+            <div class="row">
+              <input id="mediaFileInput" type="file" accept="image/*,audio/*,video/*" />
+              <button id="recordAudioBtn" type="button">🎙️ অডিও</button>
+              <button id="recordVideoBtn" type="button">🎥 ভিডিও</button>
+              <button id="toggleLiveCamBtn" type="button">🔴 লাইভ ভিডিও</button>
+              <button id="publishPostBtn" class="gold" type="button">Post</button>
+            </div>
+            <div id="postStatus" class="muted" style="margin-top:8px;min-height:20px">Ready</div>
+            <video id="livePreviewVideo" playsinline autoplay muted style="display:none"></video>
           </div>
-          <div id="postStatus" class="muted" style="margin-top:6px"></div>
-          <video id="livePreviewVideo" playsinline autoplay muted style="display:none"></video>
         </div>
         <div id="feedList"></div>
       </section>
@@ -173,7 +189,7 @@
 
       <section class="page" data-title="Market">
         <div class="card">
-          <h3>All Markets (হাজারো পণ্য ও মূল্য তালিকা)</h3>
+          <h3>All Markets (দৈনিক মূল্যতালিকা)</h3>
           <div class="row">
             <select id="marketCatSelect">
               <option value="ALL">সব মার্কেট</option>
@@ -186,7 +202,7 @@
               <option value="Medicine">ঔষধ</option>
             </select>
             <input id="marketSearch" style="flex:1" placeholder="নাম বা মূল্য খুঁজুন..." />
-            <button id="loadBulkMarketBtn" class="gold" type="button">৫,০০০ পণ্য লোড</button>
+            <button id="loadBulkMarketBtn" class="gold" type="button">দৈনিক Sync</button>
             <button id="openCategorySheetBtn" type="button">আলাদা পাতা</button>
           </div>
           <div id="marketMeta" class="muted" style="margin-top:8px"></div>
