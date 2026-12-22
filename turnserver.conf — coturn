@@ -1,0 +1,28 @@
+listening-port=3478
+tls-listening-port=5349
+fingerprint
+lt-cred-mech
+
+# Replace with your server's public and private IPv4 addresses
+external-ip=YOUR_PUBLIC_IP/YOUR_PRIVATE_IP
+
+realm=turn.example.com
+server-name=turn.example.com
+
+# Static auth secret for short-lived TURN REST credentials (preferred over static user/pass)
+use-auth-secret
+static-auth-secret=REPLACE_WITH_STRONG_RANDOM_SECRET
+
+# TLS certificates (required for TURNS / 5349)
+cert=/etc/letsencrypt/live/turn.example.com/fullchain.pem
+pkey=/etc/letsencrypt/live/turn.example.com/privkey.pem
+
+# Relay port range (open UDP/TCP in firewall)
+min-port=49160
+max-port=49200
+
+# Security & logging
+no-multicast-peers
+no-cli
+log-file=/var/log/turnserver.log
+simple-log
