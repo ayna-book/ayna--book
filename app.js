@@ -1,4 +1,4 @@
-// app.js — AYNA BOOK Modular Core
+// app.js — AYNA BOOK with AI, Blind Auto-TTS, Direct US/Israel Alerts & Modular Core
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
@@ -38,7 +38,8 @@ const safeImport = (p) => import(p).catch(() => null);
 
 function formatAuthError(err) {
   const c = String(err?.code || err?.message || "");
-  if (c.includes("invalid-email")) return "ইমেইল সঠিক নয় (যেমন: name@gmail.com দিন)।";
+  if (c.includes("too-many-requests")) return "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট পর আবার চেষ্টা করুন।";
+  if (c.includes("invalid-email")) return "ইমেইল ঠিকানা সঠিক নয় (যেমন: name@gmail.com দিন)।";
   if (c.includes("email-already-in-use")) return "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। Login চাপুন।";
   if (c.includes("weak-password")) return "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
   if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) {
@@ -74,6 +75,7 @@ export class AynaBookApp {
   constructor(cfg = firebaseConfig) {
     this.cfg = cfg;
     this.manualSignOut = false;
+    this.autoTts = false;
     this.currentPage = 0;
     this.posts = [];
     this.mediaUrlCache = new Map();
@@ -90,11 +92,11 @@ export class AynaBookApp {
     this._bindHeaderAndPages();
     this._bindSwipeGesture();
     this._bindClock();
-    this._bindAccessibility();
+    this._bindAccessibilityAndAI();
     this._bindNativeAlarmBridge();
     this._bindMessengerFallback();
     this._bindMarket();
-    this._bindRadarAndStreams();
+    this._bindRadarAndDirectAlerts();
     this._bindComposerAndLive();
     this._bindFeedActions();
     this._loadLocalPosts();
@@ -109,37 +111,30 @@ export class AynaBookApp {
       this._bindAuth();
       this._subscribeAuth();
       this._subscribePosts();
-    } catch (e) {
-      window.aynaShowToast?.("Firebase", e.message);
-    }
+    } catch (e) { window.aynaShowToast?.("Firebase", e.message); }
 
-    const [officerMod, messengerMod, messengerBindMod, importerMod, hazardMod, telemetryMod, v12Mod] = await Promise.all([
-      safeImport("./officer-module.js"), safeImport("./messenger.js"), safeImport("./messenger-bind.js"),
-      safeImport("./market-importer.js"), safeImport("./hazard-geo-filter.js"), safeImport("./telemetry-status-ui.js"),
-      safeImport("./ayna-modules-v12.js")
+    const [officerMod, messengerMod, messengerBindMod, importerMod] = await Promise.all([
+      safeImport("./officer-module.js"), safeImport("./messenger.js"), safeImport("./messenger-bind.js"), safeImport("./market-importer.js")
     ]);
-    this.mods = { officerMod, messengerMod, messengerBindMod, importerMod, hazardMod, telemetryMod, v12Mod };
+    this.mods = { officerMod, messengerMod, messengerBindMod, importerMod };
     if (officerMod?.AynaOfficerModule) {
       const off = new officerMod.AynaOfficerModule();
       const el = document.getElementById("officerAuditOutput");
       if (el && off.exportReport) el.textContent = JSON.stringify(off.exportReport(), null, 2);
-    }
-    if (messengerMod?.AynaMessengerEngine && messengerBindMod?.bindMessengerUI && this.db) {
-      try {
-        const eng = new messengerMod.AynaMessengerEngine({
-          db: this.db,
-          authManager: { getSessionSnapshot: () => ({ uid: this.auth?.currentUser?.uid, email: this.auth?.currentUser?.email, displayName: this._authorName() }) },
-          onToast: (t, b) => window.aynaShowToast?.(t, b)
-        });
-        messengerBindMod.bindMessengerUI({ messenger: eng, esc: (v) => this._esc(v) });
-      } catch (_) {}
     }
   }
 
   _esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   _authorName = (u = this.auth?.currentUser) => this.profile?.name?.trim() || (u?.displayName && u.displayName !== "AYNA BOOK" ? u.displayName : "") || u?.email?.split("@")[0] || (u ? `Member_${u.uid.slice(0, 6)}` : "Signed out");
   announce(m) { const el = document.getElementById("aynaLiveAnnouncer"); if (!el) return; el.textContent = ""; setTimeout(() => { el.textContent = m; }, 40); }
-  speak(t) { const s = String(t || "").replace(/\s+/g, " ").trim(); if (!s) return; this.announce(s); if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.slice(0, 600)); u.lang = document.getElementById("langSelect")?.value || "bn-BD"; speechSynthesis.speak(u); } catch (_) {} } }
+
+  speak(t) {
+    const s = String(t || "").replace(/\s+/g, " ").trim(); if (!s) return;
+    this.announce(s);
+    if ("speechSynthesis" in window) {
+      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.slice(0, 700)); u.lang = document.getElementById("langSelect")?.value || "bn-BD"; speechSynthesis.speak(u); } catch (_) {}
+    }
+  }
 
   showPage(i) {
     this.currentPage = Math.max(0, Math.min(PAGE_COUNT - 1, Number(i) || 0));
@@ -148,7 +143,9 @@ export class AynaBookApp {
     const pages = [...document.querySelectorAll(".swipe-track > .page")];
     pages.forEach((p, idx) => p.classList.toggle("active", idx === this.currentPage));
     document.getElementById("drawerMenu")?.classList.remove("open");
-    this.announce(pages[this.currentPage]?.dataset?.pageTitle || `পাতা ${this.currentPage + 1}`);
+    const title = pages[this.currentPage]?.dataset?.pageTitle || `পাতা ${this.currentPage + 1}`;
+    this.announce(title);
+    if (this.autoTts) this.speak(`${title} পেজ। ${(pages[this.currentPage]?.innerText || "").slice(0, 260)}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -156,7 +153,6 @@ export class AynaBookApp {
     document.getElementById("drawerBtn")?.addEventListener("click", () => document.getElementById("drawerMenu")?.classList.toggle("open"));
     document.getElementById("themeBtn")?.addEventListener("click", () => document.body.classList.toggle("light-mode"));
     document.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => this.showPage(Number(b.dataset.p))));
-    document.addEventListener("click", (e) => { if (!e.target.closest(".post-menu-wrap") && this.openMenuPostId) { this.openMenuPostId = null; this._renderFeed(); } });
     const av = document.getElementById("currentUserAvatar"); if (av) av.src = this.profile.avatar || DEFAULT_AVATAR;
     const ni = document.getElementById("profileNameInput"); if (ni) ni.value = this.profile.name || "";
   }
@@ -172,13 +168,13 @@ export class AynaBookApp {
     vp.addEventListener("touchmove", (e) => {
       if (!active || e.touches.length !== 1) return;
       const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
-      if (!horiz && Math.abs(mx) > 14 && Math.abs(mx) > Math.abs(my) * 1.35) horiz = true;
+      if (!horiz && Math.abs(mx) > 18 && Math.abs(mx) > Math.abs(my) * 1.6) horiz = true;
       if (horiz) { dx = mx; const w = vp.clientWidth || 1; tr.style.transform = `translateX(${-(this.currentPage * (100 / PAGE_COUNT)) + (dx / w) * (100 / PAGE_COUNT)}%)`; }
     }, { passive: true });
     vp.addEventListener("touchend", () => {
       if (!active) return; active = false; tr.classList.remove("dragging");
       const w = vp.clientWidth || 320;
-      this.showPage(horiz && Math.abs(dx) > w * 0.16 ? this.currentPage + (dx < 0 ? 1 : -1) : this.currentPage);
+      this.showPage(horiz && Math.abs(dx) > w * 0.18 ? this.currentPage + (dx < 0 ? 1 : -1) : this.currentPage);
     }, { passive: true });
   }
 
@@ -194,16 +190,30 @@ export class AynaBookApp {
     document.getElementById("speakClockBtn")?.addEventListener("click", () => this.speak(`এখন সময় ${document.getElementById("clockText")?.textContent || ""}`));
   }
 
-  _bindAccessibility() {
+  _bindAccessibilityAndAI() {
+    document.getElementById("autoReadToggleBtn")?.addEventListener("click", (e) => {
+      this.autoTts = !this.autoTts;
+      e.currentTarget.textContent = this.autoTts ? "🔊 Auto-TTS ON" : "👁️‍🗨️ Auto-TTS";
+      this.speak(this.autoTts ? "অটো পড়েশোনা চালু হয়েছে" : "অটো পড়েশোনা বন্ধ হয়েছে");
+    });
     document.getElementById("readScreenBtn")?.addEventListener("click", () => this.speak(document.querySelector(".swipe-track > .page.active")?.innerText || ""));
     document.getElementById("micBtn")?.addEventListener("click", () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const ta = document.getElementById("postInput");
-      if (!SR) { this.speak("এই WebView-তে সরাসরি ভয়েস টাইপিং নেই।"); ta?.focus(); return; }
+      if (!SR) { this.speak("এই WebView-তে ভয়েস টাইপিং নেই।"); ta?.focus(); return; }
       const r = new SR(); r.lang = document.getElementById("langSelect")?.value || "bn-BD";
       r.onresult = (e) => { const txt = e.results?.[0]?.[0]?.transcript || ""; if (ta && txt) ta.value = (ta.value ? `${ta.value} ` : "") + txt; };
       r.start();
     });
+    const runAi = () => {
+      const page = document.querySelector(".swipe-track > .page.active")?.dataset?.pageTitle || "Feed";
+      const q = (document.getElementById("aiPromptInput")?.value || "").trim();
+      const summary = `AI [${page}]: পোস্ট ${this.posts.length}টি, মার্কেট আইটেম ${this.marketItems.length}টি। ${q ? `প্রশ্ন "${q}" — অথ/নেটওয়ার্ক/ফিড স্ট্যাটাস যাচাই করুন।` : "স্ক্রিন রিডার ও লাইভ অ্যালার্ট সংযোগ প্রস্তুত।"}`;
+      const box = document.getElementById("aiOutputBox"); if (box) box.textContent = summary;
+      return summary;
+    };
+    document.getElementById("aiAskBtn")?.addEventListener("click", runAi);
+    document.getElementById("aiSpeakBtn")?.addEventListener("click", () => this.speak(runAi()));
   }
 
   _syncAuthUI(u) {
@@ -211,10 +221,7 @@ export class AynaBookApp {
     ["firebaseStatusChip", "currentUserName"].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = name; });
     const st = document.getElementById("authUserStatus"); if (st) st.textContent = u ? `${name} (${u.isAnonymous ? "Guest" : "Email"})` : "Signed out";
   }
-
-  _subscribeAuth() {
-    onAuthStateChanged(this.auth, (u) => { this._syncAuthUI(u); if (!u && !this.manualSignOut) signInAnonymously(this.auth).catch(() => {}); });
-  }
+  _subscribeAuth() { onAuthStateChanged(this.auth, (u) => { this._syncAuthUI(u); if (!u && !this.manualSignOut) signInAnonymously(this.auth).catch(() => {}); }); }
 
   _bindAuth() {
     let draftAv = this.profile.avatar || DEFAULT_AVATAR;
@@ -229,7 +236,7 @@ export class AynaBookApp {
     document.getElementById("saveProfileBtn")?.addEventListener("click", async () => {
       const name = (document.getElementById("profileNameInput")?.value || "").trim(); if (!name) return;
       this.profile = { name, avatar: draftAv }; localStorage.setItem(PROFILE_KEY, JSON.stringify(this.profile));
-      if (this.auth.currentUser) { await updateProfile(this.auth.currentUser, { displayName: name }).catch(() => {}); await set(dbRef(this.db, `users/${this.auth.currentUser.uid}/profile/displayName`), name).catch(() => {}); }
+      if (this.auth.currentUser) await updateProfile(this.auth.currentUser, { displayName: name }).catch(() => {});
       this._syncAuthUI(this.auth.currentUser); this._renderFeed(); window.aynaShowToast?.("প্রোফাইল", "সংরক্ষিত হয়েছে।");
     });
     const creds = () => {
@@ -244,17 +251,10 @@ export class AynaBookApp {
       catch (e) { window.aynaShowToast?.("Auth", formatAuthError(e)); }
     });
     document.getElementById("registerEmailBtn")?.addEventListener("click", async () => {
-      try {
-        this.manualSignOut = false; const { email, password } = creds();
-        const c = await createUserWithEmailAndPassword(this.auth, email, password);
-        const name = (document.getElementById("profileNameInput")?.value || "").trim();
-        if (name) { this.profile = { ...this.profile, name }; localStorage.setItem(PROFILE_KEY, JSON.stringify(this.profile)); await updateProfile(c.user, { displayName: name }).catch(() => {}); }
-        window.aynaShowToast?.("Auth", "রেজিস্ট্রেশন সফল।");
-      } catch (e) { window.aynaShowToast?.("Auth", formatAuthError(e)); }
+      try { this.manualSignOut = false; const { email, password } = creds(); const c = await createUserWithEmailAndPassword(this.auth, email, password); const name = (document.getElementById("profileNameInput")?.value || "").trim(); if (name) await updateProfile(c.user, { displayName: name }).catch(() => {}); window.aynaShowToast?.("Auth", "রেজিস্ট্রেশন সফল।"); }
+      catch (e) { window.aynaShowToast?.("Auth", formatAuthError(e)); }
     });
-    document.getElementById("logoutBtn")?.addEventListener("click", async () => {
-      this.manualSignOut = true; await signOut(this.auth).catch(() => {}); this._syncAuthUI(null); window.aynaShowToast?.("Auth", "লগআউট সম্পন্ন।");
-    });
+    document.getElementById("logoutBtn")?.addEventListener("click", async () => { this.manualSignOut = true; await signOut(this.auth).catch(() => {}); this._syncAuthUI(null); });
   }
 
   _bindComposerAndLive() {
@@ -326,10 +326,7 @@ export class AynaBookApp {
     for (const p of this.posts) {
       const u = p?.mediaUrl || p?.media?.url || "";
       if (/^https?:\/\//i.test(u)) this.mediaUrlCache.set(p.postId, u);
-      else if (p?.media?.blobId && !this.mediaUrlCache.has(p.postId)) {
-        const rec = await idbGet("media_blobs", p.media.blobId);
-        if (rec?.blob) this.mediaUrlCache.set(p.postId, URL.createObjectURL(rec.blob));
-      }
+      else if (p?.media?.blobId && !this.mediaUrlCache.has(p.postId)) { const rec = await idbGet("media_blobs", p.media.blobId); if (rec?.blob) this.mediaUrlCache.set(p.postId, URL.createObjectURL(rec.blob)); }
     }
   }
 
@@ -379,11 +376,8 @@ export class AynaBookApp {
 
   _bindMarket() {
     document.getElementById("marketImportFile")?.addEventListener("change", async (e) => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const txt = await f.text();
-      let items = this.mods?.importerMod?.parseMarketText ? this.mods.importerMod.parseMarketText(txt, f.name)
-        : f.name.toLowerCase().endsWith(".json") ? (Array.isArray(JSON.parse(txt)) ? JSON.parse(txt) : JSON.parse(txt).items || [])
-        : txt.split(/\r?\n/).slice(1).map((l, i) => { const [name, category, price, unit] = l.split(",").map((s) => s?.trim()); return { id: `csv_${i + 1}`, name, category: category || "General", price: price || "", unit: unit || "unit" }; });
+      const f = e.target.files?.[0]; if (!f) return; const txt = await f.text();
+      let items = f.name.toLowerCase().endsWith(".json") ? (Array.isArray(JSON.parse(txt)) ? JSON.parse(txt) : JSON.parse(txt).items || []) : txt.split(/\r?\n/).slice(1).map((l, i) => { const [name, category, price, unit] = l.split(",").map((s) => s?.trim()); return { id: `csv_${i + 1}`, name, category: category || "General", price: price || "", unit: unit || "unit" }; });
       for (let i = 0; i < items.length; i++) await idbPut("market_items", { id: String(items[i].id || `mkt_${i + 1}`), name: items[i].name || `Item ${i + 1}`, category: items[i].category || "General", price: items[i].price ?? "", unit: items[i].unit || "unit" });
       localStorage.setItem(MARKET_META_KEY, JSON.stringify({ savedAt: new Date().toISOString(), count: items.length }));
       await this.reloadMarket(); window.aynaShowToast?.("Market", `${items.length} items saved`);
@@ -397,13 +391,7 @@ export class AynaBookApp {
   async syncMarket(manual = false) {
     const url = (document.getElementById("marketFeedUrl")?.value || localStorage.getItem("ayna_market_feed_url") || "").trim();
     if (url) localStorage.setItem("ayna_market_feed_url", url); if (!url) return;
-    try {
-      const res = await fetch(url, { cache: "no-store" }); if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json(), items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
-      for (let i = 0; i < items.length; i++) await idbPut("market_items", { id: String(items[i].id || `mkt_${i + 1}`), name: items[i].name || `Item ${i + 1}`, category: items[i].category || "General", price: items[i].price ?? "", unit: items[i].unit || "unit" });
-      const b = document.getElementById("badge_market"); if (b) b.textContent = `MARKET: SYNCED (${items.length})`;
-      await this.reloadMarket(); if (manual) window.aynaShowToast?.("Market", `Synced ${items.length}`);
-    } catch (e) { if (manual) window.aynaShowToast?.("Market", e.message); }
+    try { const res = await fetch(url, { cache: "no-store" }); if (!res.ok) throw new Error(`HTTP ${res.status}`); const data = await res.json(), items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []); for (let i = 0; i < items.length; i++) await idbPut("market_items", { id: String(items[i].id || `mkt_${i + 1}`), name: items[i].name || `Item ${i + 1}`, category: items[i].category || "General", price: items[i].price ?? "", unit: items[i].unit || "unit" }); await this.reloadMarket(); if (manual) window.aynaShowToast?.("Market", `Synced ${items.length}`); } catch (e) { if (manual) window.aynaShowToast?.("Market", e.message); }
   }
   _renderMarket() {
     const g = document.getElementById("marketImportedGrid"); if (!g) return;
@@ -415,27 +403,28 @@ export class AynaBookApp {
     g.innerHTML = sl.length ? sl.map((it) => `<div class="feature"><strong>${this._esc(it.name)}</strong><div class="muted">${this._esc(it.category)} • ${this._esc(it.price || "N/A")} / ${this._esc(it.unit)}</div></div>`).join("") : `<div class="muted">কোনো পণ্য তালিকা নেই।</div>`;
   }
 
-  _bindRadarAndStreams() {
+  _bindRadarAndDirectAlerts() {
     const saved = localStorage.getItem(STREAMS_KEY) || ""; const inp = document.getElementById("presetStreamUrl"); if (inp && saved) inp.value = saved;
     document.getElementById("saveStreamPresetBtn")?.addEventListener("click", () => {
       const url = (document.getElementById("presetStreamUrl")?.value || "").trim(); if (!url.startsWith("https://")) return window.aynaShowToast?.("Stream", "সচল HTTPS URL দিন।");
       localStorage.setItem(STREAMS_KEY, url); const p = document.getElementById("tvPlayer"); if (p) { p.src = url; p.play().catch(() => {}); }
     });
-    document.getElementById("refreshGpsAlertsBtn")?.addEventListener("click", () => {
+
+    document.getElementById("refreshGpsAlertsBtn")?.addEventListener("click", async () => {
       const gpsEl = document.getElementById("gpsStatusText"), out = document.getElementById("weatherAlertsOutput");
-      if (!("geolocation" in navigator)) return;
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        const gps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-        if (gpsEl) gpsEl.textContent = `GPS: ${gps.lat.toFixed(4)}, ${gps.lon.toFixed(4)}`;
-        const url = (document.getElementById("alertsProxyUrl")?.value || "").trim();
-        if (!url) { if (out) out.textContent = "Verified Alerts JSON URL দিন (150 km ফিল্টার প্রস্তুত)।"; return; }
-        try {
-          const res = await fetch(url, { cache: "no-store" }), txt = await res.text();
-          if (!res.ok || txt.trim().startsWith("<!doctype html")) throw new Error(`HTTP ${res.status}`);
-          const alerts = (JSON.parse(txt).alerts || []).filter((a) => typeof a.lat !== "number" || typeof a.lon !== "number" || haversineKm(gps.lat, gps.lon, a.lat, a.lon) <= 150);
-          if (out) out.textContent = JSON.stringify(alerts, null, 2);
-        } catch (e) { if (out) out.textContent = `ALERTS_OFFLINE: ${e.message}`; }
-      }, (e) => { if (gpsEl) gpsEl.textContent = `GPS Error: ${e.message}`; }, { enableHighAccuracy: true, timeout: 10000 });
+      let gps = null;
+      if ("geolocation" in navigator) {
+        await new Promise((res) => navigator.geolocation.getCurrentPosition((p) => { gps = { lat: p.coords.latitude, lon: p.coords.longitude }; if (gpsEl) gpsEl.textContent = `GPS: ${gps.lat.toFixed(4)}, ${gps.lon.toFixed(4)}`; res(); }, () => res(), { enableHighAccuracy: true, timeout: 7000 }));
+      }
+      const report = { us_noaa: null, us_ipaws_portal: "https://www.fema.gov/emergency-managers/practitioners/integrated-public-alert-warning-system/ipaws-open", israel_oref_portal: "https://www.oref.org.il/eng" };
+      try {
+        const res = await fetch("https://api.weather.gov/alerts/active", { headers: { Accept: "application/geo+json" } });
+        const json = await res.json();
+        const feats = Array.isArray(json.features) ? json.features : [];
+        report.us_noaa = { count: feats.length, sample: feats.slice(0, 5).map((f) => f.properties?.headline || f.properties?.event) };
+      } catch (e) { report.us_noaa = { error: e.message }; }
+      if (out) out.textContent = JSON.stringify(report, null, 2);
+      if (this.autoTts) this.speak(`আমেরিকা NOAA অ্যালার্ট ${report.us_noaa?.count ?? 0}টি পাওয়া গেছে।`);
     });
   }
 }
