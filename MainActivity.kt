@@ -1,17 +1,16 @@
-package com.aynabook
+package com.example.aynabook
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlarmManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.ViewGroup
-import android.webkit.ConsoleMessage
+import android.speech.tts.TextToSpeech
 import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -19,296 +18,189 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.FrameLayout
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.aynabook.call.TurnConfig
-import com.aynabook.clock.AlarmChannelManager
-import com.aynabook.clock.AynaClockBridge
+import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
-    private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
-
-    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingGeoOrigin: String? = null
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
-    private var pendingMediaRequest: PermissionRequest? = null
-
-    private val appUrl = "file:///android_asset/index.html"
+    private var pendingPermissionRequest: PermissionRequest? = null
 
     private val fileChooserLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val callback = fileChooserCallback
-            fileChooserCallback = null
-            if (callback == null) return@registerForActivityResult
-
-            val uris: Array<Uri>? = if (result.resultCode == RESULT_OK) {
-                val data = result.data
-                when {
-                    data?.clipData != null -> {
-                        val count = data.clipData!!.itemCount
-                        Array(count) { i -> data.clipData!!.getItemAt(i).uri }
-                    }
-                    data?.data != null -> arrayOf(data.data!!)
-                    else -> null
-                }
-            } else {
-                null
-            }
-            callback.onReceiveValue(uris)
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            val uris = WebChromeClient.FileChooserParams.parseResult(res.resultCode, res.data)
+            filePathCallback?.onReceiveValue(uris)
+            filePathCallback = null
         }
 
-    private val runtimePermissionsLauncher =
+    private val permissionsLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-            val geoOrigin = pendingGeoOrigin
-            val geoCallback = pendingGeoCallback
-            if (geoOrigin != null && geoCallback != null) {
-                val fineOk = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
-                val coarseOk = grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-                geoCallback.invoke(geoOrigin, fineOk || coarseOk, false)
-                pendingGeoOrigin = null
-                pendingGeoCallback = null
-            }
+            pendingGeoCallback?.invoke(
+                pendingGeoOrigin,
+                grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                    grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true,
+                false
+            )
+            pendingGeoOrigin = null
+            pendingGeoCallback = null
 
-            val mediaReq = pendingMediaRequest
-            if (mediaReq != null) {
-                val camOk = grants[Manifest.permission.CAMERA] == true
-                val micOk = grants[Manifest.permission.RECORD_AUDIO] == true
-                if (camOk || micOk) {
-                    val requested = mediaReq.resources.filter { res ->
-                        (res == PermissionRequest.RESOURCE_VIDEO_CAPTURE && camOk) ||
-                            (res == PermissionRequest.RESOURCE_AUDIO_CAPTURE && micOk)
-                    }.toTypedArray()
-                    mediaReq.grant(requested)
-                } else {
-                    mediaReq.deny()
-                }
-                pendingMediaRequest = null
+            pendingPermissionRequest?.let { req ->
+                val ok = grants[Manifest.permission.CAMERA] == true ||
+                    grants[Manifest.permission.RECORD_AUDIO] == true
+                if (ok) req.grant(req.resources) else req.deny()
             }
+            pendingPermissionRequest = null
         }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        rootContainer = FrameLayout(this).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        }
-        setContentView(rootContainer)
-
-        AlarmChannelManager.ensureAlarmChannel(this, bypassDndRequested = false)
+        tts = TextToSpeech(this, this)
 
         webView = WebView(this).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        }
-        rootContainer.addView(webView)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
 
-        configureWebView(webView)
-        requestInitialPermissionsIfNeeded()
-        setupBackNavigation()
+            addJavascriptInterface(AynaClockBridge(), "AynaClockBridge")
 
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState)
-        } else {
-            webView.loadUrl(appUrl)
-        }
-    }
-
-    @SuppressLint("SetJavaScriptEnabled")
-    private fun configureWebView(view: WebView) {
-        view.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            mediaPlaybackRequiresUserGesture = false
-            allowFileAccess = true
-            allowContentAccess = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            cacheMode = WebSettings.LOAD_DEFAULT
-            setGeolocationEnabled(true)
-        }
-
-        view.addJavascriptInterface(AynaClockBridge(this), "AynaClockBridge")
-        view.addJavascriptInterface(TurnConfig(this), "AynaTurnConfig")
-
-        view.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView?,
-                request: WebResourceRequest?
-            ): Boolean {
-                val uri = request?.url ?: return false
-                val scheme = uri.scheme?.lowercase() ?: return false
-                if (scheme == "http" || scheme == "https" || scheme == "file") {
-                    return false
-                }
-                return try {
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean {
+                    val uri = request?.url ?: return false
+                    val host = uri.host.orEmpty()
+                    if (uri.scheme == "file" || host.contains("firebaseapp.com") || host.contains("ayna-book")) {
+                        return false
+                    }
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    true
-                } catch (_: Exception) {
-                    true
+                    return true
                 }
             }
-        }
 
-        view.webChromeClient = object : WebChromeClient() {
-            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean =
-                super.onConsoleMessage(consoleMessage)
-
-            override fun onGeolocationPermissionsShowPrompt(
-                origin: String?,
-                callback: GeolocationPermissions.Callback?
-            ) {
-                if (origin == null || callback == null) return
-                val hasFine = ContextCompat.checkSelfPermission(
-                    this@MainActivity,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-                if (hasFine) {
-                    callback.invoke(origin, true, false)
-                } else {
-                    pendingGeoOrigin = origin
-                    pendingGeoCallback = callback
-                    runtimePermissionsLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
+            webChromeClient = object : WebChromeClient() {
+                override fun onGeolocationPermissionsShowPrompt(
+                    origin: String?,
+                    callback: GeolocationPermissions.Callback?
+                ) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (granted) {
+                        callback?.invoke(origin, true, false)
+                    } else {
+                        pendingGeoOrigin = origin
+                        pendingGeoCallback = callback
+                        permissionsLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
                         )
-                    )
+                    }
+                }
+
+                override fun onPermissionRequest(request: PermissionRequest?) {
+                    if (request == null) return
+                    val needed = mutableListOf<String>()
+                    if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA)
+                        != PackageManager.PERMISSION_GRANTED
+                    ) needed.add(Manifest.permission.CAMERA)
+                    if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED
+                    ) needed.add(Manifest.permission.RECORD_AUDIO)
+
+                    if (needed.isEmpty()) {
+                        request.grant(request.resources)
+                    } else {
+                        pendingPermissionRequest = request
+                        permissionsLauncher.launch(needed.toTypedArray())
+                    }
+                }
+
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+                    val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "*/*"
+                    }
+                    return try {
+                        fileChooserLauncher.launch(intent)
+                        true
+                    } catch (_: Exception) {
+                        this@MainActivity.filePathCallback = null
+                        false
+                    }
                 }
             }
+        }
 
-            override fun onPermissionRequest(request: PermissionRequest?) {
-                if (request == null) return
-                val needCam = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
-                val needMic = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
-                val missing = mutableListOf<String>()
+        setContentView(webView)
+        webView.loadUrl("file:///android_asset/index.html")
+    }
 
-                if (needCam && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA)
-                    != PackageManager.PERMISSION_GRANTED
-                ) {
-                    missing.add(Manifest.permission.CAMERA)
-                }
-                if (needMic && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO)
-                    != PackageManager.PERMISSION_GRANTED
-                ) {
-                    missing.add(Manifest.permission.RECORD_AUDIO)
-                }
-
-                if (missing.isEmpty()) {
-                    request.grant(request.resources)
-                } else {
-                    pendingMediaRequest = request
-                    runtimePermissionsLauncher.launch(missing.toTypedArray())
-                }
-            }
-
-            override fun onShowFileChooser(
-                webView: WebView?,
-                filePathCallback: ValueCallback<Array<Uri>>?,
-                fileChooserParams: FileChooserParams?
-            ): Boolean {
-                fileChooserCallback?.onReceiveValue(null)
-                fileChooserCallback = filePathCallback
-
-                val intent = try {
-                    fileChooserParams?.createIntent()
-                } catch (_: Exception) {
-                    null
-                } ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                    type = "*/*"
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                }
-
-                return try {
-                    fileChooserLauncher.launch(intent)
-                    true
-                } catch (_: Exception) {
-                    fileChooserCallback = null
-                    false
-                }
-            }
+    override fun onInit(status: Int) {
+        ttsReady = status == TextToSpeech.SUCCESS
+        if (ttsReady) {
+            tts?.language = Locale("bn", "BD")
         }
     }
 
-    private fun requestInitialPermissionsIfNeeded() {
-        val toRequest = mutableListOf<String>()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                toRequest.add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-        if (toRequest.isNotEmpty()) {
-            runtimePermissionsLauncher.launch(toRequest.toTypedArray())
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val am = getSystemService(AlarmManager::class.java)
-            if (!am.canScheduleExactAlarms()) {
-                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                    data = Uri.parse("package:$packageName")
-                }
-                try {
-                    startActivity(intent)
-                } catch (_: Exception) {
+    inner class AynaClockBridge {
+        @JavascriptInterface
+        fun setAlarm(enabled: Boolean, interval: Int, hour: Int, minute: Int, lang: String) {
+            runOnUiThread {
+                val msg = if (enabled) "Alarm set: $hour:$minute ($lang, i=$interval)" else "Alarm disabled"
+                if (ttsReady) {
+                    tts?.language = if (lang.startsWith("en")) Locale.US else Locale("bn", "BD")
+                    tts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "ayna_alarm")
                 }
             }
         }
-    }
 
-    private fun setupBackNavigation() {
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (::webView.isInitialized && webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
+        @JavascriptInterface
+        fun openChannelSettings() {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                }
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", packageName, null)
                 }
             }
-        })
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        if (::webView.isInitialized) webView.saveState(outState)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (::webView.isInitialized) {
-            webView.onResume()
-            webView.resumeTimers()
+            startActivity(intent)
         }
-    }
 
-    override fun onPause() {
-        if (::webView.isInitialized) {
-            webView.onPause()
-            webView.pauseTimers()
+        @JavascriptInterface
+        fun openDndPolicySettings() {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
         }
-        super.onPause()
     }
 
     override fun onDestroy() {
-        fileChooserCallback?.onReceiveValue(null)
-        fileChooserCallback = null
-        if (::webView.isInitialized) {
-            rootContainer.removeView(webView)
-            webView.stopLoading()
-            webView.destroy()
-        }
+        tts?.stop()
+        tts?.shutdown()
+        webView.destroy()
         super.onDestroy()
     }
 }
