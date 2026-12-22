@@ -39,7 +39,7 @@
     .lamp-2px.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
     .online-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--elev);font-size:13px;font-weight:800}
     .muted{color:var(--muted);font-size:13px}
-    .toast{position:fixed;right:14px;bottom:92px;z-index:120;display:none;background:var(--elev);border:1.5px solid var(--gold);border-radius:12px;padding:10px 14px}
+    .toast{position:fixed;right:14px;bottom:92px;z-index:120;display:none;max-width:360px;background:var(--elev);border:1.5px solid var(--gold);border-radius:12px;padding:10px 14px;box-shadow:0 12px 26px rgba(0,0,0,.75)}
     .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;background:var(--bg);border-top:1.5px solid var(--line)}
     .bottom-nav button{min-height:58px;font-size:12px}
     .sr-only{position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -68,7 +68,10 @@
         <button class="btn-3d btn-mini" type="button" data-p="3">Market</button>
         <button class="btn-3d btn-mini" type="button" data-p="4">150km</button>
         <button class="btn-3d btn-mini" type="button" data-p="5">Officer</button>
-        <select id="langSelect" style="width:auto"><option value="bn-BD">bn-BD</option><option value="en-US">en-US</option></select>
+        <select id="langSelect" style="width:auto">
+          <option value="bn-BD">bn-BD</option>
+          <option value="en-US">en-US</option>
+        </select>
       </div>
       <div class="grid-2" style="margin-top:8px">
         <input id="profileNameInput" placeholder="আপনার নাম">
@@ -98,10 +101,17 @@
 
         <div class="card">
           <div class="between">
-            <div class="row"><img id="currentUserAvatar" class="avatar" alt=""><strong id="currentUserName">সদস্য</strong></div>
             <div class="row">
-              <select id="postPrivacy" style="width:auto"><option value="Public">Public</option><option value="Friends">Friends</option></select>
+              <img id="currentUserAvatar" class="avatar" alt="">
+              <strong id="currentUserName">সদস্য</strong>
+            </div>
+            <div class="row">
+              <select id="postPrivacy" style="width:auto">
+                <option value="Public">Public</option>
+                <option value="Friends">Friends</option>
+              </select>
               <button class="btn-3d btn-mini" type="button" id="micBtn">🎙️</button>
+              <button class="btn-3d btn-mini" type="button" id="readScreenBtn">📖</button>
               <button class="btn-3d btn-mini" type="button" id="postBtn">Post</button>
             </div>
           </div>
@@ -145,17 +155,17 @@
           <div class="between"><strong>💬 Messenger</strong><span class="online-pill" id="dmCallState">Idle</span></div>
           <div class="grid-2" style="margin-top:8px">
             <div class="card">
-              <div class="row"><input id="dmFriendInput" placeholder="handle"><button class="btn-3d btn-mini" id="dmAddFriendBtn">Add</button></div>
+              <div class="row"><input id="dmFriendInput" placeholder="handle"><button class="btn-3d btn-mini" type="button" id="dmAddFriendBtn">Add</button></div>
               <div id="dmFriendsList" style="margin-top:8px"></div>
             </div>
             <div class="card">
               <div class="between">
                 <strong id="dmActivePeerLabel">Peer</strong>
                 <div class="row">
-                  <button class="btn-3d btn-mini" id="dmAudioCallBtn">📞</button>
-                  <button class="btn-3d btn-mini" id="dmVideoCallBtn">🎥</button>
-                  <button class="btn-3d btn-mini" id="dmAnswerCallBtn">📲</button>
-                  <button class="btn-3d btn-mini" id="dmHangupBtn">✖</button>
+                  <button class="btn-3d btn-mini" type="button" id="dmAudioCallBtn">📞</button>
+                  <button class="btn-3d btn-mini" type="button" id="dmVideoCallBtn">🎥</button>
+                  <button class="btn-3d btn-mini" type="button" id="dmAnswerCallBtn">📲</button>
+                  <button class="btn-3d btn-mini" type="button" id="dmHangupBtn">✖</button>
                 </div>
               </div>
               <div class="grid-2" style="margin-top:8px">
@@ -166,7 +176,7 @@
               <div class="row" style="margin-top:8px">
                 <input id="dmMessageInput" placeholder="Message..." style="flex:1">
                 <select id="dmTranslateLang" style="width:auto"><option value="">Off</option><option value="bn">BN</option><option value="en">EN</option></select>
-                <button class="btn-3d btn-mini" id="dmSendBtn">Send</button>
+                <button class="btn-3d btn-mini" type="button" id="dmSendBtn">Send</button>
               </div>
             </div>
           </div>
@@ -178,22 +188,22 @@
           <div class="between"><strong>🛒 Market (IndexedDB)</strong><span class="online-pill" id="badge_market">MARKET</span></div>
           <div class="row" style="margin-top:8px">
             <input id="marketFeedUrl" placeholder="https://.../market.json" style="flex:1">
-            <button class="btn-3d btn-mini" id="marketSyncNowBtn">Sync</button>
+            <button class="btn-3d btn-mini" type="button" id="marketSyncNowBtn">Sync</button>
             <input type="file" id="marketImportFile" accept=".json,.csv" style="width:auto">
             <input id="marketSearch" placeholder="Search..." style="width:200px">
           </div>
           <div id="marketImportedGrid" class="grid-2" style="margin-top:8px"></div>
           <div class="row" style="margin-top:8px">
-            <button class="btn-3d btn-mini" id="mPrev">Prev</button>
+            <button class="btn-3d btn-mini" type="button" id="mPrev">Prev</button>
             <span id="mPageInfo" class="muted"></span>
-            <button class="btn-3d btn-mini" id="mNext">Next</button>
+            <button class="btn-3d btn-mini" type="button" id="mNext">Next</button>
           </div>
         </div>
       </section>
 
       <section class="page" data-page-title="150km Alerts">
         <div class="card">
-          <div class="between"><strong>🛰️ GPS & 150km Alerts</strong><button class="btn-3d btn-mini" id="refreshGpsAlertsBtn">GPS</button></div>
+          <div class="between"><strong>🛰️ GPS & 150km Alerts</strong><button class="btn-3d btn-mini" type="button" id="refreshGpsAlertsBtn">GPS</button></div>
           <div id="gpsStatusText" class="muted" style="margin-top:6px">GPS: অপেক্ষমাণ</div>
           <div class="row" style="margin-top:8px">
             <input id="alertsProxyUrl" placeholder="Verified Alerts JSON URL" style="flex:1">
@@ -207,7 +217,7 @@
           <strong>📡 Streams & Officer</strong>
           <div class="row" style="margin-top:8px">
             <input id="presetStreamUrl" placeholder="https://.../stream.m3u8" style="flex:1">
-            <button class="btn-3d btn-mini" id="saveStreamPresetBtn">Play</button>
+            <button class="btn-3d btn-mini" type="button" id="saveStreamPresetBtn">Play</button>
           </div>
           <video id="tvPlayer" controls playsinline style="width:100%;max-height:260px;margin-top:8px;background:#000"></video>
           <pre id="officerAuditOutput" class="muted" style="white-space:pre-wrap;margin-top:8px"></pre>
@@ -219,13 +229,33 @@
 
 <div class="toast" id="toastBox"><strong id="toastTitle"></strong><div id="toastBody" class="muted"></div></div>
 <nav class="bottom-nav">
-  <button class="btn-3d" data-p="0">Feed</button>
-  <button class="btn-3d" data-p="1">Alarm</button>
-  <button class="btn-3d" data-p="2">DM</button>
-  <button class="btn-3d" data-p="3">Market</button>
-  <button class="btn-3d" data-p="4">150km</button>
-  <button class="btn-3d" data-p="5">Officer</button>
+  <button class="btn-3d" type="button" data-p="0">Feed</button>
+  <button class="btn-3d" type="button" data-p="1">Alarm</button>
+  <button class="btn-3d" type="button" data-p="2">DM</button>
+  <button class="btn-3d" type="button" data-p="3">Market</button>
+  <button class="btn-3d" type="button" data-p="4">150km</button>
+  <button class="btn-3d" type="button" data-p="5">Officer</button>
 </nav>
+
+<script>
+  function aynaShowToast(title, body) {
+    const box = document.getElementById("toastBox");
+    if (!box) return;
+    const t = document.getElementById("toastTitle");
+    const b = document.getElementById("toastBody");
+    if (t) t.textContent = title;
+    if (b) b.textContent = body;
+    box.style.display = "block";
+    clearTimeout(window.__aynaToastTimer);
+    window.__aynaToastTimer = setTimeout(() => { box.style.display = "none"; }, 4500);
+  }
+  window.addEventListener("error", (e) => {
+    aynaShowToast("Script Error", `${e.filename || "inline"}:${e.lineno || ""} — ${e.message}`);
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    aynaShowToast("Promise Error", e.reason?.message || String(e.reason));
+  });
+</script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
