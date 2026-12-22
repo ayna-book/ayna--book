@@ -15,75 +15,51 @@
     }
     * { box-sizing: border-box; color: var(--txt); }
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
+      margin: 0; padding: 0; background: var(--bg);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: calc(15px * var(--font-scale));
       overflow-x: hidden;
     }
     .ayna-header {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 14px;
-      background: #0b1120;
+      position: sticky; top: 0; z-index: 60;
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 14px; background: #0b1120;
       border-bottom: 2px solid var(--gold);
     }
-    /* বাম পাশে কোনো ডিজাইন ছাড়া সাধারণ মেনুবার */
     .plain-menu-btn {
-      background: none;
-      border: none;
-      padding: 6px 8px;
-      font-size: 26px;
-      line-height: 1;
-      cursor: pointer;
+      background: none; border: none; padding: 6px 8px;
+      font-size: 26px; line-height: 1; cursor: pointer;
     }
     .title-3d {
-      margin: 0;
-      font-size: clamp(28px, 8vw, 42px);
-      font-weight: 950;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      margin: 0; font-size: clamp(28px, 8vw, 42px); font-weight: 950;
+      letter-spacing: 1px; text-transform: uppercase;
       text-shadow:
         0 1px 0 #e2e8f0, 0 2px 0 #cbd5e1, 0 4px 0 #64748b,
         0 7px 0 #334155, 0 12px 24px rgba(245, 196, 0, 0.55);
     }
     .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: min(92vw, 390px);
-      height: 100dvh;
-      z-index: 90;
-      background: var(--card);
-      border-right: 2px solid var(--gold);
-      padding: 16px;
-      transform: translateX(-106%);
-      transition: transform .2s ease;
-      overflow-y: auto;
+      position: fixed; top: 0; left: 0; width: min(92vw, 390px); height: 100dvh; z-index: 90;
+      background: var(--card); border-right: 2px solid var(--gold); padding: 16px;
+      transform: translateX(-106%); transition: transform .2s ease; overflow-y: auto;
     }
     .drawer.open { transform: translateX(0); }
     .stage { height: calc(100dvh - 146px); overflow: hidden; touch-action: pan-y; }
     .pages { display: flex; width: 600%; height: 100%; transition: transform .22s ease; }
-    .page { width: 16.6667%; height: 100%; overflow-y: auto; padding: 12px 12px 48px; }
+    .page { width: 16.6667%; height: 100%; overflow-y: auto; padding: 12px 12px 54px; }
     .card { background: var(--card); border: 2px solid var(--gold2); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .muted { opacity: .85; font-size: 13px; }
     input, select, textarea, button {
-      border-radius: 12px;
-      border: 1px solid var(--gold2);
-      background: #0b1120;
-      padding: 10px 12px;
-      font-size: inherit;
+      border-radius: 12px; border: 1px solid var(--gold2);
+      background: #0b1120; padding: 10px 12px; font-size: inherit;
     }
     button { cursor: pointer; font-weight: 800; }
     button.gold { background: linear-gradient(180deg, #ffe066, #9e6b00); text-shadow: 0 1px 2px #000; }
     .avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
     video, audio { width: 100%; border-radius: 12px; margin-top: 8px; background: #000; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border-bottom: 1px solid rgba(245,196,0,.25); padding: 6px; text-align: left; }
     pre { white-space: pre-wrap; word-break: break-word; background: #060913; padding: 10px; border-radius: 12px; font-size: 12px; }
     .dock {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -109,7 +85,7 @@
         <img id="drawerAvatarPreview" class="avatar" alt="" />
         <div>
           <strong id="currentUserName">Member</strong>
-          <div id="authStatusText" style="font-size:12px;opacity:.85">Ready</div>
+          <div id="authStatusText" class="muted">Ready</div>
         </div>
       </div>
       <button id="closeDrawerBtn" type="button">✕</button>
@@ -168,8 +144,8 @@
             <button id="toggleLiveCamBtn" type="button">🔴 লাইভ ভিডিও</button>
             <button id="publishPostBtn" class="gold" type="button">Post</button>
           </div>
+          <div id="postStatus" class="muted" style="margin-top:6px"></div>
           <video id="livePreviewVideo" playsinline autoplay muted style="display:none"></video>
-          <div id="mediaDraftStatus" style="margin-top:6px;font-size:13px"></div>
         </div>
         <div id="feedList"></div>
       </section>
@@ -197,9 +173,9 @@
 
       <section class="page" data-title="Market">
         <div class="card">
-          <h3>All Markets (হাজারো পণ্য)</h3>
+          <h3>All Markets (হাজারো পণ্য ও মূল্য তালিকা)</h3>
           <div class="row">
-            <select id="marketCategorySelect">
+            <select id="marketCatSelect">
               <option value="ALL">সব মার্কেট</option>
               <option value="Agriculture">কৃষি</option>
               <option value="Construction">নির্মাণ</option>
@@ -209,10 +185,12 @@
               <option value="EV">EV & Auto</option>
               <option value="Medicine">ঔষধ</option>
             </select>
-            <input id="marketSearch" style="flex:1" placeholder="পণ্য খুঁজুন..." />
+            <input id="marketSearch" style="flex:1" placeholder="নাম বা মূল্য খুঁজুন..." />
             <button id="loadBulkMarketBtn" class="gold" type="button">৫,০০০ পণ্য লোড</button>
+            <button id="openCategorySheetBtn" type="button">আলাদা পাতা</button>
           </div>
-          <div id="marketMeta" style="margin-top:8px;font-size:13px"></div>
+          <div id="marketMeta" class="muted" style="margin-top:8px"></div>
+          <div id="marketCategorySheet" class="card" style="display:none;margin-top:10px"></div>
           <div id="marketGrid" class="grid-2" style="margin-top:10px"></div>
           <div class="row" style="margin-top:10px">
             <button id="marketPrevBtn" type="button">Prev</button>
@@ -222,6 +200,19 @@
       </section>
 
       <section class="page" data-title="150km">
+        <div class="card">
+          <h3>Radio / TV Stream</h3>
+          <div class="row">
+            <input id="streamUrlInput" style="flex:1" placeholder="https://.../stream.m3u8 বা mp3" />
+            <button id="playStreamBtn" class="gold" type="button">Play</button>
+          </div>
+          <audio id="radioAudioPlayer" controls style="width:100%;margin-top:8px"></audio>
+        </div>
+        <div class="card">
+          <h3>GPS Anomaly / Spoof Monitor</h3>
+          <button id="checkGpsBtn" type="button">GPS যাচাই</button>
+          <pre id="gpsMonitorOut"></pre>
+        </div>
         <div class="card">
           <h3>150km Radar & Alerts</h3>
           <button id="fetchAlertsBtn" class="gold" type="button">NOAA + USGS Alerts</button>
