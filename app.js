@@ -17,6 +17,7 @@ export const firebaseConfig = {
 const TOTAL_PAGES = 6;
 const MARKET_PAGE_SIZE = 30;
 const LOCAL_POSTS_KEY = "ayna_posts_fallback_v1";
+const DAILY_MARKET_KEY = "ayna_daily_market_v1";
 const DM_KEY = "ayna_dm_local_v15";
 const safeImport = (p) => import(p).catch(() => null);
 
@@ -27,6 +28,7 @@ class AynaBookCore {
     this.blindReader = true;
     this.posts = [];
     this.market = [];
+    this.marketSource = "init";
     this.marketPage = 0;
     this.draftAvatar = DEFAULT_AVATAR;
     this.recordedMedia = null;
@@ -101,7 +103,8 @@ class AynaBookCore {
     this.loadLocalPosts();
     this.subscribePosts();
     this.renderDm();
-    this.generateBulkMarket(5000);
+    await this.syncDailyMarket();
+    setInterval(() => { this.syncDailyMarket(); }, 24 * 60 * 60 * 1000);
     await this.loadModules();
     this.goToPage(0);
   }
@@ -120,6 +123,7 @@ class AynaBookCore {
         checkedAt: new Date().toISOString(),
         hasNativeClockBridge: Boolean(window.AynaClockBridge),
         marketCount: this.market.length,
+        marketSource: this.marketSource,
         modules: this.mods
       }, null, 2);
     }
@@ -145,7 +149,6 @@ class AynaBookCore {
     document.getElementById("readPageBtn")?.addEventListener("click", readActive);
     document.getElementById("speakNowBtn")?.addEventListener("click", () => this.speak(`এখন সময় ${new Date().toLocaleTimeString("bn-BD")}`, true));
 
-    // Auth & Avatar
     document.getElementById("regAvatarInput")?.addEventListener("change", (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
@@ -199,7 +202,6 @@ class AynaBookCore {
     });
     document.getElementById("logoutBtn")?.addEventListener("click", () => this.authCtl.logout());
 
-    // Media Recording + Live Preview
     const startRec = async (mode, btn) => {
       if (!this.recorder || this.recorder.state === "inactive") {
         const stream = await navigator.mediaDevices.getUserMedia(mode === "video" ? { video: true, audio: true } : { audio: true });
@@ -237,7 +239,6 @@ class AynaBookCore {
       }
     });
 
-    // Publish with Storage + RTDB fallback to local feed
     document.getElementById("publishPostBtn")?.addEventListener("click", async () => {
       const text = (document.getElementById("postInput")?.value || "").trim();
       const file = document.getElementById("mediaFileInput")?.files?.[0] || this.recordedMedia;
@@ -282,7 +283,6 @@ class AynaBookCore {
       this.speak("পোস্ট প্রকাশিত হয়েছে", true);
     });
 
-    // DM
     document.getElementById("dmSendBtn")?.addEventListener("click", () => {
       const inp = document.getElementById("dmInput");
       const txt = (inp?.value || "").trim();
@@ -293,8 +293,7 @@ class AynaBookCore {
       this.renderDm();
     });
 
-    // Market + Category Sheet
-    document.getElementById("loadBulkMarketBtn")?.addEventListener("click", () => { this.generateBulkMarket(5000); this.renderMarket(); });
+    document.getElementById("loadBulkMarketBtn")?.addEventListener("click", () => { this.syncDailyMarket(); });
     document.getElementById("marketCatSelect")?.addEventListener("change", () => { this.marketPage = 0; this.renderMarket(); });
     document.getElementById("marketSearch")?.addEventListener("input", () => { this.marketPage = 0; this.renderMarket(); });
     document.getElementById("marketPrevBtn")?.addEventListener("click", () => { this.marketPage = Math.max(0, this.marketPage - 1); this.renderMarket(); });
@@ -317,7 +316,6 @@ class AynaBookCore {
       document.getElementById("closeCatSheetBtn")?.addEventListener("click", () => { sheet.style.display = "none"; });
     });
 
-    // Radio/TV Stream
     document.getElementById("playStreamBtn")?.addEventListener("click", () => {
       const url = (document.getElementById("streamUrlInput")?.value || "").trim();
       const player = document.getElementById("radioAudioPlayer");
@@ -326,7 +324,6 @@ class AynaBookCore {
       player.play().catch(() => {});
     });
 
-    // GPS Anomaly Monitor
     document.getElementById("checkGpsBtn")?.addEventListener("click", () => {
       const out = document.getElementById("gpsMonitorOut");
       if (!navigator.geolocation) { out.textContent = "Geolocation সমর্থিত নয়।"; return; }
@@ -341,13 +338,47 @@ class AynaBookCore {
       );
     });
 
-    // NOAA + USGS Alerts
     document.getElementById("fetchAlertsBtn")?.addEventListener("click", async () => {
       const mod = await safeImport("./ayna-alert-relay.js");
       const data = mod?.fetchNormalizedEarthAlerts ? await mod.fetchNormalizedEarthAlerts() : { error: "relay missing" };
       document.getElementById("alertsOut").textContent = JSON.stringify(data, null, 2);
       this.speak(`NOAA ${data.noaa?.length || 0} এবং USGS ${data.usgs?.length || 0} অ্যালার্ট`, true);
     });
+  }
+
+  async syncDailyMarket() {
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+      const res = await fetch(`./products.json?day=${today}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const items = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
+        if (items.length) {
+          this.market = items;
+          this.marketSource = `live:${today}`;
+          localStorage.setItem(DAILY_MARKET_KEY, JSON.stringify({ date: today, items }));
+          this.renderMarket();
+          return;
+        }
+      }
+    } catch (_) {}
+
+    const cached = JSON.parse(localStorage.getItem(DAILY_MARKET_KEY) || "null");
+    if (cached?.items?.length) {
+      this.market = cached.items;
+      this.marketSource = `cache:${cached.date || today}`;
+      this.renderMarket();
+      return;
+    }
+
+    const cats = ["Agriculture", "Construction", "Grocery", "Fish", "Gold", "EV", "Medicine"];
+    this.market = Array.from({ length: 5000 }, (_, i) => {
+      const category = cats[i % cats.length];
+      return { id: `mk-${i + 1}`, name: `${category} Item #${i + 1}`, category, price: `${150 + (i % 900) * 10} BDT`, updatedDate: today };
+    });
+    this.marketSource = `local-seed:${today}`;
+    localStorage.setItem(DAILY_MARKET_KEY, JSON.stringify({ date: today, items: this.market }));
+    this.renderMarket();
   }
 
   renderDm() {
@@ -357,27 +388,17 @@ class AynaBookCore {
     box.innerHTML = list.map((m) => `<div class="muted">${this.esc(m.by)}: ${this.esc(m.text)}</div>`).join("");
   }
 
-  generateBulkMarket(count = 5000) {
-    const cats = ["Agriculture", "Construction", "Grocery", "Fish", "Gold", "EV", "Medicine"];
-    this.market = Array.from({ length: count }, (_, i) => {
-      const category = cats[i % cats.length];
-      return { id: `mk-${i + 1}`, name: `${category} Item #${i + 1}`, category, price: `${150 + (i % 900) * 10} BDT` };
-    });
-    this.marketPage = 0;
-    this.renderMarket();
-  }
-
   renderMarket() {
     const cat = document.getElementById("marketCatSelect")?.value || "ALL";
     const q = (document.getElementById("marketSearch")?.value || "").trim().toLowerCase();
     const filtered = this.market.filter((m) =>
       (cat === "ALL" || m.category === cat) &&
-      (!q || m.name.toLowerCase().includes(q) || m.price.toLowerCase().includes(q))
+      (!q || m.name.toLowerCase().includes(q) || String(m.price || "").toLowerCase().includes(q))
     );
     const totalPages = Math.max(1, Math.ceil(filtered.length / MARKET_PAGE_SIZE));
     this.marketPage = Math.min(this.marketPage, totalPages - 1);
     const slice = filtered.slice(this.marketPage * MARKET_PAGE_SIZE, (this.marketPage + 1) * MARKET_PAGE_SIZE);
-    document.getElementById("marketMeta").textContent = `মোট পণ্য: ${filtered.length} | Page ${this.marketPage + 1} / ${totalPages}`;
+    document.getElementById("marketMeta").textContent = `মোট পণ্য: ${filtered.length} | Page ${this.marketPage + 1} / ${totalPages} | ${this.marketSource}`;
     document.getElementById("marketGrid").innerHTML = slice.map((m) =>
       `<div class="card"><strong>${this.esc(m.name)}</strong><div class="muted">${this.esc(m.category)} • ${this.esc(m.price)}</div></div>`
     ).join("");
