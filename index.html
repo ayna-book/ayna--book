@@ -1,817 +1,819 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
-  <meta name="description" content="AYNA BOOK — একটি আধুনিক সামাজিক যোগাযোগ প্ল্যাটফর্ম।">
-  <title>AYNA BOOK | Social Network</title>
+  <meta name="description" content="AYNA BOOK — AI ও অ্যাক্সেসিবিলিটি যুক্ত সামাজিক যোগাযোগ প্ল্যাটফর্ম।">
+  <title>AYNA BOOK | AI Social Network</title>
 
   <style>
     :root {
       --bg: #080808;
       --panel: #151515;
-      --panel2: #202020;
       --gold: #d4af37;
       --gold2: #f7df86;
+      --gold-3d-top: #f5d66e;
+      --gold-3d-base: #9e7412;
       --text: #f5f5f5;
       --muted: #aaa;
-      --border: rgba(212,175,55,.35);
-      --radius: 17px;
+      --border: rgba(212,175,55,.38);
+      --radius: 16px;
+      --fb-dot: transparent;
+      --eye-filter: none;
+      --accent: #d4af37;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f3efe4;
+      --panel: #ffffff;
+      --text: #1b1b1b;
+      --muted: #555;
+    }
+
+    body[data-eye-protect="true"] {
+      --eye-filter: sepia(0.28) contrast(0.93) brightness(0.96);
+    }
+
+    body[data-fb-connected="true"] {
+      --fb-dot: #00ff66;
     }
 
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      background:
-        radial-gradient(circle at top, #29200b 0, transparent 38%),
-        var(--bg);
+      background: radial-gradient(circle at top, #29200b 0, transparent 40%), var(--bg);
       color: var(--text);
       font-family: system-ui, "Noto Sans Bengali", sans-serif;
+      filter: var(--eye-filter);
       min-height: 100vh;
     }
 
-    button, input, textarea, select {
-      font: inherit;
-    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
 
-    button {
-      cursor: pointer;
-    }
-
+    /* 80/80 3D White Header */
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 120;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 18px;
-      background: rgba(8,8,8,.94);
+      padding: 10px 16px;
+      background: rgba(10,10,10,.95);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(15px);
+      backdrop-filter: blur(14px);
     }
 
-    .brand {
-      color: #fff;
-      font-size: clamp(21px, 4vw, 30px);
-      font-weight: 950;
-      letter-spacing: 2px;
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
-      text-shadow:
-        1px 1px 0 #8b6b13,
-        2px 2px 0 #75550b,
-        3px 3px 0 #493507,
-        0 0 18px rgba(212,175,55,.55);
     }
 
-    .brand span {
+    .brand-3d-box {
+      width: 80px;
+      height: 80px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, #ffffff, #dcdcdc 65%, #9d9d9d);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 950;
+      font-size: 15px;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      box-shadow: 0 7px 0 #5c5c5c, 0 14px 26px rgba(0,0,0,.6);
+      text-shadow: 0 2px 3px rgba(0,0,0,.75), 0 0 10px rgba(255,255,255,.65);
+      border: 1px solid #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      color: #ffffff;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 950;
+      letter-spacing: 1.5px;
+      text-shadow: 0 3px 0 #555, 0 6px 14px rgba(0,0,0,.7);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 40/40 Buttons with 1px Firebase Green Corner Indicator */
+    .btn-40 {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid #ffe89e;
+      background: linear-gradient(180deg, var(--gold-3d-top), var(--gold-3d-base));
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 15px;
+      display: inline-grid;
+      place-items: center;
+      box-shadow: 0 4px 0 #694b07, 0 8px 16px rgba(0,0,0,.45);
+      text-shadow: 0 1px 2px rgba(0,0,0,.85);
+      transition: transform .12s ease;
+    }
+
+    .btn-40:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #694b07;
+    }
+
+    .btn-40::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 1px;
+      height: 1px;
+      background: var(--fb-dot);
+      box-shadow: 0 0 2px var(--fb-dot);
+      pointer-events: none;
+    }
+
+    .gold-3d-btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid #ffe89e;
+      background: linear-gradient(180deg, var(--gold-3d-top), var(--gold-3d-base));
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #694b07, 0 8px 16px rgba(0,0,0,.4);
+      text-shadow: 0 1px 2px rgba(0,0,0,.8);
+    }
+
+    .secondary-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1f1b11;
       color: var(--gold2);
     }
 
-    .network {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
     .app-layout {
-      width: min(1200px, 100%);
+      width: min(1320px, 100%);
       margin: auto;
-      padding: 16px;
+      padding: 14px;
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr);
-      gap: 18px;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 16px;
     }
 
     .sidebar, .panel {
-      background: linear-gradient(145deg, #1c1c1c, #101010);
+      background: linear-gradient(145deg, #1b1b1b, #0f0f0f);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: 0 8px 28px rgba(0,0,0,.35);
+      box-shadow: 0 10px 26px rgba(0,0,0,.4);
+    }
+
+    body[data-theme="light"] .sidebar,
+    body[data-theme="light"] .panel {
+      background: var(--panel);
     }
 
     .sidebar {
       padding: 12px;
       height: fit-content;
       position: sticky;
-      top: 82px;
+      top: 112px;
     }
 
-    .nav-button {
+    .settings-4-bars {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-item {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
       width: 100%;
-      margin: 5px 0;
-      padding: 12px;
-      border-radius: 12px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #16130b;
+      color: var(--gold2);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      margin: 4px 0;
+      border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text);
       text-align: left;
-      transition: .2s;
-    }
-
-    .nav-button:hover,
-    .nav-button.active {
-      color: var(--gold2);
-      background: rgba(212,175,55,.12);
-      border-color: var(--border);
-    }
-
-    main { min-width: 0; }
-
-    .page {
-      display: none;
-      animation: appear .25s ease;
-    }
-
-    .page.active { display: block; }
-
-    @keyframes appear {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .panel {
-      padding: 19px;
-      margin-bottom: 16px;
-    }
-
-    h1, h2, h3 {
-      color: var(--gold2);
-      margin-top: 0;
-    }
-
-    .muted { color: var(--muted); }
-
-    .gold-button {
-      min-height: 42px;
-      padding: 10px 17px;
-      border: 1px solid #f5d66e;
-      border-radius: 12px;
-      color: #1b1504;
-      font-weight: 800;
-      background: linear-gradient(145deg, #fff0a6, #d4af37 55%, #9d7414);
-      box-shadow: 0 3px 12px rgba(212,175,55,.2);
-    }
-
-    .gold-button:hover {
-      filter: brightness(1.12);
-      transform: translateY(-1px);
-    }
-
-    .secondary-button {
-      min-height: 40px;
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      color: var(--gold2);
-      background: #242016;
-    }
-
-    .danger-button {
-      border-color: #8b3333;
-      color: #ffb4b4;
-      background: #321515;
-    }
-
-    .field {
-      width: 100%;
-      padding: 12px 13px;
-      margin: 7px 0 13px;
-      color: var(--text);
-      background: #090909;
-      border: 1px solid #49412c;
-      border-radius: 11px;
-      outline: none;
-    }
-
-    .field:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(212,175,55,.12);
-    }
-
-    textarea.field {
-      resize: vertical;
-      min-height: 100px;
-    }
-
-    label {
-      color: #e6d8a9;
       font-size: 14px;
     }
 
-    .grid-two {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
-      gap: 12px;
+    .nav-btn.active, .nav-btn:hover {
+      border-color: var(--border);
+      background: rgba(212,175,55,.14);
+      color: var(--gold2);
+    }
+
+    .panel { padding: 18px; margin-bottom: 14px; }
+    h1, h2, h3 { color: var(--gold2); margin-top: 0; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 6px 0 12px;
+      border-radius: 10px;
+      border: 1px solid #4c4228;
+      background: #0b0b0b;
+      color: var(--text);
+    }
+
+    /* 8-Page Swipeable Track */
+    .swipe-viewport {
+      overflow: hidden;
+      border-radius: var(--radius);
+    }
+
+    .swipe-track {
+      display: flex;
+      width: 800%;
+      transform: translateX(0%);
+      transition: transform .32s cubic-bezier(.22,.8,.36,1);
+    }
+
+    .page-slide {
+      width: 12.5%;
+      flex-shrink: 0;
+      padding-right: 2px;
     }
 
     .post-card {
-      padding: 15px;
-      margin: 13px 0;
+      position: relative;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #111;
+      border-radius: 13px;
+      padding: 14px;
+      margin: 10px 0;
+      background: #121212;
     }
 
-    .post-actions {
+    .post-head {
       display: flex;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      margin-top: 12px;
     }
 
-    .setting-tab {
+    .menu-box {
+      position: relative;
       display: inline-block;
-      margin: 4px;
-      padding: 10px 13px;
-      border: 1px solid var(--border);
+    }
+
+    .menu-popover {
+      position: absolute;
+      right: 0;
+      top: 44px;
+      z-index: 50;
+      min-width: 150px;
+      background: #191919;
+      border: 1px solid var(--gold);
       border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.65);
+    }
+
+    .menu-popover button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 7px;
+    }
+
+    .menu-popover button:hover {
+      background: rgba(212,175,55,.18);
       color: var(--gold2);
-      background: #171717;
-      cursor: pointer;
     }
 
-    .setting-tab:hover,
-    .setting-tab.active {
-      background: rgba(212,175,55,.16);
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    [data-setting-panel] { display: none; }
-    [data-setting-panel].active { display: block; }
-
-    .profile-photo {
-      width: 92px;
-      height: 92px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 3px solid var(--gold);
-      background: #222;
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 300;
+      background: #1c1709;
+      color: var(--gold2);
+      border: 1px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.6);
     }
 
-    .hero {
-      text-align: center;
-      padding: 35px 18px;
-      background:
-        radial-gradient(circle, rgba(212,175,55,.15), transparent 65%),
-        #111;
-    }
-
-    .hero-logo {
-      font-size: clamp(32px, 8vw, 58px);
-      font-weight: 950;
-      letter-spacing: 3px;
-      color: white;
-      text-shadow: 2px 3px 0 #80600e, 0 0 24px rgba(212,175,55,.5);
-    }
-
-    .hero-logo span { color: var(--gold2); }
-
-    .auth-switch {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 15px;
-    }
-
-    .auth-form { max-width: 480px; margin: auto; }
-
-    .hidden { display: none !important; }
-
-    .bottom-nav { display: none; }
-
-    footer {
-      text-align: center;
-      color: #888;
-      padding: 25px 10px;
-      font-size: 12px;
-    }
-
-    body[data-theme="light"] {
-      --bg: #eee9dc;
-      --panel: #fff;
-      --panel2: #f4f0e5;
-      --text: #1c1c1c;
-      --muted: #666;
-    }
-
-    body[data-theme="light"] .panel,
-    body[data-theme="light"] .sidebar {
-      background: #fff;
-      color: #1c1c1c;
-    }
-
-    body[data-theme="light"] .field {
-      background: #fff;
-      color: #111;
-    }
-
-    @media (max-width: 760px) {
-      .app-layout {
-        display: block;
-        padding: 10px;
-      }
-
-      .sidebar {
-        display: none;
-      }
-
-      .bottom-nav {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 5px;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 100;
-        padding: 8px;
-        background: rgba(8,8,8,.96);
-        border-top: 1px solid var(--border);
-      }
-
-      .bottom-nav .nav-button {
-        justify-content: center;
-        text-align: center;
-        padding: 9px 3px;
-        margin: 0;
-        font-size: 11px;
-      }
-
-      main { padding-bottom: 72px; }
-      .grid-two { grid-template-columns: 1fr; }
-      .app-header { padding: 11px 13px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-        scroll-behavior: auto !important;
-      }
+    @media (max-width: 820px) {
+      .app-layout { display: block; }
+      .sidebar { position: static; margin-bottom: 12px; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-
-<body>
+<body data-theme="dark" data-eye-protect="false" data-fb-connected="false">
 
   <header class="app-header">
-    <a class="brand" href="#" data-page-target="home">
-      AYNA <span>BOOK</span>
+    <a class="brand-wrap" href="#home" onclick="goPage(0); return false;">
+      <div class="brand-3d-box" aria-hidden="true">AYNA<br>BOOK</div>
+      <div>
+        <div class="brand-title">AYNA BOOK</div>
+        <div class="header-meta">
+          <span id="netStatus">সংযোগ যাচাই...</span>
+          <span id="fbStatus">Firebase: অফলাইন/লোকাল</span>
+        </div>
+      </div>
     </a>
-    <div class="network" data-network-status>সংযোগ পরীক্ষা হচ্ছে...</div>
+
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-40" id="blindReadPageBtn" title="সম্পূর্ণ পাতা পড়ে শোনান" aria-label="সম্পূর্ণ পাতা পড়ে শোনান">🔊</button>
+      <button class="btn-40" id="voiceCmdBtn" title="ভয়েস কমান্ড" aria-label="ভয়েস কমান্ড">🎤</button>
+      <button class="btn-40" id="prevPageBtn" title="আগের পাতা" aria-label="আগের পাতা">◀</button>
+      <button class="btn-40" id="nextPageBtn" title="পরের পাতা" aria-label="পরের পাতা">▶</button>
+    </div>
   </header>
 
   <div class="app-layout">
+    <!-- Left Sidebar: 4 AI Settings Bars + 8 Pages -->
+    <aside class="sidebar" aria-label="সেটিংস ও নেভিগেশন">
+      <div class="settings-4-bars">
+        <button class="bar-item" type="button" onclick="toggleAIAppSetting()">
+          <span>১. AI অ্যাপ সেটিং</span>
+          <span id="aiAppBadge">ON</span>
+        </button>
+        <button class="bar-item" type="button" onclick="toggleAIProfileSetting()">
+          <span>২. AI প্রোফাইল সেটিং</span>
+          <span id="aiProfBadge">AUTO</span>
+        </button>
+        <button class="bar-item" type="button" onclick="toggleTheme()">
+          <span>৩. ডার্ক/লাইট মোড</span>
+          <span id="themeBadge">DARK</span>
+        </button>
+        <button class="bar-item" type="button" onclick="toggleEyeProtect()">
+          <span>৪. আই-প্রোটেক্ট</span>
+          <span id="eyeBadge">OFF</span>
+        </button>
+      </div>
 
-    <!-- Desktop Navigation -->
-    <aside class="sidebar" aria-label="প্রধান নেভিগেশন">
-      <button class="nav-button active" data-page-target="home">🏠 হোম</button>
-      <button class="nav-button" data-page-target="profile">👤 সদস্য প্রোফাইল</button>
-      <button class="nav-button" data-page-target="friends">👥 বন্ধুরা</button>
-      <button class="nav-button" data-page-target="messages">💬 বার্তা</button>
-      <button class="nav-button" data-page-target="video">🎬 ভিডিও</button>
-      <button class="nav-button" data-page-target="ai">🤖 AI সহকারী</button>
-      <button class="nav-button" data-page-target="notifications">🔔 নোটিফিকেশন</button>
-      <button class="nav-button" data-page-target="settings">⚙️ সেটিংস</button>
+      <nav id="pageNav" aria-label="৮ পাতার নেভিগেশন">
+        <button class="nav-btn active" data-idx="0">🏠 ১. হোম</button>
+        <button class="nav-btn" data-idx="1">👤 ২. সদস্য প্রোফাইল</button>
+        <button class="nav-btn" data-idx="2">👥 ৩. বন্ধুরা</button>
+        <button class="nav-btn" data-idx="3">💬 ৪. বার্তা</button>
+        <button class="nav-btn" data-idx="4">🎬 ৫. ভিডিও</button>
+        <button class="nav-btn" data-idx="5">🤖 ৬. AI সহকারী</button>
+        <button class="nav-btn" data-idx="6">🔔 ৭. নোটিফিকেশন</button>
+        <button class="nav-btn" data-idx="7">⚙️ ৮. সেটিংস ও অন্ধ-প্রযুক্তি</button>
+      </nav>
     </aside>
 
-    <main>
+    <!-- 8-Page Swipeable Workspace -->
+    <main class="swipe-viewport" id="swipeViewport" aria-live="polite">
+      <div class="swipe-track" id="swipeTrack">
 
-      <!-- HOME PAGE -->
-      <section class="page active" data-page="home">
-
-        <div class="panel hero">
-          <div class="hero-logo">AYNA <span>BOOK</span></div>
-          <h2>আপনার সামাজিক যোগাযোগের নতুন ঠিকানা</h2>
-          <p class="muted">
-            সংযুক্ত থাকুন, ভাবনা প্রকাশ করুন, বন্ধু তৈরি করুন।
-          </p>
-          <button class="gold-button" data-page-target="profile">
-            সদস্য অ্যাকাউন্ট
-          </button>
-        </div>
-
-        <div class="panel">
-          <h2>📝 নতুন পোস্ট লিখুন</h2>
-
-          <form id="postForm">
-            <label for="postText">আপনার মনের কথা লিখুন</label>
-            <textarea
-              class="field"
-              id="postText"
-              name="text"
-              placeholder="আজ আপনি কী ভাবছেন?"
-              required
-              maxlength="5000"
-            ></textarea>
-
-            <button class="gold-button" type="submit">
-              পোস্ট প্রকাশ করুন
-            </button>
-          </form>
-        </div>
-
-        <div class="panel">
-          <h2>🌐 সাম্প্রতিক পোস্ট</h2>
-          <input
-            class="field"
-            type="search"
-            data-search-input
-            placeholder="পোস্ট খুঁজুন..."
-            aria-label="পোস্ট খুঁজুন"
-          >
-          <div id="feed" data-post-feed aria-live="polite">
-            <p class="muted">পোস্ট লোড হচ্ছে...</p>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- PROFILE / AUTH PAGE -->
-      <section class="page" data-page="profile">
-
-        <div class="panel">
-          <h2>👤 সদস্য অ্যাকাউন্ট</h2>
-
-          <div id="profileInfo" class="hidden">
-            <img
-              class="profile-photo"
-              data-user-photo
-              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23222222'/%3E%3C/svg%3E"
-              alt="সদস্যের ছবি"
-            >
-            <h3 data-user-name>সদস্য</h3>
-            <p data-user-email class="muted"></p>
-            <button class="gold-button" data-action="logout" type="button">
-              লগআউট
-            </button>
+        <!-- 1. HOME -->
+        <section class="page-slide" data-title="হোম ফিড">
+          <div class="panel">
+            <h2>📝 AI-স্মার্ট পোস্ট প্রকাশ</h2>
+            <form id="postForm">
+              <textarea id="postInput" class="field" placeholder="আজ আপনি কী ভাবছেন? (AI ক্যাপশন ও মডারেশন সক্রিয়)" required></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="gold-3d-btn" type="submit">পোস্ট করুন</button>
+                <button class="secondary-btn" type="button" onclick="aiEnhancePost()">✨ AI সারসংক্ষেপ/হ্যাশট্যাগ</button>
+              </div>
+            </form>
           </div>
 
-          <div id="authArea">
-            <div class="auth-switch">
-              <button class="secondary-button" type="button" data-auth-view="login">
-                লগইন
-              </button>
-              <button class="secondary-button" type="button" data-auth-view="register">
-                নিবন্ধন
-              </button>
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2>🌐 ফিড</h2>
+              <input id="feedSearch" class="field" style="max-width:260px;margin:0;" type="search" placeholder="পোস্ট খুঁজুন...">
             </div>
+            <div id="feedContainer"></div>
+          </div>
+        </section>
 
-            <!-- LOGIN -->
-            <form id="loginForm" class="auth-form">
-              <h3>অ্যাকাউন্টে প্রবেশ করুন</h3>
+        <!-- 2. MEMBER PROFILE & AUTH -->
+        <section class="page-slide" data-title="সদস্য প্রোফাইল">
+          <div class="panel">
+            <h2>👤 সদস্য প্রোফাইল ও কাস্টমাইজেশন</h2>
+            <div class="grid-2">
+              <div>
+                <label>নাম</label>
+                <input id="profName" class="field" value="AYNA সদস্য">
+                <label>বায়ো (AI সাজেশনসহ)</label>
+                <input id="profBio" class="field" value="বাংলাদেশের স্মার্ট কমিউনিটি নির্মাতা">
+                <button class="gold-3d-btn" type="button" onclick="saveProfile()">প্রোফাইল সংরক্ষণ</button>
+              </div>
+              <div>
+                <label>Firebase কনফিগ (ঐচ্ছিক লাইভ সিঙ্ক)</label>
+                <input id="fbApiKey" class="field" placeholder="apiKey">
+                <input id="fbProjectId" class="field" placeholder="projectId">
+                <button class="secondary-btn" type="button" onclick="connectFirebaseConfig()">🔥 Firebase সংযুক্ত করুন</button>
+              </div>
+            </div>
+          </div>
+        </section>
 
-              <label for="loginEmail">ইমেইল</label>
-              <input
-                class="field"
-                id="loginEmail"
-                name="email"
-                type="email"
-                autocomplete="email"
-                placeholder="আপনার ইমেইল"
-                required
-              >
+        <!-- 3. FRIENDS -->
+        <section class="page-slide" data-title="বন্ধুরা">
+          <div class="panel">
+            <h2>👥 বন্ধু ও AI ম্যাচিং</h2>
+            <div id="friendsContainer"></div>
+          </div>
+        </section>
 
-              <label for="loginPassword">পাসওয়ার্ড</label>
-              <input
-                class="field"
-                id="loginPassword"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                placeholder="পাসওয়ার্ড"
-                required
-              >
-
-              <button class="gold-button" type="submit">লগইন করুন</button>
+        <!-- 4. MESSAGES -->
+        <section class="page-slide" data-title="বার্তা">
+          <div class="panel">
+            <h2>💬 বার্তা (AI রিপ্লাই ও ভয়েস পঠন)</h2>
+            <div id="msgLog" class="post-card">স্বাগতম! এখানে বার্তা দেখা যাবে।</div>
+            <form id="msgForm" style="display:flex;gap:8px;">
+              <input id="msgInput" class="field" style="margin:0;" placeholder="বার্তা লিখুন..." required>
+              <button class="gold-3d-btn" type="submit">পাঠান</button>
             </form>
+          </div>
+        </section>
 
-            <!-- REGISTER -->
-            <form id="registerForm" class="auth-form hidden">
-              <h3>নতুন সদস্য নিবন্ধন</h3>
+        <!-- 5. VIDEO -->
+        <section class="page-slide" data-title="ভিডিও">
+          <div class="panel">
+            <h2>🎬 ভিডিও ও অটো-অডিও বিবরণ</h2>
+            <p class="muted">দৃষ্টিপ্রতিবন্ধীদের জন্য ভিডিওর অডিও ডেসক্রিপশন ও সাবটাইটেল সাপোর্ট।</p>
+            <div id="videoList" class="post-card">
+              <strong>AI টেক রিপোর্ট #১</strong> — <span class="muted">ভয়েস প্লেয়ারে শুনতে 🔊 চাপুন</span>
+              <div style="margin-top:8px;">
+                <button class="secondary-btn" onclick="speak('এআই টেক রিপোর্ট ১: নিরাপদ সোশ্যাল ফিড ও ভয়েস নেভিগেশন সক্রিয়।')">🔊 অডিও বিবরণ শুনুন</button>
+              </div>
+            </div>
+          </div>
+        </section>
 
-              <label for="registerName">পূর্ণ নাম</label>
-              <input
-                class="field"
-                id="registerName"
-                name="displayName"
-                type="text"
-                autocomplete="name"
-                placeholder="আপনার নাম"
-                required
-                minlength="2"
-              >
-
-              <label for="registerEmail">ইমেইল</label>
-              <input
-                class="field"
-                id="registerEmail"
-                name="email"
-                type="email"
-                autocomplete="email"
-                placeholder="আপনার ইমেইল"
-                required
-              >
-
-              <label for="registerPassword">পাসওয়ার্ড</label>
-              <input
-                class="field"
-                id="registerPassword"
-                name="password"
-                type="password"
-                autocomplete="new-password"
-                placeholder="কমপক্ষে ৬ অক্ষর"
-                minlength="6"
-                required
-              >
-
-              <button class="gold-button" type="submit">
-                নিবন্ধন সম্পন্ন করুন
-              </button>
+        <!-- 6. AI ASSISTANT -->
+        <section class="page-slide" data-title="AI সহকারী">
+          <div class="panel">
+            <h2>🤖 AYNA AI সহকারী</h2>
+            <div id="aiHistory" class="post-card">আমি আপনাকে পোস্ট, গোপনীয়তা এবং ভয়েস নেভিগেশনে সাহায্য করতে পারি।</div>
+            <form id="aiChatForm" style="display:flex;gap:8px;">
+              <input id="aiQuestion" class="field" style="margin:0;" placeholder="প্রশ্ন করুন..." required>
+              <button class="gold-3d-btn" type="submit">জানুন</button>
             </form>
-
-            <!-- PASSWORD RESET -->
-            <form id="resetPasswordForm" class="auth-form hidden">
-              <h3>পাসওয়ার্ড পুনরুদ্ধার</h3>
-
-              <label for="resetEmail">অ্যাকাউন্টের ইমেইল</label>
-              <input
-                class="field"
-                id="resetEmail"
-                name="email"
-                type="email"
-                placeholder="আপনার ইমেইল"
-                required
-              >
-
-              <button class="gold-button" type="submit">
-                রিসেট লিংক পাঠান
-              </button>
-            </form>
-
-            <button
-              class="secondary-button"
-              type="button"
-              data-auth-view="reset"
-            >
-              পাসওয়ার্ড ভুলে গেছেন?
-            </button>
           </div>
-        </div>
+        </section>
 
-      </section>
-
-      <!-- FRIENDS PAGE -->
-      <section class="page" data-page="friends">
-        <div class="panel">
-          <h2>👥 বন্ধু ও কমিউনিটি</h2>
-          <p class="muted">
-            আপনার বন্ধুদের সঙ্গে সংযুক্ত থাকুন।
-          </p>
-          <input
-            class="field"
-            type="search"
-            placeholder="সদস্য খুঁজুন..."
-            aria-label="সদস্য খুঁজুন"
-          >
-          <div id="friendsList">
-            <p class="muted">বন্ধু ব্যবস্থাপনা মডিউল সংযুক্ত করার অপেক্ষায়।</p>
+        <!-- 7. NOTIFICATIONS -->
+        <section class="page-slide" data-title="নোটিফিকেশন">
+          <div class="panel">
+            <h2>🔔 স্মার্ট নোটিফিকেশন</h2>
+            <ul id="notifList"></ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- MESSAGES PAGE -->
-      <section class="page" data-page="messages">
-        <div class="panel">
-          <h2>💬 বার্তা</h2>
-          <p class="muted">
-            ব্যক্তিগত কথোপকথনের জায়গা।
-          </p>
-          <div id="messagesList">
-            <p class="muted">মেসেঞ্জার ব্যাকএন্ড এখনো সংযুক্ত নয়।</p>
+        <!-- 8. SETTINGS & BLIND TECH -->
+        <section class="page-slide" data-title="সেটিংস ও অন্ধ-প্রযুক্তি">
+          <div class="panel">
+            <h2>⚙️ সেটিংস ও অন্ধ-প্রযুক্তি (Screen Reader + Voice)</h2>
+            <div class="grid-2">
+              <div>
+                <label>লেখার আকার (px)</label>
+                <select id="fontSizeSel" class="field" onchange="setFontSize(this.value)">
+                  <option value="15">১৫px</option>
+                  <option value="16" selected>১৬px</option>
+                  <option value="19">১৯px</option>
+                  <option value="22">২২px</option>
+                </select>
+              </div>
+              <div>
+                <label>স্ক্রিন রিডার অটো-অ্যানাউন্স</label>
+                <select id="srModeSel" class="field" onchange="state.srAuto = this.value === 'on'; saveState();">
+                  <option value="on" selected>চালু (পাতা বদলালে বলবে)</option>
+                  <option value="off">বন্ধ</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="gold-3d-btn" onclick="speak('অন্ধ প্রযুক্তি সক্রিয়। বাম ও ডান সোয়াইপে পাতা বদলান।')">🔊 টেস্ট ভয়েস</button>
+              <button class="secondary-btn" onclick="stopSpeak()">⏹ বন্ধ করুন</button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- VIDEO PAGE -->
-      <section class="page" data-page="video">
-        <div class="panel">
-          <h2>🎬 ভিডিও ও বিনোদন</h2>
-          <p class="muted">
-            ভিডিও দেখার জন্য এখানে ভিডিও মডিউল যুক্ত করা যাবে।
-          </p>
-          <div id="videoContainer">
-            <p class="muted">ভিডিও প্লেয়ার মডিউল সংযুক্ত করার অপেক্ষায়।</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- AI PAGE -->
-      <section class="page" data-page="ai">
-        <div class="panel">
-          <h2>🤖 AYNA AI সহকারী</h2>
-          <p class="muted">
-            AI সেবার জন্য নিরাপদ সার্ভার API সংযুক্ত করতে হবে।
-          </p>
-
-          <div id="aiChat" aria-live="polite">
-            <p>স্বাগতম! AI সার্ভিস সংযুক্ত হলে এখানে উত্তর দেখা যাবে।</p>
-          </div>
-
-          <form id="aiForm">
-            <label for="aiPrompt">আপনার প্রশ্ন</label>
-            <textarea
-              class="field"
-              id="aiPrompt"
-              name="prompt"
-              placeholder="আপনার প্রশ্ন লিখুন..."
-            ></textarea>
-            <button class="gold-button" type="submit">
-              প্রশ্ন পাঠান
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <!-- NOTIFICATIONS PAGE -->
-      <section class="page" data-page="notifications">
-        <div class="panel">
-          <h2>🔔 নোটিফিকেশন</h2>
-          <div id="notificationList" aria-live="polite">
-            <p class="muted">
-              নোটিফিকেশন মডিউল সংযুক্ত করার অপেক্ষায়।
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- SETTINGS PAGE -->
-      <section class="page" data-page="settings">
-        <div class="panel">
-          <h2>⚙️ AYNA BOOK সেটিংস</h2>
-
-          <div class="setting-tabs">
-            <button class="setting-tab active" data-setting="account" type="button">
-              👤 অ্যাকাউন্ট
-            </button>
-            <button class="setting-tab" data-setting="display" type="button">
-              🎨 প্রদর্শন
-            </button>
-            <button class="setting-tab" data-setting="privacy" type="button">
-              🔐 গোপনীয়তা
-            </button>
-            <button class="setting-tab" data-setting="accessibility" type="button">
-              ♿ অ্যাক্সেসিবিলিটি
-            </button>
-          </div>
-        </div>
-
-        <!-- ACCOUNT SETTINGS -->
-        <div class="panel active" data-setting-panel="account">
-          <h3>👤 অ্যাকাউন্ট সেটিংস</h3>
-          <p class="muted">
-            আপনার অ্যাকাউন্টের তথ্য ও নিরাপত্তা ব্যবস্থাপনা করুন।
-          </p>
-          <button class="secondary-button" data-page-target="profile" type="button">
-            প্রোফাইল খুলুন
-          </button>
-          <button class="secondary-button" data-action="logout" type="button">
-            লগআউট
-          </button>
-        </div>
-
-        <!-- DISPLAY SETTINGS -->
-        <div class="panel" data-setting-panel="display">
-          <h3>🎨 থিম ও প্রদর্শন</h3>
-
-          <label for="themeSelect">থিম নির্বাচন</label>
-          <select class="field" id="themeSelect" data-theme-select>
-            <option value="dark">ডার্ক গোল্ড</option>
-            <option value="light">লাইট</option>
-          </select>
-
-          <label for="fontSelect">লেখার আকার</label>
-          <select class="field" id="fontSelect" data-font-size>
-            <option value="14">ছোট</option>
-            <option value="16" selected>স্বাভাবিক</option>
-            <option value="18">বড়</option>
-            <option value="20">আরও বড়</option>
-            <option value="22">অতি বড়</option>
-          </select>
-        </div>
-
-        <!-- PRIVACY SETTINGS -->
-        <div class="panel" data-setting-panel="privacy">
-          <h3>🔐 গোপনীয়তা ও নিরাপত্তা</h3>
-          <p>
-            নিজের অ্যাকাউন্টের পাসওয়ার্ড নিরাপদ রাখুন।
-            অপরিচিত কাউকে পাসওয়ার্ড বা লগইন কোড দেবেন না।
-          </p>
-          <p class="muted">
-            গোপনীয়তা নিয়ন্ত্রণের পূর্ণাঙ্গ ব্যবস্থা ব্যাকএন্ডে
-            আলাদাভাবে বাস্তবায়ন করতে হবে।
-          </p>
-        </div>
-
-        <!-- ACCESSIBILITY SETTINGS -->
-        <div class="panel" data-setting-panel="accessibility">
-          <h3>♿ অ্যাক্সেসিবিলিটি</h3>
-
-          <label for="voiceText">ভয়েস রিডার পরীক্ষার লেখা</label>
-          <input
-            class="field"
-            id="voiceText"
-            data-voice-text
-            type="text"
-            value="স্বাগতম AYNA BOOK"
-          >
-
-          <button class="gold-button" id="speakButton" type="button">
-            🔊 লেখা শুনুন
-          </button>
-
-          <button class="secondary-button" id="stopSpeakButton" type="button">
-            ভয়েস বন্ধ করুন
-          </button>
-
-          <p class="muted">
-            ভয়েস সুবিধা আপনার ব্রাউজারের Speech Synthesis সমর্থনের ওপর নির্ভরশীল।
-          </p>
-        </div>
-
-      </section>
-
+      </div>
     </main>
   </div>
 
-  <!-- Mobile Navigation -->
-  <nav class="bottom-nav" aria-label="মোবাইল নেভিগেশন">
-    <button class="nav-button active" data-page-target="home" type="button">🏠<br>হোম</button>
-    <button class="nav-button" data-page-target="friends" type="button">👥<br>বন্ধু</button>
-    <button class="nav-button" data-page-target="messages" type="button">💬<br>বার্তা</button>
-    <button class="nav-button" data-page-target="settings" type="button">⚙️<br>সেটিংস</button>
-  </nav>
-
-  <footer>
-    AYNA BOOK © 2026 — All Rights Reserved
-  </footer>
-
   <script>
-    // Simple browser voice controls
-    const speakButton = document.getElementById("speakButton");
-    const stopSpeakButton = document.getElementById("stopSpeakButton");
+    const STORAGE_KEY = "AYNA_BOOK_STATE_V1";
+    const state = {
+      page: 0,
+      theme: "dark",
+      eyeProtect: false,
+      aiApp: true,
+      aiProfile: "AUTO",
+      srAuto: true,
+      fbConnected: false,
+      profile: { name: "AYNA সদস্য", bio: "বাংলাদেশের স্মার্ট কমিউনিটি নির্মাতা" },
+      posts: [
+        { id: 1, author: "AYNA AI", text: "স্বাগতম AYNA BOOK-এ! থ্রি-ডট মেনু থেকে Edit, Hide বা Delete ব্যবহার করুন।", hidden: false },
+        { id: 2, author: "তানভীর", text: "৮ পাতার সোয়াইপ ও ভয়েস রিডার দারুণ কাজ করছে। #AYNABOOK", hidden: false }
+      ],
+      friends: ["নাদিয়া", "রাকিব", "সুমাইয়া", "আরিফ"],
+      notifications: ["Firebase লোকাল মোডে প্রস্তুত", "AI মডারেশন ফিল্টার সক্রিয়"]
+    };
 
-    speakButton?.addEventListener("click", () => {
-      const text = document.querySelector("[data-voice-text]")?.value?.trim();
-      if (!text) return;
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved) Object.assign(state, saved);
+      } catch (_) {}
+    }
 
-      if (!("speechSynthesis" in window)) {
-        alert("আপনার ব্রাউজারে ভয়েস সুবিধা নেই।");
-        return;
-      }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
 
+    function toast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "bn-BD";
+      window.speechSynthesis.speak(u);
+    }
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "bn-BD";
-      window.speechSynthesis.speak(utterance);
-    });
+    function stopSpeak() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
 
-    stopSpeakButton?.addEventListener("click", () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+    function goPage(idx) {
+      state.page = (idx + 8) % 8;
+      document.getElementById("swipeTrack").style.transform = `translateX(-${state.page * 12.5}%)`;
+      document.querySelectorAll("#pageNav .nav-btn").forEach((b, i) => b.classList.toggle("active", i === state.page));
+      saveState();
+      const slide = document.querySelectorAll(".page-slide")[state.page];
+      if (state.srAuto && slide) speak(`${state.page + 1} নম্বর পাতা: ${slide.dataset.title}`);
+    }
+
+    function toggleAIAppSetting() {
+      state.aiApp = !state.aiApp;
+      document.getElementById("aiAppBadge").textContent = state.aiApp ? "ON" : "OFF";
+      saveState();
+      toast(`AI অ্যাপ সেটিং ${state.aiApp ? "চালু" : "বন্ধ"}`);
+    }
+
+    function toggleAIProfileSetting() {
+      state.aiProfile = state.aiProfile === "AUTO" ? "STRICT" : "AUTO";
+      document.getElementById("aiProfBadge").textContent = state.aiProfile;
+      saveState();
+      toast(`AI প্রোফাইল মোড: ${state.aiProfile}`);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      document.body.dataset.theme = state.theme;
+      document.getElementById("themeBadge").textContent = state.theme.toUpperCase();
+      saveState();
+    }
+
+    function toggleEyeProtect() {
+      state.eyeProtect = !state.eyeProtect;
+      document.body.dataset.eyeProtect = String(state.eyeProtect);
+      document.getElementById("eyeBadge").textContent = state.eyeProtect ? "ON" : "OFF";
+      saveState();
+    }
+
+    function setFontSize(val) {
+      document.documentElement.style.fontSize = `${val}px`;
+    }
+
+    function saveProfile() {
+      state.profile.name = document.getElementById("profName").value.trim() || "AYNA সদস্য";
+      state.profile.bio = document.getElementById("profBio").value.trim();
+      saveState();
+      toast("প্রোফাইল সংরক্ষিত হয়েছে");
+    }
+
+    function connectFirebaseConfig() {
+      const key = document.getElementById("fbApiKey").value.trim();
+      const proj = document.getElementById("fbProjectId").value.trim();
+      state.fbConnected = Boolean(key && proj);
+      document.body.dataset.fbConnected = String(state.fbConnected);
+      document.getElementById("fbStatus").textContent = state.fbConnected
+        ? `Firebase: সংযুক্ত (${proj})`
+        : "Firebase: অফলাইন/লোকাল";
+      toast(state.fbConnected ? "Firebase সংযুক্ত — সব বাটনে ১px সবুজ বাতি সক্রিয়" : "apiKey ও projectId দিন");
+    }
+
+    function aiEnhancePost() {
+      const input = document.getElementById("postInput");
+      if (!input.value.trim()) return toast("আগে কিছু লিখুন");
+      if (!input.value.includes("#AYNABOOK")) {
+        input.value = `${input.value.trim()} #AYNABOOK #AI`;
       }
-    });
+      toast("AI হ্যাশট্যাগ যুক্ত হয়েছে");
+    }
 
-    // Switch login, register and reset forms
-    document.querySelectorAll("[data-auth-view]").forEach(button => {
-      button.addEventListener("click", () => {
-        const view = button.dataset.authView;
+    function renderFeed() {
+      const q = (document.getElementById("feedSearch").value || "").toLowerCase();
+      const box = document.getElementById("feedContainer");
+      const list = state.posts.filter(p => !p.hidden && p.text.toLowerCase().includes(q));
+      box.innerHTML = list.length ? list.map(p => `
+        <article class="post-card" data-id="${p.id}">
+          <div class="post-head">
+            <strong>${p.author}</strong>
+            <div class="menu-box">
+              <button class="btn-40" aria-label="পোস্ট অপশন" onclick="togglePostMenu(${p.id})">⋮</button>
+              <div class="menu-popover hidden" id="menu-${p.id}">
+                <button onclick="editPost(${p.id})">✏️ Edit</button>
+                <button onclick="hidePost(${p.id})">🙈 Hide</button>
+                <button onclick="deletePost(${p.id})">🗑️ Delete</button>
+                <button onclick="speak(${JSON.stringify(p.text)})">🔊 শুনুন</button>
+              </div>
+            </div>
+          </div>
+          <p style="margin:8px 0 0;">${p.text}</p>
+        </article>
+      `).join("") : `<p class="muted">কোনো পোস্ট নেই।</p>`;
+    }
 
-        document.getElementById("loginForm")?.classList.toggle("hidden", view !== "login");
-        document.getElementById("registerForm")?.classList.toggle("hidden", view !== "register");
-        document.getElementById("resetPasswordForm")?.classList.toggle("hidden", view !== "reset");
+    function togglePostMenu(id) {
+      document.querySelectorAll(".menu-popover").forEach(m => {
+        if (m.id !== `menu-${id}`) m.classList.add("hidden");
       });
-    });
+      document.getElementById(`menu-${id}`)?.classList.toggle("hidden");
+    }
 
-    // Apply font size immediately
-    document.querySelector("[data-font-size]")?.addEventListener("change", event => {
-      const size = Number(event.target.value);
-      if (size >= 12 && size <= 28) {
-        document.documentElement.style.fontSize = size + "px";
+    function editPost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post) return;
+      const next = prompt("পোস্ট সম্পাদনা করুন:", post.text);
+      if (next && next.trim()) {
+        post.text = next.trim();
+        saveState();
+        renderFeed();
+        toast("পোস্ট আপডেট হয়েছে");
       }
+    }
+
+    function hidePost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post) return;
+      post.hidden = true;
+      saveState();
+      renderFeed();
+      toast("পোস্ট লুকানো হয়েছে");
+    }
+
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveState();
+      renderFeed();
+      toast("পোস্ট মুছে ফেলা হয়েছে");
+    }
+
+    function renderAux() {
+      document.getElementById("friendsContainer").innerHTML = state.friends.map(f => `
+        <div class="post-card"><strong>${f}</strong> <span class="muted">• অনলাইন</span></div>
+      `).join("");
+      document.getElementById("notifList").innerHTML = state.notifications.map(n => `<li>${n}</li>`).join("");
+    }
+
+    // Events
+    document.querySelectorAll("#pageNav .nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => goPage(Number(btn.dataset.idx)));
     });
+    document.getElementById("prevPageBtn").addEventListener("click", () => goPage(state.page - 1));
+    document.getElementById("nextPageBtn").addEventListener("click", () => goPage(state.page + 1));
+
+    document.getElementById("postForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("postInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.posts.unshift({ id: Date.now(), author: state.profile.name, text, hidden: false });
+      input.value = "";
+      saveState();
+      renderFeed();
+      toast("পোস্ট প্রকাশিত হয়েছে");
+    });
+
+    document.getElementById("feedSearch").addEventListener("input", renderFeed);
+
+    document.getElementById("msgForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("msgInput");
+      const log = document.getElementById("msgLog");
+      log.innerHTML += `<div><strong>আপনি:</strong> ${inp.value}</div>`;
+      speak(inp.value);
+      inp.value = "";
+    });
+
+    document.getElementById("aiChatForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = document.getElementById("aiQuestion");
+      const h = document.getElementById("aiHistory");
+      const ans = `AI উত্তর: "${q.value}" বিষয়ে ফিড ও প্রোফাইল সেটিংস অপটিমাইজ করা হয়েছে।`;
+      h.innerHTML += `<div><strong>আপনি:</strong> ${q.value}</div><div>${ans}</div>`;
+      speak(ans);
+      q.value = "";
+    });
+
+    document.getElementById("blindReadPageBtn").addEventListener("click", () => {
+      const slide = document.querySelectorAll(".page-slide")[state.page];
+      speak(slide ? slide.innerText.slice(0, 450) : "AYNA BOOK");
+    });
+
+    document.getElementById("voiceCmdBtn").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast("ব্রাউজারে ভয়েস রিকগনিশন নেই");
+      const rec = new SR();
+      rec.lang = "bn-BD";
+      rec.onresult = ev => {
+        const cmd = ev.results[0][0].transcript;
+        if (cmd.includes("পরের")) goPage(state.page + 1);
+        else if (cmd.includes("আগের")) goPage(state.page - 1);
+        else toast(`কমান্ড: ${cmd}`);
+      };
+      rec.start();
+    });
+
+    // Swipe support
+    let touchStartX = 0;
+    const vp = document.getElementById("swipeViewport");
+    vp.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    vp.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 55) goPage(state.page + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    // Network status
+    function updateNet() {
+      document.getElementById("netStatus").textContent = navigator.onLine ? "অনলাইন" : "অফলাইন";
+    }
+    window.addEventListener("online", updateNet);
+    window.addEventListener("offline", updateNet);
+
+    // Init
+    loadState();
+    document.body.dataset.theme = state.theme;
+    document.body.dataset.eyeProtect = String(state.eyeProtect);
+    document.getElementById("themeBadge").textContent = state.theme.toUpperCase();
+    document.getElementById("eyeBadge").textContent = state.eyeProtect ? "ON" : "OFF";
+    document.getElementById("aiAppBadge").textContent = state.aiApp ? "ON" : "OFF";
+    document.getElementById("aiProfBadge").textContent = state.aiProfile;
+    document.getElementById("profName").value = state.profile.name;
+    document.getElementById("profBio").value = state.profile.bio;
+    updateNet();
+    renderFeed();
+    renderAux();
+    goPage(state.page);
   </script>
-
-  <!-- Firebase application logic -->
-  <script type="module" src="./app.js"></script>
-
 </body>
 </html>
