@@ -1,36 +1,306 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="AYNA BOOK Dashboard">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>AYNA BOOK — Dashboard</title>
   <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:system-ui,"Noto Sans Bengali",sans-serif;display:grid;place-items:center;padding:20px;text-align:center}
-    main{width:min(100%,560px);border:2px solid #ffd700;border-radius:18px;padding:28px;background:#080808}
-    h1{color:#ffd700;margin:0 0 12px;font-size:clamp(28px,7vw,42px)}
-    p{line-height:1.7;color:#eee}
-    a{display:inline-block;margin-top:12px;padding:13px 22px;border-radius:10px;background:#ffd700;color:#000;text-decoration:none;font-weight:800}
-    .small{font-size:13px;color:#bbb}
+    :root {
+      --bg: #000000;
+      --card: #0a0a0a;
+      --gold1: #fff0a8;
+      --gold2: #f5c400;
+      --gold3: #9e6b00;
+      --txt: #ffffff;
+    }
+    * { box-sizing: border-box; color: var(--txt); }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px; background: #000; border-bottom: 2px solid var(--gold2);
+    }
+    .brand {
+      margin: 0; font-size: clamp(22px, 5vw, 32px); font-weight: 950;
+      background: linear-gradient(180deg, #fff6c2, #f5c400 50%, #9e6b00);
+      -webkit-background-clip: text; color: transparent;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .card {
+      background: var(--card); border: 1.5px solid var(--gold2); border-radius: 16px;
+      padding: 14px; box-shadow: 0 0 14px rgba(245, 196, 0, 0.12);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { opacity: .88; font-size: 13px; }
+    input, button, select {
+      border-radius: 12px; border: 1px solid var(--gold2);
+      background: #000; color: #fff; padding: 10px 12px; font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 800; }
+    button.gold {
+      background: linear-gradient(135deg, var(--gold1), var(--gold2) 45%, var(--gold3));
+      color: #000; border: 1px solid #fff6c2;
+    }
+    .pw-wrap { display: flex; gap: 6px; align-items: center; }
+    .pw-wrap input { flex: 1; }
+    .avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold2); }
+    pre {
+      white-space: pre-wrap; word-break: break-word; background: #050505;
+      border: 1px solid var(--gold3); border-radius: 12px; padding: 10px; font-size: 12px;
+    }
+    .kpi { font-size: 22px; font-weight: 900; color: #ffe066; margin-top: 4px; }
   </style>
-  <script>
-    window.addEventListener('DOMContentLoaded',function(){
-      const target=new URL('./index.html',window.location.href);
-      target.search=window.location.search;
-      target.hash=window.location.hash;
-      window.location.replace(target.href);
-    });
-  </script>
 </head>
 <body>
-  <main>
-    <h1>AYNA BOOK</h1>
-    <p>আপনার ড্যাশবোর্ড খোলা হচ্ছে।</p>
-    <p>স্বয়ংক্রিয়ভাবে না খুললে নিচের বাটনে চাপ দিন।</p>
-    <a href="./index.html">AYNA BOOK Dashboard খুলুন</a>
-    <p class="small">index.html, style.css এবং main.js একই ফোল্ডারে রাখুন।</p>
+  <header>
+    <h1 class="brand">AYNA BOOK DASHBOARD</h1>
+    <div class="row">
+      <a href="./index.html"><button class="gold" type="button">Feed / App</button></a>
+      <button id="ttsBtn" type="button">🔊 পড়ে শোনান</button>
+      <button id="refreshDiagBtn" type="button">↻ লাইভ চেক</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid-4">
+      <div class="card">
+        <div class="muted">Auth Status</div>
+        <div id="kpiAuth" class="kpi">Checking...</div>
+      </div>
+      <div class="card">
+        <div class="muted">Cached Posts</div>
+        <div id="kpiPosts" class="kpi">0</div>
+      </div>
+      <div class="card">
+        <div class="muted">Market Items</div>
+        <div id="kpiMarket" class="kpi">0</div>
+      </div>
+      <div class="card">
+        <div class="muted">Network / DB</div>
+        <div id="kpiNet" class="kpi">Offline</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <!-- Auth Control Card -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="row">
+            <img id="dashAvatar" class="avatar" alt="" />
+            <div>
+              <strong id="dashUserName">Member</strong>
+              <div id="dashUserEmail" class="muted">Guest</div>
+            </div>
+          </div>
+          <div class="row">
+            <button id="showRegBtn" class="gold" type="button">রেজিস্ট্রেশন</button>
+            <button id="showLoginBtn" type="button">লগইন</button>
+            <button id="dashLogoutBtn" type="button">Logout</button>
+          </div>
+        </div>
+
+        <div id="dashRegForm" style="display:flex;flex-direction:column;gap:8px">
+          <label class="muted">১. ছবি <input id="dashAvatarInput" type="file" accept="image/*" style="width:100%" /></label>
+          <input id="dashName" placeholder="নাম" />
+          <input id="dashRegEmail" type="email" placeholder="২. ইমেইল" />
+          <input id="dashRegPhone" type="tel" placeholder="৩. ফোন" />
+          <div class="pw-wrap">
+            <input id="dashRegPass" type="password" placeholder="৪. পাসওয়ার্ড (৬+)" />
+            <button type="button" data-pw="dashRegPass">দেখান</button>
+          </div>
+          <div class="pw-wrap">
+            <input id="dashRegConfirm" type="password" placeholder="৫. রি-পাসওয়ার্ড" />
+            <button type="button" data-pw="dashRegConfirm">দেখান</button>
+          </div>
+          <div class="row">
+            <button id="dashRegisterBtn" class="gold" type="button" style="flex:1">রেজিস্ট্রেশন করুন</button>
+            <button id="dashToggleForgotReg" type="button">৬. ফরগেট পাসওয়ার্ড</button>
+          </div>
+          <div id="dashForgotRegBox" class="row" style="display:none">
+            <input id="dashForgotRegEmail" type="email" placeholder="রিসেট ইমেইল" style="flex:1" />
+            <button id="dashSendForgotReg" class="gold" type="button">পাঠান</button>
+          </div>
+        </div>
+
+        <div id="dashLoginForm" style="display:none;flex-direction:column;gap:8px">
+          <input id="dashLoginEmail" type="email" placeholder="১. ইমেইল" />
+          <div class="pw-wrap">
+            <input id="dashLoginPass" type="password" placeholder="২. পাসওয়ার্ড" />
+            <button type="button" data-pw="dashLoginPass">দেখান</button>
+          </div>
+          <div class="row">
+            <button id="dashLoginBtn" class="gold" type="button" style="flex:1">লগইন করুন</button>
+            <button id="dashToggleForgotLogin" type="button">৩. ফরগেট পাসওয়ার্ড</button>
+          </div>
+          <div id="dashForgotLoginBox" class="row" style="display:none">
+            <input id="dashForgotLoginEmail" type="email" placeholder="রিসেট ইমেইল" style="flex:1" />
+            <button id="dashSendForgotLogin" class="gold" type="button">পাঠান</button>
+          </div>
+        </div>
+        <div id="dashAuthMsg" class="muted" style="margin-top:8px">প্রস্তুত</div>
+      </div>
+
+      <!-- Quick Ops & Diagnostics -->
+      <div class="card">
+        <h3>System Diagnostics & Export</h3>
+        <div class="row" style="margin-bottom:10px">
+          <button id="copyDiagBtn" class="gold" type="button">JSON কপি</button>
+          <button id="downloadDiagBtn" type="button">রিপোর্ট ডাউনলোড</button>
+          <button id="clearLocalCacheBtn" type="button">লোকাল ক্যাশ রিসেট</button>
+        </div>
+        <pre id="diagOut">Loading...</pre>
+      </div>
+    </section>
   </main>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { DEFAULT_AVATAR, formatAuthError, initAuthController } from "./auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
+      authDomain: "ayna-book.firebaseapp.com",
+      databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ayna-book",
+      storageBucket: "ayna-book.firebasestorage.app",
+      messagingSenderId: "805601138500",
+      appId: "1:805601138500:web:47acdc90cb0cb521626911",
+      measurementId: "G-RKHHSKNB4B"
+    };
+
+    const app = getApps()[0] || initializeApp(firebaseConfig);
+    let draftAvatar = DEFAULT_AVATAR;
+
+    const ctl = initAuthController(app, (user) => {
+      const p = ctl.readProfile();
+      draftAvatar = p.avatar || DEFAULT_AVATAR;
+      document.getElementById("dashAvatar").src = draftAvatar;
+      document.getElementById("dashUserName").textContent = p.name || user?.email || "Member";
+      document.getElementById("dashUserEmail").textContent = user ? (user.isAnonymous ? "Guest Session" : user.email) : "Signed out";
+      document.getElementById("kpiAuth").textContent = user ? (user.isAnonymous ? "Guest" : "Verified") : "Signed out";
+      refreshDiag();
+    });
+    ctl.ensureAnonymousSession().catch(() => {});
+
+    const setMsg = (m) => { document.getElementById("dashAuthMsg").textContent = m; };
+
+    const regForm = document.getElementById("dashRegForm");
+    const loginForm = document.getElementById("dashLoginForm");
+    document.getElementById("showRegBtn").onclick = () => { regForm.style.display = "flex"; loginForm.style.display = "none"; };
+    document.getElementById("showLoginBtn").onclick = () => { regForm.style.display = "none"; loginForm.style.display = "flex"; };
+
+    document.querySelectorAll("[data-pw]").forEach((btn) => {
+      btn.onclick = () => {
+        const inp = document.getElementById(btn.dataset.pw);
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "লুকান" : "দেখান";
+      };
+    });
+
+    document.getElementById("dashToggleForgotReg").onclick = () => {
+      const b = document.getElementById("dashForgotRegBox");
+      b.style.display = b.style.display === "none" ? "flex" : "none";
+    };
+    document.getElementById("dashToggleForgotLogin").onclick = () => {
+      const b = document.getElementById("dashForgotLoginBox");
+      b.style.display = b.style.display === "none" ? "flex" : "none";
+    };
+
+    document.getElementById("dashAvatarInput").onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      draftAvatar = await ctl.compressAvatarFile(f);
+      document.getElementById("dashAvatar").src = draftAvatar;
+    };
+
+    document.getElementById("dashRegisterBtn").onclick = async () => {
+      try {
+        await ctl.register({
+          name: document.getElementById("dashName").value.trim(),
+          email: document.getElementById("dashRegEmail").value.trim(),
+          phone: document.getElementById("dashRegPhone").value.trim(),
+          password: document.getElementById("dashRegPass").value,
+          confirmPassword: document.getElementById("dashRegConfirm").value,
+          avatar: draftAvatar
+        });
+        setMsg("রেজিস্ট্রেশন সফল হয়েছে।");
+      } catch (err) { setMsg(formatAuthError(err)); }
+    };
+
+    document.getElementById("dashLoginBtn").onclick = async () => {
+      try {
+        await ctl.login(
+          document.getElementById("dashLoginEmail").value.trim(),
+          document.getElementById("dashLoginPass").value
+        );
+        setMsg("লগইন সফল হয়েছে।");
+      } catch (err) { setMsg(formatAuthError(err)); }
+    };
+
+    const sendReset = async (id) => {
+      try {
+        await ctl.resetPassword(document.getElementById(id).value.trim());
+        setMsg("রিসেট লিংক ইমেইলে পাঠানো হয়েছে।");
+      } catch (err) { setMsg(formatAuthError(err)); }
+    };
+    document.getElementById("dashSendForgotReg").onclick = () => sendReset("dashForgotRegEmail");
+    document.getElementById("dashSendForgotLogin").onclick = () => sendReset("dashForgotLoginEmail");
+    document.getElementById("dashLogoutBtn").onclick = async () => { await ctl.logout(); setMsg("লগআউট সম্পন্ন।"); };
+
+    function refreshDiag() {
+      let postsCount = 0;
+      let marketCount = 0;
+      try { postsCount = JSON.parse(localStorage.getItem("ayna_posts_fallback_v5") || "[]").length; } catch (_) {}
+      try { marketCount = JSON.parse(localStorage.getItem("ayna_daily_market_v4") || "{}").items?.length || 0; } catch (_) {}
+
+      document.getElementById("kpiPosts").textContent = String(postsCount);
+      document.getElementById("kpiMarket").textContent = String(marketCount);
+      document.getElementById("kpiNet").textContent = navigator.onLine ? "Online" : "Offline";
+
+      const report = {
+        checkedAt: new Date().toISOString(),
+        online: navigator.onLine,
+        uid: ctl.auth.currentUser?.uid || null,
+        profile: { ...ctl.readProfile(), avatar: "[compressed]" },
+        localCounts: { postsCount, marketCount },
+        indexedDb: typeof indexedDB !== "undefined",
+        speechSynthesis: "speechSynthesis" in window
+      };
+      document.getElementById("diagOut").textContent = JSON.stringify(report, null, 2);
+    }
+
+    document.getElementById("refreshDiagBtn").onclick = refreshDiag;
+    document.getElementById("copyDiagBtn").onclick = () => navigator.clipboard?.writeText(document.getElementById("diagOut").textContent || "");
+    document.getElementById("downloadDiagBtn").onclick = () => {
+      const blob = new Blob([document.getElementById("diagOut").textContent || "{}"], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ayna-dashboard-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    document.getElementById("clearLocalCacheBtn").onclick = () => {
+      localStorage.removeItem("ayna_posts_fallback_v5");
+      localStorage.removeItem("ayna_daily_market_v4");
+      refreshDiag();
+      setMsg("লোকাল পোস্ট ও মার্কেট ক্যাশ রিসেট হয়েছে।");
+    };
+    document.getElementById("ttsBtn").onclick = () => {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(document.body.innerText.slice(0, 500));
+      u.lang = "bn-BD";
+      speechSynthesis.speak(u);
+    };
+
+    refreshDiag();
+  </script>
 </body>
 </html>
