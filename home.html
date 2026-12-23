@@ -2,15 +2,16 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#080808">
-  <title>AYNA BOOK | Firebase 3D Gold Social</title>
+  <title>AYNA BOOK | 500px 3D Firebase Social</title>
   <style>
     :root {
       --bg:#080808; --surface:#121212; --surface-2:#1c1c1c;
       --gold:#d4af37; --gold2:#f9e38c; --gold-top:#fce794; --gold-base:#9f710d;
       --text:#f5f5f5; --muted:#a6a6a6; --border:rgba(212,175,55,.38);
       --fb-dot:transparent; --eye-filter:none;
+      --ayna-size:500px;
     }
     body[data-theme="light"] { --bg:#f1ede2; --surface:#fff; --surface-2:#f7f4ec; --text:#181818; --muted:#5a5a5a; }
     body[data-eye-protect="true"] { --eye-filter:sepia(.28) contrast(.93) brightness(.96); }
@@ -18,40 +19,23 @@
 
     * { box-sizing:border-box; }
     body {
-      margin:0; padding-bottom:92px; min-height:100dvh; color:var(--text);
-      font-family:system-ui,"Noto Sans Bengali",sans-serif; filter:var(--eye-filter);
+      margin:0; padding-bottom:98px; min-height:100dvh; color:var(--text);
+      font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif; filter:var(--eye-filter);
       background:radial-gradient(circle at top,#29200b 0,transparent 38%),var(--bg);
     }
     button,input,textarea,select { font:inherit; }
     button { cursor:pointer; }
 
-    /* 50x50 24k Gold Plate with Black 3D Raised Text */
-    .gold-50-3d {
-      position:relative; width:50px; height:50px; padding:0; border-radius:13px;
-      border:1px solid #fff0b3;
-      background:linear-gradient(180deg,var(--gold-top),var(--gold) 52%,var(--gold-base));
-      color:#090909; font-weight:950; font-size:15px;
-      display:inline-grid; place-items:center; flex-shrink:0;
-      box-shadow:0 6px 0 #5b3f04,0 12px 20px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.8);
-      text-shadow:0 1px 0 rgba(255,255,255,.55);
-      transition:transform .08s ease;
-    }
-    .gold-50-3d:active { transform:translateY(4px); box-shadow:0 2px 0 #5b3f04; }
-    .gold-50-3d::before {
-      content:""; position:absolute; top:4px; left:4px; width:1px; height:1px;
-      background:var(--fb-dot); box-shadow:0 0 2px var(--fb-dot); pointer-events:none;
-    }
-
-    /* Header: Left 4 Setting Bars | Center 1-Line 3D White AYNA BOOK | Right Messenger */
+    /* Header: 4 Setting Bars + Separately Mounted 500px-scaled 3D AYNA BOOK */
     .top-bar {
       position:sticky; top:0; z-index:150;
-      display:grid; grid-template-columns:auto minmax(0,1fr) 50px;
-      align-items:center; gap:8px; padding:8px 10px;
+      display:grid; grid-template-columns:auto minmax(0,1fr);
+      align-items:center; gap:10px; padding:10px 12px;
       background:rgba(10,10,10,.96); border-bottom:1px solid var(--border); backdrop-filter:blur(14px);
     }
-    .hdr-4-bars { display:grid; grid-template-columns:repeat(2,34px); gap:4px; }
+    .hdr-4-bars { display:grid; grid-template-columns:repeat(2,36px); gap:4px; }
     .hdr-mini-bar {
-      position:relative; width:34px; height:24px; border-radius:7px; padding:0;
+      position:relative; width:36px; height:24px; border-radius:7px; padding:0;
       border:1px solid #ffe89e; background:linear-gradient(180deg,var(--gold-top),var(--gold-base));
       color:#090909; font-size:9px; font-weight:950; display:grid; place-items:center;
       box-shadow:0 3px 0 #5b3f04;
@@ -61,17 +45,69 @@
       background:var(--fb-dot); box-shadow:0 0 2px var(--fb-dot);
     }
 
-    /* 300/300 ratio clamped to header so AYNA BOOK stays 1 line, raised 3D white */
-    .ayna-3d-white-1line {
-      width:300px; max-width:100%; height:300px; max-height:62px; margin:0 auto;
-      border-radius:16px; padding:0 14px;
+    .ayna-mount-slot {
+      position:relative; width:100%; height:74px;
       display:flex; align-items:center; justify-content:center;
-      background:linear-gradient(165deg,#ffffff,#ececec 58%,#a3a3a3);
-      color:#ffffff; font-weight:950; font-size:clamp(16px,4.2vw,24px);
-      letter-spacing:1.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-      border:1px solid #ffffff;
-      box-shadow:0 7px 0 #5c5c5c,0 14px 24px rgba(0,0,0,.75);
-      text-shadow:0 2px 2px rgba(0,0,0,.85),0 4px 10px rgba(0,0,0,.65);
+      perspective:900px; overflow:visible;
+    }
+    .ayna-3d-mounted-500 {
+      position:relative;
+      width:var(--ayna-size);
+      height:124px;
+      border-radius:28px;
+      padding:0 28px;
+      display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(170deg,#ffffff 0%,#f1f1f1 48%,#b8b8b8 100%);
+      color:#ffffff;
+      font-weight:950;
+      font-size:clamp(22px, 5.2vw, 44px);
+      letter-spacing:2.2px;
+      white-space:nowrap;
+      border:2px solid #ffffff;
+      transform:scale(0.56) translateY(8px) rotateX(8deg);
+      transform-origin:center center;
+      box-shadow:
+        0 14px 0 #666666,
+        0 20px 0 #383838,
+        0 34px 42px rgba(0,0,0,.85),
+        inset 0 3px 6px rgba(255,255,255,.95);
+      text-shadow:
+        0 2px 0 #6e6e6e,
+        0 5px 0 #3a3a3a,
+        0 10px 18px rgba(0,0,0,.75);
+      transition:transform .14s ease;
+    }
+    .ayna-3d-mounted-500::after {
+      content:"";
+      position:absolute; inset:-6px; border-radius:32px; pointer-events:none;
+      border:1px solid rgba(212,175,55,.55);
+      box-shadow:0 0 24px rgba(255,255,255,.16);
+    }
+    .ayna-3d-mounted-500:active {
+      transform:scale(0.56) translateY(15px) rotateX(2deg);
+      box-shadow:0 6px 0 #666666,0 10px 0 #383838,0 18px 24px rgba(0,0,0,.8);
+    }
+    @media (min-width:680px) {
+      .top-bar { padding:14px 16px; }
+      .ayna-mount-slot { height:106px; }
+      .ayna-3d-mounted-500 { transform:scale(0.84) translateY(6px) rotateX(8deg); }
+      .ayna-3d-mounted-500:active { transform:scale(0.84) translateY(14px) rotateX(2deg); }
+    }
+
+    /* 50x50 24k Gold Navigation Plate with Black Raised Text */
+    .gold-50-3d {
+      position:relative; width:50px; height:50px; padding:0; border-radius:13px;
+      border:1px solid #fff0b3;
+      background:linear-gradient(180deg,var(--gold-top),var(--gold) 52%,var(--gold-base));
+      color:#090909; font-weight:950; font-size:14px;
+      display:inline-grid; place-items:center; flex-shrink:0;
+      box-shadow:0 6px 0 #5b3f04,0 12px 20px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.8);
+      text-shadow:0 1px 0 rgba(255,255,255,.55);
+    }
+    .gold-50-3d:active { transform:translateY(4px); box-shadow:0 2px 0 #5b3f04; }
+    .gold-50-3d::before {
+      content:""; position:absolute; top:4px; left:4px; width:1px; height:1px;
+      background:var(--fb-dot); box-shadow:0 0 2px var(--fb-dot); pointer-events:none;
     }
 
     /* Drawer */
@@ -98,16 +134,25 @@
       padding:12px; margin-bottom:12px; box-shadow:0 8px 22px rgba(0,0,0,.35);
     }
 
-    /* Half-screen Post Composer Box with Top-Right Post Button & Bottom-Right 3-dot Menu */
-    .post-box-half {
-      min-height:50dvh; display:flex; flex-direction:column; justify-content:space-between; gap:10px;
-    }
-    .post-box-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    /* Half-screen Post Composer */
+    .post-box-half { min-height:50dvh; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .post-box-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .post-box-textarea {
-      flex:1; min-height:30dvh; resize:vertical; padding:12px; border-radius:12px;
+      width:100%; min-height:16dvh; resize:vertical; padding:12px; border-radius:12px;
       border:1px solid #4c4228; background:var(--surface-2); color:var(--text);
     }
-    .post-box-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; }
+    .media-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .media-btn {
+      padding:8px 12px; border-radius:10px; border:1px solid var(--border);
+      background:var(--surface-2); color:var(--gold2); font-size:12px; font-weight:800;
+    }
+    .media-btn.live-on { background:#7f1d1d; color:#fff; border-color:#f87171; }
+    .media-preview { display:grid; gap:8px; }
+    .media-preview video,.media-preview audio { width:100%; border-radius:10px; background:#000; }
+    .live-badge {
+      display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px;
+      background:#991b1b; color:#fff; font-size:11px; font-weight:800;
+    }
 
     .avatar-40 {
       width:40px; height:40px; border-radius:50%; border:2px solid var(--gold);
@@ -117,9 +162,8 @@
 
     .menu-wrap { position:relative; }
     .menu-pop {
-      position:absolute; right:0; bottom:56px; z-index:70; min-width:150px;
+      position:absolute; right:0; bottom:56px; z-index:70; min-width:155px;
       background:#181818; border:1px solid var(--gold); border-radius:10px; padding:6px;
-      box-shadow:0 10px 24px rgba(0,0,0,.75);
     }
     .menu-pop.top-pop { bottom:auto; top:56px; }
     .menu-pop button {
@@ -137,10 +181,7 @@
       background:var(--surface-2); color:var(--gold2); font-size:12px; font-weight:700;
     }
     .react-strip { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
-    .react-chip {
-      padding:4px 10px; border-radius:999px; border:1px solid var(--border);
-      background:#1a1508; color:#fff; font-size:12px;
-    }
+    .react-chip { padding:4px 10px; border-radius:999px; border:1px solid var(--border); background:#1a1508; color:#fff; font-size:12px; }
 
     .field {
       width:100%; padding:10px 12px; margin:6px 0 10px; border-radius:10px;
@@ -159,7 +200,7 @@
     .status-line { font-size:12px; color:var(--muted); }
     .hidden { display:none !important; }
 
-    /* Bottom Bar with 50x50 24k Gold Plates */
+    /* Bottom Bar */
     .bottom-bar {
       position:fixed; left:0; right:0; bottom:0; z-index:150;
       display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:6px 6px;
@@ -171,7 +212,7 @@
     }
     .tab-nav.active { color:var(--gold2); }
     .toast {
-      position:fixed; right:14px; bottom:98px; z-index:400; background:#1a1508; color:var(--gold2);
+      position:fixed; right:14px; bottom:104px; z-index:400; background:#1a1508; color:var(--gold2);
       border:1px solid var(--gold); padding:10px 14px; border-radius:10px;
     }
   </style>
@@ -186,9 +227,9 @@
       <button class="hdr-mini-bar" type="button" id="eyeBtn" title="আই-প্রোটেক্ট">👁</button>
     </div>
 
-    <button class="ayna-3d-white-1line" type="button" id="drawerOpenLogo" title="AYNA BOOK">AYNA BOOK</button>
-
-    <button class="gold-50-3d" type="button" data-idx="4" title="মেসেঞ্জার" aria-label="মেসেঞ্জার">💬</button>
+    <div class="ayna-mount-slot">
+      <button class="ayna-3d-mounted-500" type="button" id="drawerOpenLogo" title="AYNA BOOK">AYNA BOOK</button>
+    </div>
   </header>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -212,7 +253,7 @@
   <main class="shell" id="swipeShell">
     <div class="swipe-track" id="swipeTrack">
 
-      <!-- 1. HOME (Half-screen Post Box + Feed) -->
+      <!-- 1. HOME -->
       <section class="page-slide" data-title="হোম ফিড">
         <div class="card post-box-half">
           <div class="post-box-top">
@@ -220,22 +261,32 @@
               <div class="avatar-40" id="homeAvatar">A</div>
               <div>
                 <strong id="composerName">AYNA সদস্য</strong>
-                <div class="status-line">AI মডারেশন প্রস্তুত</div>
+                <div class="status-line" id="postStatusTxt">লেখা, অডিও, ভিডিও বা লাইভ ভিডিও পোস্ট করুন</div>
               </div>
             </div>
-            <button class="gold-50-3d" type="button" id="publishBtn" title="পোস্ট">পোস্ট</button>
+            <button class="gold-50-3d" type="button" id="publishBtn" title="পোস্ট করুন">পোস্ট</button>
           </div>
 
           <textarea class="post-box-textarea" id="quickPostInput" placeholder="আপনার মনের কথা লিখুন..."></textarea>
 
-          <div class="post-box-bottom">
+          <div class="media-toolbar">
+            <label class="media-btn">🎙️ অডিও ফাইল <input type="file" id="audioFileInp" accept="audio/*" hidden></label>
+            <button class="media-btn" type="button" id="recAudioBtn">⏺️ অডিও রেকর্ড</button>
+            <label class="media-btn">🎬 ভিডিও ফাইল <input type="file" id="videoFileInp" accept="video/*" hidden></label>
+            <button class="media-btn" type="button" id="liveCamBtn">📡 লাইভ ভিডিও</button>
+            <button class="media-btn" type="button" id="clearMediaBtn">✕ মিডিয়া বাদ</button>
+          </div>
+
+          <div class="media-preview" id="composerPreview"></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;position:relative;">
             <span class="status-line">স্ক্রিনের অর্ধেক পোস্ট বক্স</span>
             <div class="menu-wrap">
-              <button class="gold-50-3d" type="button" id="composerDotsBtn" aria-label="পোস্ট বক্স সেটিংস">…</button>
+              <button class="gold-50-3d" type="button" id="composerDotsBtn">…</button>
               <div class="menu-pop hidden" id="composerDotsPop">
-                <button type="button" id="composerFocusEdit">✏️ সংশোধ (ফোকাস)</button>
+                <button type="button" id="composerFocusEdit">✏️ সংশোধ</button>
                 <button type="button" id="composerCopyBtn">📋 কপি</button>
-                <button type="button" id="composerClearBtn">🗑️ ডিলেট (মুছুন)</button>
+                <button type="button" id="composerClearBtn">🗑️ ডিলেট</button>
               </div>
             </div>
           </div>
@@ -247,7 +298,7 @@
       <!-- 2. REGISTRATION, LOGIN & FORGOT PASSWORD -->
       <section class="page-slide" data-title="রেজিস্ট্রেশন ও লগইন">
         <div class="card">
-          <h3 style="margin-top:0;color:var(--gold2);">📝 রেজিস্ট্রেশন (ছবি ও ফরগেট পাসওয়ার্ডসহ)</h3>
+          <h3 style="margin-top:0;color:var(--gold2);">📝 রেজিস্ট্রেশন</h3>
           <form id="regForm">
             <label>প্রোফাইল ছবি</label>
             <input class="field" type="file" id="regPhotoFile" accept="image/*">
@@ -311,9 +362,7 @@
       </section>
 
       <!-- 6. REELS -->
-      <section class="page-slide" data-title="ভিডিও ও Reels">
-        <div class="card"><h3 style="margin-top:0;color:var(--gold2);">🎬 Reels</h3></div>
-      </section>
+      <section class="page-slide" data-title="ভিডিও ও Reels"><div id="reelsBox"></div></section>
 
       <!-- 7. NOTIFICATIONS -->
       <section class="page-slide" data-title="নোটিফিকেশন"><div id="notifBox"></div></section>
@@ -342,295 +391,6 @@
     <button class="tab-nav" data-idx="2"><span class="gold-50-3d">👤</span><span>প্রোফাইল</span></button>
   </nav>
 
-  <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      sendPasswordResetEmail, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore, collection, addDoc, doc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-    const CFG_KEY = "AYNA_FB_CONFIG_V1";
-    const UI_KEY  = "AYNA_FB_UI_V4";
-
-    let auth = null, db = null, currentUser = null, unsubPosts = null, unsubMsgs = null;
-
-    const ui = {
-      page: 0, theme: "dark", eye: false, aiApp: true,
-      profile: { name: "AYNA সদস্য", avatar: "" },
-      posts: [
-        { id: "p1", author: "AYNA AI", text: "পোস্টের নিচে লাইক, কমেন্ট, শেয়ার, রিয়েক্ট ও … মেনুতে সংশোধ, ডিলেট, কপি সক্রিয়।", likes: 5, reacts: { "❤️": 2, "🔥": 1 }, comments: [] }
-      ],
-      friends: [{ id: "f1", name: "Mahbub Alam", meta: "1 mutual friend" }],
-      notifs: [{ id: "n1", text: "নতুন Firebase নোটিফিকেশন প্রস্তুত।" }]
-    };
-
-    function loadUI() {
-      try { const d = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (d) Object.assign(ui, d); } catch (_) {}
-    }
-    function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (_) {} }
-    function toast(msg) {
-      const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
-      document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
-    }
-
-    function goPage(i) {
-      ui.page = (i + 8) % 8;
-      document.getElementById("swipeTrack").style.transform = `translateX(-${ui.page * 12.5}%)`;
-      document.querySelectorAll("#drawerNav .drawer-nav-btn").forEach((b, idx) => b.classList.toggle("active", idx === ui.page));
-      document.querySelectorAll(".bottom-bar .tab-nav").forEach(b => b.classList.toggle("active", Number(b.dataset.idx) === ui.page));
-      saveUI();
-    }
-    function setDrawer(open) {
-      document.getElementById("drawer").classList.toggle("open", open);
-      document.getElementById("drawerBackdrop").classList.toggle("open", open);
-    }
-    function applyFlags() {
-      document.body.dataset.theme = ui.theme;
-      document.body.dataset.eyeProtect = String(ui.eye);
-    }
-
-    function renderProfile() {
-      const init = (ui.profile.name || "A")[0].toUpperCase();
-      const html = ui.profile.avatar ? `<img src="${ui.profile.avatar}" alt="">` : init;
-      document.getElementById("homeAvatar").innerHTML = html;
-      document.getElementById("profileAvatar").innerHTML = html;
-      document.getElementById("composerName").textContent = ui.profile.name;
-      document.getElementById("profileName").textContent = ui.profile.name;
-    }
-
-    function renderFeed() {
-      document.getElementById("feedList").innerHTML = ui.posts.map(p => {
-        const reacts = p.reacts || {};
-        const reactChips = Object.entries(reacts).map(([k, v]) => `<span class="react-chip">${k} ${v}</span>`).join("");
-        const commentsHtml = (p.comments || []).map(c => `<div class="status-line" style="margin-top:4px;">• ${c}</div>`).join("");
-        return `
-          <article class="card" data-post-id="${p.id}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <strong>${p.author}</strong>
-              <div class="menu-wrap">
-                <button class="gold-50-3d" type="button" data-dots="${p.id}">…</button>
-                <div class="menu-pop top-pop hidden" id="pop-${p.id}">
-                  <button type="button" data-edit="${p.id}">✏️ সংশোধ</button>
-                  <button type="button" data-copy="${p.id}">📋 কপি</button>
-                  <button type="button" data-del="${p.id}">🗑️ ডিলেট</button>
-                </div>
-              </div>
-            </div>
-            <p style="margin:10px 0 6px;">${p.text}</p>
-            <div class="react-strip">${reactChips}</div>
-            <div class="post-actions-bar">
-              <button class="act-btn" type="button" data-like="${p.id}">👍 লাইক (${p.likes || 0})</button>
-              <button class="act-btn" type="button" data-cmt-toggle="${p.id}">💬 কমেন্ট</button>
-              <button class="act-btn" type="button" data-share="${p.id}">↗️ শেয়ার</button>
-              <button class="act-btn" type="button" data-react-toggle="${p.id}">😍 রিয়েক্ট</button>
-            </div>
-            <div class="react-strip hidden" id="reacts-${p.id}">
-              ${["👍","❤️","😂","😮","😢","🔥"].map(e => `<button class="react-chip" type="button" data-react="${p.id}:${e}">${e}</button>`).join("")}
-            </div>
-            <div class="hidden" id="cmt-box-${p.id}" style="margin-top:8px;">
-              <div style="display:flex;gap:6px;">
-                <input class="field" style="margin:0;" id="cmt-inp-${p.id}" placeholder="কমেন্ট লিখুন...">
-                <button class="sec-btn" type="button" data-cmt-send="${p.id}">পাঠান</button>
-              </div>
-              ${commentsHtml}
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function renderAux() {
-      document.getElementById("friendsBox").innerHTML = ui.friends.map(f => `<div class="card"><strong>${f.name}</strong><div class="status-line">${f.meta}</div></div>`).join("");
-      document.getElementById("notifBox").innerHTML = ui.notifs.map(n => `<div class="card">${n.text}</div>`).join("");
-    }
-
-    function attachFirestore() {
-      if (!db) return;
-      unsubPosts?.(); unsubMsgs?.();
-      unsubPosts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), snap => {
-        if (!snap.empty) {
-          ui.posts = snap.docs.map(d => ({ likes: 0, reacts: {}, comments: [], ...d.data(), id: d.id }));
-          renderFeed();
-        }
-      });
-      unsubMsgs = onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "asc")), snap => {
-        if (!snap.empty) {
-          document.getElementById("msgBox").innerHTML = snap.docs.map(d => `<div><strong>${d.data().sender}:</strong> ${d.data().text}</div>`).join("");
-        }
-      });
-    }
-
-    function initFirebase(cfg, notify = true) {
-      if (!cfg?.apiKey || !cfg?.projectId) return;
-      try {
-        const app = getApps().length ? getApps()[0] : initializeApp({
-          apiKey: cfg.apiKey,
-          authDomain: cfg.authDomain || `${cfg.projectId}.firebaseapp.com`,
-          projectId: cfg.projectId,
-          appId: cfg.appId || ""
-        });
-        auth = getAuth(app);
-        db = getFirestore(app);
-        document.body.dataset.fbConnected = "true";
-        document.getElementById("fbStatusTxt").textContent = cfg.projectId;
-        onAuthStateChanged(auth, u => { currentUser = u; if (u?.email) ui.profile.name = u.email.split("@")[0]; renderProfile(); });
-        attachFirestore();
-        if (notify) toast("Firebase সংযুক্ত");
-      } catch (err) { toast(err.message); }
-    }
-
-    // Header & Drawer events
-    document.getElementById("drawerOpenBtn").onclick = () => setDrawer(true);
-    document.getElementById("drawerOpenLogo").onclick = () => setDrawer(true);
-    document.getElementById("drawerCloseBtn").onclick = () => setDrawer(false);
-    document.getElementById("drawerBackdrop").onclick = () => setDrawer(false);
-    document.querySelectorAll("[data-idx]").forEach(el => el.addEventListener("click", () => { goPage(Number(el.dataset.idx)); setDrawer(false); }));
-    document.getElementById("aiAppBtn").onclick = () => { ui.aiApp = !ui.aiApp; saveUI(); toast(`AI অ্যাপ ${ui.aiApp ? "ON" : "OFF"}`); };
-    document.getElementById("themeBtn").onclick = () => { ui.theme = ui.theme === "dark" ? "light" : "dark"; applyFlags(); saveUI(); };
-    document.getElementById("eyeBtn").onclick = () => { ui.eye = !ui.eye; applyFlags(); saveUI(); };
-
-    // Composer 3-dot menu
-    const compPop = document.getElementById("composerDotsPop");
-    document.getElementById("composerDotsBtn").onclick = () => compPop.classList.toggle("hidden");
-    document.getElementById("composerFocusEdit").onclick = () => { document.getElementById("quickPostInput").focus(); compPop.classList.add("hidden"); };
-    document.getElementById("composerCopyBtn").onclick = async () => {
-      const txt = document.getElementById("quickPostInput").value;
-      if (txt) { try { await navigator.clipboard.writeText(txt); toast("কপি হয়েছে"); } catch (_) {} }
-      compPop.classList.add("hidden");
-    };
-    document.getElementById("composerClearBtn").onclick = () => { document.getElementById("quickPostInput").value = ""; compPop.classList.add("hidden"); toast("মুছে ফেলা হয়েছে"); };
-
-    // Publish post
-    document.getElementById("publishBtn").onclick = async () => {
-      const inp = document.getElementById("quickPostInput");
-      const text = inp.value.trim();
-      if (!text) return toast("পোস্টের লেখা দিন");
-      inp.value = "";
-      if (db) {
-        try {
-          await addDoc(collection(db, "posts"), { author: ui.profile.name, text, likes: 0, reacts: {}, comments: [], createdAt: serverTimestamp() });
-          toast("Firestore-এ পোস্ট হয়েছে"); return;
-        } catch (err) { toast(err.message); }
-      }
-      ui.posts.unshift({ id: String(Date.now()), author: ui.profile.name, text, likes: 0, reacts: {}, comments: [] });
-      saveUI(); renderFeed();
-    };
-
-    // Feed delegation (3-dot Edit/Copy/Delete + Like/Comment/Share/React)
-    document.getElementById("feedList").addEventListener("click", async e => {
-      const t = e.target;
-      const dotsId = t.dataset.dots;
-      if (dotsId) {
-        document.querySelectorAll(".menu-pop.top-pop").forEach(m => { if (m.id !== `pop-${dotsId}`) m.classList.add("hidden"); });
-        document.getElementById(`pop-${dotsId}`)?.classList.toggle("hidden"); return;
-      }
-      if (t.dataset.edit) {
-        const p = ui.posts.find(x => String(x.id) === t.dataset.edit);
-        const next = p && prompt("সংশোধ করুন:", p.text);
-        if (next && next.trim()) {
-          p.text = next.trim();
-          if (db) { try { await updateDoc(doc(db, "posts", p.id), { text: p.text }); } catch (_) {} }
-          saveUI(); renderFeed(); toast("সংশোধিত হয়েছে");
-        }
-      } else if (t.dataset.copy) {
-        const p = ui.posts.find(x => String(x.id) === t.dataset.copy);
-        if (p) { try { await navigator.clipboard.writeText(p.text); toast("কপি হয়েছে"); } catch (_) {} }
-      } else if (t.dataset.del) {
-        const id = t.dataset.del;
-        ui.posts = ui.posts.filter(x => String(x.id) !== id);
-        if (db) { try { await deleteDoc(doc(db, "posts", id)); } catch (_) {} }
-        saveUI(); renderFeed(); toast("ডিলেট হয়েছে");
-      } else if (t.dataset.like) {
-        const p = ui.posts.find(x => String(x.id) === t.dataset.like);
-        if (p) { p.likes = (p.likes || 0) + 1; saveUI(); renderFeed(); }
-      } else if (t.dataset.cmtToggle) {
-        document.getElementById(`cmt-box-${t.dataset.cmtToggle}`)?.classList.toggle("hidden");
-      } else if (t.dataset.cmtSend) {
-        const id = t.dataset.cmtSend;
-        const inp = document.getElementById(`cmt-inp-${id}`);
-        const p = ui.posts.find(x => String(x.id) === id);
-        if (p && inp?.value.trim()) { p.comments = [...(p.comments || []), inp.value.trim()]; saveUI(); renderFeed(); }
-      } else if (t.dataset.share) {
-        const p = ui.posts.find(x => String(x.id) === t.dataset.share);
-        if (navigator.share && p) { try { await navigator.share({ text: p.text }); } catch (_) {} }
-        else toast("শেয়ার লিংক প্রস্তুত");
-      } else if (t.dataset.reactToggle) {
-        document.getElementById(`reacts-${t.dataset.reactToggle}`)?.classList.toggle("hidden");
-      } else if (t.dataset.react) {
-        const [id, emo] = t.dataset.react.split(":");
-        const p = ui.posts.find(x => String(x.id) === id);
-        if (p) { p.reacts = p.reacts || {}; p.reacts[emo] = (p.reacts[emo] || 0) + 1; saveUI(); renderFeed(); }
-      }
-    });
-
-    // Auth & Reset
-    document.getElementById("regPhotoFile").onchange = e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { ui.profile.avatar = r.result; saveUI(); renderProfile(); }; r.readAsDataURL(f);
-    };
-    document.getElementById("regForm").onsubmit = async e => {
-      e.preventDefault();
-      ui.profile.name = document.getElementById("regName").value.trim();
-      saveUI(); renderProfile();
-      if (!auth) return toast("আগে পাতা ৮ থেকে Firebase যুক্ত করুন");
-      try {
-        await createUserWithEmailAndPassword(auth, document.getElementById("regEmail").value.trim(), document.getElementById("regPass").value);
-        goPage(2); toast("রেজিস্ট্রেশন সম্পন্ন");
-      } catch (err) { toast(err.message); }
-    };
-    document.getElementById("loginForm").onsubmit = async e => {
-      e.preventDefault();
-      if (!auth) return toast("আগে Firebase যুক্ত করুন");
-      try {
-        await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPass").value);
-        goPage(0); toast("লগইন সফল");
-      } catch (err) { toast(err.message); }
-    };
-    document.querySelectorAll("[data-reset-src]").forEach(b => b.onclick = () => {
-      document.getElementById("resetSource").textContent = b.dataset.resetSrc === "reg" ? "রেজিস্ট্রেশন" : "লগইন";
-      document.getElementById("resetBox").classList.remove("hidden");
-    });
-    document.getElementById("resetCancelBtn").onclick = () => document.getElementById("resetBox").classList.add("hidden");
-    document.getElementById("resetForm").onsubmit = async e => {
-      e.preventDefault();
-      if (!auth) return toast("আগে Firebase যুক্ত করুন");
-      try {
-        await sendPasswordResetEmail(auth, document.getElementById("resetEmail").value.trim());
-        document.getElementById("resetBox").classList.add("hidden");
-        toast("রিসেট ইমেইল পাঠানো হয়েছে");
-      } catch (err) { toast(err.message); }
-    };
-
-    document.getElementById("fbConnectBtn").onclick = () => {
-      const cfg = {
-        apiKey: document.getElementById("fbApiKey").value.trim(),
-        authDomain: document.getElementById("fbAuthDomain").value.trim(),
-        projectId: document.getElementById("fbProjectId").value.trim(),
-        appId: document.getElementById("fbAppId").value.trim()
-      };
-      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-      initFirebase(cfg, true);
-    };
-
-    document.getElementById("msgForm").onsubmit = async e => {
-      e.preventDefault();
-      const inp = document.getElementById("msgInp"); const text = inp.value.trim(); if (!text) return; inp.value = "";
-      if (db) { try { await addDoc(collection(db, "messages"), { sender: ui.profile.name, text, createdAt: serverTimestamp() }); return; } catch (_) {} }
-      document.getElementById("msgBox").innerHTML += `<div><strong>${ui.profile.name}:</strong> ${text}</div>`;
-    };
-
-    loadUI(); applyFlags(); renderProfile(); renderFeed(); renderAux(); goPage(ui.page);
-    try {
-      const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-      if (cfg?.apiKey && cfg?.projectId) {
-        fbApiKey.value = cfg.apiKey; fbAuthDomain.value = cfg.authDomain || ""; fbProjectId.value = cfg.projectId; fbAppId.value = cfg.appId || "";
-        initFirebase(cfg, false);
-      }
-    } catch (_) {}
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
