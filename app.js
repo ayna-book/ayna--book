@@ -1,55 +1,65 @@
-const KEY = "AYNA_FB_STATE_V2";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const state = {
+const CFG_KEY = "AYNA_FB_CONFIG_V1";
+const UI_KEY = "AYNA_FB_UI_V5";
+
+let auth = null;
+let db = null;
+let currentUser = null;
+let unsubPosts = null;
+let unsubMsgs = null;
+
+const ui = {
   page: 0,
   theme: "dark",
   eye: false,
   aiApp: true,
-  aiProf: "AUTO",
-  fb: false,
-  profile: {
-    name: "AYNA সদস্য",
-    bio: "বাংলাদেশের স্মার্ট কমিউনিটি নির্মাতা",
-    city: "কক্সবাজার, বাংলাদেশ",
-    friendsCount: 745
-  },
-  userAccount: null,
-  stories: [
-    { name: "স্টোরি যুক্ত", tag: "+" },
-    { name: "খাদিজা", tag: "AI" },
-    { name: "কক্সবাজার", tag: "HD" },
-    { name: "আয়না নিউজ", tag: "BN" }
-  ],
+  profile: { name: "AYNA সদস্য", avatar: "" },
   posts: [
-    { id: 1, author: "AYNA AI", text: "স্বাগতম AYNA BOOK-এ! রেজিস্ট্রেশন পাতাসহ ৮ পাতা প্রস্তুত।", hidden: false, likes: 12 },
-    { id: 2, author: "তানভীর", text: "প্রোফাইল, ফ্রেন্ডস, নোটিফিকেশন ও Reels লেআউট যুক্ত হয়েছে। #AYNABOOK", hidden: false, likes: 24 }
+    {
+      id: "p1",
+      author: "AYNA AI",
+      text: "পোস্টের নিচে লাইক, কমেন্ট, শেয়ার, রিয়েক্ট ও … মেনুতে সংশোধ, কপি, ডিলেট সক্রিয়।",
+      likes: 5,
+      reacts: { "❤️": 2, "🔥": 1 },
+      comments: []
+    }
   ],
-  friends: [
-    { id: 1, name: "Mahbub Alam", meta: "1 mutual friend · 13w" },
-    { id: 2, name: "আল হেরা নূরানী একাডেমি", meta: "17 mutual friends · 2w" },
-    { id: 3, name: "A M Numan", meta: "2 mutual friends · 19w" }
-  ],
-  notifs: [
-    { id: 1, text: "Abu Hena invited you to follow নারী উদ্যোক্তা Shop.", time: "3d", invite: true },
-    { id: 2, text: "You're featured on Ukhiya71's public weekly engagement list.", time: "1d", invite: false }
-  ]
+  friends: [{ id: "f1", name: "Mahbub Alam", meta: "1 mutual friend" }],
+  notifs: [{ id: "n1", text: "নতুন Firebase নোটিফিকেশন প্রস্তুত।" }]
 };
 
-function load() {
+const $ = (id) => document.getElementById(id);
+
+function loadUI() {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    if (!d || typeof d !== "object") return;
-    Object.assign(state, d, {
-      profile: { ...state.profile, ...(d.profile || {}) }
-    });
+    const d = JSON.parse(localStorage.getItem(UI_KEY) || "null");
+    if (d) Object.assign(ui, d, { profile: { ...ui.profile, ...(d.profile || {}) } });
   } catch (_) {}
 }
 
-function save() {
+function saveUI() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(UI_KEY, JSON.stringify(ui));
   } catch (_) {}
 }
 
@@ -61,401 +71,412 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2200);
 }
 
-function speak(txt) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  u.lang = "bn-BD";
-  window.speechSynthesis.speak(u);
-}
-
-function stopSpeak() {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+function goPage(i) {
+  ui.page = (i + 8) % 8;
+  $("swipeTrack").style.transform = `translateX(-${ui.page * 12.5}%)`;
+  document.querySelectorAll("#drawerNav .drawer-nav-btn").forEach((b, idx) => {
+    b.classList.toggle("active", idx === ui.page);
+  });
+  document.querySelectorAll(".bottom-bar .tab-nav").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.idx) === ui.page);
+  });
+  saveUI();
 }
 
 function setDrawer(open) {
-  document.getElementById("drawer")?.classList.toggle("open", open);
-  document.getElementById("drawerBackdrop")?.classList.toggle("open", open);
+  $("drawer").classList.toggle("open", open);
+  $("drawerBackdrop").classList.toggle("open", open);
 }
 
-function goPage(i) {
-  state.page = (i + 8) % 8;
-  const track = document.getElementById("swipeTrack");
-  if (track) track.style.transform = `translateX(-${state.page * 12.5}%)`;
-
-  document.querySelectorAll("#drawerNav .drawer-nav-btn").forEach((b, idx) => {
-    b.classList.toggle("active", idx === state.page);
-  });
-  document.querySelectorAll(".bottom-bar .tab-btn").forEach((b) => {
-    b.classList.toggle("active", Number(b.dataset.idx) === state.page);
-  });
-
-  save();
-  const slide = document.querySelectorAll(".page-slide")[state.page];
-  if (slide) speak(`${state.page + 1} নম্বর পাতা: ${slide.dataset.title}`);
-}
-
-function toggleAIApp() {
-  state.aiApp = !state.aiApp;
-  document.getElementById("aiAppVal").textContent = state.aiApp ? "ON" : "OFF";
-  save();
-  toast(`AI অ্যাপ সেটিং ${state.aiApp ? "ON" : "OFF"}`);
-}
-
-function toggleAIProfile() {
-  state.aiProf = state.aiProf === "AUTO" ? "STRICT" : "AUTO";
-  document.getElementById("aiProfVal").textContent = state.aiProf;
-  save();
-  toast(`AI প্রোফাইল: ${state.aiProf}`);
-}
-
-function toggleTheme() {
-  state.theme = state.theme === "dark" ? "light" : "dark";
-  document.body.dataset.theme = state.theme;
-  document.getElementById("themeVal").textContent = state.theme.toUpperCase();
-  save();
-}
-
-function toggleEye() {
-  state.eye = !state.eye;
-  document.body.dataset.eyeProtect = String(state.eye);
-  document.getElementById("eyeVal").textContent = state.eye ? "ON" : "OFF";
-  save();
-}
-
-function connectFB() {
-  const k = document.getElementById("fbKey").value.trim();
-  const p = document.getElementById("fbProj").value.trim();
-  state.fb = Boolean(k && p);
-  document.body.dataset.fbConnected = String(state.fb);
-  document.getElementById("fbTxt").textContent = state.fb
-    ? `Firebase: সংযুক্ত (${p})`
-    : "Firebase: অফলাইন/লোকাল";
-  save();
-  toast(state.fb ? "Firebase সংযুক্ত ও সংরক্ষিত" : "apiKey ও projectId দিন");
-}
-
-function setProfileTab(btn, msg) {
-  btn.parentElement.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("profileTabMsg").textContent = msg;
-}
-
-function aiTagPost() {
-  const inp = document.getElementById("quickPostInput");
-  if (!inp.value.trim()) return toast("আগে কিছু লিখুন");
-  if (!inp.value.includes("#AYNABOOK")) {
-    inp.value = `${inp.value.trim()} #AYNABOOK #AI`;
-  }
-  toast("AI হ্যাশট্যাগ যুক্ত হয়েছে");
+function applyFlags() {
+  document.body.dataset.theme = ui.theme;
+  document.body.dataset.eyeProtect = String(ui.eye);
 }
 
 function renderProfile() {
-  const initial = (state.profile.name || "A").slice(0, 1).toUpperCase();
-  document.getElementById("avatarLetter").textContent = initial;
-  document.getElementById("profileBigAvatar").textContent = initial;
-  document.getElementById("profileDispName").textContent = state.profile.name;
-  document.getElementById("profileDispBio").textContent = state.profile.bio;
-  document.getElementById("profileFriendsCount").textContent =
-    `${state.profile.friendsCount} friends · ${state.profile.city}`;
-}
-
-function renderStories() {
-  document.getElementById("storiesRow").innerHTML = state.stories
-    .map(
-      (s) => `
-      <div class="story-card" onclick="speak('${s.name} এর স্টোরি')">
-        <div class="story-badge">${s.tag}</div>
-        <strong style="font-size:12px;color:#fff;">${s.name}</strong>
-      </div>
-    `
-    )
-    .join("");
+  const init = (ui.profile.name || "A")[0].toUpperCase();
+  const html = ui.profile.avatar ? `<img src="${ui.profile.avatar}" alt="">` : init;
+  $("homeAvatar").innerHTML = html;
+  $("profileAvatar").innerHTML = html;
+  $("composerName").textContent = ui.profile.name;
+  $("profileName").textContent = ui.profile.name;
 }
 
 function renderFeed() {
-  const q = (document.getElementById("feedFilter")?.value || "").toLowerCase();
-  const items = state.posts.filter((p) => !p.hidden && p.text.toLowerCase().includes(q));
-  document.getElementById("feedList").innerHTML = items.length
-    ? items
-        .map(
-          (p) => `
-        <article class="card">
-          <div class="post-head">
-            <div class="post-author-wrap">
-              <div class="avatar-40">${p.author.slice(0, 1)}</div>
-              <div><strong>${p.author}</strong><div class="status-line">AI মডারেশন ✓</div></div>
-            </div>
+  $("feedList").innerHTML = ui.posts
+    .map((p) => {
+      const reacts = p.reacts || {};
+      const reactChips = Object.entries(reacts)
+        .map(([k, v]) => `<span class="react-chip">${k} ${v}</span>`)
+        .join("");
+      const commentsHtml = (p.comments || [])
+        .map((c) => `<div class="status-line" style="margin-top:4px;">• ${c}</div>`)
+        .join("");
+      return `
+        <article class="card" data-post-id="${p.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${p.author}</strong>
             <div class="menu-wrap">
-              <button class="btn-40" onclick="toggleMenu(${p.id})">⋮</button>
-              <div class="menu-pop hidden" id="pop-${p.id}">
-                <button onclick="editPost(${p.id})">✏️ Edit</button>
-                <button onclick="hidePost(${p.id})">🙈 Hide</button>
-                <button onclick="deletePost(${p.id})">🗑️ Delete</button>
+              <button class="gold-50-3d" type="button" data-dots="${p.id}">…</button>
+              <div class="menu-pop top-pop hidden" id="pop-${p.id}">
+                <button type="button" data-edit="${p.id}">✏️ সংশোধ</button>
+                <button type="button" data-copy="${p.id}">📋 কপি</button>
+                <button type="button" data-del="${p.id}">🗑️ ডিলেট</button>
               </div>
             </div>
           </div>
-          <p style="margin:10px 0;">${p.text}</p>
-          <button class="sec-btn" onclick="likePost(${p.id})">👍 লাইক (${p.likes})</button>
-        </article>
-      `
-        )
-        .join("")
-    : `<div class="card"><span class="status-line">কোনো পোস্ট নেই।</span></div>`;
-}
-
-function renderFriends() {
-  document.getElementById("friendsBox").innerHTML = state.friends.length
-    ? state.friends
-        .map(
-          (f) => `
-        <div class="row-card">
-          <div class="avatar-40">${f.name.slice(0, 1)}</div>
-          <div style="flex:1;">
-            <strong>${f.name}</strong>
-            <div class="status-line">${f.meta}</div>
-            <div class="row-actions">
-              <button class="blue-btn" onclick="confirmFriend(${f.id})">Confirm</button>
-              <button class="sec-btn" style="flex:1;" onclick="removeFriend(${f.id})">Delete</button>
-            </div>
+          <p style="margin:10px 0 6px;">${p.text}</p>
+          <div class="react-strip">${reactChips}</div>
+          <div class="post-actions-bar">
+            <button class="act-btn" type="button" data-like="${p.id}">👍 লাইক (${p.likes || 0})</button>
+            <button class="act-btn" type="button" data-cmt-toggle="${p.id}">💬 কমেন্ট</button>
+            <button class="act-btn" type="button" data-share="${p.id}">↗️ শেয়ার</button>
+            <button class="act-btn" type="button" data-react-toggle="${p.id}">😍 রিয়েক্ট</button>
           </div>
-        </div>
-      `
-        )
-        .join("")
-    : `<div class="card"><span class="status-line">নতুন রিকোয়েস্ট নেই।</span></div>`;
-}
-
-function renderNotifs() {
-  document.getElementById("notifBox").innerHTML = state.notifs
-    .map(
-      (n) => `
-      <div class="row-card">
-        <div class="avatar-40">🔔</div>
-        <div style="flex:1;">
-          <div>${n.text} <span class="status-line">${n.time}</span></div>
-          ${
-            n.invite
-              ? `<div class="row-actions">
-                  <button class="blue-btn" onclick="resolveNotif(${n.id},'Accept')">Accept</button>
-                  <button class="sec-btn" style="flex:1;" onclick="resolveNotif(${n.id},'Decline')">Decline</button>
-                </div>`
-              : ""
-          }
-        </div>
-      </div>
-    `
-    )
+          <div class="react-strip hidden" id="reacts-${p.id}">
+            ${["👍", "❤️", "😂", "😮", "😢", "🔥"]
+              .map((e) => `<button class="react-chip" type="button" data-react="${p.id}:${e}">${e}</button>`)
+              .join("")}
+          </div>
+          <div class="hidden" id="cmt-box-${p.id}" style="margin-top:8px;">
+            <div style="display:flex;gap:6px;">
+              <input class="field" style="margin:0;" id="cmt-inp-${p.id}" placeholder="কমেন্ট লিখুন...">
+              <button class="sec-btn" type="button" data-cmt-send="${p.id}">পাঠান</button>
+            </div>
+            ${commentsHtml}
+          </div>
+        </article>
+      `;
+    })
     .join("");
 }
 
-function toggleMenu(id) {
-  document.querySelectorAll(".menu-pop").forEach((m) => {
-    if (m.id !== `pop-${id}`) m.classList.add("hidden");
+function renderAux() {
+  $("friendsBox").innerHTML = ui.friends
+    .map((f) => `<div class="card"><strong>${f.name}</strong><div class="status-line">${f.meta}</div></div>`)
+    .join("");
+  $("notifBox").innerHTML = ui.notifs.map((n) => `<div class="card">${n.text}</div>`).join("");
+}
+
+function attachFirestore() {
+  if (!db) return;
+  unsubPosts?.();
+  unsubMsgs?.();
+
+  unsubPosts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
+    if (!snap.empty) {
+      ui.posts = snap.docs.map((d) => ({ likes: 0, reacts: {}, comments: [], ...d.data(), id: d.id }));
+      renderFeed();
+    }
   });
-  document.getElementById(`pop-${id}`)?.classList.toggle("hidden");
+
+  unsubMsgs = onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "asc")), (snap) => {
+    if (!snap.empty) {
+      $("msgBox").innerHTML = snap.docs
+        .map((d) => `<div><strong>${d.data().sender}:</strong> ${d.data().text}</div>`)
+        .join("");
+    }
+  });
 }
 
-function likePost(id) {
-  const p = state.posts.find((x) => x.id === id);
-  if (p) {
-    p.likes += 1;
-    save();
-    renderFeed();
+function initFirebase(cfg, notify = true) {
+  if (!cfg?.apiKey || !cfg?.projectId) return;
+  try {
+    const app = getApps().length
+      ? getApps()[0]
+      : initializeApp({
+          apiKey: cfg.apiKey,
+          authDomain: cfg.authDomain || `${cfg.projectId}.firebaseapp.com`,
+          projectId: cfg.projectId,
+          appId: cfg.appId || ""
+        });
+    auth = getAuth(app);
+    db = getFirestore(app);
+    document.body.dataset.fbConnected = "true";
+    $("fbStatusTxt").textContent = cfg.projectId;
+    onAuthStateChanged(auth, (u) => {
+      currentUser = u;
+      if (u?.email) ui.profile.name = u.email.split("@")[0];
+      renderProfile();
+    });
+    attachFirestore();
+    if (notify) toast("Firebase সংযুক্ত");
+  } catch (err) {
+    toast(err.message);
   }
-}
-
-function editPost(id) {
-  const p = state.posts.find((x) => x.id === id);
-  const next = p && prompt("পোস্ট এডিট করুন:", p.text);
-  if (next && next.trim()) {
-    p.text = next.trim();
-    save();
-    renderFeed();
-    toast("পোস্ট আপডেট হয়েছে");
-  }
-}
-
-function hidePost(id) {
-  const p = state.posts.find((x) => x.id === id);
-  if (p) {
-    p.hidden = true;
-    save();
-    renderFeed();
-    toast("পোস্ট লুকানো হয়েছে");
-  }
-}
-
-function deletePost(id) {
-  state.posts = state.posts.filter((x) => x.id !== id);
-  save();
-  renderFeed();
-  toast("পোস্ট মুছে ফেলা হয়েছে");
-}
-
-function confirmFriend(id) {
-  state.friends = state.friends.filter((f) => f.id !== id);
-  state.profile.friendsCount += 1;
-  save();
-  renderFriends();
-  renderProfile();
-  toast("বন্ধু যুক্ত হয়েছে");
-}
-
-function removeFriend(id) {
-  state.friends = state.friends.filter((f) => f.id !== id);
-  save();
-  renderFriends();
-}
-
-function resolveNotif(id, act) {
-  state.notifs = state.notifs.filter((n) => n.id !== id);
-  save();
-  renderNotifs();
-  toast(`${act} সম্পন্ন`);
 }
 
 function bindEvents() {
-  document.getElementById("drawerOpenBtn").onclick = () => setDrawer(true);
-  document.getElementById("drawerCloseBtn").onclick = () => setDrawer(false);
-  document.getElementById("drawerBackdrop").onclick = () => setDrawer(false);
+  $("drawerOpenBtn").onclick = () => setDrawer(true);
+  $("drawerOpenLogo").onclick = () => setDrawer(true);
+  $("drawerCloseBtn").onclick = () => setDrawer(false);
+  $("drawerBackdrop").onclick = () => setDrawer(false);
 
-  document.querySelectorAll("#drawerNav .drawer-nav-btn").forEach((b) => {
-    b.onclick = () => {
-      goPage(Number(b.dataset.idx));
+  document.querySelectorAll("[data-idx]").forEach((el) => {
+    el.addEventListener("click", () => {
+      goPage(Number(el.dataset.idx));
       setDrawer(false);
-    };
-  });
-
-  document.querySelectorAll(".bottom-bar .tab-btn").forEach((b) => {
-    b.onclick = () => goPage(Number(b.dataset.idx));
-  });
-
-  document.getElementById("prevBtn").onclick = () => goPage(state.page - 1);
-  document.getElementById("nextBtn").onclick = () => goPage(state.page + 1);
-  document.getElementById("feedFilter").oninput = renderFeed;
-
-  document.getElementById("publishBtn").onclick = () => {
-    const inp = document.getElementById("quickPostInput");
-    if (!inp.value.trim()) return toast("পোস্টের লেখা দিন");
-    state.posts.unshift({
-      id: Date.now(),
-      author: state.profile.name,
-      text: inp.value.trim(),
-      hidden: false,
-      likes: 0
     });
-    inp.value = "";
-    save();
-    renderFeed();
-    toast("পোস্ট প্রকাশিত হয়েছে");
+  });
+
+  $("aiAppBtn").onclick = () => {
+    ui.aiApp = !ui.aiApp;
+    saveUI();
+    toast(`AI অ্যাপ ${ui.aiApp ? "ON" : "OFF"}`);
+  };
+  $("themeBtn").onclick = () => {
+    ui.theme = ui.theme === "dark" ? "light" : "dark";
+    applyFlags();
+    saveUI();
+  };
+  $("eyeBtn").onclick = () => {
+    ui.eye = !ui.eye;
+    applyFlags();
+    saveUI();
   };
 
-  document.getElementById("regForm").onsubmit = (e) => {
-    e.preventDefault();
-    const name = document.getElementById("regName").value.trim();
-    const contact = document.getElementById("regContact").value.trim();
-    const city = document.getElementById("regCity").value.trim() || "বাংলাদেশ";
-    const blind = document.getElementById("regBlindMode").checked;
-
-    state.userAccount = { name, contact };
-    state.profile.name = name;
-    state.profile.city = city;
-    state.profile.bio = `AYNA BOOK সদস্য • ${city}`;
-    if (blind) {
-      state.eye = true;
-      document.body.dataset.eyeProtect = "true";
-      document.getElementById("eyeVal").textContent = "ON";
+  const compPop = $("composerDotsPop");
+  $("composerDotsBtn").onclick = () => compPop.classList.toggle("hidden");
+  $("composerFocusEdit").onclick = () => {
+    $("quickPostInput").focus();
+    compPop.classList.add("hidden");
+  };
+  $("composerCopyBtn").onclick = async () => {
+    const txt = $("quickPostInput").value;
+    if (txt) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast("কপি হয়েছে");
+      } catch (_) {}
     }
-    save();
-    renderProfile();
-    goPage(2);
-    toast("রেজিস্ট্রেশন সম্পন্ন হয়েছে");
+    compPop.classList.add("hidden");
+  };
+  $("composerClearBtn").onclick = () => {
+    $("quickPostInput").value = "";
+    compPop.classList.add("hidden");
+    toast("মুছে ফেলা হয়েছে");
   };
 
-  document.getElementById("loginForm").onsubmit = (e) => {
-    e.preventDefault();
-    const contact = document.getElementById("loginContact").value.trim();
-    state.profile.name = state.userAccount?.name || contact;
-    save();
-    renderProfile();
-    goPage(0);
-    toast("লগইন সফল হয়েছে");
-  };
-
-  document.getElementById("msgForm").onsubmit = (e) => {
-    e.preventDefault();
-    const inp = document.getElementById("msgInp");
-    document.getElementById("msgBox").innerHTML += `<div><strong>আপনি:</strong> ${inp.value}</div>`;
-    speak(inp.value);
+  $("publishBtn").onclick = async () => {
+    const inp = $("quickPostInput");
+    const text = inp.value.trim();
+    if (!text) return toast("পোস্টের লেখা দিন");
     inp.value = "";
+    if (db) {
+      try {
+        await addDoc(collection(db, "posts"), {
+          author: ui.profile.name,
+          text,
+          likes: 0,
+          reacts: {},
+          comments: [],
+          createdAt: serverTimestamp()
+        });
+        toast("Firestore-এ পোস্ট হয়েছে");
+        return;
+      } catch (err) {
+        toast(err.message);
+      }
+    }
+    ui.posts.unshift({ id: String(Date.now()), author: ui.profile.name, text, likes: 0, reacts: {}, comments: [] });
+    saveUI();
+    renderFeed();
   };
 
-  document.getElementById("aiForm").onsubmit = (e) => {
-    e.preventDefault();
-    const inp = document.getElementById("aiInp");
-    const ans = `AI উত্তর: "${inp.value}" বিষয়ে সাহায্য প্রস্তুত।`;
-    document.getElementById("aiBox").innerHTML += `<div><strong>আপনি:</strong> ${inp.value}</div><div>${ans}</div>`;
-    speak(ans);
-    inp.value = "";
-  };
+  $("feedList").addEventListener("click", async (e) => {
+    const t = e.target;
+    if (t.dataset.dots) {
+      document.querySelectorAll(".menu-pop.top-pop").forEach((m) => {
+        if (m.id !== `pop-${t.dataset.dots}`) m.classList.add("hidden");
+      });
+      $(`pop-${t.dataset.dots}`)?.classList.toggle("hidden");
+    } else if (t.dataset.edit) {
+      const p = ui.posts.find((x) => String(x.id) === t.dataset.edit);
+      const next = p && prompt("সংশোধ করুন:", p.text);
+      if (next && next.trim()) {
+        p.text = next.trim();
+        if (db) {
+          try {
+            await updateDoc(doc(db, "posts", p.id), { text: p.text });
+          } catch (_) {}
+        }
+        saveUI();
+        renderFeed();
+        toast("সংশোধিত হয়েছে");
+      }
+    } else if (t.dataset.copy) {
+      const p = ui.posts.find((x) => String(x.id) === t.dataset.copy);
+      if (p) {
+        try {
+          await navigator.clipboard.writeText(p.text);
+          toast("কপি হয়েছে");
+        } catch (_) {}
+      }
+    } else if (t.dataset.del) {
+      const id = t.dataset.del;
+      ui.posts = ui.posts.filter((x) => String(x.id) !== id);
+      if (db) {
+        try {
+          await deleteDoc(doc(db, "posts", id));
+        } catch (_) {}
+      }
+      saveUI();
+      renderFeed();
+      toast("ডিলেট হয়েছে");
+    } else if (t.dataset.like) {
+      const p = ui.posts.find((x) => String(x.id) === t.dataset.like);
+      if (p) {
+        p.likes = (p.likes || 0) + 1;
+        saveUI();
+        renderFeed();
+      }
+    } else if (t.dataset.cmtToggle) {
+      $(`cmt-box-${t.dataset.cmtToggle}`)?.classList.toggle("hidden");
+    } else if (t.dataset.cmtSend) {
+      const id = t.dataset.cmtSend;
+      const inp = $(`cmt-inp-${id}`);
+      const p = ui.posts.find((x) => String(x.id) === id);
+      if (p && inp?.value.trim()) {
+        p.comments = [...(p.comments || []), inp.value.trim()];
+        saveUI();
+        renderFeed();
+      }
+    } else if (t.dataset.share) {
+      const p = ui.posts.find((x) => String(x.id) === t.dataset.share);
+      if (navigator.share && p) {
+        try {
+          await navigator.share({ text: p.text });
+        } catch (_) {}
+      } else {
+        toast("শেয়ার লিংক প্রস্তুত");
+      }
+    } else if (t.dataset.reactToggle) {
+      $(`reacts-${t.dataset.reactToggle}`)?.classList.toggle("hidden");
+    } else if (t.dataset.react) {
+      const [id, emo] = t.dataset.react.split(":");
+      const p = ui.posts.find((x) => String(x.id) === id);
+      if (p) {
+        p.reacts = p.reacts || {};
+        p.reacts[emo] = (p.reacts[emo] || 0) + 1;
+        saveUI();
+        renderFeed();
+      }
+    }
+  });
 
-  document.getElementById("readBtn").onclick = () => {
-    const slide = document.querySelectorAll(".page-slide")[state.page];
-    speak(slide ? slide.innerText.slice(0, 450) : "AYNA BOOK");
-  };
-
-  document.getElementById("micBtn").onclick = () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return toast("ব্রাউজারে ভয়েস রিকগনিশন নেই");
-    const r = new SR();
-    r.lang = "bn-BD";
-    r.onresult = (ev) => {
-      const c = ev.results[0][0].transcript;
-      if (c.includes("পরের")) goPage(state.page + 1);
-      else if (c.includes("আগের")) goPage(state.page - 1);
-      else toast(`কমান্ড: ${c}`);
+  $("regPhotoFile").onchange = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      ui.profile.avatar = r.result;
+      saveUI();
+      renderProfile();
     };
-    r.start();
+    r.readAsDataURL(f);
+  };
+
+  $("regForm").onsubmit = async (e) => {
+    e.preventDefault();
+    ui.profile.name = $("regName").value.trim();
+    saveUI();
+    renderProfile();
+    if (!auth) return toast("আগে পাতা ৮ থেকে Firebase যুক্ত করুন");
+    try {
+      await createUserWithEmailAndPassword(auth, $("regEmail").value.trim(), $("regPass").value);
+      goPage(2);
+      toast("রেজিস্ট্রেশন সম্পন্ন");
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+
+  $("loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!auth) return toast("আগে Firebase যুক্ত করুন");
+    try {
+      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
+      goPage(0);
+      toast("লগইন সফল");
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+
+  document.querySelectorAll("[data-reset-src]").forEach((b) => {
+    b.onclick = () => {
+      $("resetSource").textContent = b.dataset.resetSrc === "reg" ? "রেজিস্ট্রেশন" : "লগইন";
+      $("resetBox").classList.remove("hidden");
+    };
+  });
+  $("resetCancelBtn").onclick = () => $("resetBox").classList.add("hidden");
+
+  $("resetForm").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!auth) return toast("আগে Firebase যুক্ত করুন");
+    try {
+      await sendPasswordResetEmail(auth, $("resetEmail").value.trim());
+      $("resetBox").classList.add("hidden");
+      toast("রিসেট ইমেইল পাঠানো হয়েছে");
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+
+  $("fbConnectBtn").onclick = () => {
+    const cfg = {
+      apiKey: $("fbApiKey").value.trim(),
+      authDomain: $("fbAuthDomain").value.trim(),
+      projectId: $("fbProjectId").value.trim(),
+      appId: $("fbAppId").value.trim()
+    };
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    initFirebase(cfg, true);
+  };
+
+  $("msgForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const inp = $("msgInp");
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = "";
+    if (db) {
+      try {
+        await addDoc(collection(db, "messages"), { sender: ui.profile.name, text, createdAt: serverTimestamp() });
+        return;
+      } catch (_) {}
+    }
+    $("msgBox").innerHTML += `<div><strong>${ui.profile.name}:</strong> ${text}</div>`;
   };
 
   let sx = 0;
-  const shell = document.getElementById("swipeShell");
-  shell.addEventListener("touchstart", (e) => { sx = e.changedTouches[0].screenX; }, { passive: true });
+  const shell = $("swipeShell");
+  shell.addEventListener("touchstart", (e) => { sx = e.changedTouches[0].clientX; }, { passive: true });
   shell.addEventListener(
     "touchend",
     (e) => {
-      const dx = e.changedTouches[0].screenX - sx;
-      if (Math.abs(dx) > 55) goPage(state.page + (dx < 0 ? 1 : -1));
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 70) goPage(ui.page + (dx < 0 ? 1 : -1));
     },
     { passive: true }
   );
-
-  window.addEventListener("online", () => { document.getElementById("netTxt").textContent = "অনলাইন"; });
-  window.addEventListener("offline", () => { document.getElementById("netTxt").textContent = "অফলাইন"; });
 }
 
-function initApp() {
-  load();
-  document.body.dataset.theme = state.theme;
-  document.body.dataset.eyeProtect = String(state.eye);
-  document.body.dataset.fbConnected = String(state.fb);
+loadUI();
+applyFlags();
+renderProfile();
+renderFeed();
+renderAux();
+bindEvents();
+goPage(ui.page);
 
-  document.getElementById("themeVal").textContent = state.theme.toUpperCase();
-  document.getElementById("eyeVal").textContent = state.eye ? "ON" : "OFF";
-  document.getElementById("aiAppVal").textContent = state.aiApp ? "ON" : "OFF";
-  document.getElementById("aiProfVal").textContent = state.aiProf;
-  document.getElementById("fbTxt").textContent = state.fb
-    ? "Firebase: সংযুক্ত"
-    : "Firebase: অফলাইন/লোকাল";
-
-  bindEvents();
-  renderProfile();
-  renderStories();
-  renderFeed();
-  renderFriends();
-  renderNotifs();
-  goPage(state.page);
-}
-
-document.addEventListener("DOMContentLoaded", initApp);
+try {
+  const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+  if (cfg?.apiKey && cfg?.projectId) {
+    $("fbApiKey").value = cfg.apiKey;
+    $("fbAuthDomain").value = cfg.authDomain || "";
+    $("fbProjectId").value = cfg.projectId;
+    $("fbAppId").value = cfg.appId || "";
+    initFirebase(cfg, false);
+  }
+} catch (_) {}
