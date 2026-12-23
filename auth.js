@@ -1,361 +1,203 @@
 import {
   getAuth,
   onAuthStateChanged,
-  signInAnonymously,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
+  signInAnonymously,
   signOut,
-  updateProfile,
-  updateEmail,
-  updatePassword,
-  reauthenticateWithCredential,
-  EmailAuthProvider,
-  reload
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
-const PROFILE_KEY = "ayna_profile_v16";
-const SESSION_META_KEY = "ayna_auth_session_meta_v16";
-const AUTH_AUDIT_KEY = "ayna_auth_audit_log_v16";
-const MAX_AVATAR_DATA_URL_CHARS = 380000;
 
 export const DEFAULT_AVATAR =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ffe066"/>
-          <stop offset="100%" stop-color="#9e6b00"/>
-        </linearGradient>
-      </defs>
-      <rect width="120" height="120" rx="60" fill="#10172a"/>
-      <circle cx="60" cy="44" r="20" fill="url(#g)"/>
-      <path d="M22 104c6-24 22-34 38-34s32 10 38 34" fill="url(#g)"/>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+      <rect width="128" height="128" rx="64" fill="#0a0a0a"/>
+      <circle cx="64" cy="48" r="22" fill="#f5c400"/>
+      <path d="M24 114c6-22 24-34 40-34s34 12 40 34" fill="#b8860b"/>
     </svg>`
   );
 
-function nowIso() {
-  return new Date().toISOString();
-}
+const PROFILE_KEY = "ayna_auth_profile_v2";
+const AVATAR_DB = "ayna_auth_avatar_db_v1";
 
-function safeJsonParse(raw, fallback) {
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed ?? fallback;
-  } catch {
-    return fallback;
+const AvatarStore = {
+  open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(AVATAR_DB, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("avatars");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async save(dataUrl) {
+    try {
+      const db = await this.open();
+      const tx = db.transaction("avatars", "readwrite");
+      tx.objectStore("avatars").put(dataUrl, "current");
+    } catch (_) {}
+  },
+  async load() {
+    try {
+      const db = await this.open();
+      return await new Promise((resolve) => {
+        const tx = db.transaction("avatars", "readonly");
+        const req = tx.objectStore("avatars").get("current");
+        req.onsuccess = () => resolve(req.result || "");
+        req.onerror = () => resolve("");
+      });
+    } catch (_) {
+      return "";
+    }
   }
-}
-
-function appendAudit(entry) {
-  try {
-    const prev = safeJsonParse(localStorage.getItem(AUTH_AUDIT_KEY), []);
-    const next = [{ at: nowIso(), ...entry }, ...prev].slice(0, 40);
-    localStorage.setItem(AUTH_AUDIT_KEY, JSON.stringify(next));
-  } catch (_) {}
-}
-
-export function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
-}
+};
 
 export function formatAuthError(err) {
-  const code = String(err?.code || err?.message || "");
-  if (code.includes("password-mismatch")) return "পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না।";
-  if (code.includes("invalid-email")) return "ইমেইল ঠিকানা সঠিক নয় (যেমন: name@example.com দিন)।";
-  if (code.includes("weak-password")) return "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
-  if (code.includes("email-already-in-use")) return "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। Login চাপুন।";
-  if (code.includes("too-many-requests")) return "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
-  if (code.includes("network-request-failed")) return "নেটওয়ার্ক সংযোগ নেই বা ব্লক হয়েছে।";
-  if (code.includes("requires-recent-login")) return "নিরাপত্তার জন্য পুনরায় Login করে চেষ্টা করুন।";
-  if (
-    code.includes("invalid-credential") ||
-    code.includes("wrong-password") ||
-    code.includes("user-not-found") ||
-    code.includes("invalid-login-credentials")
-  ) {
-    return "ইমেইল বা পাসওয়ার্ড মিলছে না।";
-  }
-  return err?.message || "Authentication ব্যর্থ হয়েছে।";
+  const code = err?.code || "";
+  const map = {
+    "auth/email-already-in-use": "এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট আছে। লগইন করুন।",
+    "auth/invalid-email": "সঠিক ইমেইল ঠিকানা দিন।",
+    "auth/weak-password": "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।",
+    "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+    "auth/wrong-password": "ভুল পাসওয়ার্ড দিয়েছেন।",
+    "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
+    "auth/too-many-requests": "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    "auth/network-request-failed": "ইন্টারনেট সংযোগে সমস্যা আছে।"
+  };
+  return map[code] || err?.message || "অথেনটিকেশন ত্রুটি হয়েছে।";
 }
 
-export async function compressAvatarFile(file, maxSize = 240, quality = 0.78) {
+export async function compressAvatarFile(file, maxSize = 256, quality = 0.78) {
   if (!file) return DEFAULT_AVATAR;
-
-  const dataUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("avatar/read-failed"));
-    reader.readAsDataURL(file);
-  });
-
-  if (!dataUrl.startsWith("data:image/")) return DEFAULT_AVATAR;
-  if (typeof document === "undefined") {
-    return dataUrl.slice(0, MAX_AVATAR_DATA_URL_CHARS);
-  }
-
+  const imgUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("avatar/decode-failed"));
-      el.src = dataUrl;
+      el.onerror = reject;
+      el.src = imgUrl;
     });
-
-    const scale = Math.min(1, maxSize / Math.max(img.width || maxSize, img.height || maxSize));
-    const width = Math.max(64, Math.round((img.width || maxSize) * scale));
-    const height = Math.max(64, Math.round((img.height || maxSize) * scale));
-
+    const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = Math.max(1, Math.round((img.width || maxSize) * scale));
+    canvas.height = Math.max(1, Math.round((img.height || maxSize) * scale));
     const ctx = canvas.getContext("2d");
-    if (!ctx) return dataUrl.slice(0, MAX_AVATAR_DATA_URL_CHARS);
-
-    ctx.drawImage(img, 0, 0, width, height);
-    const compressed = canvas.toDataURL("image/jpeg", quality);
-    return compressed.length <= MAX_AVATAR_DATA_URL_CHARS ? compressed : DEFAULT_AVATAR;
-  } catch {
-    return dataUrl.length <= MAX_AVATAR_DATA_URL_CHARS ? dataUrl : DEFAULT_AVATAR;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const out = canvas.toDataURL("image/jpeg", quality);
+    await AvatarStore.save(out);
+    return out;
+  } catch (_) {
+    return DEFAULT_AVATAR;
+  } finally {
+    URL.revokeObjectURL(imgUrl);
   }
 }
 
-export function initAuthController(app, onState) {
-  const auth = getAuth(app);
-  let manualSignOut = false;
-  let anonRetryTimer = null;
-  const listeners = new Set();
-  if (typeof onState === "function") listeners.add(onState);
+export function initAuthController(firebaseApp, onUserChange) {
+  const auth = getAuth(firebaseApp);
 
-  const notifyAll = (user) => {
-    for (const fn of listeners) {
-      try {
-        fn(user);
-      } catch (_) {}
-    }
-  };
-
-  const readProfile = () => {
-    const parsed = safeJsonParse(localStorage.getItem(PROFILE_KEY), null);
-    return {
-      name: String(parsed?.name || "").trim(),
-      phone: String(parsed?.phone || "").trim(),
-      bio: String(parsed?.bio || "").trim(),
-      avatar: String(parsed?.avatar || DEFAULT_AVATAR),
-      updatedAt: Number(parsed?.updatedAt || 0)
-    };
-  };
-
-  const writeProfileLocal = (profile) => {
+  function readProfile() {
     try {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+      return {
+        name: raw.name || "Member",
+        phone: raw.phone || "",
+        email: raw.email || "",
+        avatar: raw.avatar || DEFAULT_AVATAR
+      };
     } catch (_) {
-      const compact = { ...profile, avatar: DEFAULT_AVATAR };
-      try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(compact));
-      } catch (_) {}
+      return { name: "Member", phone: "", email: "", avatar: DEFAULT_AVATAR };
     }
-  };
+  }
 
-  const saveProfile = async ({ name, phone, bio, avatar } = {}) => {
-    const prev = readProfile();
-    const next = {
-      name: name !== undefined ? String(name).trim() : prev.name,
-      phone: phone !== undefined ? String(phone).trim() : prev.phone,
-      bio: bio !== undefined ? String(bio).trim() : prev.bio,
-      avatar:
-        avatar && String(avatar).length <= MAX_AVATAR_DATA_URL_CHARS
-          ? String(avatar)
-          : prev.avatar || DEFAULT_AVATAR,
-      updatedAt: Date.now()
-    };
-
-    writeProfileLocal(next);
-    appendAudit({ action: "profile_save", hasName: Boolean(next.name), hasPhone: Boolean(next.phone) });
-
-    if (auth.currentUser) {
-      const patch = {};
-      if (next.name) patch.displayName = next.name;
-      if (next.avatar && next.avatar.startsWith("http")) patch.photoURL = next.avatar;
-      if (Object.keys(patch).length) {
-        await updateProfile(auth.currentUser, patch).catch(() => {});
-      }
-    }
-    notifyAll(auth.currentUser);
-    return next;
-  };
-
-  const persistSessionMeta = (user) => {
+  async function writeProfile(patch) {
+    const next = { ...readProfile(), ...patch };
     try {
-      const meta = user
-        ? {
-            uid: user.uid,
-            email: user.email || "",
-            isAnonymous: Boolean(user.isAnonymous),
-            emailVerified: Boolean(user.emailVerified),
-            lastSeenAt: nowIso()
-          }
-        : { uid: null, isAnonymous: false, lastSeenAt: nowIso() };
-      localStorage.setItem(SESSION_META_KEY, JSON.stringify(meta));
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({
+        name: next.name,
+        phone: next.phone,
+        email: next.email,
+        avatar: next.avatar && next.avatar.length < 180000 ? next.avatar : DEFAULT_AVATAR
+      }));
     } catch (_) {}
-  };
+    if (next.avatar) await AvatarStore.save(next.avatar);
+    return next;
+  }
 
-  const ensureAnonymousSession = async () => {
-    if (auth.currentUser || manualSignOut) return auth.currentUser;
+  async function ensureAnonymousSession() {
+    if (auth.currentUser) return auth.currentUser;
     try {
       const cred = await signInAnonymously(auth);
-      appendAudit({ action: "anon_signin_ok", uid: cred.user.uid });
       return cred.user;
-    } catch (err) {
-      appendAudit({ action: "anon_signin_fail", code: err?.code || err?.message });
-      clearTimeout(anonRetryTimer);
-      anonRetryTimer = setTimeout(() => {
-        if (!auth.currentUser && !manualSignOut) {
-          signInAnonymously(auth).catch(() => {});
-        }
-      }, 6000);
+    } catch (_) {
       return null;
     }
-  };
+  }
 
-  const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-    persistSessionMeta(user);
-    notifyAll(user);
-    if (!user && !manualSignOut) {
-      ensureAnonymousSession();
+  async function register({ email, phone, password, confirmPassword, name, avatar }) {
+    if (!email || !email.includes("@")) throw { code: "auth/invalid-email" };
+    if (!password || password.length < 6) throw { code: "auth/weak-password" };
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      throw new Error("পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না।");
     }
-  });
-
-  const register = async ({ email, password, confirmPassword, name, phone, bio, avatar, avatarFile } = {}) => {
-    const cleanEmail = String(email || "").trim();
-    const pass = String(password || "");
-    const confirm = confirmPassword !== undefined ? String(confirmPassword) : pass;
-
-    if (!isValidEmail(cleanEmail)) throw new Error("auth/invalid-email");
-    if (pass.length < 6) throw new Error("auth/weak-password");
-    if (pass !== confirm) throw new Error("auth/password-mismatch");
-
-    manualSignOut = false;
-    const resolvedAvatar = avatarFile ? await compressAvatarFile(avatarFile) : avatar || readProfile().avatar;
-    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, pass);
-    const displayName = String(name || "").trim() || cleanEmail.split("@")[0];
-
-    await updateProfile(cred.user, { displayName }).catch(() => {});
-    await saveProfile({ name: displayName, phone, bio, avatar: resolvedAvatar });
-    appendAudit({ action: "register_ok", uid: cred.user.uid, email: cleanEmail });
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const displayName = (name || email.split("@")[0] || "Member").trim();
+    try {
+      await updateProfile(cred.user, { displayName });
+    } catch (_) {}
+    await writeProfile({
+      name: displayName,
+      phone: phone || "",
+      email,
+      avatar: avatar || DEFAULT_AVATAR
+    });
     return cred.user;
-  };
+  }
 
-  const login = async (email, password) => {
-    const cleanEmail = String(email || "").trim();
-    const pass = String(password || "");
-    if (!isValidEmail(cleanEmail)) throw new Error("auth/invalid-email");
-    if (pass.length < 6) throw new Error("auth/weak-password");
-
-    manualSignOut = false;
-    const cred = await signInWithEmailAndPassword(auth, cleanEmail, pass);
-    const prev = readProfile();
-    if (!prev.name) {
-      await saveProfile({ name: cred.user.displayName || cleanEmail.split("@")[0] });
-    }
-    appendAudit({ action: "login_ok", uid: cred.user.uid, email: cleanEmail });
+  async function login(email, password) {
+    if (!email || !password) throw { code: "auth/invalid-credential" };
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    await writeProfile({
+      email,
+      name: cred.user.displayName || email.split("@")[0] || "Member"
+    });
     return cred.user;
-  };
+  }
 
-  const resetPassword = async (email) => {
-    const cleanEmail = String(email || "").trim();
-    if (!isValidEmail(cleanEmail)) throw new Error("auth/invalid-email");
-    await sendPasswordResetEmail(auth, cleanEmail);
-    appendAudit({ action: "password_reset_sent", email: cleanEmail });
+  async function resetPassword(email) {
+    if (!email || !email.includes("@")) throw { code: "auth/invalid-email" };
+    await sendPasswordResetEmail(auth, email);
     return true;
-  };
+  }
 
-  const reauthenticate = async (currentPassword) => {
-    const user = auth.currentUser;
-    if (!user || !user.email) throw new Error("auth/user-not-found");
-    const credential = EmailAuthProvider.credential(user.email, String(currentPassword || ""));
-    await reauthenticateWithCredential(user, credential);
-    appendAudit({ action: "reauth_ok", uid: user.uid });
-    return true;
-  };
-
-  const changePassword = async (currentPassword, nextPassword) => {
-    const user = auth.currentUser;
-    if (!user) throw new Error("auth/user-not-found");
-    if (String(nextPassword || "").length < 6) throw new Error("auth/weak-password");
-    if (currentPassword) await reauthenticate(currentPassword);
-    await updatePassword(user, String(nextPassword));
-    appendAudit({ action: "password_changed", uid: user.uid });
-    return true;
-  };
-
-  const changeEmail = async (currentPassword, nextEmail) => {
-    const user = auth.currentUser;
-    const cleanEmail = String(nextEmail || "").trim();
-    if (!user) throw new Error("auth/user-not-found");
-    if (!isValidEmail(cleanEmail)) throw new Error("auth/invalid-email");
-    if (currentPassword) await reauthenticate(currentPassword);
-    await updateEmail(user, cleanEmail);
-    appendAudit({ action: "email_changed", uid: user.uid, email: cleanEmail });
-    return true;
-  };
-
-  const refreshUser = async () => {
-    if (!auth.currentUser) return null;
-    await reload(auth.currentUser).catch(() => {});
-    persistSessionMeta(auth.currentUser);
-    notifyAll(auth.currentUser);
-    return auth.currentUser;
-  };
-
-  const getIdToken = async (forceRefresh = false) => {
-    if (!auth.currentUser) return null;
-    return auth.currentUser.getIdToken(forceRefresh);
-  };
-
-  const logout = async () => {
-    manualSignOut = true;
-    clearTimeout(anonRetryTimer);
+  async function logout() {
     await signOut(auth);
-    appendAudit({ action: "logout_ok" });
-  };
+    return ensureAnonymousSession();
+  }
 
-  const getAuditLog = () => safeJsonParse(localStorage.getItem(AUTH_AUDIT_KEY), []);
-
-  const subscribe = (fn) => {
-    listeners.add(fn);
-    if (auth.currentUser !== undefined) {
-      try {
-        fn(auth.currentUser);
-      } catch (_) {}
+  onAuthStateChanged(auth, async (user) => {
+    const savedAvatar = await AvatarStore.load();
+    if (savedAvatar) {
+      const cur = readProfile();
+      if (!cur.avatar || cur.avatar === DEFAULT_AVATAR) {
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...cur, avatar: savedAvatar }));
+        } catch (_) {}
+      }
     }
-    return () => listeners.delete(fn);
-  };
-
-  const destroy = () => {
-    clearTimeout(anonRetryTimer);
-    unsubscribeAuth();
-    listeners.clear();
-  };
+    if (typeof onUserChange === "function") onUserChange(user);
+  });
 
   return {
     auth,
     readProfile,
-    saveProfile,
+    writeProfile,
     compressAvatarFile,
     ensureAnonymousSession,
     register,
     login,
     resetPassword,
-    reauthenticate,
-    changePassword,
-    changeEmail,
-    refreshUser,
-    getIdToken,
-    logout,
-    getAuditLog,
-    subscribe,
-    destroy
+    logout
   };
 }
