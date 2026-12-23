@@ -1,977 +1,143 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#080600">
-  <meta name="description" content="AYNA BOOK - Golden Social Platform">
-  <title>AYNA BOOK</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>AYNA BOOK — My World, My Story</title>
   <style>
     :root {
-      --gold: #d4af37;
-      --gold-light: #fff0a0;
-      --gold-dark: #8a640b;
-      --black: #070501;
-      --card: #151006;
-      --white: #ffffff;
-      --muted: #c9b982;
-      --font-scale: 1.08;
+      --gold: #ffd700;
+      --black: #050505;
+      --panel: #151515;
+      --muted: #aaa;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      background: var(--black);
-      color: var(--white);
-      font-family: system-ui, "Noto Sans Bengali", sans-serif;
-      font-size: calc(16px * var(--font-scale));
-    }
-
+    * { box-sizing: border-box; }
     body {
-      overflow-x: hidden;
+      margin: 0;
+      background: var(--black);
+      color: #fff;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
     }
-
-    button, input, textarea, select {
-      font: inherit;
-    }
-
-    /* 24K GOLD BUTTON */
-
-    .action,
-    .gold-button,
-    .dot-btn {
-      background:
-        linear-gradient(
-          145deg,
-          #fff8c9 0%,
-          #f9df72 15%,
-          #d4af37 40%,
-          #b8860b 65%,
-          #ffed91 100%
-        );
-
-      color: #241900;
-      border: 2px solid #fff0a0;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 950;
-      cursor: pointer;
-
-      box-shadow:
-        inset 0 2px 3px #ffffffaa,
-        inset 0 -3px 5px #694800,
-        0 4px 0 #503700,
-        0 6px 12px #0009;
-
-      text-shadow: 0 1px 1px #fff5;
-      transition: transform .15s, filter .15s;
-    }
-
-    .action:hover,
-    .gold-button:hover,
-    .dot-btn:hover {
-      filter: brightness(1.15);
-    }
-
-    .action:active,
-    .gold-button:active,
-    .dot-btn:active {
-      transform: translateY(3px);
-      box-shadow:
-        inset 0 2px 4px #0005,
-        0 1px 0 #503700;
-    }
-
-    button:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-    }
-
-    /* HEADER */
-
-    .ayna-header {
+    header {
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid #665400;
+      background: #090909;
       position: sticky;
       top: 0;
-      z-index: 60;
-
-      display: flex;
-      align-items: center;
-      gap: 14px;
-
-      padding: 12px 14px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #4d3805,
-          #171000,
-          #050400
-        );
-
-      border-bottom: 3px solid var(--gold);
-
-      box-shadow:
-        0 5px 18px #000c,
-        inset 0 -2px 5px #d4af3755;
+      z-index: 5;
     }
-
-    .bar-trigger {
-      background: transparent;
-      border: 0;
-      color: var(--gold-light);
-      font-size: 30px;
-      font-weight: 950;
-      cursor: pointer;
-    }
-
-    .title-3d {
+    header h1 {
       margin: 0;
-
-      font-size: clamp(25px, 7vw, 42px);
-      font-weight: 1000;
+      color: var(--gold);
       letter-spacing: 2px;
-
-      background:
-        linear-gradient(
-          180deg,
-          #fffbd7,
-          #ffe36a,
-          #d4af37,
-          #8a640b
-        );
-
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-
-      filter: drop-shadow(0 3px 1px #543700)
-              drop-shadow(0 6px 4px #000);
     }
-
-    /* DRAWER */
-
-    .drawer {
-      position: fixed;
-      inset: 0 auto 0 0;
-
-      width: min(92vw, 390px);
-
-      z-index: 90;
-
-      background:
-        linear-gradient(
-          160deg,
-          #211700,
-          #080600
-        );
-
-      color: white;
-
-      border-right: 3px solid var(--gold);
-
-      padding: 14px;
-
-      transform: translateX(-110%);
-      transition: transform .25s ease;
-
-      overflow-y: auto;
+    header p { margin: 5px 0 0; color: var(--muted); }
+    main { width: min(700px, 94%); margin: 20px auto; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid #725e00;
+      border-radius: 14px;
+      padding: 17px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 14px #ffd70012;
     }
-
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-backdrop {
-      display: none;
-
-      position: fixed;
-      inset: 0;
-
-      background: #000b;
-      z-index: 80;
-    }
-
-    .drawer-backdrop.open {
-      display: block;
-    }
-
-    /* CARD */
-
-    .card {
-      background:
-        linear-gradient(
-          145deg,
-          #211907,
-          #0d0902
-        );
-
-      border: 1.5px solid var(--gold);
-
-      border-radius: 16px;
-
-      padding: 14px;
-      margin-bottom: 12px;
-
-      box-shadow:
-        inset 0 1px 4px #fff2,
-        0 5px 16px #0008;
-    }
-
-    .post-head,
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .row > * {
-      flex: 1 1 140px;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    /* INPUTS */
-
-    input,
-    textarea,
-    select {
+    h2 { color: var(--gold); margin-top: 0; }
+    input, textarea {
       width: 100%;
-      min-width: 0;
-
-      border: 1.5px solid var(--gold);
-      border-radius: 12px;
-
-      background: #090703;
+      padding: 12px;
+      margin: 7px 0;
+      border-radius: 8px;
+      border: 1px solid #5f5000;
+      background: #080808;
       color: white;
-
-      padding: 11px 12px;
-
-      outline: none;
+      font-size: 16px;
     }
-
-    input:focus,
-    textarea:focus,
-    select:focus {
-      border-color: var(--gold-light);
-      box-shadow: 0 0 8px #d4af3780;
-    }
-
-    textarea {
-      resize: vertical;
-    }
-
-    /* MENU */
-
-    .menu-wrap {
-      position: relative;
-    }
-
-    .dot-btn {
-      padding: 3px 12px;
-      font-size: 20px;
-    }
-
-    .menu-popover {
-      display: none;
-
-      position: absolute;
-      right: 0;
-      top: 42px;
-
-      z-index: 40;
-
-      min-width: 170px;
-
-      background: #171004;
-      border: 1px solid var(--gold);
-      border-radius: 12px;
-
-      padding: 8px;
-
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .menu-popover.open {
-      display: flex;
-    }
-
-    .menu-popover .action {
-      width: 100%;
-    }
-
-    /* REACTIONS */
-
-    .sym-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 10px;
-    }
-
-    .sym-btn {
-      background: #211907;
-      color: white;
-
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-
-      padding: 7px 10px;
+    textarea { min-height: 100px; resize: vertical; }
+    button {
+      min-height: 40px;
+      padding: 9px 15px;
+      margin: 5px 4px 5px 0;
+      border: 1px solid #fff0a0;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fff0a0, #ffd700, #b8860b);
+      color: #171000;
+      font-weight: bold;
       cursor: pointer;
     }
-
-    .sym-btn.active {
-      background: #72520a;
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .secondary {
+      background: #222;
+      color: var(--gold);
+      border-color: #8c7300;
     }
-
-    /* PAGE NAVIGATION */
-
-    .stage {
-      height: calc(100dvh - 142px);
-      overflow: hidden;
-      touch-action: pan-y;
-    }
-
-    .pages {
-      display: flex;
-      width: 300%;
-      height: 100%;
-      transition: transform .2s ease;
-    }
-
-    .page {
-      width: 33.333333%;
-      height: 100%;
-      overflow-y: auto;
-
-      padding: 12px 12px 90px;
-    }
-
-    /* PLAYLIST */
-
-    .channel-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-
-      padding: 10px 0;
-
-      border-bottom: 1px solid #d4af3744;
-    }
-
-    .channel-item > div {
-      min-width: 0;
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+    #status { min-height: 22px; color: var(--gold); }
+    .post {
+      border-bottom: 1px solid #494000;
+      padding: 12px 0;
       overflow-wrap: anywhere;
     }
-
-    .channel-item .action {
-      flex: 0 0 auto;
-    }
-
-    audio {
-      max-width: 100%;
-    }
-
-    /* BOTTOM DOCK */
-
-    .dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-
-      z-index: 60;
-
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-
-      gap: 7px;
-
-      padding: 9px 9px calc(12px + env(safe-area-inset-bottom));
-
-      background: #080600;
-
-      border-top: 2px solid var(--gold);
-    }
-
-    .dock button {
-      background:
-        linear-gradient(
-          145deg,
-          #fff1a0,
-          #d4af37,
-          #8a640b
-        );
-
-      color: #211600;
-
-      border: 2px solid #fff0a0;
-      border-radius: 12px;
-
-      padding: 11px 4px;
-
-      font-weight: 950;
-
-      cursor: pointer;
-
-      box-shadow:
-        inset 0 2px 3px #fff9,
-        0 4px 0 #493300;
-    }
-
-    .dock button.active {
-      background:
-        linear-gradient(
-          145deg,
-          #ffffff,
-          #ffe98a,
-          #d4af37
-        );
-
-      outline: 2px solid white;
-    }
-
-    /* LIGHT THEME */
-
-    body.light-theme {
-      background: #f6f1df;
-      color: #171106;
-    }
-
-    body.light-theme .card {
-      background: #fffdf5;
-      color: #171106;
-    }
-
-    body.light-theme input,
-    body.light-theme textarea,
-    body.light-theme select {
-      background: white;
-      color: #171106;
-    }
-
-    /* EYE PROTECT */
-
-    body.eye-protect {
-      background: #eee4c8;
-      color: #302713;
-    }
-
-    body.eye-protect .card {
-      background: #e8ddbd;
-      color: #302713;
-    }
-
-    /* RESPONSIVE */
-
-    @media (min-width: 700px) {
-      .page {
-        padding-left: max(16px, calc((100% - 760px) / 2));
-        padding-right: max(16px, calc((100% - 760px) / 2));
-      }
-
-      .card {
-        max-width: 760px;
-        margin-left: auto;
-        margin-right: auto;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        transition: none !important;
-      }
-    }
+    .post:last-child { border-bottom: 0; }
+    .post small { color: var(--muted); }
+    .post p { white-space: pre-wrap; }
+    footer { text-align: center; color: #999; padding: 25px 10px; }
   </style>
 </head>
-
 <body>
-
-  <!-- HEADER -->
-
-  <header class="ayna-header">
-
-    <button
-      id="menuBarBtn"
-      class="bar-trigger"
-      type="button"
-      aria-label="মেনু খুলুন"
-    >
-      ☰
-    </button>
-
-    <h1 class="title-3d">
-      AYNA BOOK
-    </h1>
-
+  <header>
+    <h1>AYNA BOOK</h1>
+    <p>MY WORLD. MY STORY.</p>
   </header>
 
-
-  <!-- DRAWER BACKDROP -->
-
-  <div
-    id="drawerBackdrop"
-    class="drawer-backdrop"
-  ></div>
-
-
-  <!-- SETTINGS DRAWER -->
-
-  <aside
-    id="settingsDrawer"
-    class="drawer"
-    aria-label="সেটিংস"
-  >
-
-    <div class="post-head">
-
-      <div>
-        <strong id="drawerName">
-          Member
-        </strong>
-
-        <div
-          id="authStatus"
-          class="muted"
-        >
-          Offline / Local ready
-        </div>
-      </div>
-
-      <button
-        id="closeDrawerBtn"
-        class="action"
-        type="button"
-      >
-        ✕
-      </button>
-
-    </div>
-
-
-    <!-- PROFILE -->
-
-    <div class="card" style="margin-top:12px">
-
-      <strong>প্রোফাইল সেটিং</strong>
-
-      <div class="row" style="margin-top:8px">
-
-        <input
-          id="profileName"
-          maxlength="60"
-          placeholder="প্রোফাইল নাম"
-        >
-
-        <input
-          id="profileBio"
-          maxlength="160"
-          placeholder="বায়ো"
-        >
-
-        <button
-          id="saveProfileBtn"
-          class="action"
-          type="button"
-        >
-          সংরক্ষণ
+  <main>
+    <section class="panel" id="authPanel">
+      <h2>অ্যাকাউন্ট</h2>
+      <form id="authForm">
+        <input id="nameInput" type="text" maxlength="60"
+          placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)">
+        <input id="emailInput" type="email" autocomplete="email"
+          placeholder="ইমেইল ঠিকানা" required>
+        <input id="passwordInput" type="password"
+          autocomplete="current-password" minlength="6"
+          placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required>
+        <button id="loginBtn" type="submit">লগইন</button>
+        <button id="registerBtn" class="secondary" type="button">
+          নতুন অ্যাকাউন্ট খুলুন
         </button>
-
-      </div>
-
-    </div>
-
-
-    <!-- APP SETTINGS -->
-
-    <div class="card">
-
-      <strong>অ্যাপ সেটিং</strong>
-
-      <div class="row" style="margin-top:8px">
-
-        <button
-          id="darkBtn"
-          class="action"
-          type="button"
-        >
-          ডার্ক মোড: ON
-        </button>
-
-        <button
-          id="eyeBtn"
-          class="action"
-          type="button"
-        >
-          আই প্রটেক্ট: OFF
-        </button>
-
-        <select
-          id="fontScale"
-          aria-label="ফন্ট সাইজ"
-        >
-          <option value="1">
-            ফন্ট: স্বাভাবিক
-          </option>
-
-          <option value="1.08">
-            ফন্ট: বড়
-          </option>
-
-          <option value="1.2">
-            ফন্ট: সবচেয়ে বড়
-          </option>
-        </select>
-
-      </div>
-
-    </div>
-
-
-    <!-- FIREBASE AUTH -->
-
-    <div class="card">
-
-      <strong>Firebase Authentication</strong>
-
-      <div class="row" style="margin-top:8px">
-
-        <input
-          id="authEmail"
-          type="email"
-          autocomplete="username"
-          placeholder="ইমেইল"
-        >
-
-        <input
-          id="authPass"
-          type="password"
-          autocomplete="current-password"
-          placeholder="পাসওয়ার্ড (৬+)"
-        >
-
-        <button
-          id="loginBtn"
-          class="action"
-          type="button"
-        >
-          লগইন
-        </button>
-
-        <button
-          id="regBtn"
-          class="action"
-          type="button"
-        >
-          রেজিস্ট্রেশন
-        </button>
-
-        <button
-          id="logoutBtn"
-          class="action"
-          type="button"
-        >
-          Logout
-        </button>
-
-      </div>
-
-    </div>
-
-
-    <!-- ADVANCED SETTINGS -->
-
-    <div class="card">
-
-      <strong>উন্নত সেটিং</strong>
-
-      <div class="row" style="margin-top:8px">
-
-        <button
-          id="restoreHiddenBtn"
-          class="action"
-          type="button"
-        >
-          লুকানো পোস্ট ফেরান
-        </button>
-
-        <button
-          id="clearLocalBtn"
-          class="action"
-          type="button"
-        >
-          লোকাল সেটিং মুছুন
-        </button>
-
-      </div>
-
-    </div>
-
-  </aside>
-
-
-  <!-- MAIN CONTENT -->
-
-  <main
-    id="stage"
-    class="stage"
-  >
-
-    <div
-      id="pagesTrack"
-      class="pages"
-    >
-
-
-      <!-- PAGE 1: FEED -->
-
-      <section
-        class="page"
-        aria-label="Feed"
-      >
-
-        <div class="card">
-
-          <textarea
-            id="postInput"
-            rows="3"
-            maxlength="5000"
-            placeholder="আপনার পোস্ট লিখুন..."
-          ></textarea>
-
-          <div
-            class="row"
-            style="margin-top:8px"
-          >
-
-            <button
-              id="publishBtn"
-              class="action"
-              type="button"
-            >
-              Post
-            </button>
-
-          </div>
-
-          <div
-            id="postStatus"
-            class="muted"
-            style="margin-top:8px"
-          >
-            Ready
-          </div>
-
-        </div>
-
-
-        <div id="feedList"></div>
-
-      </section>
-
-
-      <!-- PAGE 2: DM -->
-
-      <section
-        class="page"
-        aria-label="Direct Messages"
-      >
-
-        <div class="card">
-
-          <h3>Text DM</h3>
-
-          <input
-            id="dmRoom"
-            value="global-room"
-            maxlength="60"
-            aria-label="DM Room"
-          >
-
-          <div
-            id="dmList"
-            style="margin-top:10px"
-          ></div>
-
-          <div
-            class="row"
-            style="margin-top:8px"
-          >
-
-            <input
-              id="dmInput"
-              maxlength="2000"
-              placeholder="মেসেজ লিখুন..."
-            >
-
-            <button
-              id="dmSendBtn"
-              class="action"
-              type="button"
-            >
-              পাঠান
-            </button>
-
-          </div>
-
-          <div
-            id="dmStatus"
-            class="muted"
-            style="margin-top:6px"
-          ></div>
-
-        </div>
-
-      </section>
-
-
-      <!-- PAGE 3: STREAM AND ALERT -->
-
-      <section
-        class="page"
-        aria-label="Streams and Alerts"
-      >
-
-        <div class="card">
-
-          <h3>Stream Playlist</h3>
-
-          <div class="row">
-
-            <input
-              id="playlistUrl"
-              type="url"
-              placeholder="https://.../playlist.m3u"
-            >
-
-            <input
-              id="playlistFile"
-              type="file"
-              accept=".m3u,.m3u8,.txt"
-            >
-
-            <button
-              id="loadPlaylistBtn"
-              class="action"
-              type="button"
-            >
-              লোড (সর্বোচ্চ ৫০০)
-            </button>
-
-          </div>
-
-          <audio
-            id="streamPlayer"
-            controls
-            playsinline
-            style="width:100%;margin-top:10px"
-          ></audio>
-
-          <div
-            id="streamStatus"
-            class="muted"
-            style="margin-top:6px"
-          >
-            কোনো চ্যানেল প্লে হচ্ছে না
-          </div>
-
-          <div
-            id="channelList"
-            style="margin-top:10px"
-          ></div>
-
-        </div>
-
-
-        <!-- ALERT -->
-
-        <div class="card">
-
-          <h3>সতর্কতা যাচাই</h3>
-
-          <p class="muted">
-            প্রকৃত ১৫০ কিমি এলাকার সতর্কতার জন্য
-            অবস্থান ও উপযুক্ত সতর্কতা API প্রয়োজন।
-          </p>
-
-          <button
-            id="alertBtn"
-            class="action"
-            type="button"
-          >
-            যাচাই
-          </button>
-
-          <pre
-            id="alertOut"
-            style="
-              white-space:pre-wrap;
-              overflow-wrap:anywhere;
-              margin-top:8px;
-            "
-          ></pre>
-
-        </div>
-
-      </section>
-
-    </div>
-
+      </form>
+      <p class="muted">নতুন অ্যাকাউন্ট খুলতে নাম, ইমেইল ও পাসওয়ার্ড দিন।</p>
+    </section>
+
+    <section class="panel hidden" id="userPanel">
+      <h2>স্বাগতম, <span id="userName">ব্যবহারকারী</span></h2>
+      <p id="userEmail" class="muted"></p>
+      <button id="logoutBtn" class="secondary" type="button">লগআউট</button>
+    </section>
+
+    <section class="panel hidden" id="createPostPanel">
+      <h2>নতুন পোস্ট</h2>
+      <form id="postForm">
+        <textarea id="postText" maxlength="5000"
+          placeholder="আপনার মনের কথা লিখুন..." required></textarea>
+        <button id="publishBtn" type="submit">পোস্ট প্রকাশ করুন</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>নিউজ ফিড</h2>
+      <p id="feedMessage" class="muted">পোস্ট লোড হচ্ছে...</p>
+      <div id="feed"></div>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
   </main>
 
+  <footer>© <span id="year"></span> AYNA BOOK · Connect. Create. Share.</footer>
 
-  <!-- BOTTOM NAVIGATION -->
-
-  <nav
-    id="bottomDock"
-    class="dock"
-    aria-label="প্রধান নেভিগেশন"
-  >
-
-    <button
-      data-page="0"
-      class="active"
-      type="button"
-    >
-      Feed
-    </button>
-
-    <button
-      data-page="1"
-      type="button"
-    >
-      DM
-    </button>
-
-    <button
-      data-page="2"
-      type="button"
-    >
-      150km
-    </button>
-
-  </nav>
-
-
-  <!-- JAVASCRIPT -->
-
-  <script
-    type="module"
-    src="./app.js"
-  ></script>
-
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
