@@ -24,7 +24,6 @@
     * { box-sizing: border-box; color: var(--txt); }
     html, body {
       margin: 0;
-      padding: 0;
       background: var(--bg);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: calc(16px * var(--font-scale));
@@ -38,52 +37,37 @@
       align-items: center;
       gap: 14px;
       padding: 14px;
-      background: linear-gradient(180deg, #3b2b06 0%, #140f03 65%, #070501 100%);
+      background: linear-gradient(180deg, #3b2b06 0%, #070501 100%);
       border-bottom: 2px solid var(--border);
-      box-shadow: 0 14px 28px rgba(0,0,0,.95), inset 0 2px 0 rgba(255,243,176,.35);
+      box-shadow: 0 12px 24px rgba(0,0,0,.92);
+    }
+    .bar-trigger {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 4px 8px;
+      font-size: 30px;
+      font-weight: 950;
+      line-height: 1;
+      cursor: pointer;
     }
     .title-3d {
       margin: 0;
-      font-size: clamp(28px, 8vw, 44px);
+      font-size: clamp(26px, 7.5vw, 42px);
       font-weight: 950;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      color: #ffffff;
       text-shadow:
         0 1px 0 #f5d76e,
         0 2px 0 #d4af37,
-        0 3px 0 #a67c00,
-        0 4px 0 #7a5800,
-        0 5px 0 #4d3600,
-        0 6px 0 #2b1d00,
-        0 14px 24px rgba(0,0,0,.98);
+        0 3px 0 #8a640b,
+        0 4px 0 #4d3600,
+        0 12px 22px rgba(0,0,0,.95);
     }
-    button {
-      position: relative;
-      border-radius: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      color: #ffffff;
-      background: linear-gradient(180deg, #ffe680 0%, #d4af37 32%, #8a640b 78%, #473203 100%);
-      border: 1.5px solid #fff0a8;
-      padding: 11px 14px;
-      font-size: inherit;
-      text-shadow: 0 2px 3px rgba(0,0,0,.95);
-      box-shadow:
-        0 8px 0 #2b1d00,
-        0 16px 26px rgba(0,0,0,.92),
-        inset 0 2px 0 rgba(255,255,255,.55);
-      transition: transform .08s ease, box-shadow .08s ease;
-    }
-    button:active {
-      transform: translateY(6px);
-      box-shadow: 0 2px 0 #2b1d00, 0 5px 10px rgba(0,0,0,.85);
-    }
-    .plain-menu-btn { padding: 8px 14px; font-size: 26px; line-height: 1; }
     .drawer {
       position: fixed;
       inset: 0 auto 0 0;
-      width: min(94vw, 400px);
+      width: min(92vw, 390px);
       z-index: 90;
       background: #0b0803;
       border-right: 2px solid var(--border);
@@ -93,21 +77,54 @@
       overflow-y: auto;
     }
     .drawer.open { transform: translateX(0); }
-    .stage { height: calc(100dvh - 156px); overflow: hidden; position: relative; touch-action: pan-y; }
-    .pages { display: flex; width: 500%; height: 100%; transition: transform .16s cubic-bezier(.22,.61,.36,1); }
-    .page { width: 20%; height: 100%; overflow-y: auto; padding: 12px 12px 92px; }
     .card {
       background: var(--card);
       border: 1.5px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 10px 22px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,243,176,.22);
+      box-shadow: 0 8px 18px rgba(0,0,0,.85);
     }
+    .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .menu-wrap { position: relative; }
+    .dot-btn {
+      background: linear-gradient(180deg, #ffe680 0%, #8a640b 100%);
+      border: 1.5px solid #fff0a8;
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #2b1d00;
+    }
+    .menu-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      z-index: 40;
+      min-width: 155px;
+      background: #141007;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 14px 28px rgba(0,0,0,.95);
+    }
+    .menu-popover.open { display: flex; }
+    .sym-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sym-btn {
+      background: #1b1508;
+      border: 1px solid rgba(212,175,55,.55);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .sym-btn.active { border-color: #ffffff; background: #4d3600; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .muted { opacity: .88; font-size: 13px; }
-    input, select, textarea, pre {
+    textarea, input, select, pre {
       width: 100%;
       border-radius: 12px;
       border: 1.5px solid var(--border);
@@ -116,178 +133,144 @@
       font-size: inherit;
     }
     pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; }
-    .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .menu-wrap { position: relative; }
-    .menu-popover {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: 46px;
-      z-index: 40;
-      min-width: 170px;
-      background: #141007;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 14px 30px rgba(0,0,0,.95);
+    button.action {
+      background: linear-gradient(180deg, #ffe680 0%, #d4af37 35%, #8a640b 82%, #473203 100%);
+      border: 1.5px solid #fff0a8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 900;
+      cursor: pointer;
+      text-shadow: 0 2px 3px rgba(0,0,0,.95);
+      box-shadow: 0 6px 0 #2b1d00, 0 12px 20px rgba(0,0,0,.9);
     }
-    .menu-popover.open { display: flex; flex-direction: column; gap: 6px; }
-    .menu-popover button { width: 100%; text-align: left; padding: 9px 12px; font-size: 14px; }
-    .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border); }
-    video, audio { width: 100%; border-radius: 12px; margin-top: 8px; background: #000; max-height: 340px; }
+    button.action:active { transform: translateY(4px); box-shadow: 0 2px 0 #2b1d00; }
     .dock {
       position: fixed;
       left: 0; right: 0; bottom: 0;
       z-index: 60;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      padding: 8px 8px calc(16px + env(safe-area-inset-bottom));
+      padding: 8px 8px calc(14px + env(safe-area-inset-bottom));
       background: #070501;
       border-top: 2px solid var(--border);
     }
-    .dock button { min-width: 0; padding: 11px 4px; font-size: 13px; }
-    .dock button.active { outline: 2px solid #ffffff; }
+    .dock button {
+      background: linear-gradient(180deg, #2b2109 0%, #110c03 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 4px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .dock button.active { background: linear-gradient(180deg, #ffe680 0%, #8a640b 100%); outline: 2px solid #ffffff; }
+    .stage { height: calc(100dvh - 146px); overflow: hidden; touch-action: pan-y; }
+    .pages { display: flex; width: 300%; height: 100%; transition: transform .16s ease; }
+    .page { width: 33.3333%; height: 100%; overflow-y: auto; padding: 12px 12px 88px; }
+    .channel-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(212,175,55,.25); }
+    .muted { opacity: .88; font-size: 13px; }
   </style>
 </head>
 <body>
   <header class="ayna-header">
-    <button id="menuBarBtn" class="plain-menu-btn" type="button" aria-label="মেনু">☰</button>
+    <button id="menuBarBtn" class="bar-trigger" type="button" aria-label="মেনু">=</button>
     <h1 class="title-3d">AYNA BOOK</h1>
   </header>
 
   <aside id="settingsDrawer" class="drawer">
     <div class="post-head">
-      <div class="row">
-        <img id="drawerAvatarPreview" class="avatar" alt="" />
-        <div>
-          <strong id="currentUserName">Member</strong>
-          <div id="authStatusText" class="muted">Connecting...</div>
-        </div>
+      <div>
+        <strong id="drawerName">Member</strong>
+        <div id="authStatus" class="muted">Local fallback ready</div>
       </div>
-      <button id="closeDrawerBtn" type="button">✕</button>
+      <button id="closeDrawerBtn" class="action" type="button">✕</button>
     </div>
 
     <div class="card" style="margin-top:12px">
-      <strong>অ্যাকাউন্ট (Firebase Auth)</strong>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-        <input id="drawerProfileName" placeholder="প্রোফাইল নাম" />
-        <input id="drawerProfileBio" placeholder="বায়ো / স্ট্যাটাস" />
-        <input id="authEmail" type="email" placeholder="ইমেইল" />
-        <input id="authPassword" type="password" placeholder="পাসওয়ার্ড (৬+)" />
-        <div class="row">
-          <button id="saveProfileBtn" type="button">প্রোফাইল সংরক্ষণ</button>
-          <button id="authLoginBtn" type="button">লগইন</button>
-          <button id="authRegisterBtn" type="button">রেজিস্ট্রেশন</button>
-          <button id="authLogoutBtn" type="button">Logout</button>
-        </div>
+      <strong>প্রোফাইল সেটিং</strong>
+      <div class="row" style="margin-top:8px">
+        <input id="profileName" placeholder="প্রোফাইল নাম" />
+        <input id="profileBio" placeholder="বায়ো" />
+        <button id="saveProfileBtn" class="action" type="button">সংরক্ষণ</button>
       </div>
     </div>
 
     <div class="card">
-      <strong>অ্যাপ ও ডিসপ্লে সেটিং</strong>
+      <strong>অ্যাপ সেটিং</strong>
       <div class="row" style="margin-top:8px">
-        <button id="toggleThemeBtn" type="button">ডার্ক মোড: ON</button>
-        <button id="toggleEyeBtn" type="button">আই প্রটেক্ট: OFF</button>
-        <select id="fontScaleSelect">
+        <button id="darkBtn" class="action" type="button">ডার্ক মোড: ON</button>
+        <button id="eyeBtn" class="action" type="button">আই প্রটেক্ট: OFF</button>
+        <select id="fontScale">
           <option value="1">ফন্ট: স্বাভাবিক</option>
           <option value="1.08" selected>ফন্ট: বড়</option>
-          <option value="1.2">ফন্ট: সর্বোচ্চ বড়</option>
+          <option value="1.2">ফন্ট: সবচেয়ে বড়</option>
         </select>
       </div>
     </div>
 
     <div class="card">
-      <strong>অ্যাক্সেসিবিলিটি ও ডায়াগনস্টিক</strong>
+      <strong>Firebase Auth</strong>
       <div class="row" style="margin-top:8px">
-        <button id="blindReaderBtn" type="button">অন্ধ রিডার: ON</button>
-        <button id="readScreenBtn" type="button">পাতা পড়ুন</button>
-        <button id="restoreHiddenBtn" type="button">লুকানো পোস্ট ফেরান</button>
-        <button id="toggleOfficerDiagBtn" type="button">সিস্টেম অডিট দেখান</button>
+        <input id="authEmail" type="email" placeholder="ইমেইল" />
+        <input id="authPass" type="password" placeholder="পাসওয়ার্ড (৬+)" />
+        <button id="loginBtn" class="action" type="button">লগইন</button>
+        <button id="regBtn" class="action" type="button">রেজিস্ট্রেশন</button>
+        <button id="logoutBtn" class="action" type="button">Logout</button>
       </div>
-      <pre id="officerAuditBox" style="display:none;margin-top:10px"></pre>
+    </div>
+
+    <div class="card">
+      <strong>উন্নত সেটিং</strong>
+      <div class="row" style="margin-top:8px">
+        <button id="restoreHiddenBtn" class="action" type="button">লুকানো পোস্ট ফেরান</button>
+        <button id="clearLocalBtn" class="action" type="button">লোকাল ক্যাশ মুছুন</button>
+      </div>
     </div>
   </aside>
 
   <main id="stage" class="stage">
     <div id="pagesTrack" class="pages">
-      <section class="page" data-title="Feed">
+      <section class="page">
         <div class="card">
-          <textarea id="postInput" rows="4" placeholder="পোস্ট লিখুন..."></textarea>
+          <textarea id="postInput" rows="3" placeholder="পোস্ট লিখুন..."></textarea>
           <div class="row" style="margin-top:8px">
-            <input id="mediaFileInput" type="file" accept="image/*,audio/*,video/*" />
-            <button id="recordAudioBtn" type="button">🎙️ অডিও</button>
-            <button id="publishPostBtn" type="button">Post</button>
+            <button id="publishBtn" class="action" type="button">Post</button>
           </div>
-          <div id="postStatus" class="muted" style="margin-top:8px">Ready</div>
+          <div id="postStatus" class="muted" style="margin-top:6px">Ready</div>
         </div>
         <div id="feedList"></div>
       </section>
 
-      <section class="page" data-title="Clock">
+      <section class="page">
         <div class="card">
-          <h3>Hourly Talking Clock</h3>
-          <div class="row">
-            <select id="hourlyIntervalSelect">
-              <option value="1">প্রতি ১ ঘণ্টা পর পর</option>
-              <option value="2">প্রতি ২ ঘণ্টা পর পর</option>
-            </select>
-            <button id="hourlyToggleBtn" type="button">চালু (ON)</button>
-            <button id="speakNowBtn" type="button">এখনই সময় বলুন</button>
-          </div>
-          <div id="hourlyStatus" class="muted" style="margin-top:8px"></div>
-        </div>
-      </section>
-
-      <section class="page" data-title="DM">
-        <div class="card">
-          <h3>Messenger</h3>
-          <div class="row" style="margin-bottom:8px">
-            <input id="dmRoomInput" value="global-room" />
-            <select id="dmTargetLang">
-              <option value="en">English</option>
-              <option value="ar">العربية</option>
-              <option value="hi">हिन्दी</option>
-              <option value="es">Español</option>
-              <option value="bn">বাংলা</option>
-            </select>
-            <button id="dmVoiceTranslateBtn" type="button">🗣️ বাংলা → অনুবাদ</button>
-          </div>
-          <div id="dmMessages"></div>
+          <h3>Text DM</h3>
+          <input id="dmRoom" value="global-room" style="margin-bottom:8px" />
+          <div id="dmList"></div>
           <div class="row" style="margin-top:8px">
             <input id="dmInput" placeholder="মেসেজ লিখুন..." />
-            <button id="dmSendBtn" type="button">পাঠান</button>
+            <button id="dmSendBtn" class="action" type="button">পাঠান</button>
           </div>
           <div id="dmStatus" class="muted" style="margin-top:6px"></div>
         </div>
       </section>
 
-      <section class="page" data-title="Market">
+      <section class="page">
         <div class="card">
-          <h3>Verified Market</h3>
+          <h3>Stream Playlist (BD → IN → PK → Asia → Global)</h3>
           <div class="row">
-            <input id="marketSearch" placeholder="পণ্য খুঁজুন..." />
-            <button id="reloadMarketBtn" type="button">সোর্স রিফ্রেশ</button>
+            <input id="playlistUrl" placeholder="https://.../playlist.m3u" />
+            <input id="playlistFile" type="file" accept=".m3u,.m3u8,.txt" />
+            <button id="loadPlaylistBtn" class="action" type="button">লোড (Max 500)</button>
           </div>
-          <div id="marketMeta" class="muted" style="margin-top:8px"></div>
-          <div id="marketGrid" class="grid-2" style="margin-top:10px"></div>
+          <audio id="streamPlayer" controls style="width:100%;margin-top:10px"></audio>
+          <div id="streamStatus" class="muted" style="margin-top:6px">কোনো চ্যানেল প্লে হচ্ছে না</div>
+          <div id="channelList" style="margin-top:10px"></div>
         </div>
-      </section>
 
-      <section class="page" data-title="150km">
         <div class="card">
-          <h3>Radio / TV Stream</h3>
-          <div class="row">
-            <input id="streamUrlInput" placeholder="বৈধ https://.../stream.m3u8 বা mp3 দিন" />
-            <button id="playStreamBtn" type="button">Play</button>
-          </div>
-          <audio id="radioAudioPlayer" controls></audio>
-          <div id="streamStatus" class="muted" style="margin-top:6px">কোনো স্ট্রিম নির্বাচন করা হয়নি</div>
-        </div>
-        <div class="card">
-          <h3>150km Alerts (NOAA + USGS)</h3>
-          <button id="fetchAlertsBtn" type="button">সতর্কতা যাচাই</button>
-          <pre id="alertsOut"></pre>
+          <h3>150km Alerts</h3>
+          <button id="alertBtn" class="action" type="button">যাচাই</button>
+          <pre id="alertOut" style="margin-top:8px"></pre>
         </div>
       </section>
     </div>
@@ -295,11 +278,10 @@
 
   <nav id="bottomDock" class="dock">
     <button data-page="0" class="active" type="button">Feed</button>
-    <button data-page="1" type="button">Clock</button>
-    <button data-page="2" type="button">DM</button>
-    <button data-page="3" type="button">Market</button>
-    <button data-page="4" type="button">150km</button>
+    <button data-page="1" type="button">DM</button>
+    <button data-page="2" type="button">150km</button>
   </nav>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>
