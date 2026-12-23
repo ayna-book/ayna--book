@@ -23,6 +23,8 @@ export const firebaseConfig = {
 };
 
 const TOTAL_PAGES = 5;
+const LOCAL_POSTS_KEY = "ayna_local_posts_v1";
+const LOCAL_DM_KEY = "ayna_local_dm_v1";
 const safeImport = (p) => import(p).catch(() => null);
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
@@ -67,6 +69,7 @@ class AynaBookApp {
     this.page = 0;
     this.blindReader = true;
     this.posts = [];
+    this.messages = [];
     this.market = [];
     this.marketMetaText = "";
     this.recordedAudio = null;
@@ -74,6 +77,9 @@ class AynaBookApp {
     this.recChunks = [];
     this.hourlyCfg = { enabled: true, intervalHours: 1, lastSlot: "" };
     this.mods = {};
+    this.authReady = false;
+    this.authErrorCode = "";
+    this.dbUnsubPosts = null;
     this.dbUnsubMessages = null;
   }
 
@@ -85,6 +91,10 @@ class AynaBookApp {
     window.AynaBook = this;
 
     document.getElementById("drawerAvatarPreview").src = DEFAULT_AVATAR;
+    this.loadLocalCache();
+    this.renderFeed();
+    this.renderMessages();
+
     this.bindNavigation();
     this.bindAuth();
     this.bindFeed();
@@ -94,11 +104,21 @@ class AynaBookApp {
     this.bindStreamAndAlerts();
 
     await this.loadOptionalModules();
-    this.ensureAuth();
+    await this.ensureAuthReady();
     this.subscribePosts();
     this.subscribeMessages();
     await this.loadVerifiedMarket();
     this.goToPage(0);
+  }
+
+  loadLocalCache() {
+    try { this.posts = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || "[]"); } catch { this.posts = []; }
+    try { this.messages = JSON.parse(localStorage.getItem(LOCAL_DM_KEY) || "[]"); } catch { this.messages = []; }
+  }
+
+  saveLocalCache() {
+    try { localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(this.posts.slice(0, 40))); } catch (_) {}
+    try { localStorage.setItem(LOCAL_DM_KEY, JSON.stringify(this.messages.slice(-60))); } catch (_) {}
   }
 
   async loadOptionalModules() {
@@ -107,19 +127,32 @@ class AynaBookApp {
     names.forEach((n, i) => { this.mods[n] = Boolean(loaded[i]); });
   }
 
-  ensureAuth() {
-    onAuthStateChanged(this.auth, (user) => {
-      const nameInput = document.getElementById("drawerProfileName");
-      const name = (nameInput?.value || "").trim() || user?.email?.split("@")[0] || "Member";
-      document.getElementById("currentUserName").textContent = name;
-      document.getElementById("authStatusText").textContent = user
-        ? (user.isAnonymous ? "Guest (Firebase)" : user.email)
-        : "Signed out";
-      this.updateAuditBox();
+  ensureAuthReady() {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => { if (!settled) { settled = true; resolve(); } };
+
+      onAuthStateChanged(this.auth, (user) => {
+        const nameInput = document.getElementById("drawerProfileName");
+        const name = (nameInput?.value || "").trim() || user?.email?.split("@")[0] || "Member";
+        document.getElementById("currentUserName").textContent = name;
+        document.getElementById("authStatusText").textContent = user
+          ? (user.isAnonymous ? "Guest (Firebase)" : user.email)
+          : (this.authErrorCode ? `Auth blocked: ${this.authErrorCode}` : "Signed out");
+        this.authReady = Boolean(user);
+        this.updateAuditBox();
+        done();
+      });
+
+      if (!this.auth.currentUser) {
+        signInAnonymously(this.auth).catch((err) => {
+          this.authErrorCode = err?.code || "anon_disabled";
+          document.getElementById("authStatusText").textContent = `Auth blocked: ${this.authErrorCode}`;
+          done();
+        });
+      }
+      setTimeout(done, 1800);
     });
-    if (!this.auth.currentUser) {
-      signInAnonymously(this.auth).catch(() => {});
-    }
   }
 
   goToPage(idx) {
@@ -161,8 +194,10 @@ class AynaBookApp {
     box.textContent = JSON.stringify({
       checkedAt: new Date().toISOString(),
       uid: this.auth.currentUser?.uid || null,
+      authErrorCode: this.authErrorCode || null,
       online: navigator.onLine,
       postsLoaded: this.posts.length,
+      messagesLoaded: this.messages.length,
       marketLoaded: this.market.length,
       modules: this.mods
     }, null, 2);
@@ -172,12 +207,20 @@ class AynaBookApp {
     const emailEl = document.getElementById("authEmail");
     const passEl = document.getElementById("authPassword");
     document.getElementById("authLoginBtn").onclick = async () => {
-      try { await signInWithEmailAndPassword(this.auth, emailEl.value.trim(), passEl.value); }
-      catch (e) { alert(formatAuthError(e)); }
+      try {
+        this.authErrorCode = "";
+        await signInWithEmailAndPassword(this.auth, emailEl.value.trim(), passEl.value);
+        this.subscribePosts();
+        this.subscribeMessages();
+      } catch (e) { alert(formatAuthError(e)); }
     };
     document.getElementById("authRegisterBtn").onclick = async () => {
-      try { await createUserWithEmailAndPassword(this.auth, emailEl.value.trim(), passEl.value); }
-      catch (e) { alert(formatAuthError(e)); }
+      try {
+        this.authErrorCode = "";
+        await createUserWithEmailAndPassword(this.auth, emailEl.value.trim(), passEl.value);
+        this.subscribePosts();
+        this.subscribeMessages();
+      } catch (e) { alert(formatAuthError(e)); }
     };
     document.getElementById("authLogoutBtn").onclick = async () => {
       await signOut(this.auth).catch(() => {});
@@ -214,37 +257,44 @@ class AynaBookApp {
       const file = fileInput.files?.[0] || this.recordedAudio;
       if (!text && !file) { statusEl.textContent = "লেখা বা ফাইল দিন।"; return; }
 
-      try {
-        let mediaUrl = "", mediaType = file?.type || "";
-        if (file) {
+      let mediaUrl = "", mediaType = file?.type || "";
+      if (file) {
+        try {
           statusEl.textContent = "Firebase Storage-এ আপলোড হচ্ছে...";
           const ref = sRef(this.storage, `posts_media/${Date.now()}_${file.name || "media.webm"}`);
           const task = uploadBytesResumable(ref, file);
           await new Promise((res, rej) => task.on("state_changed", null, rej, res));
           mediaUrl = await getDownloadURL(task.snapshot.ref);
+        } catch (err) {
+          mediaUrl = URL.createObjectURL(file);
+          statusEl.textContent = `Storage ব্লক (${err.code || "err"}) — লোকাল প্রিভিউ রাখা হয়েছে।`;
         }
+      }
 
-        const author = (document.getElementById("drawerProfileName").value || "").trim() || this.auth.currentUser?.email || "Member";
+      const author = (document.getElementById("drawerProfileName").value || "").trim() || this.auth.currentUser?.email || "Member";
+      const localPost = {
+        postId: `local_${Date.now()}`,
+        author,
+        uid: this.auth.currentUser?.uid || null,
+        text, mediaUrl, mediaType,
+        likes: 0, reactions: { "👍": 0, "❤️": 0 }, shares: 0,
+        createdAt: Date.now(), syncState: "local-only"
+      };
+
+      try {
         const nodeRef = push(dbRef(this.db, "posts"));
-        await set(nodeRef, {
-          postId: nodeRef.key,
-          author,
-          uid: this.auth.currentUser?.uid || null,
-          text,
-          mediaUrl,
-          mediaType,
-          likes: 0,
-          reactions: { "👍": 0, "❤️": 0 },
-          shares: 0,
-          createdAt: Date.now()
-        });
-        input.value = "";
-        fileInput.value = "";
-        this.recordedAudio = null;
+        await set(nodeRef, { ...localPost, postId: nodeRef.key, syncState: "firebase" });
         statusEl.textContent = "সরাসরি Firebase-এ সংরক্ষিত হয়েছে।";
       } catch (err) {
-        statusEl.textContent = `Firebase ত্রুটি: ${err.code || err.message}`;
+        this.posts = [localPost, ...this.posts].slice(0, 40);
+        this.saveLocalCache();
+        this.renderFeed();
+        statusEl.textContent = `RTDB ${err.code || "PERMISSION_DENIED"} — স্থানীয় ব্যাকআপে সংরক্ষিত (Firebase Rules ঠিক করলে সিঙ্ক হবে)।`;
       }
+
+      input.value = "";
+      fileInput.value = "";
+      this.recordedAudio = null;
     };
 
     document.getElementById("feedList").addEventListener("click", async (e) => {
@@ -256,28 +306,38 @@ class AynaBookApp {
 
       const act = e.target.dataset.act;
       if (act === "like") {
-        await update(dbRef(this.db, `posts/${id}`), { likes: (post.likes || 0) + 1 });
+        post.likes = (post.likes || 0) + 1;
+        update(dbRef(this.db, `posts/${id}`), { likes: post.likes }).catch(() => {});
       } else if (act === "react") {
         const em = e.target.dataset.em || "👍";
-        const next = { ...(post.reactions || {}), [em]: ((post.reactions || {})[em] || 0) + 1 };
-        await update(dbRef(this.db, `posts/${id}`), { reactions: next });
+        post.reactions = { ...(post.reactions || {}), [em]: ((post.reactions || {})[em] || 0) + 1 };
+        update(dbRef(this.db, `posts/${id}`), { reactions: post.reactions }).catch(() => {});
       } else if (act === "share") {
-        await update(dbRef(this.db, `posts/${id}`), { shares: (post.shares || 0) + 1 });
+        post.shares = (post.shares || 0) + 1;
+        update(dbRef(this.db, `posts/${id}`), { shares: post.shares }).catch(() => {});
         navigator.clipboard?.writeText(post.text || location.href).catch(() => {});
       } else if (act === "delete") {
-        await remove(dbRef(this.db, `posts/${id}`));
+        this.posts = this.posts.filter((p) => p.postId !== id);
+        remove(dbRef(this.db, `posts/${id}`)).catch(() => {});
       }
+      this.saveLocalCache();
+      this.renderFeed();
     });
   }
 
   subscribePosts() {
-    onValue(query(dbRef(this.db, "posts"), limitToLast(30)), (snap) => {
+    if (typeof this.dbUnsubPosts === "function") this.dbUnsubPosts();
+    this.dbUnsubPosts = onValue(query(dbRef(this.db, "posts"), limitToLast(30)), (snap) => {
       const raw = snap.val() || {};
-      this.posts = Object.entries(raw).map(([k, v]) => ({ ...v, postId: k })).reverse();
-      this.renderFeed();
+      const remote = Object.entries(raw).map(([k, v]) => ({ ...v, postId: k })).reverse();
+      if (remote.length) {
+        this.posts = remote;
+        this.saveLocalCache();
+        this.renderFeed();
+      }
       this.updateAuditBox();
     }, (err) => {
-      document.getElementById("postStatus").textContent = `RTDB পড়া যাচ্ছে না: ${err.message}`;
+      document.getElementById("postStatus").textContent = `RTDB Rules ব্লক (${err.code || "permission_denied"}) — স্থানীয় ব্যাকআপ সক্রিয়।`;
     });
   }
 
@@ -348,6 +408,7 @@ class AynaBookApp {
 
   bindMessenger() {
     const roomEl = document.getElementById("dmRoomInput");
+    const statusEl = document.getElementById("dmStatus");
     const sendMsg = async (text, speakTranslated = false) => {
       const clean = String(text || "").trim();
       if (!clean) return;
@@ -355,8 +416,18 @@ class AynaBookApp {
       const targetLang = document.getElementById("dmTargetLang").value || "en";
       const translated = await translateText(clean, targetLang);
       const author = (document.getElementById("drawerProfileName").value || "").trim() || "Member";
-      const ref = push(dbRef(this.db, `messenger/${room}`));
-      await set(ref, { id: ref.key, by: author, text: clean, translated, targetLang, likes: 0, createdAt: Date.now() });
+      const msg = { id: `dm_${Date.now()}`, room, by: author, text: clean, translated, targetLang, createdAt: Date.now() };
+
+      try {
+        const ref = push(dbRef(this.db, `messenger/${room}`));
+        await set(ref, { ...msg, id: ref.key });
+        statusEl.textContent = "Firebase-এ পাঠানো হয়েছে।";
+      } catch (err) {
+        this.messages = [...this.messages, msg].slice(-60);
+        this.saveLocalCache();
+        this.renderMessages();
+        statusEl.textContent = `RTDB ${err.code || "PERMISSION_DENIED"} — স্থানীয় ব্যাকআপে সংরক্ষিত।`;
+      }
       if (speakTranslated && translated) speakBn(translated, targetLang);
     };
 
@@ -367,7 +438,7 @@ class AynaBookApp {
     };
     document.getElementById("dmVoiceTranslateBtn").onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert("এই ব্রাউজারে SpeechRecognition নেই।"); return; }
+      if (!SR) { statusEl.textContent = "এই ব্রাউজারে SpeechRecognition নেই।"; return; }
       const rec = new SR();
       rec.lang = "bn-BD";
       rec.onresult = async (ev) => {
@@ -376,7 +447,7 @@ class AynaBookApp {
       };
       rec.start();
     };
-    roomEl.onchange = () => this.subscribeMessages();
+    roomEl.onchange = () => { this.subscribeMessages(); this.renderMessages(); };
   }
 
   subscribeMessages() {
@@ -384,15 +455,26 @@ class AynaBookApp {
     const room = (document.getElementById("dmRoomInput")?.value || "global-room").trim();
     this.dbUnsubMessages = onValue(query(dbRef(this.db, `messenger/${room}`), limitToLast(30)), (snap) => {
       const raw = snap.val() || {};
-      const items = Object.entries(raw).map(([k, v]) => ({ ...v, id: k }));
-      document.getElementById("dmMessages").innerHTML = items.map((m) => `
-        <div class="card" style="padding:10px;background:#050505">
-          <strong>${esc(m.by || "Member")}</strong>
-          <div style="margin-top:4px">${esc(m.text || "")}</div>
-          ${m.translated ? `<div class="muted" style="color:#ffe066">🌐 ${esc(m.translated)}</div>` : ""}
-        </div>
-      `).join("");
+      const remote = Object.entries(raw).map(([k, v]) => ({ ...v, id: k, room }));
+      if (remote.length) {
+        const others = this.messages.filter((m) => m.room !== room);
+        this.messages = [...others, ...remote];
+        this.saveLocalCache();
+        this.renderMessages();
+      }
     }, () => {});
+  }
+
+  renderMessages() {
+    const room = (document.getElementById("dmRoomInput")?.value || "global-room").trim();
+    const items = this.messages.filter((m) => (m.room || "global-room") === room);
+    document.getElementById("dmMessages").innerHTML = items.map((m) => `
+      <div class="card" style="padding:10px;background:#050505">
+        <strong>${esc(m.by || "Member")}</strong>
+        <div style="margin-top:4px">${esc(m.text || "")}</div>
+        ${m.translated ? `<div class="muted" style="color:#ffffff">🌐 ${esc(m.translated)}</div>` : ""}
+      </div>
+    `).join("");
   }
 
   bindMarket() {
