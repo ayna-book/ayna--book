@@ -6,20 +6,28 @@
   <title>AYNA BOOK</title>
   <style>
     :root {
-      --bg: #000000;
-      --card: #060606;
-      --border: #3a3a3a;
+      --bg: #050402;
+      --card: #120e06;
+      --border: #d4af37;
       --txt: #ffffff;
-      --font-scale: 1;
+      --font-scale: 1.08;
+    }
+    body.light-theme {
+      --bg: #f6f2e7;
+      --card: #fffdf7;
+      --border: #9c7412;
+      --txt: #14110a;
+    }
+    body.eye-protect {
+      filter: sepia(0.32) contrast(0.95) brightness(0.94);
     }
     * { box-sizing: border-box; color: var(--txt); }
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
-      color: var(--txt);
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: calc(15px * var(--font-scale));
+      font-size: calc(16px * var(--font-scale));
       overflow-x: hidden;
     }
     .ayna-header {
@@ -29,149 +37,117 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 12px 14px;
-      background: linear-gradient(180deg, #1b1b1b 0%, #070707 100%);
-      border-bottom: 1px solid #4a4a4a;
-      box-shadow:
-        0 10px 22px rgba(0, 0, 0, 0.92),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      padding: 14px;
+      background: linear-gradient(180deg, #3b2b06 0%, #140f03 65%, #070501 100%);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 14px 28px rgba(0,0,0,.95), inset 0 2px 0 rgba(255,243,176,.35);
     }
     .title-3d {
       margin: 0;
-      font-size: clamp(24px, 7vw, 38px);
+      font-size: clamp(28px, 8vw, 44px);
       font-weight: 950;
-      letter-spacing: 1px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      background: none;
-      -webkit-background-clip: initial;
-      -webkit-text-fill-color: #ffffff;
       color: #ffffff;
-      filter: none;
       text-shadow:
-        0 1px 0 #d9d9d9,
-        0 2px 0 #b3b3b3,
-        0 3px 0 #8c8c8c,
-        0 4px 0 #666666,
-        0 5px 0 #404040,
-        0 10px 18px rgba(0, 0, 0, 0.95);
+        0 1px 0 #f5d76e,
+        0 2px 0 #d4af37,
+        0 3px 0 #a67c00,
+        0 4px 0 #7a5800,
+        0 5px 0 #4d3600,
+        0 6px 0 #2b1d00,
+        0 14px 24px rgba(0,0,0,.98);
     }
+    button {
+      position: relative;
+      border-radius: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(180deg, #ffe680 0%, #d4af37 32%, #8a640b 78%, #473203 100%);
+      border: 1.5px solid #fff0a8;
+      padding: 11px 14px;
+      font-size: inherit;
+      text-shadow: 0 2px 3px rgba(0,0,0,.95);
+      box-shadow:
+        0 8px 0 #2b1d00,
+        0 16px 26px rgba(0,0,0,.92),
+        inset 0 2px 0 rgba(255,255,255,.55);
+      transition: transform .08s ease, box-shadow .08s ease;
+    }
+    button:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #2b1d00, 0 5px 10px rgba(0,0,0,.85);
+    }
+    .plain-menu-btn { padding: 8px 14px; font-size: 26px; line-height: 1; }
     .drawer {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0 auto 0 0;
       width: min(94vw, 400px);
-      height: 100dvh;
       z-index: 90;
-      background: #050505;
-      border-right: 1px solid var(--border);
+      background: #0b0803;
+      border-right: 2px solid var(--border);
       padding: 14px;
-      transform: translateX(-106%);
+      transform: translateX(-108%);
       transition: transform .18s ease;
       overflow-y: auto;
     }
     .drawer.open { transform: translateX(0); }
-    .stage {
-      height: calc(100dvh - 148px);
-      overflow: hidden;
-      position: relative;
-      touch-action: pan-y;
-    }
-    .pages {
-      display: flex;
-      width: 500%;
-      height: 100%;
-      transition: transform .16s cubic-bezier(.22,.61,.36,1);
-    }
-    .page {
-      width: 20%;
-      height: 100%;
-      overflow-y: auto;
-      padding: 12px 12px 92px;
-    }
+    .stage { height: calc(100dvh - 156px); overflow: hidden; position: relative; touch-action: pan-y; }
+    .pages { display: flex; width: 500%; height: 100%; transition: transform .16s cubic-bezier(.22,.61,.36,1); }
+    .page { width: 20%; height: 100%; overflow-y: auto; padding: 12px 12px 92px; }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
-      position: relative;
-      box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 22px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,243,176,.22);
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .muted { opacity: .88; font-size: 13px; color: #ffffff; }
+    .muted { opacity: .88; font-size: 13px; }
     input, select, textarea, pre {
+      width: 100%;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #050505;
+      border: 1.5px solid var(--border);
+      background: #090703;
       padding: 10px 12px;
       font-size: inherit;
-      color: #ffffff;
     }
     pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; }
-    button,
-    .dock button,
-    .plain-menu-btn {
-      position: relative;
-      border-radius: 12px;
-      color: #ffffff;
-      font-weight: 800;
-      cursor: pointer;
-      background: linear-gradient(180deg, #2b2b2b 0%, #141414 58%, #070707 100%);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      border-top-color: rgba(255, 255, 255, 0.62);
-      padding: 10px 12px;
-      font-size: inherit;
-      box-shadow:
-        0 7px 0 #050505,
-        0 14px 22px rgba(0, 0, 0, 0.88),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transform: translateY(0);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .menu-wrap { position: relative; }
+    .menu-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 46px;
+      z-index: 40;
+      min-width: 170px;
+      background: #141007;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.95);
     }
-    .plain-menu-btn {
-      padding: 8px 12px;
-      font-size: 24px;
-      line-height: 1;
-    }
-    button.gold,
-    .dock button.active {
-      background: linear-gradient(180deg, #3a3a3a 0%, #1c1c1c 55%, #090909 100%);
-      border-color: #ffffff;
-      box-shadow:
-        0 8px 0 #040404,
-        0 16px 26px rgba(0, 0, 0, 0.95),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
-    }
-    button:active,
-    .dock button:active,
-    .plain-menu-btn:active {
-      transform: translateY(6px);
-      box-shadow:
-        0 1px 0 #050505,
-        0 4px 8px rgba(0, 0, 0, 0.8),
-        inset 0 2px 6px rgba(0, 0, 0, 0.85);
-    }
-    .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1.5px solid #ffffff; }
-    .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .react-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .menu-popover.open { display: flex; flex-direction: column; gap: 6px; }
+    .menu-popover button { width: 100%; text-align: left; padding: 9px 12px; font-size: 14px; }
+    .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border); }
     video, audio { width: 100%; border-radius: 12px; margin-top: 8px; background: #000; max-height: 340px; }
     .dock {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 0; right: 0; bottom: 0;
       z-index: 60;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
       padding: 8px 8px calc(16px + env(safe-area-inset-bottom));
-      background: #000;
-      border-top: 1px solid var(--border);
+      background: #070501;
+      border-top: 2px solid var(--border);
     }
-    .dock button { min-width: 0; padding: 11px 4px; font-size: 12px; }
+    .dock button { min-width: 0; padding: 11px 4px; font-size: 13px; }
+    .dock button.active { outline: 2px solid #ffffff; }
   </style>
 </head>
 <body>
@@ -196,10 +172,12 @@
       <strong>অ্যাকাউন্ট (Firebase Auth)</strong>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
         <input id="drawerProfileName" placeholder="প্রোফাইল নাম" />
+        <input id="drawerProfileBio" placeholder="বায়ো / স্ট্যাটাস" />
         <input id="authEmail" type="email" placeholder="ইমেইল" />
         <input id="authPassword" type="password" placeholder="পাসওয়ার্ড (৬+)" />
         <div class="row">
-          <button id="authLoginBtn" class="gold" type="button">লগইন</button>
+          <button id="saveProfileBtn" type="button">প্রোফাইল সংরক্ষণ</button>
+          <button id="authLoginBtn" type="button">লগইন</button>
           <button id="authRegisterBtn" type="button">রেজিস্ট্রেশন</button>
           <button id="authLogoutBtn" type="button">Logout</button>
         </div>
@@ -207,10 +185,24 @@
     </div>
 
     <div class="card">
-      <strong>অ্যাক্সেসিবিলিটি ও ডায়াগনস্টিক (Admin)</strong>
+      <strong>অ্যাপ ও ডিসপ্লে সেটিং</strong>
       <div class="row" style="margin-top:8px">
-        <button id="blindReaderBtn" class="gold" type="button">অন্ধ রিডার: ON</button>
+        <button id="toggleThemeBtn" type="button">ডার্ক মোড: ON</button>
+        <button id="toggleEyeBtn" type="button">আই প্রটেক্ট: OFF</button>
+        <select id="fontScaleSelect">
+          <option value="1">ফন্ট: স্বাভাবিক</option>
+          <option value="1.08" selected>ফন্ট: বড়</option>
+          <option value="1.2">ফন্ট: সর্বোচ্চ বড়</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>অ্যাক্সেসিবিলিটি ও ডায়াগনস্টিক</strong>
+      <div class="row" style="margin-top:8px">
+        <button id="blindReaderBtn" type="button">অন্ধ রিডার: ON</button>
         <button id="readScreenBtn" type="button">পাতা পড়ুন</button>
+        <button id="restoreHiddenBtn" type="button">লুকানো পোস্ট ফেরান</button>
         <button id="toggleOfficerDiagBtn" type="button">সিস্টেম অডিট দেখান</button>
       </div>
       <pre id="officerAuditBox" style="display:none;margin-top:10px"></pre>
@@ -221,11 +213,11 @@
     <div id="pagesTrack" class="pages">
       <section class="page" data-title="Feed">
         <div class="card">
-          <textarea id="postInput" rows="4" style="width:100%" placeholder="পোস্ট লিখুন..."></textarea>
+          <textarea id="postInput" rows="4" placeholder="পোস্ট লিখুন..."></textarea>
           <div class="row" style="margin-top:8px">
             <input id="mediaFileInput" type="file" accept="image/*,audio/*,video/*" />
             <button id="recordAudioBtn" type="button">🎙️ অডিও</button>
-            <button id="publishPostBtn" class="gold" type="button">Post</button>
+            <button id="publishPostBtn" type="button">Post</button>
           </div>
           <div id="postStatus" class="muted" style="margin-top:8px">Ready</div>
         </div>
@@ -240,7 +232,7 @@
               <option value="1">প্রতি ১ ঘণ্টা পর পর</option>
               <option value="2">প্রতি ২ ঘণ্টা পর পর</option>
             </select>
-            <button id="hourlyToggleBtn" class="gold" type="button">চালু (ON)</button>
+            <button id="hourlyToggleBtn" type="button">চালু (ON)</button>
             <button id="speakNowBtn" type="button">এখনই সময় বলুন</button>
           </div>
           <div id="hourlyStatus" class="muted" style="margin-top:8px"></div>
@@ -251,7 +243,7 @@
         <div class="card">
           <h3>Messenger</h3>
           <div class="row" style="margin-bottom:8px">
-            <input id="dmRoomInput" value="global-room" style="max-width:160px" />
+            <input id="dmRoomInput" value="global-room" />
             <select id="dmTargetLang">
               <option value="en">English</option>
               <option value="ar">العربية</option>
@@ -263,8 +255,8 @@
           </div>
           <div id="dmMessages"></div>
           <div class="row" style="margin-top:8px">
-            <input id="dmInput" style="flex:1" placeholder="মেসেজ লিখুন..." />
-            <button id="dmSendBtn" class="gold" type="button">পাঠান</button>
+            <input id="dmInput" placeholder="মেসেজ লিখুন..." />
+            <button id="dmSendBtn" type="button">পাঠান</button>
           </div>
           <div id="dmStatus" class="muted" style="margin-top:6px"></div>
         </div>
@@ -274,8 +266,8 @@
         <div class="card">
           <h3>Verified Market</h3>
           <div class="row">
-            <input id="marketSearch" style="flex:1" placeholder="পণ্য খুঁজুন..." />
-            <button id="reloadMarketBtn" class="gold" type="button">সোর্স রিফ্রেশ</button>
+            <input id="marketSearch" placeholder="পণ্য খুঁজুন..." />
+            <button id="reloadMarketBtn" type="button">সোর্স রিফ্রেশ</button>
           </div>
           <div id="marketMeta" class="muted" style="margin-top:8px"></div>
           <div id="marketGrid" class="grid-2" style="margin-top:10px"></div>
@@ -286,15 +278,15 @@
         <div class="card">
           <h3>Radio / TV Stream</h3>
           <div class="row">
-            <input id="streamUrlInput" style="flex:1" placeholder="বৈধ https://.../stream.m3u8 বা mp3 দিন" />
-            <button id="playStreamBtn" class="gold" type="button">Play</button>
+            <input id="streamUrlInput" placeholder="বৈধ https://.../stream.m3u8 বা mp3 দিন" />
+            <button id="playStreamBtn" type="button">Play</button>
           </div>
-          <audio id="radioAudioPlayer" controls style="margin-top:8px"></audio>
+          <audio id="radioAudioPlayer" controls></audio>
           <div id="streamStatus" class="muted" style="margin-top:6px">কোনো স্ট্রিম নির্বাচন করা হয়নি</div>
         </div>
         <div class="card">
           <h3>150km Alerts (NOAA + USGS)</h3>
-          <button id="fetchAlertsBtn" class="gold" type="button">সতর্কতা যাচাই</button>
+          <button id="fetchAlertsBtn" type="button">সতর্কতা যাচাই</button>
           <pre id="alertsOut"></pre>
         </div>
       </section>
