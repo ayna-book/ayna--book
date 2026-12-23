@@ -1,573 +1,458 @@
-
 AYNA BOOK
-THE GLOBAL HUMAN-CENTRIC DIGITAL ECOSYSTEM
-MY WORLD. MY STORY. MY AYNA BOOK.
-CONNECT • CREATE • SHARE • PROTECT
-Project Owner: Mohammed Mahbub Alam
-Project Location: Ukhiya, Cox’s Bazar, Bangladesh
-Project Repository: https://github.com/ayna-book/ayna--book
-Website: https://ayna-book.github.io/ayna--book/
-Firebase Project: ayna-book
-১. প্রকল্প পরিচিতি (Project Overview)
-AYNA BOOK একটি আধুনিক, বহুভাষিক, মানবকেন্দ্রিক Global Social Networking এবং Digital Services Ecosystem তৈরির উদ্যোগ।
-এর মূল উদ্দেশ্য হলো পৃথিবীর বিভিন্ন দেশের মানুষকে একটি নিরাপদ, সহজ, প্রযুক্তিনির্ভর ও অন্তর্ভুক্তিমূলক ডিজিটাল প্ল্যাটফর্মে যুক্ত করা।
-AYNA BOOK শুধু একটি সাধারণ Social Media Application নয়। এটি Social Networking, Communication, Artificial Intelligence, Education, Digital Marketplace, Global Information, Emergency Alert, Navigation, Entertainment, Privacy এবং Humanitarian Support-কে একটি সমন্বিত ডিজিটাল পরিবেশে যুক্ত করার দীর্ঘমেয়াদি পরিকল্পনা।
-এই প্ল্যাটফর্মে ব্যবহারকারীরা নিজেদের পরিচয় তৈরি, বন্ধুদের সঙ্গে যোগাযোগ, ছবি ও ভিডিও প্রকাশ, ব্যক্তিগত বার্তা আদান-প্রদান, শিক্ষা গ্রহণ, তথ্য অনুসন্ধান, ডিজিটাল ব্যবসা এবং প্রয়োজনীয় নিরাপত্তা তথ্য পেতে পারবেন।
-মূল দর্শন:
-প্রত্যেক মানুষের নিজস্ব ডিজিটাল পরিচয় থাকবে।
-প্রত্যেকের মতামত, গল্প ও সৃজনশীলতার মূল্য থাকবে।
-প্রযুক্তি হবে মানুষের কল্যাণের জন্য।
-ব্যক্তিগত তথ্য ও গোপনীয়তা সুরক্ষিত থাকবে।
-কম ইন্টারনেট ও কম ক্ষমতার ডিভাইসেও ব্যবহারযোগ্য হবে।
-ভাষা, দেশ ও অর্থনৈতিক অবস্থার কারণে কেউ যেন প্রযুক্তির বাইরে না থাকে।
-২. মূল লক্ষ্য ও উদ্দেশ্য (Mission & Vision)
-Mission
-মানুষের যোগাযোগ, সৃজনশীলতা, জ্ঞান, নিরাপত্তা ও ডিজিটাল সুযোগকে একটি সমন্বিত প্ল্যাটফর্মে নিয়ে আসা।
-Vision
-AYNA BOOK-কে একটি Global Digital Ecosystem হিসেবে গড়ে তোলা, যেখানে Social Media, AI, Communication, Education, Business এবং Humanitarian Technology একই অবকাঠামোর অধীনে কাজ করবে।
-Core Principles
-Human First Technology
-Privacy by Design
-Security by Design
-Global Accessibility
-Multilingual Communication
-Low-Data Compatibility
-Inclusive Digital Services
-Transparent Information
-Responsible Artificial Intelligence
-Continuous Innovation
-৩. প্রধান ফিচারসমূহ (Core Features)
-A. Social Networking System
-User Registration ও Login
-Personal Profile
-Profile Picture ও Cover Photo
-Personal Bio ও User Information
-Friends ও Followers
-Friend Request
-Social News Feed
-Text Post
-Image Post
-Video Post
-Audio Post
-Like, Comment ও Share
-Post Privacy Controls
-Save Post
-Report ও Block
-User Search
-Trending Content
-Stories ও Short Updates
-Notifications
-B. AYNA Messenger
-Personal Messaging
-Group Chat
-Text Communication
-Image ও File Sharing
-Audio Message
-Video Message
-Message Reactions
-Message Reply
-Message Forward
-Message Delete
-Online Status
-Read Receipts
-Message Search
-AI Translation
-End-to-End Encryption পরিকল্পনা
-গোপনীয় যোগাযোগের জন্য যাচাইকৃত End-to-End Encryption বাস্তবায়ন করতে হবে। শুধু HTTPS ব্যবহার করলেই End-to-End Encryption হয় না।
-C. Voice & Video Communication
-Audio Calling
-Video Calling
-One-to-One Calling
-Group Conference
-Screen Sharing
-Meeting Rooms
-Call History
-Microphone ও Camera Permissions
-Low-Bandwidth Calling
-D. Artificial Intelligence — AYNA AI
-AI Assistant
-AI Writing Support
-AI Translation
-AI Language Learning
-Voice-to-Text
-Text-to-Speech
-AI Image Understanding
-Document Assistance
-Educational Support
-Smart Search
-AI Content Assistance
-Multilingual Conversation
-AI সেবা নিরাপদ Backend API-এর মাধ্যমে পরিচালিত হবে। API Key কখনো Public JavaScript ফাইলে রাখা যাবে না।
-E. Global Language System
-বাংলা
-English
-Rohingya Language Support
-Chittagonian Language Support
-Arabic
-Hindi
-Urdu
-Spanish
-French
-অন্যান্য আন্তর্জাতিক ভাষা
-প্রতিটি ভাষার জন্য Translation Dictionary, Locale Configuration এবং প্রয়োজনে Human Translation Review ব্যবস্থা থাকবে।
-F. Education & Knowledge
-Online Learning
-Educational Videos
-Digital Library
-E-Books
-Learning Materials
-Language Learning
-Student Profiles
-Educational Communities
-Online Classes
-AI Learning Assistant
-Knowledge Sharing
-G. Digital Marketplace
-Product Listings
-Seller Profiles
-Buyer Profiles
-Product Images
-Product Categories
-Search & Filters
-Order Management
-Seller Communication
-Ratings & Reviews
-Business Promotion
-লেনদেন, পেমেন্ট ও বিক্রেতার পরিচয় যাচাইয়ের জন্য আলাদা নিরাপত্তা ও কমপ্লায়েন্স ব্যবস্থা প্রয়োজন।
-H. Global Radio & Television
-Country-Based Radio
-International Radio Directory
-Online TV Directory
-News Channels
-Educational Channels
-Public Broadcasting
-Language-Based Media
-Live Streaming Integration
-কেবল অনুমোদিত, বৈধ ও প্রকাশ্য স্ট্রিমিং উৎস ব্যবহার করা হবে।
-I. Global Alert & Humanitarian Information
-Cyclone Alerts
-Flood Alerts
-Earthquake Information
-Fire Alerts
-Drought Information
-Severe Weather Warnings
-Accident Information
-Public Safety Notices
-Humanitarian Updates
-Emergency Contact Directory
-Verified News Sources
-তথ্যের উৎস, প্রকাশের সময়, অবস্থান ও নির্ভরযোগ্যতার অবস্থা স্পষ্টভাবে দেখাতে হবে। জরুরি সতর্কতার ক্ষেত্রে সরকারি ও স্বীকৃত উৎসকে অগ্রাধিকার দিতে হবে।
-J. AYNA GPS & Navigation
-GPS Location
-Map Integration
-Location Sharing
-Compass
-Navigation
-Distance Information
-Saved Places
-Emergency Location Sharing
-Location Permission Controls
-ব্যবহারকারীর অনুমতি ছাড়া Background Location সংগ্রহ করা হবে না।
-K. Satellite & Earth Observation
-Public Satellite Data
-Earth Observation Information
-Weather Satellite Images
-Public Radar Data
-Environmental Monitoring
-Flood Monitoring
-Weather Mapping
-Disaster Information
-স্যাটেলাইটের সরাসরি নিয়ন্ত্রণ বা নিজস্ব Satellite Network আছে—এমন দাবি করা হবে না। অনুমোদিত Data Provider-এর তথ্য ব্যবহার করা হবে।
-L. Emergency & SOS System
-Emergency SOS Button
-Trusted Contacts
-Emergency Location Sharing
-Emergency Information
-Disaster Help Directory
-Safety Instructions
-Humanitarian Support Information
-SOS সিস্টেমকে বাস্তব জরুরি সেবা হিসেবে চালু করার আগে নির্ভরযোগ্য Backend, Notification Delivery এবং স্থানীয় জরুরি সংস্থার তথ্য যাচাই করতে হবে।
-M. Privacy & Cyber Security
-Secure Authentication
-Email Verification
-Password Reset
-Passkey / WebAuthn
-Device Session Management
-Account Recovery
-Two-Factor Authentication
-Privacy Settings
-Block & Report
-Data Export
-Account Deletion
-Suspicious Login Monitoring
-Secure Database Rules
-ফিঙ্গারপ্রিন্টের কাঁচা তথ্য AYNA BOOK সংগ্রহ বা সংরক্ষণ করবে না। ফোনের নিজস্ব Biometric Authentication ব্যবহার করে Passkey যাচাই করা হবে।
-৪. ডিজাইন ও ব্যবহারকারীর অভিজ্ঞতা (UI/UX Design)
-AYNA BOOK 24K GOLD DESIGN SYSTEM
-প্রধান ডিজাইন হবে Premium Black & 24K Gold Theme।
-Welcome Page
-Shiny 24K Gold Background
-AYNA BOOK White 3D Logo
-Large Welcome Text
-CONNECT • CREATE • SHARE • PROTECT
-LOGIN Button
-REGISTER Button
-Fingerprint / Passkey Entry
-Attractive Introduction
-Dashboard
-Black Background
-Raised 3D Gold Buttons
-White Embossed Text
-Premium Feature Cards
-Organized Navigation
-Clean Information Layout
-Button Design
-Gold Metallic Gradient
-3D Raised Appearance
-White or Dark Readable Text
-Rounded Corners
-Smooth Hover Effects
-Touch-Friendly Controls
-Approximately 50×50 px icon controls
-Profile Design
-Square Profile Image
-100×100 px Registration Preview
-Image Crop Tool
-User Information
-Profile Privacy
-Cover Photo
-Responsive Design
-Android Mobile
-iPhone
-Tablet
-Desktop
-Laptop
-Large Screens
-মোবাইলে দুই-কলামের Feature Grid ব্যবহার করা হবে যেখানে স্ক্রিনের প্রস্থ যথেষ্ট থাকবে; ছোট স্ক্রিনে প্রয়োজনে এক কলামে নামবে।
-Accessibility
-Readable Font
-High Contrast
-Keyboard Navigation
-Screen Reader Labels
-Clear Error Messages
-Touch-Friendly Controls
-Language Selection
-৫. সফটওয়্যার ও প্রযুক্তিগত অবকাঠামো (Technology Infrastructure)
-প্রযুক্তি
-ব্যবহার
-HTML5
-Application Structure
-CSS3
-Design & Responsive Layout
-JavaScript ES Modules
-Application Logic
-Firebase Authentication
-User Accounts
-Cloud Firestore
-Social Data
-Firebase Storage
-Image & Media Storage
-Firebase Realtime Database
-Realtime Features
-GitHub
-Source Code Management
-GitHub Pages
-Static Web Hosting
-WebAuthn
-Passkey Authentication
-WebRTC
-Audio & Video Communication
-PWA
-Installable Web Application
-Service Worker
-Offline Caching
-AI Backend API
-AI Services
-Maps API
-Navigation
-Weather APIs
-Weather Information
-এই প্রযুক্তিগুলো প্রকল্পের লক্ষ্য অনুযায়ী প্রস্তাবিত। সবগুলো এখনই বাস্তবায়িত বা সক্রিয় নয়।
-৬. সম্পূর্ণ ফাইল ও ফোল্ডার অবকাঠামো (Recommended File Architecture)
-ayna-book/
+Project Structure, Module Map & README
+Project: AYNA BOOK
+Tagline: My World. My Story.
+Platform: Responsive Web App / PWA
+Theme: Black + 24K Gold
+Backend: Firebase Authentication, Cloud Firestore, Cloud Storage, Cloud Functions
+Status: Project architecture and integration plan. A folder or module listed below is a planned location unless its source file has been added and tested.
+1. Project Goals
+AYNA BOOK is planned as a modular social platform with:
+Account registration, login, logout and profile management
+Home feed, posts, reactions, comments and sharing
+Friends, requests, followers and member discovery
+Stories, photos, videos and media management
+Private messaging and notifications
+Video browsing and playlists
+AI assistant integration through a secure backend
+Accessibility, voice navigation and responsive mobile layout
+PWA installation and offline shell support
+Firebase-based data and authentication
+2. Complete Recommended Folder Structure
+AYNA-BOOK/
 │
-├── index.html
-├── styles.css
-├── app.js
-├── firebase.js
-├── firebase-config.js
-├── manifest.json
-├── service-worker.js
-├── offline.js
 ├── README.md
 ├── LICENSE
+├── .gitignore
+├── .env.example
+├── package.json
+├── package-lock.json
+├── vite.config.js
+├── firebase.json
+├── firestore.indexes.json
+├── firestore.rules
+├── storage.rules
+├── database.rules.json
 │
-├── assets/
+├── index.html
+├── manifest.webmanifest
+├── service-worker.js
+│
+├── public/
+│   ├── favicon.ico
+│   ├── robots.txt
+│   ├── icons/
+│   │   ├── ayna-book-192.png
+│   │   ├── ayna-book-512.png
+│   │   └── maskable-512.png
 │   ├── images/
-│   │   ├── logo.png
-│   │   ├── default-profile.png
-│   │   ├── welcome-background.jpg
-│   │   └── icons/
-│   │       ├── icon-192.png
-│   │       └── icon-512.png
-│   │
-│   ├── fonts/
-│   └── sounds/
+│   │   ├── logo/
+│   │   ├── avatars/
+│   │   └── backgrounds/
+│   └── fonts/
 │
-├── css/
-│   ├── themes.css
-│   ├── responsive.css
-│   ├── components.css
-│   ├── animations.css
-│   └── accessibility.css
-│
-├── js/
+├── src/
 │   ├── app.js
-│   ├── navigation.js
-│   ├── auth.js
-│   ├── register.js
-│   ├── login.js
-│   ├── profile.js
-│   ├── feed.js
-│   ├── posts.js
-│   ├── comments.js
-│   ├── likes.js
-│   ├── notifications.js
-│   ├── messaging.js
-│   ├── calls.js
-│   ├── groups.js
-│   ├── ai-assistant.js
-│   ├── ai-translation.js
-│   ├── language.js
-│   ├── education.js
-│   ├── marketplace.js
-│   ├── radio-tv.js
-│   ├── global-alert.js
-│   ├── gps.js
-│   ├── compass.js
-│   ├── satellite.js
-│   ├── weather.js
-│   ├── emergency.js
-│   ├── security.js
-│   ├── passkey.js
-│   ├── privacy.js
-│   ├── upload.js
-│   └── settings.js
-│
-├── pages/
-│   ├── profile.html
-│   ├── messenger.html
-│   ├── discover.html
-│   ├── education.html
-│   ├── marketplace.html
-│   ├── radio-tv.html
-│   ├── global-alert.html
-│   ├── navigation.html
-│   ├── security.html
-│   └── settings.html
-│
-├── backend/
-│   ├── api/
-│   ├── authentication/
-│   ├── passkey/
+│   ├── main.js
+│   ├── config/
+│   │   ├── firebase.js
+│   │   ├── app-config.js
+│   │   └── feature-flags.js
+│   │
+│   ├── styles/
+│   │   ├── main.css
+│   │   ├── reset.css
+│   │   ├── variables.css
+│   │   ├── gold-theme.css
+│   │   ├── layout.css
+│   │   ├── components.css
+│   │   ├── responsive.css
+│   │   ├── accessibility.css
+│   │   └── animations.css
+│   │
+│   ├── router/
+│   │   ├── router.js
+│   │   ├── routes.js
+│   │   └── route-guard.js
+│   │
+│   ├── auth/
+│   │   ├── auth-service.js
+│   │   ├── register.js
+│   │   ├── login.js
+│   │   ├── logout.js
+│   │   ├── password-reset.js
+│   │   ├── email-verification.js
+│   │   └── auth-state.js
+│   │
+│   ├── pages/
+│   │   ├── home/
+│   │   │   ├── home-page.js
+│   │   │   └── feed-view.js
+│   │   ├── member/
+│   │   │   ├── member-page.js
+│   │   │   └── profile-edit.js
+│   │   ├── friends/
+│   │   │   └── friends-page.js
+│   │   ├── messages/
+│   │   │   └── messages-page.js
+│   │   ├── video/
+│   │   │   └── video-page.js
+│   │   ├── ai-assistant/
+│   │   │   └── ai-page.js
+│   │   ├── notifications/
+│   │   │   └── notifications-page.js
+│   │   └── settings/
+│   │       └── settings-page.js
+│   │
+│   ├── components/
+│   │   ├── header.js
+│   │   ├── navigation.js
+│   │   ├── sidebar.js
+│   │   ├── bottom-nav.js
+│   │   ├── modal.js
+│   │   ├── dialog.js
+│   │   ├── toast.js
+│   │   ├── loader.js
+│   │   ├── avatar.js
+│   │   ├── post-card.js
+│   │   └── media-viewer.js
+│   │
+│   ├── engines/
+│   │   ├── media-engine.js
+│   │   ├── like-engine.js
+│   │   ├── comment-engine.js
+│   │   ├── friend-engine.js
+│   │   ├── story-engine.js
+│   │   ├── share-engine.js
+│   │   └── notification-engine.js
+│   │
+│   ├── features/
+│   │   ├── posts/
+│   │   │   ├── post-service.js
+│   │   │   ├── post-create.js
+│   │   │   ├── post-edit.js
+│   │   │   └── post-delete.js
+│   │   ├── chat/
+│   │   │   ├── chat-service.js
+│   │   │   ├── conversation-list.js
+│   │   │   └── message-composer.js
+│   │   ├── search/
+│   │   │   └── search-service.js
+│   │   ├── video/
+│   │   │   ├── video-player.js
+│   │   │   └── playlist-manager.js
+│   │   ├── gestures/
+│   │   │   └── gesture-navigation.js
+│   │   └── upload/
+│   │       └── upload-manager.js
+│   │
+│   ├── accessibility/
+│   │   ├── screen-reader.js
+│   │   ├── voice-navigation.js
+│   │   ├── font-control.js
+│   │   ├── contrast-control.js
+│   │   ├── keyboard-navigation.js
+│   │   └── eye-protection.js
+│   │
 │   ├── ai/
-│   ├── notifications/
-│   └── validation/
+│   │   ├── ai-client.js
+│   │   ├── ai-config.js
+│   │   └── prompt-builder.js
+│   │
+│   ├── services/
+│   │   ├── firestore-service.js
+│   │   ├── storage-service.js
+│   │   ├── analytics-service.js
+│   │   └── notification-service.js
+│   │
+│   └── utils/
+│       ├── dom.js
+│       ├── validators.js
+│       ├── formatters.js
+│       ├── dates.js
+│       ├── error-handler.js
+│       ├── logger.js
+│       └── constants.js
 │
-├── firebase/
-│   ├── firestore.rules
-│   ├── storage.rules
-│   ├── database.rules.json
-│   └── indexes.json
+├── functions/
+│   ├── package.json
+│   ├── index.js
+│   └── src/
+│       ├── ai-service.js
+│       ├── notification-functions.js
+│       ├── moderation.js
+│       └── validators.js
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── e2e/
+│   └── fixtures/
 │
 ├── docs/
-│   ├── PROJECT-OVERVIEW.md
-│   ├── ARCHITECTURE.md
-│   ├── SECURITY.md
-│   ├── FEATURES.md
-│   ├── API-DOCUMENTATION.md
-│   └── DEPLOYMENT.md
+│   ├── INSTALLATION-BN.md
+│   ├── FIREBASE-SETUP-BN.md
+│   ├── FIRESTORE-SCHEMA.md
+│   ├── MODULE-GUIDE-BN.md
+│   ├── SECURITY-BN.md
+│   ├── TEST-PLAN-BN.md
+│   └── CHANGELOG.md
 │
-└── tests/
-    ├── auth.test.js
-    ├── navigation.test.js
-    ├── posts.test.js
-    └── security.test.js
-স্থাপত্য সংক্রান্ত নিয়ম: একই JavaScript ফাইলের একাধিক কপি বা একই Firebase সার্ভিসের একাধিক Initialization রাখা যাবে না। index.html থেকে কোন ফাইল কীভাবে লোড হবে, তা একটি নির্দিষ্ট Entry Point দিয়ে নিয়ন্ত্রণ করতে হবে।
-৭. Firebase Database Structure
-প্রস্তাবিত Firestore Collections:
-users/
-  userId/
-    name
-    email
-    photoURL
-    bio
-    country
-    createdAt
-    privacy
-
-posts/
-  postId/
-    uid
-    authorName
-    text
-    imageUrl
-    videoUrl
-    likes
-    createdAt
-    visibility
-
-comments/
-  commentId/
-
-messages/
-  conversationId/
-    participants
-    createdAt
-
-conversations/
-  conversationId/
-    members
-    lastMessage
-    updatedAt
-
-notifications/
-  notificationId/
-
-groups/
-  groupId/
-
-marketplace/
-  productId/
-
-globalAlerts/
-  alertId/
-
-reports/
-  reportId/
-ব্যক্তিগত বার্তার জন্য শুধু Firestore Rules যথেষ্ট নয়; প্রকৃত End-to-End Encryption প্রয়োজন হলে আলাদা Cryptographic Design বাস্তবায়ন করতে হবে।
-৮. নিরাপত্তা অবকাঠামো (Security Architecture)
-Firebase Authentication
-Email Verification
-Strong Password Policy
-WebAuthn Passkey
-Firebase Security Rules
-Storage Access Rules
-HTTPS
-Input Validation
-XSS Protection
-Rate Limiting
-Abuse Prevention
-Secure Session Management
-Data Minimization
-Account Recovery
-Privacy & Consent Management
-Secure API Gateway
-Backup & Recovery
-Security Monitoring
-Firebase-এর Public Web Configuration-কে Secret Key হিসেবে গণ্য করা যাবে না। কিন্তু Database Rules, API Restrictions এবং Backend Credentials অবশ্যই সঠিকভাবে সুরক্ষিত রাখতে হবে।
-৯. Low-Data & Offline Technology
-AYNA BOOK-এর একটি গুরুত্বপূর্ণ লক্ষ্য হলো সীমিত ইন্টারনেট ব্যবহারকারীদের জন্য সেবা সহজলভ্য করা।
-সম্ভাব্য সুবিধা:
-Low-Data Mode
-Image Compression
-Lazy Loading
-Optimized JavaScript
-Offline Cached Pages
-Text-First Mode
-Reduced Animation
-Background Sync যেখানে সমর্থিত
-Progressive Web App
-Connection Status
-Retry Mechanism
-তবে ইন্টারনেট ছাড়া Firebase-এর Online Authentication, Cloud Messaging বা Live Updates নিশ্চিতভাবে কাজ করবে না। Offline Mode-এ শুধু অনুমোদিত Cached Content ও Local Draft ব্যবহার করা হবে।
-১০. Performance & Scalability
-Modular Code Architecture
-Lazy Loading
-Pagination
-Database Indexing
-CDN-Based Assets
-Image Optimization
-Caching
-API Rate Limits
-Monitoring
-Error Logging
-Automated Testing
-Backup Strategy
-ব্যবহারকারীর সংখ্যা বাড়লে Hosting, Database, Storage, API এবং Backend-এর Capacity পরিকল্পিতভাবে বাড়াতে হবে।
-১১. Development Roadmap
-Phase 1 — Foundation
-Responsive Welcome Page
-Registration & Login
-Firebase Integration
-User Profile
-Basic Dashboard
-Basic Security Rules
-Phase 2 — Social Platform
-News Feed
-Posts
-Image Upload
-Like & Comment
-Friends & Followers
+└── scripts/
+    ├── validate-config.js
+    ├── check-module-imports.js
+    └── build-check.js
+3. Eight Main App Areas
+No.
+Area
+Main responsibilities
+1
+Home
+Feed, create post, reactions, comments, share
+2
+Member
+Registration, login, profile, account settings
+3
+Friends
+Search members, friend requests, connections
+4
+Messages
+Private conversations and message history
+5
+Video
+Video feed, player, playlists
+6
+AI Assistant
+AI chat through a protected backend
+7
 Notifications
-Phase 3 — Communication
-Messenger
-Group Chat
-AI Translation
-Voice & Video Calling
-Phase 4 — Intelligence
-AYNA AI
-Smart Search
-Education
-Language Services
-Document Assistance
-Phase 5 — Global Services
-Marketplace
-Radio & TV
-Global Alerts
-Weather
-GPS & Compass
-Satellite Data Integration
-Phase 6 — Security & Advanced Technology
-Passkey Authentication
-End-to-End Encryption
-Emergency SOS
-Device Management
-Advanced Privacy
-Security Monitoring
-Phase 7 — Global Expansion
-Multilingual Expansion
-Regional Infrastructure
-International Partnerships
-Accessibility Improvements
-Performance Optimization
-১২. Business & Sustainability Model
-AYNA BOOK-এর দীর্ঘমেয়াদি পরিচালনার জন্য সম্ভাব্য আয়ের উৎস:
-Optional Premium Membership
-Business Services
-Marketplace Service Fees
-Verified Business Accounts
-Enterprise Services
-Educational Partnerships
-Responsible Advertising
-Optional Cloud Storage Plans
-ব্যবহারকারীর ব্যক্তিগত তথ্য বিক্রি করে আয় করা হবে না—এটি প্রকল্পের একটি গুরুত্বপূর্ণ Privacy Commitment হওয়া উচিত।
-১৩. সামাজিক ও মানবিক প্রভাব
-AYNA BOOK-এর লক্ষ্য শুধু ডিজিটাল যোগাযোগ নয়; এটি মানুষের জ্ঞান, সচেতনতা, নিরাপত্তা এবং সহযোগিতার সুযোগ বাড়াতে কাজ করবে।
-বিশেষ গুরুত্ব পাবে:
-গ্রামীণ ও প্রত্যন্ত এলাকার মানুষ
-সীমিত ইন্টারনেট ব্যবহারকারী
-বহুভাষিক জনগোষ্ঠী
-শিক্ষার্থী ও তরুণ সমাজ
-ক্ষুদ্র উদ্যোক্তা
-দুর্যোগপ্রবণ এলাকার মানুষ
-মানবিক সহায়তা কার্যক্রম
-১৪. প্রকল্পের মূল পরিচয়
-AYNA BOOK — More Than Social Media
-এটি একটি দীর্ঘমেয়াদি Global Digital Ecosystem Initiative, যেখানে মানুষ নিজের পরিচয় তৈরি করবে, জ্ঞান ভাগ করবে, যোগাযোগ করবে, ব্যবসা করবে এবং প্রয়োজনীয় তথ্য ও নিরাপত্তা সেবা পাবে।
-MY WORLD. MY STORY. MY AYNA BOOK.
-CONNECT • CREATE • SHARE • PROTECT
-Project Owner: Mohammed Mahbub Alam
-Location: Ukhiya, Cox’s Bazar, Bangladesh
-Official Repository: https://github.com/ayna-book/ayna--book
-AYNA BOOK — Technology for People. Connection for Everyone.
+Friend, message and post alerts
+8
+Settings
+Privacy, security, theme, accessibility
+4. Seven Social Engines
+Engine
+Responsibility
+Suggested data
+Media
+Upload and display images/videos
+media
+Like
+Add/remove reactions
+likes
+Comment
+Create, edit and delete comments
+comments
+Friend
+Requests and connections
+friendRequests, friends
+Story
+Time-limited stories
+stories
+Share
+Share posts and track references
+shares
+Notification
+In-app alerts
+notifications
+These are module boundaries. Each engine must be connected to the app, Firebase rules and UI before it can be considered operational.
+5. Firebase Data Model (proposed)
+Firestore
+├── users/{uid}
+├── posts/{postId}
+│   └── comments/{commentId}
+├── likes/{likeId}
+├── friendRequests/{requestId}
+├── friendships/{friendshipId}
+├── conversations/{conversationId}
+│   └── messages/{messageId}
+├── stories/{storyId}
+├── shares/{shareId}
+└── notifications/{notificationId}
+
+Firebase Storage
+├── avatars/{uid}/
+├── post-media/{uid}/
+├── story-media/{uid}/
+└── chat-media/{conversationId}/
+This is a proposed schema, not a claim that these collections already exist. Keep private messages and user data protected with tested Security Rules.
+6. Installation and Run
+Install Node.js LTS.
+Open the project folder in a terminal.
+Run npm install.
+Copy .env.example to .env and enter the public Firebase Web App configuration values.
+Enable Email/Password in Firebase Authentication.
+Create Firestore and Storage, then deploy reviewed Security Rules.
+Run npm run dev for local development.
+Run npm run build before deployment.
+Example package.json scripts:
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
+Use versions compatible with the installed Node.js environment and verify them before production deployment.
+7. Firebase Configuration
+src/config/firebase.js should initialize Firebase exactly once and export the app, Auth, Firestore and Storage instances.
+Never place Firebase Admin credentials, service-account JSON, private keys, or AI provider secret keys in browser JavaScript. Browser Firebase Web App configuration is not an Admin secret, but API restrictions and Firebase Security Rules are still required.
+Example .env.example:
+VITE_FIREBASE_API_KEY=replace_with_web_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your-project-id
+VITE_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=replace_with_sender_id
+VITE_FIREBASE_APP_ID=replace_with_app_id
+8. Design and Interaction Standards
+Main palette: near-black background, 24K gold accents, readable white text.
+Icon buttons: target size 40 × 40 px or larger.
+Touch targets: keep comfortable spacing on mobile.
+Responsive layout: phone, tablet and desktop.
+Navigation: visible navigation plus optional swipe gestures.
+Accessibility: keyboard support, visible focus, screen-reader labels, contrast and adjustable text.
+Confirm destructive actions such as deleting a post or account.
+Show loading, empty, success and error states for every network action.
+9. Security Checklist
+[ ]
+Enable only required Firebase Authentication providers.
+[ ]
+Add the real deployment domain to Authorized domains.
+[ ]
+Use Firestore Rules that validate ownership and field types.
+[ ]
+Use Storage Rules that validate authentication, ownership, file size and content type.
+[ ]
+Never trust a user ID supplied by the browser without checking request.auth.uid.
+[ ]
+Keep AI provider keys on a trusted server/Cloud Function.
+[ ]
+Add rate limits and abuse protection for public actions.
+[ ]
+Test rules with the Firebase Emulator Suite before production.
+[ ]
+Do not publish private user data or message contents in public collections.
+10. Testing Checklist
+[ ]
+Registration with valid and invalid inputs
+[ ]
+Login, logout and auth-state restoration
+[ ]
+Password reset and email verification
+[ ]
+Unauthorized users cannot create or delete another user's posts
+[ ]
+Feed ordering and empty state
+[ ]
+Upload validation and media permissions
+[ ]
+Friend request lifecycle
+[ ]
+Private chat access boundaries
+[ ]
+Notification delivery and read state
+[ ]
+Mobile responsive layout
+[ ]
+Keyboard and screen-reader navigation
+[ ]
+Offline and network-failure handling
+[ ]
+Production build and deployment smoke test
+11. Existing AYNA-Related Library Items Found
+The following are file names found in the user's Library by AYNA-related name matching. This is a name-based inventory, not a source-code audit. ZIP archives may contain additional internal files; inspect/extract each archive before merging it into the project. Keep originals as backups until duplicates and versions are reconciled.
+Project archives and code packages
+ayna-book-complete-code.zip
+ayna-book-firebase-starter.zip
+AYNA-BOOK-functional-starter.zip
+ayna-book-index-and-style-complete.zip
+ayna-book-social-features-starter.zip
+AYNA-BOOK-README-AUDIT.zip
+ayna-humanity-core-engine-0.1.0.zip
+ayna-social-engines-1-to-7.zip
+AYNA_APP_MVP.zip
+AYNA_BOOK_Android_Web_Starter.zip
+AYNA_BOOK_corrected_files.zip
+AYNA_BOOK_Flutter_Foundation.zip
+AYNA_BOOK_Full_Phone_App_V1.zip
+AYNA_BOOK_Phone_Web_V1.zip
+AYNA_BOOK_Global_Social_Media_Prototype.zip
+AYNA_BOOK_Starter_MVP.zip
+AYNA_BOOK_Starter_Prototype.zip
+AYNA_BOOK_Strong_Netlify_Starter.zip
+AYNA_BOOK_V1_1.zip
+AYNA_BOOK_V1_Prototype.zip
+AYNA_BOOK_starter_files.zip
+AYNA_BOOK_GitHub_Icons.zip
+AYNA_BOOK_Borderless_Logo.zip
+AYNA_BOOK_Official_Logo.zip
+AYNA_BOOK_Rounded_90_Degree_Logo.zip
+AYNA_BOOK_icons_final.zip
+AYNA_BOOK_icons_named.zip
+HTML, JavaScript, CSS, rules and audit documents
+ayna-book-index-starter.html
+ayna-book-world-tv-index.html
+core-engine.js
+ayna-ui-patch.css
+ayna-ui-patch(1).css
+firebase-realtime-database-rules-snippet.json
+AYNA-BOOK-static-audit.txt
+AYNA-BOOK-static-audit(1).txt
+README-AYNA-BOOK-AUDIT.md
+SETUP-AND-FIREBASE-RULES.txt
+ayna-book-backup.json
+AYNA_BOOK_Project_File_Inventory_and_Design.pdf
+Icons and images
+ayna-book-192.png
+ayna-book-512.png
+ayna-book-icon-192.png
+ayna-book-profile-photo-500kb.jpg
+AYNA BOOK Beach Sunset Feed.png
+AYNA BOOK Global Dashboard.png
+AYNA BOOK Gold Dashboard UI.png
+Ayna Book Gold Logo.png
+AYNA BOOK Navy Gold App Interface.png
+AYNA BOOK Navy Gold App Interface(1).png
+AYNA BOOK Navy Gold Dashboard.png
+AYNA BOOK Navy Gold Dashboard(1).png
+Ayna Book Navy-Gold Dashboard.png
+Ayna Book Navy-Gold Social Dashboard.png
+AYNA BOOK Neon Social App Showcase.png
+AYNA Book Social Dashboard.png
+AYNA BOOK Social Media Dashboard.png
+AYNA Social App Promotional Showcase.png
+AYNA Social App Showcase.png
+AYNA Social Mirror Brand Identity Board.png
+Ayna Book Golden Star Emblem.png
+Glossy Ayna Book Emblem.png
+Navy and Gold Ayna Book Dashboard.png
+Neon AYNA BOOK Brand Introduction Poster.png
+Vivid Blue and Gold Ayna Book Emblem.png
+Inventory note: The Library name search returned the items listed above. Names alone cannot establish whether files are current, duplicate, complete, or integrated. Verify archive contents and source versions before choosing a canonical copy.
+12. Recommended Integration Order
+Reconcile existing HTML, CSS, JavaScript and ZIP archive versions.
+Choose one canonical index.html and one application entry point.
+Configure Firebase once and verify registration/login.
+Add profile and home feed.
+Integrate post, media, like and comment modules.
+Integrate friends and stories.
+Integrate private messages and notifications.
+Add video and playlists.
+Add AI through a protected backend.
+Add accessibility, PWA, tests and production security review.
+13. Definition of Done
+A module is complete only when:
+Its source file exists in the stated path.
+It is imported by the app/router.
+Its UI controls are connected to real actions.
+Firebase rules permit only intended access.
+Success, empty, loading and failure states work.
+Tests pass on desktop and mobile.
+No placeholder configuration or secret remains.
+README maintenance rule: Update this file whenever a source file is added, renamed, removed, or integrated. Mark each module as PLANNED, IMPLEMENTED, or TESTED; do not mark it tested without an actual test result.
