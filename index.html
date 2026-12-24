@@ -1,383 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#050505">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10101a">
+  <meta name="description" content="AYNA BOOK — Connect, share and communicate.">
   <title>AYNA BOOK</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
-    :root {
-      --bg:#050505;
-      --glass:rgba(10,10,13,.96);
-      --surface:#0f0f13;
-      --surface-2:#17171d;
-      --gold:#d4af37;
-      --gold-hi:#fff0b3;
-      --gold-lo:#7d5807;
-      --text:#ffffff;
-      --muted:#b7b7c2;
-      --border:rgba(212,175,55,.48);
-      --eye:none;
-      --font-scale:1;
-    }
-    body[data-theme="light"] {
-      --bg:#f4f1ea; --glass:rgba(255,255,255,.96); --surface:#ffffff; --surface-2:#f1eee6;
-      --text:#111114; --muted:#4b4b55;
-    }
-    body[data-eye="true"] { --eye:sepia(.28) contrast(.94) brightness(.96); }
-    body[data-high-contrast="true"] { --surface:#000000; --surface-2:#0b0b0b; --border:#ffe680; }
-
-    * { box-sizing:border-box; }
-    html,body {
-      margin:0; padding:0; background:var(--bg); color:var(--text);
-      font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;
-      font-size:calc(16px * var(--font-scale));
-      filter:var(--eye);
-    }
-    body { padding-bottom:92px; overflow-x:hidden; }
-    button,input,textarea,select { font:inherit; }
-    button { cursor:pointer; }
-    :focus-visible { outline:3px solid var(--gold-hi); outline-offset:2px; }
-
-    /* HEADER: Pure 4 '=' Dashes (NO button box) + Full 1-Line 3D AYNA BOOK */
-    .ayna-header {
-      position:sticky; top:0; left:0; width:100%; z-index:200;
-      display:flex; align-items:center; gap:10px;
-      padding:10px 12px; min-height:84px;
-      background:var(--glass); backdrop-filter:blur(18px);
-      border-bottom:1px solid var(--border);
-      box-shadow:0 12px 30px rgba(0,0,0,.88);
-    }
-    .hdr-4-dashes { display:flex; align-items:center; gap:6px; flex-shrink:0; }
-    .dash-trigger {
-      width:24px; height:44px; padding:0; border:none; background:transparent;
-      display:flex; flex-direction:column; justify-content:center; gap:5px;
-      box-shadow:0 6px 12px rgba(0,0,0,.85);
-    }
-    .dash-trigger span {
-      display:block; width:100%; height:3.5px; border-radius:999px;
-      background:#ffffff;
-      box-shadow:0 2px 0 #595959, 0 0 10px rgba(255,255,255,.45);
-    }
-    .dash-trigger:active { transform:translateY(3px); }
-
-    .ayna-3d-brand {
-      margin:0; padding:0; border:none; background:transparent;
-      color:#ffffff; font-weight:950;
-      font-size:clamp(22px,6.4vw,46px); letter-spacing:1.6px; line-height:1;
-      white-space:nowrap; flex:1; min-width:0; text-align:left;
-      transform:perspective(360px) translateZ(48px) translateY(-4px) rotateX(14deg);
-      text-shadow:
-        0 1px 0 #f2f2f2, 0 3px 0 #cfcfcf, 0 5px 0 #a3a3a3,
-        0 8px 0 #6e6e6e, 0 11px 0 #3a3a3a, 0 18px 26px rgba(0,0,0,1);
-    }
-
-    /* 50x50 24K Gold Plate Buttons with Black Raised Text */
-    .gold-50-3d {
-      width:50px; height:50px; padding:2px; border-radius:13px; flex-shrink:0;
-      border:1px solid var(--gold-hi);
-      background:linear-gradient(180deg,var(--gold-hi),var(--gold) 52%,var(--gold-lo));
-      color:#060606; font-weight:950; font-size:11px; line-height:1.05;
-      display:inline-grid; place-items:center; text-align:center;
-      box-shadow:0 7px 0 #432d02, 0 14px 24px rgba(0,0,0,.85);
-    }
-    .gold-btn, .sec-btn, .dots-btn {
-      min-height:50px; padding:8px 14px; border-radius:13px;
-      border:1px solid var(--gold-hi);
-      background:linear-gradient(180deg,var(--gold-hi),var(--gold) 52%,var(--gold-lo));
-      color:#060606; font-weight:950;
-      box-shadow:0 7px 0 #432d02, 0 14px 22px rgba(0,0,0,.78);
-    }
-    .dots-btn { width:50px; height:50px; padding:0; font-size:20px; }
-    .gold-50-3d:active, .gold-btn:active, .sec-btn:active, .dots-btn:active { transform:translateY(4px); }
-
-    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:260; display:none; }
-    .backdrop.open { display:block; }
-    .drawer {
-      position:fixed; top:0; left:0; bottom:0; width:min(380px,92vw); z-index:280;
-      background:linear-gradient(160deg,#16161b,#070709);
-      border-right:1px solid var(--border); padding:14px; overflow-y:auto;
-      transform:translateX(-100%); transition:transform .24s ease;
-    }
-    .drawer.open { transform:translateX(0); }
-
-    .shell { width:min(920px,100%); margin:0 auto; overflow:hidden; }
-    .track { display:flex; width:800%; transition:transform .25s cubic-bezier(.22,.8,.36,1); will-change:transform; }
-    .page { width:12.5%; flex-shrink:0; padding:12px; }
-    .card {
-      background:var(--surface); border:1px solid var(--border); border-radius:16px;
-      padding:14px; margin-bottom:12px; box-shadow:0 12px 26px rgba(0,0,0,.55);
-    }
-    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
-    .field {
-      width:100%; padding:10px 12px; margin:6px 0 10px; border-radius:10px;
-      border:1px solid rgba(212,175,55,.38); background:var(--surface-2); color:var(--text);
-    }
-    .muted { color:var(--muted); font-size:12px; }
-    .hidden { display:none !important; }
-
-    .post-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; position:relative; }
-    .dots-menu {
-      position:absolute; right:0; top:56px; z-index:90; min-width:230px;
-      background:#121216; border:1px solid var(--gold); border-radius:12px; padding:6px;
-      box-shadow:0 14px 30px rgba(0,0,0,.92);
-    }
-    .dots-menu button {
-      display:block; width:100%; text-align:left; padding:9px 11px; border-radius:8px;
-      border:none; background:transparent; color:#fff; font-weight:700;
-    }
-    .dots-menu button:hover { background:rgba(212,175,55,.24); color:var(--gold-hi); }
-
-    .media-row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
-    .media-frame { width:100%; max-height:460px; border-radius:12px; background:#000; margin:6px 0; object-fit:contain; }
-    .react-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-    .react-pill {
-      min-width:50px; height:50px; padding:0 10px; border-radius:13px; border:1px solid var(--gold-hi);
-      background:linear-gradient(180deg,var(--gold-hi),var(--gold) 52%,var(--gold-lo));
-      color:#060606; font-size:12px; font-weight:950; box-shadow:0 5px 0 #432d02;
-    }
-    .action-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
-    .comment-box { margin-top:10px; padding-top:10px; border-top:1px solid rgba(212,175,55,.28); }
-    .comment-item { font-size:13px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,.06); }
-
-    .bottom-nav {
-      position:fixed; left:0; right:0; bottom:0; z-index:200;
-      display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:6px;
-      background:var(--glass); backdrop-filter:blur(14px); border-top:1px solid var(--border);
-    }
-    .b-btn {
-      min-height:50px; padding:4px 2px; border-radius:12px; border:1px solid var(--gold-hi);
-      background:linear-gradient(180deg,var(--gold-hi),var(--gold) 52%,var(--gold-lo));
-      color:#060606; font-size:10px; font-weight:950; opacity:.82; box-shadow:0 4px 0 #432d02;
-    }
-    .b-btn.active { opacity:1; transform:translateY(-2px); }
-
-    .toast {
-      position:fixed; right:14px; bottom:84px; z-index:400;
-      background:linear-gradient(180deg,var(--gold-hi),var(--gold)); color:#060606; font-weight:950;
-      border:1px solid #fff; padding:10px 14px; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,.85);
-    }
-    .caption-box {
-      position:fixed; left:12px; right:12px; bottom:84px; z-index:220;
-      background:rgba(0,0,0,.95); color:#fff; border:2px solid var(--gold);
-      border-radius:12px; padding:8px 12px; text-align:center; font-size:15px;
-    }
+    :root{--bg:#0c0d14;--panel:#151722;--panel2:#1d2030;--text:#f7f7fb;--muted:#aeb2c2;--gold:#e3bd55;--gold2:#a77b1e;--line:#343447;--danger:#ff6878;--ok:#64d6a2;--radius:18px;--shadow:0 12px 32px #0006}
+    body.light{--bg:#f3f4f8;--panel:#fff;--panel2:#f0f1f6;--text:#171824;--muted:#64697b;--line:#dfe1e9;--shadow:0 8px 24px #20243a12}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Noto Sans Bengali",sans-serif;padding-bottom:88px}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e3bd5580;outline-offset:2px}
+    .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+    .brand{border:0;background:none;color:var(--text);font-weight:950;letter-spacing:1.5px;font-size:24px;text-shadow:0 2px 0 var(--gold2);padding:4px 0}
+    .top-spacer{flex:1}.icon-btn,.btn{border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:var(--panel2);color:var(--text)}
+    .btn.primary{background:linear-gradient(135deg,var(--gold),#b88a2b);border-color:var(--gold);color:#17130a;font-weight:800}
+    .btn.danger{color:var(--danger)}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .layout{width:min(1120px,100%);margin:auto;padding:18px 14px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+    aside.sidebar{align-self:start;position:sticky;top:82px}.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .panel{padding:14px}.navlist{display:grid;gap:6px}.navitem{width:100%;text-align:left;padding:11px 12px;border:0;border-radius:12px;background:transparent;color:var(--text);font-weight:650}
+    .navitem.active,.navitem:hover{background:var(--panel2);color:var(--gold)}.side-title{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.08em;margin:6px 8px}
+    main{min-width:0}.page{display:none}.page.active{display:block}.card{padding:17px;margin-bottom:14px}.card h2,.card h3{margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+    .field{width:100%;padding:11px 12px;margin:5px 0 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text)}
+    textarea.field{resize:vertical;min-height:95px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .post{padding:16px;margin-bottom:13px;background:var(--panel);border:1px solid var(--line);border-radius:17px}.post-head{display:flex;gap:10px;align-items:center}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-weight:800;color:var(--gold);flex:none}
+    .post-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}.post-media{width:100%;max-height:460px;object-fit:contain;border-radius:13px;background:#000;margin:8px 0}.post-actions{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+    .post-actions button{border:0;background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 12px}.post-actions button.liked{color:var(--gold)}
+    .comment{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.hidden{display:none!important}.status{padding:9px 12px;border-radius:10px;background:var(--panel2);color:var(--muted);margin:8px 0}.status.error{color:var(--danger)}.status.success{color:var(--ok)}
+    .bottom{display:none;position:fixed;z-index:35;bottom:0;left:0;right:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);grid-template-columns:repeat(5,1fr);gap:3px}
+    .bottom button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:7px 2px;border-radius:9px}.bottom button.active{background:var(--panel2);color:var(--gold)}
+    .modal-back{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:flex-end;justify-content:center}.modal-back.open{display:flex}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px}
+    .menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu-grid button{text-align:left}
+    .profile-cover{height:120px;border-radius:14px;background:linear-gradient(130deg,#26203b,#9a762e);margin-bottom:-35px}.profile-avatar{position:relative;margin-left:18px;border:4px solid var(--panel);width:76px;height:76px}
+    .empty{text-align:center;padding:25px;color:var(--muted)}.badge{font-size:11px;color:var(--gold);border:1px solid var(--gold2);padding:2px 7px;border-radius:20px}
+    @media(max-width:760px){.layout{display:block;padding:12px}.sidebar{display:none}.bottom{display:grid}.top{padding:10px 13px}.brand{font-size:21px}.grid{grid-template-columns:1fr}.card{padding:14px}}
   </style>
 </head>
-<body data-theme="dark" data-eye="false" data-high-contrast="false">
-
-  <!-- HEADER: ONLY 4 Pure '=' Dashes + Full 1-Line 3D AYNA BOOK -->
-  <header class="ayna-header" role="banner">
-    <div class="hdr-4-dashes" aria-label="4 Firebase Dash Controls">
-      <button class="dash-trigger" type="button" data-dash="auth" aria-label="Firebase Auth & Profile"><span></span><span></span><span></span><span></span></button>
-      <button class="dash-trigger" type="button" data-dash="db" aria-label="Firebase RTDB & Feed"><span></span><span></span><span></span><span></span></button>
-      <button class="dash-trigger" type="button" data-dash="storage" aria-label="Firebase Storage & Media"><span></span><span></span><span></span><span></span></button>
-      <button class="dash-trigger" type="button" data-dash="ai" aria-label="AI & Accessibility"><span></span><span></span><span></span><span></span></button>
-    </div>
-    <button class="ayna-3d-brand" type="button" id="brandHomeBtn">AYNA BOOK</button>
+<body>
+  <header class="top">
+    <button class="icon-btn" id="menuBtn" aria-label="মেনু খুলুন">☰</button>
+    <button class="brand" id="homeBrand" aria-label="AYNA BOOK হোম">AYNA BOOK</button>
+    <span class="top-spacer"></span>
+    <button class="icon-btn" id="searchBtn" aria-label="খুঁজুন">⌕</button>
+    <button class="icon-btn" id="noticeBtn" aria-label="নোটিফিকেশন">♧</button>
+    <button class="icon-btn" id="accountBtn" aria-label="অ্যাকাউন্ট">◉</button>
   </header>
 
-  <div class="backdrop" id="backdrop"></div>
-  <aside class="drawer" id="drawer" aria-label="Firebase & Settings Panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong id="drawerTitle" style="color:var(--gold-hi);">AYNA BOOK</strong>
-      <button class="gold-50-3d" type="button" id="closeDrawerBtn">✕</button>
-    </div>
-    <div id="drawerBody"></div>
-  </aside>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="side-title">AYNA BOOK MENU</div>
+        <nav class="navlist" id="sideNav">
+          <button class="navitem active" data-page="feed">⌂ হোম ও নিউজফিড</button>
+          <button class="navitem" data-page="profile">◉ আমার প্রোফাইল</button>
+          <button class="navitem" data-page="friends">♧ বন্ধু ও গ্রুপ</button>
+          <button class="navitem" data-page="messages">✉ মেসেঞ্জার</button>
+          <button class="navitem" data-page="media">▶ ভিডিও ও মিডিয়া</button>
+          <button class="navitem" data-page="notifications">♢ নোটিফিকেশন</button>
+          <button class="navitem" data-page="ai">✦ AI সহকারী</button>
+          <button class="navitem" data-page="settings">⚙ অ্যাপ সেটিংস</button>
+        </nav>
+        <div class="status" id="authStatus">সংযোগ হচ্ছে...</div>
+        <button class="btn primary" id="sidebarLoginBtn">লগইন / রেজিস্টার</button>
+      </div>
+    </aside>
 
-  <main class="shell" id="swipeShell">
-    <div class="track" id="swipeTrack">
-
-      <!-- 1. HOME & FEED -->
-      <section class="page" data-page="0" data-name="HOME & FEED">
+    <main>
+      <section class="page active" id="page-feed">
         <div class="card">
-          <div class="post-head">
-            <h3 style="margin:0 0 8px;color:var(--gold-hi);">Firebase Post + AI</h3>
-            <span class="muted" id="editBadge"></span>
+          <div class="row"><div class="avatar" id="composerAvatar">A</div><div class="grow"><strong id="composerName">AYNA BOOK কমিউনিটি</strong><div class="muted">আপনার ভাবনা সবার সঙ্গে শেয়ার করুন</div></div></div>
+          <textarea class="field" id="postText" placeholder="আপনার মনের কথা লিখুন..."></textarea>
+          <div class="grid">
+            <input class="field" id="postImage" type="file" accept="image/*" aria-label="ছবি যোগ করুন">
+            <input class="field" id="postVideo" type="file" accept="video/*" aria-label="ভিডিও যোগ করুন">
           </div>
-          <textarea class="field" id="postInput" rows="3" placeholder="নতুন পোস্ট লিখুন..."></textarea>
-
-          <div class="media-row">
-            <input class="field" id="postImageUrl" style="margin:0;flex:1;min-width:160px;" placeholder="ছবি URL (Firebase/HTTPS)">
-            <input class="field" id="postAudioUrl" style="margin:0;flex:1;min-width:160px;" placeholder="অডিও URL (MP3/M3U)">
-            <input class="field" id="postVideoUrl" style="margin:0;flex:1;min-width:160px;" placeholder="ভিডিও / লাইভ URL (MP4/M3U8)">
-          </div>
-
-          <div class="media-row">
-            <button class="gold-btn" type="button" id="pickImageBtn" data-ai-feature="image">ছবি • AI</button>
-            <input type="file" id="imageFileInput" accept="image/*" class="hidden">
-            <button class="gold-btn" type="button" id="pickAudioBtn" data-ai-feature="audio">অডিও • AI</button>
-            <input type="file" id="audioFileInput" accept="audio/*" class="hidden">
-            <button class="gold-btn" type="button" id="pickVideoBtn" data-ai-feature="video">ভিডিও • AI</button>
-            <input type="file" id="videoFileInput" accept="video/*" class="hidden">
-            <button class="gold-btn" type="button" id="startLiveCamBtn" data-ai-feature="live">লাইভ • AI</button>
-            <button class="gold-btn" type="button" id="stopLiveCamBtn" data-ai-feature="stop-live">বন্ধ • AI</button>
-          </div>
-
-          <video id="livePreviewVideo" autoplay playsinline muted controls class="hidden media-frame"></video>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="gold-btn" type="button" id="publishPostBtn" data-ai-feature="publish">Publish • AI</button>
-            <button class="sec-btn" type="button" id="cancelEditBtn" style="display:none;">বাতিল</button>
-            <button class="sec-btn" type="button" id="aiDraftBtn" data-ai-feature="draft">AI Assist</button>
-            <button class="sec-btn" type="button" id="voicePostBtn" data-ai-feature="voice">Voice • AI</button>
-          </div>
-          <div class="muted" id="uploadStatus" style="margin-top:6px;"></div>
+          <div class="row"><button class="btn primary" id="publishPost">পোস্ট প্রকাশ</button><button class="btn" id="clearPost">মুছুন</button><span class="muted" id="uploadState"></span></div>
         </div>
-        <div id="feedList" aria-live="polite"></div>
+        <div class="card"><div class="row"><h2 class="grow">নিউজফিড</h2><button class="btn" id="refreshFeed">রিফ্রেশ</button></div><div id="feedList"><div class="empty">পোস্ট লোড হচ্ছে...</div></div></div>
       </section>
 
-      <!-- 2. PROFILE -->
-      <section class="page" data-page="1" data-name="PROFILE">
+      <section class="page" id="page-profile">
         <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">Profile + AI</h3>
-          <div class="grid-2">
-            <input class="field" id="profName" placeholder="Display Name">
-            <input class="field" id="profBio" placeholder="Bio">
-            <input class="field" id="profPhotoUrl" placeholder="Profile Photo URL">
-            <input class="field" id="profCoverUrl" placeholder="Cover Photo URL">
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="gold-btn" type="button" id="saveProfileBtn" data-ai-feature="profile-save">Save • AI</button>
-            <button class="sec-btn" type="button" id="aiProfileBtn" data-ai-feature="profile-bio">AI Bio</button>
-          </div>
-          <div class="muted" id="profMeta" style="margin-top:8px;"></div>
+          <div class="profile-cover" id="profileCover"></div><img class="avatar profile-avatar" id="profileAvatar" alt="প্রোফাইল ছবি">
+          <h2 id="profileHeading">আমার প্রোফাইল</h2><p class="muted" id="profileEmail">লগইন করলে প্রোফাইল দেখা যাবে</p>
+          <label>নাম<input class="field" id="profileName" maxlength="60" placeholder="আপনার নাম"></label>
+          <label>নিজের পরিচিতি<textarea class="field" id="profileBio" maxlength="300" placeholder="আপনার সম্পর্কে লিখুন"></textarea></label>
+          <label>প্রোফাইল ছবির URL<input class="field" id="profilePhoto" type="url" placeholder="https://..."></label>
+          <label>কভার ছবির URL<input class="field" id="profileCoverUrl" type="url" placeholder="https://..."></label>
+          <button class="btn primary" id="saveProfile">প্রোফাইল সংরক্ষণ</button>
+          <div class="muted" id="profileMessage"></div>
         </div>
       </section>
 
-      <!-- 3. FRIENDS & GROUPS -->
-      <section class="page" data-page="2" data-name="FRIENDS & GROUPS">
-        <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">Friend Request & Groups + AI</h3>
-          <div class="grid-2">
-            <form id="friendReqForm" style="display:flex;gap:6px;">
-              <input class="field" id="friendUidInp" style="margin:0;" placeholder="Friend UID / Email" required>
-              <button class="gold-50-3d" type="submit" data-ai-feature="friend">Add AI</button>
-            </form>
-            <form id="groupForm" style="display:flex;gap:6px;">
-              <input class="field" id="groupNameInp" style="margin:0;" placeholder="New Group Name" required>
-              <button class="gold-50-3d" type="submit" data-ai-feature="group">Grp AI</button>
-            </form>
-          </div>
+      <section class="page" id="page-friends">
+        <div class="card"><h2>বন্ধু ও গ্রুপ</h2>
+          <form id="friendForm"><label>বন্ধুর ইমেইল<input class="field" id="friendEmail" type="email" required placeholder="friend@example.com"></label><button class="btn primary">বন্ধুত্বের অনুরোধ পাঠান</button></form>
+          <div id="friendList" class="status">বন্ধুদের তালিকা লগইনের পর দেখা যাবে।</div>
         </div>
-        <div class="grid-2">
-          <div class="card"><strong>Friends</strong><div id="friendsList" class="muted"></div></div>
-          <div class="card"><strong>Groups</strong><div id="groupsList" class="muted"></div></div>
+        <div class="card"><h3>নতুন গ্রুপ তৈরি</h3><form id="groupForm"><input class="field" id="groupName" maxlength="70" required placeholder="গ্রুপের নাম"><textarea class="field" id="groupDescription" placeholder="গ্রুপের বিবরণ"></textarea><button class="btn primary">গ্রুপ তৈরি করুন</button></form><div id="groupList"></div></div>
+      </section>
+
+      <section class="page" id="page-messages">
+        <div class="card"><h2>মেসেঞ্জার</h2><p class="muted">নিরাপত্তার জন্য বার্তা কেবল নির্দিষ্ট কথোপকথনের সদস্যদের পড়ার অনুমতি দিন—Firestore Rules সেট করুন।</p>
+          <label>কথোপকথনের ID<input class="field" id="chatId" placeholder="যেমন: friend-uid-1"></label>
+          <div id="messageList" class="status" style="min-height:170px;max-height:340px;overflow:auto">কথোপকথন নির্বাচন করুন।</div>
+          <form id="messageForm" class="row"><input class="field grow" id="messageText" required maxlength="2000" placeholder="বার্তা লিখুন"><button class="btn primary">পাঠান</button></form>
         </div>
       </section>
 
-      <!-- 4. MESSENGER -->
-      <section class="page" data-page="3" data-name="MESSENGER">
-        <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">Messenger + AI</h3>
-          <div id="messagesList" class="card" style="background:var(--surface-2);max-height:280px;overflow-y:auto;"></div>
-          <form id="msgForm" style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input class="field" id="msgTextInp" style="margin:0;flex:1;" placeholder="Message..." required>
-            <input class="field" id="msgFileUrlInp" style="margin:0;max-width:220px;" placeholder="Image/File URL">
-            <button class="gold-50-3d" type="submit" data-ai-feature="msg-send">Send AI</button>
-            <button class="gold-50-3d" type="button" id="aiMsgBtn" data-ai-feature="msg-reply">AI</button>
-          </form>
+      <section class="page" id="page-media">
+        <div class="card"><h2>ভিডিও ও মিডিয়া</h2><form id="mediaForm"><input class="field" id="mediaTitle" required placeholder="মিডিয়ার শিরোনাম"><input class="field" id="mediaUrl" type="url" required placeholder="অনুমোদিত HTTPS মিডিয়া URL"><select class="field" id="mediaType"><option value="video">ভিডিও</option><option value="audio">অডিও</option><option value="link">লিংক</option></select><button class="btn primary">মিডিয়া যোগ করুন</button></form><div id="mediaList"></div></div>
+      </section>
+
+      <section class="page" id="page-notifications">
+        <div class="card"><h2>নোটিফিকেশন</h2><div id="notificationList" class="empty">লগইন করলে নোটিফিকেশন দেখা যাবে।</div></div>
+      </section>
+
+      <section class="page" id="page-ai">
+        <div class="card"><h2>AI সহকারী <span class="badge">ঐচ্ছিক API</span></h2>
+          <p class="muted">AI চালাতে আপনার নিজস্ব নিরাপদ backend endpoint দিন। API key কখনো index.html বা app.js-এ রাখবেন না।</p>
+          <label>AI Endpoint<input class="field" id="aiEndpoint" type="url" placeholder="https://your-server.example/api/ai"></label>
+          <textarea class="field" id="aiPrompt" placeholder="আপনার প্রশ্ন লিখুন..."></textarea><button class="btn primary" id="runAI">AI-কে জিজ্ঞাসা করুন</button><pre class="status" id="aiResult" style="white-space:pre-wrap"></pre>
+          <button class="btn" id="draftAI">পোস্টের খসড়া উন্নত করুন</button>
         </div>
       </section>
 
-      <!-- 5. VIDEO, REELS, RADIO & TV -->
-      <section class="page" data-page="4" data-name="VIDEO & REELS">
-        <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">Reels, Video, Radio, TV & M3U8 + AI</h3>
-          <form id="mediaForm" class="grid-2">
-            <input class="field" id="mediaTitleInp" placeholder="Title" required>
-            <input class="field" id="mediaUrlInp" placeholder="MP4 / M3U8 / M3U / MP3 URL" required>
-            <button class="gold-btn" type="submit" data-ai-feature="media-pub">Publish Media • AI</button>
-          </form>
-          <video id="mainVideoPlayer" controls playsinline class="media-frame"></video>
-          <audio id="mainAudioPlayer" controls style="width:100%;margin-top:8px;"></audio>
-          <div id="mediaList" style="margin-top:10px;"></div>
+      <section class="page" id="page-settings">
+        <div class="card"><h2>অ্যাপ সেটিংস</h2>
+          <div class="row"><label class="grow">থিম<select class="field" id="themeSetting"><option value="dark">ডার্ক</option><option value="light">লাইট</option></select></label><label class="grow">ফন্ট সাইজ<select class="field" id="fontSetting"><option value="16px">সাধারণ</option><option value="18px">বড়</option><option value="20px">আরও বড়</option></select></label></div>
+          <label class="row"><input type="checkbox" id="reduceMotion"> অ্যানিমেশন কমিয়ে দিন</label>
+          <label class="row"><input type="checkbox" id="highContrast"> উচ্চ কনট্রাস্ট</label>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <h3>স্মার্ট প্রোফাইল সেটিংস</h3><p class="muted">প্রোফাইলের নাম, পরিচিতি ও ছবি সম্পাদনা করতে প্রোফাইল পেজ ব্যবহার করুন।</p>
+          <button class="btn" data-go="profile">প্রোফাইল খুলুন</button>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <h3>অ্যাকাউন্ট ও নিরাপত্তা</h3><div id="settingsAuth" class="muted">লগইন করা নেই।</div>
+          <div class="row"><button class="btn primary" id="openAuth">লগইন / রেজিস্টার</button><button class="btn danger" id="logoutBtn">লগআউট</button></div>
         </div>
       </section>
+    </main>
+  </div>
 
-      <!-- 6. AI ASSISTANT -->
-      <section class="page" data-page="5" data-name="AI ASSISTANT">
-        <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">AI Assistant</h3>
-          <input class="field" id="aiEndpointInp" placeholder="AI Endpoint URL (optional)">
-          <textarea class="field" id="aiPromptInp" rows="3" placeholder="Ask AI anything..."></textarea>
-          <button class="gold-btn" type="button" id="aiRunBtn" data-ai-feature="ai-run">Run AI</button>
-          <pre id="aiOutput" class="card" style="background:var(--surface-2);white-space:pre-wrap;margin-top:10px;"></pre>
-        </div>
-      </section>
-
-      <!-- 7. NOTIFICATIONS -->
-      <section class="page" data-page="6" data-name="NOTIFICATIONS">
-        <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">Notifications + AI</h3>
-          <div id="notifList" class="muted"></div>
-        </div>
-      </section>
-
-      <!-- 8. SETTINGS, AUTH & DISABILITY ACCESSIBILITY -->
-      <section class="page" data-page="7" data-name="SETTINGS & SECURITY">
-        <div class="grid-2">
-          <div class="card">
-            <h3 style="margin:0 0 8px;color:var(--gold-hi);">Register + AI</h3>
-            <form id="regForm">
-              <input class="field" id="regName" placeholder="Full Name" required>
-              <input class="field" id="regEmail" type="email" placeholder="Email" required>
-              <input class="field" id="regPass" type="password" minlength="6" placeholder="Password" required>
-              <button class="gold-btn" type="submit" data-ai-feature="register">Register • AI</button>
-            </form>
-          </div>
-          <div class="card">
-            <h3 style="margin:0 0 8px;color:var(--gold-hi);">Login / Reset + AI</h3>
-            <form id="loginForm">
-              <input class="field" id="loginEmail" type="email" placeholder="Email" required>
-              <input class="field" id="loginPass" type="password" placeholder="Password" required>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="gold-btn" type="submit" data-ai-feature="login">Login • AI</button>
-                <button class="sec-btn" type="button" id="resetPassBtn" data-ai-feature="reset">Reset • AI</button>
-                <button class="sec-btn" type="button" id="logoutBtn" data-ai-feature="logout">Logout • AI</button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">অন্ধ, বধির ও প্রতিবন্ধী প্রযুক্তি + AI</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="gold-50-3d" type="button" id="ttsBtn" data-ai-feature="tts">TTS AI</button>
-            <button class="gold-50-3d" type="button" id="captionBtn" data-ai-feature="stt">STT AI</button>
-            <button class="gold-50-3d" type="button" id="voiceNavBtn" data-ai-feature="cmd">Cmd AI</button>
-            <button class="gold-50-3d" type="button" id="hapticBtn" data-ai-feature="vib">Vib AI</button>
-            <button class="gold-50-3d" type="button" id="contrastBtn" data-ai-feature="hc">HC AI</button>
-            <button class="gold-50-3d" type="button" id="fontPlusBtn" data-ai-feature="font">A+ AI</button>
-            <button class="gold-50-3d" type="button" id="themeToggleBtn" data-ai-feature="theme">Thm AI</button>
-            <button class="gold-50-3d" type="button" id="eyeToggleBtn" data-ai-feature="eye">Eye AI</button>
-          </div>
-          <form id="reportForm" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-            <input class="field" id="reportTargetInp" style="margin:0;flex:1;" placeholder="Report User/Post ID" required>
-            <input class="field" id="reportReasonInp" style="margin:0;flex:1;" placeholder="Reason" required>
-            <button class="gold-btn" type="submit" data-ai-feature="report">Report • AI</button>
-          </form>
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <div class="caption-box hidden" id="captionBox" role="status" aria-live="polite"></div>
-  <div class="toast hidden" id="toastBox"></div>
-
-  <nav class="bottom-nav" aria-label="8 Pages">
-    <button class="b-btn active" data-page="0" data-ai-feature="nav-feed">Feed AI</button>
-    <button class="b-btn" data-page="1" data-ai-feature="nav-profile">Prof AI</button>
-    <button class="b-btn" data-page="2" data-ai-feature="nav-groups">Grp AI</button>
-    <button class="b-btn" data-page="3" data-ai-feature="nav-chat">Chat AI</button>
-    <button class="b-btn" data-page="4" data-ai-feature="nav-media">Med AI</button>
-    <button class="b-btn" data-page="5" data-ai-feature="nav-ai">AI</button>
-    <button class="b-btn" data-page="6" data-ai-feature="nav-alerts">Alt AI</button>
-    <button class="b-btn" data-page="7" data-ai-feature="nav-auth">Auth AI</button>
+  <nav class="bottom" id="bottomNav">
+    <button class="active" data-page="feed">⌂<br>ফিড</button><button data-page="friends">♧<br>বন্ধু</button><button data-page="messages">✉<br>চ্যাট</button><button data-page="media">▶<br>মিডিয়া</button><button data-page="settings">⚙<br>সেটিংস</button>
   </nav>
+
+  <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-label="অ্যাকাউন্ট ও মেনু">
+    <div class="modal"><div class="row"><h2 class="grow" id="modalTitle">AYNA BOOK</h2><button class="icon-btn" id="closeModal">✕</button></div>
+      <div id="modalContent">
+        <div class="menu-grid" id="quickMenu">
+          <button class="btn" data-go="feed">⌂ নিউজফিড</button><button class="btn" data-go="profile">◉ প্রোফাইল</button><button class="btn" data-go="friends">♧ বন্ধু ও গ্রুপ</button><button class="btn" data-go="messages">✉ মেসেঞ্জার</button><button class="btn" data-go="media">▶ ভিডিও ও মিডিয়া</button><button class="btn" data-go="notifications">♢ নোটিফিকেশন</button><button class="btn" data-go="ai">✦ AI সহকারী</button><button class="btn" data-go="settings">⚙ অ্যাপ সেটিংস</button>
+        </div>
+        <div id="authPanel" class="hidden"><h3>রেজিস্ট্রেশন / লগইন</h3><input class="field" id="authName" placeholder="আপনার নাম (রেজিস্ট্রেশনে)"><input class="field" id="authEmail" type="email" placeholder="ইমেইল"><input class="field" id="authPassword" type="password" minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><div class="row"><button class="btn primary" id="registerBtn">রেজিস্টার</button><button class="btn" id="loginBtn">লগইন</button><button class="btn" id="resetBtn">পাসওয়ার্ড রিসেট</button></div><div class="status" id="authMessage"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="status hidden" id="toast" role="status" style="position:fixed;bottom:95px;left:50%;transform:translateX(-50%);z-index:80;max-width:90vw"></div>
 
   <script type="module" src="./app.js"></script>
 </body>
