@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>AYNA BOOK</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
     :root {
       --bg:#050505;
-      --glass:rgba(10,10,13,.92);
+      --glass:rgba(10,10,13,.94);
       --surface:#0f0f13;
       --surface-2:#17171d;
       --gold:#d4af37;
@@ -16,11 +17,11 @@
       --gold-lo:#7d5807;
       --text:#ffffff;
       --muted:#b7b7c2;
-      --border:rgba(212,175,55,.46);
+      --border:rgba(212,175,55,.48);
       --eye:none;
     }
     body[data-theme="light"] {
-      --bg:#f4f1ea; --glass:rgba(255,255,255,.94); --surface:#ffffff; --surface-2:#f1eee6;
+      --bg:#f4f1ea; --glass:rgba(255,255,255,.95); --surface:#ffffff; --surface-2:#f1eee6;
       --text:#111114; --muted:#4b4b55;
     }
     body[data-eye="true"] { --eye:sepia(.28) contrast(.94) brightness(.96); }
@@ -32,53 +33,51 @@
     button { cursor:pointer; }
     :focus-visible { outline:3px solid var(--gold-hi); outline-offset:2px; }
 
-    /* STRICT HEADER: 4 Menu Bars (4-line bars) + 3D AYNA BOOK + 500x500 Diamond */
+    /* HEADER: ONLY 4 '=' Menu Bars + Max Detached 3D AYNA BOOK + 500x500 Diamond */
     .ayna-header {
       position:sticky; top:0; left:0; width:100%; z-index:200;
-      display:flex; align-items:center; justify-content:space-between; gap:12px;
-      padding:8px 14px; min-height:78px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:8px 12px; min-height:82px;
       background:var(--glass); backdrop-filter:blur(18px);
       border-bottom:1px solid var(--border);
-      box-shadow:0 8px 26px rgba(0,0,0,.72);
+      box-shadow:0 10px 28px rgba(0,0,0,.78);
     }
-    .hdr-left { display:flex; align-items:center; gap:14px; min-width:0; flex:1; }
-    .hdr-4-bars { display:grid; grid-template-columns:repeat(2,42px); gap:5px; flex-shrink:0; }
+    .hdr-left { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }
+    .hdr-4-bars { display:grid; grid-template-columns:repeat(2,38px); gap:4px; flex-shrink:0; }
 
     .hdr-bar-btn {
-      width:42px; height:28px; padding:0 7px; border-radius:8px;
+      width:38px; height:26px; padding:0 6px; border-radius:7px;
       border:1px solid var(--gold-hi);
       background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));
       display:flex; flex-direction:column; justify-content:center; gap:3px;
       box-shadow:0 3px 0 #4d3503, 0 6px 12px rgba(0,0,0,.6);
     }
-    .hdr-bar-btn span {
-      display:block; width:100%; height:2px; border-radius:2px;
-      background:#070707;
-    }
+    .hdr-bar-btn span { display:block; width:100%; height:2px; border-radius:2px; background:#070707; }
     .hdr-bar-btn:active { transform:translateY(2px); }
 
-    /* Detached / Elevated 3D White Typography */
+    /* Maximum Detached 3D White AYNA BOOK */
     .ayna-3d-brand {
       margin:0; padding:0; border:none; background:transparent;
       color:#ffffff; font-weight:950;
-      font-size:clamp(20px,5.2vw,34px); letter-spacing:2px;
+      font-size:clamp(24px,6.8vw,44px); letter-spacing:2.4px; line-height:1.05;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-      transform:perspective(500px) translateZ(26px) translateY(-2px) rotateX(9deg);
+      transform:perspective(420px) translateZ(38px) translateY(-4px) rotateX(12deg);
       text-shadow:
-        0 1px 0 #e5e5e5,
-        0 2px 0 #cccccc,
-        0 3px 0 #b0b0b0,
-        0 4px 0 #8d8d8d,
-        0 5px 0 #666666,
-        0 7px 0 #3f3f3f,
-        0 13px 18px rgba(0,0,0,.95),
-        0 0 22px rgba(255,255,255,.32);
+        0 1px 0 #ececec,
+        0 2px 0 #d4d4d4,
+        0 3px 0 #bababa,
+        0 4px 0 #9d9d9d,
+        0 6px 0 #7a7a7a,
+        0 8px 0 #525252,
+        0 11px 0 #2b2b2b,
+        0 18px 24px rgba(0,0,0,.98),
+        0 0 28px rgba(255,255,255,.45);
     }
 
-    /* 500x500 source-proportioned Diamond Plate */
+    /* 500x500 Diamond Logo Plate */
     .diamond-logo-frame {
       position:relative; flex-shrink:0;
-      width:clamp(48px,11.5vw,64px); height:clamp(48px,11.5vw,64px);
+      width:clamp(50px,12vw,66px); height:clamp(50px,12vw,66px);
       aspect-ratio:500 / 500;
       transform:rotate(45deg) scale(.84);
       border:1.5px solid var(--gold-hi); border-radius:10px;
@@ -92,16 +91,17 @@
       transform:translate(-50%,-50%) rotate(-45deg); object-fit:cover;
     }
 
-    /* 24K Gold Plate Buttons with Black Text */
-    .gold-btn, .sec-btn {
-      padding:9px 14px; border-radius:11px;
+    /* Gold Plate Buttons with Black Text */
+    .gold-btn, .sec-btn, .dots-btn {
+      padding:8px 13px; border-radius:11px;
       border:1px solid var(--gold-hi);
       background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));
       color:#070707; font-weight:900;
       box-shadow:0 4px 0 #4d3503, 0 8px 16px rgba(0,0,0,.55);
       text-shadow:0 1px 0 rgba(255,255,255,.45);
     }
-    .gold-btn:active, .sec-btn:active { transform:translateY(2px); }
+    .dots-btn { padding:4px 11px; font-size:18px; line-height:1.1; }
+    .gold-btn:active, .sec-btn:active, .dots-btn:active { transform:translateY(2px); }
 
     .backdrop { position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:260; display:none; }
     .backdrop.open { display:block; }
@@ -113,7 +113,7 @@
     }
     .drawer.open { transform:translateX(0); }
 
-    .shell { width:min(900px,100%); margin:0 auto; overflow:hidden; }
+    .shell { width:min(920px,100%); margin:0 auto; overflow:hidden; }
     .track { display:flex; width:800%; transition:transform .25s cubic-bezier(.22,.8,.36,1); will-change:transform; }
     .page { width:12.5%; flex-shrink:0; padding:12px; }
     .card {
@@ -128,15 +128,29 @@
     .muted { color:var(--muted); font-size:12px; }
     .hidden { display:none !important; }
 
+    .post-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; position:relative; }
+    .dots-menu {
+      position:absolute; right:0; top:38px; z-index:90; min-width:210px;
+      background:#121216; border:1px solid var(--gold); border-radius:12px; padding:6px;
+      box-shadow:0 12px 28px rgba(0,0,0,.88);
+    }
+    .dots-menu button {
+      display:block; width:100%; text-align:left; padding:8px 10px; border-radius:8px;
+      border:none; background:transparent; color:#fff; font-weight:700;
+    }
+    .dots-menu button:hover { background:rgba(212,175,55,.22); color:var(--gold-hi); }
+
     .media-row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+    .media-frame { width:100%; max-height:460px; border-radius:12px; background:#000; margin:6px 0; object-fit:contain; }
     .react-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
     .react-pill {
       padding:5px 10px; border-radius:999px; border:1px solid var(--gold-hi);
       background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));
       color:#070707; font-size:12px; font-weight:900;
     }
+    .action-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
     .comment-box { margin-top:10px; padding-top:10px; border-top:1px solid rgba(212,175,55,.25); }
-    .comment-item { font-size:13px; padding:4px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+    .comment-item { font-size:13px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,.06); }
 
     .bottom-nav {
       position:fixed; left:0; right:0; bottom:0; z-index:200;
@@ -164,22 +178,13 @@
 </head>
 <body data-theme="dark" data-eye="false">
 
-  <!-- STRICT HEADER: 4 Menu Bars (4 lines each) + 3D AYNA BOOK + 500x500 Diamond -->
   <header class="ayna-header" role="banner">
     <div class="hdr-left">
       <div class="hdr-4-bars" aria-label="4 Menu Bars">
-        <button class="hdr-bar-btn" type="button" data-menu="account" aria-label="Account & Profile">
-          <span></span><span></span><span></span><span></span>
-        </button>
-        <button class="hdr-bar-btn" type="button" data-menu="social" aria-label="Social Community">
-          <span></span><span></span><span></span><span></span>
-        </button>
-        <button class="hdr-bar-btn" type="button" data-menu="media" aria-label="Communication & Media">
-          <span></span><span></span><span></span><span></span>
-        </button>
-        <button class="hdr-bar-btn" type="button" data-menu="settings" aria-label="Settings & Security">
-          <span></span><span></span><span></span><span></span>
-        </button>
+        <button class="hdr-bar-btn" type="button" data-menu="account" aria-label="Account & Profile"><span></span><span></span><span></span><span></span></button>
+        <button class="hdr-bar-btn" type="button" data-menu="social" aria-label="Social Community"><span></span><span></span><span></span><span></span></button>
+        <button class="hdr-bar-btn" type="button" data-menu="media" aria-label="Communication & Media"><span></span><span></span><span></span><span></span></button>
+        <button class="hdr-bar-btn" type="button" data-menu="settings" aria-label="Settings & Security"><span></span><span></span><span></span><span></span></button>
       </div>
       <button class="ayna-3d-brand" type="button" id="brandHomeBtn">AYNA BOOK</button>
     </div>
@@ -204,15 +209,22 @@
       <!-- 1. HOME & FEED -->
       <section class="page" data-page="0" data-name="HOME & FEED">
         <div class="card">
-          <h3 style="margin:0 0 8px;color:var(--gold-hi);">Create Post</h3>
+          <div class="post-head">
+            <h3 style="margin:0 0 8px;color:var(--gold-hi);">Create Post (8K Ready)</h3>
+            <span class="muted" id="editBadge"></span>
+          </div>
+
           <textarea class="field" id="postInput" rows="3" placeholder="নতুন পোস্ট লিখুন..."></textarea>
 
           <div class="media-row">
-            <input class="field" id="postAudioUrl" style="margin:0;flex:1;min-width:170px;" placeholder="অডিও URL (MP3/M3U)">
-            <input class="field" id="postVideoUrl" style="margin:0;flex:1;min-width:170px;" placeholder="ভিডিও / লাইভ URL (MP4/M3U8)">
+            <input class="field" id="postImageUrl" style="margin:0;flex:1;min-width:160px;" placeholder="ছবি URL (JPG/PNG/WEBP)">
+            <input class="field" id="postAudioUrl" style="margin:0;flex:1;min-width:160px;" placeholder="অডিও URL (MP3/M3U)">
+            <input class="field" id="postVideoUrl" style="margin:0;flex:1;min-width:160px;" placeholder="ভিডিও / লাইভ URL (MP4/M3U8)">
           </div>
 
           <div class="media-row">
+            <button class="sec-btn" type="button" id="pickImageBtn">ছবি ফাইল</button>
+            <input type="file" id="imageFileInput" accept="image/*" class="hidden">
             <button class="sec-btn" type="button" id="pickAudioBtn">অডিও ফাইল</button>
             <input type="file" id="audioFileInput" accept="audio/*" class="hidden">
             <button class="sec-btn" type="button" id="pickVideoBtn">ভিডিও ফাইল</button>
@@ -221,13 +233,15 @@
             <button class="sec-btn" type="button" id="stopLiveCamBtn">লাইভ বন্ধ</button>
           </div>
 
-          <video id="livePreviewVideo" autoplay playsinline muted controls class="hidden" style="width:100%;max-height:240px;border-radius:12px;background:#000;margin-bottom:8px;"></video>
+          <video id="livePreviewVideo" autoplay playsinline muted controls class="hidden media-frame"></video>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="gold-btn" type="button" id="publishPostBtn">Publish</button>
+            <button class="sec-btn" type="button" id="cancelEditBtn" style="display:none;">বাতিল</button>
             <button class="sec-btn" type="button" id="aiDraftBtn">AI Assist</button>
             <button class="sec-btn" type="button" id="voicePostBtn">Voice</button>
           </div>
+          <div class="muted" id="uploadStatus" style="margin-top:6px;"></div>
         </div>
 
         <div id="feedList" aria-live="polite"></div>
@@ -291,7 +305,7 @@
             <input class="field" id="mediaUrlInp" placeholder="MP4 / M3U8 / M3U / MP3 URL" required>
             <button class="gold-btn" type="submit">Publish Media</button>
           </form>
-          <video id="mainVideoPlayer" controls playsinline style="width:100%;margin-top:10px;border-radius:12px;background:#000;"></video>
+          <video id="mainVideoPlayer" controls playsinline class="media-frame"></video>
           <audio id="mainAudioPlayer" controls style="width:100%;margin-top:8px;"></audio>
           <div id="mediaList" style="margin-top:10px;"></div>
         </div>
