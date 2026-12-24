@@ -11,7 +11,7 @@ import {
   getFirestore, doc, setDoc, getDoc, serverTimestamp as fsTs
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import {
-  getStorage, ref as sRef, uploadBytesResumable, getDownloadURL
+  getStorage, ref as sRef, uploadBytes, getDownloadURL
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
 const firebaseConfig = {
@@ -30,19 +30,13 @@ try { getAnalytics(app); } catch {}
 const auth = getAuth(app);
 const db = getDatabase(app);
 const fs = getFirestore(app);
-const storage = getStorage(app);
+const storage = getStorage(app, `gs://${firebaseConfig.storageBucket}`);
 
 let currentUser = null;
 let pageIndex = 0;
 let editingPostId = null;
-
-let liveStream = null;
-let liveRecorder = null;
-let liveChunks = [];
-
-let latestComments = {};
-let latestReactions = {};
-let latestPosts = [];
+let liveStream = null, liveRecorder = null, liveChunks = [];
+let latestComments = {}, latestReactions = {}, latestPosts = [];
 let fontScale = 1;
 
 const $ = (id) => document.getElementById(id);
@@ -54,24 +48,14 @@ function vibrate(pattern = [25]) { if (navigator.vibrate) navigator.vibrate(patt
 function speak(text) {
   if (!("speechSynthesis" in window) || !text) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "bn-BD";
-  speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(text); u.lang = "bn-BD"; speechSynthesis.speak(u);
 }
 function toast(msg) {
-  const el = $("toastBox");
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
-  vibrate([20]);
-  speak(msg);
+  const el = $("toastBox"); el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+  vibrate([20]); speak(msg);
 }
-function showCaption(text) {
-  const box = $("captionBox");
-  box.textContent = text;
-  box.classList.remove("hidden");
-}
+function showCaption(text) { const box = $("captionBox"); box.textContent = text; box.classList.remove("hidden"); }
 
 function goPage(i) {
   pageIndex = Math.max(0, Math.min(7, i));
@@ -81,54 +65,73 @@ function goPage(i) {
 document.querySelectorAll(".b-btn").forEach((b) => b.addEventListener("click", () => goPage(Number(b.dataset.page))));
 $("brandHomeBtn").addEventListener("click", () => goPage(0));
 
-/* 4 White '=' Dash Panels: Profile + Max App Settings */
-const PANELS = {
-  profile: { title: "প্রোফাইল ও অ্যাকাউন্ট", page: 1, actions: [
-    ["প্রোফাইল পাতা", () => goPage(1)],
-    ["রেজিস্টার/লগইন", () => goPage(7)],
-    ["লগআউট", () => signOut(auth).then(() => toast("লগআউট সম্পন্ন"))]
+/* AI hook on EVERY feature button */
+async function callAI(prompt, feature) {
+  const endpoint = $("aiEndpointInp").value.trim() || localStorage.getItem("ayna_ai_ep") || "";
+  if (endpoint) {
+    localStorage.setItem("ayna_ai_ep", endpoint);
+    const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, feature }) });
+    const d = await r.json();
+    return d.reply || JSON.stringify(d, null, 2);
+  }
+  return `[AI:${feature}] ${prompt}`;
+}
+document.querySelectorAll("[data-ai-feature]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const f = btn.dataset.aiFeature;
+    if (currentUser) push(ref(db, `ai_telemetry/${currentUser.uid}`), { feature: f, at: serverTimestamp() }).catch(() => {});
+  }, { passive: true });
+});
+
+/* 4 Pure '=' Firebase Dashes */
+const DASH_PANELS = {
+  auth: { title: "Firebase Auth & Profile", rows: [
+    ["Auth Status", () => currentUser ? currentUser.email : "Signed Out"],
+    ["Open Profile", () => goPage(1)],
+    ["Open Auth", () => goPage(7)]
   ]},
-  display: { title: "ডিসপ্লে ও থিম", page: 0, actions: [
-    ["ডার্ক/লাইট", () => $("themeToggleBtn").click()],
-    ["আই-প্রোটেক্ট", () => $("eyeToggleBtn").click()],
-    ["হাই-কন্ট্রাস্ট", () => $("contrastBtn").click()],
-    ["ফন্ট বড় (A+)", () => $("fontPlusBtn").click()]
+  db: { title: "Firebase RTDB & Feed", rows: [
+    ["Database", () => firebaseConfig.databaseURL],
+    ["AI Feed Check", async () => toast(await callAI("Feed health check", "dash-db"))],
+    ["Go Feed", () => goPage(0)]
   ]},
-  security: { title: "প্রাইভেসি ও সিকিউরিটি", page: 7, actions: [
-    ["পাসওয়ার্ড রিসেট", () => $("resetPassBtn").click()],
-    ["রিপোর্ট পাতা", () => goPage(7)],
-    ["নোটিফিকেশন", () => goPage(6)]
+  storage: { title: "Firebase Storage & Media", rows: [
+    ["Bucket", () => firebaseConfig.storageBucket],
+    ["Open Media", () => goPage(4)]
   ]},
-  access: { title: "অ্যাপ ও অ্যাক্সেসিবিলিটি", page: 5, actions: [
-    ["TTS স্ক্রিন রিডার", () => $("ttsBtn").click()],
-    ["লাইভ ক্যাপশন", () => $("captionBtn").click()],
-    ["ভয়েস কমান্ড", () => $("voiceNavBtn").click()],
-    ["AI অ্যাসিস্ট্যান্ট", () => goPage(5)]
+  ai: { title: "AI & Accessibility", rows: [
+    ["TTS Read", () => $("ttsBtn").click()],
+    ["Live Caption", () => $("captionBtn").click()],
+    ["High Contrast", () => $("contrastBtn").click()],
+    ["Eye Protect", () => $("eyeToggleBtn").click()]
   ]}
 };
 
-function openDrawer(key) {
-  const p = PANELS[key] || PANELS.profile;
+function openDash(key) {
+  const p = DASH_PANELS[key] || DASH_PANELS.auth;
   $("drawerTitle").textContent = p.title;
-  $("drawerBody").innerHTML = p.actions.map(([lbl], idx) =>
-    `<button class="gold-btn" style="width:100%;margin-bottom:8px;" data-dact="${idx}" type="button">${esc(lbl)}</button>`
+  $("drawerBody").innerHTML = p.rows.map(([lbl, fn], i) =>
+    `<button class="gold-btn" style="width:100%;margin-bottom:8px;" data-drow="${i}" type="button">${esc(lbl)}</button>`
   ).join("");
-  $("drawerBody").querySelectorAll("[data-dact]").forEach((btn) => {
-    btn.onclick = () => { p.actions[Number(btn.dataset.dact)][1](); closeDrawer(); };
+  $("drawerBody").querySelectorAll("[data-drow]").forEach((b) => {
+    b.onclick = async () => {
+      const val = await p.rows[Number(b.dataset.drow)][1]();
+      if (typeof val === "string") toast(val);
+      closeDash();
+    };
   });
   $("drawer").classList.add("open"); $("backdrop").classList.add("open");
 }
-function closeDrawer() { $("drawer").classList.remove("open"); $("backdrop").classList.remove("open"); }
-document.querySelectorAll(".hdr-bar-btn").forEach((b) => b.addEventListener("click", () => openDrawer(b.dataset.panel)));
-$("closeDrawerBtn").addEventListener("click", closeDrawer);
-$("backdrop").addEventListener("click", closeDrawer);
+function closeDash() { $("drawer").classList.remove("open"); $("backdrop").classList.remove("open"); }
+document.querySelectorAll(".dash-trigger").forEach((b) => b.addEventListener("click", () => openDash(b.dataset.dash)));
+$("closeDrawerBtn").addEventListener("click", closeDash);
+$("backdrop").addEventListener("click", closeDash);
 
-/* Fast Horizontal Swipe */
+/* Swipe */
 let tx = 0, ty = 0;
 $("swipeShell").addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
 $("swipeShell").addEventListener("touchend", (e) => {
-  const dx = e.changedTouches[0].clientX - tx;
-  const dy = e.changedTouches[0].clientY - ty;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
   if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) goPage(dx < 0 ? pageIndex + 1 : pageIndex - 1);
 }, { passive: true });
 
@@ -137,29 +140,23 @@ function needAuth() {
   return true;
 }
 
-/* Direct Firebase Storage Upload */
-function uploadToFirebaseStorage(file, folder, targetInputId) {
+/* Direct Firebase Storage upload with uploadBytes + clear error details */
+async function uploadToFirebaseStorage(file, folder, targetInputId) {
   if (!needAuth() || !file) return;
-  const path = `${folder}/${currentUser.uid}/${Date.now()}_${file.name}`;
-  const task = uploadBytesResumable(sRef(storage, path), file);
-  $("uploadStatus").textContent = "Firebase Storage-এ আপলোড হচ্ছে... 0%";
-
-  task.on("state_changed",
-    (snap) => {
-      const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-      $("uploadStatus").textContent = `Firebase Storage-এ আপলোড হচ্ছে... ${pct}%`;
-    },
-    (err) => {
-      $("uploadStatus").textContent = `আপলোড ব্যর্থ: ${err.message}`;
-      toast(`Storage ত্রুটি: ${err.message}`);
-    },
-    async () => {
-      const url = await getDownloadURL(task.snapshot.ref);
-      $(targetInputId).value = url;
-      $("uploadStatus").textContent = "Firebase Storage URL প্রস্তুত — Publish চাপুন।";
-      toast("Firebase-এ আপলোড সম্পন্ন");
-    }
-  );
+  try {
+    $("uploadStatus").textContent = "Firebase Storage-এ আপলোড হচ্ছে...";
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const r = sRef(storage, `${folder}/${currentUser.uid}/${Date.now()}_${safeName}`);
+    const snap = await uploadBytes(r, file, { contentType: file.type || "application/octet-stream" });
+    const url = await getDownloadURL(snap.ref);
+    $(targetInputId).value = url;
+    $("uploadStatus").textContent = "Firebase Storage URL প্রস্তুত।";
+    toast("Firebase-এ আপলোড সম্পন্ন");
+  } catch (err) {
+    const code = err?.code || "storage/error";
+    $("uploadStatus").textContent = `আপলোড ব্যর্থ (${code}): Storage Rules/CORS চেক করুন বা সরাসরি HTTPS URL দিন।`;
+    toast(`Storage ত্রুটি: ${code}`);
+  }
 }
 
 $("pickImageBtn").onclick = () => $("imageFileInput").click();
@@ -169,13 +166,12 @@ $("imageFileInput").onchange = (e) => uploadToFirebaseStorage(e.target.files[0],
 $("audioFileInput").onchange = (e) => uploadToFirebaseStorage(e.target.files[0], "post_audio", "postAudioUrl");
 $("videoFileInput").onchange = (e) => uploadToFirebaseStorage(e.target.files[0], "post_video", "postVideoUrl");
 
-/* Live Video -> Record -> Upload to Firebase Storage */
+/* Live Video */
 $("startLiveCamBtn").onclick = async () => {
   if (!needAuth()) return;
   try {
     liveStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
-    const v = $("livePreviewVideo");
-    v.srcObject = liveStream; v.classList.remove("hidden");
+    const v = $("livePreviewVideo"); v.srcObject = liveStream; v.classList.remove("hidden");
     liveChunks = [];
     if (window.MediaRecorder) {
       liveRecorder = new MediaRecorder(liveStream);
@@ -210,14 +206,11 @@ $("regForm").onsubmit = async (e) => {
 };
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault();
-  try {
-    await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
-    toast("লগইন সফল"); goPage(0);
-  } catch (err) { toast(err.message); }
+  try { await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value); toast("লগইন সফল"); goPage(0); }
+  catch (err) { toast(err.message); }
 };
 $("resetPassBtn").onclick = async () => {
-  const email = $("loginEmail").value.trim();
-  if (!email) return toast("ইমেইল দিন");
+  const email = $("loginEmail").value.trim(); if (!email) return toast("ইমেইল দিন");
   try { await sendPasswordResetEmail(auth, email); toast("রিসেট ইমেইল পাঠানো হয়েছে"); } catch (err) { toast(err.message); }
 };
 $("logoutBtn").onclick = async () => { await signOut(auth); toast("লগআউট সম্পন্ন"); };
@@ -225,11 +218,7 @@ $("logoutBtn").onclick = async () => { await signOut(auth); toast("লগআউ�
 /* Profile */
 $("saveProfileBtn").onclick = async () => {
   if (!needAuth()) return;
-  const payload = {
-    name: $("profName").value.trim(), bio: $("profBio").value.trim(),
-    photoURL: $("profPhotoUrl").value.trim(), coverURL: $("profCoverUrl").value.trim(),
-    updatedAt: serverTimestamp()
-  };
+  const payload = { name: $("profName").value.trim(), bio: $("profBio").value.trim(), photoURL: $("profPhotoUrl").value.trim(), coverURL: $("profCoverUrl").value.trim(), updatedAt: serverTimestamp() };
   await update(ref(db, `users/${currentUser.uid}`), payload);
   await setDoc(doc(fs, "users", currentUser.uid), payload, { merge: true });
   toast("প্রোফাইল সংরক্ষিত");
@@ -248,11 +237,9 @@ $("publishPostBtn").onclick = async () => {
   const text = $("postInput").value.trim(), imageUrl = $("postImageUrl").value.trim();
   const audioUrl = $("postAudioUrl").value.trim(), videoUrl = $("postVideoUrl").value.trim();
   if (!text && !imageUrl && !audioUrl && !videoUrl) return toast("লেখা বা Firebase মিডিয়া দিন");
-
   const payload = {
     uid: currentUser.uid, author: currentUser.displayName || currentUser.email,
-    text, imageUrl, audioUrl, videoUrl,
-    isLive: /live_videos|\.m3u8/i.test(videoUrl),
+    text, imageUrl, audioUrl, videoUrl, isLive: /live_videos|\.m3u8/i.test(videoUrl),
     edited: Boolean(editingPostId), updatedAt: serverTimestamp()
   };
   if (editingPostId) { await update(ref(db, `posts/${editingPostId}`), payload); toast("পোস্ট সংশোধিত"); }
@@ -276,10 +263,7 @@ function renderFeed() {
     return `
       <article class="card" data-post-id="${p.id}">
         <div class="post-head">
-          <div>
-            <strong>${esc(p.author || "Member")} ${p.isLive ? "• LIVE" : ""}</strong>
-            <div class="muted">${p.edited ? "সংশোধিত" : ""}</div>
-          </div>
+          <div><strong>${esc(p.author || "Member")} ${p.isLive ? "• LIVE" : ""}</strong><div class="muted">${p.edited ? "সংশোধিত" : ""}</div></div>
           <div style="position:relative;">
             <button class="dots-btn" type="button" data-dots="${p.id}" aria-label="পোস্ট মেনু">…</button>
             <div class="dots-menu hidden" id="menu_${p.id}">
@@ -294,9 +278,7 @@ function renderFeed() {
         ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="media-frame" loading="lazy">` : ""}
         ${p.audioUrl ? `<audio controls src="${esc(p.audioUrl)}" style="width:100%;margin:6px 0;"></audio>` : ""}
         ${p.videoUrl ? `<video controls playsinline class="media-frame" data-hls="${esc(p.videoUrl)}"></video>` : ""}
-        <div class="react-row">
-          ${emojis.map((em) => `<button class="react-pill" type="button" data-react="${p.id}" data-em="${em}">${em} ${rx[em] || 0}</button>`).join("")}
-        </div>
+        <div class="react-row">${emojis.map((em) => `<button class="react-pill" type="button" data-react="${p.id}" data-em="${em}">${em} ${rx[em] || 0}</button>`).join("")}</div>
         <div class="action-bar">
           <button class="sec-btn" type="button" data-like="${p.id}" data-c="${p.likes || 0}">Like (${p.likes || 0})</button>
           <button class="sec-btn" type="button" data-focus-cmt="${p.id}">Comment (${cmts.length})</button>
@@ -316,58 +298,33 @@ function renderFeed() {
 
   box.querySelectorAll("video[data-hls]").forEach((v) => bindVideoSource(v, v.dataset.hls));
   box.querySelectorAll("[data-dots]").forEach((b) => {
-    b.onclick = (ev) => {
-      ev.stopPropagation();
-      const menu = $(`menu_${b.dataset.dots}`);
-      box.querySelectorAll(".dots-menu").forEach((m) => { if (m !== menu) m.classList.add("hidden"); });
-      menu?.classList.toggle("hidden");
-    };
+    b.onclick = (ev) => { ev.stopPropagation(); const menu = $(`menu_${b.dataset.dots}`); box.querySelectorAll(".dots-menu").forEach((m) => { if (m !== menu) m.classList.add("hidden"); }); menu?.classList.toggle("hidden"); };
   });
   box.querySelectorAll("[data-edit]").forEach((b) => {
     b.onclick = () => {
       const p = latestPosts.find((x) => x.id === b.dataset.edit); if (!p) return;
       editingPostId = p.id; $("editBadge").textContent = "সংশোধন মোড"; $("cancelEditBtn").style.display = "inline-block";
-      $("postInput").value = p.text || ""; $("postImageUrl").value = p.imageUrl || "";
-      $("postAudioUrl").value = p.audioUrl || ""; $("postVideoUrl").value = p.videoUrl || "";
+      $("postInput").value = p.text || ""; $("postImageUrl").value = p.imageUrl || ""; $("postAudioUrl").value = p.audioUrl || ""; $("postVideoUrl").value = p.videoUrl || "";
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
   });
   box.querySelectorAll("[data-repost]").forEach((b) => {
     b.onclick = async () => {
-      if (!needAuth()) return;
-      const p = latestPosts.find((x) => x.id === b.dataset.repost); if (!p) return;
-      await push(ref(db, "posts"), {
-        uid: currentUser.uid, author: currentUser.displayName || currentUser.email,
-        text: p.text || "", imageUrl: p.imageUrl || "", audioUrl: p.audioUrl || "", videoUrl: p.videoUrl || "",
-        isLive: Boolean(p.isLive), likes: 0, shares: 0, createdAt: serverTimestamp()
-      });
+      if (!needAuth()) return; const p = latestPosts.find((x) => x.id === b.dataset.repost); if (!p) return;
+      await push(ref(db, "posts"), { uid: currentUser.uid, author: currentUser.displayName || currentUser.email, text: p.text || "", imageUrl: p.imageUrl || "", audioUrl: p.audioUrl || "", videoUrl: p.videoUrl || "", isLive: Boolean(p.isLive), likes: 0, shares: 0, createdAt: serverTimestamp() });
       toast("আবার পোস্ট করা হয়েছে");
     };
   });
   box.querySelectorAll("[data-like]").forEach((b) => { b.onclick = () => update(ref(db, `posts/${b.dataset.like}`), { likes: Number(b.dataset.c) + 1 }); });
   box.querySelectorAll("[data-focus-cmt]").forEach((b) => { b.onclick = () => box.querySelector(`[data-cinp="${b.dataset.focusCmt}"]`)?.focus(); });
   box.querySelectorAll("[data-share]").forEach((b) => {
-    b.onclick = async () => {
-      await update(ref(db, `posts/${b.dataset.share}`), { shares: Number(b.dataset.s) + 1 });
-      await navigator.clipboard?.writeText(location.href);
-      toast("লিংক কপি হয়েছে");
-    };
+    b.onclick = async () => { await update(ref(db, `posts/${b.dataset.share}`), { shares: Number(b.dataset.s) + 1 }); await navigator.clipboard?.writeText(location.href); toast("লিংক কপি হয়েছে"); };
   });
   box.querySelectorAll("[data-react]").forEach((b) => {
-    b.onclick = () => {
-      if (!needAuth()) return;
-      const pid = b.dataset.react, em = b.dataset.em;
-      set(ref(db, `reactions/${pid}/${em}`), (latestReactions[pid]?.[em] || 0) + 1);
-    };
+    b.onclick = () => { if (!needAuth()) return; const pid = b.dataset.react, em = b.dataset.em; set(ref(db, `reactions/${pid}/${em}`), (latestReactions[pid]?.[em] || 0) + 1); };
   });
   box.querySelectorAll("[data-csend]").forEach((b) => {
-    b.onclick = async () => {
-      if (!needAuth()) return;
-      const pid = b.dataset.csend, inp = box.querySelector(`[data-cinp="${pid}"]`), text = inp?.value.trim();
-      if (!text) return;
-      await push(ref(db, `comments/${pid}`), { author: currentUser.displayName || currentUser.email, text, at: serverTimestamp() });
-      inp.value = "";
-    };
+    b.onclick = async () => { if (!needAuth()) return; const pid = b.dataset.csend, inp = box.querySelector(`[data-cinp="${pid}"]`), text = inp?.value.trim(); if (!text) return; await push(ref(db, `comments/${pid}`), { author: currentUser.displayName || currentUser.email, text, at: serverTimestamp() }); inp.value = ""; };
   });
   box.querySelectorAll("[data-speak]").forEach((b) => { b.onclick = () => speak(b.dataset.speak); });
   box.querySelectorAll("[data-del]").forEach((b) => { b.onclick = () => remove(ref(db, `posts/${b.dataset.del}`)); });
@@ -381,17 +338,7 @@ $("msgForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) retu
 $("mediaForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) return; await push(ref(db, "media"), { title: $("mediaTitleInp").value.trim(), url: $("mediaUrlInp").value.trim(), uid: currentUser.uid }); e.target.reset(); toast("Media added"); };
 $("reportForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) return; await push(ref(db, "reports"), { by: currentUser.uid, target: $("reportTargetInp").value.trim(), reason: $("reportReasonInp").value.trim(), at: serverTimestamp() }); e.target.reset(); toast("Report submitted"); };
 
-/* AI across modules */
-async function callAI(prompt, moduleName) {
-  const endpoint = $("aiEndpointInp").value.trim() || localStorage.getItem("ayna_ai_ep") || "";
-  if (endpoint) {
-    localStorage.setItem("ayna_ai_ep", endpoint);
-    const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, module: moduleName }) });
-    const d = await r.json();
-    return d.reply || JSON.stringify(d, null, 2);
-  }
-  return `[${moduleName}] ${prompt}`;
-}
+/* AI actions */
 $("aiEndpointInp").value = localStorage.getItem("ayna_ai_ep") || "";
 $("aiDraftBtn").onclick = async () => { $("postInput").value = await callAI($("postInput").value.trim() || "আজকের আপডেট", "Feed AI"); };
 $("aiProfileBtn").onclick = async () => { $("profBio").value = await callAI($("profName").value.trim() || "AYNA Member", "Profile AI"); };
@@ -426,11 +373,7 @@ onAuthStateChanged(auth, async (u) => {
   if (!u) { $("profMeta").textContent = "Not signed in"; return; }
   $("profMeta").textContent = `${u.email} (${u.uid})`;
   const snap = await getDoc(doc(fs, "users", u.uid));
-  if (snap.exists()) {
-    const d = snap.data();
-    $("profName").value = d.name || u.displayName || ""; $("profBio").value = d.bio || "";
-    $("profPhotoUrl").value = d.photoURL || ""; $("profCoverUrl").value = d.coverURL || "";
-  }
+  if (snap.exists()) { const d = snap.data(); $("profName").value = d.name || u.displayName || ""; $("profBio").value = d.bio || ""; $("profPhotoUrl").value = d.photoURL || ""; $("profCoverUrl").value = d.coverURL || ""; }
   onValue(ref(db, `friends/${u.uid}`), (s) => { $("friendsList").innerHTML = Object.values(s.val() || {}).map((f) => `<div>${esc(f.name || f.target || "")}</div>`).join("") || "None"; });
 });
 onValue(ref(db, "posts"), (snap) => { latestPosts = Object.entries(snap.val() || {}).map(([id, v]) => ({ id, ...v })).reverse(); renderFeed(); });
