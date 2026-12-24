@@ -9,7 +9,7 @@
     :root {
       --bg:#080808; --surface:#121212; --surface-2:#1c1c1c;
       --gold:#d4af37; --gold2:#f9e38c; --gold-top:#fce794; --gold-base:#9f710d;
-      --text:#f5f5f5; --muted:#a6a6a6; --border:rgba(212,175,55,.38);
+      --text:#f5f5f5; --muted:#a6a6a6; --border:rgba(212,175,55,.42);
       --fb-dot:transparent; --eye-filter:none;
     }
     body[data-theme="light"] { --bg:#f1ede2; --surface:#fff; --surface-2:#f7f4ec; --text:#181818; --muted:#5a5a5a; }
@@ -18,44 +18,56 @@
 
     * { box-sizing:border-box; }
     body {
-      margin:0; padding-bottom:94px; min-height:100dvh; color:var(--text);
+      margin:0; padding-bottom:96px; min-height:100dvh; color:var(--text);
       font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif; filter:var(--eye-filter);
       background:radial-gradient(circle at top,#29200b 0,transparent 38%),var(--bg);
+      overscroll-behavior-y:contain;
     }
     button,input,textarea,select { font:inherit; }
     button { cursor:pointer; }
+    :focus-visible { outline:3px solid var(--gold2); outline-offset:2px; }
 
-    /* Header: ONLY 4 Setting Bars + 300/300 1-Line 3D White AYNA BOOK */
+    /* Header: 4 setting bars + Diamond/3D 1-line AYNA BOOK */
     .top-bar {
-      position:sticky; top:0; z-index:150;
+      position:sticky; top:0; z-index:160;
       display:grid; grid-template-columns:auto minmax(0,1fr);
       align-items:center; gap:10px; padding:8px 12px;
       background:rgba(10,10,10,.96); border-bottom:1px solid var(--border); backdrop-filter:blur(14px);
     }
-    .hdr-4-bars { display:grid; grid-template-columns:repeat(2,36px); gap:4px; }
+    .hdr-4-bars { display:grid; grid-template-columns:repeat(2,38px); gap:4px; }
     .hdr-mini-bar {
-      position:relative; width:36px; height:24px; border-radius:7px; padding:0;
+      position:relative; width:38px; height:26px; border-radius:8px; padding:0;
       border:1px solid #ffe89e; background:linear-gradient(180deg,var(--gold-top),var(--gold-base));
-      color:#090909; font-size:9px; font-weight:950; display:grid; place-items:center;
+      color:#090909; font-size:10px; font-weight:950; display:grid; place-items:center;
       box-shadow:0 3px 0 #5b3f04;
     }
     .hdr-mini-bar::before {
-      content:""; position:absolute; top:2px; left:2px; width:1px; height:1px;
-      background:var(--fb-dot); box-shadow:0 0 2px var(--fb-dot);
-    }
-    .ayna-3d-white-1line {
-      width:300px; max-width:100%; height:300px; max-height:64px; margin:0 auto;
-      border-radius:16px; padding:0 16px;
-      display:flex; align-items:center; justify-content:center;
-      background:linear-gradient(165deg,#ffffff,#ececec 58%,#a3a3a3);
-      color:#ffffff; font-weight:950; font-size:clamp(16px,4.5vw,25px);
-      letter-spacing:1.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-      border:1px solid #ffffff;
-      box-shadow:0 7px 0 #5c5c5c,0 14px 24px rgba(0,0,0,.75);
-      text-shadow:0 2px 2px rgba(0,0,0,.85),0 4px 10px rgba(0,0,0,.65);
+      content:""; position:absolute; top:2px; left:2px; width:4px; height:4px; border-radius:50%;
+      background:var(--fb-dot); box-shadow:0 0 4px var(--fb-dot);
     }
 
-    /* 50x50 24k Gold Navigation Plate with Black Raised Text */
+    /* 500x500 responsive diamond-framed 1-line 3D AYNA BOOK */
+    .ayna-diamond-wrap {
+      width:min(500px,100%); height:min(500px,64px); margin:0 auto;
+      display:flex; align-items:center; justify-content:center;
+      position:relative; padding:0 18px; border-radius:18px;
+      background:linear-gradient(165deg,#ffffff,#ededed 58%,#9e9e9e);
+      border:2px solid #fff3c4;
+      box-shadow:0 7px 0 #5c5c5c,0 14px 24px rgba(0,0,0,.78);
+    }
+    .ayna-diamond-badge {
+      position:absolute; left:10px; width:14px; height:14px; transform:rotate(45deg);
+      background:linear-gradient(135deg,var(--gold-top),var(--gold-base));
+      border:1px solid #fff;
+    }
+    .ayna-3d-white-1line {
+      color:#ffffff; font-weight:950; font-size:clamp(16px,4.6vw,28px);
+      letter-spacing:1.6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      text-shadow:0 2px 2px rgba(0,0,0,.9),0 5px 12px rgba(0,0,0,.7);
+      background:none; border:none; padding:0 12px;
+    }
+
+    /* 50x50 24k Gold Navigation Plate */
     .gold-50-3d {
       position:relative; width:50px; height:50px; padding:0; border-radius:13px;
       border:1px solid #fff0b3;
@@ -63,20 +75,22 @@
       color:#090909; font-weight:950; font-size:15px;
       display:inline-grid; place-items:center; flex-shrink:0;
       box-shadow:0 6px 0 #5b3f04,0 12px 20px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.8);
-      text-shadow:0 1px 0 rgba(255,255,255,.55);
       transition:transform .08s ease;
     }
     .gold-50-3d:active { transform:translateY(4px); box-shadow:0 2px 0 #5b3f04; }
-    .gold-50-3d::before {
-      content:""; position:absolute; top:4px; left:4px; width:1px; height:1px;
-      background:var(--fb-dot); box-shadow:0 0 2px var(--fb-dot); pointer-events:none;
+
+    /* Pull-to-refresh indicator */
+    .ptr-bar {
+      height:0; overflow:hidden; display:flex; align-items:center; justify-content:center;
+      color:var(--gold2); font-size:13px; font-weight:700; transition:height .2s ease;
     }
+    .ptr-bar.active { height:44px; }
 
     /* Drawer */
-    .drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:240; display:none; }
+    .drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.68); z-index:240; display:none; }
     .drawer-backdrop.open { display:block; }
     .drawer {
-      position:fixed; top:0; left:0; bottom:0; width:min(330px,90vw); z-index:250;
+      position:fixed; top:0; left:0; bottom:0; width:min(340px,92vw); z-index:250;
       background:linear-gradient(155deg,#1d1d1d,#0d0d0d); border-right:1px solid var(--border);
       padding:14px; overflow-y:auto; transform:translateX(-100%); transition:transform .25s ease;
     }
@@ -87,20 +101,19 @@
     }
     .drawer-nav-btn.active,.drawer-nav-btn:hover { border-color:var(--border); background:rgba(212,175,55,.15); color:var(--gold2); }
 
-    /* Pages */
-    .shell { width:min(760px,100%); margin:0 auto; overflow:hidden; }
-    .swipe-track { display:flex; width:800%; transition:transform .3s cubic-bezier(.22,.8,.36,1); }
+    /* 8-Page Swipe Track */
+    .shell { width:min(820px,100%); margin:0 auto; overflow:hidden; }
+    .swipe-track { display:flex; width:800%; transition:transform .26s cubic-bezier(.22,.8,.36,1); will-change:transform; }
     .page-slide { width:12.5%; flex-shrink:0; padding:10px; }
     .card {
       background:var(--surface); border:1px solid var(--border); border-radius:15px;
       padding:12px; margin-bottom:12px; box-shadow:0 8px 22px rgba(0,0,0,.35);
     }
 
-    /* Half-screen Post Composer */
-    .post-box-half { min-height:50dvh; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
-    .post-box-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .post-box-half { min-height:46dvh; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .post-box-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .post-box-textarea {
-      flex:1; min-height:30dvh; resize:vertical; padding:12px; border-radius:12px;
+      flex:1; min-height:24dvh; resize:vertical; padding:12px; border-radius:12px;
       border:1px solid #4c4228; background:var(--surface-2); color:var(--text);
     }
     .post-box-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; }
@@ -113,31 +126,16 @@
 
     .menu-wrap { position:relative; }
     .menu-pop {
-      position:absolute; right:0; bottom:56px; z-index:70; min-width:155px;
+      position:absolute; right:0; bottom:56px; z-index:70; min-width:170px;
       background:#181818; border:1px solid var(--gold); border-radius:10px; padding:6px;
-      box-shadow:0 10px 24px rgba(0,0,0,.75);
     }
-    .menu-pop.top-pop { bottom:auto; top:56px; }
     .menu-pop button {
       display:block; width:100%; text-align:left; padding:8px 10px; border:none;
       background:transparent; color:var(--text); border-radius:7px;
     }
     .menu-pop button:hover { background:rgba(212,175,55,.18); color:var(--gold2); }
 
-    .post-actions-bar {
-      display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; padding-top:8px;
-      border-top:1px solid var(--border);
-    }
-    .act-btn {
-      padding:8px 6px; border-radius:9px; border:1px solid var(--border);
-      background:var(--surface-2); color:var(--gold2); font-size:12px; font-weight:700;
-    }
-    .react-strip { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
-    .react-chip {
-      padding:4px 10px; border-radius:999px; border:1px solid var(--border);
-      background:#1a1508; color:#fff; font-size:12px;
-    }
-
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
     .field {
       width:100%; padding:10px 12px; margin:6px 0 10px; border-radius:10px;
       border:1px solid #4c4228; background:var(--surface-2); color:var(--text);
@@ -155,10 +153,17 @@
     .status-line { font-size:12px; color:var(--muted); }
     .hidden { display:none !important; }
 
-    /* Bottom Bar with 50x50 24k Gold Plates */
+    /* Live Caption Bar for Deaf / Accessibility */
+    .caption-bar {
+      position:fixed; left:10px; right:10px; bottom:84px; z-index:145;
+      background:rgba(0,0,0,.92); color:#fff; border:2px solid var(--gold);
+      border-radius:12px; padding:8px 12px; font-size:14px; text-align:center;
+    }
+
+    /* Bottom Bar */
     .bottom-bar {
-      position:fixed; left:0; right:0; bottom:0; z-index:150;
-      display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:6px 6px;
+      position:fixed; left:0; right:0; bottom:0; z-index:160;
+      display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:6px;
       background:rgba(10,10,10,.96); border-top:1px solid var(--border); backdrop-filter:blur(12px);
     }
     .tab-nav {
@@ -167,7 +172,7 @@
     }
     .tab-nav.active { color:var(--gold2); }
     .toast {
-      position:fixed; right:14px; bottom:98px; z-index:400; background:#1a1508; color:var(--gold2);
+      position:fixed; right:14px; bottom:138px; z-index:400; background:#1a1508; color:var(--gold2);
       border:1px solid var(--gold); padding:10px 14px; border-radius:10px;
     }
   </style>
@@ -177,18 +182,23 @@
   <header class="top-bar">
     <div class="hdr-4-bars" aria-label="৪টি সেটিং বার">
       <button class="hdr-mini-bar" type="button" id="drawerOpenBtn" title="মেনু">☰</button>
-      <button class="hdr-mini-bar" type="button" id="aiAppBtn" title="AI অ্যাপ">AI</button>
+      <button class="hdr-mini-bar" type="button" id="aiAppBtn" title="AI সহকারী">AI</button>
       <button class="hdr-mini-bar" type="button" id="themeBtn" title="থিম">🌓</button>
-      <button class="hdr-mini-bar" type="button" id="eyeBtn" title="আই-প্রোটেক্ট">👁</button>
+      <button class="hdr-mini-bar" type="button" id="eyeBtn" title="আই-প্রোটেক্ট ও অ্যাক্সেস">👁</button>
     </div>
 
-    <button class="ayna-3d-white-1line" type="button" id="drawerOpenLogo" title="AYNA BOOK">AYNA BOOK</button>
+    <div class="ayna-diamond-wrap">
+      <span class="ayna-diamond-badge" aria-hidden="true"></span>
+      <button class="ayna-3d-white-1line" type="button" id="drawerOpenLogo" title="AYNA BOOK">AYNA BOOK</button>
+    </div>
   </header>
 
+  <div class="ptr-bar" id="ptrBar">↓ নিচে টেনে রিফ্রেশ করুন / উপরে সোয়াইপে টপ</div>
+
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer" id="drawer">
+  <aside class="drawer" id="drawer" aria-label="নেভিগেশন ড্রয়ার">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="color:var(--gold2);">AYNA BOOK • <span id="fbStatusTxt">অফলাইন</span></strong>
+      <strong style="color:var(--gold2);">AYNA BOOK • <span id="fbStatusTxt">সংযোগ হচ্ছে...</span></strong>
       <button class="gold-50-3d" type="button" id="drawerCloseBtn">✕</button>
     </div>
     <nav id="drawerNav">
@@ -197,16 +207,16 @@
       <button class="drawer-nav-btn" data-idx="2"><span class="gold-50-3d">👤</span><span>৩. সদস্য প্রোফাইল</span></button>
       <button class="drawer-nav-btn" data-idx="3"><span class="gold-50-3d">👥</span><span>৪. বন্ধুরা</span></button>
       <button class="drawer-nav-btn" data-idx="4"><span class="gold-50-3d">💬</span><span>৫. মেসেঞ্জার</span></button>
-      <button class="drawer-nav-btn" data-idx="5"><span class="gold-50-3d">🎬</span><span>৬. ভিডিও / Reels</span></button>
-      <button class="drawer-nav-btn" data-idx="6"><span class="gold-50-3d">🔔</span><span>৭. নোটিফিকেশন</span></button>
-      <button class="drawer-nav-btn" data-idx="7"><span class="gold-50-3d">🔥</span><span>৮. Firebase ও সেটিংস</span></button>
+      <button class="drawer-nav-btn" data-idx="5"><span class="gold-50-3d">🎬</span><span>৬. Reels / Radio / TV</span></button>
+      <button class="drawer-nav-btn" data-idx="6"><span class="gold-50-3d">🛒</span><span>৭. হাটবাজার ও নোটিস</span></button>
+      <button class="drawer-nav-btn" data-idx="7"><span class="gold-50-3d">🔥</span><span>৮. Firebase, AI ও অ্যাক্সেস</span></button>
     </nav>
   </aside>
 
   <main class="shell" id="swipeShell">
     <div class="swipe-track" id="swipeTrack">
 
-      <!-- 1. HOME -->
+      <!-- 1. HOME FEED -->
       <section class="page-slide" data-title="হোম ফিড">
         <div class="card post-box-half">
           <div class="post-box-top">
@@ -214,7 +224,7 @@
               <div class="avatar-40" id="homeAvatar">A</div>
               <div>
                 <strong id="composerName">AYNA সদস্য</strong>
-                <div class="status-line">AI মডারেশন প্রস্তুত</div>
+                <div class="status-line" id="authStateTxt">Firebase Auth যাচাই হচ্ছে</div>
               </div>
             </div>
             <button class="gold-50-3d" type="button" id="publishBtn" title="পোস্ট">পোস্ট</button>
@@ -223,7 +233,10 @@
           <textarea class="post-box-textarea" id="quickPostInput" placeholder="আপনার মনের কথা লিখুন..."></textarea>
 
           <div class="post-box-bottom">
-            <span class="status-line">স্ক্রিনের অর্ধেক পোস্ট বক্স</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="sec-btn" type="button" id="aiDraftPostBtn">✨ AI ড্রাফট</button>
+              <button class="sec-btn" type="button" id="voiceDictateBtn">🎙️ ভয়েস লিখুন</button>
+            </div>
             <div class="menu-wrap">
               <button class="gold-50-3d" type="button" id="composerDotsBtn" aria-label="পোস্ট বক্স সেটিংস">…</button>
               <div class="menu-pop hidden" id="composerDotsPop">
@@ -234,23 +247,18 @@
             </div>
           </div>
         </div>
-
-        <div id="feedList"></div>
+        <div id="feedList" aria-live="polite"></div>
       </section>
 
-      <!-- 2. REGISTRATION, LOGIN & FORGOT PASSWORD -->
+      <!-- 2. AUTH -->
       <section class="page-slide" data-title="রেজিস্ট্রেশন ও লগইন">
         <div class="card">
           <h3 style="margin-top:0;color:var(--gold2);">📝 রেজিস্ট্রেশন</h3>
           <form id="regForm">
-            <label>প্রোফাইল ছবি</label>
             <input class="field" type="file" id="regPhotoFile" accept="image/*">
-            <label>পূর্ণ নাম</label>
-            <input class="field" id="regName" required>
-            <label>ইমেইল</label>
-            <input class="field" id="regEmail" type="email" required>
-            <label>পাসওয়ার্ড</label>
-            <input class="field" id="regPass" type="password" minlength="6" required>
+            <input class="field" id="regName" placeholder="পূর্ণ নাম" required>
+            <input class="field" id="regEmail" type="email" placeholder="ইমেইল" required>
+            <input class="field" id="regPass" type="password" minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required>
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
               <button class="gold-btn" type="submit">রেজিস্ট্রেশন</button>
               <button class="link-btn" type="button" data-reset-src="reg">Forgot Password?</button>
@@ -265,6 +273,7 @@
             <input class="field" id="loginPass" type="password" placeholder="পাসওয়ার্ড" required>
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
               <button class="sec-btn" type="submit">লগইন</button>
+              <button class="sec-btn" type="button" id="logoutBtn">লগআউট</button>
               <button class="link-btn" type="button" data-reset-src="login">Forgot Password?</button>
             </div>
           </form>
@@ -280,59 +289,141 @@
         </div>
       </section>
 
-      <!-- 3. PROFILE -->
+      <!-- 3. PROFILE + MODULE AI -->
       <section class="page-slide" data-title="সদস্য প্রোফাইল">
         <div class="card" style="text-align:center;">
           <div class="avatar-40" id="profileAvatar" style="width:84px;height:84px;margin:0 auto 8px;font-size:28px;">A</div>
           <h2 style="margin:4px 0;" id="profileName">AYNA সদস্য</h2>
-          <div class="status-line">Firebase প্রোফাইল সিঙ্ক সক্রিয়</div>
+          <div class="status-line" id="profileEmail">লগইন করা হয়নি</div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">🤖 প্রোফাইল AI</h3>
+          <button class="sec-btn" type="button" id="aiProfileBtn">প্রোফাইল বায়ো ও সারসংক্ষেপ তৈরি</button>
+          <div class="status-line" id="aiProfileOut" style="margin-top:8px;"></div>
         </div>
       </section>
 
       <!-- 4. FRIENDS -->
-      <section class="page-slide" data-title="বন্ধুরা"><div id="friendsBox"></div></section>
+      <section class="page-slide" data-title="বন্ধুরা">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">👥 বন্ধু যুক্ত করুন (UID / Email)</h3>
+          <form id="friendForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="field" id="friendInp" style="margin:0;flex:1;" placeholder="বন্ধুর নাম বা ইউজার আইডি" required>
+            <button class="gold-btn" type="submit">যুক্ত করুন</button>
+          </form>
+        </div>
+        <div id="friendsBox"></div>
+      </section>
 
-      <!-- 5. MESSENGER -->
+      <!-- 5. MESSENGER + AI -->
       <section class="page-slide" data-title="মেসেঞ্জার">
         <div class="card">
-          <h3 style="margin-top:0;color:var(--gold2);">💬 মেসেঞ্জার</h3>
-          <div id="msgBox" class="card" style="background:var(--surface-2);">লাইভ বার্তা এখানে দেখা যাবে।</div>
+          <h3 style="margin-top:0;color:var(--gold2);">💬 লাইভ মেসেঞ্জার</h3>
+          <div id="msgBox" class="card" style="background:var(--surface-2);max-height:280px;overflow-y:auto;"></div>
           <form id="msgForm" style="display:flex;gap:8px;">
             <input class="field" id="msgInp" style="margin:0;" placeholder="বার্তা লিখুন..." required>
+            <button class="sec-btn" type="button" id="aiMsgReplyBtn">🤖 AI উত্তর</button>
             <button class="gold-50-3d" type="submit">➤</button>
           </form>
         </div>
       </section>
 
-      <!-- 6. REELS -->
-      <section class="page-slide" data-title="ভিডিও ও Reels">
-        <div class="card"><h3 style="margin-top:0;color:var(--gold2);">🎬 Reels</h3></div>
+      <!-- 6. REELS, RADIO & TV -->
+      <section class="page-slide" data-title="Reels, Radio ও TV">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">🎬 ভিডিও / Reels যুক্ত করুন</h3>
+          <form id="reelForm" class="grid-2">
+            <input class="field" id="reelTitle" placeholder="ভিডিওর শিরোনাম" required>
+            <input class="field" id="reelUrl" type="url" placeholder="MP4 / WebM URL" required>
+            <button class="gold-btn" type="submit">Reels প্রকাশ</button>
+          </form>
+          <div id="reelsList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">📻 লাইভ রেডিও ও 📺 টিভি</h3>
+          <div class="grid-2">
+            <div>
+              <input class="field" id="radioUrl" type="url" placeholder="রেডিও স্ট্রিম (MP3/AAC/HLS)">
+              <button class="gold-btn" type="button" id="radioPlayBtn">▶ রেডিও চালু</button>
+              <button class="sec-btn" type="button" id="radioStopBtn">⏹ বন্ধ</button>
+              <audio id="radioPlayer" controls style="width:100%;margin-top:8px;"></audio>
+            </div>
+            <div>
+              <input class="field" id="tvUrl" type="url" placeholder="টিভি স্ট্রিম (HLS/MP4)">
+              <button class="gold-btn" type="button" id="tvPlayBtn">▶ টিভি চালু</button>
+              <video id="tvPlayer" controls playsinline style="width:100%;margin-top:8px;border-radius:10px;background:#000;"></video>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- 7. NOTIFICATIONS -->
-      <section class="page-slide" data-title="নোটিফিকেশন"><div id="notifBox"></div></section>
-
-      <!-- 8. FIREBASE & SETTINGS -->
-      <section class="page-slide" data-title="Firebase ও সেটিংস">
+      <!-- 7. HAATBAZAR & NOTIFICATIONS -->
+      <section class="page-slide" data-title="হাটবাজার ও নোটিস">
         <div class="card">
-          <h3 style="margin-top:0;color:var(--gold2);">🔥 Firebase কনফিগ</h3>
-          <input class="field" id="fbApiKey" placeholder="apiKey">
-          <input class="field" id="fbAuthDomain" placeholder="authDomain">
-          <input class="field" id="fbProjectId" placeholder="projectId">
-          <input class="field" id="fbAppId" placeholder="appId">
-          <button class="gold-btn" type="button" id="fbConnectBtn">Firebase যুক্ত করুন</button>
+          <h3 style="margin-top:0;color:var(--gold2);">🛒 হাটবাজার (লাইভ মার্কেট)</h3>
+          <form id="marketForm" class="grid-2">
+            <input class="field" id="itemName" placeholder="পণ্যের নাম" required>
+            <input class="field" id="itemPrice" type="number" min="0" placeholder="মূল্য (BDT)" required>
+            <input class="field" id="itemNote" placeholder="লোকেশন / বিবরণ" required>
+            <button class="gold-btn" type="submit">পণ্য পোস্ট</button>
+          </form>
+          <div id="marketList"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">🔔 নোটিফিকেশন</h3>
+          <div id="notifBox"></div>
+        </div>
+      </section>
+
+      <!-- 8. FIREBASE, AI & BLIND/DEAF ACCESSIBILITY -->
+      <section class="page-slide" data-title="Firebase, AI ও অ্যাক্সেস">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">🔥 Firebase কানেকশন (ayna-book)</h3>
+          <div class="grid-2">
+            <input class="field" id="fbApiKey" placeholder="apiKey">
+            <input class="field" id="fbAuthDomain" placeholder="authDomain">
+            <input class="field" id="fbDatabaseURL" placeholder="databaseURL">
+            <input class="field" id="fbProjectId" placeholder="projectId">
+            <input class="field" id="fbStorageBucket" placeholder="storageBucket">
+            <input class="field" id="fbAppId" placeholder="appId">
+          </div>
+          <button class="gold-btn" type="button" id="fbConnectBtn">Firebase পুনঃসংযোগ</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">🤖 গ্লোবাল AI সহকারী</h3>
+          <input class="field" id="aiPromptInp" placeholder="যেকোনো মডিউলের প্রশ্ন বা কমান্ড লিখুন...">
+          <button class="gold-btn" type="button" id="aiAskBtn">AI উত্তর নিন</button>
+          <div id="aiReplyBox" class="status-line" style="margin-top:8px;white-space:pre-wrap;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold2);">♿ অন্ধ ও বধির অ্যাক্সেসিবিলিটি</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="gold-btn" type="button" id="blindReadBtn">🔊 স্ক্রিন রিডার (TTS)</button>
+            <button class="sec-btn" type="button" id="blindCmdBtn">🎤 ভয়েস কমান্ড</button>
+            <button class="sec-btn" type="button" id="deafCaptionBtn">🦻 লাইভ ক্যাপশন (STT)</button>
+            <button class="sec-btn" type="button" id="hapticTestBtn">📳 হ্যাপটিক ভাইব্রেশন</button>
+          </div>
+          <div class="status-line" id="signGuideBox" style="margin-top:8px;">
+            সাইন/কমান্ড শর্টকাট: "হোম", "মেসেজ", "হাটবাজার", "রেডিও", "পোস্ট পড়ো"।
+          </div>
         </div>
       </section>
 
     </div>
   </main>
 
+  <div class="caption-bar hidden" id="liveCaptionBar" role="status" aria-live="polite"></div>
+  <div class="toast hidden" id="toastBox"></div>
+
   <nav class="bottom-bar" aria-label="নিচের সোনার নেভিগেশন">
     <button class="tab-nav active" data-idx="0"><span class="gold-50-3d">🏠</span><span>হোম</span></button>
-    <button class="tab-nav" data-idx="5"><span class="gold-50-3d">🎬</span><span>Reels</span></button>
-    <button class="tab-nav" data-idx="3"><span class="gold-50-3d">👥</span><span>বন্ধু</span></button>
+    <button class="tab-nav" data-idx="5"><span class="gold-50-3d">🎬</span><span>Reels/TV</span></button>
+    <button class="tab-nav" data-idx="6"><span class="gold-50-3d">🛒</span><span>হাটবাজার</span></button>
     <button class="tab-nav" data-idx="1"><span class="gold-50-3d">📝</span><span>রেজিস্টার</span></button>
-    <button class="tab-nav" data-idx="6"><span class="gold-50-3d">🔔</span><span>নোটিস</span></button>
+    <button class="tab-nav" data-idx="4"><span class="gold-50-3d">💬</span><span>মেসেজ</span></button>
     <button class="tab-nav" data-idx="2"><span class="gold-50-3d">👤</span><span>প্রোফাইল</span></button>
   </nav>
 
