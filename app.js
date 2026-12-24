@@ -10,6 +10,9 @@ import {
 import {
   getFirestore, doc, setDoc, getDoc, serverTimestamp as fsTs
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import {
+  getStorage, ref as sRef, uploadBytes, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
@@ -27,16 +30,22 @@ try { getAnalytics(app); } catch {}
 const auth = getAuth(app);
 const db = getDatabase(app);
 const fs = getFirestore(app);
+const storage = getStorage(app);
 
 let currentUser = null;
 let pageIndex = 0;
+let liveStream = null;
+let liveActive = false;
+let latestComments = {};
+let latestReactions = {};
+let latestPosts = [];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[m]));
 
-/* Render 500x500 SVG diamond logo asset cleanly without extra text */
+/* 500x500 Diamond Logo Asset */
 (() => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
     <defs>
@@ -51,13 +60,8 @@ const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
   $("diamondLogoImg").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 })();
 
-/* IndexedDB cache helper */
-function idbSave(key, value) {
-  try { localStorage.setItem(`ayna_idb_${key}`, JSON.stringify(value)); } catch {}
-}
-function idbLoad(key, fallback = null) {
-  try { return JSON.parse(localStorage.getItem(`ayna_idb_${key}`)) ?? fallback; } catch { return fallback; }
-}
+const cacheSet = (k, v) => { try { localStorage.setItem(`ayna_${k}`, JSON.stringify(v)); } catch {} };
+const cacheGet = (k, f = null) => { try { return JSON.parse(localStorage.getItem(`ayna_${k}`)) ?? f; } catch { return f; } };
 
 function speak(text) {
   if (!("speechSynthesis" in window) || !text) return;
@@ -72,7 +76,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+  toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
   if (navigator.vibrate) navigator.vibrate(20);
 }
 
@@ -82,19 +86,16 @@ function showCaption(text) {
   box.classList.remove("hidden");
 }
 
-/* Navigation */
 function goPage(i) {
   pageIndex = Math.max(0, Math.min(7, i));
   $("swipeTrack").style.transform = `translateX(-${pageIndex * 12.5}%)`;
   document.querySelectorAll(".b-btn").forEach((b, idx) => b.classList.toggle("active", idx === pageIndex));
 }
 
-document.querySelectorAll(".b-btn").forEach((b) => {
-  b.addEventListener("click", () => goPage(Number(b.dataset.page)));
-});
+document.querySelectorAll(".b-btn").forEach((b) => b.addEventListener("click", () => goPage(Number(b.dataset.page))));
 $("brandHomeBtn").addEventListener("click", () => goPage(0));
 
-/* 4 Header Menu Bars */
+/* 4 Menu Bars */
 const MENU_PANELS = {
   account: { title: "Account & Profile", page: 1, info: "Profile edit, Auth state & avatar sync." },
   social: { title: "Social Community", page: 2, info: "Friends, requests & groups." },
@@ -105,44 +106,65 @@ const MENU_PANELS = {
 function openDrawer(key) {
   const m = MENU_PANELS[key] || MENU_PANELS.account;
   $("drawerTitle").textContent = m.title;
-  $("drawerBody").innerHTML = `
-    <p class="muted">${esc(m.info)}</p>
-    <button class="gold-btn" type="button" id="drawerGoBtn">Open Module</button>
-  `;
+  $("drawerBody").innerHTML = `<p class="muted">${esc(m.info)}</p><button class="gold-btn" type="button" id="drawerGoBtn">Open Module</button>`;
   $("drawer").classList.add("open");
   $("backdrop").classList.add("open");
   $("drawerGoBtn").onclick = () => { closeDrawer(); goPage(m.page); };
 }
-function closeDrawer() {
-  $("drawer").classList.remove("open");
-  $("backdrop").classList.remove("open");
-}
-
-document.querySelectorAll(".hdr-bar-btn").forEach((btn) => {
-  btn.addEventListener("click", () => openDrawer(btn.dataset.menu));
-});
+function closeDrawer() { $("drawer").classList.remove("open"); $("backdrop").classList.remove("open"); }
+document.querySelectorAll(".hdr-bar-btn").forEach((b) => b.addEventListener("click", () => openDrawer(b.dataset.menu)));
 $("closeDrawerBtn").addEventListener("click", closeDrawer);
 $("backdrop").addEventListener("click", closeDrawer);
 
-/* Fast Horizontal Swipe */
+/* Fast Swipe */
 let tx = 0, ty = 0;
-$("swipeShell").addEventListener("touchstart", (e) => {
-  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
-}, { passive: true });
+$("swipeShell").addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
 $("swipeShell").addEventListener("touchend", (e) => {
   const dx = e.changedTouches[0].clientX - tx;
   const dy = e.changedTouches[0].clientY - ty;
-  if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-    goPage(dx < 0 ? pageIndex + 1 : pageIndex - 1);
-  }
+  if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) goPage(dx < 0 ? pageIndex + 1 : pageIndex - 1);
 }, { passive: true });
 
-/* Auth */
 function needAuth() {
   if (!currentUser) { toast("Login required"); goPage(7); return false; }
   return true;
 }
 
+/* Audio / Video File Upload + Live Camera */
+$("pickAudioBtn").onclick = () => $("audioFileInput").click();
+$("pickVideoBtn").onclick = () => $("videoFileInput").click();
+
+async function uploadMediaFile(file, folder, targetInputId) {
+  if (!needAuth()) return;
+  const r = sRef(storage, `${folder}/${currentUser.uid}/${Date.now()}_${file.name}`);
+  await uploadBytes(r, file);
+  const url = await getDownloadURL(r);
+  $(targetInputId).value = url;
+  toast("ফাইল আপলোড হয়েছে");
+}
+
+$("audioFileInput").onchange = (e) => { if (e.target.files[0]) uploadMediaFile(e.target.files[0], "post_audio", "postAudioUrl"); };
+$("videoFileInput").onchange = (e) => { if (e.target.files[0]) uploadMediaFile(e.target.files[0], "post_video", "postVideoUrl"); };
+
+$("startLiveCamBtn").onclick = async () => {
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    const v = $("livePreviewVideo");
+    v.srcObject = liveStream;
+    v.classList.remove("hidden");
+    liveActive = true;
+    toast("লাইভ ভিডিও চালু হয়েছে");
+  } catch (err) { toast(err.message); }
+};
+$("stopLiveCamBtn").onclick = () => {
+  liveStream?.getTracks().forEach((t) => t.stop());
+  liveStream = null;
+  liveActive = false;
+  $("livePreviewVideo").classList.add("hidden");
+  toast("লাইভ ভিডিও বন্ধ");
+};
+
+/* Auth */
 $("regForm").onsubmit = async (e) => {
   e.preventDefault();
   try {
@@ -151,25 +173,20 @@ $("regForm").onsubmit = async (e) => {
     const cred = await createUserWithEmailAndPassword(auth, email, $("regPass").value);
     await updateProfile(cred.user, { displayName: name });
     await setDoc(doc(fs, "users", cred.user.uid), { name, email, updatedAt: fsTs() }, { merge: true });
-    toast("Registered");
-    goPage(0);
+    toast("Registered"); goPage(0);
   } catch (err) { toast(err.message); }
 };
-
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault();
   try {
     await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
-    toast("Logged in");
-    goPage(0);
+    toast("Logged in"); goPage(0);
   } catch (err) { toast(err.message); }
 };
-
 $("resetPassBtn").onclick = async () => {
   const email = $("loginEmail").value.trim();
-  if (!email) return toast("Enter email first");
-  try { await sendPasswordResetEmail(auth, email); toast("Reset email sent"); }
-  catch (err) { toast(err.message); }
+  if (!email) return toast("Enter email");
+  try { await sendPasswordResetEmail(auth, email); toast("Reset email sent"); } catch (err) { toast(err.message); }
 };
 $("logoutBtn").onclick = async () => { await signOut(auth); toast("Logged out"); };
 
@@ -177,10 +194,8 @@ $("logoutBtn").onclick = async () => { await signOut(auth); toast("Logged out");
 $("saveProfileBtn").onclick = async () => {
   if (!needAuth()) return;
   const payload = {
-    name: $("profName").value.trim(),
-    bio: $("profBio").value.trim(),
-    photoURL: $("profPhotoUrl").value.trim(),
-    coverURL: $("profCoverUrl").value.trim(),
+    name: $("profName").value.trim(), bio: $("profBio").value.trim(),
+    photoURL: $("profPhotoUrl").value.trim(), coverURL: $("profCoverUrl").value.trim(),
     updatedAt: serverTimestamp()
   };
   await update(ref(db, `users/${currentUser.uid}`), payload);
@@ -188,196 +203,151 @@ $("saveProfileBtn").onclick = async () => {
   toast("Profile saved");
 };
 
-/* Posts + Comments + Reactions */
+/* Posts + Audio/Video/Live + Like/Comment/Share/React */
 $("publishPostBtn").onclick = async () => {
   if (!needAuth()) return;
   const text = $("postInput").value.trim();
-  if (!text) return toast("Write something");
+  const audioUrl = $("postAudioUrl").value.trim();
+  const videoUrl = $("postVideoUrl").value.trim();
+  if (!text && !audioUrl && !videoUrl && !liveActive) return toast("লেখা বা মিডিয়া দিন");
   await push(ref(db, "posts"), {
     uid: currentUser.uid,
     author: currentUser.displayName || currentUser.email,
-    text,
-    likes: 0,
-    createdAt: serverTimestamp()
+    text, audioUrl, videoUrl, isLive: liveActive,
+    likes: 0, shares: 0, createdAt: serverTimestamp()
   });
-  $("postInput").value = "";
-  toast("Posted");
+  $("postInput").value = ""; $("postAudioUrl").value = ""; $("postVideoUrl").value = "";
+  toast("Published");
 };
 
-onValue(ref(db, "posts"), (snap) => {
-  const rows = Object.entries(snap.val() || {}).map(([id, v]) => ({ id, ...v })).reverse();
-  idbSave("posts", rows);
-  $("feedList").innerHTML = rows.map((p) => `
-    <article class="card">
-      <strong>${esc(p.author || "Member")}</strong>
-      <p style="margin:6px 0;white-space:pre-wrap;">${esc(p.text)}</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="sec-btn" type="button" data-like="${p.id}" data-c="${p.likes || 0}">Like (${p.likes || 0})</button>
-        <button class="sec-btn" type="button" data-speak="${esc(p.text)}">Read</button>
-        ${currentUser?.uid === p.uid ? `<button class="sec-btn" type="button" data-del="${p.id}">Delete</button>` : ""}
-      </div>
-    </article>
-  `).join("") || `<div class="card muted">No posts yet.</div>`;
+function renderFeed() {
+  $("feedList").innerHTML = latestPosts.map((p) => {
+    const cmts = Object.values(latestComments[p.id] || {});
+    const rx = latestReactions[p.id] || {};
+    const emojis = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
+    return `
+      <article class="card">
+        <strong>${esc(p.author || "Member")} ${p.isLive ? "• LIVE" : ""}</strong>
+        ${p.text ? `<p style="margin:6px 0;white-space:pre-wrap;">${esc(p.text)}</p>` : ""}
+        ${p.audioUrl ? `<audio controls src="${esc(p.audioUrl)}" style="width:100%;margin:6px 0;"></audio>` : ""}
+        ${p.videoUrl ? `<video controls playsinline src="${esc(p.videoUrl)}" style="width:100%;border-radius:10px;background:#000;margin:6px 0;"></video>` : ""}
+
+        <div class="react-row">
+          ${emojis.map((em) => `<button class="react-pill" type="button" data-react="${p.id}" data-em="${em}">${em} ${rx[em] || 0}</button>`).join("")}
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="sec-btn" type="button" data-like="${p.id}" data-c="${p.likes || 0}">Like (${p.likes || 0})</button>
+          <button class="sec-btn" type="button" data-share="${p.id}" data-s="${p.shares || 0}">Share (${p.shares || 0})</button>
+          <button class="sec-btn" type="button" data-speak="${esc(p.text || "")}">Read</button>
+          ${currentUser?.uid === p.uid ? `<button class="sec-btn" type="button" data-del="${p.id}">Delete</button>` : ""}
+        </div>
+
+        <div class="comment-box">
+          ${cmts.map((c) => `<div class="comment-item"><strong>${esc(c.author)}:</strong> ${esc(c.text)}</div>`).join("")}
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <input class="field" data-cinp="${p.id}" style="margin:0;flex:1;" placeholder="কমেন্ট লিখুন...">
+            <button class="sec-btn" type="button" data-csend="${p.id}">Comment</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("") || `<div class="card muted">No posts yet.</div>`;
 
   $("feedList").querySelectorAll("[data-like]").forEach((b) => {
     b.onclick = () => update(ref(db, `posts/${b.dataset.like}`), { likes: Number(b.dataset.c) + 1 });
   });
+  $("feedList").querySelectorAll("[data-share]").forEach((b) => {
+    b.onclick = async () => {
+      await update(ref(db, `posts/${b.dataset.share}`), { shares: Number(b.dataset.s) + 1 });
+      await navigator.clipboard?.writeText(location.href);
+      toast("শেয়ার লিংক কপি হয়েছে");
+    };
+  });
+  $("feedList").querySelectorAll("[data-react]").forEach((b) => {
+    b.onclick = () => {
+      if (!needAuth()) return;
+      const pid = b.dataset.react, em = b.dataset.em;
+      const cur = (latestReactions[pid]?.[em] || 0) + 1;
+      set(ref(db, `reactions/${pid}/${em}`), cur);
+    };
+  });
+  $("feedList").querySelectorAll("[data-csend]").forEach((b) => {
+    b.onclick = async () => {
+      if (!needAuth()) return;
+      const pid = b.dataset.csend;
+      const inp = $("feedList").querySelector(`[data-cinp="${pid}"]`);
+      const text = inp?.value.trim();
+      if (!text) return;
+      await push(ref(db, `comments/${pid}`), { author: currentUser.displayName || currentUser.email, text, at: serverTimestamp() });
+      inp.value = "";
+    };
+  });
   $("feedList").querySelectorAll("[data-speak]").forEach((b) => { b.onclick = () => speak(b.dataset.speak); });
   $("feedList").querySelectorAll("[data-del]").forEach((b) => { b.onclick = () => remove(ref(db, `posts/${b.dataset.del}`)); });
+}
+
+onValue(ref(db, "posts"), (snap) => {
+  latestPosts = Object.entries(snap.val() || {}).map(([id, v]) => ({ id, ...v })).reverse();
+  cacheSet("posts", latestPosts);
+  renderFeed();
 });
+onValue(ref(db, "comments"), (snap) => { latestComments = snap.val() || {}; renderFeed(); });
+onValue(ref(db, "reactions"), (snap) => { latestReactions = snap.val() || {}; renderFeed(); });
 
 /* Friends, Groups, Messenger, Media, Reports */
-$("friendReqForm").onsubmit = async (e) => {
-  e.preventDefault();
-  if (!needAuth()) return;
-  await push(ref(db, `friendRequests/${currentUser.uid}`), { target: $("friendUidInp").value.trim(), at: serverTimestamp() });
-  e.target.reset();
-  toast("Request sent");
-};
+$("friendReqForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) return; await push(ref(db, `friendRequests/${currentUser.uid}`), { target: $("friendUidInp").value.trim(), at: serverTimestamp() }); e.target.reset(); toast("Request sent"); };
+$("groupForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) return; await push(ref(db, "groups"), { name: $("groupNameInp").value.trim(), owner: currentUser.uid }); e.target.reset(); toast("Group created"); };
+$("msgForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) return; await push(ref(db, "messages"), { uid: currentUser.uid, sender: currentUser.displayName || currentUser.email, text: $("msgTextInp").value.trim(), fileUrl: $("msgFileUrlInp").value.trim(), at: serverTimestamp() }); e.target.reset(); };
+$("mediaForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) return; await push(ref(db, "media"), { title: $("mediaTitleInp").value.trim(), url: $("mediaUrlInp").value.trim(), uid: currentUser.uid }); e.target.reset(); toast("Media added"); };
+$("reportForm").onsubmit = async (e) => { e.preventDefault(); if (!needAuth()) return; await push(ref(db, "reports"), { by: currentUser.uid, target: $("reportTargetInp").value.trim(), reason: $("reportReasonInp").value.trim(), at: serverTimestamp() }); e.target.reset(); toast("Report submitted"); };
 
-$("groupForm").onsubmit = async (e) => {
-  e.preventDefault();
-  if (!needAuth()) return;
-  await push(ref(db, "groups"), { name: $("groupNameInp").value.trim(), owner: currentUser.uid });
-  e.target.reset();
-  toast("Group created");
-};
-
-$("msgForm").onsubmit = async (e) => {
-  e.preventDefault();
-  if (!needAuth()) return;
-  await push(ref(db, "messages"), {
-    uid: currentUser.uid,
-    sender: currentUser.displayName || currentUser.email,
-    text: $("msgTextInp").value.trim(),
-    fileUrl: $("msgFileUrlInp").value.trim(),
-    at: serverTimestamp()
-  });
-  e.target.reset();
-};
-
-$("mediaForm").onsubmit = async (e) => {
-  e.preventDefault();
-  if (!needAuth()) return;
-  const title = $("mediaTitleInp").value.trim();
-  const url = $("mediaUrlInp").value.trim();
-  await push(ref(db, "media"), { title, url, uid: currentUser.uid });
-  e.target.reset();
-  toast("Media added");
-};
-
-$("reportForm").onsubmit = async (e) => {
-  e.preventDefault();
-  if (!needAuth()) return;
-  await push(ref(db, "reports"), {
-    by: currentUser.uid,
-    target: $("reportTargetInp").value.trim(),
-    reason: $("reportReasonInp").value.trim(),
-    at: serverTimestamp()
-  });
-  e.target.reset();
-  toast("Report submitted");
-};
-
-/* AI */
-$("aiEndpointInp").value = idbLoad("ai_endpoint", "");
-$("aiDraftBtn").onclick = () => {
-  $("postInput").value = $("postInput").value.trim() || "AYNA BOOK কমিউনিটিতে আজকের আপডেট।";
-  toast("Draft ready");
-};
+/* AI & Accessibility */
+$("aiEndpointInp").value = cacheGet("ai_endpoint", "");
+$("aiDraftBtn").onclick = () => { $("postInput").value = $("postInput").value.trim() || "AYNA BOOK কমিউনিটিতে আজকের আপডেট।"; toast("Draft ready"); };
 $("aiRunBtn").onclick = async () => {
-  const endpoint = $("aiEndpointInp").value.trim();
-  idbSave("ai_endpoint", endpoint);
-  const prompt = $("aiPromptInp").value.trim();
-  if (!prompt) return;
+  const endpoint = $("aiEndpointInp").value.trim(); cacheSet("ai_endpoint", endpoint);
+  const prompt = $("aiPromptInp").value.trim(); if (!prompt) return;
   if (endpoint) {
-    try {
-      const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) });
-      const d = await r.json();
-      $("aiOutput").textContent = d.reply || JSON.stringify(d, null, 2);
-      return;
-    } catch (err) { $("aiOutput").textContent = err.message; return; }
+    try { const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) }); const d = await r.json(); $("aiOutput").textContent = d.reply || JSON.stringify(d, null, 2); return; }
+    catch (err) { $("aiOutput").textContent = err.message; return; }
   }
   $("aiOutput").textContent = `Summary: ${prompt}`;
 };
 
-/* Accessibility & Theme */
-$("themeToggleBtn").onclick = () => {
-  document.body.dataset.theme = document.body.dataset.theme === "dark" ? "light" : "dark";
-};
-$("eyeToggleBtn").onclick = () => {
-  document.body.dataset.eye = document.body.dataset.eye === "true" ? "false" : "true";
-};
-$("ttsBtn").onclick = () => speak(idbLoad("posts", [])[0]?.text || "AYNA BOOK");
+$("themeToggleBtn").onclick = () => { document.body.dataset.theme = document.body.dataset.theme === "dark" ? "light" : "dark"; };
+$("eyeToggleBtn").onclick = () => { document.body.dataset.eye = document.body.dataset.eye === "true" ? "false" : "true"; };
+$("ttsBtn").onclick = () => speak(latestPosts[0]?.text || "AYNA BOOK");
 $("captionBtn").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast("SpeechRecognition unavailable");
-  const rec = new SR();
-  rec.lang = "bn-BD";
-  rec.onresult = (ev) => showCaption(ev.results[0][0].transcript);
-  rec.start();
+  const rec = new SR(); rec.lang = "bn-BD"; rec.onresult = (ev) => showCaption(ev.results[0][0].transcript); rec.start();
 };
 $("voicePostBtn").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast("Voice input unavailable");
-  const rec = new SR();
-  rec.lang = "bn-BD";
-  rec.onresult = (ev) => { $("postInput").value += ( $("postInput").value ? " " : "" ) + ev.results[0][0].transcript; };
-  rec.start();
+  const rec = new SR(); rec.lang = "bn-BD"; rec.onresult = (ev) => { $("postInput").value += ($("postInput").value ? " " : "") + ev.results[0][0].transcript; }; rec.start();
 };
 
-/* Realtime Subscriptions */
 onAuthStateChanged(auth, async (u) => {
   currentUser = u;
   if (!u) { $("profMeta").textContent = "Not signed in"; return; }
   $("profMeta").textContent = `${u.email} (${u.uid})`;
   const snap = await getDoc(doc(fs, "users", u.uid));
-  if (snap.exists()) {
-    const d = snap.data();
-    $("profName").value = d.name || u.displayName || "";
-    $("profBio").value = d.bio || "";
-    $("profPhotoUrl").value = d.photoURL || "";
-    $("profCoverUrl").value = d.coverURL || "";
-  }
-  onValue(ref(db, `friends/${u.uid}`), (s) => {
-    $("friendsList").innerHTML = Object.values(s.val() || {}).map((f) => `<div>${esc(f.name || f.uid || "")}</div>`).join("") || "None";
-  });
+  if (snap.exists()) { const d = snap.data(); $("profName").value = d.name || u.displayName || ""; $("profBio").value = d.bio || ""; $("profPhotoUrl").value = d.photoURL || ""; $("profCoverUrl").value = d.coverURL || ""; }
+  onValue(ref(db, `friends/${u.uid}`), (s) => { $("friendsList").innerHTML = Object.values(s.val() || {}).map((f) => `<div>${esc(f.name || f.target || "")}</div>`).join("") || "None"; });
 });
-
-onValue(ref(db, "groups"), (s) => {
-  $("groupsList").innerHTML = Object.values(s.val() || {}).map((g) => `<div>${esc(g.name)}</div>`).join("") || "None";
-});
-
-onValue(ref(db, "messages"), (s) => {
-  $("messagesList").innerHTML = Object.values(s.val() || {}).slice(-40).map((m) =>
-    `<div style="padding:5px 0;border-bottom:1px solid var(--border);"><strong>${esc(m.sender)}:</strong> ${esc(m.text)} ${m.fileUrl ? `<a href="${esc(m.fileUrl)}" target="_blank" rel="noopener">File</a>` : ""}</div>`
-  ).join("") || "No messages";
-});
-
+onValue(ref(db, "groups"), (s) => { $("groupsList").innerHTML = Object.values(s.val() || {}).map((g) => `<div>${esc(g.name)}</div>`).join("") || "None"; });
+onValue(ref(db, "messages"), (s) => { $("messagesList").innerHTML = Object.values(s.val() || {}).slice(-40).map((m) => `<div style="padding:5px 0;border-bottom:1px solid var(--border);"><strong>${esc(m.sender)}:</strong> ${esc(m.text)} ${m.fileUrl ? `<a href="${esc(m.fileUrl)}" target="_blank" rel="noopener">File</a>` : ""}</div>`).join("") || "No messages"; });
 onValue(ref(db, "media"), (s) => {
   const list = Object.values(s.val() || {}).reverse();
-  $("mediaList").innerHTML = list.map((m) => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <span>${esc(m.title)}</span>
-      <button class="sec-btn" type="button" data-play="${esc(m.url)}">Play</button>
-    </div>
-  `).join("");
+  $("mediaList").innerHTML = list.map((m) => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>${esc(m.title)}</span><button class="sec-btn" type="button" data-play="${esc(m.url)}">Play</button></div>`).join("");
   $("mediaList").querySelectorAll("[data-play]").forEach((b) => {
     b.onclick = () => {
       const url = b.dataset.play;
-      if (/\.(mp3|m3u|aac|wav)(\?|$)/i.test(url)) {
-        $("mainAudioPlayer").src = url;
-        $("mainAudioPlayer").play().catch(() => {});
-      } else {
-        $("mainVideoPlayer").src = url;
-        $("mainVideoPlayer").play().catch(() => {});
-      }
+      if (/\.(mp3|m3u|aac|wav)(\?|$)/i.test(url)) { $("mainAudioPlayer").src = url; $("mainAudioPlayer").play().catch(() => {}); }
+      else { $("mainVideoPlayer").src = url; $("mainVideoPlayer").play().catch(() => {}); }
     };
   });
 });
-
-onValue(ref(db, "notifications"), (s) => {
-  $("notifList").innerHTML = Object.values(s.val() || {}).reverse().map((n) =>
-    `<div class="card">${esc(n.text || "")}</div>`
-  ).join("") || "No notifications";
-});
+onValue(ref(db, "notifications"), (s) => { $("notifList").innerHTML = Object.values(s.val() || {}).reverse().map((n) => `<div class="card">${esc(n.text || "")}</div>`).join("") || "No notifications"; });
