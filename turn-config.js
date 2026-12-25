@@ -1,68 +1,83 @@
-import express from "express";
-import crypto from "node:crypto";
-import cors from "cors";
 
-const app = express();
+import { getApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
-app.use(cors({
-  origin: process.env.ALLOWED_ORIGIN
-}));
+import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-const PORT = process.env.PORT || 3000;
-const TURN_SECRET = process.env.TURN_SHARED_SECRET;
-const TURN_URLS = (process.env.TURN_URLS || "")
-  .split(",")
-  .map(url => url.trim())
-  .filter(Boolean);
+const TURN_API_URL =
+  "https://YOUR-AYNA-BOOK-TURN-BACKEND/api/turn-credentials";
 
-app.get("/api/turn-credentials", (req, res) => {
+const FALLBACK_ICE_SERVERS = [
+  {
+    urls: "stun:stun.l.google.com:19302"
+  },
+  {
+    urls: "stun:stun1.l.google.com:19302"
+  }
+];
+
+let cachedServers = null;
+let cacheExpiresAt = 0;
+
+export async function getTurnIceServers() {
+  const now = Math.floor(Date.now() / 1000);
+
+  if (cachedServers && now < cacheExpiresAt) {
+    return cachedServers;
+  }
+
   try {
-    if (!TURN_SECRET || !TURN_URLS.length) {
-      return res.status(503).json({
-        error: "TURN service is not configured"
-      });
+    const auth = getAuth(getApp());
+    const user = auth.currentUser;
+
+    if (!user) {
+      return FALLBACK_ICE_SERVERS;
     }
 
-    // Credentials ১ ঘণ্টা পর মেয়াদোত্তীর্ণ হবে
-    const expiry = Math.floor(Date.now() / 1000) + 3600;
+    const idToken = await user.getIdToken();
 
-    // Coturn REST API username format
-    const username = `${expiry}:${crypto.randomUUID()}`;
-
-    // HMAC-SHA1 password
-    const password = crypto
-      .createHmac("sha1", TURN_SECRET)
-      .update(username)
-      .digest("base64");
-
-    res.setHeader("Cache-Control", "no-store");
-
-    return res.json({
-      iceServers: [
-        {
-          urls: TURN_URLS,
-          username,
-          credential: password
-        },
-        {
-          urls: [
-            "stun:stun.l.google.com:19302",
-            "stun:stun1.l.google.com:19302"
-          ]
-        }
-      ],
-      expiresAt: expiry
+    const response = await fetch(TURN_API_URL, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${idToken}`
+      },
+      cache: "no-store"
     });
+
+    if (!response.ok) {
+      throw new Error(`TURN server returned ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (
+      !Array.isArray(data.iceServers) ||
+      data.iceServers.length === 0
+    ) {
+      throw new Error("Invalid TURN server response.");
+    }
+
+    cachedServers = [
+      ...FALLBACK_ICE_SERVERS,
+      ...data.iceServers
+    ];
+
+    // Refresh credentials five minutes before expiration.
+    const serverExpiry = Number(data.expiresAt) || now + 3600;
+    cacheExpiresAt = Math.max(now, serverExpiry - 300);
+
+    return cachedServers;
 
   } catch (error) {
-    console.error("TURN credentials error:", error);
+    console.warn("TURN credentials unavailable:", error);
 
-    return res.status(500).json({
-      error: "Unable to create TURN credentials"
-    });
+    cachedServers = null;
+    cacheExpiresAt = 0;
+
+    return FALLBACK_ICE_SERVERS;
   }
-});
+}
 
-app.listen(PORT, () => {
-  console.log(`TURN credential API running on port ${PORT}`);
-});
+export function clearTurnIceServerCache() {
+  cachedServers = null;
+  cacheExpiresAt = 0;
+}
