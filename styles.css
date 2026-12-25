@@ -451,5 +451,274 @@ body.reduced-motion *::after {
 
   [data-page] {
     padding: 25px;
+
+/* ===== AYNA BOOK HEADER ===== */
+
+.ayna-header {
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+  width: 100%;
+  min-height: 90px;
+  padding: 8px 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  background: linear-gradient(
+    145deg,
+    #041329,
+    #123462,
+    #061936
+  );
+
+  border-bottom: 3px solid #d6b45b;
+  box-shadow: 0 5px 15px #000b;
+}
+
+/* DASH MENU BUTTON */
+
+.menu-toggle {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  background: linear-gradient(145deg, #f9e6a0, #b98b27);
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.menu-toggle span {
+  width: 27px;
+  height: 3px;
+  background: #000;
+  border-radius: 0;
+}
+
+/* HEADER STATUS */
+
+.header-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #fff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.header-status div {
+  color: #fff;
+}
+
+/* BRAND FRAME */
+
+.brand-frame {
+  flex: 0 1 auto;
+  width: min(500px, 55vw);
+  max-width: 500px;
+  height: auto;
+  max-height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+/* 3D BRAND */
+
+.ayna-brand {
+  width: 100%;
+  margin: 0;
+  padding: 8px 2px;
+
+  color: #fff !important;
+  text-align: center;
+  font-size: clamp(23px, 5vw, 52px);
+  font-weight: 1000;
+  line-height: 1.15;
+  letter-spacing: 1px;
+
+  text-shadow:
+    1px 1px 0 #d6b45b,
+    2px 2px 0 #b98b27,
+    3px 3px 0 #8d6720,
+    4px 4px 0 #000,
+    6px 6px 8px #000;
+
+  -webkit-text-stroke: 1px #000;
+  overflow-wrap: anywhere;
+}
+
+/* ===== LEFT SIDE DRAWER ===== */
+
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: #000b;
+}
+
+.side-drawer {
+  position: fixed;
+  z-index: 3001;
+  top: 0;
+  left: 0;
+
+  width: min(330px, 86vw);
+  height: 100vh;
+  height: 100dvh;
+
+  padding: 15px;
+  overflow-y: auto;
+
+  background: linear-gradient(
+    160deg,
+    #061936,
+    #123462
+  );
+
+  border-right: 3px solid #d6b45b;
+  box-shadow: 8px 0 25px #000b;
+
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition:
+    transform 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.side-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #d6b45b;
+  padding-bottom: 10px;
+}
+
+.drawer-header h2 {
+  color: #fff;
+  font-size: 22px;
+}
+
+.drawer-header button {
+  width: 44px;
+  height: 44px;
+  background: #d6b45b;
+  color: #000;
+}
+
+.drawer-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 5px;
+  border-bottom: 1px solid #d6b45b;
+}
+
+.drawer-user img {
+  width: 58px;
+  height: 58px;
+  border: 3px solid #d6b45b;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.drawer-user strong,
+.drawer-user p {
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.drawer-navigation {
+  display: grid;
+  gap: 10px;
+  padding-top: 15px;
+}
+
+.drawer-navigation button {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px;
+
+  text-align: left;
+  color: #000;
+
+  background: linear-gradient(
+    145deg,
+    #fff0a6,
+    #e8c65e,
+    #b98b27
+  );
+
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #000;
+
+  font-weight: 900;
+  font-size: 15px;
+}
+
+/* ACCESSIBILITY */
+
+.menu-toggle:focus-visible,
+.drawer-navigation button:focus-visible,
+.drawer-header button:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .ayna-header {
+    min-height: 82px;
+    padding: 7px;
+    gap: 7px;
+  }
+
+  .menu-toggle {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .header-status {
+    font-size: 10px;
+  }
+
+  .brand-frame {
+    width: min(500px, 48vw);
+  }
+
+  .ayna-brand {
+    font-size: clamp(19px, 5vw, 30px);
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .side-drawer {
+    transition: none;
+  }
+}
+
   }
 }
