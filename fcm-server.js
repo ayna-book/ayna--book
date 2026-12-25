@@ -1,263 +1,264 @@
 
-/* =========================================
-   AYNA BOOK - SECURE FCM PUSH SERVER
-   File: fcm-server.js
-========================================= */
+import "dotenv/config";
 
 import express from "express";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
-
-import {
-  initializeApp,
-  applicationDefault
-} from "firebase-admin/app";
-
-import {
-  getAuth
-} from "firebase-admin/auth";
-
-import {
-  getDatabase
-} from "firebase-admin/database";
-
-import {
-  getMessaging
-} from "firebase-admin/messaging";
-
-/* =========================================
-   FIREBASE ADMIN INITIALIZATION
-========================================= */
-
-initializeApp({
-  credential: applicationDefault(),
-
-  databaseURL:
-    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app"
-});
-
-const adminAuth = getAuth();
-const adminDB = getDatabase();
-const adminMessaging = getMessaging();
+import admin from "firebase-admin";
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
-app.use(express.json({ limit: "20kb" }));
+const PORT = Number(process.env.PORT || 3000);
+const DATABASE_URL = process.env.FIREBASE_DATABASE_URL;
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN;
 
+if (!DATABASE_URL || !ALLOWED_ORIGIN) {
+  throw new Error(
+    "FIREBASE_DATABASE_URL এবং ALLOWED_ORIGIN .env ফাইলে দিতে হবে।"
+  );
+}
+
+// Firebase Admin SDK
+if (!admin.apps.length) {
+  admin.initializeApp({
+    credential: admin.credential.applicationDefault(),
+    databaseURL: DATABASE_URL
+  });
+}
+
+const db = admin.database();
+const auth = admin.auth();
+const messaging = admin.messaging();
+
+// Middleware
 app.use(cors({
-  origin: process.env.ALLOWED_ORIGIN,
-  methods: ["POST"],
+  origin: ALLOWED_ORIGIN.split(",").map(x => x.trim()),
+  methods: ["GET", "POST"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
+
+app.use(express.json({ limit: "20kb" }));
 
 app.use("/api/", rateLimit({
   windowMs: 60 * 1000,
   limit: 30,
-  standardHeaders: true,
+  standardHeaders: "draft-8",
   legacyHeaders: false
 }));
 
-/* =========================================
-   AUTHENTICATION MIDDLEWARE
-========================================= */
-
+// Authentication middleware
 async function verifyFirebaseUser(req, res, next) {
   try {
-    const authorization = req.headers.authorization || "";
+    const header = req.headers.authorization || "";
+    const match = header.match(/^Bearer\s+(.+)$/i);
 
-    if (!authorization.startsWith("Bearer ")) {
+    if (!match) {
       return res.status(401).json({
-        error: "Authentication required"
+        success: false,
+        message: "Authentication token missing."
       });
     }
 
-    const idToken = authorization.slice(7);
-
-    const decoded = await adminAuth.verifyIdToken(
-      idToken,
-      true
-    );
-
+    const decoded = await auth.verifyIdToken(match[1]);
     req.user = decoded;
 
     next();
-
-  } catch (error) {
-    console.error("Authentication failed:", error.message);
-
+  } catch {
     return res.status(401).json({
-      error: "Invalid authentication token"
+      success: false,
+      message: "Invalid or expired authentication token."
     });
   }
 }
 
-/* =========================================
-   SEND INCOMING CALL PUSH
-========================================= */
+// Health check
+app.get("/health", (req, res) => {
+  res.json({
+    success: true,
+    service: "AYNA BOOK FCM Server",
+    status: "running"
+  });
+});
 
+// Send incoming call notification
 app.post(
   "/api/send-incoming-call",
   verifyFirebaseUser,
   async (req, res) => {
     try {
-      const callerUid = req.user.uid;
       const { callId } = req.body || {};
 
       if (
         typeof callId !== "string" ||
-        !/^[A-Za-z0-9_-]{1,150}$/.test(callId)
+        !/^[A-Za-z0-9_-]{1,128}$/.test(callId)
       ) {
         return res.status(400).json({
-          error: "Invalid call ID"
+          success: false,
+          message: "Invalid call ID."
         });
       }
 
-      /* Verify call record */
-
-      const callSnapshot = await adminDB
-        .ref(`calls/${callId}`)
-        .get();
+      // Read call record from Firebase
+      const callSnapshot = await db.ref(`calls/${callId}`).get();
 
       if (!callSnapshot.exists()) {
         return res.status(404).json({
-          error: "Call not found"
+          success: false,
+          message: "Call not found."
         });
       }
 
       const call = callSnapshot.val();
 
-      if (
-        call.callerUid !== callerUid ||
-        !call.calleeUid ||
-        call.status !== "ringing"
-      ) {
+      // Only the actual caller may trigger this notification
+      if (call.callerUid !== req.user.uid) {
         return res.status(403).json({
-          error: "Call is not authorized for notification"
+          success: false,
+          message: "You are not authorized to notify this recipient."
         });
       }
 
-      const recipientUid = call.calleeUid;
+      if (
+        call.status !== "ringing" ||
+        typeof call.calleeUid !== "string" ||
+        !call.calleeUid
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "This call is no longer ringing."
+        });
+      }
 
-      /* Read recipient FCM tokens */
-
-      const tokenSnapshot = await adminDB
-        .ref(`fcmTokens/${recipientUid}`)
+      // Get recipient's registered FCM tokens
+      const tokenSnapshot = await db
+        .ref(`fcmTokens/${call.calleeUid}`)
         .get();
 
       if (!tokenSnapshot.exists()) {
-        return res.status(200).json({
-          success: true,
-          sent: 0,
-          message: "Recipient has no registered devices"
+        return res.status(404).json({
+          success: false,
+          message: "Recipient has no registered notification device."
         });
       }
 
-      const tokenRecords = tokenSnapshot.val() || {};
-
-      const tokenEntries = Object.entries(tokenRecords)
-        .filter(([, record]) =>
-          record &&
-          typeof record.token === "string" &&
-          record.token.length > 20
+      const tokenEntries = Object.entries(tokenSnapshot.val())
+        .filter(([, value]) =>
+          value &&
+          typeof value.token === "string" &&
+          value.token.length > 20
         );
 
       if (!tokenEntries.length) {
-        return res.status(200).json({
-          success: true,
-          sent: 0,
-          message: "No valid FCM tokens"
+        return res.status(404).json({
+          success: false,
+          message: "No valid FCM token found."
         });
       }
 
-      const tokens = tokenEntries.map(
-        ([, record]) => record.token
-      );
+      // Caller name from Firebase user profile
+      const callerProfile = await db
+        .ref(`users/${req.user.uid}`)
+        .get();
 
       const callerName =
-        String(call.callerName || "AYNA BOOK ব্যবহারকারী")
-          .slice(0, 80);
+        callerProfile.val()?.displayName ||
+        callerProfile.val()?.name ||
+        "AYNA BOOK User";
 
-      /* Data-only push.
-         Service Worker will create the notification. */
+      const videoEnabled = call.videoEnabled === true;
 
-      const response = await adminMessaging.sendEachForMulticast({
+      const appUrl = process.env.APP_URL;
+
+      if (!appUrl) {
+        return res.status(500).json({
+          success: false,
+          message: "APP_URL is not configured."
+        });
+      }
+
+      const url = new URL("/", appUrl);
+      url.searchParams.set("callId", callId);
+      url.searchParams.set("incomingCall", "1");
+
+      const tokens = tokenEntries.map(([, value]) => value.token);
+
+      // FCM data payload values must be strings
+      const response = await messaging.sendEachForMulticast({
         tokens,
 
         data: {
           type: "incoming_call",
           callId,
-          callerUid,
-          callerName,
-          videoEnabled: String(Boolean(call.videoEnabled)),
-          url: "/"
+          callerUid: req.user.uid,
+          callerName: String(callerName).slice(0, 80),
+          videoEnabled: String(videoEnabled),
+          url: url.toString()
         },
 
         webpush: {
           headers: {
-            TTL: "60",
-            Urgency: "high"
+            Urgency: "high",
+            TTL: "60"
           }
         }
       });
 
-      /* Remove invalid or expired tokens */
-
-      const invalidCodes = [
+      // Remove expired/invalid tokens
+      const invalidCodes = new Set([
         "messaging/invalid-registration-token",
         "messaging/registration-token-not-registered"
-      ];
+      ]);
 
       const removals = [];
 
       response.responses.forEach((result, index) => {
         if (
           !result.success &&
-          invalidCodes.includes(result.error?.code)
+          invalidCodes.has(result.error?.code)
         ) {
-          const [tokenHash] = tokenEntries[index];
+          const tokenHash = tokenEntries[index][0];
 
           removals.push(
-            adminDB
-              .ref(`fcmTokens/${recipientUid}/${tokenHash}`)
-              .remove()
+            db.ref(
+              `fcmTokens/${call.calleeUid}/${tokenHash}`
+            ).remove()
           );
         }
       });
 
       await Promise.allSettled(removals);
 
-      return res.status(200).json({
-        success: true,
-        sent: response.successCount,
-        failed: response.failureCount
+      const successCount = response.successCount;
+
+      return res.status(successCount > 0 ? 200 : 502).json({
+        success: successCount > 0,
+        message: successCount > 0
+          ? "Incoming call notification sent."
+          : "Notification could not be delivered.",
+        successCount,
+        failureCount: response.failureCount
       });
 
     } catch (error) {
-      console.error("FCM sending error:", error);
+      console.error("FCM notification error:", error);
 
       return res.status(500).json({
-        error: "Unable to send call notification"
+        success: false,
+        message: "Internal notification server error."
       });
     }
   }
 );
 
-/* =========================================
-   HEALTH CHECK
-========================================= */
-
-app.get("/health", (req, res) => {
-  res.json({
-    service: "AYNA BOOK FCM",
-    status: "running"
+// Unknown API route
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found."
   });
 });
 
-/* =========================================
-   START SERVER
-========================================= */
-
+// Start server
 app.listen(PORT, () => {
-  console.log(`AYNA BOOK FCM server running on port ${PORT}`);
+  console.log(`AYNA BOOK FCM Server running on port ${PORT}`);
 });
