@@ -1,8 +1,8 @@
 
-/* =========================================
+/* =========================================================
    AYNA BOOK - FIREBASE MESSAGING SERVICE WORKER
-   File: firebase-messaging-sw.js
-========================================= */
+   Background Push Notification
+========================================================= */
 
 importScripts(
   "https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"
@@ -12,11 +12,15 @@ importScripts(
   "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging-compat.js"
 );
 
+
+/* =========================================================
+   1. FIREBASE CONFIGURATION
+========================================================= */
+
 firebase.initializeApp({
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL:
-    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
@@ -24,100 +28,146 @@ firebase.initializeApp({
   measurementId: "G-RKHHSKNB4B"
 });
 
+
+/* =========================================================
+   2. MESSAGING
+========================================================= */
+
 const messaging = firebase.messaging();
+
+
+/* =========================================================
+   3. BACKGROUND MESSAGE
+========================================================= */
 
 messaging.onBackgroundMessage(payload => {
   const data = payload.data || {};
 
-  const callerName =
-    data.callerName || "AYNA BOOK ব্যবহারকারী";
+  const notification = payload.notification || {};
 
-  const videoEnabled =
-    data.videoEnabled === "true";
+  const title =
+    notification.title ||
+    data.title ||
+    "AYNA BOOK";
 
-  const title = videoEnabled
-    ? "AYNA BOOK - ভিডিও কল"
-    : "AYNA BOOK - অডিও কল";
+  const body =
+    notification.body ||
+    data.body ||
+    (
+      data.type === "incoming_call"
+        ? `${data.callerName || "একজন ব্যবহারকারী"} আপনাকে কল করছেন।`
+        : "আপনার নতুন নোটিফিকেশন এসেছে।"
+    );
 
-  const options = {
-    body: `${callerName} আপনাকে ${
-      videoEnabled ? "ভিডিও" : "অডিও"
-    } কল করছেন।`,
-    icon: "/icons/ayna-icon.png",
-    badge: "/icons/ayna-badge.png",
-    tag: `ayna-call-${data.callId || "incoming"}`,
-    renotify: true,
-    requireInteraction: true,
-    vibrate: [300, 150, 300, 150, 500],
-    data: {
-      url: data.url || "/",
-      callId: data.callId || "",
-      callerUid: data.callerUid || "",
-      videoEnabled: videoEnabled
-    },
-    actions: [
-      {
-        action: "open-call",
-        title: "কল দেখুন"
-      },
-      {
-        action: "dismiss",
-        title: "বন্ধ করুন"
-      }
-    ]
-  };
+  const callId = data.callId || "";
+
+  const url = callId
+    ? `/?callId=${encodeURIComponent(callId)}`
+    : "/";
 
   return self.registration.showNotification(
     title,
-    options
+    {
+      body,
+      icon: "/icons/ayna-icon.png",
+      badge: "/icons/ayna-badge.png",
+
+      tag: callId
+        ? `ayna-call-${callId}`
+        : "ayna-notification",
+
+      renotify: true,
+
+      data: {
+        url,
+        callId,
+        callerUid: data.callerUid || "",
+        callerName: data.callerName || "",
+        videoEnabled: data.videoEnabled || "false",
+        type: data.type || "general"
+      },
+
+      actions: data.type === "incoming_call"
+        ? [
+            {
+              action: "open-call",
+              title: "কল দেখুন"
+            },
+            {
+              action: "dismiss",
+              title: "বন্ধ করুন"
+            }
+          ]
+        : [
+            {
+              action: "open",
+              title: "খুলুন"
+            }
+          ]
+    }
   );
 });
 
-/* Notification click */
 
-self.addEventListener("notificationclick", event => {
-  event.notification.close();
+/* =========================================================
+   4. NOTIFICATION CLICK
+========================================================= */
 
-  if (event.action === "dismiss") {
-    return;
-  }
+self.addEventListener(
+  "notificationclick",
+  event => {
+    event.notification.close();
 
-  const data = event.notification.data || {};
+    if (event.action === "dismiss") {
+      return;
+    }
 
-  const targetUrl = new URL(
-    data.url || "/",
-    self.location.origin
-  );
+    const data = event.notification.data || {};
 
-  if (data.callId) {
-    targetUrl.searchParams.set("callId", data.callId);
-  }
+    const targetUrl = new URL(
+      data.url || "/",
+      self.location.origin
+    );
 
-  event.waitUntil(
-    clients.matchAll({
-      type: "window",
-      includeUncontrolled: true
-    }).then(windowClients => {
-      for (const client of windowClients) {
-        if (
-          new URL(client.url).origin === self.location.origin &&
-          "focus" in client
-        ) {
-          return client.navigate(targetUrl.href)
-            .then(() => client.focus());
+    if (data.callId) {
+      targetUrl.searchParams.set("callId", data.callId);
+    }
+
+    event.waitUntil(
+      clients.matchAll({
+        type: "window",
+        includeUncontrolled: true
+      }).then(windowClients => {
+        for (const client of windowClients) {
+          if (
+            new URL(client.url).origin === self.location.origin
+          ) {
+            return client.focus().then(() => {
+              return client.navigate(targetUrl.href);
+            });
+          }
         }
-      }
 
-      return clients.openWindow(targetUrl.href);
-    })
-  );
+        return clients.openWindow(targetUrl.href);
+      })
+    );
+  }
+);
+
+
+/* =========================================================
+   5. SERVICE WORKER INSTALL
+========================================================= */
+
+self.addEventListener("install", event => {
+  self.skipWaiting();
 });
 
-/* Notification closed */
 
-self.addEventListener("notificationclose", event => {
-  console.log(
-    "AYNA BOOK notification closed",
-    event.notification.tag
-  );
+/* =========================================================
+   6. SERVICE WORKER ACTIVATE
+========================================================= */
+
+self.addEventListener("activate", event => {
+  event.waitUntil(clients.claim());
 });
