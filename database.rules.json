@@ -2,16 +2,19 @@
   "rules": {
     ".read": false,
     ".write": false,
+
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['uid','email','fullName','accountType','plan','status','emailVerified','profileLocked','createdAt'])",
+
+        ".validate": "newData.hasChildren(['uid', 'email', 'fullName', 'accountType', 'plan', 'status', 'emailVerified', 'profileLocked', 'createdAt', 'updatedAt'])",
+
         "uid": {
-          ".validate": "newData.isString() && newData.val() === $uid && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isString() && newData.val() === $uid"
         },
         "email": {
-          ".validate": "newData.isString() && newData.val() === auth.token.email && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isString() && newData.val().length <= 254"
         },
         "fullName": {
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
@@ -23,7 +26,7 @@
           ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^https:\\/\\/.+/))"
         },
         "accountType": {
-          ".validate": "newData.val() === 'personal'"
+          ".validate": "newData.val() === 'personal' || newData.val() === 'business'"
         },
         "plan": {
           ".validate": "newData.val() === 'free'"
@@ -38,7 +41,7 @@
           ".validate": "newData.isBoolean()"
         },
         "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isNumber()"
         },
         "updatedAt": {
           ".validate": "newData.isNumber()"
@@ -48,22 +51,23 @@
         }
       }
     },
+
     "posts": {
       ".read": "auth != null",
-      ".indexOn": [
-        "createdAt"
-      ],
+
       "$postId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.exists() && data.child('authorUid').val() === auth.uid && (!newData.exists() || newData.child('authorUid').val() === auth.uid)))",
-        ".validate": "!newData.exists() || newData.hasChildren(['authorUid','authorName','text','status','createdAt','updatedAt'])",
+        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.exists() && data.child('authorUid').val() === auth.uid))",
+
+        ".validate": "!newData.exists() || (newData.hasChildren(['authorUid', 'authorName', 'text', 'imageURL', 'videoURL', 'status', 'createdAt', 'updatedAt']) && newData.child('authorUid').isString() && newData.child('authorName').isString() && newData.child('text').isString() && newData.child('imageURL').isString() && newData.child('videoURL').isString() && newData.child('status').val() === 'published' && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())",
+
         "authorUid": {
-          ".validate": "newData.isString() && newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isString() && newData.val() === auth.uid"
         },
         "authorName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
+          ".validate": "newData.isString() && newData.val().length <= 120"
         },
         "text": {
-          ".validate": "newData.isString() && newData.val().length <= 5000"
+          ".validate": "newData.isString() && newData.val().length <= 10000"
         },
         "imageURL": {
           ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^https:\\/\\/.+/))"
@@ -72,23 +76,23 @@
           ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^https:\\/\\/.+/))"
         },
         "imageAlt": {
-          ".validate": "newData.isString() && newData.val().length <= 200"
+          ".validate": "newData.isString() && newData.val().length <= 300"
         },
         "likeCount": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+          ".validate": "newData.isNumber() && newData.val() >= 0"
         },
         "status": {
           ".validate": "newData.val() === 'published'"
         },
         "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isNumber()"
         },
         "updatedAt": {
           ".validate": "newData.isNumber()"
         },
         "likes": {
-          "$likerUid": {
-            ".write": "auth != null && auth.uid === $likerUid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('posts').child($postId).child('authorUid').exists()",
             ".validate": "newData.val() === true"
           }
         },
@@ -97,142 +101,125 @@
         }
       }
     },
+
     "comments": {
+      ".read": "auth != null",
+
       "$postId": {
-        ".read": "auth != null",
         "$commentId": {
           ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && !newData.exists()))",
-          ".validate": "!newData.exists() || newData.hasChildren(['uid','name','text','createdAt'])",
-          "uid": {
-            ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
-          },
-          "name": {
-            ".validate": "newData.isString() && newData.val().length <= 100"
-          },
-          "text": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000"
-          },
-          "createdAt": {
-            ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-          },
+
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'name', 'text', 'createdAt']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('createdAt').isNumber())",
+
           "$other": {
             ".validate": false
           }
         }
       }
     },
+
     "friendRequests": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
+      "$senderUid": {
+        ".read": "auth != null && auth.uid === $senderUid",
+
         "$requestId": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "!newData.exists() || newData.hasChildren(['fromUid','toEmail','status','createdAt'])",
-          "fromUid": {
-            ".validate": "newData.val() === auth.uid"
-          },
-          "toEmail": {
-            ".validate": "newData.isString() && newData.val().length <= 254"
-          },
-          "status": {
-            ".validate": "newData.val() === 'pending'"
-          },
-          "createdAt": {
-            ".validate": "newData.isNumber()"
-          },
-          "$other": {
-            ".validate": false
-          }
+          ".write": "auth != null && auth.uid === $senderUid && ((!data.exists() && newData.child('fromUid').val() === auth.uid) || (data.exists() && !newData.exists()))",
+
+          ".validate": "!newData.exists() || (newData.hasChildren(['fromUid', 'toEmail', 'status', 'createdAt']) && newData.child('fromUid').val() === auth.uid && newData.child('toEmail').isString() && newData.child('status').val() === 'pending' && newData.child('createdAt').isNumber())"
         }
       }
     },
+
     "groups": {
       ".read": "auth != null",
+
       "$groupId": {
         ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid))",
-        ".validate": "!newData.exists() || newData.hasChildren(['name','ownerUid','members','createdAt'])",
+
+        ".validate": "!newData.exists() || (newData.hasChildren(['name', 'ownerUid', 'members', 'createdAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 100 && newData.child('ownerUid').val() === auth.uid && newData.child('createdAt').isNumber())",
+
         "name": {
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
         },
         "ownerUid": {
-          ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isString() && newData.val() === auth.uid"
         },
         "members": {
-          ".validate": "newData.hasChild(auth.uid) && newData.child(auth.uid).val() === true"
+          "$memberUid": {
+            ".validate": "newData.val() === true && ($memberUid === auth.uid || $memberUid === data.parent().parent().child('ownerUid').val())"
+          }
         },
         "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isNumber()"
         },
         "$other": {
           ".validate": false
         }
       }
     },
+
     "chats": {
       "$chatId": {
         "messages": {
           ".read": "auth != null && root.child('chatMembers').child($chatId).child(auth.uid).val() === true",
+
           "$messageId": {
             ".write": "auth != null && root.child('chatMembers').child($chatId).child(auth.uid).val() === true && ((!data.exists() && newData.child('senderUid').val() === auth.uid) || (data.exists() && data.child('senderUid').val() === auth.uid && !newData.exists()))",
-            ".validate": "!newData.exists() || newData.hasChildren(['senderUid','senderName','text','createdAt'])",
-            "senderUid": {
-              ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
-            },
-            "senderName": {
-              ".validate": "newData.isString() && newData.val().length <= 100"
-            },
-            "text": {
-              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5000"
-            },
-            "createdAt": {
-              ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-            },
-            "$other": {
-              ".validate": false
-            }
+
+            ".validate": "!newData.exists() || (newData.hasChildren(['senderUid', 'senderName', 'text', 'createdAt']) && newData.child('senderUid').val() === auth.uid && newData.child('senderName').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 5000 && newData.child('createdAt').isNumber())"
           }
         }
       }
     },
+
+    "chatMembers": {
+      "$chatId": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": false
+        }
+      }
+    },
+
     "media": {
       ".read": "auth != null",
-      ".indexOn": [
-        "createdAt"
-      ],
+
       "$mediaId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid && !newData.exists()))",
-        ".validate": "!newData.exists() || newData.hasChildren(['title','url','ownerUid','createdAt'])",
-        "title": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-        },
-        "url": {
-          ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.+/)"
-        },
-        "ownerUid": {
-          ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-        },
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid))",
+
+        ".validate": "!newData.exists() || (newData.hasChildren(['title', 'url', 'ownerUid', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length <= 150 && newData.child('url').isString() && newData.child('url').val().matches(/^https:\\/\\/.+/) && newData.child('ownerUid').val() === auth.uid && newData.child('createdAt').isNumber())",
+
         "$other": {
           ".validate": false
         }
       }
     },
-    "notifications": {
+
+    "savedPosts": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        "$notificationId": {
-          ".write": false
+
+        "$postId": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || (newData.child('postId').val() === $postId && newData.child('savedAt').isNumber())"
         }
       }
     },
-    "chatMembers": {
-      "$chatId": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.val() === true"
-        }
+
+    "reports": {
+      ".read": false,
+
+      "$reportId": {
+        ".write": "auth != null && !data.exists() && newData.child('reporterUid').val() === auth.uid",
+
+        ".validate": "newData.hasChildren(['postId', 'reporterUid', 'reason', 'createdAt']) && newData.child('postId').isString() && newData.child('reporterUid').val() === auth.uid && newData.child('reason').isString() && newData.child('reason').val().length <= 500 && newData.child('createdAt').isNumber()"
+      }
+    },
+
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
       }
     }
   }
