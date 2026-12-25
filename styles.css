@@ -1,31 +1,854 @@
 
 /* =========================================================
-   AYNA BOOK — PREMIUM GOLD BOTTOM NAVIGATION
-   Square 60x60 | Navy Blue | 24K Gold Appearance
-   Responsive | 3D | Accessible | Touch Optimized
+   AYNA BOOK - COMPLETE RESPONSIVE DESIGN SYSTEM
+   Version: 2.0
+   Theme: Navy Blue + Premium 3D Gold
    ========================================================= */
 
-/* Main Navigation Bar */
+/* ===================== 1. ROOT ===================== */
+
+:root {
+  color-scheme: dark;
+
+  --navy-950: #020817;
+  --navy-900: #041329;
+  --navy-850: #071a35;
+  --navy-800: #0a2142;
+  --navy-700: #12345d;
+  --navy-600: #194878;
+
+  --gold-100: #fff9d7;
+  --gold-200: #ffe9a0;
+  --gold-300: #f8d46c;
+  --gold-400: #e8b943;
+  --gold-500: #c99425;
+  --gold-600: #93600f;
+
+  --white: #ffffff;
+  --text: #f4f6fb;
+  --muted: #b9c6d8;
+  --success: #38d996;
+  --danger: #ff5e69;
+  --warning: #ffcf66;
+
+  --border: rgba(248, 212, 108, .28);
+  --surface: rgba(13, 38, 72, .92);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --shadow:
+    0 8px 22px rgba(0, 0, 0, .35);
+
+  --gold-shadow:
+    0 3px 0 #94620e,
+    0 6px 0 #63400a,
+    0 10px 15px rgba(0, 0, 0, .55);
+
+  --header-height: 110px;
+  --bottom-nav-height: 78px;
+
+  font-family:
+    Inter,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif;
+}
+
+/* ===================== 2. RESET ===================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 280px;
+  min-height: 100vh;
+  margin: 0;
+  padding-top: var(--header-height);
+  padding-bottom:
+    calc(var(--bottom-nav-height) + 20px +
+    env(safe-area-inset-bottom));
+
+  color: var(--text);
+  background:
+    radial-gradient(
+      ellipse at top,
+      #12345d 0%,
+      #071a35 38%,
+      #020817 100%
+    );
+
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+img {
+  object-fit: cover;
+}
+
+a {
+  color: var(--gold-200);
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ===================== 3. HEADER ===================== */
+
+.ayna-header {
+  position: fixed;
+  z-index: 1200;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  min-height: var(--header-height);
+  padding: 8px 12px;
+
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 5px 10px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #0c2b50,
+      #041329 65%,
+      #020817
+    );
+
+  border-bottom: 2px solid var(--gold-500);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .55);
+}
+
+#menuToggle {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 46px;
+  height: 46px;
+}
+
+.header-status {
+  grid-column: 2;
+  grid-row: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+#firebaseStatus,
+#connectionStatus,
+#currentUserName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#firebaseStatus {
+  color: var(--success);
+}
+
+.brand-frame {
+  grid-column: 2;
+  grid-row: 2;
+
+  width: min(100%, 500px);
+  aspect-ratio: 1 / 1;
+  max-height: 62px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: visible;
+}
+
+.ayna-brand {
+  display: block;
+  width: 100%;
+  margin: 0;
+
+  white-space: nowrap;
+  text-align: center;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: clamp(25px, 8vw, 58px);
+  font-weight: 1000;
+  letter-spacing: clamp(1px, 1.2vw, 7px);
+  line-height: 1;
+
+  color: var(--gold-300);
+
+  background:
+    linear-gradient(
+      180deg,
+      #fffde0 0%,
+      #ffe8a0 18%,
+      #dca936 42%,
+      #fff1b2 60%,
+      #b87913 82%,
+      #fff0a8 100%
+    );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  filter:
+    drop-shadow(0 1px 0 #fff5bd)
+    drop-shadow(0 3px 0 #b17b16)
+    drop-shadow(0 6px 0 #714808)
+    drop-shadow(0 9px 5px rgba(0, 0, 0, .8));
+
+  transform: perspective(500px) rotateX(8deg);
+}
+
+/* ===================== 4. MENU BUTTON ===================== */
+
+#menuToggle,
+#closeDrawer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #080d18;
+  font-size: 24px;
+  font-weight: 900;
+
+  background:
+    linear-gradient(
+      145deg,
+      #fff3bb,
+      #e8b943 50%,
+      #a76b12
+    );
+
+  border: 1px solid #ffe9a0;
+  border-radius: 10px;
+
+  box-shadow: var(--gold-shadow);
+  transition: transform .15s ease, filter .15s ease;
+}
+
+#menuToggle:active,
+#closeDrawer:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #714808;
+}
+
+/* ===================== 5. SIDE DRAWER ===================== */
+
+.drawer-overlay {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+
+  background: rgba(0, 0, 0, .72);
+  backdrop-filter: blur(3px);
+}
+
+#sideDrawer {
+  position: fixed;
+  z-index: 2001;
+  top: 0;
+  left: 0;
+  bottom: 0;
+
+  width: min(330px, 86vw);
+  padding: 18px 14px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  background:
+    linear-gradient(
+      180deg,
+      #102e54,
+      #041329 80%
+    );
+
+  border-right: 2px solid var(--gold-500);
+  box-shadow: 10px 0 30px rgba(0, 0, 0, .6);
+
+  transform: translateX(-105%);
+  transition: transform .24s ease;
+}
+
+#sideDrawer.open,
+#sideDrawer.is-open,
+#sideDrawer[aria-hidden="false"] {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+.drawer-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 14px 8px;
+  margin-bottom: 14px;
+
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+#drawerProfilePhoto {
+  width: 55px;
+  height: 55px;
+  flex: 0 0 55px;
+
+  border-radius: 50%;
+  border: 2px solid var(--gold-400);
+}
+
+.drawer-profile-info {
+  min-width: 0;
+}
+
+#drawerUserName,
+#drawerUserEmail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#drawerUserName {
+  color: var(--gold-200);
+}
+
+#drawerUserEmail {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.drawer-navigation {
+  display: grid;
+  gap: 9px;
+}
+
+.drawer-navigation button {
+  width: 100%;
+  min-height: 45px;
+  padding: 10px 13px;
+
+  text-align: left;
+  color: var(--text);
+
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  transition: background .15s ease;
+}
+
+.drawer-navigation button:hover,
+.drawer-navigation button:focus-visible {
+  color: #111;
+  background: var(--gold-300);
+}
+
+/* ===================== 6. MAIN CONTENT ===================== */
+
+main,
+#appPanel,
+.app-container {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 14px;
+}
+
+[data-page] {
+  width: 100%;
+  min-width: 0;
+  animation: pageFade .18s ease;
+}
+
+@keyframes pageFade {
+  from {
+    opacity: .5;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-title {
+  margin: 8px 0 16px;
+  color: var(--gold-200);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* ===================== 7. CARDS ===================== */
+
+.card,
+.post-card,
+.profile-card,
+.chat-card,
+.media-card,
+.notification-card {
+  padding: 15px;
+  margin-bottom: 14px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(19, 55, 95, .96),
+      rgba(5, 20, 41, .98)
+    );
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow);
+}
+
+.card h2,
+.card h3,
+.post-card h3 {
+  margin-top: 0;
+  color: var(--gold-200);
+}
+
+/* ===================== 8. FORMS ===================== */
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--gold-200);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 13px;
+
+  color: var(--white);
+  background: #06172d;
+
+  border: 1px solid rgba(248, 212, 108, .45);
+  border-radius: 10px;
+  outline: none;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #a9b5c6;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--gold-300);
+  box-shadow: 0 0 0 3px rgba(248, 212, 108, .15);
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: .6;
+}
+
+/* ===================== 9. BUTTONS ===================== */
+
+button,
+.btn {
+  border: 0;
+  font-weight: 800;
+}
+
+.btn,
+button.primary-button,
+#loginBtn,
+#registerBtn,
+#createPost,
+#sendMessage,
+#saveProfile,
+#askAI {
+  min-height: 44px;
+  padding: 10px 17px;
+
+  color: #101010;
+
+  background:
+    linear-gradient(
+      145deg,
+      #fff5c5 0%,
+      #f1cc67 45%,
+      #b57a16 100%
+    );
+
+  border: 1px solid #ffe7a0;
+  border-radius: 10px;
+
+  box-shadow:
+    0 3px 0 #95620e,
+    0 6px 10px rgba(0, 0, 0, .4);
+
+  transition:
+    transform .13s ease,
+    box-shadow .13s ease,
+    filter .13s ease;
+}
+
+.btn:active,
+button.primary-button:active,
+#loginBtn:active,
+#registerBtn:active,
+#createPost:active,
+#sendMessage:active,
+#saveProfile:active,
+#askAI:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #95620e;
+}
+
+.btn-secondary {
+  color: var(--text);
+  background: #12345d;
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 0 #020817;
+}
+
+.btn-danger {
+  color: white;
+  background: linear-gradient(145deg, #ff7b80, #b92336);
+  border: 1px solid #ff9ba0;
+}
+
+.btn-success {
+  color: #061b13;
+  background: linear-gradient(145deg, #8df5c2, #24ad77);
+}
+
+/* ===================== 10. AUTHENTICATION ===================== */
+
+#authPanel {
+  width: min(100% - 24px, 440px);
+  margin: 30px auto;
+  padding: 20px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #12345d,
+      #041329
+    );
+
+  border: 1px solid var(--gold-500);
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+}
+
+#authPanel h1,
+#authPanel h2 {
+  text-align: center;
+  color: var(--gold-200);
+}
+
+#authPanel button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* ===================== 11. FEED AND POSTS ===================== */
+
+#feedList {
+  display: grid;
+  gap: 14px;
+}
+
+.post-card {
+  overflow: hidden;
+}
+
+.post-card img,
+.post-card video {
+  display: block;
+  width: 100%;
+  max-height: 500px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: #000;
+}
+
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ===================== 12. PROFILE ===================== */
+
+#profilePhoto {
+  width: 120px;
+  height: 120px;
+  display: block;
+  margin: 10px auto;
+
+  border: 3px solid var(--gold-400);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+
+#profileName,
+#profileEmail {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#profileName {
+  color: var(--gold-200);
+}
+
+/* ===================== 13. CHAT ===================== */
+
+#messagesList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  max-height: 55vh;
+  min-height: 180px;
+  padding: 12px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  background: rgba(0, 0, 0, .2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.message {
+  max-width: 85%;
+  padding: 10px 13px;
+
+  overflow-wrap: anywhere;
+
+  background: #12345d;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 12px;
+}
+
+.message.mine {
+  align-self: flex-end;
+  color: #101010;
+  background: var(--gold-200);
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chat-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ===================== 14. VIDEO CALL ===================== */
+
+#videoCallPanel {
+  width: 100%;
+  padding: 12px;
+  background: #000;
+  border: 1px solid var(--gold-500);
+  border-radius: 15px;
+}
+
+#localVideo,
+#remoteVideo {
+  width: 100%;
+  max-height: 420px;
+  background: #000;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+#localVideo {
+  max-height: 160px;
+}
+
+.call-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#callStatus,
+#callAnnouncement {
+  color: var(--gold-200);
+  text-align: center;
+}
+
+/* ===================== 15. INCOMING CALL ===================== */
+
+#incomingCallBox {
+  position: fixed;
+  z-index: 3000;
+  top: 50%;
+  left: 50%;
+
+  width: min(92vw, 380px);
+  padding: 22px;
+
+  transform: translate(-50%, -50%);
+
+  text-align: center;
+
+  background: #0b2546;
+  border: 2px solid var(--gold-400);
+  border-radius: 20px;
+
+  box-shadow: 0 15px 45px rgba(0, 0, 0, .75);
+}
+
+#incomingCallBox button {
+  margin: 7px;
+}
+
+/* ===================== 16. MEDIA ===================== */
+
+#mediaPreview {
+  width: 100%;
+  min-height: 150px;
+  margin-top: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+#mediaPreview img,
+#mediaPreview video,
+#mediaPreview iframe {
+  width: 100%;
+  max-height: 500px;
+  border: 0;
+  object-fit: contain;
+}
+
+/* ===================== 17. NOTIFICATIONS ===================== */
+
+#notificationList {
+  display: grid;
+  gap: 10px;
+}
+
+.notification-card {
+  padding: 12px;
+}
+
+.notification-card p {
+  margin: 5px 0;
+}
+
+/* ===================== 18. BOTTOM NAVIGATION ===================== */
 
 .bottom-navigation {
   position: fixed;
-  z-index: 9999;
-
+  z-index: 1500;
+  bottom: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-
-  width: 100%;
-  min-height: 78px;
 
   display: flex;
-  flex-direction: row;
+  gap: 7px;
   align-items: center;
-  justify-content: flex-start;
 
-  gap: 9px;
-
-  padding: 8px 9px calc(8px + env(safe-area-inset-bottom));
+  min-height: var(--bottom-nav-height);
+  padding: 8px 7px
+    calc(8px + env(safe-area-inset-bottom));
 
   overflow-x: auto;
   overflow-y: hidden;
@@ -33,266 +856,367 @@
   background:
     linear-gradient(
       180deg,
-      #102c50 0%,
-      #061a35 48%,
-      #020b1b 100%
+      #0a2142,
+      #020817
     );
 
-  border-top: 2px solid #f8df83;
+  border-top: 2px solid var(--gold-500);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, .5);
 
-  box-shadow:
-    0 -4px 14px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-
-  scrollbar-width: thin;
-  scrollbar-color: #d8ad43 #061a35;
 }
 
-/* Individual Square Gold Buttons */
+.bottom-navigation::-webkit-scrollbar {
+  display: none;
+}
 
 .bottom-navigation button {
   position: relative;
 
   flex: 0 0 60px;
-
   width: 60px;
-  min-width: 60px;
-  max-width: 60px;
-
   height: 60px;
-  min-height: 60px;
-  max-height: 60px;
+  min-width: 60px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   gap: 3px;
 
-  margin: 0;
-  padding: 3px;
+  padding: 4px 2px;
 
-  border: 2px solid #8c651b;
-  border-radius: 0;
+  color: #101010;
 
   background:
     linear-gradient(
       145deg,
-      #fff3b0 0%,
-      #f4d36f 25%,
-      #d9aa35 60%,
-      #a87519 100%
+      #fff4c0,
+      #eac14f 50%,
+      #b77a13
     );
 
-  color: #000000;
-
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 900;
-  line-height: 1.1;
-
-  text-align: center;
+  border: 1px solid #ffe9a0;
+  border-radius: 5px;
 
   box-shadow:
-    3px 3px 0 #000000,
-    4px 4px 8px rgba(0, 0, 0, 0.65),
-    inset 1px 1px 2px rgba(255, 255, 255, 0.8),
-    inset -2px -2px 3px rgba(95, 60, 5, 0.45);
+    0 3px 0 #94620e,
+    0 6px 7px rgba(0, 0, 0, .55);
 
-  cursor: pointer;
-
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease,
-    filter 150ms ease;
+  transition: transform .12s ease;
 }
-
-/* Button Icon */
-
-.bottom-navigation button .nav-icon {
-  display: block;
-
-  font-size: 22px;
-  line-height: 1;
-
-  color: #000000;
-}
-
-/* Button Text */
-
-.bottom-navigation button .nav-label {
-  display: block;
-
-  font-size: 9px;
-  font-weight: 900;
-
-  color: #000000;
-  white-space: nowrap;
-}
-
-/* Hover Effect */
-
-@media (hover: hover) {
-  .bottom-navigation button:hover {
-    filter: brightness(1.13);
-
-    transform: translateY(-3px);
-
-    box-shadow:
-      3px 6px 0 #000000,
-      4px 8px 12px rgba(0, 0, 0, 0.7),
-      inset 1px 1px 3px #ffffff;
-  }
-}
-
-/* Press Effect */
 
 .bottom-navigation button:active {
-  transform: translate(2px, 2px);
-
-  box-shadow:
-    1px 1px 0 #000000,
-    inset 2px 2px 5px rgba(0, 0, 0, 0.35);
-
-  filter: brightness(0.95);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #94620e;
 }
-
-/* Active Page Button */
 
 .bottom-navigation button.active,
 .bottom-navigation button[aria-current="page"] {
   background:
     linear-gradient(
       145deg,
-      #fffbd5,
-      #ffdf70,
-      #e4b32d
+      #fffbd9,
+      #ffdc73,
+      #d59a25
     );
 
-  border: 2px solid #ffffff;
-
-  box-shadow:
-    0 0 0 2px #d8ad43,
-    0 0 12px rgba(255, 215, 100, 0.8),
-    3px 3px 0 #000000,
-    inset 0 0 7px rgba(255, 255, 255, 0.8);
+  outline: 2px solid #fff1a8;
+  outline-offset: -4px;
 }
 
-/* Keyboard Accessibility */
-
-.bottom-navigation button:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 3px;
-
-  box-shadow:
-    0 0 0 4px #d8ad43,
-    3px 3px 0 #000000;
+.nav-icon {
+  display: block;
+  font-size: 22px;
+  line-height: 1;
 }
 
-/* Disabled Buttons */
+.nav-label {
+  display: block;
+  max-width: 100%;
 
-.bottom-navigation button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  filter: grayscale(0.7);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.1;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Notification Badge */
-
-.bottom-navigation button .nav-badge {
+.nav-badge {
   position: absolute;
-
   top: -5px;
-  right: -5px;
+  right: -4px;
 
-  min-width: 19px;
-  height: 19px;
+  min-width: 18px;
+  height: 18px;
+  padding: 2px 4px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  padding: 2px 4px;
+  color: white;
+  background: #e32636;
 
-  color: #ffffff;
-  background: #d60020;
-
-  border: 1px solid #ffffff;
-  border-radius: 50%;
+  border: 1px solid white;
+  border-radius: 20px;
 
   font-size: 10px;
   font-weight: 900;
 }
 
-/* Prevent Page Content From Hiding Behind Navigation */
+/* ===================== 19. STATUS ===================== */
 
-body {
-  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+.status-online {
+  color: var(--success);
 }
 
-/* Small Android Screens */
+.status-offline {
+  color: var(--danger);
+}
 
-@media (max-width: 380px) {
+.status-warning {
+  color: var(--warning);
+}
+
+.error-message {
+  padding: 10px;
+  color: #ffd9dc;
+  background: rgba(255, 50, 70, .13);
+  border: 1px solid rgba(255, 80, 90, .4);
+  border-radius: 9px;
+}
+
+.success-message {
+  padding: 10px;
+  color: #c6ffe6;
+  background: rgba(30, 200, 130, .12);
+  border: 1px solid rgba(30, 200, 130, .4);
+  border-radius: 9px;
+}
+
+/* ===================== 20. ACCESSIBILITY ===================== */
+
+:focus-visible {
+  outline: 3px solid #fff1a8;
+  outline-offset: 3px;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  touch-action: manipulation;
+}
+
+.sr-only,
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+body.high-contrast {
+  --text: #ffffff;
+  --muted: #ffffff;
+  --border: #ffffff;
+}
+
+body.high-contrast button,
+body.high-contrast input,
+body.high-contrast textarea,
+body.high-contrast select {
+  border: 2px solid white;
+}
+
+body.large-text {
+  font-size: 1.2rem;
+}
+
+body.large-text button,
+body.large-text input,
+body.large-text textarea {
+  font-size: 1.1em;
+}
+
+/* ===================== 21. LOADING ===================== */
+
+.loading {
+  opacity: .65;
+  pointer-events: none;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  margin: 15px auto;
+
+  border: 4px solid rgba(255, 255, 255, .2);
+  border-top-color: var(--gold-300);
+  border-radius: 50%;
+
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===================== 22. RESPONSIVE ===================== */
+
+@media (max-width: 600px) {
+  :root {
+    --header-height: 100px;
+    --bottom-nav-height: 76px;
+  }
+
+  .ayna-header {
+    padding: 6px 8px;
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  #menuToggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .header-status {
+    font-size: 9px;
+    gap: 4px 7px;
+  }
+
+  .brand-frame {
+    max-height: 55px;
+  }
+
+  .ayna-brand {
+    font-size: clamp(23px, 7.2vw, 38px);
+    letter-spacing: 1px;
+  }
+
+  main,
+  #appPanel,
+  .app-container {
+    padding: 10px;
+  }
+
+  .card,
+  .post-card {
+    padding: 12px;
+  }
+
   .bottom-navigation {
-    gap: 7px;
-    padding-left: 6px;
-    padding-right: 6px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ayna-brand {
+    font-size: 22px;
+    letter-spacing: 0;
   }
 
   .bottom-navigation button {
-    flex-basis: 60px;
-    width: 60px;
-    min-width: 60px;
-    height: 60px;
+    flex-basis: 55px;
+    width: 55px;
+    min-width: 55px;
+    height: 56px;
+  }
+
+  .nav-icon {
+    font-size: 19px;
+  }
+
+  .nav-label {
+    font-size: 8px;
   }
 }
 
-/* Tablet and Desktop */
+/* ===================== 23. TABLET AND DESKTOP ===================== */
 
 @media (min-width: 768px) {
+  :root {
+    --header-height: 120px;
+  }
+
+  .ayna-brand {
+    font-size: 62px;
+  }
+
+  main,
+  #appPanel,
+  .app-container {
+    padding: 22px;
+  }
+
+  #feedList {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
   .bottom-navigation {
     justify-content: center;
-    gap: 14px;
   }
 }
 
-/* Reduced Motion Accessibility */
+/* ===================== 24. REDUCED MOTION ===================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-navigation button {
-    transition: none;
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }
 
-/* High Contrast Accessibility */
-
-.high-contrast .bottom-navigation {
-  background: #000000;
-  border-top: 3px solid #ffffff;
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
 
-.high-contrast .bottom-navigation button {
-  color: #000000;
-  border: 3px solid #ffffff;
+/* ===================== 25. LANDSCAPE MOBILE ===================== */
+
+@media (max-height: 450px) and (orientation: landscape) {
+  :root {
+    --header-height: 76px;
+    --bottom-nav-height: 65px;
+  }
+
+  .ayna-header {
+    min-height: var(--header-height);
+    grid-template-rows: auto;
+  }
+
+  .brand-frame {
+    grid-row: 1;
+    max-height: 48px;
+  }
+
+  .header-status {
+    display: none;
+  }
+
+  .ayna-brand {
+    font-size: clamp(22px, 5vw, 38px);
+  }
 }
 
-/* Screen Reader Support */
-
-.bottom-navigation button[aria-label] {
-  speak: normal;
-}
-
-/* Navigation Bar Final Safety */
-
-.bottom-navigation[hidden] {
-  display: none !important;
-}
+/* ===================== END AYNA BOOK CSS ===================== */
