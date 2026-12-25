@@ -1,63 +1,21 @@
 
-/* =========================================================
-   AYNA BOOK - COMPLETE RESPONSIVE DESIGN SYSTEM
-   Version: 2.0
-   Theme: Navy Blue + Premium 3D Gold
-   ========================================================= */
-
-/* ===================== 1. ROOT ===================== */
-
 :root {
   color-scheme: dark;
-
-  --navy-950: #020817;
-  --navy-900: #041329;
-  --navy-850: #071a35;
-  --navy-800: #0a2142;
-  --navy-700: #12345d;
-  --navy-600: #194878;
-
-  --gold-100: #fff9d7;
-  --gold-200: #ffe9a0;
-  --gold-300: #f8d46c;
-  --gold-400: #e8b943;
-  --gold-500: #c99425;
-  --gold-600: #93600f;
-
+  --bg: #000000;
+  --surface: #101010;
+  --surface-2: #181818;
+  --surface-3: #222222;
   --white: #ffffff;
-  --text: #f4f6fb;
-  --muted: #b9c6d8;
-  --success: #38d996;
-  --danger: #ff5e69;
-  --warning: #ffcf66;
-
-  --border: rgba(248, 212, 108, .28);
-  --surface: rgba(13, 38, 72, .92);
-
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-
-  --shadow:
-    0 8px 22px rgba(0, 0, 0, .35);
-
-  --gold-shadow:
-    0 3px 0 #94620e,
-    0 6px 0 #63400a,
-    0 10px 15px rgba(0, 0, 0, .55);
-
-  --header-height: 110px;
-  --bottom-nav-height: 78px;
-
-  font-family:
-    Inter,
-    "Segoe UI",
-    Roboto,
-    Arial,
-    sans-serif;
+  --muted: #bdbdbd;
+  --line: #383838;
+  --accent: #e5e5e5;
+  --danger: #ff4545;
+  --success: #35d07f;
+  --header-height: 76px;
+  --nav-height: 76px;
+  --square-radius: 0px;
+  font-family: Arial, Helvetica, sans-serif;
 }
-
-/* ===================== 2. RESET ===================== */
 
 * {
   box-sizing: border-box;
@@ -65,31 +23,20 @@
 
 html {
   min-height: 100%;
+  background: var(--bg);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
 }
 
 body {
-  min-width: 280px;
-  min-height: 100vh;
   margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--white);
   padding-top: var(--header-height);
-  padding-bottom:
-    calc(var(--bottom-nav-height) + 20px +
-    env(safe-area-inset-bottom));
-
-  color: var(--text);
-  background:
-    radial-gradient(
-      ellipse at top,
-      #12345d 0%,
-      #071a35 38%,
-      #020817 100%
-    );
-
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
   overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent;
+  font-size: 16px;
 }
 
 button,
@@ -100,393 +47,30 @@ select {
 }
 
 button {
+  color: var(--white);
   cursor: pointer;
+  border: 1px solid #777;
+  border-radius: var(--square-radius);
+  background: linear-gradient(145deg, #292929, #080808);
+  box-shadow: 3px 3px 0 #555, 5px 5px 9px #000;
+  min-height: 42px;
+  padding: 10px 14px;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
   touch-action: manipulation;
 }
 
-button:disabled {
-  cursor: not-allowed;
-  opacity: .55;
+button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #555, 1px 1px 3px #000;
 }
 
-img,
-video {
-  max-width: 100%;
-}
-
-img {
-  object-fit: cover;
-}
-
-a {
-  color: var(--gold-200);
-  text-decoration: none;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-/* ===================== 3. HEADER ===================== */
-
-.ayna-header {
-  position: fixed;
-  z-index: 1200;
-  top: 0;
-  left: 0;
-  right: 0;
-
-  min-height: var(--header-height);
-  padding: 8px 12px;
-
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-items: center;
-  gap: 5px 10px;
-
-  background:
-    linear-gradient(
-      145deg,
-      #0c2b50,
-      #041329 65%,
-      #020817
-    );
-
-  border-bottom: 2px solid var(--gold-500);
-  box-shadow: 0 5px 18px rgba(0, 0, 0, .55);
-}
-
-#menuToggle {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  width: 46px;
-  height: 46px;
-}
-
-.header-status {
-  grid-column: 2;
-  grid-row: 1;
-
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 5px 10px;
-
-  min-width: 0;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-#firebaseStatus,
-#connectionStatus,
-#currentUserName {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#firebaseStatus {
-  color: var(--success);
-}
-
-.brand-frame {
-  grid-column: 2;
-  grid-row: 2;
-
-  width: min(100%, 500px);
-  aspect-ratio: 1 / 1;
-  max-height: 62px;
-  margin: 0 auto;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  overflow: visible;
-}
-
-.ayna-brand {
-  display: block;
-  width: 100%;
-  margin: 0;
-
-  white-space: nowrap;
-  text-align: center;
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  font-size: clamp(25px, 8vw, 58px);
-  font-weight: 1000;
-  letter-spacing: clamp(1px, 1.2vw, 7px);
-  line-height: 1;
-
-  color: var(--gold-300);
-
-  background:
-    linear-gradient(
-      180deg,
-      #fffde0 0%,
-      #ffe8a0 18%,
-      #dca936 42%,
-      #fff1b2 60%,
-      #b87913 82%,
-      #fff0a8 100%
-    );
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-
-  filter:
-    drop-shadow(0 1px 0 #fff5bd)
-    drop-shadow(0 3px 0 #b17b16)
-    drop-shadow(0 6px 0 #714808)
-    drop-shadow(0 9px 5px rgba(0, 0, 0, .8));
-
-  transform: perspective(500px) rotateX(8deg);
-}
-
-/* ===================== 4. MENU BUTTON ===================== */
-
-#menuToggle,
-#closeDrawer {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  color: #080d18;
-  font-size: 24px;
-  font-weight: 900;
-
-  background:
-    linear-gradient(
-      145deg,
-      #fff3bb,
-      #e8b943 50%,
-      #a76b12
-    );
-
-  border: 1px solid #ffe9a0;
-  border-radius: 10px;
-
-  box-shadow: var(--gold-shadow);
-  transition: transform .15s ease, filter .15s ease;
-}
-
-#menuToggle:active,
-#closeDrawer:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #714808;
-}
-
-/* ===================== 5. SIDE DRAWER ===================== */
-
-.drawer-overlay {
-  position: fixed;
-  z-index: 2000;
-  inset: 0;
-
-  background: rgba(0, 0, 0, .72);
-  backdrop-filter: blur(3px);
-}
-
-#sideDrawer {
-  position: fixed;
-  z-index: 2001;
-  top: 0;
-  left: 0;
-  bottom: 0;
-
-  width: min(330px, 86vw);
-  padding: 18px 14px;
-
-  overflow-y: auto;
-  overscroll-behavior: contain;
-
-  background:
-    linear-gradient(
-      180deg,
-      #102e54,
-      #041329 80%
-    );
-
-  border-right: 2px solid var(--gold-500);
-  box-shadow: 10px 0 30px rgba(0, 0, 0, .6);
-
-  transform: translateX(-105%);
-  transition: transform .24s ease;
-}
-
-#sideDrawer.open,
-#sideDrawer.is-open,
-#sideDrawer[aria-hidden="false"] {
-  transform: translateX(0);
-}
-
-.drawer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  margin-bottom: 20px;
-}
-
-.drawer-profile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  padding: 14px 8px;
-  margin-bottom: 14px;
-
-  background: rgba(255, 255, 255, .06);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-#drawerProfilePhoto {
-  width: 55px;
-  height: 55px;
-  flex: 0 0 55px;
-
-  border-radius: 50%;
-  border: 2px solid var(--gold-400);
-}
-
-.drawer-profile-info {
-  min-width: 0;
-}
-
-#drawerUserName,
-#drawerUserEmail {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#drawerUserName {
-  color: var(--gold-200);
-}
-
-#drawerUserEmail {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.drawer-navigation {
-  display: grid;
-  gap: 9px;
-}
-
-.drawer-navigation button {
-  width: 100%;
-  min-height: 45px;
-  padding: 10px 13px;
-
-  text-align: left;
-  color: var(--text);
-
-  background: rgba(255, 255, 255, .055);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-
-  transition: background .15s ease;
-}
-
-.drawer-navigation button:hover,
-.drawer-navigation button:focus-visible {
-  color: #111;
-  background: var(--gold-300);
-}
-
-/* ===================== 6. MAIN CONTENT ===================== */
-
-main,
-#appPanel,
-.app-container {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 14px;
-}
-
-[data-page] {
-  width: 100%;
-  min-width: 0;
-  animation: pageFade .18s ease;
-}
-
-@keyframes pageFade {
-  from {
-    opacity: .5;
-    transform: translateY(5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.page-title {
-  margin: 8px 0 16px;
-  color: var(--gold-200);
-  font-size: 22px;
-  font-weight: 800;
-}
-
-/* ===================== 7. CARDS ===================== */
-
-.card,
-.post-card,
-.profile-card,
-.chat-card,
-.media-card,
-.notification-card {
-  padding: 15px;
-  margin-bottom: 14px;
-
-  background:
-    linear-gradient(
-      145deg,
-      rgba(19, 55, 95, .96),
-      rgba(5, 20, 41, .98)
-    );
-
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-
-  box-shadow: var(--shadow);
-}
-
-.card h2,
-.card h3,
-.post-card h3 {
-  margin-top: 0;
-  color: var(--gold-200);
-}
-
-/* ===================== 8. FORMS ===================== */
-
-.form-group {
-  margin-bottom: 14px;
-}
-
-label {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--gold-200);
-  font-size: 14px;
-  font-weight: 700;
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 input,
@@ -494,15 +78,12 @@ textarea,
 select {
   display: block;
   width: 100%;
-  min-height: 45px;
-  padding: 11px 13px;
-
-  color: var(--white);
-  background: #06172d;
-
-  border: 1px solid rgba(248, 212, 108, .45);
-  border-radius: 10px;
-  outline: none;
+  min-height: 44px;
+  color: #fff;
+  background: #090909;
+  border: 1px solid #666;
+  border-radius: 0;
+  padding: 11px 12px;
 }
 
 textarea {
@@ -512,666 +93,553 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: #a9b5c6;
+  color: #aaa;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: var(--gold-300);
-  box-shadow: 0 0 0 3px rgba(248, 212, 108, .15);
+a {
+  color: #fff;
 }
 
-input:disabled,
-textarea:disabled,
-select:disabled {
-  opacity: .6;
+[hidden] {
+  display: none !important;
 }
 
-/* ===================== 9. BUTTONS ===================== */
+/* Header and one-line white 3D logo */
+.ayna-header {
+  position: fixed;
+  z-index: 1200;
+  inset: 0 0 auto 0;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: #050505;
+  border-bottom: 1px solid #555;
+  box-shadow: 0 4px 16px #000;
+}
 
-button,
-.btn {
-  border: 0;
+#menuToggle {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.brand-frame {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#brandHome {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#appLogo,
+.ayna-brand {
+  display: block;
+  color: #fff;
+  font-family: Impact, "Arial Black", Arial, sans-serif;
+  font-size: clamp(25px, 7vw, 43px);
+  font-weight: 1000;
+  letter-spacing: clamp(1px, .5vw, 4px);
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow:
+    1px 1px 0 #aaa,
+    2px 2px 0 #888,
+    3px 3px 0 #666,
+    4px 4px 0 #444,
+    5px 6px 8px #000,
+    0 0 12px rgba(255,255,255,.2);
+  transform: perspective(300px) translateZ(8px);
+}
+
+.header-status {
+  flex: 0 0 auto;
+  min-width: 48px;
+  text-align: right;
+  font-size: 10px;
+  color: #ddd;
+}
+
+#firebaseStatus {
+  display: block;
+  font-weight: 700;
+}
+
+#connectionStatus {
+  display: block;
+  color: #aaa;
+  margin-top: 3px;
+}
+
+/* Main content and pages */
+#appPanel,
+#authPanel {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: 12px;
+}
+
+#mainContent {
+  width: 100%;
+  min-height: 55vh;
+}
+
+[data-page] {
+  display: none;
+  width: 100%;
+  min-height: 55vh;
+  animation: pageEnter .16s ease-out both;
+}
+
+[data-page].active {
+  display: block;
+}
+
+@keyframes pageEnter {
+  from { opacity: .45; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.page-title,
+h1,
+h2,
+h3 {
+  color: #fff;
+}
+
+.page-title {
+  margin: 8px 0 16px;
+  font-size: 22px;
   font-weight: 800;
 }
 
-.btn,
-button.primary-button,
-#loginBtn,
-#registerBtn,
-#createPost,
-#sendMessage,
-#saveProfile,
-#askAI {
-  min-height: 44px;
-  padding: 10px 17px;
-
-  color: #101010;
-
-  background:
-    linear-gradient(
-      145deg,
-      #fff5c5 0%,
-      #f1cc67 45%,
-      #b57a16 100%
-    );
-
-  border: 1px solid #ffe7a0;
-  border-radius: 10px;
-
-  box-shadow:
-    0 3px 0 #95620e,
-    0 6px 10px rgba(0, 0, 0, .4);
-
-  transition:
-    transform .13s ease,
-    box-shadow .13s ease,
-    filter .13s ease;
+.panel,
+.card,
+.post-card,
+.message-card,
+.profile-card,
+.media-card,
+.notification-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px;
+  margin: 0 0 14px;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(0,0,0,.45);
 }
 
-.btn:active,
-button.primary-button:active,
-#loginBtn:active,
-#registerBtn:active,
-#createPost:active,
-#sendMessage:active,
-#saveProfile:active,
-#askAI:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #95620e;
+.form-group {
+  margin: 0 0 12px;
 }
 
-.btn-secondary {
-  color: var(--text);
-  background: #12345d;
-  border: 1px solid var(--border);
-  box-shadow: 0 3px 0 #020817;
+.form-group label,
+label {
+  display: block;
+  color: #eee;
+  margin-bottom: 6px;
+  font-weight: 600;
 }
 
-.btn-danger {
-  color: white;
-  background: linear-gradient(145deg, #ff7b80, #b92336);
-  border: 1px solid #ff9ba0;
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.btn-success {
-  color: #061b13;
-  background: linear-gradient(145deg, #8df5c2, #24ad77);
+.primary-button {
+  background: linear-gradient(145deg, #fff, #bdbdbd);
+  color: #000;
+  border-color: #fff;
+  font-weight: 800;
 }
 
-/* ===================== 10. AUTHENTICATION ===================== */
+.danger-button {
+  color: #fff;
+  border-color: #b33;
+  background: #390808;
+}
 
+.status-text,
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error-text {
+  color: #ff7777;
+}
+
+.success-text {
+  color: #6ff0a8;
+}
+
+/* Authentication */
 #authPanel {
-  width: min(100% - 24px, 440px);
-  margin: 30px auto;
-  padding: 20px;
-
-  background:
-    linear-gradient(
-      145deg,
-      #12345d,
-      #041329
-    );
-
-  border: 1px solid var(--gold-500);
-  border-radius: 20px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+  max-width: 520px;
+  padding-top: 24px;
 }
 
-#authPanel h1,
-#authPanel h2 {
+#authPanel h1 {
   text-align: center;
-  color: var(--gold-200);
+  font-size: 28px;
+  letter-spacing: 2px;
+  text-shadow: 2px 3px 5px #777;
 }
 
-#authPanel button {
-  width: 100%;
-  margin-top: 10px;
+#loginForm,
+#registerForm {
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #111;
+  border: 1px solid #555;
 }
 
-/* ===================== 11. FEED AND POSTS ===================== */
-
-#feedList {
-  display: grid;
-  gap: 14px;
+/* Feed */
+#postText {
+  min-height: 90px;
 }
 
-.post-card {
-  overflow: hidden;
+.post-card .post-author {
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.post-card .post-time {
+  color: #aaa;
+  font-size: 11px;
+}
+
+.post-card .post-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
 }
 
 .post-card img,
 .post-card video {
-  display: block;
   width: 100%;
-  max-height: 500px;
-  margin-top: 10px;
-  border-radius: 12px;
+  max-height: 520px;
+  object-fit: contain;
   background: #000;
-}
-
-.post-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-/* ===================== 12. PROFILE ===================== */
-
-#profilePhoto {
-  width: 120px;
-  height: 120px;
   display: block;
-  margin: 10px auto;
-
-  border: 3px solid var(--gold-400);
-  border-radius: 50%;
-  box-shadow: var(--shadow);
+  margin-top: 10px;
 }
 
-#profileName,
-#profileEmail {
-  text-align: center;
-  overflow-wrap: anywhere;
+/* Profile */
+.profile-photo {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #222;
 }
 
-#profileName {
-  color: var(--gold-200);
-}
-
-/* ===================== 13. CHAT ===================== */
-
+/* Chat */
 #messagesList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-
+  min-height: 220px;
   max-height: 55vh;
-  min-height: 180px;
-  padding: 12px;
-
   overflow-y: auto;
-  overscroll-behavior: contain;
-
-  background: rgba(0, 0, 0, .2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding: 10px;
+  background: #080808;
+  border: 1px solid #444;
 }
 
-.message {
-  max-width: 85%;
-  padding: 10px 13px;
-
+.message-card {
+  max-width: 86%;
+  width: fit-content;
+  padding: 10px;
+  margin: 8px 0;
   overflow-wrap: anywhere;
-
-  background: #12345d;
-  border: 1px solid rgba(255, 255, 255, .1);
-  border-radius: 12px;
 }
 
-.message.mine {
-  align-self: flex-end;
-  color: #101010;
-  background: var(--gold-200);
+.message-card.mine {
+  margin-left: auto;
+  background: #252525;
+  border-color: #888;
 }
 
-.chat-input-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
+.message-card.theirs {
+  margin-right: auto;
+  background: #101010;
 }
 
-.chat-input-row input {
-  flex: 1;
-  min-width: 0;
+.message-meta {
+  color: #bbb;
+  font-size: 11px;
+  margin-bottom: 5px;
 }
 
-/* ===================== 14. VIDEO CALL ===================== */
-
+/* Video call */
 #videoCallPanel {
-  width: 100%;
-  padding: 12px;
-  background: #000;
-  border: 1px solid var(--gold-500);
-  border-radius: 15px;
+  background: #080808;
+  border: 1px solid #555;
+  padding: 8px;
 }
 
-#localVideo,
 #remoteVideo {
   width: 100%;
-  max-height: 420px;
+  max-height: 360px;
   background: #000;
-  border-radius: 12px;
   object-fit: contain;
 }
 
 #localVideo {
+  width: 120px;
   max-height: 160px;
+  object-fit: cover;
+  background: #111;
+  border: 1px solid #aaa;
 }
 
-.call-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
+.video-stage {
+  position: relative;
 }
 
-#callStatus,
-#callAnnouncement {
-  color: var(--gold-200);
-  text-align: center;
+.local-video-wrap {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 
-/* ===================== 15. INCOMING CALL ===================== */
-
-#incomingCallBox {
-  position: fixed;
-  z-index: 3000;
-  top: 50%;
-  left: 50%;
-
-  width: min(92vw, 380px);
-  padding: 22px;
-
-  transform: translate(-50%, -50%);
-
-  text-align: center;
-
-  background: #0b2546;
-  border: 2px solid var(--gold-400);
-  border-radius: 20px;
-
-  box-shadow: 0 15px 45px rgba(0, 0, 0, .75);
-}
-
-#incomingCallBox button {
-  margin: 7px;
-}
-
-/* ===================== 16. MEDIA ===================== */
-
+/* Media viewer */
 #mediaPreview {
-  width: 100%;
-  min-height: 150px;
   margin-top: 12px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
+  width: 100%;
+  min-height: 120px;
+  background: #080808;
+  border: 1px solid #444;
   overflow: hidden;
-
-  background: #000;
-  border: 1px solid var(--border);
-  border-radius: 12px;
 }
 
 #mediaPreview img,
 #mediaPreview video,
 #mediaPreview iframe {
+  display: block;
   width: 100%;
-  max-height: 500px;
+  max-height: 70vh;
   border: 0;
   object-fit: contain;
 }
 
-/* ===================== 17. NOTIFICATIONS ===================== */
-
-#notificationList {
-  display: grid;
-  gap: 10px;
+/* Drawer */
+#drawerOverlay {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  background: rgba(0,0,0,.72);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .18s ease, visibility .18s ease;
 }
 
-.notification-card {
+#drawerOverlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+#sideDrawer {
+  position: fixed;
+  z-index: 1301;
+  inset: 0 auto 0 0;
+  width: min(82vw, 320px);
+  overflow-y: auto;
+  padding: 18px 12px;
+  background: #080808;
+  border-right: 1px solid #666;
+  transform: translateX(-105%);
+  transition: transform .18s ease;
+}
+
+#sideDrawer.open {
+  transform: translateX(0);
+}
+
+.drawer-profile {
   padding: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #555;
 }
 
-.notification-card p {
-  margin: 5px 0;
+#drawerProfilePhoto {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border: 1px solid #aaa;
 }
 
-/* ===================== 18. BOTTOM NAVIGATION ===================== */
+.drawer-navigation {
+  display: grid;
+  gap: 8px;
+}
 
+.drawer-navigation button,
+[data-drawer-nav] {
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+}
+
+/* Bottom navigation: square buttons */
 .bottom-navigation {
   position: fixed;
-  z-index: 1500;
-  bottom: 0;
-  left: 0;
-  right: 0;
-
+  z-index: 1250;
+  inset: auto 0 0 0;
+  min-height: var(--nav-height);
   display: flex;
-  gap: 7px;
   align-items: center;
-
-  min-height: var(--bottom-nav-height);
-  padding: 8px 7px
-    calc(8px + env(safe-area-inset-bottom));
-
+  gap: 7px;
+  padding: 8px 7px calc(8px + env(safe-area-inset-bottom));
   overflow-x: auto;
-  overflow-y: hidden;
-
-  background:
-    linear-gradient(
-      180deg,
-      #0a2142,
-      #020817
-    );
-
-  border-top: 2px solid var(--gold-500);
-  box-shadow: 0 -6px 18px rgba(0, 0, 0, .5);
-
+  overscroll-behavior-x: contain;
+  background: #050505;
+  border-top: 1px solid #555;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 .bottom-navigation::-webkit-scrollbar {
   display: none;
 }
 
-.bottom-navigation button {
-  position: relative;
-
-  flex: 0 0 60px;
-  width: 60px;
-  height: 60px;
-  min-width: 60px;
-
+.bottom-navigation button,
+.bottom-navigation [data-nav] {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+  padding: 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
-
-  padding: 4px 2px;
-
-  color: #101010;
-
-  background:
-    linear-gradient(
-      145deg,
-      #fff4c0,
-      #eac14f 50%,
-      #b77a13
-    );
-
-  border: 1px solid #ffe9a0;
-  border-radius: 5px;
-
-  box-shadow:
-    0 3px 0 #94620e,
-    0 6px 7px rgba(0, 0, 0, .55);
-
-  transition: transform .12s ease;
-}
-
-.bottom-navigation button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #94620e;
-}
-
-.bottom-navigation button.active,
-.bottom-navigation button[aria-current="page"] {
-  background:
-    linear-gradient(
-      145deg,
-      #fffbd9,
-      #ffdc73,
-      #d59a25
-    );
-
-  outline: 2px solid #fff1a8;
-  outline-offset: -4px;
-}
-
-.nav-icon {
-  display: block;
-  font-size: 22px;
-  line-height: 1;
-}
-
-.nav-label {
-  display: block;
-  max-width: 100%;
-
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1.1;
-
-  overflow: hidden;
-  text-overflow: ellipsis;
+  border: 1px solid #999;
+  border-radius: 0;
+  background: linear-gradient(145deg, #f2f2f2, #888);
+  color: #000;
+  box-shadow: 3px 3px 0 #444, 4px 4px 7px #000;
+  font-size: 10px;
+  font-weight: 800;
   white-space: nowrap;
 }
 
-.nav-badge {
-  position: absolute;
-  top: -5px;
-  right: -4px;
+.bottom-navigation button.active,
+.bottom-navigation [data-nav].active {
+  background: #fff;
+  outline: 2px solid #aaa;
+  outline-offset: -4px;
+}
 
-  min-width: 18px;
-  height: 18px;
-  padding: 2px 4px;
-
-  display: flex;
+#notificationBadge {
+  display: inline-flex;
+  min-width: 15px;
+  height: 15px;
   align-items: center;
   justify-content: center;
-
-  color: white;
-  background: #e32636;
-
-  border: 1px solid white;
-  border-radius: 20px;
-
+  padding: 0 3px;
+  background: #b00020;
+  color: #fff;
   font-size: 10px;
-  font-weight: 900;
 }
 
-/* ===================== 19. STATUS ===================== */
-
-.status-online {
-  color: var(--success);
-}
-
-.status-offline {
-  color: var(--danger);
-}
-
-.status-warning {
-  color: var(--warning);
-}
-
-.error-message {
-  padding: 10px;
-  color: #ffd9dc;
-  background: rgba(255, 50, 70, .13);
-  border: 1px solid rgba(255, 80, 90, .4);
-  border-radius: 9px;
-}
-
-.success-message {
-  padding: 10px;
-  color: #c6ffe6;
-  background: rgba(30, 200, 130, .12);
-  border: 1px solid rgba(30, 200, 130, .4);
-  border-radius: 9px;
-}
-
-/* ===================== 20. ACCESSIBILITY ===================== */
-
-:focus-visible {
-  outline: 3px solid #fff1a8;
-  outline-offset: 3px;
-}
-
-button,
-a,
-input,
-textarea,
-select {
-  touch-action: manipulation;
-}
-
-.sr-only,
-.visually-hidden {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
+/* Accessibility */
 body.high-contrast {
-  --text: #ffffff;
-  --muted: #ffffff;
-  --border: #ffffff;
-}
-
-body.high-contrast button,
-body.high-contrast input,
-body.high-contrast textarea,
-body.high-contrast select {
-  border: 2px solid white;
+  --surface: #000;
+  --surface-2: #000;
+  --line: #fff;
+  --muted: #fff;
 }
 
 body.large-text {
-  font-size: 1.2rem;
+  font-size: 19px;
 }
 
-body.large-text button,
-body.large-text input,
-body.large-text textarea {
-  font-size: 1.1em;
+body.extra-large-text {
+  font-size: 22px;
 }
 
-/* ===================== 21. LOADING ===================== */
-
-.loading {
-  opacity: .65;
-  pointer-events: none;
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: .01ms !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
 }
 
-.spinner {
-  width: 30px;
-  height: 30px;
-  margin: 15px auto;
-
-  border: 4px solid rgba(255, 255, 255, .2);
-  border-top-color: var(--gold-300);
-  border-radius: 50%;
-
-  animation: spin .8s linear infinite;
+/* Swipe: keep vertical page scrolling natural */
+#appPanel {
+  touch-action: pan-y;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+[data-page] {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
 }
 
-/* ===================== 22. RESPONSIVE ===================== */
-
-@media (max-width: 600px) {
+/* Responsive */
+@media (max-width: 420px) {
   :root {
-    --header-height: 100px;
-    --bottom-nav-height: 76px;
+    --header-height: 68px;
+    --nav-height: 72px;
   }
 
   .ayna-header {
-    padding: 6px 8px;
-    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 6px;
+    padding-inline: 6px;
   }
 
   #menuToggle {
+    flex-basis: 40px;
     width: 40px;
     height: 40px;
   }
 
-  .header-status {
-    font-size: 9px;
-    gap: 4px 7px;
-  }
-
-  .brand-frame {
-    max-height: 55px;
-  }
-
+  #appLogo,
   .ayna-brand {
-    font-size: clamp(23px, 7.2vw, 38px);
+    font-size: clamp(23px, 7.1vw, 31px);
     letter-spacing: 1px;
   }
 
-  main,
-  #appPanel,
-  .app-container {
-    padding: 10px;
+  .header-status {
+    min-width: 42px;
+    font-size: 9px;
   }
 
-  .card,
-  .post-card {
-    padding: 12px;
+  #appPanel,
+  #authPanel {
+    padding: 9px;
   }
 
   .bottom-navigation {
     gap: 6px;
   }
-}
 
-@media (max-width: 360px) {
-  .ayna-brand {
-    font-size: 22px;
-    letter-spacing: 0;
-  }
-
-  .bottom-navigation button {
+  .bottom-navigation button,
+  .bottom-navigation [data-nav] {
     flex-basis: 55px;
     width: 55px;
-    min-width: 55px;
-    height: 56px;
-  }
-
-  .nav-icon {
-    font-size: 19px;
-  }
-
-  .nav-label {
-    font-size: 8px;
+    height: 55px;
+    min-height: 55px;
   }
 }
-
-/* ===================== 23. TABLET AND DESKTOP ===================== */
-
-@media (min-width: 768px) {
-  :root {
-    --header-height: 120px;
-  }
-
-  .ayna-brand {
-    font-size: 62px;
-  }
-
-  main,
-  #appPanel,
-  .app-container {
-    padding: 22px;
-  }
-
-  #feedList {
-    max-width: 760px;
-    margin: 0 auto;
-  }
-
-  .bottom-navigation {
-    justify-content: center;
-  }
-}
-
-/* ===================== 24. REDUCED MOTION ===================== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1179,44 +647,6 @@ body.large-text textarea {
   *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
 }
-
-body.reduced-motion *,
-body.reduced-motion *::before,
-body.reduced-motion *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
-
-/* ===================== 25. LANDSCAPE MOBILE ===================== */
-
-@media (max-height: 450px) and (orientation: landscape) {
-  :root {
-    --header-height: 76px;
-    --bottom-nav-height: 65px;
-  }
-
-  .ayna-header {
-    min-height: var(--header-height);
-    grid-template-rows: auto;
-  }
-
-  .brand-frame {
-    grid-row: 1;
-    max-height: 48px;
-  }
-
-  .header-status {
-    display: none;
-  }
-
-  .ayna-brand {
-    font-size: clamp(22px, 5vw, 38px);
-  }
-}
-
-/* ===================== END AYNA BOOK CSS ===================== */
