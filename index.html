@@ -3,284 +3,848 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071b3b">
-  <meta name="description" content="AYNA BOOK — সামাজিক যোগাযোগ, বার্তা ও ভিডিও কল">
-  <title>AYNA BOOK</title>
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="manifest" href="./manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    :root {
-      --navy:#071b3b;
-      --navy2:#0d2c59;
-      --panel:#10294c;
-      --gold:#f4c542;
-      --white:#fff;
-      --muted:#c4d1e4;
-    }
-    body {background:linear-gradient(145deg,#06152e,#0b2b55);color:var(--white)}
-    .topbar {background:#06152e;border-color:#294b78}
-    .brand {color:white;font-size:clamp(22px,5vw,38px);font-weight:900}
-    .brand span {color:var(--gold)}
-    .firebase-led {width:9px;height:9px;border-radius:50%;display:inline-block;background:#888}
-    .firebase-led.online {background:#00ef78;box-shadow:0 0 12px #00ef78}
-    .firebase-led.offline {background:#ff5252}
-    .shell {width:min(1100px,95%);margin:18px auto 90px}
-    .page {display:none}
-    .page.active {display:block}
-    .card,.auth-card,.post {background:linear-gradient(145deg,#12345f,#0b2040);border:1px solid #315580;border-radius:16px;padding:16px;margin-bottom:15px}
-    input,textarea {background:#061a35;color:white;border:1px solid #52739d;border-radius:10px;padding:13px;width:100%;margin:5px 0 12px}
-    button {cursor:pointer}
-    .button,.action,.nav-button,.menu-button {
-      min-width:60px;min-height:60px;border-radius:12px;border:1px solid #7b8fae;
-      color:white;background:linear-gradient(145deg,#244d7e,#0a2345);
-      box-shadow:0 5px 0 #031027,0 8px 14px #0005;
-      padding:10px;font-weight:700
-    }
-    .button-gold {background:linear-gradient(145deg,#ffe58a,#c18b14);color:#17243a;border-color:#ffdf73}
-    button:focus-visible,input:focus-visible,textarea:focus-visible {outline:3px solid #ffdf73;outline-offset:3px}
-    .actions,.nav-row,.row {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .muted,.small-note {color:var(--muted);font-size:13px}
-    .page h2 {font-size:22px}
-    .post-menu {background:#071b3b;border:1px solid #7894b8;border-radius:10px;padding:10px}
-    .post-menu button {display:block;width:100%;min-height:48px;text-align:left}
-    .hide,[hidden] {display:none!important}
-    .post-media {display:block;max-width:100%;max-height:520px;margin:12px auto;border-radius:12px}
-    #drawer {position:fixed;z-index:30;top:0;left:0;bottom:0;width:min(310px,85vw);padding:18px;background:#071b3b;transform:translateX(-110%);transition:transform .2s;overflow:auto}
-    #drawer.open {transform:translateX(0)}
-    #drawerBack {position:fixed;inset:0;background:#0009;z-index:29}
-    #drawerBack:not(.open) {display:none}
-    #drawer [data-page] {display:block;width:100%;margin:5px 0;text-align:left}
-    .bottom-nav {position:fixed;bottom:0;left:0;right:0;z-index:15;display:flex;justify-content:space-around;gap:4px;padding:7px;background:#06152e;border-top:1px solid #35577f;overflow-x:auto}
-    .bottom-nav button {flex:0 0 60px;font-size:11px}
-    #incomingCallBox {position:fixed;z-index:60;left:12px;right:12px;top:12px;background:#102f55;border:2px solid #f4c542;border-radius:16px;padding:18px;box-shadow:0 8px 30px #000b}
-    #videoCallPanel video {width:100%;max-height:260px;background:#000;border-radius:12px}
-    #feedList {display:grid;gap:12px}
-    .post p {overflow-wrap:anywhere;white-space:pre-wrap}
-    .status {min-height:22px}
-    @media(min-width:800px) {
-      .bottom-nav {left:50%;right:auto;transform:translateX(-50%);width:min(760px,95%);border-radius:14px 14px 0 0}
-    }
-    @media(prefers-reduced-motion:reduce) {
-      *,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-    }
-  </style>
+  <meta name="theme-color" content="#071b49">
+  <meta name="description" content="AYNA BOOK - Connect, Share and Communicate">
+
+  <title>AYNA BOOK</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+
+  <link rel="icon" href="./icons/ayna-icon.png">
+
+  <script type="module" src="./app.js"></script>
 </head>
 
 <body>
-  <header class="topbar">
-    <button id="menuBtn" class="menu-button" aria-label="মেনু খুলুন" aria-expanded="false">☰</button>
-    <a id="brandHome" class="brand" href="#page-feed">AYNA <span>BOOK</span></a>
-    <div class="top-actions">
-      <span id="firebaseLed" class="firebase-led" role="img" aria-label="Firebase সংযোগ পরীক্ষা হচ্ছে"></span>
-      <span id="connectionText" class="status">সংযোগ পরীক্ষা হচ্ছে</span>
+
+  <!-- ACCESSIBILITY SKIP LINK -->
+  <a class="skip-link" href="#mainContent">
+    মূল কনটেন্টে যান
+  </a>
+
+  <!-- HEADER -->
+  <header class="main-header">
+
+    <button
+      id="menuBtn"
+      class="square-btn menu-trigger"
+      type="button"
+      aria-label="মেনু খুলুন"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
+
+    <div class="brand-area">
+      <div class="brand-logo">
+        AYNA BOOK
+      </div>
+      <span class="brand-subtitle">
+        Connect • Share • Communicate
+      </span>
     </div>
+
+    <div class="connection-area">
+      <span
+        id="firebaseLed"
+        class="firebase-led disconnected"
+        role="status"
+        aria-label="Firebase সংযোগ পরীক্ষা হচ্ছে"
+      ></span>
+
+      <span id="connectionText">
+        Connecting
+      </span>
+    </div>
+
   </header>
 
-  <div id="drawerBack" hidden></div>
-  <aside id="drawer" aria-hidden="true">
-    <h2>AYNA BOOK MENU</h2>
-    <button id="closeMenu" class="button" aria-label="মেনু বন্ধ করুন">✕ বন্ধ</button>
-    <p id="drawerConnection" class="muted">Firebase: connecting</p>
-    <button class="button" data-page="feed">🏠 হোম ও পোস্ট</button>
-    <button class="button" data-page="profile">👤 প্রোফাইল</button>
-    <button class="button" data-page="friends">👥 বন্ধু ও গ্রুপ</button>
-    <button class="button" data-page="chat">💬 বার্তা ও কল</button>
-    <button class="button" data-page="media">▶ ছবি, ভিডিও ও অডিও</button>
-    <button class="button" data-page="ai">✦ AI সহকারী</button>
-    <button class="button" data-page="notifications">🔔 নোটিফিকেশন</button>
-    <button class="button" data-page="settings">⚙ সেটিংস</button>
+
+  <!-- DRAWER BACKDROP -->
+  <div id="drawerBack" class="drawer-backdrop"></div>
+
+
+  <!-- SIDE DRAWER -->
+  <aside
+    id="drawer"
+    class="side-drawer"
+    aria-label="প্রধান মেনু"
+  >
+
+    <div class="drawer-header">
+      <strong>AYNA BOOK</strong>
+
+      <button
+        id="closeMenu"
+        class="square-btn"
+        type="button"
+        aria-label="মেনু বন্ধ করুন"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="drawer-status">
+      <span class="firebase-led disconnected"></span>
+      <span id="drawerConnection">Firebase Connecting</span>
+    </div>
+
+    <nav class="drawer-navigation">
+
+      <button data-page="feed">🏠 Home / Feed</button>
+      <button data-page="profile">👤 Profile</button>
+      <button data-page="friends">👥 Friends & Groups</button>
+      <button data-page="chat">💬 Messenger</button>
+      <button data-page="media">🎬 Media</button>
+      <button data-page="ai">🤖 AI Assistant</button>
+      <button data-page="notifications">🔔 Notifications</button>
+      <button data-page="settings">⚙️ Settings</button>
+
+    </nav>
+
   </aside>
 
-  <main class="shell" id="mainContent">
+
+  <!-- MAIN CONTENT -->
+  <main id="mainContent" class="main-content">
+
 
     <!-- PAGE 1: FEED -->
-    <section id="page-feed" class="page active" aria-labelledby="feedHeading">
-      <div class="card">
-        <h2 id="feedHeading">আপনার পোস্ট</h2>
-        <label for="postText">পোস্টের লেখা</label>
-        <textarea id="postText" rows="4" maxlength="5000" placeholder="আপনার মনের কথা লিখুন..."></textarea>
-        <label for="postImage">ছবির HTTPS URL (ঐচ্ছিক)</label>
-        <input id="postImage" type="url" placeholder="https://example.com/image.jpg">
-        <label for="postVideo">ভিডিওর HTTPS URL (ঐচ্ছিক)</label>
-        <input id="postVideo" type="url" placeholder="https://example.com/video.mp4">
-        <p class="small-note">Spark Free-এ Firebase Storage আপলোড নেই। অনলাইনে থাকা মিডিয়ার HTTPS লিংক ব্যবহার করুন।</p>
-        <div class="actions">
-          <button id="aiWrite" class="button">✦ AI WRITE</button>
-          <button id="publishPost" class="button button-gold">＋ PUBLISH</button>
-          <button id="clearPost" class="button">CLEAR</button>
-          <button id="readPost" class="button">🔊 READ</button>
-        </div>
-        <p id="postStatus" class="status" role="status" aria-live="polite"></p>
+    <section
+      id="page-feed"
+      class="page active"
+      aria-label="Home Feed"
+    >
+
+      <div class="page-heading">
+        <h1>Home Feed</h1>
+        <p>আপনার ভাবনা, ছবি ও ভিডিও শেয়ার করুন।</p>
       </div>
-      <h2>সাম্প্রতিক পোস্ট</h2>
-      <div id="feedList" aria-live="polite">পোস্ট লোড হচ্ছে…</div>
+
+      <section class="composer card">
+
+        <h2>নতুন পোস্ট তৈরি করুন</h2>
+
+        <label for="postText">
+          আপনার লেখা
+        </label>
+
+        <textarea
+          id="postText"
+          rows="5"
+          maxlength="10000"
+          placeholder="আপনার মনের কথা লিখুন..."
+        ></textarea>
+
+        <label for="postImage">
+          ছবির HTTPS লিংক
+        </label>
+
+        <input
+          id="postImage"
+          type="url"
+          placeholder="https://example.com/image.jpg"
+        >
+
+        <label for="postVideo">
+          ভিডিওর HTTPS লিংক
+        </label>
+
+        <input
+          id="postVideo"
+          type="url"
+          placeholder="https://example.com/video.mp4"
+        >
+
+        <div class="composer-actions">
+
+          <button id="aiWrite" class="square-btn" type="button"
+            aria-label="AI সহায়তা">
+            🤖
+          </button>
+
+          <button id="readPost" class="square-btn" type="button"
+            aria-label="লেখা শুনুন">
+            🔊
+          </button>
+
+          <button id="clearPost" class="square-btn" type="button"
+            aria-label="লেখা পরিষ্কার">
+            🧹
+          </button>
+
+          <button id="publishPost" class="primary-btn" type="button">
+            প্রকাশ করুন
+          </button>
+
+        </div>
+
+        <p id="postStatus" class="status-message" aria-live="polite"></p>
+
+      </section>
+
+
+      <section class="feed-section">
+
+        <h2>সাম্প্রতিক পোস্ট</h2>
+
+        <div id="feedList" class="feed-list" aria-live="polite">
+          <p>পোস্ট লোড হচ্ছে...</p>
+        </div>
+
+      </section>
+
     </section>
+
 
     <!-- PAGE 2: PROFILE -->
-    <section id="page-profile" class="page" aria-labelledby="profileHeading">
-      <div class="card">
-        <h2 id="profileHeading">প্রোফাইল</h2>
-        <label for="profileName">নাম</label>
-        <input id="profileName" maxlength="80">
-        <label for="profileBio">পরিচিতি</label>
-        <textarea id="profileBio" maxlength="1000"></textarea>
-        <label for="profilePhoto">প্রোফাইল ছবির HTTPS URL</label>
-        <input id="profilePhoto" type="url">
-        <button id="saveProfile" class="button button-gold">✓ SAVE</button>
-        <p id="profileStatus" role="status" aria-live="polite"></p>
+    <section
+      id="page-profile"
+      class="page"
+      aria-label="Profile"
+    >
+
+      <div class="page-heading">
+        <h1>My Profile</h1>
+        <p>আপনার ব্যক্তিগত তথ্য পরিচালনা করুন।</p>
       </div>
+
+      <section class="card">
+
+        <label for="profileName">
+          নাম
+        </label>
+
+        <input
+          id="profileName"
+          type="text"
+          maxlength="100"
+          placeholder="আপনার নাম"
+        >
+
+        <label for="profileBio">
+          পরিচিতি
+        </label>
+
+        <textarea
+          id="profileBio"
+          rows="5"
+          maxlength="1000"
+          placeholder="নিজের সম্পর্কে লিখুন"
+        ></textarea>
+
+        <label for="profilePhoto">
+          প্রোফাইল ছবির HTTPS লিংক
+        </label>
+
+        <input
+          id="profilePhoto"
+          type="url"
+          placeholder="https://example.com/photo.jpg"
+        >
+
+        <button id="saveProfile" class="primary-btn" type="button">
+          Profile Save
+        </button>
+
+        <p id="profileStatus" class="status-message" aria-live="polite"></p>
+
+      </section>
+
     </section>
+
 
     <!-- PAGE 3: FRIENDS AND GROUPS -->
-    <section id="page-friends" class="page" aria-labelledby="friendsHeading">
-      <div class="card">
-        <h2 id="friendsHeading">বন্ধুর অনুরোধ</h2>
-        <label for="friendEmail">বন্ধুর ইমেইল</label>
-        <input id="friendEmail" type="email">
-        <button id="addFriend" class="button">＋ ADD</button>
-        <p id="friendsList" role="status" aria-live="polite"></p>
+    <section
+      id="page-friends"
+      class="page"
+      aria-label="Friends and Groups"
+    >
+
+      <div class="page-heading">
+        <h1>Friends & Groups</h1>
+        <p>বন্ধু ও গ্রুপ পরিচালনা করুন।</p>
       </div>
-      <div class="card">
-        <h2>গ্রুপ তৈরি</h2>
-        <label for="groupName">গ্রুপের নাম</label>
-        <input id="groupName" maxlength="100">
-        <button id="createGroup" class="button button-gold">＋ CREATE</button>
-        <p id="groupsList" aria-live="polite"></p>
-      </div>
+
+      <section class="card">
+
+        <h2>Friend Request</h2>
+
+        <label for="friendEmail">
+          বন্ধুর ইমেইল
+        </label>
+
+        <input
+          id="friendEmail"
+          type="email"
+          placeholder="friend@example.com"
+        >
+
+        <button id="addFriend" class="primary-btn" type="button">
+          Friend Request পাঠান
+        </button>
+
+        <div id="friendsList" class="friends-list">
+        </div>
+
+      </section>
+
+
+      <section class="card">
+
+        <h2>নতুন Group</h2>
+
+        <label for="groupName">
+          Group Name
+        </label>
+
+        <input
+          id="groupName"
+          type="text"
+          maxlength="100"
+          placeholder="গ্রুপের নাম"
+        >
+
+        <button id="createGroup" class="primary-btn" type="button">
+          Create Group
+        </button>
+
+        <div id="groupsList" class="groups-list">
+        </div>
+
+      </section>
+
     </section>
 
-    <!-- PAGE 4: MESSENGER AND CALLS -->
-    <section id="page-chat" class="page" aria-labelledby="chatHeading">
-      <div class="card">
-        <h2 id="chatHeading">Messenger</h2>
-        <label for="chatUid">প্রাপকের Firebase UID</label>
-        <input id="chatUid" autocomplete="off" placeholder="প্রাপকের UID">
-        <div class="actions">
-          <button id="startAudioCall" class="button">📞 অডিও কল</button>
-          <button id="startVideoCall" class="button">🎥 ভিডিও কল</button>
+
+    <!-- PAGE 4: MESSENGER -->
+    <section
+      id="page-chat"
+      class="page"
+      aria-label="Messenger"
+    >
+
+      <div class="page-heading">
+        <h1>AYNA Messenger</h1>
+        <p>ব্যক্তিগত মেসেজ ও কল।</p>
+      </div>
+
+      <section class="card">
+
+        <label for="chatUid">
+          অন্য ব্যবহারকারীর Firebase UID
+        </label>
+
+        <input
+          id="chatUid"
+          type="text"
+          placeholder="User UID লিখুন"
+          autocomplete="off"
+        >
+
+        <button id="openChat" class="primary-btn" type="button">
+          Chat খুলুন
+        </button>
+
+      </section>
+
+
+      <section class="call-panel card">
+
+        <h2>Audio & Video Call</h2>
+
+        <div class="call-buttons">
+
+          <button
+            id="startAudioCall"
+            class="square-btn"
+            type="button"
+            aria-label="অডিও কল"
+          >
+            📞
+          </button>
+
+          <button
+            id="startVideoCall"
+            class="square-btn"
+            type="button"
+            aria-label="ভিডিও কল"
+          >
+            📹
+          </button>
+
+          <button
+            id="toggleMic"
+            class="square-btn"
+            type="button"
+            aria-label="মাইক্রোফোন চালু বা বন্ধ"
+          >
+            🎙️
+          </button>
+
+          <button
+            id="toggleCamera"
+            class="square-btn"
+            type="button"
+            aria-label="ক্যামেরা চালু বা বন্ধ"
+          >
+            🎥
+          </button>
+
+          <button
+            id="endCall"
+            class="square-btn danger-btn"
+            type="button"
+            aria-label="কল শেষ করুন"
+          >
+            ✖
+          </button>
+
         </div>
-        <p id="callStatus" role="status" aria-live="polite"></p>
-        <div id="videoCallPanel" class="hide">
-          <video id="localVideo" autoplay muted playsinline></video>
-          <video id="remoteVideo" autoplay playsinline></video>
-          <div class="actions">
-            <button id="toggleMic" class="button">🎙 মাইক</button>
-            <button id="toggleCamera" class="button">📷 ক্যামেরা</button>
-            <button id="endCall" class="button">📴 কল শেষ</button>
+
+        <p id="callStatus" class="status-message" aria-live="polite">
+          কলের জন্য প্রস্তুত
+        </p>
+
+        <div id="videoCallPanel" class="video-call-panel">
+
+          <div class="video-container">
+            <video
+              id="remoteVideo"
+              autoplay
+              playsinline
+              aria-label="অন্য পক্ষের ভিডিও"
+            ></video>
+
+            <video
+              id="localVideo"
+              autoplay
+              muted
+              playsinline
+              aria-label="আপনার ভিডিও"
+            ></video>
           </div>
+
         </div>
-      </div>
-      <div class="card">
-        <h2>বার্তা</h2>
-        <div id="messagesList" aria-live="polite">প্রাপক নির্বাচন করুন।</div>
-        <label for="messageText">আপনার বার্তা</label>
-        <textarea id="messageText" rows="3" maxlength="5000"></textarea>
-        <button id="sendMessage" class="button button-gold">➤ SEND</button>
-      </div>
+
+      </section>
+
+
+      <section class="card messenger-card">
+
+        <h2>Messages</h2>
+
+        <div
+          id="messagesList"
+          class="messages-list"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+        >
+        </div>
+
+        <div class="message-input-row">
+
+          <input
+            id="messageText"
+            type="text"
+            maxlength="10000"
+            placeholder="মেসেজ লিখুন..."
+          >
+
+          <button id="sendMessage" class="primary-btn" type="button">
+            Send
+          </button>
+
+        </div>
+
+      </section>
+
     </section>
+
 
     <!-- PAGE 5: MEDIA -->
-    <section id="page-media" class="page" aria-labelledby="mediaHeading">
-      <div class="card">
-        <h2 id="mediaHeading">ছবি, ভিডিও ও অডিও</h2>
-        <label for="mediaTitle">মিডিয়ার নাম</label>
-        <input id="mediaTitle" maxlength="150">
-        <label for="mediaUrl">মিডিয়ার সরাসরি HTTPS URL</label>
-        <input id="mediaUrl" type="url">
-        <div class="actions">
-          <button id="publishMedia" class="button">＋ PUBLISH</button>
-          <button id="playMedia" class="button button-gold">▶ PLAY</button>
-        </div>
-        <video id="videoPlayer" class="hide" controls playsinline></video>
-        <audio id="audioPlayer" class="hide" controls></audio>
-        <div id="mediaList" aria-live="polite"></div>
+    <section
+      id="page-media"
+      class="page"
+      aria-label="Media"
+    >
+
+      <div class="page-heading">
+        <h1>AYNA Media</h1>
+        <p>অডিও ও ভিডিও লিংক সংরক্ষণ করুন।</p>
       </div>
+
+      <section class="card">
+
+        <label for="mediaTitle">
+          Media Title
+        </label>
+
+        <input
+          id="mediaTitle"
+          type="text"
+          placeholder="মিডিয়ার নাম"
+        >
+
+        <label for="mediaUrl">
+          HTTPS Media URL
+        </label>
+
+        <input
+          id="mediaUrl"
+          type="url"
+          placeholder="https://example.com/media.mp4"
+        >
+
+        <div class="media-actions">
+
+          <button id="publishMedia" class="primary-btn" type="button">
+            Add Media
+          </button>
+
+          <button id="playMedia" class="primary-btn" type="button">
+            Play
+          </button>
+
+        </div>
+
+        <div class="player-container">
+
+          <video
+            id="videoPlayer"
+            controls
+            playsinline
+            preload="metadata"
+            hidden
+          ></video>
+
+          <audio
+            id="audioPlayer"
+            controls
+            preload="metadata"
+            hidden
+          ></audio>
+
+        </div>
+
+        <div id="mediaList" class="media-list">
+        </div>
+
+      </section>
+
     </section>
+
 
     <!-- PAGE 6: AI -->
-    <section id="page-ai" class="page" aria-labelledby="aiHeading">
-      <div class="card">
-        <h2 id="aiHeading">AI সহকারী</h2>
-        <p class="small-note">নিজস্ব HTTPS AI endpoint ব্যবহার করুন। গোপন API key ব্রাউজার কোডে রাখবেন না।</p>
-        <label for="aiEndpoint">AI endpoint</label>
-        <input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/ai">
-        <label for="aiPrompt">আপনার নির্দেশনা</label>
-        <textarea id="aiPrompt" rows="5"></textarea>
-        <button id="runAI" class="button button-gold">✦ RUN AI</button>
-        <p id="aiOutput" role="status" aria-live="polite"></p>
+    <section
+      id="page-ai"
+      class="page"
+      aria-label="AI Assistant"
+    >
+
+      <div class="page-heading">
+        <h1>AYNA AI</h1>
+        <p>AI সেবার সঙ্গে সংযোগ করুন।</p>
       </div>
+
+      <section class="card">
+
+        <label for="aiEndpoint">
+          AI Backend HTTPS Endpoint
+        </label>
+
+        <input
+          id="aiEndpoint"
+          type="url"
+          placeholder="https://your-server.com/api/ai"
+        >
+
+        <label for="aiPrompt">
+          আপনার প্রশ্ন
+        </label>
+
+        <textarea
+          id="aiPrompt"
+          rows="6"
+          placeholder="আপনার প্রশ্ন লিখুন..."
+        ></textarea>
+
+        <button id="runAI" class="primary-btn" type="button">
+          AI উত্তর দিন
+        </button>
+
+        <div
+          id="aiOutput"
+          class="ai-output"
+          aria-live="polite"
+        >
+        </div>
+
+      </section>
+
     </section>
+
 
     <!-- PAGE 7: NOTIFICATIONS -->
-    <section id="page-notifications" class="page" aria-labelledby="notificationsHeading">
-      <div class="card">
-        <h2 id="notificationsHeading">নোটিফিকেশন</h2>
-        <button id="enableCallNotifications" class="button button-gold">🔔 কল নোটিফিকেশন চালু করুন</button>
-        <p id="fcmStatus" role="status" aria-live="polite"></p>
-        <div id="notificationList" aria-live="polite">নোটিফিকেশন লোড হচ্ছে…</div>
-        <div id="aynaPushNotification" role="status" aria-live="assertive" hidden></div>
+    <section
+      id="page-notifications"
+      class="page"
+      aria-label="Notifications"
+    >
+
+      <div class="page-heading">
+        <h1>Notifications</h1>
+        <p>আপনার নোটিফিকেশন দেখুন।</p>
       </div>
+
+      <section class="card">
+
+        <h2>Incoming Call Notification</h2>
+
+        <button
+          id="enableCallNotifications"
+          class="primary-btn"
+          type="button"
+        >
+          Call Notification চালু করুন
+        </button>
+
+        <p id="fcmStatus" class="status-message" aria-live="polite"></p>
+
+        <div id="notificationList" class="notification-list">
+        </div>
+
+      </section>
+
+      <div
+        id="aynaPushNotification"
+        class="push-toast"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+
     </section>
+
 
     <!-- PAGE 8: SETTINGS -->
-    <section id="page-settings" class="page" aria-labelledby="settingsHeading">
-      <div class="card">
-        <h2 id="settingsHeading">অ্যাক্সেসিবিলিটি ও সেটিংস</h2>
-        <div class="actions">
-          <button id="themeToggle" class="button">◐ থিম</button>
-          <button id="fontDown" class="button">A− ছোট</button>
-          <button id="fontUp" class="button">A+ বড়</button>
-          <button id="readPage" class="button">🔊 পেজ পড়ে শোনান</button>
-          <button id="stopSpeech" class="button">⏹ পড়া বন্ধ</button>
-          <button id="voiceCommand" class="button">🎙 ভয়েস কমান্ড</button>
-          <button id="logoutBtn" class="button">↪ LOGOUT</button>
-        </div>
-        <p id="accessStatus" role="status" aria-live="polite"></p>
-        <p id="authStatus">আপনি লগইন করেননি।</p>
-        <p id="serviceStatus" role="status">Firebase সংযোগ পরীক্ষা হচ্ছে…</p>
+    <section
+      id="page-settings"
+      class="page"
+      aria-label="Settings"
+    >
+
+      <div class="page-heading">
+        <h1>Settings & Accessibility</h1>
+        <p>আপনার AYNA BOOK অভিজ্ঞতা নিয়ন্ত্রণ করুন।</p>
       </div>
-      <div class="auth-card">
-        <h2>নিবন্ধন / লগইন</h2>
-        <label for="authName">নাম (নিবন্ধনের জন্য)</label>
-        <input id="authName" autocomplete="name">
-        <label for="authEmail">ইমেইল</label>
-        <input id="authEmail" type="email" autocomplete="email">
-        <label for="authPassword">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label>
-        <input id="authPassword" type="password" autocomplete="current-password">
-        <div class="actions">
-          <button id="registerBtn" class="button button-gold">＋ REGISTER</button>
-          <button id="loginBtn" class="button">↪ LOGIN</button>
-          <button id="resetBtn" class="button">✉ RESET</button>
+
+      <section class="card">
+
+        <h2>Account</h2>
+
+        <p id="authStatus" aria-live="polite">
+          Not logged in
+        </p>
+
+        <label for="authName">
+          Registration Name
+        </label>
+
+        <input
+          id="authName"
+          type="text"
+          maxlength="100"
+          placeholder="আপনার নাম"
+        >
+
+        <label for="authEmail">
+          Email
+        </label>
+
+        <input
+          id="authEmail"
+          type="email"
+          autocomplete="username"
+          placeholder="আপনার ইমেইল"
+        >
+
+        <label for="authPassword">
+          Password
+        </label>
+
+        <input
+          id="authPassword"
+          type="password"
+          autocomplete="current-password"
+          placeholder="পাসওয়ার্ড"
+        >
+
+        <div class="auth-buttons">
+
+          <button id="registerBtn" class="primary-btn" type="button">
+            Register
+          </button>
+
+          <button id="loginBtn" class="primary-btn" type="button">
+            Login
+          </button>
+
+          <button id="resetBtn" class="secondary-btn" type="button">
+            Reset Password
+          </button>
+
+          <button id="logoutBtn" class="danger-btn" type="button">
+            Logout
+          </button>
+
         </div>
-        <p id="authMessage" role="status" aria-live="polite"></p>
-      </div>
+
+        <p id="authMessage" class="status-message" aria-live="polite"></p>
+
+      </section>
+
+
+      <section class="card">
+
+        <h2>Display Settings</h2>
+
+        <button id="themeToggle" class="square-btn" type="button">
+          🌓
+        </button>
+
+        <button id="fontDown" class="square-btn" type="button">
+          A−
+        </button>
+
+        <button id="fontUp" class="square-btn" type="button">
+          A+
+        </button>
+
+        <label class="setting-option">
+          <input id="highContrast" type="checkbox">
+          High Contrast
+        </label>
+
+        <button id="readPage" class="square-btn" type="button">
+          🔊
+        </button>
+
+        <button id="stopSpeech" class="square-btn" type="button">
+          ⏹
+        </button>
+
+        <button id="voiceCommand" class="square-btn" type="button">
+          🎤
+        </button>
+
+      </section>
+
+
+      <section class="card">
+
+        <h2>System Status</h2>
+
+        <p id="serviceStatus" aria-live="polite">
+          Starting AYNA BOOK...
+        </p>
+
+      </section>
+
     </section>
+
   </main>
 
+
   <!-- INCOMING CALL UI -->
-  <section id="incomingCallBox" hidden aria-live="assertive" aria-label="ইনকামিং কল">
-    <h2>📞 ইনকামিং কল</h2>
-    <strong id="incomingCallerName">অজানা ব্যবহারকারী</strong>
-    <p id="incomingCallInfo">আপনাকে কল করা হচ্ছে…</p>
-    <div class="actions">
-      <button id="acceptIncomingCall" class="button button-gold">কল গ্রহণ</button>
-      <button id="rejectIncomingCall" class="button">কল প্রত্যাখ্যান</button>
+  <section
+    id="incomingCallBox"
+    class="incoming-call-box"
+    hidden
+    aria-label="Incoming Call"
+  >
+
+    <div class="incoming-call-content">
+
+      <h2>Incoming Call</h2>
+
+      <p id="incomingCallerName">
+        AYNA BOOK User
+      </p>
+
+      <p id="incomingCallInfo">
+        আপনাকে কল করা হচ্ছে।
+      </p>
+
+      <div class="incoming-call-actions">
+
+        <button
+          id="acceptIncomingCall"
+          class="accept-call-btn"
+          type="button"
+        >
+          কল গ্রহণ
+        </button>
+
+        <button
+          id="rejectIncomingCall"
+          class="reject-call-btn"
+          type="button"
+        >
+          কল প্রত্যাখ্যান
+        </button>
+
+      </div>
+
     </div>
-    <span id="callAnnouncement" class="small-note" aria-live="polite"></span>
+
   </section>
 
-  <nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
-    <button class="nav-button" data-page="feed" aria-label="হোম">⌂</button>
-    <button class="nav-button" data-page="profile" aria-label="প্রোফাইল">●</button>
-    <button class="nav-button" data-page="friends" aria-label="বন্ধু">♧</button>
-    <button class="nav-button" data-page="chat" aria-label="বার্তা">✉</button>
-    <button class="nav-button" data-page="media" aria-label="মিডিয়া">▶</button>
-    <button class="nav-button" data-page="notifications" aria-label="নোটিফিকেশন">♢</button>
-    <button class="nav-button" data-page="settings" aria-label="সেটিংস">⚙</button>
+  <div
+    id="callAnnouncement"
+    class="sr-only"
+    role="status"
+    aria-live="assertive"
+  ></div>
+
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav
+    class="bottom-navigation"
+    aria-label="Bottom Navigation"
+  >
+
+    <button data-page="feed" type="button" aria-label="Home">
+      🏠
+      <span>Home</span>
+    </button>
+
+    <button data-page="friends" type="button" aria-label="Friends">
+      👥
+      <span>Friends</span>
+    </button>
+
+    <button data-page="chat" type="button" aria-label="Messenger">
+      💬
+      <span>Chat</span>
+    </button>
+
+    <button data-page="media" type="button" aria-label="Media">
+      🎬
+      <span>Media</span>
+    </button>
+
+    <button data-page="profile" type="button" aria-label="Profile">
+      👤
+      <span>Profile</span>
+    </button>
+
   </nav>
 
-  <script type="module" src="./app.js"></script>
+
 </body>
 </html>
