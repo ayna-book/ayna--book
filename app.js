@@ -1,6 +1,8 @@
 
-import { initializeApp } from
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+  initializeApp,
+  getApps
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
   getAuth,
@@ -8,27 +10,21 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   updateProfile
-} from
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
   getDatabase,
   ref,
+  push,
   set,
   get,
-  push,
   update,
   remove,
-  onValue,
-  query,
-  orderByChild,
-  limitToLast,
-  serverTimestamp
-} from
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+  onValue
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-/* আপনার Firebase project configuration */
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
@@ -40,584 +36,878 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-let currentUser = null;
-let feedUnsubscribe = null;
-let chatUnsubscribe = null;
-let activeChatId = null;
-let activeChatPartner = null;
-
 const $ = id => document.getElementById(id);
+const clean = value => String(value ?? "").trim();
+const now = () => Date.now();
 
-const announce = message => {
-  $("appAnnouncement").textContent = message;
+const state = {
+  user: null,
+  unsub: {},
+  fontScale: 1,
+  recognition: null
 };
 
-function status(id, message) {
-  const el = $(id);
-  if (el) el.textContent = message;
+function msg(id, value) {
+  const element = $(id);
+  if (element) element.textContent = String(value ?? "");
 }
 
-function safeText(value) {
-  return String(value ?? "");
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
 }
 
-function validHttpsURL(value) {
-  if (!value) return true;
+function isHttps(value) {
   try {
-    const url = new URL(value);
-    return url.protocol === "https:";
+    return new URL(value).protocol === "https:";
   } catch {
     return false;
   }
 }
 
-function friendlyError(error) {
-  const messages = {
-    "auth/email-already-in-use": "এই ইমেইলে অ্যাকাউন্ট রয়েছে।",
-    "auth/invalid-email": "ইমেইল ঠিক নয়।",
-    "auth/weak-password": "আরও শক্তিশালী পাসওয়ার্ড দিন।",
+function errorText(error) {
+  const known = {
+    "auth/email-already-in-use": "এই ইমেইলে অ্যাকাউন্ট আগে থেকেই আছে।",
+    "auth/invalid-email": "ইমেইল ঠিকানা সঠিক নয়।",
+    "auth/weak-password": "কমপক্ষে ৮ অক্ষরের শক্তিশালী পাসওয়ার্ড দিন।",
     "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
-    "PERMISSION_DENIED": "Firebase Database Rules অনুমতি দেয়নি।",
-    "NETWORK_ERROR": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+    "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+    "PERMISSION_DENIED": "Firebase Rules এই কাজের অনুমতি দেয়নি।"
   };
-  return messages[error?.code] || error?.message || "কাজটি সম্পন্ন হয়নি।";
+
+  return known[error?.code] || error?.message || "একটি সমস্যা হয়েছে।";
 }
 
-/* PAGE NAVIGATION */
-const pages = [
-  "feed", "profile", "friends", "chat",
-  "media", "ai", "notifications", "settings"
+function requireUser() {
+  if (state.user) return true;
+
+  msg("authMessage", "এই কাজের জন্য আগে লগইন করুন।");
+  showPage("feed");
+  return false;
+}
+
+function listen(key, path, callback, errorId) {
+  state.unsub[key]?.();
+
+  state.unsub[key] = onValue(
+    ref(db, path),
+    callback,
+    error => {
+      if (errorId) msg(errorId, errorText(error));
+      console.error("AYNA BOOK:", key, error);
+    }
+  );
+}
+
+function stopAll() {
+  Object.values(state.unsub).forEach(unsubscribe => unsubscribe?.());
+  state.unsub = {};
+}
+
+/* Drawer and navigation */
+
+const pageNames = [
+  "feed",
+  "profile",
+  "friends",
+  "chat",
+  "media",
+  "ai",
+  "notifications"
 ];
 
-function showPage(page) {
-  if (!pages.includes(page)) return;
-
-  document.querySelectorAll("[data-page]").forEach(section => {
-    const active = section.dataset.page === page;
-    section.hidden = !active;
-    section.classList.toggle("active", active);
-  });
-
-  document.querySelectorAll("[data-nav]").forEach(button => {
-    button.classList.toggle("active", button.dataset.nav === page);
-  });
-
-  closeDrawer();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-document.querySelectorAll("[data-nav]").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.nav));
-});
-
-document.querySelectorAll("[data-page]").forEach(() => {});
-
-document.querySelectorAll(".drawer [data-page]").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
-});
-
-/* DRAWER */
 function openDrawer() {
-  $("sideDrawer").classList.add("open");
-  $("drawerOverlay").classList.add("open");
+  $("drawer")?.classList.add("open");
+  $("drawerBack").hidden = false;
+  $("menuBtn")?.setAttribute("aria-expanded", "true");
+
+  document.body.classList.add("drawer-open");
+  $("drawer")?.setAttribute("aria-hidden", "false");
+
+  $("closeMenu")?.focus();
 }
 
 function closeDrawer() {
-  $("sideDrawer").classList.remove("open");
-  $("drawerOverlay").classList.remove("open");
+  $("drawer")?.classList.remove("open");
+  $("drawerBack").hidden = true;
+  $("menuBtn")?.setAttribute("aria-expanded", "false");
+
+  document.body.classList.remove("drawer-open");
+  $("drawer")?.setAttribute("aria-hidden", "true");
 }
 
-$("menuToggle").addEventListener("click", openDrawer);
-$("closeDrawer").addEventListener("click", closeDrawer);
-$("drawerOverlay").addEventListener("click", closeDrawer);
+function showPage(name) {
+  if (!pageNames.includes(name)) return;
 
-/* FAST HORIZONTAL SWIPE */
-let touchStartX = 0;
-let touchStartY = 0;
-let touchStartTime = 0;
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === `page-${name}`);
+  });
 
-const swipePages = ["feed", "profile", "friends", "chat", "media", "ai"];
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.setAttribute(
+      "aria-current",
+      button.dataset.page === name ? "page" : "false"
+    );
+  });
 
-document.addEventListener("touchstart", event => {
-  if (event.touches.length !== 1) return;
-  touchStartX = event.touches[0].clientX;
-  touchStartY = event.touches[0].clientY;
-  touchStartTime = Date.now();
-}, { passive: true });
+  closeDrawer();
 
-document.addEventListener("touchend", event => {
-  if (!touchStartTime || !event.changedTouches.length) return;
+  const heading = $(`page-${name}`)?.querySelector("h1");
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus({ preventScroll: true });
+}
 
-  const dx = event.changedTouches[0].clientX - touchStartX;
-  const dy = event.changedTouches[0].clientY - touchStartY;
-  const duration = Date.now() - touchStartTime;
-  touchStartTime = 0;
+$("menuBtn")?.addEventListener("click", openDrawer);
 
-  const target = event.target;
-  if (target.closest("input, textarea, button, video, audio, select, a")) return;
-  if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-  if (duration > 650) return;
+$("closeMenu")?.addEventListener("click", () => {
+  closeDrawer();
+  $("menuBtn")?.focus();
+});
 
-  const active = document.querySelector(".page.active");
-  const current = active?.dataset.page;
-  const index = swipePages.indexOf(current);
-  if (index < 0) return;
+$("drawerBack")?.addEventListener("click", closeDrawer);
 
-  const next = dx < 0 ? index + 1 : index - 1;
-  if (swipePages[next]) showPage(swipePages[next]);
-}, { passive: true });
+$("brandHome")?.addEventListener("click", () => showPage("feed"));
 
-/* AUTH: REGISTER */
-$("registerForm").addEventListener("submit", async event => {
-  event.preventDefault();
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
 
-  const name = $("registerName").value.trim();
-  const email = $("registerEmail").value.trim();
-  const password = $("registerPassword").value;
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeDrawer();
+});
 
-  if (!name || !email || password.length < 6) {
-    status("authMessage", "সঠিক তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+/* Firebase connection indicator */
+
+onValue(ref(db, ".info/connected"), snapshot => {
+  const online = snapshot.val() === true;
+
+  $("firebaseLed")?.classList.toggle("online", online);
+  $("firebaseLed")?.classList.toggle("offline", !online);
+
+  $("firebaseLed")?.setAttribute(
+    "aria-label",
+    online ? "Firebase সংযুক্ত" : "Firebase বিচ্ছিন্ন"
+  );
+
+  msg("connectionText", online ? "Online" : "Offline");
+  msg("drawerConnection", online ? "Firebase: Connected ✓" : "Firebase: Disconnected");
+  msg("serviceStatus", online
+    ? "Realtime Database সংযুক্ত।"
+    : "Database সংযোগ পাওয়া যাচ্ছে না।"
+  );
+}, () => {
+  msg("connectionText", "Offline");
+});
+
+/* Authentication */
+
+$("registerBtn")?.addEventListener("click", async () => {
+  const name = clean($("authName")?.value);
+  const email = clean($("authEmail")?.value).toLowerCase();
+  const password = $("authPassword")?.value || "";
+
+  if (
+    name.length < 2 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    password.length < 8
+  ) {
+    msg("authMessage", "নাম, সঠিক ইমেইল এবং অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।");
     return;
   }
 
   try {
-    const credential = await createUserWithEmailAndPassword(
-      auth, email, password
-    );
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
 
     await updateProfile(credential.user, { displayName: name });
 
     await set(ref(db, `users/${credential.user.uid}`), {
       uid: credential.user.uid,
-      displayName: name,
       email,
+      fullName: name,
       bio: "",
       photoURL: "",
-      createdAt: Date.now(),
-      updatedAt: Date.now()
+      accountType: "personal",
+      plan: "free",
+      status: "active",
+      emailVerified: false,
+      profileLocked: false,
+      createdAt: now(),
+      updatedAt: now()
     });
 
-    status("authMessage", "অ্যাকাউন্ট তৈরি হয়েছে।");
+    msg("authMessage", "নিবন্ধন সম্পন্ন হয়েছে।");
   } catch (error) {
-    status("authMessage", friendlyError(error));
+    msg("authMessage", errorText(error));
   }
 });
 
-/* AUTH: LOGIN */
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
+$("loginBtn")?.addEventListener("click", async () => {
   try {
     await signInWithEmailAndPassword(
       auth,
-      $("loginEmail").value.trim(),
-      $("loginPassword").value
+      clean($("authEmail")?.value).toLowerCase(),
+      $("authPassword")?.value || ""
     );
-    status("authMessage", "লগইন সফল হয়েছে।");
   } catch (error) {
-    status("authMessage", friendlyError(error));
+    msg("authMessage", errorText(error));
   }
 });
 
-/* AUTH: LOGOUT */
-async function logout() {
+$("logoutBtn")?.addEventListener("click", async () => {
   try {
     await signOut(auth);
+    closeDrawer();
+    msg("authMessage", "লগআউট সম্পন্ন হয়েছে।");
   } catch (error) {
-    alert(friendlyError(error));
+    msg("authMessage", errorText(error));
   }
-}
+});
 
-$("logoutBtn").addEventListener("click", logout);
+$("resetBtn")?.addEventListener("click", async () => {
+  const email = clean($("authEmail")?.value).toLowerCase();
 
-/* USER SESSION */
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
+  if (!email) {
+    msg("accessStatus", "পাসওয়ার্ড রিসেটের জন্য লগইন অংশে ইমেইল লিখুন।");
+    return;
+  }
 
-  $("authPanel").hidden = !!user;
-  $("appPanel").hidden = !user;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    msg("accessStatus", "পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।");
+  } catch (error) {
+    msg("accessStatus", errorText(error));
+  }
+});
+
+onAuthStateChanged(auth, user => {
+  state.user = user;
+  stopAll();
 
   if (!user) {
-    stopListeners();
-    $("drawerUser").textContent = "অতিথি ব্যবহারকারী";
-    $("connectionStatus").textContent = "Offline";
+    msg("authStatus", "আপনি লগইন করেননি।");
+    msg("feedList", "পোস্ট দেখতে লগইন করুন।");
+    msg("friendsList", "বন্ধু অনুরোধ দেখতে লগইন করুন।");
+    msg("groupsList", "গ্রুপ দেখতে লগইন করুন।");
+    msg("notificationList", "নোটিফিকেশন দেখতে লগইন করুন।");
     return;
   }
 
-  $("drawerUser").textContent = user.displayName || user.email;
+  msg("authStatus", `লগইন: ${user.email || user.uid}`);
+  msg("authMessage", "সফলভাবে লগইন হয়েছে।");
+
+  loadProfile();
+  listenFeed();
+  listenFriendsAndGroups();
+  listenMedia();
+  listenNotifications();
+});
+
+/* Profile */
+
+async function loadProfile() {
+  if (!state.user) return;
 
   try {
-    const snapshot = await get(ref(db, `users/${user.uid}`));
+    const snapshot = await get(ref(db, `users/${state.user.uid}`));
     const profile = snapshot.val() || {};
 
-    $("editProfileName").value =
-      profile.displayName || user.displayName || "";
-    $("editProfileBio").value = profile.bio || "";
-    $("profileEmail").textContent = user.email || "";
+    $("profileName").value = profile.fullName || state.user.displayName || "";
+    $("profileBio").value = profile.bio || "";
+    $("profilePhoto").value = profile.photoURL || "";
   } catch (error) {
-    status("profileStatus", friendlyError(error));
+    msg("profileStatus", errorText(error));
   }
-
-  startFeedListener();
-});
-
-/* FIREBASE CONNECTION STATUS */
-onValue(ref(db, ".info/connected"), snapshot => {
-  const connected = snapshot.val() === true;
-  $("connectionStatus").textContent = connected ? "Online" : "Offline";
-  $("connectionStatus").setAttribute(
-    "aria-label",
-    connected ? "Firebase সংযুক্ত" : "Firebase সংযোগ বিচ্ছিন্ন"
-  );
-});
-
-/* POST CREATE */
-$("createPost").addEventListener("click", async () => {
-  if (!currentUser) {
-    status("postStatus", "পোস্ট করতে লগইন করুন।");
-    return;
-  }
-
-  const text = $("postText").value.trim();
-  const imageURL = $("postImageURL").value.trim();
-  const audioURL = $("postAudioURL").value.trim();
-  const videoURL = $("postVideoURL").value.trim();
-
-  if (!text && !imageURL && !audioURL && !videoURL) {
-    status("postStatus", "লেখা অথবা মিডিয়া URL দিন।");
-    return;
-  }
-
-  if (![imageURL, audioURL, videoURL].every(validHttpsURL)) {
-    status("postStatus", "শুধু সঠিক HTTPS URL ব্যবহার করুন।");
-    return;
-  }
-
-  const button = $("createPost");
-  button.disabled = true;
-  status("postStatus", "পোস্ট প্রকাশ হচ্ছে...");
-
-  try {
-    const postRef = push(ref(db, "posts"));
-
-    await set(postRef, {
-      postId: postRef.key,
-      uid: currentUser.uid,
-      authorName: currentUser.displayName || "AYNA BOOK ব্যবহারকারী",
-      text,
-      imageURL,
-      audioURL,
-      videoURL,
-      createdAt: Date.now()
-    });
-
-    $("postText").value = "";
-    $("postImageURL").value = "";
-    $("postAudioURL").value = "";
-    $("postVideoURL").value = "";
-
-    status("postStatus", "পোস্ট সফলভাবে প্রকাশ হয়েছে।");
-    announce("আপনার পোস্ট প্রকাশ হয়েছে।");
-  } catch (error) {
-    status("postStatus", friendlyError(error));
-  } finally {
-    button.disabled = false;
-  }
-});
-
-/* FEED LISTENER */
-function startFeedListener() {
-  if (feedUnsubscribe) feedUnsubscribe();
-
-  const postsQuery = query(
-    ref(db, "posts"),
-    orderByChild("createdAt"),
-    limitToLast(100)
-  );
-
-  feedUnsubscribe = onValue(postsQuery, snapshot => {
-    const feed = $("feedList");
-    feed.replaceChildren();
-
-    const posts = [];
-    snapshot.forEach(child => posts.push(child.val()));
-    posts.reverse();
-
-    if (!posts.length) {
-      feed.textContent = "এখনো কোনো পোস্ট নেই।";
-      return;
-    }
-
-    posts.forEach(post => renderPost(feed, post));
-  }, error => {
-    status("postStatus", friendlyError(error));
-  });
 }
 
-/* SAFE POST RENDERING */
-function renderPost(container, post) {
-  const card = document.createElement("article");
-  card.className = "post-card";
+$("saveProfile")?.addEventListener("click", async () => {
+  if (!requireUser()) return;
 
-  const header = document.createElement("div");
-  header.className = "post-header";
+  const fullName = clean($("profileName").value);
+  const bio = clean($("profileBio").value);
+  const photoURL = clean($("profilePhoto").value);
 
-  const author = document.createElement("strong");
-  author.textContent = post.authorName || "AYNA BOOK ব্যবহারকারী";
-
-  const date = document.createElement("span");
-  date.className = "post-date";
-  date.textContent = post.createdAt
-    ? new Date(post.createdAt).toLocaleString("bn-BD")
-    : "";
-
-  header.append(author, date);
-  card.append(header);
-
-  if (post.text) {
-    const content = document.createElement("p");
-    content.className = "post-content";
-    content.textContent = post.text;
-    card.append(content);
+  if (fullName.length < 2 || fullName.length > 80) {
+    msg("profileStatus", "নাম ২–৮০ অক্ষরের মধ্যে দিন।");
+    return;
   }
 
-  if (validHttpsURL(post.imageURL) && post.imageURL) {
-    const image = document.createElement("img");
-    image.src = post.imageURL;
-    image.alt = "পোস্টের ছবি";
-    image.loading = "lazy";
-    image.referrerPolicy = "no-referrer";
-    card.append(image);
-  }
-
-  if (validHttpsURL(post.audioURL) && post.audioURL) {
-    const audio = document.createElement("audio");
-    audio.controls = true;
-    audio.preload = "none";
-    audio.src = post.audioURL;
-    card.append(audio);
-  }
-
-  if (validHttpsURL(post.videoURL) && post.videoURL) {
-    const video = document.createElement("video");
-    video.controls = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    video.src = post.videoURL;
-    card.append(video);
-  }
-
-  if (currentUser && post.uid === currentUser.uid) {
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "নিজের পোস্ট মুছুন";
-    deleteButton.addEventListener("click", async () => {
-      if (!confirm("আপনি কি পোস্টটি মুছতে চান?")) return;
-      try {
-        await remove(ref(db, `posts/${post.postId}`));
-      } catch (error) {
-        alert(friendlyError(error));
-      }
-    });
-    card.append(deleteButton);
-  }
-
-  container.append(card);
-}
-
-/* PROFILE UPDATE */
-$("saveProfile").addEventListener("click", async () => {
-  if (!currentUser) return;
-
-  const displayName = $("editProfileName").value.trim();
-  const bio = $("editProfileBio").value.trim();
-
-  if (!displayName) {
-    status("profileStatus", "নাম লিখুন।");
+  if (photoURL && !isHttps(photoURL)) {
+    msg("profileStatus", "প্রোফাইল ছবির লিংক HTTPS হতে হবে।");
     return;
   }
 
   try {
-    await updateProfile(currentUser, { displayName });
-
-    await update(ref(db, `users/${currentUser.uid}`), {
-      displayName,
+    await update(ref(db, `users/${state.user.uid}`), {
+      fullName,
       bio,
-      updatedAt: Date.now()
+      photoURL,
+      updatedAt: now()
     });
 
-    $("drawerUser").textContent = displayName;
-    status("profileStatus", "প্রোফাইল আপডেট হয়েছে।");
+    await updateProfile(state.user, {
+      displayName: fullName,
+      photoURL: photoURL || null
+    });
+
+    msg("profileStatus", "প্রোফাইল সংরক্ষণ হয়েছে।");
   } catch (error) {
-    status("profileStatus", friendlyError(error));
+    msg("profileStatus", errorText(error));
   }
 });
 
-/* MEDIA VIEWER */
-$("loadMedia").addEventListener("click", () => {
-  const url = $("mediaURL").value.trim();
-  const preview = $("mediaPreview");
-  preview.replaceChildren();
+/* Feed and posts */
 
-  if (!url || !validHttpsURL(url)) {
-    status("mediaStatus", "সঠিক HTTPS URL দিন।");
-    return;
-  }
-
-  const pathname = new URL(url).pathname.toLowerCase();
-
-  if (/\.(mp4|webm|ogg|mov)$/.test(pathname)) {
-    const video = document.createElement("video");
-    video.src = url;
-    video.controls = true;
-    video.playsInline = true;
-    video.style.width = "100%";
-    preview.append(video);
-  } else if (/\.(mp3|wav|m4a|aac|oga)$/.test(pathname)) {
-    const audio = document.createElement("audio");
-    audio.src = url;
-    audio.controls = true;
-    audio.style.width = "100%";
-    preview.append(audio);
-  } else if (/\.(jpg|jpeg|png|gif|webp|avif)$/.test(pathname)) {
-    const image = document.createElement("img");
-    image.src = url;
-    image.alt = "মিডিয়া";
-    image.style.width = "100%";
-    preview.append(image);
-  } else {
-    status("mediaStatus", "এই URL-এর মিডিয়া ধরন শনাক্ত করা যায়নি।");
-    return;
-  }
-
-  status("mediaStatus", "মিডিয়া লোডের অনুরোধ পাঠানো হয়েছে।");
-});
-
-/* CHAT: CURRENT DEMO REQUIRES TRUSTED MEMBERSHIP SETUP */
-$("openChat").addEventListener("click", async () => {
-  if (!currentUser) return;
-
-  const otherUid = $("chatUid").value.trim();
-
-  if (!otherUid || otherUid === currentUser.uid) {
-    status("friendsStatus", "সঠিক বন্ধুর User ID দিন।");
-    return;
-  }
-
-  try {
-    const userSnapshot = await get(ref(db, `users/${otherUid}`));
-
-    if (!userSnapshot.exists()) {
-      status("friendsStatus", "এই ব্যবহারকারী পাওয়া যায়নি।");
-      return;
-    }
-
-    const ids = [currentUser.uid, otherUid].sort();
-    activeChatId = `${ids[0]}_${ids[1]}`;
-    activeChatPartner = userSnapshot.val().displayName || otherUid;
-
-    $("chatPartner").textContent = `চ্যাট: ${activeChatPartner}`;
-    showPage("chat");
-    startChatListener();
-
-    status(
-      "chatStatus",
-      "চ্যাট সদস্যপদ trusted backend দিয়ে তৈরি না থাকলে Rules অনুমতি দেবে না।"
-    );
-  } catch (error) {
-    status("friendsStatus", friendlyError(error));
-  }
-});
-
-function startChatListener() {
-  if (chatUnsubscribe) chatUnsubscribe();
-  if (!activeChatId) return;
-
-  const messagesRef = ref(db, `chats/${activeChatId}/messages`);
-
-  chatUnsubscribe = onValue(messagesRef, snapshot => {
-    const list = $("messagesList");
-    list.replaceChildren();
+function listenFeed() {
+  listen("feed", "posts", snapshot => {
+    const posts = [];
 
     snapshot.forEach(child => {
-      const message = child.val();
-      const item = document.createElement("div");
-      item.className = "message";
-
-      const name = document.createElement("strong");
-      name.textContent = message.senderName || "ব্যবহারকারী";
-
-      const text = document.createElement("p");
-      text.textContent = message.text || "";
-
-      item.append(name, text);
-      list.append(item);
+      posts.push({ id: child.key, ...child.val() });
     });
 
-    list.scrollTop = list.scrollHeight;
-  }, error => {
-    status("chatStatus", friendlyError(error));
-  });
+    posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    $("feedList").innerHTML =
+      posts.slice(0, 60).map(renderPost).join("") || "এখনো কোনো পোস্ট নেই।";
+  }, "postStatus");
 }
 
-$("messageForm").addEventListener("submit", async event => {
-  event.preventDefault();
+function renderPost(post) {
+  const image = post.imageURL && isHttps(post.imageURL)
+    ? `<img class="post-media" src="${escapeHTML(post.imageURL)}"
+        alt="${escapeHTML(post.imageAlt || "পোস্টের ছবি")}" loading="lazy">`
+    : "";
 
-  if (!currentUser || !activeChatId) return;
+  const video = post.videoURL && isHttps(post.videoURL)
+    ? `<video class="post-media" controls playsinline preload="metadata">
+        <source src="${escapeHTML(post.videoURL)}">
+      </video>`
+    : "";
 
-  const text = $("messageText").value.trim();
-  if (!text) return;
+  const liked = !!(state.user && post.likes?.[state.user.uid]);
+  const owner = !!(state.user && post.authorUid === state.user.uid);
+
+  return `
+    <article class="post" data-id="${escapeHTML(post.id)}">
+      <div class="post-head">
+        <strong>${escapeHTML(post.authorName || "AYNA BOOK ব্যবহারকারী")}</strong>
+        <span class="small-note">${new Date(post.createdAt || Date.now()).toLocaleString("bn-BD")}</span>
+      </div>
+      <p>${escapeHTML(post.text || "")}</p>
+      ${image}
+      ${video}
+      <div class="post-actions">
+        <button type="button" data-like="${escapeHTML(post.id)}"
+          aria-pressed="${liked}">
+          ${liked ? "👍 পছন্দ হয়েছে" : "♡ পছন্দ"}
+        </button>
+        ${owner ? `<button type="button" data-delete="${escapeHTML(post.id)}">🗑 মুছুন</button>` : ""}
+      </div>
+    </article>
+  `;
+}
+
+$("feedList")?.addEventListener("click", async event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  const id = button.dataset.like || button.dataset.delete;
+  if (!id || !requireUser()) return;
 
   try {
-    const messageRef = push(
-      ref(db, `chats/${activeChatId}/messages`)
-    );
+    if (button.dataset.like) {
+      const likeRef = ref(db, `posts/${id}/likes/${state.user.uid}`);
+      const snapshot = await get(likeRef);
 
-    await set(messageRef, {
-      messageId: messageRef.key,
-      uid: currentUser.uid,
-      senderName: currentUser.displayName || "ব্যবহারকারী",
+      if (snapshot.exists()) {
+        await remove(likeRef);
+      } else {
+        await set(likeRef, true);
+      }
+    } else if (button.dataset.delete && confirm("আপনার পোস্টটি মুছে ফেলবেন?")) {
+      await remove(ref(db, `posts/${id}`));
+    }
+  } catch (error) {
+    msg("postStatus", errorText(error));
+  }
+});
+
+$("publishPost")?.addEventListener("click", async () => {
+  if (!requireUser()) return;
+
+  const text = clean($("postText").value);
+  const imageURL = clean($("postImage").value);
+  const videoURL = clean($("postVideo").value);
+
+  if (!text && !imageURL && !videoURL) {
+    msg("postStatus", "লেখা অথবা HTTPS মিডিয়া URL দিন।");
+    return;
+  }
+
+  if (imageURL && !isHttps(imageURL)) {
+    msg("postStatus", "ছবির URL HTTPS হতে হবে।");
+    return;
+  }
+
+  if (videoURL && !isHttps(videoURL)) {
+    msg("postStatus", "ভিডিওর URL HTTPS হতে হবে।");
+    return;
+  }
+
+  try {
+    await set(push(ref(db, "posts")), {
+      authorUid: state.user.uid,
+      authorName: state.user.displayName || state.user.email || "AYNA User",
       text,
-      createdAt: Date.now()
+      imageURL,
+      videoURL,
+      imageAlt: "পোস্টের ছবি",
+      likeCount: 0,
+      status: "published",
+      createdAt: now(),
+      updatedAt: now()
+    });
+
+    ["postText", "postImage", "postVideo"].forEach(id => {
+      $(id).value = "";
+    });
+
+    msg("postStatus", "পোস্ট প্রকাশিত হয়েছে।");
+  } catch (error) {
+    msg("postStatus", errorText(error));
+  }
+});
+
+$("clearPost")?.addEventListener("click", () => {
+  ["postText", "postImage", "postVideo"].forEach(id => {
+    $(id).value = "";
+  });
+
+  msg("postStatus", "লেখা মুছে ফেলা হয়েছে।");
+});
+
+/* Friends and groups */
+
+$("addFriend")?.addEventListener("click", async () => {
+  if (!requireUser()) return;
+
+  const email = clean($("friendEmail").value).toLowerCase();
+
+  if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    email === state.user.email?.toLowerCase()
+  ) {
+    msg("friendsList", "সঠিক অন্য ব্যক্তির ইমেইল দিন।");
+    return;
+  }
+
+  try {
+    await set(push(ref(db, `friendRequests/${state.user.uid}`)), {
+      fromUid: state.user.uid,
+      toEmail: email,
+      status: "pending",
+      createdAt: now()
+    });
+
+    msg("friendsList", "অনুরোধ সংরক্ষিত হয়েছে।");
+  } catch (error) {
+    msg("friendsList", errorText(error));
+  }
+});
+
+function listenFriendsAndGroups() {
+  listen("friends", `friendRequests/${state.user.uid}`, snapshot => {
+    const rows = [];
+    snapshot.forEach(child => rows.push(child.val()));
+
+    msg(
+      "friendsList",
+      rows.length
+        ? rows.map(item => `${item.toEmail} — ${item.status}`).join("\n")
+        : "এখনো কোনো পাঠানো অনুরোধ নেই।"
+    );
+  }, "friendsList");
+
+  listen("groups", "groups", snapshot => {
+    const rows = [];
+
+    snapshot.forEach(child => {
+      const group = child.val() || {};
+
+      if (
+        group.ownerUid === state.user.uid ||
+        group.members?.[state.user.uid]
+      ) {
+        rows.push(group.name);
+      }
+    });
+
+    msg("groupsList", rows.join("\n") || "আপনার কোনো গ্রুপ নেই।");
+  }, "groupsList");
+}
+
+$("createGroup")?.addEventListener("click", async () => {
+  if (!requireUser()) return;
+
+  const name = clean($("groupName").value);
+
+  if (name.length < 2 || name.length > 100) {
+    msg("groupsList", "গ্রুপের নাম ২–১০০ অক্ষরের মধ্যে দিন।");
+    return;
+  }
+
+  try {
+    await set(push(ref(db, "groups")), {
+      name,
+      ownerUid: state.user.uid,
+      members: { [state.user.uid]: true },
+      createdAt: now()
+    });
+
+    $("groupName").value = "";
+    msg("groupsList", "গ্রুপ তৈরি হয়েছে।");
+  } catch (error) {
+    msg("groupsList", errorText(error));
+  }
+});
+
+/* Chat */
+
+function chatKey(first, second) {
+  return [first, second].sort().join("_");
+}
+
+$("chatUid")?.addEventListener("change", () => {
+  if (!requireUser()) return;
+
+  const uid = clean($("chatUid").value);
+
+  if (!uid || uid === state.user.uid) {
+    msg("messagesList", "অন্য ব্যবহারকারীর Firebase UID দিন।");
+    return;
+  }
+
+  const key = chatKey(state.user.uid, uid);
+
+  listen("chat", `chats/${key}/messages`, snapshot => {
+    const rows = [];
+
+    snapshot.forEach(child => rows.push(child.val()));
+    rows.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+    msg(
+      "messagesList",
+      rows.map(item => `${item.senderName || "ব্যবহারকারী"}: ${item.text || ""}`).join("\n")
+      || "এখনো কোনো বার্তা নেই।"
+    );
+  }, "messagesList");
+});
+
+$("sendMessage")?.addEventListener("click", async () => {
+  if (!requireUser()) return;
+
+  const uid = clean($("chatUid").value);
+  const text = clean($("messageText").value);
+
+  if (!uid || uid === state.user.uid || !text) {
+    msg("messagesList", "প্রাপকের UID ও বার্তা লিখুন।");
+    return;
+  }
+
+  const key = chatKey(state.user.uid, uid);
+
+  try {
+    await set(push(ref(db, `chats/${key}/messages`)), {
+      senderUid: state.user.uid,
+      senderName: state.user.displayName || state.user.email || "AYNA User",
+      text,
+      createdAt: now()
     });
 
     $("messageText").value = "";
-    status("chatStatus", "বার্তা পাঠানো হয়েছে।");
+    msg("messagesList", "বার্তা পাঠানো হয়েছে।");
   } catch (error) {
-    status("chatStatus", friendlyError(error));
+    msg("messagesList", errorText(error) + " (চ্যাট সদস্য অনুমতি backend থেকে তৈরি থাকতে হবে।)");
   }
 });
 
-/* ACCESSIBILITY SETTINGS */
-$("highContrast").addEventListener("change", event => {
-  document.body.classList.toggle("high-contrast", event.target.checked);
+/* Media links */
+
+function listenMedia() {
+  listen("media", "media", snapshot => {
+    const rows = [];
+
+    snapshot.forEach(child => {
+      rows.push({ id: child.key, ...child.val() });
+    });
+
+    rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    $("mediaList").innerHTML = rows.slice(0, 40).map(item => `
+      <p>
+        <strong>${escapeHTML(item.title)}</strong> ·
+        <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">মিডিয়া খুলুন</a>
+      </p>
+    `).join("") || "এখনো কোনো মিডিয়া নেই।";
+  }, "mediaList");
+}
+
+$("publishMedia")?.addEventListener("click", async () => {
+  if (!requireUser()) return;
+
+  const title = clean($("mediaTitle").value);
+  const url = clean($("mediaUrl").value);
+
+  if (!title || !isHttps(url)) {
+    msg("mediaList", "মিডিয়ার নাম ও সঠিক HTTPS URL দিন।");
+    return;
+  }
+
+  try {
+    await set(push(ref(db, "media")), {
+      title: title.slice(0, 150),
+      url,
+      ownerUid: state.user.uid,
+      createdAt: now()
+    });
+
+    msg("mediaList", "মিডিয়া লিংক প্রকাশিত হয়েছে।");
+  } catch (error) {
+    msg("mediaList", errorText(error));
+  }
 });
 
-$("reducedMotion").addEventListener("change", event => {
-  document.documentElement.style.setProperty(
-    "scroll-behavior",
-    event.target.checked ? "auto" : "smooth"
+$("playMedia")?.addEventListener("click", () => {
+  const url = clean($("mediaUrl").value);
+
+  if (!isHttps(url)) {
+    msg("mediaList", "সঠিক HTTPS URL দিন।");
+    return;
+  }
+
+  const audio = /\.(mp3|m4a|aac|ogg|opus|flac)(\?|$)/i.test(url);
+  const player = audio ? $("audioPlayer") : $("videoPlayer");
+  const other = audio ? $("videoPlayer") : $("audioPlayer");
+
+  other.pause();
+  other.classList.add("hide");
+  player.src = url;
+  player.classList.remove("hide");
+
+  player.play().catch(() => {
+    msg("mediaList", "প্লে করতে প্লেয়ারের Play চাপুন।");
+  });
+});
+
+/* AI backend */
+
+async function askAI(prompt, moduleName = "general") {
+  const endpoint = clean($("aiEndpoint").value);
+
+  if (!isHttps(endpoint)) {
+    throw new Error("একটি নিরাপদ HTTPS AI backend endpoint দিন।");
+  }
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      module: moduleName,
+      prompt,
+      locale: "bn"
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`AI সার্ভার HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return String(data.reply || data.text || data.answer || "AI উত্তর দেয়নি।");
+}
+
+$("runAI")?.addEventListener("click", async () => {
+  const prompt = clean($("aiPrompt").value);
+
+  if (!prompt) {
+    msg("aiOutput", "AI-কে নির্দেশনা লিখুন।");
+    return;
+  }
+
+  msg("aiOutput", "উত্তর তৈরি হচ্ছে…");
+
+  try {
+    msg("aiOutput", await askAI(prompt, "assistant"));
+  } catch (error) {
+    msg("aiOutput", errorText(error));
+  }
+});
+
+$("aiWrite")?.addEventListener("click", async () => {
+  const prompt = clean($("postText").value) ||
+    "বাংলায় একটি সুন্দর সামাজিক পোস্ট লিখুন।";
+
+  msg("postStatus", "AI খসড়া তৈরি করছে…");
+
+  try {
+    $("postText").value = await askAI(prompt, "post-writing");
+    msg("postStatus", "খসড়া তৈরি হয়েছে; প্রকাশের আগে যাচাই করুন।");
+  } catch (error) {
+    msg("postStatus", errorText(error));
+  }
+});
+
+/* Notifications */
+
+function listenNotifications() {
+  listen("notifications", `notifications/${state.user.uid}`, snapshot => {
+    const rows = [];
+
+    snapshot.forEach(child => rows.push(child.val()));
+    rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    msg(
+      "notificationList",
+      rows.map(item => item.message || item.text || "নতুন নোটিফিকেশন").join("\n")
+      || "নতুন কোনো নোটিফিকেশন নেই।"
+    );
+  }, "notificationList");
+}
+
+/* Settings and accessibility */
+
+$("themeSelect")?.addEventListener("change", event => {
+  document.body.dataset.theme = event.target.value;
+});
+
+$("accentSelect")?.addEventListener("change", event => {
+  document.documentElement.style.setProperty("--accent", event.target.value);
+});
+
+$("fontUp")?.addEventListener("click", () => {
+  state.fontScale = Math.min(1.5, state.fontScale + 0.1);
+  document.documentElement.style.setProperty("--font-scale", state.fontScale);
+});
+
+$("fontDown")?.addEventListener("click", () => {
+  state.fontScale = Math.max(0.85, state.fontScale - 0.1);
+  document.documentElement.style.setProperty("--font-scale", state.fontScale);
+});
+
+$("reduceMotion")?.addEventListener("change", event => {
+  document.documentElement.classList.toggle("reduce-motion", event.target.checked);
+});
+
+$("privateProfile")?.addEventListener("change", event => {
+  msg(
+    "accessStatus",
+    event.target.checked
+      ? "ব্যক্তিগত প্রোফাইল পছন্দ এই ডিভাইসে নির্বাচিত হয়েছে। এটি নিজে থেকে Firebase access rules বদলায় না।"
+      : "ব্যক্তিগত প্রোফাইল পছন্দ বন্ধ হয়েছে।"
   );
 });
 
-$("textSize").addEventListener("change", event => {
-  document.documentElement.style.fontSize =
-    `${Number(event.target.value) || 16}px`;
+$("readPage")?.addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) {
+    msg("accessStatus", "এই ব্রাউজারে Text-to-Speech নেই।");
+    return;
+  }
+
+  const active = document.querySelector(".page.active");
+  const utterance = new SpeechSynthesisUtterance(
+    active?.innerText || document.body.innerText
+  );
+
+  utterance.lang = "bn-BD";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
 });
 
-/* CLEANUP */
-function stopListeners() {
-  if (feedUnsubscribe) {
-    feedUnsubscribe();
-    feedUnsubscribe = null;
+$("readPost")?.addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) {
+    msg("postStatus", "এই ব্রাউজারে Text-to-Speech নেই।");
+    return;
   }
-  if (chatUnsubscribe) {
-    chatUnsubscribe();
-    chatUnsubscribe = null;
-  }
-}
 
-window.addEventListener("pagehide", stopListeners);
+  const utterance = new SpeechSynthesisUtterance(
+    clean($("postText").value) || $("feedList").innerText
+  );
+
+  utterance.lang = "bn-BD";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+});
+
+$("stopSpeech")?.addEventListener("click", () => {
+  window.speechSynthesis?.cancel();
+  state.recognition?.stop();
+  msg("accessStatus", "ভয়েস আউটপুট বন্ধ হয়েছে।");
+});
+
+$("voiceCommand")?.addEventListener("click", () => {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    msg("accessStatus", "এই ব্রাউজারে ভয়েস কমান্ড সমর্থিত নয়।");
+    return;
+  }
+
+  state.recognition?.stop();
+
+  const recognition = new Recognition();
+  state.recognition = recognition;
+  recognition.lang = "bn-BD";
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    const phrase = event.results[0][0].transcript.toLowerCase();
+
+    const routes = [
+      ["হোম", "feed"],
+      ["প্রোফাইল", "profile"],
+      ["বন্ধু", "friends"],
+      ["বার্তা", "chat"],
+      ["মিডিয়া", "media"],
+      ["এআই", "ai"],
+      ["নোটিফিকেশন", "notifications"]
+    ];
+
+    const match = routes.find(([word]) => phrase.includes(word));
+
+    if (match) {
+      showPage(match[1]);
+      msg("accessStatus", `খোলা হয়েছে: ${match[0]}`);
+    } else {
+      msg("accessStatus", `শোনা হয়েছে: ${phrase}`);
+    }
+  };
+
+  recognition.onerror = event => {
+    msg("accessStatus", `ভয়েস সমস্যা: ${event.error}`);
+  };
+
+  recognition.start();
+  msg("accessStatus", "শুনছি… পেজের নাম বলুন।");
+});
+
+window.AYNA_BOOK = Object.freeze({
+  app,
+  auth,
+  db,
+  showPage,
+  get currentUser() {
+    return state.user;
+  }
+});
+
+console.info("AYNA BOOK initialized.");
