@@ -1,1335 +1,903 @@
-// ============================================================
-// AYNA BOOK — UHD WEBRTC ENGINE
-// File: js/ayna-webrtc.js
-//
-// High Quality:
-// - HD / UHD camera preference
-// - High quality Opus audio
-// - Echo cancellation
-// - Noise suppression
-// - Auto gain control
-// - Adaptive video bitrate
-// - Hardware-friendly codec preference
-// - WebRTC statistics
-//
-// IMPORTANT:
-// WebRTC quality depends on device, camera, browser and network.
-// This file does NOT guarantee 4K/8K on every phone.
-// ============================================================
 
-import { auth, database } from "../firebase-init.js";
+/* =========================================================
+   AYNA BOOK — WEBRTC AUDIO / VIDEO CALL
+   File: webrtc.js
+
+   Firebase Realtime Database signaling
+   WebRTC peer-to-peer media
+
+   Requires:
+   - Firebase Authentication
+   - Firebase Realtime Database
+   - HTTPS website
+   - STUN server
+   - TURN server recommended for production
+========================================================= */
+
+import { getApp } from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import { getAuth } from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
+  getDatabase,
   ref,
+  get,
   set,
+  update,
+  push,
   remove,
   onValue,
-  onDisconnect
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  onChildAdded
+} from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
 
-// ============================================================
-// CONFIG
-// ============================================================
+/* =========================================================
+   1. FIREBASE CONNECTION
+========================================================= */
 
-const CONFIG = {
+const firebaseApp = getApp();
+const auth = getAuth(firebaseApp);
+const db = getDatabase(firebaseApp);
 
-  // Preferred video resolution
-  UHD_WIDTH: 3840,
-  UHD_HEIGHT: 2160,
 
-  // Fallback resolution
-  HD_WIDTH: 1920,
-  HD_HEIGHT: 1080,
+/* =========================================================
+   2. WEBRTC CONFIGURATION
+========================================================= */
 
-  // Preferred frame rate
-  FPS: 30,
-
-  // Video bitrate range
-  MIN_VIDEO_BITRATE: 1000000,
-  MAX_VIDEO_BITRATE: 12000000,
-
-  // Audio bitrate
-  AUDIO_BITRATE: 128000,
-
-  // Audio sample rate
-  AUDIO_SAMPLE_RATE: 48000,
-
-  // STUN servers
-  ICE_SERVERS: [
+const RTC_CONFIG = {
+  iceServers: [
     {
       urls: [
         "stun:stun.l.google.com:19302",
         "stun:stun1.l.google.com:19302"
       ]
     }
-  ]
+
+    /*
+      Production TURN server example:
+
+      {
+        urls: "turn:YOUR_TURN_SERVER:3478",
+        username: "YOUR_TEMPORARY_USERNAME",
+        credential: "YOUR_TEMPORARY_PASSWORD"
+      }
+
+      Never publish permanent TURN credentials in frontend code.
+      Use a secure backend to issue temporary TURN credentials.
+    */
+  ],
+
+  iceCandidatePoolSize: 10
 };
 
 
-// ============================================================
-// STATE
-// ============================================================
+/* =========================================================
+   3. CALL STATE
+========================================================= */
 
-let localStream = null;
-let remoteStream = null;
-
-let peerConnection = null;
-
-let currentCallId = null;
-let currentPeerId = null;
-
-let caller = false;
-
-let signalListeners = [];
-
-
-// ============================================================
-// ELEMENTS
-// ============================================================
-
-let localVideo = null;
-let remoteVideo = null;
-
-let callStatus = null;
+const CALL = {
+  peer: null,
+  localStream: null,
+  remoteStream: null,
+  callId: null,
+  peerUid: null,
+  role: null,
+  videoEnabled: false,
+  callListener: null,
+  candidateListener: null,
+  incomingListener: null,
+  remoteDescriptionReady: false,
+  pendingCandidates: [],
+  ended: false
+};
 
 
-// ============================================================
-// INITIALIZE UI
-// ============================================================
+/* =========================================================
+   4. ELEMENT HELPERS
+========================================================= */
 
-export function initAYNAWebRTC(options = {}) {
+const getElement = (id) => document.getElementById(id);
 
-  localVideo =
-    options.localVideo ||
-    document.getElementById("localVideo");
+function callStatus(message) {
+  const status =
+    getElement("callStatus") ||
+    getElement("trafficStatus");
 
-  remoteVideo =
-    options.remoteVideo ||
-    document.getElementById("remoteVideo");
+  if (status) status.textContent = message;
 
-  callStatus =
-    options.callStatus ||
-    document.getElementById("callStatus");
+  const live = getElement("accessibilityLiveRegion");
+  if (live) live.textContent = message;
 
-  console.log(
-    "AYNA BOOK UHD WebRTC initialized."
+  console.info("[AYNA CALL]", message);
+}
+
+function currentUid() {
+  return auth.currentUser?.uid || null;
+}
+
+function getCallId() {
+  return CALL.callId;
+}
+
+function isValidUid(uid) {
+  return (
+    typeof uid === "string" &&
+    uid.trim().length > 0 &&
+    uid.trim() !== currentUid()
   );
 }
 
 
-// ============================================================
-// STATUS
-// ============================================================
+/* =========================================================
+   5. MEDIA ELEMENTS
+========================================================= */
 
-function status(message) {
+function attachLocalVideo(stream) {
+  const video = getElement("localCallVideo");
+  if (!video) return;
 
-  if (callStatus) {
-    callStatus.textContent = message;
-  }
+  video.srcObject = stream;
+  video.muted = true;
+  video.playsInline = true;
 
-  console.log(
-    "[AYNA WebRTC]",
-    message
-  );
+  video.play().catch(() => {
+    callStatus("নিজের ক্যামেরার ভিডিও দেখতে প্লে চাপুন।");
+  });
+}
+
+function attachRemoteVideo(stream) {
+  const video = getElement("remoteCallVideo");
+  if (!video) return;
+
+  video.srcObject = stream;
+  video.playsInline = true;
+
+  video.play().catch(() => {
+    callStatus("অন্য পক্ষের ভিডিও চালাতে প্লে চাপুন।");
+  });
 }
 
 
-// ============================================================
-// CHECK WEBRTC
-// ============================================================
+/* =========================================================
+   6. GET CAMERA AND MICROPHONE
+========================================================= */
 
-export function isWebRTCSupported() {
-
-  return !!(
-    window.RTCPeerConnection &&
-    navigator.mediaDevices &&
-    navigator.mediaDevices.getUserMedia
-  );
-}
-
-
-// ============================================================
-// GET MEDIA
-// ============================================================
-
-export async function getUHDMedia({
-  video = true,
-  audio = true
-} = {}) {
-
-  if (!isWebRTCSupported()) {
-
+async function getMedia(videoEnabled) {
+  if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error(
-      "এই browser WebRTC support করে না।"
+      "এই ব্রাউজারে ক্যামেরা ও মাইক্রোফোন সুবিধা নেই। HTTPS ব্যবহার করুন।"
     );
   }
 
-  status(
-    "🎥 Camera এবং microphone প্রস্তুত হচ্ছে..."
-  );
-
-  const videoConstraints = {
-
-    width: {
-      ideal: CONFIG.UHD_WIDTH,
-      min: 1280
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true
     },
 
-    height: {
-      ideal: CONFIG.UHD_HEIGHT,
-      min: 720
-    },
-
-    frameRate: {
-      ideal: CONFIG.FPS,
-      max: 60
-    },
-
-    facingMode: "user"
-  };
-
-  const audioConstraints = {
-
-    sampleRate: {
-      ideal: CONFIG.AUDIO_SAMPLE_RATE
-    },
-
-    channelCount: {
-      ideal: 2
-    },
-
-    sampleSize: {
-      ideal: 16
-    },
-
-    echoCancellation: true,
-
-    noiseSuppression: true,
-
-    autoGainControl: true
-  };
-
-  try {
-
-    localStream =
-      await navigator.mediaDevices.getUserMedia({
-
-        video:
-          video
-            ? videoConstraints
-            : false,
-
-        audio:
-          audio
-            ? audioConstraints
-            : false
-      });
-
-  } catch (firstError) {
-
-    console.warn(
-      "UHD camera unavailable. Trying HD fallback.",
-      firstError
-    );
-
-    try {
-
-      localStream =
-        await navigator.mediaDevices.getUserMedia({
-
-          video:
-            video
-              ? {
-                  width: {
-                    ideal: CONFIG.HD_WIDTH
-                  },
-
-                  height: {
-                    ideal: CONFIG.HD_HEIGHT
-                  },
-
-                  frameRate: {
-                    ideal: 30,
-                    max: 60
-                  },
-
-                  facingMode: "user"
-                }
-              : false,
-
-          audio:
-            audio
-              ? audioConstraints
-              : false
-        });
-
-    } catch (secondError) {
-
-      console.error(
-        "Camera/microphone error:",
-        secondError
-      );
-
-      throw secondError;
-    }
-  }
-
-  if (localVideo && localStream) {
-
-    localVideo.srcObject =
-      localStream;
-
-    localVideo.autoplay = true;
-    localVideo.playsInline = true;
-    localVideo.muted = true;
-
-    try {
-      await localVideo.play();
-    } catch (error) {
-      console.warn(
-        "Local video autoplay blocked.",
-        error
-      );
-    }
-  }
-
-  // Apply track settings
-  optimizeLocalTracks();
-
-  status(
-    "🟢 Camera ও microphone চালু"
-  );
-
-  return localStream;
-}
-
-
-// ============================================================
-// OPTIMIZE LOCAL TRACKS
-// ============================================================
-
-function optimizeLocalTracks() {
-
-  if (!localStream) {
-    return;
-  }
-
-  const videoTracks =
-    localStream.getVideoTracks();
-
-  for (const track of videoTracks) {
-
-    try {
-
-      const capabilities =
-        track.getCapabilities?.();
-
-      const constraints = {};
-
-      if (
-        capabilities?.width?.max
-      ) {
-
-        constraints.width = {
-          ideal: Math.min(
-            CONFIG.UHD_WIDTH,
-            capabilities.width.max
-          )
-        };
-      }
-
-      if (
-        capabilities?.height?.max
-      ) {
-
-        constraints.height = {
-          ideal: Math.min(
-            CONFIG.UHD_HEIGHT,
-            capabilities.height.max
-          )
-        };
-      }
-
-      if (
-        capabilities?.frameRate?.max
-      ) {
-
-        constraints.frameRate = {
-          ideal: Math.min(
-            CONFIG.FPS,
-            capabilities.frameRate.max
-          )
-        };
-      }
-
-      if (
-        Object.keys(constraints).length
-      ) {
-
-        track.applyConstraints(
-          constraints
-        ).catch(() => {});
-      }
-
-    } catch (error) {
-
-      console.warn(
-        "Video optimization skipped.",
-        error
-      );
-    }
-  }
-
-
-  const audioTracks =
-    localStream.getAudioTracks();
-
-  for (const track of audioTracks) {
-
-    try {
-
-      track.applyConstraints({
-
-        echoCancellation: true,
-
-        noiseSuppression: true,
-
-        autoGainControl: true
-
-      }).catch(() => {});
-
-    } catch (error) {
-
-      console.warn(
-        "Audio optimization skipped.",
-        error
-      );
-    }
-  }
-}
-
-
-// ============================================================
-// CREATE PEER CONNECTION
-// ============================================================
-
-function createPeerConnection() {
-
-  peerConnection =
-    new RTCPeerConnection({
-
-      iceServers:
-        CONFIG.ICE_SERVERS,
-
-      bundlePolicy:
-        "max-bundle",
-
-      rtcpMuxPolicy:
-        "require"
-    });
-
-
-  // ----------------------------------------------------------
-  // Add local tracks
-  // ----------------------------------------------------------
-
-  if (localStream) {
-
-    for (
-      const track of localStream.getTracks()
-    ) {
-
-      peerConnection.addTrack(
-        track,
-        localStream
-      );
-    }
-  }
-
-
-  // ----------------------------------------------------------
-  // Remote stream
-  // ----------------------------------------------------------
-
-  remoteStream =
-    new MediaStream();
-
-  if (remoteVideo) {
-
-    remoteVideo.srcObject =
-      remoteStream;
-
-    remoteVideo.autoplay = true;
-    remoteVideo.playsInline = true;
-  }
-
-
-  peerConnection.addEventListener(
-    "track",
-    event => {
-
-      for (
-        const track of event.streams[0]?.getTracks() || []
-      ) {
-
-        remoteStream.addTrack(
-          track
-        );
-      }
-
-      if (remoteVideo) {
-
-        remoteVideo.srcObject =
-          remoteStream;
-
-        remoteVideo.play()
-          .catch(() => {});
-      }
-
-      status(
-        "🟢 Remote audio/video connected"
-      );
-    }
-  );
-
-
-  // ----------------------------------------------------------
-  // ICE candidate
-  // ----------------------------------------------------------
-
-  peerConnection.addEventListener(
-    "icecandidate",
-    async event => {
-
-      if (
-        !event.candidate ||
-        !currentCallId ||
-        !auth.currentUser
-      ) {
-        return;
-      }
-
-      const candidatePath =
-        `calls/${currentCallId}/candidates/${auth.currentUser.uid}`;
-
-      const candidateRef =
-        ref(
-          database,
-          candidatePath
-        );
-
-      await set(
-        candidateRef,
-        event.candidate.toJSON()
-      );
-    }
-  );
-
-
-  // ----------------------------------------------------------
-  // Connection state
-  // ----------------------------------------------------------
-
-  peerConnection.addEventListener(
-    "connectionstatechange",
-    () => {
-
-      const state =
-        peerConnection.connectionState;
-
-      if (state === "connected") {
-
-        status(
-          "🟢 UHD call connected"
-        );
-
-      } else if (state === "connecting") {
-
-        status(
-          "🔄 Call connecting..."
-        );
-
-      } else if (state === "disconnected") {
-
-        status(
-          "🟡 Network disconnected"
-        );
-
-      } else if (state === "failed") {
-
-        status(
-          "🔴 Call connection failed"
-        );
-
-      } else if (state === "closed") {
-
-        status(
-          "⚫ Call ended"
-        );
-      }
-    }
-  );
-
-
-  // ----------------------------------------------------------
-  // ICE connection state
-  // ----------------------------------------------------------
-
-  peerConnection.addEventListener(
-    "iceconnectionstatechange",
-    () => {
-
-      console.log(
-        "ICE:",
-        peerConnection.iceConnectionState
-      );
-    }
-  );
-
-
-  return peerConnection;
-}
-
-
-// ============================================================
-// PREFER HIGH QUALITY CODECS
-// ============================================================
-
-function preferHighQualityCodecs() {
-
-  if (!peerConnection) {
-    return;
-  }
-
-  const senders =
-    peerConnection.getSenders();
-
-  for (const sender of senders) {
-
-    const track =
-      sender.track;
-
-    if (!track) {
-      continue;
-    }
-
-    if (
-      track.kind === "video" &&
-      sender.getCapabilities
-    ) {
-
-      const capabilities =
-        RTCRtpSender.getCapabilities(
-          "video"
-        );
-
-      if (
-        capabilities?.codecs
-      ) {
-
-        const codecs =
-          capabilities.codecs;
-
-        const preferred =
-          codecs.sort(
-            (a, b) => {
-
-              const aName =
-                a.mimeType.toLowerCase();
-
-              const bName =
-                b.mimeType.toLowerCase();
-
-              // Prefer VP9 / AV1 / VP8 / H264
-              const score = name => {
-
-                if (
-                  name.includes("av1")
-                ) return 5;
-
-                if (
-                  name.includes("vp9")
-                ) return 4;
-
-                if (
-                  name.includes("vp8")
-                ) return 3;
-
-                if (
-                  name.includes("h264")
-                ) return 2;
-
-                return 1;
-              };
-
-              return score(bName) -
-                     score(aName);
-            }
-          );
-
-        try {
-
-          sender.setCodecPreferences(
-            preferred
-          );
-
-        } catch (error) {
-
-          console.warn(
-            "Codec preference unavailable.",
-            error
-          );
+    video: videoEnabled
+      ? {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          frameRate: { ideal: 30, max: 30 }
         }
-      }
-    }
-  }
-}
-
-
-// ============================================================
-// SET VIDEO BITRATE
-// ============================================================
-
-async function optimizeVideoSender() {
-
-  if (!peerConnection) {
-    return;
-  }
-
-  const senders =
-    peerConnection.getSenders();
-
-  for (const sender of senders) {
-
-    if (
-      !sender.track ||
-      sender.track.kind !== "video"
-    ) {
-      continue;
-    }
-
-    try {
-
-      const parameters =
-        sender.getParameters();
-
-      if (
-        !parameters.encodings ||
-        !parameters.encodings.length
-      ) {
-        continue;
-      }
-
-      for (
-        const encoding of parameters.encodings
-      ) {
-
-        encoding.maxBitrate =
-          CONFIG.MAX_VIDEO_BITRATE;
-
-        encoding.minBitrate =
-          CONFIG.MIN_VIDEO_BITRATE;
-
-        encoding.maxFramerate =
-          CONFIG.FPS;
-
-        encoding.scaleResolutionDownBy =
-          1;
-      }
-
-      await sender.setParameters(
-        parameters
-      );
-
-      console.log(
-        "UHD video bitrate configured."
-      );
-
-    } catch (error) {
-
-      console.warn(
-        "Could not set video bitrate.",
-        error
-      );
-    }
-  }
-}
-
-
-// ============================================================
-// CALL QUALITY SETTINGS
-// ============================================================
-
-async function optimizeCallQuality() {
-
-  preferHighQualityCodecs();
-
-  await optimizeVideoSender();
-
-  const senders =
-    peerConnection?.getSenders() || [];
-
-  for (const sender of senders) {
-
-    if (
-      sender.track?.kind !== "audio"
-    ) {
-      continue;
-    }
-
-    try {
-
-      const parameters =
-        sender.getParameters();
-
-      if (
-        parameters.encodings?.length
-      ) {
-
-        for (
-          const encoding of parameters.encodings
-        ) {
-
-          encoding.maxBitrate =
-            CONFIG.AUDIO_BITRATE;
-        }
-
-        await sender.setParameters(
-          parameters
-        );
-      }
-
-    } catch (error) {
-
-      console.warn(
-        "Audio bitrate optimization skipped.",
-        error
-      );
-    }
-  }
-}
-
-
-// ============================================================
-// START CALL
-// ============================================================
-
-export async function startCall(
-  peerId,
-  callId,
-  videoCall = true
-) {
-
-  if (!auth.currentUser) {
-
-    throw new Error(
-      "Login required."
-    );
-  }
-
-  currentPeerId =
-    peerId;
-
-  currentCallId =
-    callId;
-
-  caller = true;
-
-  await getUHDMedia({
-    video: videoCall,
-    audio: true
+      : false
   });
 
-  createPeerConnection();
+  CALL.localStream = stream;
+  CALL.videoEnabled = videoEnabled;
 
-  await optimizeCallQuality();
+  attachLocalVideo(stream);
 
-  const offer =
-    await peerConnection.createOffer({
+  return stream;
+}
 
-      offerToReceiveAudio: true,
 
-      offerToReceiveVideo:
-        videoCall,
+/* =========================================================
+   7. CREATE PEER CONNECTION
+========================================================= */
 
-      voiceActivityDetection: true
-    });
+function createPeerConnection() {
+  if (CALL.peer) {
+    CALL.peer.close();
+  }
 
-  await peerConnection.setLocalDescription(
-    offer
+  const peer = new RTCPeerConnection(RTC_CONFIG);
+
+  CALL.peer = peer;
+  CALL.remoteStream = new MediaStream();
+  CALL.remoteDescriptionReady = false;
+  CALL.pendingCandidates = [];
+
+  const remoteVideo = getElement("remoteCallVideo");
+
+  if (remoteVideo) {
+    remoteVideo.srcObject = CALL.remoteStream;
+  }
+
+  peer.ontrack = (event) => {
+    const incomingStream = event.streams?.[0];
+
+    if (incomingStream) {
+      incomingStream.getTracks().forEach((track) => {
+        const exists = CALL.remoteStream
+          .getTracks()
+          .some((item) => item.id === track.id);
+
+        if (!exists) {
+          CALL.remoteStream.addTrack(track);
+        }
+      });
+    } else {
+      const trackExists = CALL.remoteStream
+        .getTracks()
+        .some((track) => track.id === event.track.id);
+
+      if (!trackExists) {
+        CALL.remoteStream.addTrack(event.track);
+      }
+    }
+
+    attachRemoteVideo(CALL.remoteStream);
+    callStatus("অন্য পক্ষের মিডিয়া সংযুক্ত হয়েছে।");
+  };
+
+  peer.oniceconnectionstatechange = () => {
+    const state = peer.iceConnectionState;
+
+    if (state === "connected" || state === "completed") {
+      callStatus("কল সংযুক্ত হয়েছে।");
+    } else if (state === "checking") {
+      callStatus("কল সংযোগ তৈরি হচ্ছে...");
+    } else if (state === "disconnected") {
+      callStatus("সংযোগ বিচ্ছিন্ন। পুনরায় সংযোগের চেষ্টা হচ্ছে...");
+    } else if (state === "failed") {
+      callStatus("কল সংযোগ ব্যর্থ। TURN সার্ভার পরীক্ষা করুন।");
+    } else if (state === "closed") {
+      callStatus("কল বন্ধ হয়েছে।");
+    }
+  };
+
+  peer.onconnectionstatechange = () => {
+    if (peer.connectionState === "failed") {
+      callStatus("WebRTC সংযোগ ব্যর্থ হয়েছে।");
+    }
+  };
+
+  peer.onicecandidate = async (event) => {
+    if (!event.candidate || !CALL.callId) return;
+
+    const uid = currentUid();
+    if (!uid) return;
+
+    try {
+      const candidateRef = push(
+        ref(db, `calls/${CALL.callId}/candidates/${uid}`)
+      );
+
+      await set(candidateRef, event.candidate.toJSON());
+    } catch (error) {
+      console.error("ICE candidate write error:", error);
+      callStatus("নেটওয়ার্ক প্রার্থীর তথ্য পাঠানো যায়নি।");
+    }
+  };
+
+  return peer;
+}
+
+
+/* =========================================================
+   8. ADD ICE CANDIDATE
+========================================================= */
+
+async function addRemoteCandidate(candidateData) {
+  if (!candidateData || !CALL.peer) return;
+
+  const candidate = new RTCIceCandidate(candidateData);
+
+  if (!CALL.remoteDescriptionReady) {
+    CALL.pendingCandidates.push(candidate);
+    return;
+  }
+
+  try {
+    await CALL.peer.addIceCandidate(candidate);
+  } catch (error) {
+    console.warn("ICE candidate error:", error);
+  }
+}
+
+async function flushPendingCandidates() {
+  if (!CALL.peer || !CALL.remoteDescriptionReady) return;
+
+  const candidates = [...CALL.pendingCandidates];
+  CALL.pendingCandidates = [];
+
+  for (const candidate of candidates) {
+    try {
+      await CALL.peer.addIceCandidate(candidate);
+    } catch (error) {
+      console.warn("Pending ICE candidate:", error);
+    }
+  }
+}
+
+
+/* =========================================================
+   9. LISTEN TO OTHER USER'S ICE CANDIDATES
+========================================================= */
+
+function listenForRemoteCandidates(callId, otherUid) {
+  if (CALL.candidateListener) {
+    CALL.candidateListener();
+    CALL.candidateListener = null;
+  }
+
+  const candidatesRef = ref(
+    db,
+    `calls/${callId}/candidates/${otherUid}`
   );
 
-  const callRef =
-    ref(
-      database,
-      `calls/${callId}`
+  CALL.candidateListener = onChildAdded(
+    candidatesRef,
+    (snapshot) => {
+      const candidate = snapshot.val();
+
+      if (candidate) {
+        addRemoteCandidate(candidate);
+      }
+    },
+    (error) => {
+      console.error("Candidate listener:", error);
+      callStatus("ICE Candidate পড়তে সমস্যা হয়েছে।");
+    }
+  );
+}
+
+
+/* =========================================================
+   10. START AUDIO OR VIDEO CALL
+========================================================= */
+
+export async function startCall(otherUid, videoEnabled = true) {
+  if (!currentUid()) {
+    throw new Error("কল করার আগে লগইন করুন।");
+  }
+
+  if (!isValidUid(otherUid)) {
+    throw new Error("অন্য ব্যবহারকারীর সঠিক User ID দিন।");
+  }
+
+  if (CALL.peer || CALL.callId) {
+    throw new Error("আগের কলটি আগে বন্ধ করুন।");
+  }
+
+  CALL.ended = false;
+  CALL.peerUid = otherUid;
+  CALL.role = "caller";
+
+  callStatus("ক্যামেরা ও মাইক্রোফোন চালু হচ্ছে...");
+
+  try {
+    const stream = await getMedia(videoEnabled);
+    const peer = createPeerConnection();
+
+    stream.getTracks().forEach((track) => {
+      peer.addTrack(track, stream);
+    });
+
+    const callRef = push(ref(db, "calls"));
+    const callId = callRef.key;
+
+    if (!callId) {
+      throw new Error("কল ID তৈরি করা যায়নি।");
+    }
+
+    CALL.callId = callId;
+
+    const incomingRef = ref(
+      db,
+      `incomingCalls/${otherUid}/${callId}`
     );
 
-  await set(
-    callRef,
-    {
+    const offer = await peer.createOffer();
 
-      callerId:
-        auth.currentUser.uid,
+    await peer.setLocalDescription(offer);
 
-      receiverId:
-        peerId,
-
-      type:
-        videoCall
-          ? "video"
-          : "audio",
-
+    await set(callRef, {
+      callId,
+      callerUid: currentUid(),
+      calleeUid: otherUid,
       offer: {
         type: offer.type,
         sdp: offer.sdp
       },
+      status: "ringing",
+      videoEnabled,
+      createdAt: Date.now()
+    });
 
-      createdAt:
-        Date.now(),
+    await set(incomingRef, {
+      callId,
+      callerUid: currentUid(),
+      createdAt: Date.now()
+    });
 
-      status:
-        "ringing"
-    }
-  );
+    listenForRemoteCandidates(callId, otherUid);
 
-  await onDisconnect(
-    callRef
-  ).remove();
+    CALL.callListener = onValue(
+      ref(db, `calls/${callId}`),
+      async (snapshot) => {
+        const data = snapshot.val();
 
-  status(
-    videoCall
-      ? "📹 Video call ringing..."
-      : "🎧 Audio call ringing..."
-  );
+        if (!data) {
+          callStatus("কল পাওয়া যাচ্ছে না।");
+          return;
+        }
 
-  return callId;
-}
+        if (data.status === "ended" ||
+            data.status === "rejected") {
+          await cleanupCall(false);
+          callStatus("অন্য পক্ষ কল বন্ধ করেছে।");
+          return;
+        }
 
+        if (
+          data.answer &&
+          !CALL.remoteDescriptionReady &&
+          CALL.peer
+        ) {
+          try {
+            await CALL.peer.setRemoteDescription(
+              new RTCSessionDescription(data.answer)
+            );
 
-// ============================================================
-// ACCEPT CALL
-// ============================================================
+            CALL.remoteDescriptionReady = true;
+            await flushPendingCandidates();
 
-export async function acceptCall(
-  callId,
-  videoCall = true
-) {
-
-  if (!auth.currentUser) {
-
-    throw new Error(
-      "Login required."
-    );
-  }
-
-  currentCallId =
-    callId;
-
-  caller = false;
-
-  await getUHDMedia({
-    video: videoCall,
-    audio: true
-  });
-
-  createPeerConnection();
-
-  const callRef =
-    ref(
-      database,
-      `calls/${callId}`
-    );
-
-  const snapshot =
-    await new Promise(
-      resolve => {
-
-        const unsubscribe =
-          onValue(
-            callRef,
-            snap => {
-
-              unsubscribe();
-
-              resolve(snap);
-            },
-            {
-              onlyOnce: true
-            }
-          );
+            callStatus("অন্য পক্ষ কল গ্রহণ করেছে।");
+          } catch (error) {
+            console.error("Set answer:", error);
+            callStatus("কলের উত্তর গ্রহণ করা যায়নি।");
+          }
+        }
       }
     );
 
-  const call =
-    snapshot.val();
+    callStatus("কল করা হচ্ছে...");
 
-  if (!call?.offer) {
+    return callId;
 
-    throw new Error(
-      "Call offer পাওয়া যায়নি।"
-    );
+  } catch (error) {
+    console.error("Start call error:", error);
+    await cleanupCall(true);
+    throw error;
+  }
+}
+
+
+/* =========================================================
+   11. LISTEN FOR INCOMING CALLS
+========================================================= */
+
+export function listenIncomingCalls(callback) {
+  if (!currentUid()) {
+    throw new Error("আগে লগইন করুন।");
   }
 
-  await peerConnection.setRemoteDescription(
-    new RTCSessionDescription(
-      call.offer
-    )
+  if (CALL.incomingListener) {
+    CALL.incomingListener();
+    CALL.incomingListener = null;
+  }
+
+  const incomingRef = ref(
+    db,
+    `incomingCalls/${currentUid()}`
   );
 
-  const answer =
-    await peerConnection.createAnswer();
+  CALL.incomingListener = onChildAdded(
+    incomingRef,
+    async (snapshot) => {
+      const data = snapshot.val();
 
-  await peerConnection.setLocalDescription(
-    answer
+      if (!data?.callId || !data?.callerUid) return;
+
+      try {
+        const callSnapshot = await get(
+          ref(db, `calls/${data.callId}`)
+        );
+
+        const callData = callSnapshot.val();
+
+        if (!callData || callData.status !== "ringing") return;
+
+        if (typeof callback === "function") {
+          callback({
+            callId: data.callId,
+            callerUid: data.callerUid,
+            videoEnabled: callData.videoEnabled === true,
+            createdAt: data.createdAt || Date.now()
+          });
+        }
+      } catch (error) {
+        console.error("Incoming call read:", error);
+      }
+    },
+    (error) => {
+      console.error("Incoming call listener:", error);
+      callStatus("ইনকামিং কল পরীক্ষা করা যাচ্ছে না।");
+    }
   );
 
-  await set(
-    callRef,
-    {
+  return () => {
+    if (CALL.incomingListener) {
+      CALL.incomingListener();
+      CALL.incomingListener = null;
+    }
+  };
+}
 
-      ...call,
 
+/* =========================================================
+   12. ACCEPT INCOMING CALL
+========================================================= */
+
+export async function acceptCall(callId, videoEnabled = true) {
+  if (!currentUid()) {
+    throw new Error("কল গ্রহণের আগে লগইন করুন।");
+  }
+
+  if (CALL.peer || CALL.callId) {
+    throw new Error("আগের কলটি আগে বন্ধ করুন।");
+  }
+
+  CALL.callId = callId;
+  CALL.role = "callee";
+  CALL.ended = false;
+
+  callStatus("ইনকামিং কল গ্রহণ করা হচ্ছে...");
+
+  try {
+    const callRef = ref(db, `calls/${callId}`);
+    const snapshot = await get(callRef);
+    const data = snapshot.val();
+
+    if (!data) {
+      throw new Error("কলটি আর পাওয়া যাচ্ছে না।");
+    }
+
+    if (data.calleeUid !== currentUid()) {
+      throw new Error("এই কলটি আপনার জন্য নয়।");
+    }
+
+    if (data.status !== "ringing") {
+      throw new Error("কলটি আর গ্রহণযোগ্য অবস্থায় নেই।");
+    }
+
+    CALL.peerUid = data.callerUid;
+
+    const stream = await getMedia(videoEnabled);
+    const peer = createPeerConnection();
+
+    stream.getTracks().forEach((track) => {
+      peer.addTrack(track, stream);
+    });
+
+    await peer.setRemoteDescription(
+      new RTCSessionDescription(data.offer)
+    );
+
+    CALL.remoteDescriptionReady = true;
+    await flushPendingCandidates();
+
+    listenForRemoteCandidates(callId, data.callerUid);
+
+    const answer = await peer.createAnswer();
+
+    await peer.setLocalDescription(answer);
+
+    await update(callRef, {
       answer: {
         type: answer.type,
         sdp: answer.sdp
       },
+      status: "answered",
+      answeredAt: Date.now()
+    });
 
-      status:
-        "connected"
-    }
-  );
+    await remove(
+      ref(db, `incomingCalls/${currentUid()}/${callId}`)
+    );
 
-  await optimizeCallQuality();
+    callStatus("কল গ্রহণ করা হয়েছে। সংযোগ তৈরি হচ্ছে...");
 
-  status(
-    videoCall
-      ? "🟢 Video call connected"
-      : "🟢 Audio call connected"
-  );
+    return true;
+
+  } catch (error) {
+    console.error("Accept call error:", error);
+    await cleanupCall(true);
+    throw error;
+  }
 }
 
 
-// ============================================================
-// END CALL
-// ============================================================
+/* =========================================================
+   13. REJECT INCOMING CALL
+========================================================= */
+
+export async function rejectCall(callId) {
+  if (!currentUid()) {
+    throw new Error("আগে লগইন করুন।");
+  }
+
+  const callRef = ref(db, `calls/${callId}`);
+  const snapshot = await get(callRef);
+  const data = snapshot.val();
+
+  if (!data || data.calleeUid !== currentUid()) {
+    throw new Error("কল প্রত্যাখ্যান করার অনুমতি নেই।");
+  }
+
+  await update(callRef, {
+    status: "rejected",
+    endedAt: Date.now()
+  });
+
+  await remove(
+    ref(db, `incomingCalls/${currentUid()}/${callId}`)
+  );
+
+  callStatus("কল প্রত্যাখ্যান করা হয়েছে।");
+}
+
+
+/* =========================================================
+   14. END CALL
+========================================================= */
 
 export async function endCall() {
+  const callId = CALL.callId;
+  const uid = currentUid();
 
-  if (peerConnection) {
-
-    peerConnection.close();
-
-    peerConnection = null;
-  }
-
-  if (localStream) {
-
-    for (
-      const track of localStream.getTracks()
-    ) {
-
-      track.stop();
-    }
-
-    localStream = null;
-  }
-
-  if (remoteStream) {
-
-    for (
-      const track of remoteStream.getTracks()
-    ) {
-
-      track.stop();
-    }
-
-    remoteStream = null;
-  }
-
-  if (
-    currentCallId &&
-    database
-  ) {
-
-    try {
+  try {
+    if (callId && uid) {
+      await update(ref(db, `calls/${callId}`), {
+        status: "ended",
+        endedBy: uid,
+        endedAt: Date.now()
+      });
 
       await remove(
-        ref(
-          database,
-          `calls/${currentCallId}`
-        )
+        ref(db, `incomingCalls/${uid}/${callId}`)
       );
 
-    } catch (error) {
-
-      console.warn(
-        "Could not remove call.",
-        error
-      );
+      if (CALL.peerUid) {
+        await remove(
+          ref(db, `incomingCalls/${CALL.peerUid}/${callId}`)
+        );
+      }
     }
+  } catch (error) {
+    console.error("End call signaling:", error);
   }
 
-  if (localVideo) {
+  await cleanupCall(false);
 
-    localVideo.srcObject =
-      null;
+  callStatus("কল বন্ধ করা হয়েছে।");
+}
+
+
+/* =========================================================
+   15. CLEANUP
+========================================================= */
+
+async function cleanupCall(removeSignal = false) {
+  if (CALL.callListener) {
+    CALL.callListener();
+    CALL.callListener = null;
+  }
+
+  if (CALL.candidateListener) {
+    CALL.candidateListener();
+    CALL.candidateListener = null;
+  }
+
+  if (CALL.localStream) {
+    CALL.localStream.getTracks().forEach((track) => {
+      track.stop();
+    });
+
+    CALL.localStream = null;
+  }
+
+  if (CALL.peer) {
+    CALL.peer.ontrack = null;
+    CALL.peer.onicecandidate = null;
+    CALL.peer.close();
+    CALL.peer = null;
+  }
+
+  const localVideo = getElement("localCallVideo");
+  const remoteVideo = getElement("remoteCallVideo");
+
+  if (localVideo) {
+    localVideo.pause();
+    localVideo.srcObject = null;
   }
 
   if (remoteVideo) {
-
-    remoteVideo.srcObject =
-      null;
+    remoteVideo.pause();
+    remoteVideo.srcObject = null;
   }
 
-  currentCallId = null;
-  currentPeerId = null;
+  CALL.remoteStream = null;
+  CALL.pendingCandidates = [];
+  CALL.remoteDescriptionReady = false;
 
-  caller = false;
-
-  status(
-    "📴 Call ended"
-  );
+  CALL.callId = null;
+  CALL.peerUid = null;
+  CALL.role = null;
+  CALL.videoEnabled = false;
+  CALL.ended = true;
 }
 
 
-// ============================================================
-// CAMERA ON / OFF
-// ============================================================
+/* =========================================================
+   16. MICROPHONE MUTE / UNMUTE
+========================================================= */
 
-export function toggleCamera(enabled) {
+export function toggleMicrophone() {
+  const stream = CALL.localStream;
 
-  if (!localStream) {
-    return;
+  if (!stream) {
+    callStatus("কোনো সক্রিয় কল নেই।");
+    return false;
   }
 
-  for (
-    const track of
-    localStream.getVideoTracks()
-  ) {
+  const tracks = stream.getAudioTracks();
 
-    track.enabled =
-      enabled;
-  }
-}
-
-
-// ============================================================
-// MICROPHONE ON / OFF
-// ============================================================
-
-export function toggleMicrophone(enabled) {
-
-  if (!localStream) {
-    return;
+  if (!tracks.length) {
+    callStatus("মাইক্রোফোন ট্র্যাক পাওয়া যায়নি।");
+    return false;
   }
 
-  for (
-    const track of
-    localStream.getAudioTracks()
-  ) {
+  const currentlyEnabled = tracks.some((track) => track.enabled);
 
-    track.enabled =
-      enabled;
-  }
-}
-
-
-// ============================================================
-// SWITCH CAMERA
-// ============================================================
-
-export async function switchCamera(
-  facingMode = "environment"
-) {
-
-  if (!localStream) {
-    return;
-  }
-
-  const videoTrack =
-    localStream.getVideoTracks()[0];
-
-  if (!videoTrack) {
-    return;
-  }
-
-  try {
-
-    await videoTrack.applyConstraints({
-      facingMode
-    });
-
-  } catch (error) {
-
-    console.warn(
-      "Camera switching failed.",
-      error
-    );
-  }
-}
-
-
-// ============================================================
-// GET LOCAL STREAM
-// ============================================================
-
-export function getLocalStream() {
-
-  return localStream;
-}
-
-
-// ============================================================
-// GET REMOTE STREAM
-// ============================================================
-
-export function getRemoteStream() {
-
-  return remoteStream;
-}
-
-
-// ============================================================
-// GET CALL STATISTICS
-// ============================================================
-
-export async function getCallStats() {
-
-  if (!peerConnection) {
-    return null;
-  }
-
-  const stats =
-    await peerConnection.getStats();
-
-  const result = {
-
-    video: null,
-
-    audio: null,
-
-    bitrate: 0,
-
-    packetsLost: 0,
-
-    packetsReceived: 0,
-
-    packetsSent: 0
-  };
-
-  stats.forEach(report => {
-
-    if (
-      report.type === "inbound-rtp"
-    ) {
-
-      if (
-        report.kind === "video"
-      ) {
-
-        result.video = {
-
-          width:
-            report.frameWidth || 0,
-
-          height:
-            report.frameHeight || 0,
-
-          framesPerSecond:
-            report.framesPerSecond || 0,
-
-          packetsLost:
-            report.packetsLost || 0
-        };
-
-        result.packetsReceived +=
-          report.packetsReceived || 0;
-
-        result.packetsLost +=
-          report.packetsLost || 0;
-      }
-
-      if (
-        report.kind === "audio"
-      ) {
-
-        result.audio = {
-
-          packetsLost:
-            report.packetsLost || 0,
-
-          packetsReceived:
-            report.packetsReceived || 0
-        };
-      }
-    }
-
-    if (
-      report.type === "outbound-rtp"
-    ) {
-
-      if (
-        report.kind === "video"
-      ) {
-
-        result.packetsSent +=
-          report.packetsSent || 0;
-      }
-    }
+  tracks.forEach((track) => {
+    track.enabled = !currentlyEnabled;
   });
 
-  return result;
+  callStatus(
+    currentlyEnabled
+      ? "মাইক্রোফোন বন্ধ করা হয়েছে।"
+      : "মাইক্রোফোন চালু করা হয়েছে।"
+  );
+
+  return !currentlyEnabled;
 }
 
 
-// ============================================================
-// PERIODIC QUALITY MONITOR
-// ============================================================
+/* =========================================================
+   17. CAMERA ON / OFF
+========================================================= */
 
-export function startQualityMonitor(
-  callback = null
-) {
+export function toggleCamera() {
+  const stream = CALL.localStream;
 
-  const timer =
-    setInterval(
-      async () => {
+  if (!stream) {
+    callStatus("কোনো সক্রিয় কল নেই।");
+    return false;
+  }
 
-        if (!peerConnection) {
-          return;
-        }
+  const tracks = stream.getVideoTracks();
 
-        try {
+  if (!tracks.length) {
+    callStatus("এই কলে ক্যামেরা চালু করা হয়নি।");
+    return false;
+  }
 
-          const stats =
-            await getCallStats();
+  const currentlyEnabled = tracks.some((track) => track.enabled);
 
-          if (callback) {
-            callback(stats);
-          }
+  tracks.forEach((track) => {
+    track.enabled = !currentlyEnabled;
+  });
 
-        } catch (error) {
+  callStatus(
+    currentlyEnabled
+      ? "ক্যামেরা বন্ধ করা হয়েছে।"
+      : "ক্যামেরা চালু করা হয়েছে।"
+  );
 
-          console.warn(
-            "Quality monitor error:",
-            error
-          );
-        }
+  return !currentlyEnabled;
+}
 
-      },
-      3000
-    );
 
-  return () => {
-    clearInterval(timer);
+/* =========================================================
+   18. SWITCH CAMERA
+========================================================= */
+
+export async function switchCamera() {
+  if (!CALL.localStream || !CALL.peer) {
+    callStatus("কোনো সক্রিয় ভিডিও কল নেই।");
+    return false;
+  }
+
+  const oldTrack = CALL.localStream.getVideoTracks()[0];
+
+  if (!oldTrack) {
+    callStatus("ক্যামেরা ট্র্যাক পাওয়া যায়নি।");
+    return false;
+  }
+
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const cameras = devices.filter(
+    (device) => device.kind === "videoinput"
+  );
+
+  if (cameras.length < 2) {
+    callStatus("অন্য ক্যামেরা পাওয়া যায়নি।");
+    return false;
+  }
+
+  const currentDeviceId = oldTrack.getSettings().deviceId;
+  const nextCamera = cameras.find(
+    (camera) => camera.deviceId !== currentDeviceId
+  ) || cameras[0];
+
+  const newStream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      deviceId: { exact: nextCamera.deviceId }
+    },
+    audio: false
+  });
+
+  const newTrack = newStream.getVideoTracks()[0];
+
+  const sender = CALL.peer.getSenders().find(
+    (item) => item.track?.kind === "video"
+  );
+
+  if (sender) {
+    await sender.replaceTrack(newTrack);
+  }
+
+  CALL.localStream.removeTrack(oldTrack);
+  CALL.localStream.addTrack(newTrack);
+
+  oldTrack.stop();
+
+  attachLocalVideo(CALL.localStream);
+
+  callStatus("ক্যামেরা পরিবর্তন হয়েছে।");
+  return true;
+}
+
+
+/* =========================================================
+   19. CALL INFORMATION
+========================================================= */
+
+export function getCallState() {
+  return {
+    callId: CALL.callId,
+    peerUid: CALL.peerUid,
+    role: CALL.role,
+    active: Boolean(CALL.peer),
+    videoEnabled: CALL.videoEnabled,
+    microphoneEnabled:
+      CALL.localStream?.getAudioTracks().some((track) => track.enabled) ||
+      false,
+    cameraEnabled:
+      CALL.localStream?.getVideoTracks().some((track) => track.enabled) ||
+      false
   };
 }
 
 
-// ============================================================
-// EXPORT CONFIG
-// ============================================================
-
-export const AYNA_WEBRTC_CONFIG =
-  CONFIG;
+/* =========================================================
+   END WEBRTC MODULE
+========================================================= */
