@@ -1,317 +1,383 @@
 
-import {
-  getAuth
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+/* =========================================================
+   AYNA BOOK - INCOMING CALL MANAGER
+   Firebase Realtime Database
+   Works with webrtc.js and app.js
+========================================================= */
+
+import { getApp } from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import { getAuth } from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
   getDatabase,
   ref,
-  onChildAdded,
-  onValue,
   get,
+  onChildAdded,
+  onChildRemoved,
+  onValue,
   remove
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+} from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-import {
-  acceptCall,
-  rejectCall
-} from "./webrtc.js";
 
-/* =====================================
-   AYNA BOOK INCOMING CALL SYSTEM
-===================================== */
+/* =========================================================
+   1. FIREBASE
+========================================================= */
 
-const auth = getAuth();
-const db = getDatabase();
+const app = getApp();
+const auth = getAuth(app);
+const db = getDatabase(app);
 
-const ELEMENTS = {
-  box: document.getElementById("incomingCallBox"),
-  caller: document.getElementById("incomingCallerName"),
-  info: document.getElementById("incomingCallInfo"),
-  accept: document.getElementById("acceptIncomingCall"),
-  reject: document.getElementById("rejectIncomingCall"),
-  announcement: document.getElementById("callAnnouncement")
-};
+
+/* =========================================================
+   2. STATE
+========================================================= */
 
 let incomingListener = null;
-let activeStatusListener = null;
-let currentCall = null;
-let isProcessing = false;
-let notificationAudio = null;
+let removedListener = null;
 
-/* =====================================
-   ANNOUNCEMENT FOR ACCESSIBILITY
-===================================== */
+let callStatusListener = null;
 
-function announce(message) {
-  if (!ELEMENTS.announcement) return;
+let activeIncomingCall = null;
+let activeStatusCallId = null;
 
-  ELEMENTS.announcement.textContent = "";
+let processingCalls = new Set();
+let notificationShown = new Set();
 
-  setTimeout(() => {
-    ELEMENTS.announcement.textContent = message;
-  }, 60);
+let listenerUid = null;
+
+
+/* =========================================================
+   3. HTML HELPERS
+========================================================= */
+
+function $(id) {
+  return document.getElementById(id);
 }
 
-/* =====================================
-   NOTIFICATION PERMISSION
-===================================== */
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-export async function requestCallNotificationPermission() {
-  if (!("Notification" in window)) {
-    return false;
+
+/* =========================================================
+   4. INCOMING CALL STATE
+========================================================= */
+
+export function getIncomingCallState() {
+  if (!activeIncomingCall) {
+    return null;
   }
 
-  if (Notification.permission === "granted") {
-    return true;
-  }
-
-  if (Notification.permission === "denied") {
-    return false;
-  }
-
-  try {
-    const permission = await Notification.requestPermission();
-    return permission === "granted";
-  } catch (error) {
-    console.error("Notification permission:", error);
-    return false;
-  }
+  return {
+    ...activeIncomingCall
+  };
 }
 
-/* =====================================
-   OPTIONAL RINGTONE
-===================================== */
 
-export function setIncomingCallRingtone(audioElement) {
-  notificationAudio = audioElement || null;
-}
-
-function playRingtone() {
-  if (!notificationAudio) return;
-
-  notificationAudio.loop = true;
-
-  notificationAudio.play().catch(error => {
-    console.warn("Ringtone autoplay blocked:", error);
-  });
-}
-
-function stopRingtone() {
-  if (!notificationAudio) return;
-
-  notificationAudio.pause();
-
-  try {
-    notificationAudio.currentTime = 0;
-  } catch (_) {}
-}
-
-/* =====================================
-   SHOW INCOMING CALL
-===================================== */
+/* =========================================================
+   5. SHOW INCOMING CALL UI
+========================================================= */
 
 function showIncomingCall(call) {
-  if (!ELEMENTS.box || !call?.callId) return;
+  activeIncomingCall = call;
 
-  currentCall = call;
+  const box = $("incomingCallBox");
+  const name = $("incomingCallerName");
+  const info = $("incomingCallInfo");
+  const announcement = $("callAnnouncement");
 
-  if (ELEMENTS.caller) {
-    ELEMENTS.caller.textContent =
-      call.callerName || "AYNA BOOK ব্যবহারকারী";
+  if (box) {
+    box.hidden = false;
+    box.classList.remove("hide");
+    box.setAttribute("aria-hidden", "false");
   }
 
-  if (ELEMENTS.info) {
-    ELEMENTS.info.textContent = call.videoEnabled
-      ? "আপনাকে ভিডিও কল করা হচ্ছে"
-      : "আপনাকে অডিও কল করা হচ্ছে";
+  if (name) {
+    name.textContent = call.callerName || "AYNA BOOK User";
   }
 
-  ELEMENTS.box.hidden = false;
+  if (info) {
+    info.textContent = call.videoEnabled
+      ? "আপনার কাছে একটি ভিডিও কল এসেছে।"
+      : "আপনার কাছে একটি অডিও কল এসেছে।";
+  }
 
-  announce(
-    `${call.callerName || "একজন ব্যবহারকারী"} আপনাকে ${
-      call.videoEnabled ? "ভিডিও" : "অডিও"
-    } কল করছেন`
-  );
-
-  playRingtone();
+  if (announcement) {
+    announcement.textContent =
+      `${call.callerName || "একজন ব্যবহারকারী"} আপনাকে ${
+        call.videoEnabled ? "ভিডিও" : "অডিও"
+      } কল করছেন।`;
+  }
 
   showBrowserNotification(call);
 }
 
-/* =====================================
-   BROWSER NOTIFICATION
-===================================== */
 
-function showBrowserNotification(call) {
+/* =========================================================
+   6. HIDE INCOMING CALL UI
+========================================================= */
+
+function hideIncomingCall(callId = null) {
   if (
-    !document.hidden ||
-    !("Notification" in window) ||
-    Notification.permission !== "granted"
+    callId &&
+    activeIncomingCall &&
+    activeIncomingCall.callId !== callId
   ) {
     return;
   }
+
+  const box = $("incomingCallBox");
+
+  if (box) {
+    box.hidden = true;
+    box.classList.add("hide");
+    box.setAttribute("aria-hidden", "true");
+  }
+
+  const announcement = $("callAnnouncement");
+
+  if (announcement) {
+    announcement.textContent = "";
+  }
+
+  activeIncomingCall = null;
+}
+
+
+/* =========================================================
+   7. BROWSER NOTIFICATION
+========================================================= */
+
+function showBrowserNotification(call) {
+  if (!("Notification" in window)) return;
+
+  if (Notification.permission !== "granted") return;
+
+  if (notificationShown.has(call.callId)) return;
+
+  notificationShown.add(call.callId);
 
   try {
     const notification = new Notification(
       "AYNA BOOK - Incoming Call",
       {
-        body: `${call.callerName || "একজন ব্যবহারকারী"} আপনাকে ${
-          call.videoEnabled ? "ভিডিও" : "অডিও"
-        } কল করছেন`,
+        body:
+          `${call.callerName || "একজন ব্যবহারকারী"} ${
+            call.videoEnabled ? "ভিডিও" : "অডিও"
+          } কল করছেন।`,
         tag: `ayna-call-${call.callId}`,
-        renotify: false
+        icon: "/icons/ayna-icon.png",
+        badge: "/icons/ayna-badge.png",
+        data: {
+          callId: call.callId
+        }
       }
     );
 
     notification.onclick = () => {
       window.focus();
+
+      const box = $("incomingCallBox");
+
+      box?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
       notification.close();
     };
 
-    if (currentCall?.callId === call.callId) {
-      currentCall.browserNotification = notification;
-    }
   } catch (error) {
-    console.error("Browser notification error:", error);
+    console.warn("Browser notification:", error);
   }
 }
 
-/* =====================================
-   HIDE NOTIFICATION
-===================================== */
 
-function hideIncomingCall() {
-  stopRingtone();
+/* =========================================================
+   8. REQUEST NOTIFICATION PERMISSION
+========================================================= */
 
-  if (currentCall?.browserNotification) {
-    currentCall.browserNotification.close();
+export async function requestCallNotificationPermission() {
+  if (!("Notification" in window)) {
+    return {
+      granted: false,
+      message: "এই ব্রাউজারে Notification সমর্থিত নয়।"
+    };
   }
 
-  if (ELEMENTS.box) {
-    ELEMENTS.box.hidden = true;
+  if (Notification.permission === "granted") {
+    return {
+      granted: true,
+      message: "নোটিফিকেশন আগে থেকেই চালু আছে।"
+    };
   }
 
-  if (activeStatusListener) {
-    activeStatusListener();
-    activeStatusListener = null;
+  if (Notification.permission === "denied") {
+    return {
+      granted: false,
+      message: "ব্রাউজার সেটিংসে নোটিফিকেশন অনুমতি বন্ধ আছে।"
+    };
   }
 
-  currentCall = null;
-  isProcessing = false;
+  const permission = await Notification.requestPermission();
 
-  if (ELEMENTS.accept) {
-    ELEMENTS.accept.disabled = false;
-  }
-
-  if (ELEMENTS.reject) {
-    ELEMENTS.reject.disabled = false;
-  }
+  return {
+    granted: permission === "granted",
+    message: permission === "granted"
+      ? "নোটিফিকেশন চালু হয়েছে।"
+      : "নোটিফিকেশন অনুমতি পাওয়া যায়নি।"
+  };
 }
 
-/* =====================================
-   CHECK CALL STATUS
-===================================== */
 
-function watchCallStatus(callId) {
-  if (activeStatusListener) {
-    activeStatusListener();
-    activeStatusListener = null;
-  }
+/* =========================================================
+   9. CHECK CALL RECORD
+========================================================= */
 
-  const callRef = ref(db, `calls/${callId}`);
+async function processIncomingCall(callId, pointerData) {
+  const user = auth.currentUser;
 
-  activeStatusListener = onValue(callRef, snapshot => {
-    if (!snapshot.exists()) {
-      hideIncomingCall();
-      return;
-    }
+  if (!user || !callId) return;
+
+  if (processingCalls.has(callId)) return;
+
+  processingCalls.add(callId);
+
+  try {
+    const callRef = ref(db, `calls/${callId}`);
+
+    const snapshot = await get(callRef);
+
+    if (!snapshot.exists()) return;
 
     const call = snapshot.val();
 
-    if (
-      call.status === "ended" ||
-      call.status === "rejected" ||
-      call.status === "cancelled" ||
-      call.status === "failed"
-    ) {
-      announce("কলটি শেষ হয়েছে");
-      hideIncomingCall();
-    }
-  });
-}
+    if (call.calleeUid !== user.uid) return;
 
-/* =====================================
-   LOAD AND VALIDATE CALL
-===================================== */
+    if (call.status !== "ringing") return;
 
-async function processIncomingCall(snapshot, uid) {
-  const callId = snapshot.key;
-
-  if (!callId || currentCall?.callId === callId) {
-    return;
-  }
-
-  try {
-    const pointer = snapshot.val() || {};
-
-    const callSnapshot = await get(
-      ref(db, `calls/${callId}`)
+    const latestPointer = await get(
+      ref(db, `incomingCalls/${user.uid}/${callId}`)
     );
 
-    if (!callSnapshot.exists()) {
-      await remove(
-        ref(db, `incomingCalls/${uid}/${callId}`)
-      );
-      return;
-    }
+    if (!latestPointer.exists()) return;
 
-    const call = callSnapshot.val();
+    const latestCall = await get(callRef);
+
+    if (!latestCall.exists()) return;
+
+    const current = latestCall.val();
 
     if (
-      call.calleeUid !== uid ||
-      call.status !== "ringing"
+      current.status !== "ringing" ||
+      current.calleeUid !== user.uid
     ) {
       return;
     }
 
-    // অন্য কল চলমান থাকলে নতুন কলের notification দেখাবে না
-    if (currentCall && currentCall.callId !== callId) {
-      return;
-    }
-
-    const incoming = {
+    showIncomingCall({
       callId,
       callerUid: call.callerUid,
       callerName:
-        pointer.callerName ||
+        pointerData.callerName ||
         call.callerName ||
-        "AYNA BOOK ব্যবহারকারী",
-      videoEnabled: Boolean(call.videoEnabled)
-    };
+        "AYNA BOOK User",
+      videoEnabled: !!call.videoEnabled,
+      createdAt: call.createdAt || Date.now()
+    });
 
-    showIncomingCall(incoming);
-    watchCallStatus(callId);
+    listenToIncomingCallStatus(callId);
 
   } catch (error) {
     console.error("Incoming call processing:", error);
+
+  } finally {
+    processingCalls.delete(callId);
   }
 }
 
-/* =====================================
-   START LISTENER
-===================================== */
+
+/* =========================================================
+   10. WATCH CALL STATUS
+========================================================= */
+
+function listenToIncomingCallStatus(callId) {
+  if (callStatusListener) {
+    callStatusListener();
+    callStatusListener = null;
+  }
+
+  activeStatusCallId = callId;
+
+  const callRef = ref(db, `calls/${callId}`);
+
+  callStatusListener = onValue(
+    callRef,
+    snapshot => {
+      if (!snapshot.exists()) {
+        hideIncomingCall(callId);
+        stopCallStatusListener();
+        return;
+      }
+
+      const call = snapshot.val();
+
+      if (
+        call.status === "answered" ||
+        call.status === "rejected" ||
+        call.status === "ended" ||
+        call.status === "cancelled" ||
+        call.status === "failed"
+      ) {
+        hideIncomingCall(callId);
+        stopCallStatusListener();
+      }
+    },
+    error => {
+      console.error("Incoming call status:", error);
+    }
+  );
+}
+
+function stopCallStatusListener() {
+  if (callStatusListener) {
+    callStatusListener();
+    callStatusListener = null;
+  }
+
+  activeStatusCallId = null;
+}
+
+
+/* =========================================================
+   11. START INCOMING CALL LISTENER
+========================================================= */
 
 export function startIncomingCallNotifications() {
   const user = auth.currentUser;
 
   if (!user) {
-    console.warn("Incoming calls: user not logged in");
-    return;
+    console.warn("Incoming calls: user not logged in.");
+    return false;
+  }
+
+  if (listenerUid === user.uid && incomingListener) {
+    return true;
   }
 
   stopIncomingCallNotifications();
+
+  listenerUid = user.uid;
 
   const incomingRef = ref(
     db,
@@ -321,16 +387,43 @@ export function startIncomingCallNotifications() {
   incomingListener = onChildAdded(
     incomingRef,
     snapshot => {
-      processIncomingCall(snapshot, user.uid);
+      const callId = snapshot.key;
+      const pointerData = snapshot.val();
+
+      if (!callId || !pointerData) return;
+
+      processIncomingCall(callId, pointerData);
+    },
+    error => {
+      console.error("Incoming listener:", error);
     }
   );
 
-  console.log("AYNA BOOK incoming call listener started");
+  removedListener = onChildRemoved(
+    incomingRef,
+    snapshot => {
+      const callId = snapshot.key;
+
+      if (!callId) return;
+
+      hideIncomingCall(callId);
+
+      if (activeStatusCallId === callId) {
+        stopCallStatusListener();
+      }
+    },
+    error => {
+      console.error("Incoming removal listener:", error);
+    }
+  );
+
+  return true;
 }
 
-/* =====================================
-   STOP LISTENER
-===================================== */
+
+/* =========================================================
+   12. STOP INCOMING CALL LISTENER
+========================================================= */
 
 export function stopIncomingCallNotifications() {
   if (incomingListener) {
@@ -338,131 +431,123 @@ export function stopIncomingCallNotifications() {
     incomingListener = null;
   }
 
+  if (removedListener) {
+    removedListener();
+    removedListener = null;
+  }
+
+  stopCallStatusListener();
+
   hideIncomingCall();
 
-  console.log("AYNA BOOK incoming call listener stopped");
+  listenerUid = null;
+
+  processingCalls.clear();
+  notificationShown.clear();
 }
 
-/* =====================================
-   ACCEPT CALL
-===================================== */
 
-async function handleAcceptCall() {
-  if (!currentCall || isProcessing) return;
+/* =========================================================
+   13. MANUAL RINGTONE CONTROL
+========================================================= */
 
-  const call = currentCall;
-  isProcessing = true;
+let ringtoneContext = null;
+let ringtoneOscillator = null;
+let ringtoneGain = null;
+let ringtoneTimer = null;
 
-  ELEMENTS.accept.disabled = true;
-  ELEMENTS.reject.disabled = true;
-
-  stopRingtone();
-
-  if (ELEMENTS.info) {
-    ELEMENTS.info.textContent = "কল সংযোগ করা হচ্ছে...";
-  }
-
-  announce("কল গ্রহণ করা হচ্ছে");
+export function startIncomingCallRingtone() {
+  if (ringtoneContext) return;
 
   try {
-    await acceptCall(
-      call.callId,
-      call.videoEnabled
-    );
+    const AudioContextClass =
+      window.AudioContext ||
+      window.webkitAudioContext;
 
-    hideIncomingCall();
+    if (!AudioContextClass) return;
 
-    announce("কল সংযুক্ত হয়েছে");
+    ringtoneContext = new AudioContextClass();
+
+    ringtoneOscillator = ringtoneContext.createOscillator();
+    ringtoneGain = ringtoneContext.createGain();
+
+    ringtoneOscillator.type = "sine";
+    ringtoneOscillator.frequency.value = 660;
+
+    ringtoneGain.gain.value = 0;
+
+    ringtoneOscillator.connect(ringtoneGain);
+    ringtoneGain.connect(ringtoneContext.destination);
+
+    ringtoneOscillator.start();
+
+    let active = false;
+
+    ringtoneTimer = setInterval(() => {
+      if (!ringtoneContext || !ringtoneGain) return;
+
+      active = !active;
+
+      ringtoneGain.gain.setTargetAtTime(
+        active ? 0.08 : 0,
+        ringtoneContext.currentTime,
+        0.05
+      );
+    }, 500);
 
   } catch (error) {
-    console.error("Accept call error:", error);
-
-    isProcessing = false;
-
-    ELEMENTS.accept.disabled = false;
-    ELEMENTS.reject.disabled = false;
-
-    if (ELEMENTS.info) {
-      ELEMENTS.info.textContent =
-        "কল সংযোগ করা যায়নি। মাইক্রোফোন, ক্যামেরা ও ইন্টারনেট পরীক্ষা করুন।";
-    }
-
-    announce("কল সংযোগ করা যায়নি");
+    console.warn("Ringtone:", error);
   }
 }
 
-/* =====================================
-   REJECT CALL
-===================================== */
-
-async function handleRejectCall() {
-  if (!currentCall || isProcessing) return;
-
-  const call = currentCall;
-  isProcessing = true;
-
-  ELEMENTS.accept.disabled = true;
-  ELEMENTS.reject.disabled = true;
-
-  stopRingtone();
+export function stopIncomingCallRingtone() {
+  if (ringtoneTimer) {
+    clearInterval(ringtoneTimer);
+    ringtoneTimer = null;
+  }
 
   try {
-    await rejectCall(call.callId);
+    if (ringtoneOscillator) {
+      ringtoneOscillator.stop();
+      ringtoneOscillator.disconnect();
+    }
 
-    hideIncomingCall();
+    if (ringtoneGain) {
+      ringtoneGain.disconnect();
+    }
 
-    announce("কল প্রত্যাখ্যান করা হয়েছে");
+    if (ringtoneContext) {
+      ringtoneContext.close();
+    }
 
   } catch (error) {
-    console.error("Reject call error:", error);
-
-    isProcessing = false;
-
-    ELEMENTS.accept.disabled = false;
-    ELEMENTS.reject.disabled = false;
-
-    if (ELEMENTS.info) {
-      ELEMENTS.info.textContent =
-        "কল প্রত্যাখ্যান করা যায়নি। আবার চেষ্টা করুন।";
-    }
+    console.warn(error);
   }
+
+  ringtoneContext = null;
+  ringtoneOscillator = null;
+  ringtoneGain = null;
 }
 
-/* =====================================
-   BUTTON EVENTS
-===================================== */
 
-ELEMENTS.accept?.addEventListener(
-  "click",
-  handleAcceptCall
-);
+/* =========================================================
+   14. PAGE CLEANUP
+========================================================= */
 
-ELEMENTS.reject?.addEventListener(
-  "click",
-  handleRejectCall
-);
+window.addEventListener("pagehide", () => {
+  stopIncomingCallNotifications();
+  stopIncomingCallRingtone();
+});
 
-/* =====================================
-   EXPORT STATUS
-===================================== */
 
-export function getIncomingCallState() {
+/* =========================================================
+   15. EXPORT STATUS
+========================================================= */
+
+export function getIncomingCallListenerStatus() {
   return {
-    active: Boolean(currentCall),
-    callId: currentCall?.callId || null,
-    callerUid: currentCall?.callerUid || null,
-    callerName: currentCall?.callerName || null,
-    videoEnabled: currentCall?.videoEnabled || false,
-    processing: isProcessing
+    active: !!incomingListener,
+    userUid: listenerUid,
+    call: getIncomingCallState()
   };
 }
-
-/* =====================================
-   PAGE VISIBILITY
-===================================== */
-
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && currentCall) {
-    announce("আপনার একটি ইনকামিং কল রয়েছে");
-  }
-});
