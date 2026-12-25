@@ -1,53 +1,48 @@
 
 /* =========================================================
-   AYNA BOOK — COMPLETE APPLICATION
+   AYNA BOOK - SMART SOCIAL PLATFORM
+   Main application: app.js
    Firebase SDK: 11.6.0
-   Main file: app.js
-   Module type: ES Module
-========================================================= */
-
-/* =========================================================
-   1. FIREBASE IMPORTS
-========================================================= */
+   ========================================================= */
 
 import {
   initializeApp,
-  getApps
+  getApp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
   getAuth,
-  onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  onAuthStateChanged,
   updateProfile
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
   getDatabase,
   ref,
-  get,
   set,
-  update,
+  get,
   push,
+  update,
   remove,
   onValue,
   onChildAdded,
-  onChildChanged,
+  serverTimestamp,
   query,
-  limitToLast,
-  serverTimestamp
+  limitToLast
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
 /* =========================================================
-   2. FIREBASE CONFIGURATION
-========================================================= */
+   1. FIREBASE CONFIGURATION
+   ========================================================= */
 
 const firebaseConfig = {
   apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
   authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL:
+    "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ayna-book",
   storageBucket: "ayna-book.firebasestorage.app",
   messagingSenderId: "805601138500",
@@ -55,287 +50,241 @@ const firebaseConfig = {
   measurementId: "G-RKHHSKNB4B"
 };
 
-const app = getApps().length
-  ? getApps()[0]
-  : initializeApp(firebaseConfig);
-
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
 /* =========================================================
-   3. WEBRTC — COMPLETE IMPORT
-========================================================= */
-
-const {
-  startCall,
-  acceptCall,
-  rejectCall,
-  endCall,
-  toggleMicrophone,
-  toggleCamera,
-  switchCamera,
-  getCallState
-} = await import("./webrtc.js");
-
-/* =========================================================
-   4. OPTIONAL MODULES
-========================================================= */
-
-let incomingModule = null;
-let fcmModule = null;
-
-try {
-  incomingModule = await import("./incoming-call.js");
-} catch (error) {
-  console.warn("Incoming call module unavailable:", error);
-}
-
-try {
-  fcmModule = await import("./fcm.js");
-} catch (error) {
-  console.warn("FCM module unavailable:", error);
-}
-
-/* =========================================================
-   5. CONFIGURATION
-========================================================= */
+   2. APP SETTINGS
+   ========================================================= */
 
 const CONFIG = {
   APP_NAME: "AYNA BOOK",
-
-  FCM_ENDPOINT:
-    "https://YOUR-AYNA-BOOK-BACKEND/api/send-incoming-call",
-
-  AI_ENDPOINT:
-    "https://YOUR-AYNA-BOOK-BACKEND/api/ai",
-
-  MAX_POST_LENGTH: 10000,
-  MAX_MESSAGE_LENGTH: 5000,
-  MAX_COMMENT_LENGTH: 2000,
-
   FEED_LIMIT: 50,
-  MESSAGE_LIMIT: 100
-};
+  MESSAGE_LIMIT: 100,
 
-const PATH = {
-  users: "users",
-  posts: "posts",
-  comments: "comments",
-  friends: "friends",
-  friendRequests: "friendRequests",
-  groups: "groups",
-  chatMembers: "chatMembers",
-  chats: "chats",
-  notifications: "notifications",
-  savedPosts: "savedPosts",
-  reports: "reports"
-};
+  // নিজের সার্ভার চালু হলে এখানে URL বসাবেন।
+  BACKEND_URL: "https://YOUR-AYNA-BOOK-BACKEND",
 
-/* =========================================================
-   6. APPLICATION STATE
-========================================================= */
+  ENABLE_AI: false,
+  ENABLE_FCM: true,
+  ENABLE_WEBRTC: true
+};
 
 let currentUser = null;
+let currentChatId = null;
+let currentChatUid = null;
 
-let activeChatUid = null;
-let activeChatKey = null;
+let stopFeedListener = null;
+let stopMessageListener = null;
+let stopNotificationListener = null;
+let stopProfileListener = null;
 
-let feedUnsubscribe = null;
-let messageUnsubscribe = null;
-let notificationUnsubscribe = null;
-let incomingCallStarted = false;
+let webrtc = null;
+let incomingCallModule = null;
+let fcmModule = null;
 
-let currentIncomingCallId = null;
-
-const element = id => document.getElementById(id);
-
-const state = {
-  posts: new Map(),
-  messages: new Map(),
-  notifications: new Map(),
-  currentPage: "feed"
-};
+let incomingCallUnsubscribe = null;
+let fcmInitialized = false;
 
 /* =========================================================
-   7. BASIC HELPERS
-========================================================= */
+   3. COMMON HELPERS
+   ========================================================= */
 
-function $(id) {
-  return element(id);
-}
-
-function textValue(id) {
-  return $(id)?.value?.trim() || "";
-}
+const $ = (id) => document.getElementById(id);
 
 function setText(id, value) {
-  const node = $(id);
-  if (node) node.textContent = value ?? "";
+  const element = $(id);
+  if (element) element.textContent = value ?? "";
 }
 
-function setHTML(id, value) {
-  const node = $(id);
-  if (node) node.innerHTML = value;
-}
-
-function showElement(id) {
-  const node = $(id);
-  if (node) node.hidden = false;
-}
-
-function hideElement(id) {
-  const node = $(id);
-  if (node) node.hidden = true;
+function showElement(id, visible = true) {
+  const element = $(id);
+  if (element) {
+    element.hidden = !visible;
+    element.style.display = visible ? "" : "none";
+  }
 }
 
 function showMessage(message, type = "info") {
-  const box = $("appMessage");
+  console[type === "error" ? "error" : "log"](
+    `[AYNA BOOK] ${message}`
+  );
 
-  if (box) {
-    box.textContent = message;
-    box.dataset.type = type;
-    box.hidden = false;
+  let box = $("appMessage");
 
-    clearTimeout(showMessage.timer);
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "appMessage";
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
 
-    showMessage.timer = setTimeout(() => {
-      box.hidden = true;
-    }, 5000);
-  } else {
-    console.log(`[AYNA BOOK ${type}]`, message);
+    Object.assign(box.style, {
+      position: "fixed",
+      bottom: "15px",
+      left: "50%",
+      transform: "translateX(-50%)",
+      zIndex: "99999",
+      maxWidth: "90%",
+      padding: "12px 18px",
+      borderRadius: "8px",
+      background: "#152c4b",
+      color: "#ffffff",
+      fontSize: "14px",
+      textAlign: "center"
+    });
+
+    document.body.appendChild(box);
   }
+
+  box.textContent = message;
+  box.dataset.type = type;
+
+  clearTimeout(showMessage.timer);
+
+  showMessage.timer = setTimeout(() => {
+    box.remove();
+  }, 4500);
 }
 
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function getErrorMessage(error) {
+  const messages = {
+    "auth/email-already-in-use": "এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে।",
+    "auth/invalid-email": "সঠিক ইমেইল ঠিকানা দিন।",
+    "auth/weak-password": "আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।",
+    "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+    "auth/user-not-found": "এই অ্যাকাউন্ট পাওয়া যায়নি।",
+    "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়।",
+    "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
+    "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+    "PERMISSION_DENIED": "Firebase Database Rules অনুমতি দেয়নি।"
+  };
+
+  return messages[error?.code] ||
+    error?.message ||
+    "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+}
+
+function safeString(value, maxLength = 5000) {
+  return String(value ?? "").trim().slice(0, maxLength);
 }
 
 function safeUrl(value) {
+  const input = safeString(value, 2000);
+
+  if (!input) return "";
+
   try {
-    const url = new URL(value, window.location.origin);
+    const url = new URL(input);
 
-    if (url.protocol === "https:" || url.protocol === "http:") {
-      return url.href;
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      return "";
     }
-  } catch {}
 
-  return "";
+    return url.href;
+  } catch {
+    return "";
+  }
 }
 
-function currentUid() {
-  return auth.currentUser?.uid || null;
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+
+  return element;
 }
 
-function requireLogin() {
-  if (!currentUid()) {
-    showMessage("প্রথমে AYNA BOOK-এ লগইন করুন।", "warning");
-    return false;
+function getCurrentUser() {
+  if (!currentUser) {
+    throw new Error("আগে লগইন করুন।");
   }
 
-  return true;
-}
-
-function makeChatKey(uid1, uid2) {
-  return [uid1, uid2].sort().join("_");
-}
-
-function formatDate(timestamp) {
-  if (!timestamp) return "";
-
-  const date = new Date(
-    typeof timestamp === "number"
-      ? timestamp
-      : timestamp
-  );
-
-  if (Number.isNaN(date.getTime())) return "";
-
-  return date.toLocaleString("bn-BD");
-}
-
-function getUserDisplayName() {
-  return (
-    auth.currentUser?.displayName ||
-    auth.currentUser?.email ||
-    "AYNA BOOK User"
-  );
+  return currentUser;
 }
 
 /* =========================================================
-   8. PAGE NAVIGATION
-========================================================= */
+   4. FIREBASE CONNECTION STATUS
+   ========================================================= */
 
-const pageIds = [
-  "feed",
-  "profile",
-  "friends",
-  "chat",
-  "media",
-  "ai",
-  "notifications",
-  "settings"
-];
+function monitorFirebaseConnection() {
+  const connectionRef = ref(db, ".info/connected");
+
+  onValue(connectionRef, (snapshot) => {
+    const connected = snapshot.val() === true;
+
+    setText(
+      "firebaseStatus",
+      connected ? "Firebase Connected" : "Firebase Offline"
+    );
+
+    setText(
+      "connectionStatus",
+      connected ? "Online" : "Offline"
+    );
+
+    const status = $("firebaseStatus");
+
+    if (status) {
+      status.dataset.connected = String(connected);
+    }
+  });
+}
+
+/* =========================================================
+   5. PAGE NAVIGATION
+   ========================================================= */
 
 function showPage(pageName) {
-  if (!pageIds.includes(pageName)) {
-    showMessage("পেজটি পাওয়া যায়নি।", "warning");
-    return;
-  }
+  const validPages = [
+    "feed",
+    "profile",
+    "friends",
+    "chat",
+    "media",
+    "ai",
+    "notifications",
+    "settings"
+  ];
 
-  state.currentPage = pageName;
+  if (!validPages.includes(pageName)) return;
 
-  document.querySelectorAll("[data-page]").forEach(page => {
-    page.hidden = page.dataset.page !== pageName;
+  document.querySelectorAll("[data-page]").forEach((page) => {
+    const active = page.dataset.page === pageName;
+    page.hidden = !active;
+    page.classList.toggle("active", active);
   });
 
-  document.querySelectorAll("[data-nav]").forEach(button => {
+  document.querySelectorAll("[data-nav]").forEach((button) => {
     const active = button.dataset.nav === pageName;
 
     button.classList.toggle("active", active);
     button.setAttribute("aria-current", active ? "page" : "false");
   });
 
-  window.dispatchEvent(
-    new CustomEvent("ayna:page-change", {
-      detail: { page: pageName }
-    })
-  );
+  if (pageName === "feed") loadFeed();
 }
 
-document.querySelectorAll("[data-nav]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.nav);
+function initializeNavigation() {
+  document.querySelectorAll("[data-nav]").forEach((button) => {
+    button.addEventListener("click", () => {
+      showPage(button.dataset.nav);
+    });
   });
-});
-
-/* Support alternative navigation buttons */
-
-document.querySelectorAll("[data-open-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.openPage);
-  });
-});
+}
 
 /* =========================================================
-   9. AUTHENTICATION
-========================================================= */
+   6. AUTHENTICATION
+   ========================================================= */
 
 async function registerUser() {
-  const name = textValue("registerName");
-  const email = textValue("registerEmail");
-  const password = textValue("registerPassword");
+  const name = safeString($("registerName")?.value, 80);
+  const email = safeString($("registerEmail")?.value, 200);
+  const password = $("registerPassword")?.value || "";
 
-  if (!email || password.length < 6) {
-    showMessage(
-      "সঠিক ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।",
-      "warning"
-    );
+  if (!name || !email || password.length < 6) {
+    showMessage("নাম, সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন.", "error");
     return;
   }
 
@@ -346,1414 +295,1166 @@ async function registerUser() {
       password
     );
 
-    if (name) {
-      await updateProfile(result.user, {
-        displayName: name
-      });
-    }
+    await updateProfile(result.user, {
+      displayName: name
+    });
 
-    await set(ref(db, `${PATH.users}/${result.user.uid}`), {
+    const userData = {
       uid: result.user.uid,
-      name: name || "AYNA BOOK User",
-      email: result.user.email,
+      name,
+      email,
       photoURL: "",
       bio: "",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
-    });
+    };
 
-    showMessage("আপনার অ্যাকাউন্ট তৈরি হয়েছে।", "success");
+    await set(
+      ref(db, `users/${result.user.uid}`),
+      userData
+    );
+
+    showMessage("AYNA BOOK অ্যাকাউন্ট তৈরি হয়েছে।");
 
   } catch (error) {
-    console.error("Registration error:", error);
-    showMessage(error.message, "error");
+    showMessage(getErrorMessage(error), "error");
   }
 }
 
 async function loginUser() {
-  const email = textValue("loginEmail");
-  const password = textValue("loginPassword");
+  const email = safeString($("loginEmail")?.value, 200);
+  const password = $("loginPassword")?.value || "";
 
   if (!email || !password) {
-    showMessage("ইমেইল ও পাসওয়ার্ড দিন।", "warning");
+    showMessage("ইমেইল ও পাসওয়ার্ড লিখুন।", "error");
     return;
   }
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
-    showMessage("লগইন সফল হয়েছে।", "success");
+    showMessage("সফলভাবে লগইন হয়েছে।");
   } catch (error) {
-    console.error("Login error:", error);
-    showMessage(error.message, "error");
+    showMessage(getErrorMessage(error), "error");
   }
 }
 
 async function logoutUser() {
   try {
+    await cleanupUserSession();
     await signOut(auth);
-    showMessage("আপনি লগআউট করেছেন।", "success");
+    showMessage("আপনি লগআউট করেছেন।");
   } catch (error) {
-    showMessage(error.message, "error");
+    showMessage(getErrorMessage(error), "error");
   }
 }
-
-$("registerBtn")?.addEventListener("click", registerUser);
-$("loginBtn")?.addEventListener("click", loginUser);
-$("logoutBtn")?.addEventListener("click", logoutUser);
 
 /* =========================================================
-   10. USER PROFILE
-========================================================= */
+   7. USER SESSION
+   ========================================================= */
 
-async function loadProfile(uid) {
-  try {
-    const snapshot = await get(
-      ref(db, `${PATH.users}/${uid}`)
-    );
-
-    const profile = snapshot.val() || {};
-
-    setText("profileName", profile.name || getUserDisplayName());
-    setText("profileEmail", profile.email || "");
-    setText("profileBio", profile.bio || "");
-
-    const image = $("profilePhoto");
-
-    if (image && profile.photoURL) {
-      const url = safeUrl(profile.photoURL);
-
-      if (url) image.src = url;
-    }
-
-  } catch (error) {
-    console.error("Profile loading error:", error);
+function stopListener(listener) {
+  if (typeof listener === "function") {
+    listener();
   }
 }
 
-async function updateUserProfile() {
-  if (!requireLogin()) return;
+function cleanupListeners() {
+  stopListener(stopFeedListener);
+  stopListener(stopMessageListener);
+  stopListener(stopNotificationListener);
+  stopListener(stopProfileListener);
+  stopListener(incomingCallUnsubscribe);
 
-  const name = textValue("editProfileName");
-  const bio = textValue("editProfileBio");
-  const photoURL = safeUrl(textValue("editProfilePhoto"));
+  stopFeedListener = null;
+  stopMessageListener = null;
+  stopNotificationListener = null;
+  stopProfileListener = null;
+  incomingCallUnsubscribe = null;
+}
 
-  const updates = {
-    updatedAt: serverTimestamp()
-  };
+async function cleanupUserSession() {
+  cleanupListeners();
 
-  if (name) updates.name = name;
-  if (bio) updates.bio = bio;
-  if (photoURL) updates.photoURL = photoURL;
+  if (fcmModule && fcmInitialized) {
+    try {
+      fcmModule.stopAYNAFCMListener();
+    } catch (error) {
+      console.warn("FCM cleanup:", error);
+    }
+  }
 
+  currentChatId = null;
+  currentChatUid = null;
+}
+
+function updateAuthScreen(loggedIn) {
+  showElement("authPanel", !loggedIn);
+  showElement("appPanel", loggedIn);
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+
+  if (!user) {
+    await cleanupUserSession();
+    updateAuthScreen(false);
+    setText("currentUserName", "Guest");
+    return;
+  }
+
+  updateAuthScreen(true);
+
+  setText(
+    "currentUserName",
+    user.displayName || user.email || "AYNA BOOK User"
+  );
+
+  await initializeUserData(user);
+  loadFeed();
+  loadNotifications();
+  initializeRealtimeModules();
+
+  showPage("feed");
+});
+
+/* =========================================================
+   8. USER PROFILE
+   ========================================================= */
+
+async function initializeUserData(user) {
   try {
-    await update(
-      ref(db, `${PATH.users}/${currentUid()}`),
-      updates
-    );
+    const userRef = ref(db, `users/${user.uid}`);
+    const snapshot = await get(userRef);
 
-    if (name) {
-      await updateProfile(auth.currentUser, {
-        displayName: name
+    if (!snapshot.exists()) {
+      await set(userRef, {
+        uid: user.uid,
+        name: user.displayName || "AYNA BOOK User",
+        email: user.email || "",
+        photoURL: user.photoURL || "",
+        bio: "",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       });
     }
 
-    await loadProfile(currentUid());
-
-    showMessage("প্রোফাইল আপডেট হয়েছে।", "success");
-
+    loadProfile();
   } catch (error) {
-    console.error("Profile update error:", error);
-    showMessage(error.message, "error");
+    showMessage(getErrorMessage(error), "error");
   }
 }
 
-$("saveProfile")?.addEventListener("click", updateUserProfile);
+function loadProfile() {
+  if (!currentUser) return;
+
+  stopListener(stopProfileListener);
+
+  const profileRef = ref(db, `users/${currentUser.uid}`);
+
+  stopProfileListener = onValue(profileRef, (snapshot) => {
+    const user = snapshot.val();
+
+    if (!user) return;
+
+    setText("profileName", user.name || "User");
+    setText("profileEmail", user.email || currentUser.email || "");
+
+    if ($("profileBio")) {
+      $("profileBio").textContent = user.bio || "";
+    }
+
+    if ($("editProfileName")) {
+      $("editProfileName").value = user.name || "";
+    }
+
+    if ($("editProfileBio")) {
+      $("editProfileBio").value = user.bio || "";
+    }
+
+    if ($("editProfilePhoto")) {
+      $("editProfilePhoto").value = user.photoURL || "";
+    }
+
+    const photo = $("profilePhoto");
+
+    if (photo) {
+      photo.src = safeUrl(user.photoURL) || "./icons/default-user.png";
+      photo.alt = `${user.name || "User"} profile photo`;
+    }
+  });
+}
+
+async function saveProfile() {
+  try {
+    const user = getCurrentUser();
+
+    const name = safeString($("editProfileName")?.value, 80);
+    const bio = safeString($("editProfileBio")?.value, 500);
+    const photoURL = safeUrl($("editProfilePhoto")?.value);
+
+    if (!name) {
+      showMessage("প্রোফাইলের নাম লিখুন।", "error");
+      return;
+    }
+
+    await update(ref(db, `users/${user.uid}`), {
+      name,
+      bio,
+      photoURL,
+      updatedAt: serverTimestamp()
+    });
+
+    await updateProfile(user, {
+      displayName: name,
+      photoURL: photoURL || null
+    });
+
+    setText("currentUserName", name);
+    showMessage("প্রোফাইল আপডেট হয়েছে।");
+
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+  }
+}
 
 /* =========================================================
-   11. CREATE POSTS
-========================================================= */
+   9. CREATE POST
+   ========================================================= */
 
 async function createPost() {
-  if (!requireLogin()) return;
-
-  const content = textValue("postText");
-
-  const imageURL = safeUrl(textValue("postImageURL"));
-  const videoURL = safeUrl(textValue("postVideoURL"));
-
-  if (!content && !imageURL && !videoURL) {
-    showMessage("পোস্টের লেখা বা মিডিয়া যোগ করুন।", "warning");
-    return;
-  }
-
-  if (content.length > CONFIG.MAX_POST_LENGTH) {
-    showMessage("পোস্টটি অনেক বড়।", "warning");
-    return;
-  }
-
   try {
-    const postRef = push(ref(db, PATH.posts));
+    const user = getCurrentUser();
 
-    await set(postRef, {
+    const text = safeString($("postText")?.value, 5000);
+    const imageURL = safeUrl($("postImageURL")?.value);
+    const videoURL = safeUrl($("postVideoURL")?.value);
+
+    if (!text && !imageURL && !videoURL) {
+      showMessage("পোস্টে লেখা, ছবি অথবা ভিডিও URL দিন।", "error");
+      return;
+    }
+
+    const postRef = push(ref(db, "posts"));
+
+    const post = {
       postId: postRef.key,
-      uid: currentUid(),
-      authorName: getUserDisplayName(),
-      text: content,
+      uid: user.uid,
+      authorName: user.displayName || "AYNA BOOK User",
+      authorPhoto: user.photoURL || "",
+      text,
       imageURL,
       videoURL,
       createdAt: serverTimestamp(),
-      likes: {},
-      likeCount: 0
-    });
+      likes: {}
+    };
+
+    await set(postRef, post);
 
     if ($("postText")) $("postText").value = "";
     if ($("postImageURL")) $("postImageURL").value = "";
     if ($("postVideoURL")) $("postVideoURL").value = "";
 
-    showMessage("আপনার পোস্ট প্রকাশিত হয়েছে।", "success");
+    showMessage("আপনার পোস্ট প্রকাশিত হয়েছে।");
 
   } catch (error) {
-    console.error("Post creation error:", error);
-    showMessage(error.message, "error");
+    showMessage(getErrorMessage(error), "error");
   }
 }
-
-$("createPost")?.addEventListener("click", createPost);
-$("publishPost")?.addEventListener("click", createPost);
 
 /* =========================================================
-   12. FEED
-========================================================= */
+   10. FEED
+   ========================================================= */
 
 function renderPost(postId, post) {
-  const feed = $("feedList");
+  const article = makeElement("article", "ayna-post");
+  article.dataset.postId = postId;
 
-  if (!feed) return;
+  const header = makeElement("div", "post-header");
 
-  const existing = document.getElementById(`post-${postId}`);
+  const author = makeElement(
+    "strong",
+    "post-author",
+    post.authorName || "AYNA BOOK User"
+  );
 
-  const card = document.createElement("article");
-  card.id = `post-${postId}`;
-  card.className = "post-card";
+  header.appendChild(author);
+
+  const content = makeElement("div", "post-content");
+
+  if (post.text) {
+    content.appendChild(
+      makeElement("p", "post-text", post.text)
+    );
+  }
 
   const imageURL = safeUrl(post.imageURL);
+
+  if (imageURL) {
+    const image = document.createElement("img");
+
+    image.src = imageURL;
+    image.alt = "Post image";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+
+    content.appendChild(image);
+  }
+
   const videoURL = safeUrl(post.videoURL);
 
-  const liked = Boolean(post.likes?.[currentUid()]);
+  if (videoURL) {
+    const video = document.createElement("video");
 
-  card.innerHTML = `
-    <div class="post-header">
-      <strong>${escapeHTML(post.authorName || "AYNA BOOK User")}</strong>
-      <time>${escapeHTML(formatDate(post.createdAt))}</time>
-    </div>
+    video.src = videoURL;
+    video.controls = true;
+    video.preload = "metadata";
+    video.playsInline = true;
 
-    <p class="post-content">${escapeHTML(post.text || "")}</p>
-
-    ${
-      imageURL
-        ? `<img src="${escapeHTML(imageURL)}"
-            alt="Post image"
-            loading="lazy"
-            class="post-image">`
-        : ""
-    }
-
-    ${
-      videoURL
-        ? `<video controls playsinline preload="metadata"
-            src="${escapeHTML(videoURL)}"
-            class="post-video"></video>`
-        : ""
-    }
-
-    <div class="post-actions">
-      <button type="button" data-action="like">
-        ${liked ? "♥ পছন্দ হয়েছে" : "♡ লাইক"}
-      </button>
-
-      <button type="button" data-action="comment">
-        মন্তব্য
-      </button>
-
-      <button type="button" data-action="save">
-        সংরক্ষণ
-      </button>
-
-      <button type="button" data-action="report">
-        রিপোর্ট
-      </button>
-
-      ${
-        post.uid === currentUid()
-          ? `<button type="button" data-action="delete">মুছুন</button>`
-          : ""
-      }
-    </div>
-
-    <div class="post-comment-area">
-      <input
-        type="text"
-        placeholder="মন্তব্য লিখুন"
-        maxlength="${CONFIG.MAX_COMMENT_LENGTH}"
-        data-comment-input
-      >
-
-      <button type="button" data-action="send-comment">
-        পাঠান
-      </button>
-
-      <div data-comments></div>
-    </div>
-  `;
-
-  card.querySelector('[data-action="like"]')
-    ?.addEventListener("click", () => toggleLike(postId, post));
-
-  card.querySelector('[data-action="comment"]')
-    ?.addEventListener("click", () => {
-      card.querySelector("[data-comment-input]")?.focus();
-    });
-
-  card.querySelector('[data-action="send-comment"]')
-    ?.addEventListener("click", () => {
-      const input = card.querySelector("[data-comment-input]");
-      sendComment(postId, input?.value || "");
-    });
-
-  card.querySelector('[data-action="save"]')
-    ?.addEventListener("click", () => savePost(postId));
-
-  card.querySelector('[data-action="report"]')
-    ?.addEventListener("click", () => reportPost(postId));
-
-  card.querySelector('[data-action="delete"]')
-    ?.addEventListener("click", () => deletePost(postId));
-
-  if (existing) {
-    existing.replaceWith(card);
-  } else {
-    feed.prepend(card);
+    content.appendChild(video);
   }
 
-  loadComments(postId, card);
+  const actions = makeElement("div", "post-actions");
+
+  const likeButton = makeElement("button", "post-like", "♥ Like");
+  likeButton.type = "button";
+  likeButton.dataset.action = "like";
+  likeButton.setAttribute("aria-label", "Like this post");
+
+  const likes = post.likes
+    ? Object.keys(post.likes).length
+    : 0;
+
+  const likeCount = makeElement(
+    "span",
+    "post-like-count",
+    String(likes)
+  );
+
+  actions.append(likeButton, likeCount);
+
+  const menu = makeElement("details", "post-menu");
+  const summary = makeElement("summary", "", "⋮");
+  summary.setAttribute("aria-label", "Post options");
+
+  const menuContent = makeElement("div", "post-menu-content");
+
+  const copyButton = makeElement("button", "", "Copy text");
+  copyButton.type = "button";
+  copyButton.dataset.action = "copy";
+
+  const deleteButton = makeElement("button", "", "Delete post");
+  deleteButton.type = "button";
+  deleteButton.dataset.action = "delete";
+
+  menuContent.append(copyButton);
+
+  if (currentUser && post.uid === currentUser.uid) {
+    menuContent.append(deleteButton);
+  }
+
+  menu.append(summary, menuContent);
+  actions.append(menu);
+
+  article.append(header, content, actions);
+
+  return article;
 }
 
-function startFeedListener() {
-  if (feedUnsubscribe) {
-    feedUnsubscribe();
-    feedUnsubscribe = null;
-  }
+function loadFeed() {
+  if (!currentUser) return;
 
-  const feedQuery = query(
-    ref(db, PATH.posts),
+  stopListener(stopFeedListener);
+
+  const feedElement = $("feedList");
+  if (!feedElement) return;
+
+  const postsQuery = query(
+    ref(db, "posts"),
     limitToLast(CONFIG.FEED_LIMIT)
   );
 
-  feedUnsubscribe = onValue(feedQuery, snapshot => {
-    const feed = $("feedList");
-
-    if (!feed) return;
-
-    feed.replaceChildren();
-
-    if (!snapshot.exists()) {
-      feed.textContent = "এখনো কোনো পোস্ট নেই।";
-      return;
-    }
+  stopFeedListener = onValue(postsQuery, (snapshot) => {
+    feedElement.replaceChildren();
 
     const posts = [];
 
-    snapshot.forEach(child => {
+    snapshot.forEach((child) => {
       posts.push({
         id: child.key,
         data: child.val()
       });
     });
 
-    posts.reverse().forEach(item => {
-      state.posts.set(item.id, item.data);
-      renderPost(item.id, item.data);
-    });
-
-  }, error => {
-    console.error("Feed listener error:", error);
-    showMessage("Feed লোড করা যাচ্ছে না।", "error");
-  });
-}
-
-/* =========================================================
-   13. LIKES
-========================================================= */
-
-async function toggleLike(postId, post) {
-  if (!requireLogin()) return;
-
-  const uid = currentUid();
-  const likeRef = ref(db, `${PATH.posts}/${postId}/likes/${uid}`);
-
-  try {
-    if (post.likes?.[uid]) {
-      await remove(likeRef);
-    } else {
-      await set(likeRef, true);
-    }
-
-  } catch (error) {
-    console.error("Like error:", error);
-    showMessage(error.message, "error");
-  }
-}
-
-/* =========================================================
-   14. COMMENTS
-========================================================= */
-
-async function sendComment(postId, content) {
-  if (!requireLogin()) return;
-
-  const text = String(content).trim();
-
-  if (!text || text.length > CONFIG.MAX_COMMENT_LENGTH) {
-    showMessage("সঠিক মন্তব্য লিখুন।", "warning");
-    return;
-  }
-
-  try {
-    const commentRef = push(
-      ref(db, `${PATH.comments}/${postId}`)
-    );
-
-    await set(commentRef, {
-      uid: currentUid(),
-      authorName: getUserDisplayName(),
-      text,
-      createdAt: serverTimestamp()
-    });
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-function loadComments(postId, card) {
-  const commentsBox = card.querySelector("[data-comments]");
-
-  if (!commentsBox) return;
-
-  const commentsRef = query(
-    ref(db, `${PATH.comments}/${postId}`),
-    limitToLast(30)
-  );
-
-  onValue(commentsRef, snapshot => {
-    commentsBox.replaceChildren();
-
-    snapshot.forEach(child => {
-      const comment = child.val();
-
-      const item = document.createElement("p");
-
-      const author = document.createElement("strong");
-      author.textContent = `${comment.authorName || "User"}: `;
-
-      const message = document.createElement("span");
-      message.textContent = comment.text || "";
-
-      item.append(author, message);
-      commentsBox.append(item);
-    });
-  });
-}
-
-/* =========================================================
-   15. DELETE / SAVE / REPORT POSTS
-========================================================= */
-
-async function deletePost(postId) {
-  if (!requireLogin()) return;
-
-  if (!confirm("আপনি কি পোস্টটি মুছে ফেলতে চান?")) return;
-
-  try {
-    const snapshot = await get(
-      ref(db, `${PATH.posts}/${postId}`)
-    );
-
-    if (!snapshot.exists() || snapshot.val().uid !== currentUid()) {
-      throw new Error("আপনি এই পোস্ট মুছতে পারবেন না।");
-    }
-
-    await remove(ref(db, `${PATH.posts}/${postId}`));
-
-    showMessage("পোস্ট মুছে ফেলা হয়েছে।", "success");
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-async function savePost(postId) {
-  if (!requireLogin()) return;
-
-  try {
-    await set(
-      ref(db, `${PATH.savedPosts}/${currentUid()}/${postId}`),
-      {
-        postId,
-        savedAt: serverTimestamp()
-      }
-    );
-
-    showMessage("পোস্ট সংরক্ষিত হয়েছে।", "success");
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-async function reportPost(postId) {
-  if (!requireLogin()) return;
-
-  const reason = prompt("রিপোর্টের কারণ লিখুন:");
-
-  if (!reason?.trim()) return;
-
-  try {
-    const reportRef = push(ref(db, PATH.reports));
-
-    await set(reportRef, {
-      postId,
-      reporterUid: currentUid(),
-      reason: reason.trim().slice(0, 500),
-      createdAt: serverTimestamp(),
-      status: "pending"
-    });
-
-    showMessage("রিপোর্ট পাঠানো হয়েছে।", "success");
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-/* =========================================================
-   16. FRIEND REQUESTS
-========================================================= */
-
-async function sendFriendRequest(targetUid) {
-  if (!requireLogin()) return;
-
-  if (!targetUid || targetUid === currentUid()) {
-    showMessage("সঠিক ব্যবহারকারী নির্বাচন করুন।", "warning");
-    return;
-  }
-
-  try {
-    const requestRef = push(
-      ref(db, `${PATH.friendRequests}/${currentUid()}`)
-    );
-
-    await set(requestRef, {
-      fromUid: currentUid(),
-      fromEmail: currentUser.email || "",
-      toUid: targetUid,
-      toEmail: "",
-      status: "pending",
-      createdAt: serverTimestamp()
-    });
-
-    showMessage("বন্ধুত্বের অনুরোধ পাঠানো হয়েছে।", "success");
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-async function respondFriendRequest(senderUid, requestId, accepted) {
-  if (!requireLogin()) return;
-
-  try {
-    const requestRef = ref(
-      db,
-      `${PATH.friendRequests}/${senderUid}/${requestId}`
-    );
-
-    const snapshot = await get(requestRef);
-
-    if (!snapshot.exists()) {
-      throw new Error("অনুরোধটি পাওয়া যায়নি।");
-    }
-
-    const request = snapshot.val();
-
-    if (request.toUid !== currentUid()) {
-      throw new Error("এই অনুরোধ আপনার জন্য নয়।");
-    }
-
-    if (accepted) {
-      await set(
-        ref(db, `friends/${currentUid()}/${senderUid}`),
-        {
-          uid: senderUid,
-          since: serverTimestamp()
-        }
-      );
-
-      await set(
-        ref(db, `friends/${senderUid}/${currentUid()}`),
-        {
-          uid: currentUid(),
-          since: serverTimestamp()
-        }
-      );
-    }
-
-    await update(requestRef, {
-      status: accepted ? "accepted" : "rejected",
-      respondedAt: serverTimestamp()
-    });
-
-    showMessage(
-      accepted ? "বন্ধুত্ব গ্রহণ করা হয়েছে।" : "অনুরোধ প্রত্যাখ্যান করা হয়েছে।",
-      "success"
-    );
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-/* =========================================================
-   17. GROUPS
-========================================================= */
-
-async function createGroup() {
-  if (!requireLogin()) return;
-
-  const name = textValue("groupName");
-
-  if (!name) {
-    showMessage("গ্রুপের নাম লিখুন।", "warning");
-    return;
-  }
-
-  try {
-    const groupRef = push(ref(db, PATH.groups));
-
-    await set(groupRef, {
-      name: name.slice(0, 100),
-      ownerUid: currentUid(),
-      members: {
-        [currentUid()]: true
-      },
-      createdAt: serverTimestamp()
-    });
-
-    showMessage("গ্রুপ তৈরি হয়েছে।", "success");
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-$("createGroup")?.addEventListener("click", createGroup);
-
-/* =========================================================
-   18. MESSENGER — OPEN CHAT
-========================================================= */
-
-async function startChat() {
-  if (!requireLogin()) return;
-
-  const targetUid = textValue("chatUid");
-
-  if (!targetUid || targetUid === currentUid()) {
-    showMessage("সঠিক বন্ধুর User ID দিন।", "warning");
-    return;
-  }
-
-  const chatKey = makeChatKey(currentUid(), targetUid);
-
-  try {
-    const membership = await get(
-      ref(db, `${PATH.chatMembers}/${chatKey}/${currentUid()}`)
-    );
-
-    if (!membership.exists()) {
-      showMessage(
-        "এই চ্যাটের সদস্যপদ পাওয়া যায়নি। নিরাপদ Backend থেকে Chat Membership তৈরি করতে হবে।",
-        "warning"
+    posts.reverse();
+
+    if (!posts.length) {
+      feedElement.appendChild(
+        makeElement("p", "empty-feed", "এখনো কোনো পোস্ট নেই।")
       );
       return;
     }
 
-    activeChatUid = targetUid;
-    activeChatKey = chatKey;
+    posts.forEach(({ id, data }) => {
+      feedElement.appendChild(renderPost(id, data));
+    });
+  }, (error) => {
+    showMessage(getErrorMessage(error), "error");
+  });
+}
 
-    setText("chatTitle", "Messenger");
+/* =========================================================
+   11. POST ACTIONS
+   ========================================================= */
 
-    showPage("chat");
+async function handleFeedAction(event) {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
 
-    listenToMessages(chatKey);
+  const article = button.closest("[data-post-id]");
+  if (!article) return;
+
+  const postId = article.dataset.postId;
+  const action = button.dataset.action;
+
+  try {
+    const user = getCurrentUser();
+    const postRef = ref(db, `posts/${postId}`);
+
+    const snapshot = await get(postRef);
+
+    if (!snapshot.exists()) return;
+
+    const post = snapshot.val();
+
+    if (action === "like") {
+      const likeRef = ref(db, `posts/${postId}/likes/${user.uid}`);
+      const likeSnapshot = await get(likeRef);
+
+      if (likeSnapshot.exists()) {
+        await remove(likeRef);
+      } else {
+        await set(likeRef, true);
+      }
+    }
+
+    if (action === "copy") {
+      const text = post.text || post.imageURL || post.videoURL || "";
+
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        showMessage("পোস্টের লেখা কপি হয়েছে।");
+      } else {
+        showMessage("এই ব্রাউজারে Copy সুবিধা পাওয়া যাচ্ছে না।");
+      }
+    }
+
+    if (action === "delete") {
+      if (post.uid !== user.uid) {
+        showMessage("শুধু নিজের পোস্ট মুছতে পারবেন।", "error");
+        return;
+      }
+
+      if (confirm("আপনি কি পোস্টটি মুছতে চান?")) {
+        await remove(postRef);
+        showMessage("পোস্ট মুছে ফেলা হয়েছে।");
+      }
+    }
 
   } catch (error) {
-    console.error("Open chat error:", error);
-    showMessage(error.message, "error");
+    showMessage(getErrorMessage(error), "error");
   }
 }
 
-$("openChat")?.addEventListener("click", startChat);
-
 /* =========================================================
-   19. MESSENGER — LISTEN TO MESSAGES
-========================================================= */
+   12. PRIVATE CHAT
+   ========================================================= */
 
-function listenToMessages(chatKey) {
-  if (messageUnsubscribe) {
-    messageUnsubscribe();
-    messageUnsubscribe = null;
+function createDirectChatId(uidA, uidB) {
+  return [uidA, uidB].sort().join("_");
+}
+
+async function startChat() {
+  try {
+    const user = getCurrentUser();
+    const otherUid = safeString($("chatUid")?.value, 150);
+
+    if (!otherUid || otherUid === user.uid) {
+      showMessage("অন্য ব্যবহারকারীর সঠিক UID দিন।", "error");
+      return;
+    }
+
+    const chatId = createDirectChatId(user.uid, otherUid);
+
+    currentChatId = chatId;
+    currentChatUid = otherUid;
+
+    setText("callStatus", `Chat: ${otherUid}`);
+
+    showPage("chat");
+    loadMessages(chatId);
+
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
   }
+}
 
-  const messagesRef = query(
-    ref(db, `${PATH.chats}/${chatKey}/messages`),
+function loadMessages(chatId) {
+  stopListener(stopMessageListener);
+
+  const messagesElement = $("messagesList");
+  if (!messagesElement) return;
+
+  const messagesQuery = query(
+    ref(db, `chats/${chatId}/messages`),
     limitToLast(CONFIG.MESSAGE_LIMIT)
   );
 
-  messageUnsubscribe = onValue(messagesRef, snapshot => {
-    const box = $("messagesList");
+  stopMessageListener = onValue(messagesQuery, (snapshot) => {
+    messagesElement.replaceChildren();
 
-    if (!box) return;
-
-    box.replaceChildren();
-
-    if (!snapshot.exists()) {
-      box.textContent = "এখনো কোনো মেসেজ নেই।";
-      return;
-    }
-
-    snapshot.forEach(child => {
+    snapshot.forEach((child) => {
       const message = child.val();
 
-      const item = document.createElement("div");
+      const ownMessage = message.uid === currentUser?.uid;
 
-      item.className =
-        message.senderUid === currentUid()
-          ? "message own-message"
-          : "message";
+      const item = makeElement(
+        "div",
+        ownMessage ? "message own-message" : "message other-message"
+      );
 
-      const body = document.createElement("p");
-      body.textContent = message.text || "";
+      item.appendChild(
+        makeElement("strong", "message-author", message.name || "User")
+      );
 
-      const time = document.createElement("small");
-      time.textContent = formatDate(message.createdAt);
+      item.appendChild(
+        makeElement("p", "message-text", message.text || "")
+      );
 
-      item.append(body, time);
-      box.append(item);
+      messagesElement.appendChild(item);
     });
 
-    box.scrollTop = box.scrollHeight;
+    messagesElement.scrollTop = messagesElement.scrollHeight;
 
-  }, error => {
-    console.error("Message listener error:", error);
-    showMessage("মেসেজ লোড করা যাচ্ছে না।", "error");
+  }, (error) => {
+    showMessage(getErrorMessage(error), "error");
   });
 }
 
-/* =========================================================
-   20. MESSENGER — SEND MESSAGE
-========================================================= */
-
 async function sendMessage() {
-  if (!requireLogin()) return;
-
-  if (!activeChatKey || !activeChatUid) {
-    showMessage("প্রথমে একটি Chat খুলুন।", "warning");
-    return;
-  }
-
-  const content = textValue("messageText");
-
-  if (!content || content.length > CONFIG.MAX_MESSAGE_LENGTH) {
-    showMessage("সঠিক মেসেজ লিখুন।", "warning");
-    return;
-  }
-
   try {
+    const user = getCurrentUser();
+
+    if (!currentChatId) {
+      showMessage("আগে একটি চ্যাট খুলুন।", "error");
+      return;
+    }
+
+    const text = safeString($("messageText")?.value, 5000);
+
+    if (!text) return;
+
     const messageRef = push(
-      ref(db, `${PATH.chats}/${activeChatKey}/messages`)
+      ref(db, `chats/${currentChatId}/messages`)
     );
 
     await set(messageRef, {
-      senderUid: currentUid(),
-      text: content,
-      createdAt: serverTimestamp(),
-      type: "text"
+      uid: user.uid,
+      name: user.displayName || "User",
+      text,
+      type: "text",
+      createdAt: serverTimestamp()
     });
 
     $("messageText").value = "";
 
   } catch (error) {
-    console.error("Send message error:", error);
-    showMessage(error.message, "error");
-  }
-}
-
-$("sendMessage")?.addEventListener("click", sendMessage);
-
-$("messageText")?.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendMessage();
-  }
-});
-
-/* =========================================================
-   21. WEBRTC — OUTGOING AUDIO CALL
-========================================================= */
-
-async function makeAudioCall() {
-  if (!requireLogin()) return;
-
-  const targetUid = activeChatUid || textValue("chatUid");
-
-  if (!targetUid) {
-    showMessage("যাকে কল করবেন তার User ID দিন।", "warning");
-    return;
-  }
-
-  try {
-    setVideoElements();
-
-    const result = await startCall(
-      targetUid,
-      false,
-      getUserDisplayName()
-    );
-
-    setText("callStatus", "অডিও কল করা হচ্ছে...");
-
-    await sendIncomingCallPush(result.callId);
-
-  } catch (error) {
-    console.error("Audio call error:", error);
-    showMessage(error.message, "error");
+    showMessage(getErrorMessage(error), "error");
   }
 }
 
 /* =========================================================
-   22. WEBRTC — OUTGOING VIDEO CALL
-========================================================= */
+   13. GROUP CREATION
+   ========================================================= */
 
-async function makeVideoCall() {
-  if (!requireLogin()) return;
-
-  const targetUid = activeChatUid || textValue("chatUid");
-
-  if (!targetUid) {
-    showMessage("যাকে ভিডিও কল করবেন তার User ID দিন।", "warning");
-    return;
-  }
-
+async function createGroup() {
   try {
-    setVideoElements();
+    const user = getCurrentUser();
+    const name = safeString($("groupName")?.value, 80);
 
-    const result = await startCall(
-      targetUid,
-      true,
-      getUserDisplayName()
-    );
+    if (!name) {
+      showMessage("গ্রুপের নাম লিখুন।", "error");
+      return;
+    }
 
-    setText("callStatus", "ভিডিও কল করা হচ্ছে...");
+    const groupRef = push(ref(db, "groups"));
 
-    await sendIncomingCallPush(result.callId);
-
-  } catch (error) {
-    console.error("Video call error:", error);
-    showMessage(error.message, "error");
-  }
-}
-
-/* =========================================================
-   23. FCM — SEND INCOMING CALL PUSH
-========================================================= */
-
-async function sendIncomingCallPush(callId) {
-  try {
-    const user = auth.currentUser;
-
-    if (!user) return;
-
-    const token = await user.getIdToken();
-
-    const response = await fetch(CONFIG.FCM_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
+    await set(groupRef, {
+      groupId: groupRef.key,
+      name,
+      ownerUid: user.uid,
+      members: {
+        [user.uid]: true
       },
-      body: JSON.stringify({ callId })
+      createdAt: serverTimestamp()
     });
 
-    if (!response.ok) {
-      const result = await response.json().catch(() => ({}));
+    $("groupName").value = "";
 
-      throw new Error(
-        result.error || "Push notification could not be sent."
-      );
-    }
+    showMessage("গ্রুপ তৈরি হয়েছে।");
 
   } catch (error) {
-    console.warn("Call push notification error:", error);
-
-    showMessage(
-      "কল শুরু হয়েছে, তবে Push Notification পাঠানো যায়নি।",
-      "warning"
-    );
+    showMessage(getErrorMessage(error), "error");
   }
 }
 
 /* =========================================================
-   24. WEBRTC — INCOMING CALL ACCEPT
-========================================================= */
+   14. NOTIFICATIONS
+   ========================================================= */
 
-async function acceptIncomingCall() {
-  if (!requireLogin()) return;
+function loadNotifications() {
+  if (!currentUser) return;
 
-  const incoming = incomingModule?.getIncomingCallState?.();
+  stopListener(stopNotificationListener);
 
-  const callId =
-    incoming?.callId ||
-    currentIncomingCallId;
+  const notificationElement = $("notificationList");
 
-  if (!callId) {
-    showMessage("কোনো Incoming Call পাওয়া যায়নি।", "warning");
-    return;
-  }
+  if (!notificationElement) return;
 
-  try {
-    setVideoElements();
-
-    const snapshot = await get(
-      ref(db, `${PATH.calls}/${callId}`)
-    );
-
-    if (!snapshot.exists()) {
-      throw new Error("কলটি আর পাওয়া যাচ্ছে না।");
-    }
-
-    const call = snapshot.val();
-
-    await acceptCall(
-      callId,
-      Boolean(call.videoEnabled)
-    );
-
-    incomingModule?.stopIncomingCallRingtone?.();
-
-    hideElement("incomingCallBox");
-
-    setText("callStatus", "কল সংযুক্ত হচ্ছে...");
-
-    currentIncomingCallId = null;
-
-  } catch (error) {
-    console.error("Accept incoming call error:", error);
-    showMessage(error.message, "error");
-  }
-}
-
-/* =========================================================
-   25. WEBRTC — INCOMING CALL REJECT
-========================================================= */
-
-async function rejectIncomingCall() {
-  const incoming = incomingModule?.getIncomingCallState?.();
-
-  const callId =
-    incoming?.callId ||
-    currentIncomingCallId;
-
-  if (!callId) return;
-
-  try {
-    await rejectCall(callId);
-
-    incomingModule?.stopIncomingCallRingtone?.();
-
-    hideElement("incomingCallBox");
-
-    currentIncomingCallId = null;
-
-  } catch (error) {
-    console.error("Reject call error:", error);
-    showMessage(error.message, "error");
-  }
-}
-
-$("acceptIncomingCall")?.addEventListener(
-  "click",
-  acceptIncomingCall
-);
-
-$("rejectIncomingCall")?.addEventListener(
-  "click",
-  rejectIncomingCall
-);
-
-/* =========================================================
-   26. WEBRTC — CALL CONTROLS
-========================================================= */
-
-async function hangupCall() {
-  try {
-    await endCall("ended");
-    setText("callStatus", "কল শেষ হয়েছে।");
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-$("endCall")?.addEventListener("click", hangupCall);
-
-$("startAudioCall")?.addEventListener("click", makeAudioCall);
-$("startVideoCall")?.addEventListener("click", makeVideoCall);
-
-$("toggleMic")?.addEventListener("click", () => {
-  const enabled = toggleMicrophone();
-
-  setText(
-    "toggleMic",
-    enabled ? "মাইক্রোফোন বন্ধ করুন" : "মাইক্রোফোন চালু করুন"
-  );
-});
-
-$("toggleCamera")?.addEventListener("click", () => {
-  const enabled = toggleCamera();
-
-  setText(
-    "toggleCamera",
-    enabled ? "ক্যামেরা বন্ধ করুন" : "ক্যামেরা চালু করুন"
-  );
-});
-
-$("switchCamera")?.addEventListener("click", async () => {
-  try {
-    await switchCamera();
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-});
-
-/* =========================================================
-   27. WEBRTC — CALL STATUS EVENTS
-========================================================= */
-
-window.addEventListener("ayna:call-status", event => {
-  const detail = event.detail || {};
-
-  setText(
-    "callStatus",
-    detail.message || detail.status || "কলের অবস্থা"
+  const notificationRef = ref(
+    db,
+    `notifications/${currentUser.uid}`
   );
 
-  if (
-    ["ended", "rejected", "failed"].includes(detail.status)
-  ) {
-    hideElement("videoCallPanel");
-  } else {
-    showElement("videoCallPanel");
-  }
-});
-
-window.addEventListener("ayna:remote-stream", () => {
-  showElement("videoCallPanel");
-});
-
-window.addEventListener("ayna:incoming-push", event => {
-  const data = event.detail || {};
-
-  if (data.callId) {
-    currentIncomingCallId = data.callId;
-  }
-});
-
-/* =========================================================
-   28. INCOMING CALL LISTENER
-========================================================= */
-
-async function initializeIncomingCalls() {
-  if (!incomingModule || incomingCallStarted) return;
-
-  try {
-    await incomingModule.requestCallNotificationPermission?.();
-
-    incomingModule.startIncomingCallNotifications?.();
-
-    incomingCallStarted = true;
-
-    const currentIncoming =
-      incomingModule.getIncomingCallState?.();
-
-    if (currentIncoming?.callId) {
-      currentIncomingCallId = currentIncoming.callId;
-    }
-
-  } catch (error) {
-    console.warn("Incoming call initialization error:", error);
-  }
-}
-
-/* =========================================================
-   29. FCM INITIALIZATION
-========================================================= */
-
-async function initializePushNotifications() {
-  if (!fcmModule) return;
-
-  try {
-    await fcmModule.initializeAYNAFCM?.();
-
-    fcmModule.stopAYNAFCMListener?.();
-
-  } catch (error) {
-    console.warn("FCM initialization error:", error);
-  }
-}
-
-/* =========================================================
-   30. MEDIA PAGE
-========================================================= */
-
-function loadMediaPage() {
-  const input = $("mediaURL");
-  const preview = $("mediaPreview");
-
-  if (!input || !preview) return;
-
-  const url = safeUrl(input.value);
-
-  if (!url) {
-    showMessage("একটি বৈধ HTTPS অথবা HTTP URL দিন।", "warning");
-    return;
-  }
-
-  preview.replaceChildren();
-
-  const isVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
-
-  const media = document.createElement(
-    isVideo ? "video" : "img"
-  );
-
-  media.src = url;
-  media.controls = isVideo;
-  media.loading = "lazy";
-
-  if (isVideo) media.playsInline = true;
-
-  media.alt = "AYNA BOOK media";
-
-  preview.append(media);
-}
-
-$("loadMedia")?.addEventListener("click", loadMediaPage);
-
-/* =========================================================
-   31. AI ASSISTANT
-========================================================= */
-
-async function askAI() {
-  if (!requireLogin()) return;
-
-  const question = textValue("aiPrompt");
-
-  if (!question) {
-    showMessage("আপনার প্রশ্ন লিখুন।", "warning");
-    return;
-  }
-
-  const output = $("aiResponse");
-
-  if (output) {
-    output.textContent = "উত্তর তৈরি হচ্ছে...";
-  }
-
-  try {
-    const token = await auth.currentUser.getIdToken();
-
-    const response = await fetch(CONFIG.AI_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        question,
-        language: "bn"
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error("AI Backend unavailable.");
-    }
-
-    const result = await response.json();
-
-    if (output) {
-      output.textContent =
-        result.answer || "কোনো উত্তর পাওয়া যায়নি।";
-    }
-
-  } catch (error) {
-    console.error("AI request error:", error);
-
-    if (output) {
-      output.textContent =
-        "AI পরিষেবা বর্তমানে সংযুক্ত নয়। Backend API চালু করতে হবে।";
-    }
-  }
-}
-
-$("askAI")?.addEventListener("click", askAI);
-
-/* =========================================================
-   32. NOTIFICATIONS
-========================================================= */
-
-function startNotificationListener() {
-  if (notificationUnsubscribe) {
-    notificationUnsubscribe();
-    notificationUnsubscribe = null;
-  }
-
-  const notificationQuery = query(
-    ref(db, `${PATH.notifications}/${currentUid()}`),
-    limitToLast(50)
-  );
-
-  notificationUnsubscribe = onValue(
-    notificationQuery,
-    snapshot => {
-      const box = $("notificationList");
-
-      if (!box) return;
-
-      box.replaceChildren();
+  stopNotificationListener = onValue(
+    notificationRef,
+    (snapshot) => {
+      notificationElement.replaceChildren();
 
       if (!snapshot.exists()) {
-        box.textContent = "কোনো নোটিফিকেশন নেই।";
+        notificationElement.appendChild(
+          makeElement("p", "", "নতুন কোনো নোটিফিকেশন নেই।")
+        );
         return;
       }
 
       const items = [];
 
-      snapshot.forEach(child => {
+      snapshot.forEach((child) => {
         items.push({
           id: child.key,
           data: child.val()
         });
       });
 
-      items.reverse().forEach(item => {
-        const node = document.createElement("div");
+      items.reverse().forEach(({ id, data }) => {
+        const item = makeElement(
+          "div",
+          "notification-item",
+          data.message || data.title || "নতুন নোটিফিকেশন"
+        );
 
-        node.className = "notification-item";
-        node.textContent =
-          item.data.message || "নতুন নোটিফিকেশন";
-
-        box.append(node);
+        item.dataset.notificationId = id;
+        notificationElement.appendChild(item);
       });
+    },
+    (error) => {
+      showMessage(getErrorMessage(error), "error");
     }
   );
 }
 
 /* =========================================================
-   33. ACCESSIBILITY — HIGH CONTRAST
-========================================================= */
+   15. WEBRTC MODULE
+   ========================================================= */
 
-$("highContrast")?.addEventListener("change", event => {
-  document.body.classList.toggle(
-    "high-contrast",
-    event.target.checked
-  );
-});
+async function loadWebRTC() {
+  if (webrtc) return webrtc;
 
-/* =========================================================
-   34. ACCESSIBILITY — TEXT SIZE
-========================================================= */
-
-$("textSize")?.addEventListener("change", event => {
-  const size = Number(event.target.value);
-
-  if (!Number.isFinite(size)) return;
-
-  document.documentElement.style.fontSize =
-    `${Math.max(12, Math.min(24, size))}px`;
-});
-
-/* =========================================================
-   35. ACCESSIBILITY — REDUCED MOTION
-========================================================= */
-
-$("reducedMotion")?.addEventListener("change", event => {
-  document.body.classList.toggle(
-    "reduced-motion",
-    event.target.checked
-  );
-});
-
-/* =========================================================
-   36. KEYBOARD ACCESSIBILITY
-========================================================= */
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    hideElement("incomingCallBox");
+  try {
+    webrtc = await import("./webrtc.js");
+    return webrtc;
+  } catch (error) {
+    console.error("WebRTC module error:", error);
+    showMessage("WebRTC মডিউল পাওয়া যায়নি।", "error");
+    return null;
   }
-});
+}
+
+async function makeAudioCall() {
+  await makeCall(false);
+}
+
+async function makeVideoCall() {
+  await makeCall(true);
+}
+
+async function makeCall(videoEnabled) {
+  try {
+    const user = getCurrentUser();
+
+    if (!currentChatUid) {
+      showMessage("আগে যাঁকে কল করবেন তাঁর চ্যাট খুলুন।", "error");
+      return;
+    }
+
+    const module = await loadWebRTC();
+
+    if (!module?.startCall) {
+      throw new Error("WebRTC startCall পাওয়া যায়নি।");
+    }
+
+    setText("callStatus", "কল করা হচ্ছে...");
+
+    const callId = await module.startCall(
+      currentChatUid,
+      videoEnabled
+    );
+
+    setText("callStatus", `কল চলছে: ${callId}`);
+
+    await sendIncomingCallPush(
+      callId,
+      currentChatUid,
+      videoEnabled
+    );
+
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+    setText("callStatus", "কল করা যায়নি");
+  }
+}
+
+async function acceptIncomingCall() {
+  try {
+    const module = await loadWebRTC();
+
+    if (!module?.acceptCall) {
+      throw new Error("WebRTC acceptCall পাওয়া যায়নি।");
+    }
+
+    const callState = incomingCallModule?.getIncomingCallState?.();
+    const callId = callState?.callId;
+
+    if (!callId) {
+      showMessage("কোনো incoming call পাওয়া যায়নি।", "error");
+      return;
+    }
+
+    await module.acceptCall(callId);
+
+    showElement("incomingCallBox", false);
+    setText("callStatus", "কল সংযুক্ত হয়েছে।");
+
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+  }
+}
+
+async function rejectIncomingCall() {
+  try {
+    const module = await loadWebRTC();
+
+    const callState = incomingCallModule?.getIncomingCallState?.();
+    const callId = callState?.callId;
+
+    if (callId && module?.rejectCall) {
+      await module.rejectCall(callId);
+    }
+
+    showElement("incomingCallBox", false);
+    setText("callStatus", "কল প্রত্যাখ্যান করা হয়েছে।");
+
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+  }
+}
+
+async function endCurrentCall() {
+  try {
+    const module = await loadWebRTC();
+
+    if (module?.endCall) {
+      await module.endCall();
+    }
+
+    setText("callStatus", "কল শেষ হয়েছে।");
+
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+  }
+}
+
+async function toggleMicrophone() {
+  try {
+    const module = await loadWebRTC();
+    module?.toggleMicrophone?.();
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+  }
+}
+
+async function toggleCamera() {
+  try {
+    const module = await loadWebRTC();
+    module?.toggleCamera?.();
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+  }
+}
+
+async function switchCamera() {
+  try {
+    const module = await loadWebRTC();
+    await module?.switchCamera?.();
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
+  }
+}
 
 /* =========================================================
-   37. AUTHENTICATION STATE
-========================================================= */
+   16. INCOMING CALL MODULE
+   ========================================================= */
 
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
+async function initializeIncomingCalls() {
+  try {
+    incomingCallModule = await import("./incoming-call.js");
 
-  const authPanel = $("authPanel");
-  const appPanel = $("appPanel");
+    if (incomingCallModule.startIncomingCallNotifications) {
+      incomingCallUnsubscribe =
+        await incomingCallModule.startIncomingCallNotifications();
+    }
 
-  if (!user) {
-    if (authPanel) authPanel.hidden = false;
-    if (appPanel) appPanel.hidden = true;
+    incomingCallModule.requestCallNotificationPermission?.();
 
-    if (feedUnsubscribe) feedUnsubscribe();
-    if (messageUnsubscribe) messageUnsubscribe();
-    if (notificationUnsubscribe) notificationUnsubscribe();
+  } catch (error) {
+    console.warn("Incoming call module:", error);
+  }
+}
 
-    feedUnsubscribe = null;
-    messageUnsubscribe = null;
-    notificationUnsubscribe = null;
+/* =========================================================
+   17. FCM PUSH NOTIFICATIONS
+   ========================================================= */
 
-    incomingModule?.stopIncomingCallNotifications?.();
-    incomingModule?.stopIncomingCallRingtone?.();
-    fcmModule?.stopAYNAFCMListener?.();
+async function initializeFCM() {
+  if (!CONFIG.ENABLE_FCM || fcmInitialized) return;
 
-    incomingCallStarted = false;
-    activeChatUid = null;
-    activeChatKey = null;
+  try {
+    fcmModule = await import("./fcm.js");
 
+    if (fcmModule.initializeAYNAFCM) {
+      await fcmModule.initializeAYNAFCM();
+      fcmInitialized = true;
+    }
+
+  } catch (error) {
+    console.warn("FCM initialization:", error);
+  }
+}
+
+async function sendIncomingCallPush(callId, calleeUid, videoEnabled) {
+  if (!CONFIG.BACKEND_URL.includes("YOUR-AYNA-BOOK-BACKEND")) {
+    try {
+      const token = await currentUser.getIdToken();
+
+      const response = await fetch(
+        `${CONFIG.BACKEND_URL}/api/send-incoming-call`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            callId,
+            calleeUid,
+            videoEnabled
+          })
+        }
+      );
+
+      if (!response.ok) {
+        console.warn("Incoming call push failed:", response.status);
+      }
+
+    } catch (error) {
+      console.warn("Push notification error:", error);
+    }
+  } else {
+    console.info(
+      "Push backend URL configure করা হয়নি।"
+    );
+  }
+}
+
+/* =========================================================
+   18. REALTIME MODULE INITIALIZATION
+   ========================================================= */
+
+async function initializeRealtimeModules() {
+  await initializeIncomingCalls();
+  await initializeFCM();
+}
+
+/* =========================================================
+   19. MEDIA VIEWER
+   ========================================================= */
+
+function loadMedia() {
+  const input = safeUrl($("mediaURL")?.value);
+  const preview = $("mediaPreview");
+
+  if (!preview) return;
+
+  if (!input) {
+    showMessage("সঠিক HTTP/HTTPS মিডিয়া URL দিন।", "error");
     return;
   }
 
-  if (authPanel) authPanel.hidden = true;
-  if (appPanel) appPanel.hidden = false;
+  preview.replaceChildren();
 
-  setText("currentUserName", getUserDisplayName());
+  const url = new URL(input);
+  const extension = url.pathname.toLowerCase();
 
-  await loadProfile(user.uid);
+  if (/\.(jpg|jpeg|png|gif|webp|avif)$/i.test(extension)) {
+    const image = document.createElement("img");
+    image.src = input;
+    image.alt = "Media preview";
+    image.loading = "lazy";
+    preview.appendChild(image);
 
-  startFeedListener();
+  } else if (/\.(mp4|webm|ogg|mov)$/i.test(extension)) {
+    const video = document.createElement("video");
+    video.src = input;
+    video.controls = true;
+    video.playsInline = true;
+    preview.appendChild(video);
 
-  startNotificationListener();
-
-  await initializeIncomingCalls();
-
-  await initializePushNotifications();
-
-  showPage("feed");
-
-  showMessage(
-    `স্বাগতম ${getUserDisplayName()} — AYNA BOOK`,
-    "success"
-  );
-});
-
-/* =========================================================
-   38. ONLINE STATUS
-========================================================= */
-
-async function setUserOnlineStatus(online) {
-  if (!currentUid()) return;
-
-  try {
-    await update(
-      ref(db, `${PATH.users}/${currentUid()}`),
-      {
-        online: Boolean(online),
-        lastSeen: serverTimestamp()
-      }
-    );
-  } catch (error) {
-    console.warn("Online status update failed:", error);
+  } else {
+    const link = document.createElement("a");
+    link.href = input;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open media link";
+    preview.appendChild(link);
   }
 }
 
-window.addEventListener("focus", () => {
-  setUserOnlineStatus(true);
-});
-
-window.addEventListener("blur", () => {
-  setUserOnlineStatus(false);
-});
-
 /* =========================================================
-   39. FIREBASE CONNECTION INDICATOR
-========================================================= */
+   20. AI ASSISTANT CONNECTION
+   ========================================================= */
 
-onValue(
-  ref(db, ".info/connected"),
-  snapshot => {
-    const connected = snapshot.val() === true;
+async function askAI() {
+  const prompt = safeString($("aiPrompt")?.value, 4000);
 
-    const led = $("firebaseStatus");
+  if (!prompt) {
+    showMessage("AI-কে প্রশ্ন লিখুন।", "error");
+    return;
+  }
 
-    if (led) {
-      led.classList.toggle("connected", connected);
-      led.classList.toggle("disconnected", !connected);
+  if (!CONFIG.ENABLE_AI) {
+    setText(
+      "aiResponse",
+      "AYNA BOOK AI সংযোগ এখনো চালু করা হয়নি। AI ব্যবহারের জন্য নিরাপদ Backend এবং অনুমোদিত AI API সংযোগ করতে হবে।"
+    );
+    return;
+  }
 
-      led.setAttribute(
-        "aria-label",
-        connected
-          ? "Firebase connected"
-          : "Firebase disconnected"
-      );
+  try {
+    const token = await getCurrentUser().getIdToken();
+
+    const response = await fetch(
+      `${CONFIG.BACKEND_URL}/api/ai`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ prompt })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("AI সার্ভার সাড়া দিচ্ছে না।");
     }
 
+    const data = await response.json();
+
     setText(
-      "connectionStatus",
-      connected ? "Connected" : "Offline"
+      "aiResponse",
+      data.answer || "কোনো উত্তর পাওয়া যায়নি।"
     );
+
+  } catch (error) {
+    showMessage(getErrorMessage(error), "error");
   }
-);
+}
 
 /* =========================================================
-   40. GLOBAL ERROR HANDLING
-========================================================= */
+   21. ACCESSIBILITY SETTINGS
+   ========================================================= */
 
-window.addEventListener("unhandledrejection", event => {
-  console.error("AYNA BOOK async error:", event.reason);
-});
+function initializeAccessibility() {
+  const highContrast = $("highContrast");
+  const textSize = $("textSize");
+  const reducedMotion = $("reducedMotion");
 
-window.addEventListener("error", event => {
-  console.error("AYNA BOOK application error:", event.error);
-});
+  highContrast?.addEventListener("change", (event) => {
+    document.body.classList.toggle(
+      "high-contrast",
+      event.target.checked
+    );
+  });
 
-/* =========================================================
-   41. INITIAL APPLICATION SETUP
-========================================================= */
+  textSize?.addEventListener("change", (event) => {
+    const value = Number(event.target.value);
 
-document.addEventListener("DOMContentLoaded", () => {
-  showPage("feed");
-
-  document.querySelectorAll("button").forEach(button => {
-    if (!button.getAttribute("aria-label") && !button.textContent.trim()) {
-      button.setAttribute("aria-label", "AYNA BOOK action");
+    if (value >= 12 && value <= 28) {
+      document.documentElement.style.fontSize = `${value}px`;
     }
   });
 
-  console.log("AYNA BOOK application initialized.");
-});
+  reducedMotion?.addEventListener("change", (event) => {
+    document.body.classList.toggle(
+      "reduced-motion",
+      event.target.checked
+    );
+  });
+}
 
 /* =========================================================
-   END OF AYNA BOOK APP.JS
-========================================================= */
+   22. KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+function initializeKeyboardAccessibility() {
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      const incomingBox = $("incomingCallBox");
+
+      if (incomingBox && !incomingBox.hidden) {
+        incomingBox.setAttribute("aria-label", "Incoming call");
+      }
+    }
+
+    if (
+      event.key === "Enter" &&
+      event.target?.id === "messageText" &&
+      !event.shiftKey
+    ) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+}
+
+/* =========================================================
+   23. BUTTON EVENT CONNECTIONS
+   ========================================================= */
+
+function connectButton(id, callback) {
+  const element = $(id);
+
+  if (!element) {
+    console.warn(`HTML element not found: ${id}`);
+    return;
+  }
+
+  element.addEventListener("click", (event) => {
+    event.preventDefault();
+    callback();
+  });
+}
+
+function initializeButtons() {
+  connectButton("registerBtn", registerUser);
+  connectButton("loginBtn", loginUser);
+  connectButton("logoutBtn", logoutUser);
+
+  connectButton("createPost", createPost);
+  connectButton("saveProfile", saveProfile);
+
+  connectButton("openChat", startChat);
+  connectButton("sendMessage", sendMessage);
+  connectButton("createGroup", createGroup);
+
+  connectButton("startAudioCall", makeAudioCall);
+  connectButton("startVideoCall", makeVideoCall);
+
+  connectButton("acceptIncomingCall", acceptIncomingCall);
+  connectButton("rejectIncomingCall", rejectIncomingCall);
+
+  connectButton("toggleMic", toggleMicrophone);
+  connectButton("toggleCamera", toggleCamera);
+  connectButton("switchCamera", switchCamera);
+  connectButton("endCall", endCurrentCall);
+
+  connectButton("loadMedia", loadMedia);
+  connectButton("askAI", askAI);
+
+  $("feedList")?.addEventListener(
+    "click",
+    handleFeedAction
+  );
+}
+
+/* =========================================================
+   24. BROWSER ONLINE / OFFLINE
+   ========================================================= */
+
+function initializeNetworkStatus() {
+  function updateNetwork() {
+    const online = navigator.onLine;
+
+    setText(
+      "connectionStatus",
+      online ? "Internet Online" : "Internet Offline"
+    );
+
+    document.body.classList.toggle("network-offline", !online);
+  }
+
+  window.addEventListener("online", updateNetwork);
+  window.addEventListener("offline", updateNetwork);
+
+  updateNetwork();
+}
+
+/* =========================================================
+   25. APPLICATION STARTUP
+   ========================================================= */
+
+function initializeAppUI() {
+  monitorFirebaseConnection();
+  initializeNavigation();
+  initializeButtons();
+  initializeAccessibility();
+  initializeKeyboardAccessibility();
+  initializeNetworkStatus();
+
+  updateAuthScreen(false);
+
+  console.info(
+    `${CONFIG.APP_NAME} application initialized.`
+  );
+}
+
+initializeAppUI();
+
+/* =========================================================
+   26. OPTIONAL DEBUG INTERFACE
+   ========================================================= */
+
+window.AYNA_BOOK = Object.freeze({
+  getCurrentUser: () => currentUser,
+  getCurrentChat: () => currentChatId,
+
+  showPage,
+
+  reloadFeed: loadFeed,
+  reloadProfile: loadProfile,
+
+  getFirebaseStatus: () => ({
+    online: navigator.onLine,
+    authenticated: Boolean(currentUser)
+  })
+});
