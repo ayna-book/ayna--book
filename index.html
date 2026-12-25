@@ -1,202 +1,1230 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080808">
-<meta name="description" content="AYNA BOOK — accessible social community">
-<title>AYNA BOOK</title>
-<style>
-:root{color-scheme:dark;--bg:#08090d;--panel:#141720;--panel2:#202634;--text:#fff;--muted:#c5cada;--gold:#e4c15a;--line:#6c5927;--focus:#fff19a;--green:#fff;--danger:#ff7777;--font-scale:1}
-*{box-sizing:border-box}
-html{font-size:calc(16px * var(--font-scale));scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;line-height:1.55;padding-bottom:84px}
-body[data-theme="light"]{color-scheme:light;--bg:#f4f5f8;--panel:#fff;--panel2:#edf0f5;--text:#171923;--muted:#4b5261;--line:#a88b3c;--focus:#403000}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;touch-action:manipulation}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.skip-link{position:absolute;left:8px;top:-100px;background:var(--gold);color:#111;padding:10px;z-index:100}
-.skip-link:focus{top:8px}
-.topbar{height:78px;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#08090df2;border-bottom:1px solid var(--line);box-shadow:0 8px 24px #0008}
-body[data-theme="light"] .topbar{background:#fffffff2}
-.menu-trigger{width:50px;height:50px;flex:0 0 50px;border:1px solid #d6c27e;border-radius:12px;background:linear-gradient(145deg,#333,#101010);color:#fff;font-size:27px;display:grid;place-items:center}
-.brand{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;font-weight:1000;font-size:clamp(25px,7.5vw,48px);letter-spacing:clamp(.5px,1vw,2px);line-height:1;color:#fff;transform:perspective(420px) rotateX(13deg) translateY(-2px);text-shadow:0 1px #fff,0 3px #ddd,0 5px #999,0 8px #555,0 12px #222,0 17px 18px #000}
-.led-wrap{width:16px;flex:0 0 16px;display:grid;place-items:center}
-.firebase-led{width:7px;height:7px;border-radius:50%;background:#555;box-shadow:0 0 3px #888;position:relative}
-.firebase-led::after{content:"";position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#e8f7ff66 28%,transparent 72%);opacity:0;animation:hawkGlow 30s infinite}
-@keyframes hawkGlow{0%,91%,100%{opacity:0;transform:scale(.65)}94%,97%{opacity:1;transform:scale(1.25)}}
-.firebase-led.online{background:#fff;box-shadow:0 0 5px #fff,0 0 12px #dff7ff}
-.firebase-led.offline{background:#ff5252;box-shadow:0 0 8px #f44}
-.connection{position:absolute;left:12px;bottom:0;font-size:10px;color:var(--muted)}
-.wrap{max-width:960px;margin:auto;padding:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 14px;box-shadow:0 8px 22px #0004}
-h1,h2,h3{line-height:1.25}h2{font-size:1.25rem;color:var(--gold);margin:0 0 12px}
-p{margin:.5rem 0}
-.field{width:100%;padding:12px;margin:5px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);min-height:48px}
-textarea.field{min-height:100px;resize:vertical}
-.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
-.row>.field{flex:1 1 190px}
-.action{width:50px;height:50px;min-width:50px;border:1px solid #d9c47c;border-radius:11px;background:linear-gradient(145deg,#fff0b3,#c49a31 55%,#6d4d10);color:#111;font-weight:800;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 4px 0 #49370c,0 7px 12px #0005}
-.action span{font-size:9px;margin-top:2px}
-.action:active{transform:translateY(2px);box-shadow:0 2px 0 #49370c}
-.action:disabled{opacity:.5;cursor:not-allowed}
-.page{display:none}.page.active{display:block}
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:25;display:flex;gap:6px;overflow-x:auto;padding:8px;background:#08090df5;border-top:1px solid var(--line)}
-body[data-theme="light"] .bottom{background:#fffffff5}
-.bottom .action{flex:0 0 50px}
-.drawer-back{display:none;position:fixed;inset:0;background:#000b;z-index:40}
-.drawer-back.open{display:block}
-.drawer{position:fixed;top:0;bottom:0;left:0;width:min(360px,90vw);z-index:41;overflow:auto;padding:15px;background:var(--panel);border-right:1px solid var(--gold);transform:translateX(-105%);transition:transform .2s}
-.drawer.open{transform:translateX(0)}
-.menu-item{width:100%;min-height:50px;margin:5px 0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);text-align:left}
-.status{padding:10px;border-radius:9px;background:var(--panel2);font-size:.9rem;margin:8px 0;overflow-wrap:anywhere}
-.muted{color:var(--muted);font-size:.9rem}
-.post,.list-item{padding:12px 0;border-bottom:1px solid #8885}
-.post:last-child,.list-item:last-child{border:0}
-.post-media{display:block;max-width:100%;max-height:420px;margin:10px auto;border-radius:10px;background:#000}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.actions button{width:50px;height:50px}
-.hide{display:none!important}
-.access-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.access-grid button{min-height:50px}
-:target{scroll-margin-top:90px}
-@media(max-width:390px){.topbar{gap:6px;padding:7px}.brand{font-size:clamp(22px,7vw,29px);letter-spacing:.2px}.wrap{padding:9px}.panel{padding:12px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#242526">
+  <meta name="description" content="AYNA BOOK — একটি আধুনিক সামাজিক যোগাযোগমাধ্যম">
+  <title>AYNA BOOK</title>
+
+  <style>
+    :root {
+      --bg: #242526;
+      --surface: #303133;
+      --surface-2: #3a3b3c;
+      --text: #f5f6f7;
+      --muted: #b0b3b8;
+      --blue: #0866ff;
+      --green: #20df70;
+      --red: #e53950;
+      --border: #454649;
+      --nav-height: 76px;
+      --font-scale: 1;
+      --radius: 16px;
+      --button-size: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface-2: #e4e6eb;
+      --text: #17191c;
+      --muted: #606770;
+      --border: #d8dade;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+      cursor: pointer;
+      border: 0;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #65a5ff;
+      outline-offset: 3px;
+    }
+
+    .topbar {
+      height: 76px;
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr) 60px 60px;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .icon-btn {
+      width: var(--button-size);
+      height: var(--button-size);
+      min-width: var(--button-size);
+      min-height: var(--button-size);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      font-size: 28px;
+      position: relative;
+    }
+
+    .icon-btn:hover,
+    .nav-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 0;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-name {
+      font-size: clamp(22px, 5.5vw, 34px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      color: #fff;
+      text-shadow:
+        0 2px 1px #777,
+        0 4px 7px #000,
+        0 0 12px rgba(255,255,255,.25);
+    }
+
+    .firebase-led {
+      width: 1px;
+      height: 1px;
+      min-width: 1px;
+      min-height: 1px;
+      border-radius: 50%;
+      background: #777;
+      box-shadow: 0 0 0 1px #777;
+      animation: ledPulse 5s infinite;
+    }
+
+    .firebase-led.online {
+      background: var(--green);
+      box-shadow:
+        0 0 3px 1px var(--green),
+        0 0 8px 2px rgba(32,223,112,.8);
+    }
+
+    .firebase-led.offline {
+      background: var(--red);
+      box-shadow: 0 0 6px 2px rgba(229,57,80,.8);
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: .35; }
+      50% { opacity: 1; }
+    }
+
+    .search-btn {
+      font-size: 25px;
+    }
+
+    .notification-dot {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--red);
+      top: 10px;
+      right: 10px;
+      border: 1px solid var(--bg);
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      min-height: calc(100vh - 150px);
+      margin: 0 auto;
+      padding: 12px 14px 100px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .page-title {
+      font-size: 25px;
+      font-weight: 800;
+      margin: 12px 0 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,.035);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 18px 0 12px;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .danger-btn {
+      min-height: 50px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .danger-btn {
+      background: #9f2638;
+      color: white;
+    }
+
+    .round-action {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 23px;
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      color: var(--text);
+      margin: 7px 0;
+    }
+
+    textarea.form-control {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .space-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Feed composer */
+
+    .composer {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .composer-input {
+      flex: 1;
+      min-height: 52px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 14px 18px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .composer-actions {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .composer-actions button {
+      min-height: 48px;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .composer-actions button:hover {
+      background: var(--surface-2);
+    }
+
+    .post {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 15px;
+      margin: 14px 0;
+    }
+
+    .post-media {
+      width: 100%;
+      max-height: 650px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin-top: 10px;
+      background: #111;
+    }
+
+    .post-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      padding-top: 8px;
+    }
+
+    .post-actions button {
+      min-height: 50px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .post-actions button:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* Profile */
+
+    .cover-photo {
+      width: 100%;
+      height: 210px;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg,#263b4d,#536c77,#17222c);
+      object-fit: cover;
+    }
+
+    .profile-avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -65px;
+      position: relative;
+    }
+
+    .profile-avatar {
+      width: 132px;
+      height: 132px;
+      border: 5px solid var(--bg);
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .profile-name {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      margin: 12px 0 5px;
+    }
+
+    .profile-count {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .profile-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .profile-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin: 18px 0;
+    }
+
+    .profile-tabs button {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 24px;
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+
+    /* Friends */
+
+    .friend-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .friend-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .friend-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .friend-actions button {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    /* Chat */
+
+    .chat-window {
+      min-height: 300px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .message-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .message-input-row input {
+      flex: 1;
+    }
+
+    /* Media */
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 8px;
+    }
+
+    .media-tile {
+      min-height: 130px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    video, audio {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* Drawer */
+
+    .drawer-back {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0,0,0,.65);
+    }
+
+    .drawer-back.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      z-index: 100;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(330px,88vw);
+      padding: 18px;
+      background: var(--surface);
+      transform: translateX(-105%);
+      transition: transform .25s ease;
+      overflow-y: auto;
+      box-shadow: 5px 0 25px rgba(0,0,0,.35);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .drawer-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 56px;
+      padding: 8px 12px;
+      margin: 4px 0;
+      text-align: left;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .drawer-link:hover {
+      background: var(--surface-2);
+    }
+
+    .drawer-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    /* Bottom navigation */
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 60;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: var(--nav-height);
+      display: grid;
+      grid-template-columns: repeat(6,1fr);
+      align-items: center;
+      padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      width: 60px;
+      height: 60px;
+      max-width: 100%;
+      margin: auto;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 25px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+    }
+
+    .nav-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      min-width: 21px;
+      height: 21px;
+      padding: 2px 5px;
+      border-radius: 20px;
+      background: var(--red);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-text {
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 12px;
+    }
+
+    @media (min-width: 700px) {
+      .topbar {
+        padding-left: max(18px,calc((100vw - 900px)/2));
+        padding-right: max(18px,calc((100vw - 900px)/2));
+      }
+
+      .page {
+        padding-top: 22px;
+      }
+
+      .bottom-nav {
+        left: 50%;
+        right: auto;
+        width: min(100%,900px);
+        transform: translateX(-50%);
+        border-radius: 16px 16px 0 0;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .topbar {
+        grid-template-columns: 52px minmax(0,1fr) 52px 52px;
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+
+      .icon-btn {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        min-height: 52px;
+      }
+
+      .brand-name {
+        font-size: 21px;
+      }
+
+      .post-actions {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .bottom-nav {
+        grid-template-columns: repeat(6,minmax(0,1fr));
+      }
+
+      .nav-btn {
+        width: 52px;
+        height: 56px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body data-theme="dark">
-<a class="skip-link" href="#mainContent">মূল কনটেন্টে যান</a>
-<header class="topbar">
-  <button class="menu-trigger" id="menuBtn" aria-label="মেনু খুলুন" aria-controls="drawer" aria-expanded="false">☰</button>
-  <div class="brand" id="brandHome" role="link" tabindex="0" aria-label="AYNA BOOK হোম">AYNA BOOK</div>
-  <div class="led-wrap"><span class="firebase-led" id="firebaseLed"></span></div>
-  <span class="connection" id="connectionText" role="status" aria-live="polite">সংযোগ পরীক্ষা হচ্ছে</span>
-</header>
 
-<div class="drawer-back" id="drawerBack"></div>
-<aside class="drawer" id="drawer" aria-label="প্রধান মেনু" aria-hidden="true">
-  <div class="row" style="justify-content:space-between"><h2>AYNA BOOK MENU</h2><button class="action" id="closeMenu" aria-label="মেনু বন্ধ করুন">✕<span>CLOSE</span></button></div>
-  <div class="status" id="drawerConnection" aria-live="polite">Firebase: connecting</div>
-  <button class="menu-item" data-page="feed">🏠 হোম ও পোস্ট</button>
-  <button class="menu-item" data-page="profile">👤 প্রোফাইল</button>
-  <button class="menu-item" data-page="friends">👥 বন্ধু ও গ্রুপ</button>
-  <button class="menu-item" data-page="chat">💬 বার্তা</button>
-  <button class="menu-item" data-page="media">▶ ছবি, ভিডিও ও অডিও</button>
-  <button class="menu-item" data-page="ai">✦ AI সহকারী</button>
-  <button class="menu-item" data-page="notifications">🔔 নোটিফিকেশন</button>
-  <button class="menu-item" data-page="settings">⚙ সেটিংস ও প্রবেশ</button>
-</aside>
+  <!-- HEADER -->
+  <header class="topbar">
+    <button
+      class="icon-btn"
+      id="menuBtn"
+      type="button"
+      aria-label="মূল মেনু খুলুন"
+      aria-expanded="false"
+      aria-controls="drawer">
+      ☰
+    </button>
 
-<main class="wrap" id="mainContent" tabindex="-1">
-<section class="page active" id="page-feed" aria-labelledby="feedHeading">
- <div class="panel">
-  <h2 id="feedHeading">আপনার পোস্ট</h2>
-  <label for="postText">পোস্টের লেখা</label>
-  <textarea class="field" id="postText" placeholder="আপনার কথা লিখুন…"></textarea>
-  <label for="postImage">ছবির HTTPS URL (ঐচ্ছিক)</label><input class="field" id="postImage" type="url" inputmode="url" placeholder="https://example.com/photo.jpg">
-  <label for="postVideo">ভিডিওর HTTPS URL (ঐচ্ছিক)</label><input class="field" id="postVideo" type="url" inputmode="url" placeholder="https://example.com/video.mp4">
-  <p class="muted">Spark Free পরিকল্পনায় Firebase Storage আপলোড নেই। এখানে আগে থেকে অনলাইনে থাকা মিডিয়ার লিংক ব্যবহার করুন।</p>
-  <div class="row">
-   <button class="action" id="aiWrite" aria-label="AI দিয়ে পোস্ট লিখুন">✦<span>AI WRITE</span></button>
-   <button class="action" id="publishPost" aria-label="পোস্ট প্রকাশ করুন">＋<span>PUBLISH</span></button>
-   <button class="action" id="clearPost" aria-label="পোস্টের লেখা মুছুন">⌫<span>CLEAR</span></button>
-   <button class="action" id="readPost" aria-label="পোস্টের লেখা পড়ে শোনান">🔊<span>READ</span></button>
-  </div>
-  <div class="status" id="postStatus" role="status" aria-live="polite"></div>
- </div>
- <div class="panel"><h2>সাম্প্রতিক পোস্ট</h2><div id="feedList" aria-live="polite">পোস্ট লোড হচ্ছে…</div></div>
-</section>
+    <div
+      class="brand"
+      id="brandHome"
+      role="button"
+      tabindex="0"
+      aria-label="AYNA BOOK হোম">
+      <span class="firebase-led offline" id="firebaseLed"
+        role="img" aria-label="Firebase সংযোগ অবস্থা"></span>
+      <span class="brand-name">AYNA BOOK</span>
+    </div>
 
-<section class="page" id="page-profile" aria-labelledby="profileHeading">
- <div class="panel"><h2 id="profileHeading">প্রোফাইল</h2>
-  <label for="profileName">নাম</label><input class="field" id="profileName" autocomplete="name">
-  <label for="profileBio">পরিচিতি</label><textarea class="field" id="profileBio"></textarea>
-  <label for="profilePhoto">প্রোফাইল ছবির HTTPS URL</label><input class="field" id="profilePhoto" type="url" inputmode="url">
-  <button class="action" id="saveProfile" aria-label="প্রোফাইল সংরক্ষণ">✓<span>SAVE</span></button>
-  <div class="status" id="profileStatus" role="status" aria-live="polite"></div>
- </div>
-</section>
+    <button class="icon-btn search-btn"
+      type="button"
+      aria-label="খুঁজুন"
+      id="searchBtn">⌕</button>
 
-<section class="page" id="page-friends" aria-labelledby="friendsHeading">
- <div class="panel"><h2 id="friendsHeading">বন্ধুর অনুরোধ</h2>
-  <label for="friendEmail">বন্ধুর ইমেইল</label><input class="field" id="friendEmail" type="email" autocomplete="email">
-  <button class="action" id="addFriend" aria-label="বন্ধুর অনুরোধ পাঠান">＋<span>ADD</span></button><div id="friendsList" class="status" aria-live="polite"></div>
- </div>
- <div class="panel"><h2>গ্রুপ</h2><label for="groupName">গ্রুপের নাম</label><input class="field" id="groupName">
-  <button class="action" id="createGroup" aria-label="গ্রুপ তৈরি করুন">＋<span>CREATE</span></button><div id="groupsList" class="status" aria-live="polite"></div>
- </div>
-</section>
+    <button class="icon-btn"
+      type="button"
+      aria-label="আরও অপশন"
+      id="moreMenuBtn">⋯</button>
+  </header>
 
-<section class="page" id="page-chat" aria-labelledby="chatHeading">
- <div class="panel"><h2 id="chatHeading">বার্তা</h2>
-  <label for="chatUid">প্রাপকের Firebase UID</label><input class="field" id="chatUid" autocomplete="off">
-  <div id="messagesList" class="status" aria-live="polite">প্রাপক নির্বাচন করুন।</div>
-  <label for="messageText">আপনার বার্তা</label><textarea class="field" id="messageText"></textarea>
-  <button class="action" id="sendMessage" aria-label="বার্তা পাঠান">➤<span>SEND</span></button>
- </div>
-</section>
+  <div class="status-text" id="connectionText"
+    style="text-align:center;margin:0;"></div>
 
-<section class="page" id="page-media" aria-labelledby="mediaHeading">
- <div class="panel"><h2 id="mediaHeading">ছবি, ভিডিও ও অডিও</h2>
-  <label for="mediaTitle">মিডিয়ার নাম</label><input class="field" id="mediaTitle">
-  <label for="mediaUrl">মিডিয়ার সরাসরি HTTPS URL</label><input class="field" id="mediaUrl" type="url" inputmode="url">
-  <div class="row"><button class="action" id="publishMedia" aria-label="মিডিয়া লিংক প্রকাশ করুন">＋<span>PUBLISH</span></button><button class="action" id="playMedia" aria-label="মিডিয়া চালান">▶<span>PLAY</span></button></div>
-  <video id="videoPlayer" controls playsinline preload="metadata" class="post-media hide"><track kind="captions" srclang="bn" label="বাংলা ক্যাপশন"></video>
-  <audio id="audioPlayer" controls preload="none" class="field hide"></audio>
-  <div id="mediaList" aria-live="polite"></div>
- </div>
-</section>
+  <!-- DRAWER BACKDROP -->
+  <div class="drawer-back" id="drawerBack"></div>
 
-<section class="page" id="page-ai" aria-labelledby="aiHeading">
- <div class="panel"><h2 id="aiHeading">AI সহকারী</h2>
-  <p class="muted">নিজস্ব HTTPS AI endpoint ব্যবহার করুন। গোপন API key কখনো এই ওয়েবসাইটের কোডে রাখবেন না।</p>
-  <label for="aiEndpoint">AI endpoint</label><input class="field" id="aiEndpoint" type="url" inputmode="url" placeholder="https://your-server.example/api/ai">
-  <label for="aiPrompt">আপনার নির্দেশনা</label><textarea class="field" id="aiPrompt"></textarea>
-  <button class="action" id="runAI" aria-label="AI চালু করুন">✦<span>RUN AI</span></button>
-  <pre class="status" id="aiOutput" aria-live="polite" style="white-space:pre-wrap"></pre>
- </div>
-</section>
+  <!-- SIDE MENU -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <strong style="font-size:23px;">AYNA BOOK</strong>
+      <button class="icon-btn" id="closeMenu"
+        type="button" aria-label="মেনু বন্ধ করুন">✕</button>
+    </div>
 
-<section class="page" id="page-notifications" aria-labelledby="notificationHeading">
- <div class="panel"><h2 id="notificationHeading">নোটিফিকেশন</h2><div id="notificationList" aria-live="polite">নোটিফিকেশন লোড হচ্ছে…</div></div>
-</section>
+    <div class="card">
+      <strong>সংযোগ অবস্থা</strong>
+      <p class="muted" id="drawerConnection">Firebase যাচাই হচ্ছে…</p>
+    </div>
 
-<section class="page" id="page-settings" aria-labelledby="settingsHeading">
- <div class="panel"><h2 id="settingsHeading">অ্যাক্সেসিবিলিটি ও সেটিংস</h2>
-  <div class="access-grid">
-   <button class="menu-item" id="themeToggle">◐ থিম পরিবর্তন</button>
-   <button class="menu-item" id="fontDown">A− লেখা ছোট</button>
-   <button class="menu-item" id="fontUp">A+ লেখা বড়</button>
-   <button class="menu-item" id="readPage">🔊 পেজ পড়ে শোনান</button>
-   <button class="menu-item" id="stopSpeech">⏹ পড়া বন্ধ</button>
-   <button class="menu-item" id="voiceCommand">🎙 ভয়েস কমান্ড</button>
-  </div>
-  <p class="muted">ভয়েস সুবিধা আপনার ব্রাউজার ও ডিভাইসের Speech Recognition / Speech Synthesis সমর্থনের ওপর নির্ভরশীল। ভয়েস কমান্ড চালু করতে অনুমতি লাগতে পারে।</p>
-  <div class="status" id="accessStatus" role="status" aria-live="polite">অ্যাক্সেসিবিলিটি প্রস্তুত।</div>
-  <button class="action" id="logoutBtn" aria-label="লগআউট">↪<span>LOGOUT</span></button>
-  <div class="status" id="authStatus" role="status" aria-live="polite">আপনি লগইন করেননি।</div>
- </div>
- <div class="panel"><h2>নিবন্ধন / লগইন</h2>
-  <label for="authName">নাম (নিবন্ধনের জন্য)</label><input class="field" id="authName" autocomplete="name">
-  <label for="authEmail">ইমেইল</label><input class="field" id="authEmail" type="email" autocomplete="email">
-  <label for="authPassword">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input class="field" id="authPassword" type="password" minlength="6" autocomplete="current-password">
-  <div class="row"><button class="action" id="registerBtn" aria-label="নিবন্ধন">＋<span>REGISTER</span></button><button class="action" id="loginBtn" aria-label="লগইন">↪<span>LOGIN</span></button><button class="action" id="resetBtn" aria-label="পাসওয়ার্ড রিসেট">✉<span>RESET</span></button></div>
-  <div class="status" id="authMessage" role="status" aria-live="polite"></div>
- </div>
- <div class="panel"><h2>Firebase সংযোগ</h2><div id="serviceStatus" class="status" role="status" aria-live="polite">পরীক্ষা হচ্ছে…</div></div>
-</section>
-</main>
+    <button class="drawer-link" data-page="feed">⌂ হোম / নিউজ ফিড</button>
+    <button class="drawer-link" data-page="profile">👤 প্রোফাইল</button>
+    <button class="drawer-link" data-page="friends">♧ বন্ধু ও গ্রুপ</button>
+    <button class="drawer-link" data-page="chat">✉ বার্তা / চ্যাট</button>
+    <button class="drawer-link" data-page="media">▶ মিডিয়া / রিলস</button>
+    <button class="drawer-link" data-page="ai">✧ AI সহকারী</button>
+    <button class="drawer-link" data-page="notifications">♢ নোটিফিকেশন</button>
+    <button class="drawer-link" data-page="settings">⚙ সেটিংস</button>
 
-<nav class="bottom" aria-label="নিচের প্রধান নেভিগেশন">
- <button class="action" data-page="feed" aria-label="হোম">⌂<span>HOME</span></button>
- <button class="action" data-page="profile" aria-label="প্রোফাইল">●<span>PROFILE</span></button>
- <button class="action" data-page="friends" aria-label="বন্ধু">♧<span>FRIENDS</span></button>
- <button class="action" data-page="chat" aria-label="বার্তা">✉<span>CHAT</span></button>
- <button class="action" data-page="media" aria-label="মিডিয়া">▶<span>MEDIA</span></button>
- <button class="action" data-page="notifications" aria-label="নোটিফিকেশন">♢<span>ALERT</span></button>
- <button class="action" data-page="settings" aria-label="সেটিংস">⚙<span>SET</span></button>
-</nav>
-<script type="module" src="./app.js"></script>
+    <hr class="drawer-divider">
+
+    <p class="muted">AYNA BOOK Accessibility</p>
+    <button class="drawer-link" id="readPage">🔊 পেজ পড়ে শুনুন</button>
+    <button class="drawer-link" id="voiceCommand">🎙 ভয়েস কমান্ড</button>
+    <button class="drawer-link" id="stopSpeech">⏹ ভয়েস বন্ধ করুন</button>
+
+    <hr class="drawer-divider">
+    <button class="drawer-link" id="logoutBtn">↪ লগআউট</button>
+  </aside>
+
+  <main>
+
+    <!-- PAGE 1: FEED -->
+    <section class="page active" id="page-feed">
+      <div class="space-between">
+        <h1 class="page-title">AYNA BOOK</h1>
+        <span class="muted">For you</span>
+      </div>
+
+      <div class="card">
+        <div class="composer">
+          <img class="avatar" id="feedAvatar"
+            src="https://placehold.co/100x100?text=AYNA"
+            alt="আপনার প্রোফাইল ছবি">
+
+          <input class="composer-input"
+            id="postText"
+            type="text"
+            placeholder="আপনার মনের কথা লিখুন…"
+            aria-label="পোস্ট লিখুন">
+        </div>
+
+        <div class="composer-actions">
+          <button type="button"
+            onclick="document.getElementById('postImage').focus()">▧ ছবি</button>
+          <button type="button"
+            onclick="document.getElementById('postVideo').focus()">▶ ভিডিও</button>
+          <button type="button" id="aiWrite">✧ AI লিখুন</button>
+        </div>
+
+        <label for="postImage">ছবির HTTPS URL</label>
+        <input class="form-control" id="postImage"
+          type="url" placeholder="https://example.com/photo.jpg">
+
+        <label for="postVideo">ভিডিওর HTTPS URL</label>
+        <input class="form-control" id="postVideo"
+          type="url" placeholder="https://example.com/video.mp4">
+
+        <div class="row">
+          <button class="primary-btn" id="publishPost" type="button">
+            পোস্ট প্রকাশ করুন
+          </button>
+          <button class="secondary-btn" id="clearPost" type="button">
+            মুছুন
+          </button>
+        </div>
+        <p class="status-text" id="postStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="profile-tabs" aria-label="ফিড বিভাগ">
+        <button type="button">For you</button>
+        <button type="button" data-page="media">Reels</button>
+        <button type="button" data-page="friends">Friends</button>
+        <button type="button" data-page="media">Marketplace</button>
+      </div>
+
+      <div class="space-between">
+        <h2 class="section-title">সাম্প্রতিক পোস্ট</h2>
+        <button class="secondary-btn" id="refreshFeed" type="button">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div id="feedList" aria-live="polite">
+        <div class="empty-state">Firebase থেকে পোস্ট লোড হচ্ছে…</div>
+      </div>
+
+      <button class="secondary-btn" id="readPost" type="button">
+        🔊 পোস্ট পড়ে শুনুন
+      </button>
+    </section>
+
+    <!-- PAGE 2: PROFILE -->
+    <section class="page" id="page-profile">
+      <h1 class="page-title">প্রোফাইল</h1>
+
+      <div class="card">
+        <div class="cover-photo" role="img" aria-label="প্রোফাইল কভার ছবি"></div>
+
+        <div class="profile-avatar-wrap">
+          <img class="profile-avatar"
+            id="profilePreview"
+            src="https://placehold.co/200x200?text=AYNA"
+            alt="প্রোফাইল ছবি">
+        </div>
+
+        <h2 class="profile-name" id="profileDisplayName">AYNA BOOK User</h2>
+        <p class="profile-count">বন্ধু ও অনুসারী</p>
+
+        <div class="profile-buttons">
+          <button class="primary-btn" id="addStory" type="button">
+            ＋ Add to story
+          </button>
+          <button class="secondary-btn" id="editProfile" type="button">
+            ✎ Edit profile
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">প্রোফাইল সম্পাদনা</h3>
+
+        <label for="profileName">আপনার নাম</label>
+        <input class="form-control" id="profileName"
+          type="text" placeholder="আপনার নাম">
+
+        <label for="profileBio">পরিচিতি</label>
+        <textarea class="form-control" id="profileBio"
+          placeholder="আপনার সম্পর্কে লিখুন"></textarea>
+
+        <label for="profilePhoto">প্রোফাইল ছবির HTTPS URL</label>
+        <input class="form-control" id="profilePhoto"
+          type="url" placeholder="https://example.com/profile.jpg">
+
+        <button class="primary-btn" id="saveProfile" type="button">
+          প্রোফাইল সংরক্ষণ
+        </button>
+        <p class="status-text" id="profileStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="profile-tabs">
+        <button type="button">All</button>
+        <button type="button">Photos</button>
+        <button type="button" data-page="media">Reels</button>
+        <button type="button">Memories</button>
+      </div>
+
+      <div class="card">
+        <h3>At a glance</h3>
+        <p class="muted">আপনার পরিচিতি ও প্রোফাইল তথ্য এখানে দেখানো হবে।</p>
+      </div>
+    </section>
+
+    <!-- PAGE 3: FRIENDS -->
+    <section class="page" id="page-friends">
+      <h1 class="page-title">Friends</h1>
+
+      <div class="profile-tabs">
+        <button type="button">বন্ধুরা</button>
+        <button type="button">অনলাইন</button>
+        <button type="button">অনুরোধ</button>
+        <button type="button">Suggestions</button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">বন্ধু খুঁজুন</h2>
+        <input class="form-control" id="friendEmail"
+          type="email" placeholder="বন্ধুর ইমেইল ঠিকানা">
+        <button class="primary-btn" id="addFriend" type="button">
+          বন্ধু অনুরোধ পাঠান
+        </button>
+        <p class="status-text" id="friendStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">আপনার বন্ধুরা</h2>
+        <div id="friendsList" aria-live="polite">
+          <div class="empty-state">বন্ধুদের তালিকা এখানে আসবে।</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">গ্রুপ তৈরি করুন</h2>
+        <input class="form-control" id="groupName"
+          type="text" placeholder="গ্রুপের নাম">
+        <button class="primary-btn" id="createGroup" type="button">
+          ＋ গ্রুপ তৈরি
+        </button>
+        <div id="groupsList"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: CHAT -->
+    <section class="page" id="page-chat">
+      <h1 class="page-title">Messages</h1>
+
+      <div class="card">
+        <label for="chatUid">যার সঙ্গে কথা বলবেন তার User ID</label>
+        <input class="form-control" id="chatUid"
+          type="text" placeholder="বন্ধুর User ID">
+
+        <div class="chat-window" id="messagesList"
+          aria-live="polite">
+          <div class="empty-state">চ্যাট শুরু করতে User ID দিন।</div>
+        </div>
+
+        <div class="message-input-row">
+          <input class="form-control" id="messageText"
+            type="text" placeholder="বার্তা লিখুন…">
+          <button class="primary-btn" id="sendMessage"
+            type="button" aria-label="বার্তা পাঠান">➤</button>
+        </div>
+
+        <p class="status-text" id="chatStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- PAGE 5: MEDIA / REELS / MARKETPLACE -->
+    <section class="page" id="page-media">
+      <h1 class="page-title">Media & Reels</h1>
+
+      <div class="profile-tabs">
+        <button type="button">Reels</button>
+        <button type="button">Photos</button>
+        <button type="button">Videos</button>
+        <button type="button">Marketplace</button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">মিডিয়া প্রকাশ করুন</h2>
+
+        <label for="mediaTitle">মিডিয়ার নাম</label>
+        <input class="form-control" id="mediaTitle"
+          type="text" placeholder="মিডিয়ার শিরোনাম">
+
+        <label for="mediaUrl">মিডিয়ার HTTPS URL</label>
+        <input class="form-control" id="mediaUrl"
+          type="url" placeholder="https://example.com/media.mp4">
+
+        <button class="primary-btn" id="publishMedia" type="button">
+          মিডিয়া প্রকাশ করুন
+        </button>
+        <button class="secondary-btn" id="playMedia" type="button">
+          ▶ চালান
+        </button>
+
+        <p class="status-text" id="mediaStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">ভিডিও প্লেয়ার</h2>
+        <video id="videoPlayer"
+          class="hide"
+          controls
+          playsinline
+          preload="metadata">
+          আপনার ব্রাউজার ভিডিও চালাতে পারছে না।
+        </video>
+
+        <audio id="audioPlayer"
+          class="hide"
+          controls
+          preload="metadata">
+          আপনার ব্রাউজার অডিও চালাতে পারছে না।
+        </audio>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">প্রকাশিত মিডিয়া</h2>
+        <div id="mediaList" aria-live="polite">
+          <div class="empty-state">মিডিয়া লোড হচ্ছে…</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Marketplace</h2>
+        <p class="muted">
+          পণ্য, ছবি, মূল্য ও বিক্রেতার তথ্য দেখানোর জন্য Marketplace মডিউল
+          পরবর্তী JavaScript অংশে সংযুক্ত করতে হবে।
+        </p>
+      </div>
+    </section>
+
+    <!-- PAGE 6: AI -->
+    <section class="page" id="page-ai">
+      <h1 class="page-title">AYNA AI Assistant</h1>
+
+      <div class="card">
+        <h2 class="section-title">AI সহকারী</h2>
+        <p class="muted">
+          লেখা, অনুবাদ, পোস্টের খসড়া, প্রশ্নের উত্তর ও সহায়ক নির্দেশনা।
+        </p>
+
+        <label for="aiEndpoint">AI Backend HTTPS Endpoint</label>
+        <input class="form-control" id="aiEndpoint"
+          type="url" placeholder="https://your-secure-server.com/api/ai">
+
+        <label for="aiPrompt">আপনার প্রশ্ন বা নির্দেশনা</label>
+        <textarea class="form-control" id="aiPrompt"
+          placeholder="AI-কে কী করতে বলবেন লিখুন…"></textarea>
+
+        <button class="primary-btn" id="runAI" type="button">
+          ✧ AI চালু করুন
+        </button>
+
+        <div class="card" style="margin-top:14px;">
+          <strong>AI উত্তর</strong>
+          <p id="aiOutput" aria-live="polite">
+            আপনার AI উত্তর এখানে দেখানো হবে।
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: NOTIFICATIONS -->
+    <section class="page" id="page-notifications">
+      <h1 class="page-title">Notifications</h1>
+
+      <div class="card">
+        <h2 class="section-title">নতুন নোটিফিকেশন</h2>
+        <div id="notificationList" aria-live="polite">
+          <div class="empty-state">নোটিফিকেশন লোড হচ্ছে…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 8: SETTINGS -->
+    <section class="page" id="page-settings">
+      <h1 class="page-title">Settings & Account</h1>
+
+      <div class="card">
+        <h2 class="section-title">অ্যাকাউন্ট</h2>
+
+        <p id="authStatus" class="muted">আপনি লগইন করেননি।</p>
+
+        <label for="authName">আপনার নাম</label>
+        <input class="form-control" id="authName"
+          type="text" autocomplete="name" placeholder="পূর্ণ নাম">
+
+        <label for="authEmail">ইমেইল</label>
+        <input class="form-control" id="authEmail"
+          type="email" autocomplete="email" placeholder="name@example.com">
+
+        <label for="authPassword">পাসওয়ার্ড</label>
+        <input class="form-control" id="authPassword"
+          type="password" autocomplete="current-password"
+          placeholder="কমপক্ষে ৬ অক্ষর">
+
+        <div class="row">
+          <button class="primary-btn" id="registerBtn" type="button">
+            নিবন্ধন
+          </button>
+          <button class="secondary-btn" id="loginBtn" type="button">
+            লগইন
+          </button>
+        </div>
+
+        <div class="row" style="margin-top:8px;">
+          <button class="secondary-btn" id="resetBtn" type="button">
+            পাসওয়ার্ড রিসেট
+          </button>
+          <button class="danger-btn" id="logoutBtn" type="button">
+            লগআউট
+          </button>
+        </div>
+
+        <p class="status-text" id="authMessage" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Display Settings</h2>
+
+        <div class="row">
+          <button class="secondary-btn" id="themeToggle" type="button">
+            ☾ Light / Dark
+          </button>
+          <button class="secondary-btn" id="fontUp" type="button">
+            A＋
+          </button>
+          <button class="secondary-btn" id="fontDown" type="button">
+            A－
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Accessibility</h2>
+
+        <div class="row">
+          <button class="secondary-btn" id="readPage" type="button">
+            🔊 পড়ে শুনুন
+          </button>
+          <button class="secondary-btn" id="stopSpeech" type="button">
+            ⏹ বন্ধ
+          </button>
+          <button class="secondary-btn" id="voiceCommand" type="button">
+            🎙 ভয়েস
+          </button>
+        </div>
+
+        <p class="status-text" id="accessStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Firebase Service</h2>
+        <p id="serviceStatus" class="muted">
+          Firebase সংযোগ যাচাই করা হচ্ছে…
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">AYNA BOOK সম্পর্কে</h2>
+        <p class="muted">
+          AYNA BOOK একটি সামাজিক যোগাযোগমাধ্যম প্রকল্প।
+          ব্যবহারকারীর তথ্যের নিরাপত্তা, গোপনীয়তা এবং প্রবেশগম্যতা
+          উন্নত করার লক্ষ্য নিয়ে এটি তৈরি করা হচ্ছে।
+        </p>
+        <p class="muted">Version 1.0</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
+
+    <button class="nav-btn active"
+      data-page="feed"
+      type="button"
+      aria-label="হোম"
+      aria-current="page">
+      <span aria-hidden="true">⌂</span>
+      <span class="nav-label">Home</span>
+    </button>
+
+    <button class="nav-btn"
+      data-page="media"
+      type="button"
+      aria-label="রিলস ও মিডিয়া">
+      <span aria-hidden="true">▣</span>
+      <span class="nav-label">Reels</span>
+    </button>
+
+    <button class="nav-btn"
+      data-page="friends"
+      type="button"
+      aria-label="বন্ধুরা">
+      <span aria-hidden="true">♧</span>
+      <span class="nav-label">Friends</span>
+    </button>
+
+    <button class="nav-btn"
+      data-page="media"
+      type="button"
+      aria-label="Marketplace">
+      <span aria-hidden="true">▤</span>
+      <span class="nav-label">Marketplace</span>
+    </button>
+
+    <button class="nav-btn"
+      data-page="notifications"
+      type="button"
+      aria-label="নোটিফিকেশন">
+      <span aria-hidden="true">♧</span>
+      <span class="badge-count hide" id="notificationCount">0</span>
+      <span class="nav-label">Notifications</span>
+    </button>
+
+    <button class="nav-btn"
+      data-page="profile"
+      type="button"
+      aria-label="প্রোফাইল">
+      <span aria-hidden="true">👤</span>
+      <span class="nav-label">Profile</span>
+    </button>
+
+  </nav>
+
+  <!-- Firebase app logic -->
+  <script type="module" src="./app.js"></script>
+
 </body>
 </html>
