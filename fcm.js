@@ -1,57 +1,55 @@
 
-/* =========================================
-   AYNA BOOK - FCM CLIENT
-   File: fcm.js
-========================================= */
+/* =========================================================
+   AYNA BOOK - FIREBASE CLOUD MESSAGING
+   Foreground Push Notification
+========================================================= */
+
+import { getApp } from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
   getMessaging,
   getToken,
   onMessage,
   deleteToken
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js";
+} from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js";
 
-import {
-  getAuth
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getAuth } from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
   getDatabase,
   ref,
   set,
   remove
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+} from
+  "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-/*
-  IMPORTANT:
-  app.js-এ Firebase initializeApp() একবার চালু থাকতে হবে।
-*/
 
-import { getApp } from
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+/* =========================================================
+   1. CONFIGURATION
+========================================================= */
 
 const app = getApp();
 const auth = getAuth(app);
 const db = getDatabase(app);
-const messaging = getMessaging(app);
 
-/*
-  Firebase Console:
-  Project settings > Cloud Messaging
-  Web Push certificates > Generate key pair
+const VAPID_KEY =
+  "YOUR_FIREBASE_WEB_PUSH_VAPID_PUBLIC_KEY";
 
-  নিচে পাওয়া Public VAPID Key বসাবেন।
-*/
+const SW_PATH = "/firebase-messaging-sw.js";
+const SW_SCOPE = "/";
 
-const VAPID_KEY = "YOUR_FIREBASE_WEB_PUSH_VAPID_PUBLIC_KEY";
-
-let serviceWorkerRegistration = null;
-let foregroundMessageUnsubscribe = null;
+let messaging = null;
 let currentToken = null;
+let currentTokenPath = null;
+let unsubscribeMessage = null;
 
-/* =========================================
-   HASH TOKEN FOR DATABASE KEY
-========================================= */
+
+/* =========================================================
+   2. TOKEN HASH
+========================================================= */
 
 async function hashToken(token) {
   const data = new TextEncoder().encode(token);
@@ -66,67 +64,30 @@ async function hashToken(token) {
     .join("");
 }
 
-/* =========================================
-   SERVICE WORKER REGISTRATION
-========================================= */
 
-export async function registerAYNAServiceWorker() {
+/* =========================================================
+   3. SERVICE WORKER REGISTRATION
+========================================================= */
+
+async function registerMessagingWorker() {
   if (!("serviceWorker" in navigator)) {
-    throw new Error("এই ব্রাউজারে Service Worker নেই");
+    throw new Error("Service Worker সমর্থিত নয়।");
   }
 
-  if (!window.isSecureContext) {
-    throw new Error("HTTPS সংযোগ প্রয়োজন");
-  }
-
-  serviceWorkerRegistration =
-    await navigator.serviceWorker.register(
-      "/firebase-messaging-sw.js",
-      {
-        scope: "/"
-      }
-    );
-
-  await navigator.serviceWorker.ready;
-
-  console.log("AYNA BOOK Service Worker registered");
-
-  return serviceWorkerRegistration;
+  return await navigator.serviceWorker.register(
+    SW_PATH,
+    {
+      scope: SW_SCOPE
+    }
+  );
 }
 
-/* =========================================
-   REQUEST NOTIFICATION PERMISSION
-========================================= */
 
-export async function requestAYNANotificationPermission() {
-  if (!("Notification" in window)) {
-    throw new Error("Notification API সমর্থিত নয়");
-  }
+/* =========================================================
+   4. SAVE TOKEN
+========================================================= */
 
-  if (Notification.permission === "denied") {
-    throw new Error(
-      "Browser settings থেকে Notification অনুমতি চালু করুন"
-    );
-  }
-
-  if (Notification.permission === "granted") {
-    return true;
-  }
-
-  const permission = await Notification.requestPermission();
-
-  if (permission !== "granted") {
-    return false;
-  }
-
-  return true;
-}
-
-/* =========================================
-   SAVE TOKEN TO FIREBASE
-========================================= */
-
-async function saveTokenToDatabase(uid, token) {
+async function saveToken(token, uid) {
   const tokenHash = await hashToken(token);
 
   const tokenRef = ref(
@@ -138,39 +99,56 @@ async function saveTokenToDatabase(uid, token) {
     token,
     platform: "web",
     updatedAt: Date.now(),
-    userAgent: navigator.userAgent
+    userAgent: navigator.userAgent.slice(0, 500)
   });
+
+  currentToken = token;
+
+  currentTokenPath = `fcmTokens/${uid}/${tokenHash}`;
 
   return tokenHash;
 }
 
-/* =========================================
-   INITIALIZE FCM
-========================================= */
+
+/* =========================================================
+   5. INITIALIZE FCM
+========================================================= */
 
 export async function initializeAYNAFCM() {
   const user = auth.currentUser;
 
   if (!user) {
-    throw new Error("প্রথমে লগইন করুন");
+    throw new Error("প্রথমে লগইন করুন।");
   }
 
-  if (
-    !VAPID_KEY ||
-    VAPID_KEY.includes("YOUR_FIREBASE")
-  ) {
-    throw new Error("Firebase VAPID Public Key বসানো হয়নি");
+  if (!("Notification" in window)) {
+    throw new Error("এই ব্রাউজারে Notification নেই।");
   }
 
-  const granted =
-    await requestAYNANotificationPermission();
-
-  if (!granted) {
-    throw new Error("Notification permission পাওয়া যায়নি");
+  if (!("serviceWorker" in navigator)) {
+    throw new Error("Service Worker সমর্থিত নয়।");
   }
 
-  const registration =
-    await registerAYNAServiceWorker();
+  if (!VAPID_KEY ||
+      VAPID_KEY.includes("YOUR_FIREBASE")) {
+    throw new Error("Firebase Web Push VAPID Key বসান।");
+  }
+
+  if (!crypto?.subtle) {
+    throw new Error("নিরাপদ HTTPS সংযোগ প্রয়োজন।");
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if (permission !== "granted") {
+    throw new Error("Notification অনুমতি দেওয়া হয়নি।");
+  }
+
+  const registration = await registerMessagingWorker();
+
+  await navigator.serviceWorker.ready;
+
+  messaging = getMessaging(app);
 
   const token = await getToken(messaging, {
     vapidKey: VAPID_KEY,
@@ -178,36 +156,49 @@ export async function initializeAYNAFCM() {
   });
 
   if (!token) {
-    throw new Error("FCM token পাওয়া যায়নি");
+    throw new Error("FCM Token পাওয়া যায়নি।");
   }
 
-  await saveTokenToDatabase(user.uid, token);
+  await saveToken(token, user.uid);
 
-  currentToken = token;
+  startForegroundListener();
 
-  if (foregroundMessageUnsubscribe) {
-    foregroundMessageUnsubscribe();
+  return {
+    success: true,
+    message: "AYNA BOOK নোটিফিকেশন চালু হয়েছে।",
+    tokenSaved: true
+  };
+}
+
+
+/* =========================================================
+   6. FOREGROUND MESSAGE LISTENER
+========================================================= */
+
+function startForegroundListener() {
+  if (!messaging) return;
+
+  if (unsubscribeMessage) {
+    unsubscribeMessage();
+    unsubscribeMessage = null;
   }
 
-  foregroundMessageUnsubscribe = onMessage(
+  unsubscribeMessage = onMessage(
     messaging,
     payload => {
-      console.log("AYNA BOOK foreground message:", payload);
-
       const data = payload.data || {};
 
+      const notification = payload.notification || {};
+
       const title =
-        payload.notification?.title ||
-        "AYNA BOOK Notification";
+        notification.title ||
+        data.title ||
+        "AYNA BOOK";
 
       const body =
-        payload.notification?.body ||
-        "আপনার নতুন একটি নোটিফিকেশন এসেছে";
-
-      /*
-        অ্যাপ খোলা থাকলে ছোট in-app notification।
-        Incoming call-এর মূল dialog incoming-call.js দেখাবে।
-      */
+        notification.body ||
+        data.body ||
+        "আপনার নতুন নোটিফিকেশন এসেছে।";
 
       if (data.type === "incoming_call") {
         window.dispatchEvent(
@@ -216,97 +207,105 @@ export async function initializeAYNAFCM() {
           })
         );
 
+        showInAppNotification(
+          `${data.callerName || "একজন ব্যবহারকারী"} আপনাকে কল করছেন।`
+        );
+
         return;
       }
 
-      showInAppNotification(title, body);
+      showInAppNotification(`${title}: ${body}`);
+
+      window.dispatchEvent(
+        new CustomEvent("ayna:push-message", {
+          detail: payload
+        })
+      );
     }
   );
-
-  console.log("AYNA BOOK FCM initialized");
-
-  return token;
 }
 
-/* =========================================
-   FOREGROUND NOTIFICATION
-========================================= */
 
-function showInAppNotification(title, message) {
-  const container = document.getElementById(
-    "aynaPushNotification"
-  );
+/* =========================================================
+   7. IN-APP NOTIFICATION
+========================================================= */
 
-  if (!container) {
-    console.log(title, message);
-    return;
-  }
+function showInAppNotification(message) {
+  const box = document.getElementById("aynaPushNotification");
 
-  container.textContent = `${title}: ${message}`;
-  container.hidden = false;
+  if (!box) return;
 
-  setTimeout(() => {
-    container.hidden = true;
+  box.hidden = false;
+  box.textContent = message;
+
+  clearTimeout(showInAppNotification.timer);
+
+  showInAppNotification.timer = setTimeout(() => {
+    box.hidden = true;
   }, 6000);
 }
 
-/* =========================================
-   REMOVE CURRENT DEVICE TOKEN
-========================================= */
+
+/* =========================================================
+   8. REMOVE FCM TOKEN
+========================================================= */
 
 export async function removeAYNAFCMToken() {
   const user = auth.currentUser;
 
-  if (!user || !currentToken) {
-    return false;
-  }
-
   try {
-    const tokenHash = await hashToken(currentToken);
+    if (unsubscribeMessage) {
+      unsubscribeMessage();
+      unsubscribeMessage = null;
+    }
 
-    await remove(
-      ref(db, `fcmTokens/${user.uid}/${tokenHash}`)
-    );
+    if (currentTokenPath) {
+      await remove(ref(db, currentTokenPath));
+    }
 
-    await deleteToken(messaging);
+    if (messaging && currentToken) {
+      await deleteToken(messaging);
+    }
 
     currentToken = null;
-
-    if (foregroundMessageUnsubscribe) {
-      foregroundMessageUnsubscribe();
-      foregroundMessageUnsubscribe = null;
-    }
+    currentTokenPath = null;
 
     return true;
 
   } catch (error) {
-    console.error("FCM token removal error:", error);
+    console.error("FCM token removal:", error);
     throw error;
   }
 }
 
-/* =========================================
-   CLEANUP FOREGROUND LISTENER
-========================================= */
+
+/* =========================================================
+   9. STOP LISTENER
+========================================================= */
 
 export function stopAYNAFCMListener() {
-  if (foregroundMessageUnsubscribe) {
-    foregroundMessageUnsubscribe();
-    foregroundMessageUnsubscribe = null;
+  if (unsubscribeMessage) {
+    unsubscribeMessage();
+    unsubscribeMessage = null;
   }
 }
 
-/* =========================================
-   EXPORT STATUS
-========================================= */
+
+/* =========================================================
+   10. GET FCM STATUS
+========================================================= */
 
 export function getAYNAFCMStatus() {
   return {
-    initialized: Boolean(currentToken),
-    permission:
-      "Notification" in window
-        ? Notification.permission
-        : "unsupported",
-    tokenAvailable: Boolean(currentToken)
+    supported: "Notification" in window &&
+      "serviceWorker" in navigator,
+
+    permission: "Notification" in window
+      ? Notification.permission
+      : "unsupported",
+
+    initialized: !!messaging,
+
+    tokenAvailable: !!currentToken
   };
 }
