@@ -1,15 +1,11 @@
 
-/* =========================================================
-   AYNA BOOK - WEBRTC AUDIO / VIDEO CALL
-   Firebase Realtime Database Signaling
-   STUN + TURN Configuration Support
-========================================================= */
+import {
+  getApp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
-import { getApp } from
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
-import { getAuth } from
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+  getAuth
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
   getDatabase,
@@ -17,192 +13,193 @@ import {
   get,
   set,
   update,
-  remove,
   push,
   onValue,
-  onChildAdded
-} from
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+  onChildAdded,
+  remove,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
+import {
+  getTurnIceServers
+} from "./turn-config.js";
 
-/* =========================================================
-   1. FIREBASE
-========================================================= */
+/* =========================================
+   AYNA BOOK WEBRTC CONFIGURATION
+========================================= */
 
 const app = getApp();
 const auth = getAuth(app);
 const db = getDatabase(app);
 
+const PATHS = {
+  calls: "calls",
+  incoming: "incomingCalls",
+  candidates: "callCandidates"
+};
 
-/* =========================================================
-   2. CONFIGURATION
-========================================================= */
+const MEDIA_CONSTRAINTS = {
+  audio: {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true
+  },
 
-const CONFIG = {
-  CALLS_PATH: "calls",
-  INCOMING_PATH: "incomingCalls",
-  CANDIDATES_PATH: "callCandidates",
-
-  TURN_CONFIG_URL:
-    "https://YOUR-AYNA-BOOK-BACKEND/api/turn-credentials",
-
-  DEFAULT_ICE_SERVERS: [
-    {
-      urls: "stun:stun.l.google.com:19302"
-    },
-    {
-      urls: "stun:stun1.l.google.com:19302"
-    }
-  ],
-
-  MEDIA_CONSTRAINTS: {
-    audio: {
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true
-    },
-
-    video: {
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      frameRate: { ideal: 30, max: 30 }
-    }
+  video: {
+    width: { ideal: 1280 },
+    height: { ideal: 720 },
+    frameRate: { ideal: 30, max: 30 },
+    facingMode: "user"
   }
 };
 
+const CONNECTION_TIMEOUT = 45000;
 
-/* =========================================================
-   3. CALL STATE
-========================================================= */
+/* =========================================
+   INTERNAL STATE
+========================================= */
 
 let peerConnection = null;
-
 let localStream = null;
 let remoteStream = null;
 
 let activeCallId = null;
-let activePeerUid = null;
-let activeRole = null;
-let activeVideo = false;
+let activeCallData = null;
 
-let callListener = null;
-let candidateListener = null;
+let callRole = null;
+let callStatus = "idle";
 
-let pendingCandidates = [];
+let callListeners = [];
+let candidateListeners = [];
 
 let remoteDescriptionReady = false;
-let endingCall = false;
+let pendingCandidates = [];
 
-let callGeneration = 0;
+let microphoneEnabled = true;
+let cameraEnabled = true;
 
-const processedCandidates = new Set();
+let connectionTimer = null;
 
+let localVideoElement = null;
+let remoteVideoElement = null;
 
-/* =========================================================
-   4. HELPERS
-========================================================= */
+/* =========================================
+   UTILITY FUNCTIONS
+========================================= */
 
 function currentUser() {
   if (!auth.currentUser) {
-    throw new Error("লগইন করা নেই।");
+    throw new Error("Please login to AYNA BOOK first.");
   }
 
   return auth.currentUser;
 }
 
-function callStatus(message) {
-  const element = document.getElementById("callStatus");
+function safeText(value, maxLength = 100) {
+  return String(value || "").slice(0, maxLength);
+}
 
-  if (element) {
-    element.textContent = message;
+function notifyStatus(message) {
+  window.dispatchEvent(
+    new CustomEvent("ayna:call-status", {
+      detail: {
+        callId: activeCallId,
+        status: callStatus,
+        message
+      }
+    })
+  );
+}
+
+function updateCallState(status, message = "") {
+  callStatus = status;
+  notifyStatus(message);
+}
+
+function setVideoElements(localId = "localVideo", remoteId = "remoteVideo") {
+  localVideoElement = document.getElementById(localId);
+  remoteVideoElement = document.getElementById(remoteId);
+
+  if (localVideoElement) {
+    localVideoElement.autoplay = true;
+    localVideoElement.muted = true;
+    localVideoElement.playsInline = true;
+  }
+
+  if (remoteVideoElement) {
+    remoteVideoElement.autoplay = true;
+    remoteVideoElement.playsInline = true;
   }
 }
 
-function attachVideoElements() {
-  const localVideo = document.getElementById("localVideo");
-  const remoteVideo = document.getElementById("remoteVideo");
-
-  if (localVideo) {
-    localVideo.srcObject = localStream;
-    localVideo.muted = true;
-    localVideo.autoplay = true;
-    localVideo.playsInline = true;
-
-    localVideo.play().catch(() => {});
-  }
-
-  if (remoteVideo) {
-    remoteVideo.srcObject = remoteStream;
-    remoteVideo.autoplay = true;
-    remoteVideo.playsInline = true;
-
-    remoteVideo.play().catch(() => {});
+function attachLocalVideo() {
+  if (localVideoElement && localStream) {
+    localVideoElement.srcObject = localStream;
+    localVideoElement.play().catch(() => {});
   }
 }
 
-function detachVideoElements() {
-  const localVideo = document.getElementById("localVideo");
-  const remoteVideo = document.getElementById("remoteVideo");
-
-  if (localVideo) {
-    localVideo.pause();
-    localVideo.srcObject = null;
-  }
-
-  if (remoteVideo) {
-    remoteVideo.pause();
-    remoteVideo.srcObject = null;
+function attachRemoteVideo() {
+  if (remoteVideoElement && remoteStream) {
+    remoteVideoElement.srcObject = remoteStream;
+    remoteVideoElement.play().catch(() => {});
   }
 }
 
-function closeListeners() {
-  if (callListener) {
-    callListener();
-    callListener = null;
-  }
-
-  if (candidateListener) {
-    candidateListener();
-    candidateListener = null;
+function clearConnectionTimer() {
+  if (connectionTimer) {
+    clearTimeout(connectionTimer);
+    connectionTimer = null;
   }
 }
 
+function startConnectionTimer() {
+  clearConnectionTimer();
 
-/* =========================================================
-   5. ICE SERVER CONFIGURATION
-========================================================= */
+  connectionTimer = setTimeout(async () => {
+    if (
+      peerConnection &&
+      peerConnection.connectionState !== "connected"
+    ) {
+      updateCallState(
+        "failed",
+        "Call connection timed out."
+      );
 
-async function getIceConfiguration() {
-  let iceServers = [...CONFIG.DEFAULT_ICE_SERVERS];
+      await endCall("failed");
+    }
+  }, CONNECTION_TIMEOUT);
+}
+
+/* =========================================
+   ICE CONFIGURATION
+========================================= */
+
+export async function getIceConfiguration() {
+  let iceServers = [];
 
   try {
-    if (
-      CONFIG.TURN_CONFIG_URL &&
-      !CONFIG.TURN_CONFIG_URL.includes("YOUR-AYNA-BOOK")
-    ) {
-      const response = await fetch(CONFIG.TURN_CONFIG_URL, {
-        method: "GET",
-        headers: {
-          Accept: "application/json"
-        },
-        cache: "no-store"
-      });
-
-      if (!response.ok) {
-        throw new Error("TURN credentials unavailable");
-      }
-
-      const data = await response.json();
-
-      if (Array.isArray(data.iceServers) && data.iceServers.length) {
-        iceServers = [
-          ...iceServers,
-          ...data.iceServers
-        ];
-      }
-    }
+    iceServers = await getTurnIceServers();
   } catch (error) {
     console.warn("TURN configuration unavailable:", error);
+  }
+
+  if (!Array.isArray(iceServers)) {
+    iceServers = [];
+  }
+
+  const hasStun = iceServers.some(server => {
+    const urls = Array.isArray(server.urls)
+      ? server.urls
+      : [server.urls];
+
+    return urls.some(url => String(url).startsWith("stun:"));
+  });
+
+  if (!hasStun) {
+    iceServers.push({
+      urls: "stun:stun.l.google.com:19302"
+    });
   }
 
   return {
@@ -213,191 +210,188 @@ async function getIceConfiguration() {
   };
 }
 
+/* =========================================
+   MEDIA ACCESS
+========================================= */
 
-/* =========================================================
-   6. GET MEDIA
-========================================================= */
-
-async function getLocalMedia(videoEnabled) {
+export async function getLocalMedia(videoEnabled = false) {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error(
-      "এই ব্রাউজারে অডিও/ভিডিও সুবিধা পাওয়া যাচ্ছে না। HTTPS ব্যবহার করুন।"
+      "Camera and microphone require HTTPS and browser support."
     );
   }
 
-  const constraints = {
-    audio: CONFIG.MEDIA_CONSTRAINTS.audio,
-    video: videoEnabled
-      ? CONFIG.MEDIA_CONSTRAINTS.video
-      : false
-  };
+  if (localStream) {
+    return localStream;
+  }
 
-  const stream = await navigator.mediaDevices.getUserMedia(
-    constraints
-  );
+  try {
+    const constraints = {
+      audio: MEDIA_CONSTRAINTS.audio,
+      video: videoEnabled
+        ? MEDIA_CONSTRAINTS.video
+        : false
+    };
 
-  localStream = stream;
+    localStream = await navigator.mediaDevices.getUserMedia(
+      constraints
+    );
 
-  remoteStream = new MediaStream();
+    microphoneEnabled = true;
+    cameraEnabled = videoEnabled;
 
-  attachVideoElements();
+    attachLocalVideo();
 
-  return stream;
+    return localStream;
+
+  } catch (error) {
+    console.error("Media access error:", error);
+
+    throw new Error(
+      error.name === "NotAllowedError"
+        ? "Camera or microphone permission was denied."
+        : "Unable to access camera or microphone."
+    );
+  }
 }
 
+/* =========================================
+   PEER CONNECTION
+========================================= */
 
-/* =========================================================
-   7. CREATE PEER CONNECTION
-========================================================= */
-
-async function createPeerConnection(callId, role) {
+async function createPeerConnection() {
   const configuration = await getIceConfiguration();
 
-  const pc = new RTCPeerConnection(configuration);
-
-  peerConnection = pc;
+  peerConnection = new RTCPeerConnection(configuration);
 
   remoteStream = new MediaStream();
 
-  pc.ontrack = event => {
-    const incomingStream = event.streams?.[0];
-
-    if (incomingStream) {
-      incomingStream.getTracks().forEach(track => {
-        if (
-          !remoteStream.getTracks().some(
-            existing => existing.id === track.id
-          )
-        ) {
+  peerConnection.ontrack = event => {
+    if (event.streams && event.streams[0]) {
+      event.streams[0].getTracks().forEach(track => {
+        if (!remoteStream.getTracks().some(t => t.id === track.id)) {
           remoteStream.addTrack(track);
         }
       });
     } else {
-      remoteStream.addTrack(event.track);
+      if (!remoteStream.getTracks().some(t => t.id === event.track.id)) {
+        remoteStream.addTrack(event.track);
+      }
     }
 
-    attachVideoElements();
+    attachRemoteVideo();
+
+    window.dispatchEvent(
+      new CustomEvent("ayna:remote-stream", {
+        detail: { stream: remoteStream }
+      })
+    );
   };
 
-  pc.onconnectionstatechange = () => {
-    const state = pc.connectionState;
-
-    if (state === "connected") {
-      callStatus("কল সংযুক্ত হয়েছে।");
+  peerConnection.onicecandidate = async event => {
+    if (!event.candidate || !activeCallId || !callRole) {
+      return;
     }
-
-    if (state === "connecting") {
-      callStatus("কল সংযোগ তৈরি হচ্ছে...");
-    }
-
-    if (state === "disconnected") {
-      callStatus("সংযোগ বিচ্ছিন্ন হয়েছে। পুনরায় সংযোগের চেষ্টা চলছে...");
-    }
-
-    if (state === "failed") {
-      callStatus("কল সংযোগ ব্যর্থ হয়েছে। TURN সার্ভার পরীক্ষা করুন।");
-    }
-
-    if (state === "closed") {
-      callStatus("কল বন্ধ হয়েছে।");
-    }
-  };
-
-  pc.oniceconnectionstatechange = () => {
-    if (pc.iceConnectionState === "failed") {
-      pc.restartIce();
-    }
-  };
-
-  pc.onicecandidate = async event => {
-    if (!event.candidate) return;
 
     try {
-      const candidateRole = role;
-
       const candidateRef = push(
         ref(
           db,
-          `${CONFIG.CANDIDATES_PATH}/${callId}/${candidateRole}`
+          `${PATHS.candidates}/${activeCallId}/${callRole}`
         )
       );
 
       await set(candidateRef, {
         candidate: JSON.stringify(
           event.candidate.toJSON()
-        )
+        ),
+        createdAt: serverTimestamp()
       });
 
     } catch (error) {
-      console.error("ICE candidate write:", error);
+      console.error("ICE candidate write error:", error);
     }
   };
 
-  return pc;
-}
+  peerConnection.onconnectionstatechange = () => {
+    if (!peerConnection) return;
 
+    const state = peerConnection.connectionState;
 
-/* =========================================================
-   8. ADD LOCAL TRACKS
-========================================================= */
+    if (state === "connected") {
+      clearConnectionTimer();
+      updateCallState("connected", "Call connected.");
+    }
 
-function addLocalTracks(pc) {
-  if (!localStream) {
-    throw new Error("Local media পাওয়া যায়নি।");
+    if (state === "connecting") {
+      updateCallState("connecting", "Connecting call...");
+    }
+
+    if (state === "disconnected") {
+      updateCallState("disconnected", "Connection interrupted.");
+    }
+
+    if (state === "failed") {
+      updateCallState("failed", "Connection failed.");
+    }
+
+    if (state === "closed") {
+      updateCallState("ended", "Call connection closed.");
+    }
+  };
+
+  peerConnection.oniceconnectionstatechange = () => {
+    if (!peerConnection) return;
+
+    const state = peerConnection.iceConnectionState;
+
+    if (state === "failed") {
+      updateCallState(
+        "failed",
+        "ICE connection failed. Check TURN configuration."
+      );
+    }
+  };
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => {
+      peerConnection.addTrack(track, localStream);
+    });
   }
 
-  localStream.getTracks().forEach(track => {
-    pc.addTrack(track, localStream);
-  });
+  startConnectionTimer();
+
+  return peerConnection;
 }
 
+/* =========================================
+   REMOTE ICE CANDIDATES
+========================================= */
 
-/* =========================================================
-   9. CANDIDATE LISTENER
-========================================================= */
+async function addRemoteCandidate(data) {
+  if (!data?.candidate) return;
 
-function listenCandidates(callId, remoteRole) {
-  const candidatesRef = ref(
-    db,
-    `${CONFIG.CANDIDATES_PATH}/${callId}/${remoteRole}`
-  );
+  try {
+    const candidateData = JSON.parse(data.candidate);
 
-  candidateListener = onChildAdded(
-    candidatesRef,
-    async snapshot => {
-      const candidateId = snapshot.key;
+    const candidate = new RTCIceCandidate(candidateData);
 
-      if (processedCandidates.has(candidateId)) return;
-
-      processedCandidates.add(candidateId);
-
-      const data = snapshot.val();
-
-      if (!data?.candidate) return;
-
-      try {
-        const candidate = new RTCIceCandidate(
-          JSON.parse(data.candidate)
-        );
-
-        if (remoteDescriptionReady && peerConnection) {
-          await peerConnection.addIceCandidate(candidate);
-        } else {
-          pendingCandidates.push(candidate);
-        }
-
-      } catch (error) {
-        console.error("ICE candidate error:", error);
-      }
-    },
-    error => {
-      console.error("Candidate listener:", error);
+    if (!peerConnection || !remoteDescriptionReady) {
+      pendingCandidates.push(candidate);
+      return;
     }
-  );
+
+    await peerConnection.addIceCandidate(candidate);
+
+  } catch (error) {
+    console.error("Remote ICE candidate error:", error);
+  }
 }
 
 async function flushPendingCandidates() {
-  if (!peerConnection) return;
+  if (!peerConnection || !remoteDescriptionReady) {
+    return;
+  }
 
   const candidates = [...pendingCandidates];
 
@@ -407,269 +401,251 @@ async function flushPendingCandidates() {
     try {
       await peerConnection.addIceCandidate(candidate);
     } catch (error) {
-      console.warn("Pending ICE candidate:", error);
+      console.warn("Queued ICE candidate error:", error);
     }
   }
 }
 
+function listenToRemoteCandidates(role) {
+  if (!activeCallId) return;
 
-/* =========================================================
-   10. RESET CALL STATE
-========================================================= */
+  const candidateRef = ref(
+    db,
+    `${PATHS.candidates}/${activeCallId}/${role}`
+  );
 
-function resetCallState() {
-  closeListeners();
+  const unsubscribe = onChildAdded(
+    candidateRef,
+    snapshot => {
+      addRemoteCandidate(snapshot.val());
+    }
+  );
 
-  if (peerConnection) {
-    peerConnection.ontrack = null;
-    peerConnection.onicecandidate = null;
-    peerConnection.onconnectionstatechange = null;
-    peerConnection.close();
-    peerConnection = null;
-  }
-
-  if (localStream) {
-    localStream.getTracks().forEach(track => track.stop());
-    localStream = null;
-  }
-
-  if (remoteStream) {
-    remoteStream.getTracks().forEach(track => track.stop());
-    remoteStream = null;
-  }
-
-  detachVideoElements();
-
-  activeCallId = null;
-  activePeerUid = null;
-  activeRole = null;
-  activeVideo = false;
-
-  pendingCandidates = [];
-  processedCandidates.clear();
-
-  remoteDescriptionReady = false;
-  endingCall = false;
+  candidateListeners.push(unsubscribe);
 }
 
+/* =========================================
+   CALL STATUS LISTENER
+========================================= */
 
-/* =========================================================
-   11. START OUTGOING CALL
-========================================================= */
+function listenToCallStatus() {
+  if (!activeCallId) return;
 
-export async function startCall(otherUid, videoEnabled = false) {
+  const callRef = ref(
+    db,
+    `${PATHS.calls}/${activeCallId}`
+  );
+
+  const unsubscribe = onValue(
+    callRef,
+    async snapshot => {
+      if (!snapshot.exists()) {
+        updateCallState("ended", "Call no longer exists.");
+        resetCallState();
+        return;
+      }
+
+      const call = snapshot.val();
+
+      if (
+        call.status === "ended" ||
+        call.status === "rejected" ||
+        call.status === "failed" ||
+        call.status === "cancelled"
+      ) {
+        updateCallState(
+          call.status,
+          "The other user ended the call."
+        );
+
+        resetCallState();
+        return;
+      }
+
+      if (
+        callRole === "caller" &&
+        call.status === "answered" &&
+        call.answer &&
+        peerConnection &&
+        !remoteDescriptionReady
+      ) {
+        try {
+          await peerConnection.setRemoteDescription(
+            new RTCSessionDescription(call.answer)
+          );
+
+          remoteDescriptionReady = true;
+
+          await flushPendingCandidates();
+
+          updateCallState(
+            "connecting",
+            "Answer received. Connecting..."
+          );
+
+        } catch (error) {
+          console.error("Remote answer error:", error);
+        }
+      }
+    }
+  );
+
+  callListeners.push(unsubscribe);
+}
+
+/* =========================================
+   START AUDIO / VIDEO CALL
+========================================= */
+
+export async function startCall(
+  otherUid,
+  videoEnabled = false,
+  callerName = ""
+) {
+  if (!otherUid || typeof otherUid !== "string") {
+    throw new Error("Recipient user ID is required.");
+  }
+
   const user = currentUser();
 
-  if (!otherUid || otherUid === user.uid) {
-    throw new Error("সঠিক প্রাপক UID প্রয়োজন।");
+  if (otherUid === user.uid) {
+    throw new Error("You cannot call yourself.");
   }
 
   if (activeCallId) {
-    throw new Error("আগের কলটি শেষ করুন।");
+    throw new Error("Another call is already active.");
   }
 
-  const generation = ++callGeneration;
-
-  endingCall = false;
+  updateCallState("preparing", "Preparing your call...");
 
   try {
-    callStatus("মাইক্রোফোন ও ক্যামেরা প্রস্তুত হচ্ছে...");
-
     await getLocalMedia(videoEnabled);
 
-    if (generation !== callGeneration) {
-      resetCallState();
-      return;
-    }
+    setVideoElements();
 
-    const callRef = push(ref(db, CONFIG.CALLS_PATH));
+    callRole = "caller";
+
+    const callRef = push(ref(db, PATHS.calls));
 
     activeCallId = callRef.key;
-    activePeerUid = otherUid;
-    activeRole = "caller";
-    activeVideo = videoEnabled;
 
-    const pc = await createPeerConnection(
-      activeCallId,
-      "caller"
+    const name = safeText(
+      callerName || user.displayName || "AYNA BOOK User"
     );
 
-    addLocalTracks(pc);
+    const offerConnection = await createPeerConnection();
 
-    listenCandidates(activeCallId, "callee");
+    const offer = await offerConnection.createOffer();
 
-    const offer = await pc.createOffer();
-
-    await pc.setLocalDescription(offer);
+    await offerConnection.setLocalDescription(offer);
 
     const callData = {
       callerUid: user.uid,
       calleeUid: otherUid,
-      callerName: user.displayName || user.email || "AYNA BOOK User",
+      callerName: name,
       offer: {
-        type: pc.localDescription.type,
-        sdp: pc.localDescription.sdp
+        type: offer.type,
+        sdp: offer.sdp
       },
       status: "ringing",
-      videoEnabled: !!videoEnabled,
-      createdAt: Date.now()
+      videoEnabled: Boolean(videoEnabled),
+      createdAt: serverTimestamp()
     };
+
+    activeCallData = callData;
 
     await set(callRef, callData);
 
     await set(
-      ref(
-        db,
-        `${CONFIG.INCOMING_PATH}/${otherUid}/${activeCallId}`
-      ),
+      ref(db, `${PATHS.incoming}/${otherUid}/${activeCallId}`),
       {
         callerUid: user.uid,
-        callerName: callData.callerName,
-        videoEnabled: !!videoEnabled,
-        createdAt: Date.now()
+        callerName: name,
+        videoEnabled: Boolean(videoEnabled),
+        createdAt: serverTimestamp()
       }
     );
 
-    listenToCallStatus(activeCallId, "caller");
+    listenToRemoteCandidates("callee");
 
-    callStatus("অন্য ব্যবহারকারীর উত্তর অপেক্ষা করছেন...");
+    listenToCallStatus();
 
-    return activeCallId;
+    updateCallState(
+      "ringing",
+      "Calling " + name
+    );
+
+    return {
+      callId: activeCallId,
+      status: callStatus
+    };
 
   } catch (error) {
-    console.error("Start call:", error);
+    console.error("Start call error:", error);
 
-    await resetActiveCallRecord();
-
-    resetCallState();
-
-    callStatus(error.message || "কল শুরু করা যায়নি।");
+    await resetCallState();
 
     throw error;
   }
 }
 
+/* =========================================
+   ACCEPT INCOMING CALL
+========================================= */
 
-/* =========================================================
-   12. LISTEN TO CALL STATUS
-========================================================= */
-
-function listenToCallStatus(callId, role) {
-  const callRef = ref(db, `${CONFIG.CALLS_PATH}/${callId}`);
-
-  callListener = onValue(callRef, async snapshot => {
-    if (!snapshot.exists()) {
-      return;
-    }
-
-    const call = snapshot.val();
-
-    if (
-      call.status === "rejected" ||
-      call.status === "ended" ||
-      call.status === "cancelled" ||
-      call.status === "failed"
-    ) {
-      callStatus(
-        call.status === "rejected"
-          ? "কল প্রত্যাখ্যান করা হয়েছে।"
-          : "কল শেষ হয়েছে।"
-      );
-
-      resetCallState();
-      return;
-    }
-
-    if (
-      role === "caller" &&
-      call.answer &&
-      peerConnection &&
-      !remoteDescriptionReady
-    ) {
-      try {
-        await peerConnection.setRemoteDescription(
-          new RTCSessionDescription(call.answer)
-        );
-
-        remoteDescriptionReady = true;
-
-        await flushPendingCandidates();
-
-        callStatus("কল সংযুক্ত হচ্ছে...");
-
-      } catch (error) {
-        console.error("Set answer:", error);
-        callStatus("কলের উত্তর গ্রহণ করা যায়নি।");
-      }
-    }
-
-    if (call.status === "answered") {
-      callStatus("কল গ্রহণ করা হয়েছে। সংযোগ হচ্ছে...");
-    }
-  });
-}
-
-
-/* =========================================================
-   13. ACCEPT INCOMING CALL
-========================================================= */
-
-export async function acceptCall(callId, videoEnabled) {
+export async function acceptCall(
+  callId,
+  videoEnabled = false
+) {
   const user = currentUser();
 
   if (!callId) {
-    throw new Error("Call ID পাওয়া যায়নি।");
+    throw new Error("Call ID is required.");
   }
 
   if (activeCallId) {
-    throw new Error("অন্য একটি কল চালু রয়েছে।");
+    throw new Error("Another call is already active.");
   }
 
-  const generation = ++callGeneration;
+  const callRef = ref(
+    db,
+    `${PATHS.calls}/${callId}`
+  );
+
+  const snapshot = await get(callRef);
+
+  if (!snapshot.exists()) {
+    throw new Error("Incoming call does not exist.");
+  }
+
+  const call = snapshot.val();
+
+  if (call.calleeUid !== user.uid) {
+    throw new Error("You are not the recipient of this call.");
+  }
+
+  if (call.status !== "ringing") {
+    throw new Error("This call is no longer available.");
+  }
+
+  activeCallId = callId;
+  activeCallData = call;
+  callRole = "callee";
+
+  updateCallState("preparing", "Accepting call...");
 
   try {
-    callStatus("ইনকামিং কল গ্রহণ করা হচ্ছে...");
-
-    const callRef = ref(db, `${CONFIG.CALLS_PATH}/${callId}`);
-
-    const snapshot = await get(callRef);
-
-    if (!snapshot.exists()) {
-      throw new Error("কলটি আর চালু নেই।");
-    }
-
-    const call = snapshot.val();
-
-    if (call.calleeUid !== user.uid) {
-      throw new Error("এই কল গ্রহণ করার অনুমতি নেই।");
-    }
-
-    if (call.status !== "ringing") {
-      throw new Error("কলটি আর গ্রহণযোগ্য অবস্থায় নেই।");
-    }
-
-    activeCallId = callId;
-    activePeerUid = call.callerUid;
-    activeRole = "callee";
-    activeVideo = !!videoEnabled;
-
-    await getLocalMedia(activeVideo);
-
-    if (generation !== callGeneration) {
-      resetCallState();
-      return;
-    }
-
-    const pc = await createPeerConnection(
-      callId,
-      "callee"
+    const wantsVideo = Boolean(
+      videoEnabled && call.videoEnabled
     );
 
-    addLocalTracks(pc);
+    await getLocalMedia(wantsVideo);
 
-    listenCandidates(callId, "caller");
+    setVideoElements();
 
-    await pc.setRemoteDescription(
+    const connection = await createPeerConnection();
+
+    await connection.setRemoteDescription(
       new RTCSessionDescription(call.offer)
     );
 
@@ -677,141 +653,116 @@ export async function acceptCall(callId, videoEnabled) {
 
     await flushPendingCandidates();
 
-    const answer = await pc.createAnswer();
+    listenToRemoteCandidates("caller");
 
-    await pc.setLocalDescription(answer);
+    const answer = await connection.createAnswer();
+
+    await connection.setLocalDescription(answer);
 
     await update(callRef, {
       answer: {
-        type: pc.localDescription.type,
-        sdp: pc.localDescription.sdp
+        type: answer.type,
+        sdp: answer.sdp
       },
-      status: "answered"
+      status: "answered",
+      answeredAt: serverTimestamp()
     });
 
     await remove(
-      ref(db, `${CONFIG.INCOMING_PATH}/${user.uid}/${callId}`)
+      ref(db, `${PATHS.incoming}/${user.uid}/${callId}`)
     );
 
-    listenToCallStatus(callId, "callee");
+    listenToCallStatus();
 
-    callStatus("কল সংযোগ তৈরি হচ্ছে...");
+    updateCallState(
+      "connecting",
+      "Call accepted. Connecting..."
+    );
 
-    return true;
+    return {
+      callId,
+      status: callStatus
+    };
 
   } catch (error) {
-    console.error("Accept call:", error);
+    console.error("Accept call error:", error);
 
-    await resetActiveCallRecord();
-
-    resetCallState();
-
-    callStatus(error.message || "কল গ্রহণ করা যায়নি।");
+    await endCall("failed");
 
     throw error;
   }
 }
 
-
-/* =========================================================
-   14. REJECT INCOMING CALL
-========================================================= */
+/* =========================================
+   REJECT INCOMING CALL
+========================================= */
 
 export async function rejectCall(callId) {
   const user = currentUser();
 
-  if (!callId) return;
+  if (!callId) {
+    throw new Error("Call ID is required.");
+  }
 
-  try {
-    const callRef = ref(db, `${CONFIG.CALLS_PATH}/${callId}`);
+  const callRef = ref(
+    db,
+    `${PATHS.calls}/${callId}`
+  );
 
-    const snapshot = await get(callRef);
+  const snapshot = await get(callRef);
 
-    if (snapshot.exists()) {
-      const call = snapshot.val();
-
-      if (call.calleeUid !== user.uid) {
-        throw new Error("এই কল প্রত্যাখ্যানের অনুমতি নেই।");
-      }
-
-      if (call.status === "ringing") {
-        await update(callRef, {
-          status: "rejected"
-        });
-      }
-    }
-
+  if (!snapshot.exists()) {
     await remove(
-      ref(db, `${CONFIG.INCOMING_PATH}/${user.uid}/${callId}`)
+      ref(db, `${PATHS.incoming}/${user.uid}/${callId}`)
     );
 
-    callStatus("কল প্রত্যাখ্যান করা হয়েছে।");
-
-  } catch (error) {
-    console.error("Reject call:", error);
-    throw error;
+    return false;
   }
+
+  const call = snapshot.val();
+
+  if (call.calleeUid !== user.uid) {
+    throw new Error("You cannot reject this call.");
+  }
+
+  if (call.status === "ringing") {
+    await update(callRef, {
+      status: "rejected",
+      endedAt: serverTimestamp()
+    });
+  }
+
+  await remove(
+    ref(db, `${PATHS.incoming}/${user.uid}/${callId}`)
+  );
+
+  if (activeCallId === callId) {
+    await resetCallState();
+  }
+
+  updateCallState("rejected", "Call rejected.");
+
+  return true;
 }
 
+/* =========================================
+   END ACTIVE CALL
+========================================= */
 
-/* =========================================================
-   15. END ACTIVE CALL
-========================================================= */
-
-export async function endCall() {
-  if (endingCall) return;
-
-  endingCall = true;
-
+export async function endCall(finalStatus = "ended") {
   const user = auth.currentUser;
   const callId = activeCallId;
 
-  try {
-    if (callId && user) {
-      const callRef = ref(db, `${CONFIG.CALLS_PATH}/${callId}`);
-
-      const snapshot = await get(callRef);
-
-      if (snapshot.exists()) {
-        const call = snapshot.val();
-
-        if (
-          call.callerUid === user.uid ||
-          call.calleeUid === user.uid
-        ) {
-          await update(callRef, {
-            status: "ended"
-          });
-        }
-
-        await remove(
-          ref(db, `${CONFIG.INCOMING_PATH}/${user.uid}/${callId}`)
-        );
-      }
-    }
-
-  } catch (error) {
-    console.error("End call:", error);
-
-  } finally {
-    resetCallState();
-    callStatus("কল শেষ হয়েছে।");
+  if (!callId) {
+    await resetCallState();
+    return false;
   }
-}
-
-
-/* =========================================================
-   16. RESET FAILED CALL RECORD
-========================================================= */
-
-async function resetActiveCallRecord() {
-  const user = auth.currentUser;
-  const callId = activeCallId;
-
-  if (!user || !callId) return;
 
   try {
-    const callRef = ref(db, `${CONFIG.CALLS_PATH}/${callId}`);
+    const callRef = ref(
+      db,
+      `${PATHS.calls}/${callId}`
+    );
 
     const snapshot = await get(callRef);
 
@@ -819,115 +770,120 @@ async function resetActiveCallRecord() {
       const call = snapshot.val();
 
       if (
-        call.callerUid === user.uid ||
-        call.calleeUid === user.uid
+        user &&
+        (call.callerUid === user.uid ||
+          call.calleeUid === user.uid)
       ) {
         await update(callRef, {
-          status: "failed"
+          status: finalStatus,
+          endedAt: serverTimestamp()
         });
+      }
+
+      if (user && call.calleeUid === user.uid) {
+        await remove(
+          ref(db, `${PATHS.incoming}/${user.uid}/${callId}`)
+        );
       }
     }
 
-    await remove(
-      ref(db, `${CONFIG.INCOMING_PATH}/${user.uid}/${callId}`)
-    );
-
   } catch (error) {
-    console.warn("Call cleanup:", error);
+    console.error("End call database error:", error);
   }
+
+  await resetCallState();
+
+  updateCallState(finalStatus, "Call ended.");
+
+  return true;
 }
 
+/* =========================================
+   MICROPHONE CONTROL
+========================================= */
 
-/* =========================================================
-   17. MICROPHONE CONTROL
-========================================================= */
-
-export function toggleMicrophone() {
-  if (!localStream) {
-    throw new Error("মাইক্রোফোন চালু নেই।");
-  }
+export function toggleMicrophone(forceValue) {
+  if (!localStream) return false;
 
   const tracks = localStream.getAudioTracks();
 
-  if (!tracks.length) {
-    throw new Error("অডিও ট্র্যাক পাওয়া যায়নি।");
-  }
+  if (!tracks.length) return false;
 
-  const nextState = !tracks[0].enabled;
+  microphoneEnabled =
+    typeof forceValue === "boolean"
+      ? forceValue
+      : !microphoneEnabled;
 
   tracks.forEach(track => {
-    track.enabled = nextState;
+    track.enabled = microphoneEnabled;
   });
 
-  callStatus(
-    nextState
-      ? "মাইক্রোফোন চালু।"
-      : "মাইক্রোফোন বন্ধ।"
+  window.dispatchEvent(
+    new CustomEvent("ayna:microphone", {
+      detail: { enabled: microphoneEnabled }
+    })
   );
 
-  return nextState;
+  return microphoneEnabled;
 }
 
+/* =========================================
+   CAMERA CONTROL
+========================================= */
 
-/* =========================================================
-   18. CAMERA CONTROL
-========================================================= */
-
-export function toggleCamera() {
-  if (!localStream) {
-    throw new Error("ক্যামেরা চালু নেই।");
-  }
+export function toggleCamera(forceValue) {
+  if (!localStream) return false;
 
   const tracks = localStream.getVideoTracks();
 
-  if (!tracks.length) {
-    throw new Error("এই কলে ভিডিও ট্র্যাক নেই।");
-  }
+  if (!tracks.length) return false;
 
-  const nextState = !tracks[0].enabled;
+  cameraEnabled =
+    typeof forceValue === "boolean"
+      ? forceValue
+      : !cameraEnabled;
 
   tracks.forEach(track => {
-    track.enabled = nextState;
+    track.enabled = cameraEnabled;
   });
 
-  callStatus(
-    nextState
-      ? "ক্যামেরা চালু।"
-      : "ক্যামেরা বন্ধ।"
+  window.dispatchEvent(
+    new CustomEvent("ayna:camera", {
+      detail: { enabled: cameraEnabled }
+    })
   );
 
-  return nextState;
+  return cameraEnabled;
 }
 
-
-/* =========================================================
-   19. CAMERA SWITCH
-========================================================= */
+/* =========================================
+   SWITCH FRONT / BACK CAMERA
+========================================= */
 
 export async function switchCamera() {
   if (!localStream) {
-    throw new Error("ভিডিও কল চালু নেই।");
+    throw new Error("No active video stream.");
   }
 
-  const oldTrack = localStream.getVideoTracks()[0];
+  const currentTrack = localStream.getVideoTracks()[0];
 
-  if (!oldTrack) {
-    throw new Error("ভিডিও ট্র্যাক পাওয়া যায়নি।");
+  if (!currentTrack) {
+    throw new Error("Camera is not available.");
   }
 
-  const currentFacing =
-    oldTrack.getSettings().facingMode || "user";
+  const settings = currentTrack.getSettings();
 
-  const nextFacing =
-    currentFacing === "user" ? "environment" : "user";
+  const nextFacingMode =
+    settings.facingMode === "environment"
+      ? "user"
+      : "environment";
 
   const newStream = await navigator.mediaDevices.getUserMedia({
+    audio: false,
     video: {
-      facingMode: {
-        ideal: nextFacing
-      }
-    },
-    audio: false
+      ...MEDIA_CONSTRAINTS.video,
+      facingMode: { ideal: nextFacingMode }
+    }
   });
 
   const newTrack = newStream.getVideoTracks()[0];
@@ -940,73 +896,150 @@ export async function switchCamera() {
     await sender.replaceTrack(newTrack);
   }
 
-  localStream.removeTrack(oldTrack);
-  oldTrack.stop();
+  const oldTrack = localStream.getVideoTracks()[0];
+
+  if (oldTrack) {
+    localStream.removeTrack(oldTrack);
+    oldTrack.stop();
+  }
 
   localStream.addTrack(newTrack);
 
-  attachVideoElements();
+  newTrack.enabled = cameraEnabled;
 
-  return true;
+  newStream.getTracks().forEach(track => {
+    if (track !== newTrack) track.stop();
+  });
+
+  attachLocalVideo();
+
+  return nextFacingMode;
 }
 
-
-/* =========================================================
-   20. GET CALL STATE
-========================================================= */
+/* =========================================
+   CALL STATE
+========================================= */
 
 export function getCallState() {
   return {
     callId: activeCallId,
-    peerUid: activePeerUid,
-    role: activeRole,
-    videoEnabled: activeVideo,
-    connected: peerConnection?.connectionState === "connected",
-    connectionState: peerConnection?.connectionState || "closed",
-    microphoneEnabled: localStream
-      ? localStream.getAudioTracks().some(track => track.enabled)
-      : false,
-    cameraEnabled: localStream
-      ? localStream.getVideoTracks().some(track => track.enabled)
-      : false
+    status: callStatus,
+    role: callRole,
+    localStream,
+    remoteStream,
+    microphoneEnabled,
+    cameraEnabled,
+    connectionState:
+      peerConnection?.connectionState || "closed"
   };
 }
 
+/* =========================================
+   RESET CALL
+========================================= */
 
-/* =========================================================
-   21. PAGE UNLOAD CLEANUP
-========================================================= */
+export async function resetCallState() {
+  clearConnectionTimer();
+
+  callListeners.forEach(unsubscribe => {
+    try {
+      unsubscribe();
+    } catch {}
+  });
+
+  candidateListeners.forEach(unsubscribe => {
+    try {
+      unsubscribe();
+    } catch {}
+  });
+
+  callListeners = [];
+  candidateListeners = [];
+
+  if (peerConnection) {
+    try {
+      peerConnection.ontrack = null;
+      peerConnection.onicecandidate = null;
+      peerConnection.onconnectionstatechange = null;
+      peerConnection.oniceconnectionstatechange = null;
+
+      peerConnection.close();
+    } catch {}
+
+    peerConnection = null;
+  }
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => {
+      try {
+        track.stop();
+      } catch {}
+    });
+
+    localStream = null;
+  }
+
+  if (remoteStream) {
+    remoteStream.getTracks().forEach(track => {
+      try {
+        track.stop();
+      } catch {}
+    });
+
+    remoteStream = null;
+  }
+
+  if (localVideoElement) {
+    localVideoElement.srcObject = null;
+  }
+
+  if (remoteVideoElement) {
+    remoteVideoElement.srcObject = null;
+  }
+
+  activeCallId = null;
+  activeCallData = null;
+  callRole = null;
+
+  remoteDescriptionReady = false;
+  pendingCandidates = [];
+
+  microphoneEnabled = true;
+  cameraEnabled = true;
+}
+
+/* =========================================
+   BROWSER PAGE CLEANUP
+========================================= */
 
 window.addEventListener("pagehide", () => {
-  try {
-    closeListeners();
+  clearConnectionTimer();
 
-    if (peerConnection) {
+  if (peerConnection) {
+    try {
       peerConnection.close();
-      peerConnection = null;
-    }
+    } catch {}
+  }
 
-    if (localStream) {
-      localStream.getTracks().forEach(track => track.stop());
-      localStream = null;
-    }
-
-    if (remoteStream) {
-      remoteStream.getTracks().forEach(track => track.stop());
-      remoteStream = null;
-    }
-
-  } catch (error) {
-    console.warn(error);
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
   }
 });
 
+/* =========================================
+   EXPORT DEFAULT API
+========================================= */
 
-/* =========================================================
-   22. EXPORTS
-========================================================= */
-
-export {
+export default {
+  startCall,
+  acceptCall,
+  rejectCall,
+  endCall,
+  toggleMicrophone,
+  toggleCamera,
+  switchCamera,
+  getCallState,
   getLocalMedia,
-  getIceConfiguration
+  getIceConfiguration,
+  resetCallState
 };
