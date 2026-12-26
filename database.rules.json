@@ -1,212 +1,76 @@
+:root{color-scheme:dark;--bg:#08090d;--panel:#141720;--panel2:#202634;--text:#fff;--muted:#c5cada;--gold:#e4c15a;--line:#6c5927;--focus:#fff19a;--green:#fff;--danger:#ff7777;--font-scale:1}
+*{box-sizing:border-box}
+html{font-size:calc(16px * var(--font-scale));scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;line-height:1.55;padding-bottom:84px}
+body[data-theme="light"]{color-scheme:light;--bg:#f4f5f8;--panel:#fff;--panel2:#edf0f5;--text:#171923;--muted:#4b5261;--line:#a88b3c;--focus:#403000}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:8px;top:-100px;background:var(--gold);color:#111;padding:10px;z-index:100}
+.skip-link:focus{top:8px}
+.topbar{height:78px;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#08090df2;border-bottom:1px solid var(--line);box-shadow:0 8px 24px #0008}
+body[data-theme="light"] .topbar{background:#fffffff2}
+.menu-trigger{width:50px;height:50px;flex:0 0 50px;border:1px solid #d6c27e;border-radius:12px;background:linear-gradient(145deg,#333,#101010);color:#fff;font-size:27px;display:grid;place-items:center}
+.brand{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;font-weight:1000;font-size:clamp(25px,7.5vw,48px);letter-spacing:clamp(.5px,1vw,2px);line-height:1;color:#fff;transform:perspective(420px) rotateX(13deg) translateY(-2px);text-shadow:0 1px #fff,0 3px #ddd,0 5px #999,0 8px #555,0 12px #222,0 17px 18px #000}
+.led-wrap{width:16px;flex:0 0 16px;display:grid;place-items:center}
+.firebase-led{width:7px;height:7px;border-radius:50%;background:#555;box-shadow:0 0 3px #888;position:relative}
+.firebase-led::after{content:"";position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#e8f7ff66 28%,transparent 72%);opacity:0;animation:hawkGlow 30s infinite}
+@keyframes hawkGlow{0%,91%,100%{opacity:0;transform:scale(.65)}94%,97%{opacity:1;transform:scale(1.25)}}
+.firebase-led.online{background:#fff;box-shadow:0 0 5px #fff,0 0 12px #dff7ff}
+.firebase-led.offline{background:#ff5252;box-shadow:0 0 8px #f44}
+.connection{position:absolute;left:12px;bottom:0;font-size:10px;color:var(--muted)}
+.wrap{max-width:960px;margin:auto;padding:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 14px;box-shadow:0 8px 22px #0004}
+h1,h2,h3{line-height:1.25}h2{font-size:1.25rem;color:var(--gold);margin:0 0 12px}
+p{margin:.5rem 0}
+.field{width:100%;padding:12px;margin:5px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);min-height:48px}
+textarea.field{min-height:100px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.row>.field{flex:1 1 190px}
+.action{width:50px;height:50px;min-width:50px;border:1px solid #d9c47c;border-radius:11px;background:linear-gradient(145deg,#fff0b3,#c49a31 55%,#6d4d10);color:#111;font-weight:800;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 4px 0 #49370c,0 7px 12px #0005}
+.action span{font-size:9px;margin-top:2px}
+.action:active{transform:translateY(2px);box-shadow:0 2px 0 #49370c}
+.action:disabled{opacity:.5;cursor:not-allowed}
+.page{display:none}.page.active{display:block}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:25;display:flex;gap:6px;overflow-x:auto;padding:8px;background:#08090df5;border-top:1px solid var(--line)}
+body[data-theme="light"] .bottom{background:#fffffff5}
+.bottom .action{flex:0 0 50px}
+.drawer-back{display:none;position:fixed;inset:0;background:#000b;z-index:40}
+.drawer-back.open{display:block}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(360px,90vw);z-index:41;overflow:auto;padding:15px;background:var(--panel);border-right:1px solid var(--gold);transform:translateX(-105%);transition:transform .2s}
+.drawer.open{transform:translateX(0)}
+.menu-item{width:100%;min-height:50px;margin:5px 0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);text-align:left}
+.status{padding:10px;border-radius:9px;background:var(--panel2);font-size:.9rem;margin:8px 0;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:.9rem}
+.post,.list-item{padding:12px 0;border-bottom:1px solid #8885}
+.post:last-child,.list-item:last-child{border:0}
+.post-media{display:block;max-width:100%;max-height:420px;margin:10px auto;border-radius:10px;background:#000}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actions button{width:50px;height:50px}
+.hide{display:none!important}
+.access-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.access-grid button{min-height:50px}
+:target{scroll-margin-top:90px}
+@media(max-width:390px){.topbar{gap:6px;padding:7px}.brand{font-size:clamp(22px,7vw,29px);letter-spacing:.2px}.wrap{padding:9px}.panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-{
-  "rules": {
-    ".read": false,
-    ".write": false,
-    "users": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['uid','email','fullName','accountType','plan','status','emailVerified','profileLocked','createdAt'])",
-        "uid": {
-          ".validate": "newData.isString() && newData.val() === $uid && (!data.exists() || newData.val() === data.val())"
-        },
-        "email": {
-          ".validate": "newData.isString() && newData.val() === auth.token.email && (!data.exists() || newData.val() === data.val())"
-        },
-        "fullName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
-        },
-        "bio": {
-          ".validate": "newData.isString() && newData.val().length <= 1000"
-        },
-        "photoURL": {
-          ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^https:\\/\\/.+/))"
-        },
-        "accountType": {
-          ".validate": "newData.val() === 'personal'"
-        },
-        "plan": {
-          ".validate": "newData.val() === 'free'"
-        },
-        "status": {
-          ".validate": "newData.val() === 'active'"
-        },
-        "emailVerified": {
-          ".validate": "newData.isBoolean()"
-        },
-        "profileLocked": {
-          ".validate": "newData.isBoolean()"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-        },
-        "updatedAt": {
-          ".validate": "newData.isNumber()"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
-    "posts": {
-      ".read": "auth != null",
-      ".indexOn": ["createdAt"],
-      "$postId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.exists() && data.child('authorUid').val() === auth.uid && (!newData.exists() || newData.child('authorUid').val() === auth.uid)))",
-        ".validate": "!newData.exists() || newData.hasChildren(['authorUid','authorName','text','status','createdAt','updatedAt'])",
-        "authorUid": {
-          ".validate": "newData.isString() && newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
-        },
-        "authorName": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
-        },
-        "text": {
-          ".validate": "newData.isString() && newData.val().length <= 5000"
-        },
-        "imageURL": {
-          ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^https:\\/\\/.+/))"
-        },
-        "videoURL": {
-          ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^https:\\/\\/.+/))"
-        },
-        "imageAlt": {
-          ".validate": "newData.isString() && newData.val().length <= 200"
-        },
-        "likeCount": {
-          ".validate": "newData.isNumber() && newData.val() >= 0"
-        },
-        "status": {
-          ".validate": "newData.val() === 'published'"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-        },
-        "updatedAt": {
-          ".validate": "newData.isNumber()"
-        },
-        "likes": {
-          "$likerUid": {
-            ".write": "auth != null && auth.uid === $likerUid",
-            ".validate": "newData.val() === true"
-          }
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
-    "friendRequests": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        "$requestId": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "!newData.exists() || newData.hasChildren(['fromUid','toEmail','status','createdAt'])",
-          "fromUid": {
-            ".validate": "newData.val() === auth.uid"
-          },
-          "toEmail": {
-            ".validate": "newData.isString() && newData.val().length <= 254"
-          },
-          "status": {
-            ".validate": "newData.val() === 'pending'"
-          },
-          "createdAt": {
-            ".validate": "newData.isNumber()"
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      }
-    },
-    "groups": {
-      ".read": "auth != null",
-      "$groupId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && newData.child('ownerUid').val() === auth.uid))",
-        ".validate": "!newData.exists() || newData.hasChildren(['name','ownerUid','members','createdAt'])",
-        "name": {
-          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
-        },
-        "ownerUid": {
-          ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
-        },
-        "members": {
-          ".validate": "newData.hasChild(auth.uid) && newData.child(auth.uid).val() === true"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
-    "chats": {
-      "$chatId": {
-        "messages": {
-          ".read": "auth != null && root.child('chatMembers').child($chatId).child(auth.uid).val() === true",
-          "$messageId": {
-            ".write": "auth != null && root.child('chatMembers').child($chatId).child(auth.uid).val() === true && ((!data.exists() && newData.child('senderUid').val() === auth.uid) || (data.exists() && data.child('senderUid').val() === auth.uid && !newData.exists()))",
-            ".validate": "!newData.exists() || newData.hasChildren(['senderUid','senderName','text','createdAt'])",
-            "senderUid": {
-              ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
-            },
-            "senderName": {
-              ".validate": "newData.isString() && newData.val().length <= 100"
-            },
-            "text": {
-              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5000"
-            },
-            "createdAt": {
-              ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-            },
-            "$other": {
-              ".validate": false
-            }
-          }
-        }
-      }
-    },
-    "chatMembers": {
-      "$chatId": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": false,
-          ".validate": "newData.val() === true"
-        }
-      }
-    },
-    "media": {
-      ".read": "auth != null",
-      ".indexOn": ["createdAt"],
-      "$mediaId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && newData.child('ownerUid').val() === auth.uid && !newData.exists()))",
-        ".validate": "!newData.exists() || newData.hasChildren(['title','url','ownerUid','createdAt'])",
-        "title": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-        },
-        "url": {
-          ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.+/)"
-        },
-        "ownerUid": {
-          ".validate": "newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
-        },
-        "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
-    "notifications": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        "$notificationId": {
-          ".write": false
-        }
-      }
-    }
-  }
+/* AYNA BOOK accessibility additions */
+body.high-contrast {
+  --bg: #000 !important; --panel: #000 !important; --panel2: #111 !important;
+  --text: #fff !important; --muted: #fff !important; --line: #ffeb00 !important;
+  --gold: #ffeb00 !important; --focus: #00ffff !important;
 }
+body.high-contrast .action, body.high-contrast .menu-item {
+  border: 2px solid #ffeb00; color: #fff;
+}
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+::selection { background: #ffe66d; color: #111; }
+button, input, textarea, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+}
+.post { overflow-wrap: anywhere; }
+.post p { white-space: pre-wrap; }
