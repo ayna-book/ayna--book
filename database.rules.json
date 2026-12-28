@@ -97,7 +97,7 @@
         ".read": "auth != null && root.child('posts').child($postId).exists()",
         "$commentId": {
           ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('posts').child($postId).exists()",
-          ".validate": "newData.hasChildren(['uid', 'name', 'text', 'createdAt']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('createdAt').isNumber()"
+          ".validate": "newData.hasChildren(['uid', 'name', 'text', 'createdAt']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length <= 120 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('createdAt').isNumber()"
         }
       }
     },
@@ -107,7 +107,7 @@
         ".read": "auth != null && auth.uid === $senderUid",
         ".write": "auth != null && auth.uid === $senderUid",
         "$requestId": {
-          ".validate": "newData.child('fromUid').val() === auth.uid && newData.child('toEmail').isString() && newData.child('status').val() === 'pending' && newData.child('createdAt').isNumber()"
+          ".validate": "newData.child('fromUid').val() === auth.uid && newData.child('toEmail').isString() && newData.child('toEmail').val().length <= 254 && newData.child('status').val() === 'pending' && newData.child('createdAt').isNumber()"
         }
       }
     },
@@ -126,7 +126,7 @@
         "messages": {
           "$messageId": {
             ".write": "auth != null && root.child('chatMembers').child($chatKey).child(auth.uid).val() === true && !data.exists() && newData.child('senderUid').val() === auth.uid",
-            ".validate": "newData.hasChildren(['senderUid', 'senderName', 'text', 'createdAt']) && newData.child('senderUid').val() === auth.uid && newData.child('senderName').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 5000 && newData.child('createdAt').isNumber()"
+            ".validate": "newData.hasChildren(['senderUid', 'senderName', 'text', 'createdAt']) && newData.child('senderUid').val() === auth.uid && newData.child('senderName').isString() && newData.child('senderName').val().length <= 120 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 5000 && newData.child('createdAt').isNumber()"
           }
         }
       }
