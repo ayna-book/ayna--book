@@ -1487,7 +1487,6 @@ window.AYNA_BOOK = Object.freeze({
     return !!$("firebaseLed")?.classList.contains("online");
   }
 });
-
 console.info(
   "AYNA BOOK app.js loaded. Eight-page controller initialized."
 );
