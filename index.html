@@ -1,148 +1,30 @@
-<!doctype html>
-<html lang="bn">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080808">
-<meta name="description" content="AYNA BOOK — accessible social community">
-<title>AYNA BOOK</title>
-<link rel="stylesheet" href="./styles.css">
-
-</head>
-<body data-theme="dark">
-<a class="skip-link" href="#mainContent">মূল কনটেন্টে যান</a>
-<header class="topbar">
-  <button class="menu-trigger" id="menuBtn" aria-label="মেনু খুলুন" aria-controls="drawer" aria-expanded="false">☰</button>
-  <div class="brand" id="brandHome" role="link" tabindex="0" aria-label="AYNA BOOK হোম">AYNA BOOK</div>
-  <div class="led-wrap"><span class="firebase-led" id="firebaseLed"></span></div>
-  <span class="connection" id="connectionText" role="status" aria-live="polite">সংযোগ পরীক্ষা হচ্ছে</span>
-</header>
-
-<div class="drawer-back" id="drawerBack"></div>
-<aside class="drawer" id="drawer" aria-label="প্রধান মেনু" aria-hidden="true">
-  <div class="row" style="justify-content:space-between"><h2>AYNA BOOK MENU</h2><button class="action" id="closeMenu" aria-label="মেনু বন্ধ করুন">✕<span>CLOSE</span></button></div>
-  <div class="status" id="drawerConnection" aria-live="polite">Firebase: connecting</div>
-  <button class="menu-item" data-page="feed">🏠 হোম ও পোস্ট</button>
-  <button class="menu-item" data-page="profile">👤 প্রোফাইল</button>
-  <button class="menu-item" data-page="friends">👥 বন্ধু ও গ্রুপ</button>
-  <button class="menu-item" data-page="chat">💬 বার্তা</button>
-  <button class="menu-item" data-page="media">▶ ছবি, ভিডিও ও অডিও</button>
-  <button class="menu-item" data-page="ai">✦ AI সহকারী</button>
-  <button class="menu-item" data-page="notifications">🔔 নোটিফিকেশন</button>
-  <button class="menu-item" data-page="settings">⚙ সেটিংস ও প্রবেশ</button>
-</aside>
-
-<main class="wrap" id="mainContent" tabindex="-1">
-<section class="page active" id="page-feed" aria-labelledby="feedHeading">
- <div class="panel">
-  <h2 id="feedHeading">আপনার পোস্ট</h2>
-  <label for="postText">পোস্টের লেখা</label>
-  <textarea class="field" id="postText" placeholder="আপনার কথা লিখুন…"></textarea>
-  <label for="postImage">ছবির HTTPS URL (ঐচ্ছিক)</label><input class="field" id="postImage" type="url" inputmode="url" placeholder="https://example.com/photo.jpg">
-  <label for="postVideo">ভিডিওর HTTPS URL (ঐচ্ছিক)</label><input class="field" id="postVideo" type="url" inputmode="url" placeholder="https://example.com/video.mp4">
-  <p class="muted">Spark Free পরিকল্পনায় Firebase Storage আপলোড নেই। এখানে আগে থেকে অনলাইনে থাকা মিডিয়ার লিংক ব্যবহার করুন।</p>
-  <div class="row">
-   <button class="action" id="aiWrite" aria-label="AI দিয়ে পোস্ট লিখুন">✦<span>AI WRITE</span></button>
-   <button class="action" id="publishPost" aria-label="পোস্ট প্রকাশ করুন">＋<span>PUBLISH</span></button>
-   <button class="action" id="clearPost" aria-label="পোস্টের লেখা মুছুন">⌫<span>CLEAR</span></button>
-   <button class="action" id="readPost" aria-label="পোস্টের লেখা পড়ে শোনান">🔊<span>READ</span></button>
-  </div>
-  <div class="status" id="postStatus" role="status" aria-live="polite"></div>
- </div>
- <div class="panel"><h2>সাম্প্রতিক পোস্ট</h2><div id="feedList" aria-live="polite">পোস্ট লোড হচ্ছে…</div></div>
-</section>
-
-<section class="page" id="page-profile" aria-labelledby="profileHeading">
- <div class="panel"><h2 id="profileHeading">প্রোফাইল</h2>
-  <label for="profileName">নাম</label><input class="field" id="profileName" autocomplete="name">
-  <label for="profileBio">পরিচিতি</label><textarea class="field" id="profileBio"></textarea>
-  <label for="profilePhoto">প্রোফাইল ছবির HTTPS URL</label><input class="field" id="profilePhoto" type="url" inputmode="url">
-  <button class="action" id="saveProfile" aria-label="প্রোফাইল সংরক্ষণ">✓<span>SAVE</span></button>
-  <div class="status" id="profileStatus" role="status" aria-live="polite"></div>
- </div>
-</section>
-
-<section class="page" id="page-friends" aria-labelledby="friendsHeading">
- <div class="panel"><h2 id="friendsHeading">বন্ধুর অনুরোধ</h2>
-  <label for="friendEmail">বন্ধুর ইমেইল</label><input class="field" id="friendEmail" type="email" autocomplete="email">
-  <button class="action" id="addFriend" aria-label="বন্ধুর অনুরোধ পাঠান">＋<span>ADD</span></button><div id="friendsList" class="status" aria-live="polite"></div><p class="muted">বন্ধু অনুরোধের প্রাপকের কাছে নোটিফিকেশন পৌঁছাতে সার্ভার-সাইড ব্যবস্থা প্রয়োজন।</p>
- </div>
- <div class="panel"><h2>গ্রুপ</h2><label for="groupName">গ্রুপের নাম</label><input class="field" id="groupName">
-  <button class="action" id="createGroup" aria-label="গ্রুপ তৈরি করুন">＋<span>CREATE</span></button><div id="groupsList" class="status" aria-live="polite"></div>
- </div>
-</section>
-
-<section class="page" id="page-chat" aria-labelledby="chatHeading">
- <div class="panel"><h2 id="chatHeading">বার্তা</h2>
-  <label for="chatUid">প্রাপকের Firebase UID</label><input class="field" id="chatUid" autocomplete="off">
-  <div id="messagesList" class="status" aria-live="polite">প্রাপক নির্বাচন করুন।</div><p class="muted">ব্যক্তিগত চ্যাট চালাতে নিরাপদ সার্ভার থেকে chatMembers অনুমতি তৈরি করতে হবে।</p>
-  <label for="messageText">আপনার বার্তা</label><textarea class="field" id="messageText"></textarea>
-  <button class="action" id="sendMessage" aria-label="বার্তা পাঠান">➤<span>SEND</span></button>
- </div>
-</section>
-
-<section class="page" id="page-media" aria-labelledby="mediaHeading">
- <div class="panel"><h2 id="mediaHeading">ছবি, ভিডিও ও অডিও</h2>
-  <label for="mediaTitle">মিডিয়ার নাম</label><input class="field" id="mediaTitle">
-  <label for="mediaUrl">মিডিয়ার সরাসরি HTTPS URL</label><input class="field" id="mediaUrl" type="url" inputmode="url">
-  <div class="row"><button class="action" id="publishMedia" aria-label="মিডিয়া লিংক প্রকাশ করুন">＋<span>PUBLISH</span></button><button class="action" id="playMedia" aria-label="মিডিয়া চালান">▶<span>PLAY</span></button></div>
-  <video id="videoPlayer" controls playsinline preload="metadata" class="post-media hide"><track kind="captions" srclang="bn" label="বাংলা ক্যাপশন"></video>
-  <audio id="audioPlayer" controls preload="none" class="field hide"></audio>
-  <div id="mediaList" aria-live="polite"></div>
- </div>
-</section>
-
-<section class="page" id="page-ai" aria-labelledby="aiHeading">
- <div class="panel"><h2 id="aiHeading">AI সহকারী</h2>
-  <p class="muted">নিজস্ব HTTPS AI endpoint ব্যবহার করুন। গোপন API key কখনো এই ওয়েবসাইটের কোডে রাখবেন না।</p>
-  <label for="aiEndpoint">AI endpoint</label><input class="field" id="aiEndpoint" type="url" inputmode="url" placeholder="https://your-server.example/api/ai">
-  <label for="aiPrompt">আপনার নির্দেশনা</label><textarea class="field" id="aiPrompt"></textarea>
-  <button class="action" id="runAI" aria-label="AI চালু করুন">✦<span>RUN AI</span></button>
-  <pre class="status" id="aiOutput" aria-live="polite" style="white-space:pre-wrap"></pre>
- </div>
-</section>
-
-<section class="page" id="page-notifications" aria-labelledby="notificationHeading">
- <div class="panel"><h2 id="notificationHeading">নোটিফিকেশন</h2><div id="notificationList" aria-live="polite">নোটিফিকেশন লোড হচ্ছে…</div></div>
-</section>
-
-<section class="page" id="page-settings" aria-labelledby="settingsHeading">
- <div class="panel"><h2 id="settingsHeading">অ্যাক্সেসিবিলিটি ও সেটিংস</h2>
-  <div class="access-grid">
-   <button class="menu-item" id="themeToggle">◐ থিম পরিবর্তন</button>
-   <button class="menu-item" id="fontDown">A− লেখা ছোট</button>
-   <button class="menu-item" id="fontUp">A+ লেখা বড়</button>
-   <button class="menu-item" id="contrastToggle" aria-pressed="false">◐ উচ্চ কনট্রাস্ট</button>
-   <button class="menu-item" id="motionToggle" aria-pressed="false">〰 অ্যানিমেশন কমান</button>
-   <button class="menu-item" id="readPage">🔊 পেজ পড়ে শোনান</button>
-   <button class="menu-item" id="stopSpeech">⏹ পড়া বন্ধ</button>
-   <button class="menu-item" id="voiceCommand">🎙 ভয়েস কমান্ড</button>
-  </div>
-  <p class="muted">ভয়েস সুবিধা আপনার ব্রাউজার ও ডিভাইসের Speech Recognition / Speech Synthesis সমর্থনের ওপর নির্ভরশীল। ভয়েস কমান্ড চালু করতে অনুমতি লাগতে পারে।</p>
-  <div class="status" id="accessStatus" role="status" aria-live="polite">অ্যাক্সেসিবিলিটি প্রস্তুত।</div>
-  <button class="action" id="logoutBtn" aria-label="লগআউট">↪<span>LOGOUT</span></button>
-  <div class="status" id="authStatus" role="status" aria-live="polite">আপনি লগইন করেননি।</div>
- </div>
- <div class="panel"><h2>নিবন্ধন / লগইন</h2>
-  <label for="authName">নাম (নিবন্ধনের জন্য)</label><input class="field" id="authName" autocomplete="name">
-  <label for="authEmail">ইমেইল</label><input class="field" id="authEmail" type="email" autocomplete="email">
-  <label for="authPassword">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input class="field" id="authPassword" type="password" minlength="8" autocomplete="current-password">
-  <div class="row"><button class="action" id="registerBtn" aria-label="নিবন্ধন">＋<span>REGISTER</span></button><button class="action" id="loginBtn" aria-label="লগইন">↪<span>LOGIN</span></button><button class="action" id="resetBtn" aria-label="পাসওয়ার্ড রিসেট">✉<span>RESET</span></button></div>
-  <div class="status" id="authMessage" role="status" aria-live="polite"></div>
- </div>
- <div class="panel"><h2>Firebase সংযোগ</h2><div id="serviceStatus" class="status" role="status" aria-live="polite">পরীক্ষা হচ্ছে…</div></div>
-</section>
-</main>
-
-<nav class="bottom" aria-label="নিচের প্রধান নেভিগেশন">
- <button class="action" data-page="feed" aria-label="হোম">⌂<span>HOME</span></button>
- <button class="action" data-page="profile" aria-label="প্রোফাইল">●<span>PROFILE</span></button>
- <button class="action" data-page="friends" aria-label="বন্ধু">♧<span>FRIENDS</span></button>
- <button class="action" data-page="chat" aria-label="বার্তা">✉<span>CHAT</span></button>
- <button class="action" data-page="media" aria-label="মিডিয়া">▶<span>MEDIA</span></button>
- <button class="action" data-page="notifications" aria-label="নোটিফিকেশন">♢<span>ALERT</span></button>
- <button class="action" data-page="settings" aria-label="সেটিংস">⚙<span>SET</span></button>
-</nav>
-<script type="module" src="./app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><title>AYNA BOOK</title></head><body>
+<header class="app-header"><button id="menu" class="icon-btn" aria-label="মেনু" aria-expanded="false">☰</button><div class="brand-wrap"><b class="brand">AYNA BOOK</b><span class="online-status"><i aria-hidden="true"></i> Online</span></div><button id="account" class="icon-btn account-btn" aria-label="প্রোফাইল">●</button></header><aside id="drawer"><button data-view="home">হোম</button><button data-view="profile">প্রোফাইল</button><button data-view="friends">বন্ধু</button><button data-view="chat">চ্যাট</button><button data-view="media">মিডিয়া</button><button data-view="market">মার্কেটপ্লেস</button><button data-view="agri">কৃষি ও ফসল</button><button data-view="radio">রেডিও ও টিভি</button><button data-view="ai">AI সহকারী</button><button data-view="settings">সেটিংস</button></aside>
+<main><h1 id="title">হোম</h1><section class="view active" id="home"><div class="panel"><textarea id="post" placeholder="আপনার মনের কথা লিখুন"></textarea><input id="media" type="file" accept="image/*,video/*,audio/*"><button id="publish">প্রকাশ করুন</button><p id="postStatus"></p></div><div id="feed"></div></section>
+<section class="view" id="profile">
+<div class="panel settings-panel">
+<h2>স্মার্ট প্রোফাইল সেটিংস</h2>
+<label>প্রোফাইলের নাম<input id="profileName" autocomplete="name" placeholder="আপনার নাম"></label>
+<label>ব্যবহারকারীর পরিচিতি / Bio<textarea id="profileBio" placeholder="নিজের সম্পর্কে লিখুন"></textarea></label>
+<label>প্রোফাইল ছবি URL (ঐচ্ছিক)<input id="profilePhoto" type="url" placeholder="https://..."></label>
+<label>অবস্থান<input id="profileLocation" placeholder="শহর, দেশ"></label>
+<label>ওয়েবসাইট<input id="profileWebsite" type="url" placeholder="https://..."></label>
+<label>প্রোফাইল দৃশ্যমানতা<select id="profileVisibility"><option value="public">সবার জন্য</option><option value="friends">শুধু বন্ধু</option><option value="private">শুধু আমি</option></select></label>
+<button id="saveProfile" class="primary-btn">প্রোফাইল সংরক্ষণ</button><p id="profileStatus" class="status-line" aria-live="polite"></p>
+</div>
+</section><section class="view" id="friends"><div class="panel">বন্ধু, অনুসরণ, গ্রুপ ও কমিউনিটি</div></section><section class="view" id="chat"><div class="panel">ব্যক্তিগত ও গ্রুপ চ্যাট — production messaging backend সংযোগ প্রয়োজন।</div></section><section class="view" id="media"><div class="panel">ছবি, অডিও, ভিডিও, Reels ও Creator Studio</div></section><section class="view" id="market"><div class="panel">পণ্য, বিক্রেতা, অর্ডার ও পেমেন্ট — backend ও payment gateway প্রয়োজন।</div></section><section class="view" id="agri"><div class="panel">কৃষক, ফসল, বাজারদর ও কৃষি পরামর্শ</div></section><section class="view" id="radio"><div class="panel"><input id="stream" placeholder="অনুমোদিত HTTPS stream URL"><button id="play">চালু করুন</button><video id="player" controls></video></div></section><section class="view" id="ai"><div class="panel"><textarea id="prompt" placeholder="AI-কে প্রশ্ন করুন"></textarea><button id="ask">জিজ্ঞেস করুন</button><pre id="answer"></pre></div></section><section class="view" id="settings">
+<div class="panel settings-panel">
+<h2>অ্যাপ সেটিংস</h2>
+<label>অ্যাপের ভাষা<select id="appLanguage"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
+<label>থিম<select id="appTheme"><option value="dark">ডার্ক গোল্ড</option><option value="midnight">মিডনাইট ব্লু</option><option value="light">লাইট</option></select></label>
+<label>ফন্টের আকার<select id="fontScale"><option value="normal">স্বাভাবিক</option><option value="large">বড়</option><option value="xlarge">অতিরিক্ত বড়</option></select></label>
+<label class="switch-row"><span>নোটিফিকেশন</span><input id="notificationsEnabled" type="checkbox" checked></label>
+<label>পোস্টের ডিফল্ট গোপনীয়তা<select id="defaultPrivacy"><option value="public">Public</option><option value="friends">Friends</option><option value="private">Only me</option></select></label>
+<h3>সার্ভিস সংযোগ</h3>
+<label>Firebase Web Config JSON<textarea id="firebase" spellcheck="false" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"...","appId":"..."}'></textarea></label>
+<label>Cloudinary Cloud Name<input id="cloud" autocomplete="off"></label>
+<label>Cloudinary Unsigned Upload Preset<input id="preset" autocomplete="off"></label>
+<label>AI Worker HTTPS URL<input id="worker" type="url" placeholder="https://..."></label>
+<button id="save" class="primary-btn">সব সেটিংস সংরক্ষণ</button><p id="settingsStatus" class="status-line" aria-live="polite"></p>
+<p class="security-note">নিরাপত্তা: Firebase Web Config সাধারণত ক্লায়েন্টে ব্যবহারযোগ্য হলেও Firebase Security Rules অবশ্যই সঠিক হতে হবে। কোনো API secret বা private key এখানে দেবেন না।</p>
+</div></section></main><nav id="bottom"><button data-view="home">⌂<small>হোম</small></button><button data-view="friends">♧<small>বন্ধু</small></button><button data-view="media">▶<small>মিডিয়া</small></button><button data-view="market">◇<small>বাজার</small></button><button data-view="radio">♫<small>রেডিও</small></button></nav><script type="module" src="app.js"></script></body></html>
