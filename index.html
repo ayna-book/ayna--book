@@ -5,56 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#06152D">
   <meta name="description" content="AYNA BOOK — Global AI-Powered Social Media Platform">
-
   <title>AYNA BOOK | Global AI Social Network</title>
-
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
-
 <body>
 <div id="aynaApp">
-
-  <!-- SINGLE SMART HEADER -->
   <header class="app-header" id="appHeader">
-    <button
-      id="menuToggle"
-      class="menu-button"
-      type="button"
-      aria-label="Open dashboard menu"
-      aria-expanded="false"
-      aria-controls="sideMenu">
-      <span aria-hidden="true">☰</span>
-    </button>
-
-    <div class="brand-logo" id="brandLogo" aria-label="AYNA BOOK">
-      AYNA BOOK
-    </div>
-
+    <button id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
+    <div class="brand-logo" id="brandLogo">AYNA BOOK</div>
     <div class="header-right">
-      <span
-        id="onlineIndicator"
-        class="online-indicator offline"
-        role="status"
-        aria-live="polite"
-        aria-label="Firebase disconnected"
-        title="Firebase সংযোগ বিচ্ছিন্ন">
-      </span>
+      <span id="onlineIndicator" class="online-indicator offline" role="status" aria-label="Firebase disconnected"></span>
     </div>
   </header>
 
-  <!-- SIDE MENU -->
   <aside id="sideMenu" class="side-menu" aria-hidden="true">
     <div class="menu-heading">
       <h2>AYNA BOOK</h2>
       <button id="closeMenu" class="square-btn" type="button" aria-label="Close menu">✕</button>
     </div>
-
-    <nav class="main-navigation" aria-label="Main navigation">
+    <nav class="main-navigation">
       <button type="button" data-page="home">🏠 Home</button>
       <button type="button" data-page="profile">👤 Profile</button>
       <button type="button" data-page="friends">👥 Friends</button>
@@ -62,553 +32,207 @@
       <button type="button" data-page="media">🎬 Media</button>
       <button type="button" data-page="explore">🌍 Explore</button>
       <button type="button" data-page="marketplace">🛍 Marketplace</button>
-      <button type="button" data-page="services">🤖 Smart Services &amp; AI</button>
+      <button type="button" data-page="services">🤖 AI Services</button>
     </nav>
-
     <div class="menu-footer">
       <button type="button" data-page="settings">⚙ Settings</button>
       <button id="menuLogout" type="button">🚪 Logout</button>
     </div>
   </aside>
 
-  <!-- MORE MENU -->
-  <div id="moreMenu" class="dropdown-menu" hidden>
-    <button type="button" data-action="edit-profile">Edit Profile</button>
-    <button type="button" data-action="privacy">Privacy</button>
-    <button type="button" data-action="security">Security</button>
-    <button type="button" data-action="notifications">Notifications</button>
-    <button type="button" data-page="settings">App Settings</button>
-    <button type="button" data-action="help">Help &amp; Support</button>
-  </div>
-
-  <!-- MAIN CONTENT -->
   <main id="mainContent" class="main-content">
-
-    <!-- HOME -->
     <section id="page-home" class="app-page active">
       <div class="page-heading">
         <h1>Home Feed</h1>
         <p>Welcome to your global AI-powered social world.</p>
       </div>
-
       <div class="content-card post-composer">
         <div class="composer-user">
-          <span class="avatar" aria-hidden="true">👤</span>
+          <span class="avatar">👤</span>
           <span id="composerUsername">What's happening in your world?</span>
         </div>
-
-        <textarea
-          id="postText"
-          placeholder="লিখুন অথবা AI দিয়ে পোস্ট তৈরি করুন..."
-          maxlength="10000"
-          aria-label="Write a post"></textarea>
-
+        <textarea id="postText" placeholder="লিখুন অথবা AI দিয়ে পোস্ট তৈরি করুন..." maxlength="10000"></textarea>
         <div class="composer-tools">
-          <label class="gold-action">
-            📷 Photo
-            <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-          </label>
-
-          <label class="gold-action">
-            🎬 Video
-            <input id="videoInput" type="file" accept="video/mp4,video/webm" hidden>
-          </label>
-
-          <label class="gold-action">
-            🎵 Audio
-            <input id="audioInput" type="file" accept="audio/*" hidden>
-          </label>
-
-          <button id="aiPostAssist" class="gold-action" type="button">
-            ✨ AI Assist
-          </button>
+          <label class="gold-action">📷 <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+          <label class="gold-action">🎬 <input id="videoInput" type="file" accept="video/mp4,video/webm" hidden></label>
+          <label class="gold-action">🎵 <input id="audioInput" type="file" accept="audio/*" hidden></label>
+          <button id="aiPostAssist" class="gold-action" type="button">✨ AI</button>
         </div>
-
         <div id="selectedMedia" class="selected-media"></div>
-
         <div class="composer-footer">
-          <select id="postAudience" aria-label="Post audience">
+          <select id="postAudience">
             <option value="public">Public</option>
             <option value="friends">Friends</option>
             <option value="private">Only me</option>
           </select>
-
-          <button id="publishPost" class="gold-button" type="button">
-            Publish Post
-          </button>
+          <button id="publishPost" class="gold-button" type="button">Publish</button>
         </div>
-
-        <p id="postStatus" role="status" aria-live="polite"></p>
+        <p id="postStatus" role="status"></p>
       </div>
-
       <div id="feedContainer" class="feed-container">
         <div class="content-card">Loading posts...</div>
       </div>
-
-      <button id="loadMorePosts" class="gold-button" type="button">
-        Load More
-      </button>
+      <button id="loadMorePosts" class="gold-button" type="button">Load More</button>
     </section>
 
-    <!-- PROFILE -->
     <section id="page-profile" class="app-page">
-      <div class="page-heading">
-        <h1>My Profile</h1>
-        <p>Manage your identity and personal information.</p>
-      </div>
-
+      <div class="page-heading"><h1>My Profile</h1></div>
       <div class="content-card">
         <div id="coverPhoto" class="cover-photo">
-          <label class="gold-action">
-            Change Cover
-            <input id="coverInput" type="file" accept="image/*" hidden>
-          </label>
+          <label class="gold-action">Cover <input id="coverInput" type="file" accept="image/*" hidden></label>
         </div>
-
         <div class="profile-details">
-          <label class="profile-avatar-upload" aria-label="Upload profile photo">
-            <span id="profileAvatar">👤</span>
-            <input id="profilePhotoInput" type="file" accept="image/*" hidden>
-          </label>
-
+          <label class="profile-avatar-upload"><span id="profileAvatar">👤</span><input id="profilePhotoInput" type="file" accept="image/*" hidden></label>
           <h2 id="profileName">Your Name</h2>
           <p id="profileUsername">@username</p>
-
           <div class="profile-stats">
             <span>Posts: <b id="profilePostCount">0</b></span>
             <span>Followers: <b id="followerCount">0</b></span>
             <span>Following: <b id="followingCount">0</b></span>
           </div>
         </div>
-
         <form id="profileForm">
-          <label for="displayName">Full Name</label>
-          <input id="displayName" type="text" maxlength="100" autocomplete="name">
-
-          <label for="username">Username</label>
-          <input id="username" type="text" maxlength="50" autocomplete="username">
-
-          <label for="bio">Biography</label>
-          <textarea id="bio" maxlength="1000"></textarea>
-
-          <label for="location">Location</label>
-          <input id="location" type="text">
-
-          <label for="website">Website</label>
-          <input id="website" type="url" placeholder="https://">
-
-          <button class="gold-button" type="submit">Save Profile</button>
+          <label for="displayName">Full Name</label><input id="displayName" type="text">
+          <label for="username">Username</label><input id="username" type="text">
+          <label for="bio">Biography</label><textarea id="bio"></textarea>
+          <label for="location">Location</label><input id="location" type="text">
+          <label for="website">Website</label><input id="website" type="url">
+          <button class="gold-button" type="submit">Save</button>
         </form>
-
-        <p id="profileStatus" role="status" aria-live="polite"></p>
+        <p id="profileStatus"></p>
       </div>
     </section>
 
-    <!-- FRIENDS -->
     <section id="page-friends" class="app-page">
-      <div class="page-heading">
-        <h1>Friends &amp; Community</h1>
-        <p>Connect with people around the world.</p>
-      </div>
-
+      <div class="page-heading"><h1>Friends</h1></div>
       <div class="content-card">
-        <input id="peopleSearch" type="search" placeholder="Search people..." aria-label="Search people">
+        <input id="peopleSearch" type="search" placeholder="Search people...">
         <button id="searchPeopleBtn" class="gold-button" type="button">Search</button>
       </div>
-
-      <div class="content-card">
-        <h2>Friend Requests</h2>
-        <div id="friendRequests">No requests loaded.</div>
-      </div>
-
-      <div class="content-card">
-        <h2>People You May Know</h2>
-        <div id="peopleResults" class="friend-grid"></div>
-      </div>
-
-      <div class="content-card">
-        <h2>Communities and Groups</h2>
-        <button id="createGroupBtn" class="gold-button" type="button">Create Group</button>
-        <div id="groupsContainer"></div>
-      </div>
+      <div class="content-card"><h2>Requests</h2><div id="friendRequests"></div></div>
+      <div class="content-card"><h2>People</h2><div id="peopleResults" class="friend-grid"></div></div>
+      <div class="content-card"><h2>Groups</h2><button id="createGroupBtn" class="gold-button" type="button">Create</button><div id="groupsContainer"></div></div>
     </section>
 
-    <!-- CHAT -->
     <section id="page-chat" class="app-page">
-      <div class="page-heading">
-        <h1>Chat &amp; Communication</h1>
-        <p>Connect and communicate in real time.</p>
-      </div>
-
+      <div class="page-heading"><h1>Chat</h1></div>
       <div class="content-card chat-layout">
-        <div class="chat-sidebar">
-          <input id="chatSearch" type="search" placeholder="Search conversations..." aria-label="Search conversations">
-          <div id="conversationList"></div>
-        </div>
-
+        <div class="chat-sidebar"><input id="chatSearch" type="search" placeholder="Search..."><div id="conversationList"></div></div>
         <div class="chat-window">
           <div id="chatHeader">Select a conversation</div>
-          <div id="messageContainer" class="message-container" aria-live="polite"></div>
-
+          <div id="messageContainer" class="message-container"></div>
           <form id="messageForm">
-            <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off">
-            <label class="gold-action square-btn" aria-label="Attach media">
-              📎
-              <input id="chatMediaInput" type="file" accept="image/*,video/*,audio/*" hidden>
-            </label>
+            <input id="messageInput" type="text" placeholder="Write a message...">
+            <label class="gold-action square-btn">📎<input id="chatMediaInput" type="file" accept="image/*,video/*,audio/*" hidden></label>
             <button class="gold-button" type="submit">Send</button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- MEDIA -->
     <section id="page-media" class="app-page">
-      <div class="page-heading">
-        <h1>Media &amp; Entertainment</h1>
-        <p>Photos, videos and audio.</p>
-      </div>
-
-      <div class="content-card">
-        <label class="gold-action">
-          Upload Media
-          <input id="mediaUploadInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
-        </label>
-        <div id="mediaUploadStatus" role="status" aria-live="polite"></div>
-      </div>
-
+      <div class="page-heading"><h1>Media</h1></div>
+      <div class="content-card"><label class="gold-action">Upload <input id="mediaUploadInput" type="file" accept="image/*,video/*,audio/*" multiple hidden></label><div id="mediaUploadStatus"></div></div>
       <div class="media-tabs">
         <button class="gold-button" type="button" data-media-filter="all">All</button>
-        <button class="gold-button" type="button" data-media-filter="image">Photos</button>
-        <button class="gold-button" type="button" data-media-filter="video">Videos</button>
-        <button class="gold-button" type="button" data-media-filter="audio">Audio</button>
+        <button class="gold-button" type="button" data-media-filter="image">📷</button>
+        <button class="gold-button" type="button" data-media-filter="video">🎬</button>
+        <button class="gold-button" type="button" data-media-filter="audio">🎵</button>
       </div>
-
       <div id="mediaGallery" class="media-gallery"></div>
     </section>
 
-    <!-- EXPLORE -->
     <section id="page-explore" class="app-page">
-      <div class="page-heading">
-        <h1>Explore &amp; Discover</h1>
-        <p>Discover people, ideas and communities.</p>
-      </div>
-
-      <div class="content-card">
-        <form id="globalSearchForm">
-          <input id="globalSearchInput" type="search" placeholder="Search AYNA BOOK..." aria-label="Search AYNA BOOK">
-          <button class="gold-button" type="submit">Search</button>
-        </form>
-      </div>
-
-      <div class="content-card">
-        <h2>Trending Topics</h2>
-        <div id="trendingTopics" class="explore-grid"></div>
-      </div>
-
-      <div class="content-card">
-        <h2>Popular Content</h2>
-        <div id="exploreResults"></div>
-      </div>
-
-      <div class="content-card">
-        <h2>AI Recommendations</h2>
-        <div id="aiRecommendations"></div>
-      </div>
+      <div class="page-heading"><h1>Explore</h1></div>
+      <div class="content-card"><form id="globalSearchForm"><input id="globalSearchInput" type="search" placeholder="Search..."><button class="gold-button" type="submit">Go</button></form></div>
+      <div class="content-card"><h2>Trending</h2><div id="trendingTopics"></div></div>
+      <div class="content-card"><h2>Results</h2><div id="exploreResults"></div></div>
+      <div class="content-card"><h2>AI Picks</h2><div id="aiRecommendations"></div></div>
     </section>
 
-    <!-- MARKETPLACE -->
     <section id="page-marketplace" class="app-page">
-      <div class="page-heading">
-        <h1>Global Marketplace</h1>
-        <p>Discover products and connect with sellers.</p>
-      </div>
-
-      <div class="content-card">
-        <form id="productSearchForm">
-          <input id="productSearchInput" type="search" placeholder="Search products..." aria-label="Search products">
-          <button class="gold-button" type="submit">Search</button>
-        </form>
-        <button id="addProductBtn" class="gold-button" type="button">Add Product</button>
-      </div>
-
+      <div class="page-heading"><h1>Marketplace</h1></div>
+      <div class="content-card"><form id="productSearchForm"><input id="productSearchInput" type="search" placeholder="Search..."><button class="gold-button" type="submit">Go</button></form><button id="addProductBtn" class="gold-button" type="button">Add</button></div>
       <div id="marketplaceProducts" class="product-grid"></div>
-
-      <div class="content-card">
-        <h2>Shopping Cart</h2>
-        <div id="shoppingCart"></div>
-      </div>
+      <div class="content-card"><h2>Cart</h2><div id="shoppingCart"></div></div>
     </section>
 
-    <!-- SMART SERVICES & AI -->
     <section id="page-services" class="app-page">
-      <div class="page-heading">
-        <h1>Smart Services &amp; AI</h1>
-        <p>Agriculture, Radio, TV, Education and AYNA AI.</p>
-      </div>
-
-      <div class="content-card ai-assistant">
-        <h2>🤖 AYNA AI Assistant</h2>
-
-        <div class="media-tabs" aria-label="AI quick prompts">
-          <button class="gold-button" type="button" data-ai-prompt="আয়না বুকের জন্য একটি আকর্ষণীয় পোস্ট লিখে দাও।">✨ পোস্ট লিখুন</button>
-          <button class="gold-button" type="button" data-ai-prompt="আজকের আবহাওয়া ও কৃষি পরামর্শ দাও।">🌱 কৃষি পরামর্শ</button>
-          <button class="gold-button" type="button" data-ai-prompt="আমার ইংরেজি অনুশীলনে সাহায্য করো।">📘 শিক্ষা সহায়তা</button>
-          <button class="gold-button" type="button" data-ai-prompt="আয়না বুকের জন্মদিনে মানবতার দৃষ্টান্ত নিয়ে একটি শুভেচ্ছা বার্তা দাও।" data-ai-send="true">🎉 জন্মদিন শুভেচ্ছা</button>
+      <div class="page-heading"><h1>Smart Services &amp; AI</h1></div>
+      <div class="content-card">
+        <h2>🤖 AYNA AI</h2>
+        <div class="media-tabs">
+          <button class="gold-button" type="button" data-ai-prompt="আয়না বুকের জন্য একটি মানবিক পোস্ট লিখে দাও।">✨</button>
+          <button class="gold-button" type="button" data-ai-prompt="আজকের কৃষি পরামর্শ দাও।">🌱</button>
+          <button class="gold-button" type="button" data-ai-prompt="ইংরেজি অনুশীলনে সাহায্য করো।">📘</button>
         </div>
-
-        <div id="aiConversation" class="message-container" aria-live="polite"></div>
-
-        <form id="aiForm">
-          <textarea id="aiPrompt" placeholder="AYNA AI-কে যেকোনো প্রশ্ন করুন..." aria-label="Ask AYNA AI"></textarea>
-          <button class="gold-button" type="submit">Ask AI</button>
-        </form>
+        <div id="aiConversation" class="message-container"></div>
+        <form id="aiForm"><textarea id="aiPrompt" placeholder="Ask AYNA AI..."></textarea><button class="gold-button" type="submit">Ask</button></form>
       </div>
-
-      <div class="content-card">
-        <h2>🌱 Smart Agriculture</h2>
-        <input id="cropSearch" type="search" placeholder="Search crops..." aria-label="Search crops">
-        <button id="cropSearchBtn" class="gold-button" type="button">Search</button>
-        <div id="agricultureResults"></div>
-      </div>
-
-      <div class="content-card">
-        <h2>📻 Internet Radio</h2>
-        <audio id="radioPlayer" controls preload="none"></audio>
-        <div id="radioStations"></div>
-      </div>
-
-      <div class="content-card">
-        <h2>📺 Internet TV</h2>
-        <video id="tvPlayer" controls playsinline></video>
-        <div id="tvChannels"></div>
-      </div>
-
-      <div class="content-card">
-        <h2>🚀 Future Technology Centre</h2>
-        <div id="futureTechnology"></div>
-      </div>
+      <div class="content-card"><h2>🌱 Agriculture</h2><input id="cropSearch" type="search" placeholder="Crop..."><button id="cropSearchBtn" class="gold-button" type="button">Ask</button><div id="agricultureResults"></div></div>
+      <div class="content-card"><h2>📻 Radio</h2><audio id="radioPlayer" controls preload="none"></audio><div id="radioStations"></div></div>
+      <div class="content-card"><h2>📺 TV</h2><video id="tvPlayer" controls playsinline></video><div id="tvChannels"></div></div>
+      <div class="content-card"><h2>🚀 Future Tech</h2><div id="futureTechnology"></div></div>
     </section>
 
-    <!-- SETTINGS -->
     <section id="page-settings" class="app-page">
-      <div class="page-heading">
-        <h1>Smart Settings</h1>
-        <p>Personalize your AYNA BOOK experience.</p>
-      </div>
-
+      <div class="page-heading"><h1>Settings</h1></div>
       <div class="content-card">
-        <label for="languageSelect">Language</label>
-        <select id="languageSelect">
-          <option value="bn">বাংলা</option>
-          <option value="en">English</option>
-          <option value="ar">العربية</option>
-          <option value="hi">हिन्दी</option>
-          <option value="ur">اردو</option>
-        </select>
-
-        <label for="themeSelect">Appearance</label>
-        <select id="themeSelect">
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </select>
-
-        <label><input id="autoplaySetting" type="checkbox"> Media autoplay</label>
+        <label for="languageSelect">Language</label><select id="languageSelect"><option value="bn">বাংলা</option><option value="en">English</option></select>
+        <label for="themeSelect">Theme</label><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option></select>
+        <label><input id="autoplaySetting" type="checkbox"> Autoplay</label>
         <label><input id="notificationSetting" type="checkbox" checked> Notifications</label>
         <label><input id="privacySetting" type="checkbox"> Private profile</label>
-
-        <button id="saveSettingsBtn" class="gold-button" type="button">Save Settings</button>
-        <p id="settingsStatus" role="status" aria-live="polite"></p>
+        <button id="saveSettingsBtn" class="gold-button" type="button">Save</button>
+        <p id="settingsStatus"></p>
       </div>
-
       <div class="content-card">
-        <h2>Account Security</h2>
-        <button id="verifyEmailBtn" class="gold-button" type="button">Verify Email</button>
-        <button id="resetPasswordBtn" class="gold-button" type="button">Reset Password</button>
+        <button id="verifyEmailBtn" class="gold-button" type="button">Verify</button>
+        <button id="resetPasswordBtn" class="gold-button" type="button">Reset</button>
         <button id="logoutBtn" class="gold-button" type="button">Logout</button>
       </div>
     </section>
-
   </main>
 
-  <!-- EQUAL SQUARE BOTTOM NAVIGATION -->
-  <nav class="bottom-navigation" aria-label="Quick navigation">
-    <button class="gold-action square-btn" type="button" data-page="home" aria-label="Home">🏠</button>
-    <button class="gold-action square-btn" type="button" data-page="friends" aria-label="Friends">👥</button>
-    <button class="gold-action square-btn" type="button" data-page="chat" aria-label="Chat">💬</button>
-    <button class="gold-action square-btn" type="button" data-page="explore" aria-label="Explore">🌍</button>
-    <button class="gold-action square-btn" type="button" data-page="services" aria-label="AYNA AI">🤖</button>
-    <button class="gold-action square-btn" type="button" data-page="profile" aria-label="Profile">👤</button>
+  <nav class="bottom-navigation">
+    <button class="gold-action square-btn" type="button" data-page="home">🏠</button>
+    <button class="gold-action square-btn" type="button" data-page="friends">👥</button>
+    <button class="gold-action square-btn" type="button" data-page="chat">💬</button>
+    <button class="gold-action square-btn" type="button" data-page="explore">🌍</button>
+    <button class="gold-action square-btn" type="button" data-page="services">🤖</button>
+    <button class="gold-action square-btn" type="button" data-page="profile">👤</button>
   </nav>
 
-  <!-- AUTHENTICATION MODAL -->
   <div id="authModal" class="modal" hidden>
     <div class="modal-content">
-      <button id="closeAuthModal" class="square-btn" type="button" aria-label="Close">✕</button>
-      <h2>Welcome to AYNA BOOK</h2>
-
+      <button id="closeAuthModal" class="square-btn" type="button">✕</button>
+      <h2>AYNA BOOK</h2>
       <div class="auth-tabs">
         <button id="showLogin" class="gold-button" type="button">Login</button>
         <button id="showRegister" class="gold-button" type="button">Register</button>
       </div>
-
       <form id="loginForm">
-        <label for="loginEmail">Email</label>
-        <input id="loginEmail" type="email" required autocomplete="email">
-
-        <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password">
-
+        <label for="loginEmail">Email</label><input id="loginEmail" type="email" required>
+        <label for="loginPassword">Password</label><input id="loginPassword" type="password" required>
         <button class="gold-button" type="submit">Login</button>
-        <button id="forgotPasswordBtn" type="button">Forgot Password?</button>
+        <button id="forgotPasswordBtn" type="button">Forgot?</button>
       </form>
-
       <form id="registerForm" hidden>
-        <label for="registerName">Full Name</label>
-        <input id="registerName" type="text" required maxlength="100">
-
-        <label for="registerEmail">Email</label>
-        <input id="registerEmail" type="email" required autocomplete="email">
-
-        <label for="registerPassword">Password</label>
-        <input id="registerPassword" type="password" required minlength="8" autocomplete="new-password">
-
-        <label for="confirmPassword">Confirm Password</label>
-        <input id="confirmPassword" type="password" required minlength="8" autocomplete="new-password">
-
-        <label>
-          <input id="acceptTerms" type="checkbox" required>
-          I agree to the Terms and Privacy Policy.
-        </label>
-
-        <button class="gold-button" type="submit">Create Account</button>
+        <label for="registerName">Name</label><input id="registerName" type="text" required>
+        <label for="registerEmail">Email</label><input id="registerEmail" type="email" required>
+        <label for="registerPassword">Password</label><input id="registerPassword" type="password" required minlength="8">
+        <label for="confirmPassword">Confirm</label><input id="confirmPassword" type="password" required minlength="8">
+        <label><input id="acceptTerms" type="checkbox" required> Terms</label>
+        <button class="gold-button" type="submit">Create</button>
       </form>
-
-      <p id="authStatus" role="status" aria-live="polite"></p>
+      <p id="authStatus"></p>
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
-
-  <!-- LOADING -->
-  <div id="appLoading" class="app-loading" hidden>
-    <div class="loading-spinner"></div>
-    <p>AYNA BOOK Loading...</p>
-  </div>
-
+  <div id="appToast" class="app-toast" role="status"></div>
+  <div id="appLoading" class="app-loading" hidden><div class="loading-spinner"></div><p>Loading...</p></div>
 </div>
 
-<!-- FIREBASE LIVE CONNECTION + NAVIGATION & AUTH MODAL FALLBACK -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-    authDomain: "ayna-book.firebaseapp.com",
-    databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "ayna-book",
-    storageBucket: "ayna-book.firebasestorage.app",
-    messagingSenderId: "805601138500",
-    appId: "1:805601138500:web:47acdc90cb0cb521626911",
-    measurementId: "G-RKHHSKNB4B"
-  };
-
-  try {
-    const app = initializeApp(firebaseConfig);
-    getAnalytics(app);
-    const db = getDatabase(app);
-    const indicator = document.getElementById("onlineIndicator");
-
-    onValue(ref(db, ".info/connected"), (snap) => {
-      const connected = Boolean(snap.val());
-      if (!indicator) return;
-      indicator.classList.toggle("online", connected);
-      indicator.classList.toggle("offline", !connected);
-      indicator.setAttribute("aria-label", connected ? "Firebase connected" : "Firebase disconnected");
-      indicator.title = connected ? "Firebase সংযুক্ত" : "Firebase সংযোগ বিচ্ছিন্ন";
-    });
-  } catch (err) {
-    console.warn("Firebase init skipped:", err);
-  }
-
-  // Page switching helper
-  function openPage(pageId) {
-    if (!pageId) return;
-    document.querySelectorAll(".app-page").forEach((sec) => {
-      sec.classList.toggle("active", sec.id === `page-${pageId}`);
-    });
-    const sideMenu = document.getElementById("sideMenu");
-    const menuToggle = document.getElementById("menuToggle");
-    if (sideMenu) {
-      sideMenu.classList.remove("open");
-      sideMenu.setAttribute("aria-hidden", "true");
-    }
-    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  document.querySelectorAll("[data-page]").forEach((btn) => {
-    btn.addEventListener("click", () => openPage(btn.dataset.page));
-  });
-
-  // Side menu toggle
-  const menuToggle = document.getElementById("menuToggle");
-  const closeMenu = document.getElementById("closeMenu");
-  const sideMenu = document.getElementById("sideMenu");
-
-  menuToggle?.addEventListener("click", () => {
-    const isOpen = sideMenu?.classList.toggle("open");
-    sideMenu?.setAttribute("aria-hidden", String(!isOpen));
-    menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
-  });
-
-  closeMenu?.addEventListener("click", () => {
-    sideMenu?.classList.remove("open");
-    sideMenu?.setAttribute("aria-hidden", "true");
-    menuToggle?.setAttribute("aria-expanded", "false");
-  });
-
-  // Auth modal tab toggle & close
-  const authModal = document.getElementById("authModal");
-  const loginForm = document.getElementById("loginForm");
-  const registerForm = document.getElementById("registerForm");
-
-  document.getElementById("showLogin")?.addEventListener("click", () => {
-    loginForm?.removeAttribute("hidden");
-    registerForm?.setAttribute("hidden", "");
-  });
-
-  document.getElementById("showRegister")?.addEventListener("click", () => {
-    registerForm?.removeAttribute("hidden");
-    loginForm?.setAttribute("hidden", "");
-  });
-
-  document.getElementById("closeAuthModal")?.addEventListener("click", () => {
-    authModal?.setAttribute("hidden", "");
-  });
-
-  // Quick prompt chips (supports optional data-ai-send="true")
-  document.querySelectorAll("[data-ai-prompt]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const promptInput = document.getElementById("aiPrompt");
-      const aiForm = document.getElementById("aiForm");
-      if (!promptInput) return;
-
-      promptInput.value = btn.dataset.aiPrompt || "";
-      promptInput.focus();
-
-      if (btn.dataset.aiSend === "true") {
-        aiForm?.requestSubmit();
-      }
-    });
-  });
-</script>
-
-<!-- AYNA AI MODULE & MAIN APPLICATION SCRIPT -->
-<script type="module" src="./ayna-ai.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
