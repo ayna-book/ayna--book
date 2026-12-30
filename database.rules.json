@@ -1,15 +1,51 @@
-"posts": {
-  ".read": "auth != null",
 
-  "$postId": {
-    ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() == auth.uid) || (data.exists() && data.child('authorUid').val() == auth.uid && !newData.exists()))",
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
 
-    ".validate": "newData.hasChildren(['authorUid','createdAt'])",
-
-    "likes": {
+    "users": {
       "$uid": {
-        ".write": "auth != null && auth.uid == $uid && root.child('posts').child($postId).exists()",
-        ".validate": "newData.val() == true"
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['uid', 'name', 'email'])"
+      }
+    },
+
+    "posts": {
+      ".read": "auth != null",
+
+      ".indexOn": ["createdAt", "authorUid"],
+
+      "$postId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() == auth.uid) || (data.exists() && data.child('authorUid').val() == auth.uid))",
+
+        ".validate": "newData.hasChildren(['postId', 'authorUid', 'text', 'audience', 'createdAt', 'status']) && newData.child('postId').val() == $postId && newData.child('authorUid').isString() && newData.child('text').isString() && newData.child('text').val().length <= 10000 && newData.child('audience').val() in ['public', 'private'] && newData.child('createdAt').isNumber() && newData.child('status').val() == 'published'",
+
+        "likes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && root.child('posts').child($postId).exists()",
+            ".validate": "newData.val() == true"
+          }
+        }
+      }
+    },
+
+    "media": {
+      ".indexOn": ["createdAt"],
+
+      "$mediaId": {
+        ".read": "auth != null && data.child('ownerUid').val() == auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() == auth.uid) || (data.exists() && data.child('ownerUid').val() == auth.uid && newData.child('ownerUid').val() == auth.uid))",
+
+        ".validate": "newData.hasChildren(['ownerUid', 'url', 'type', 'createdAt']) && newData.child('ownerUid').val() == auth.uid && newData.child('url').isString() && newData.child('type').isString() && newData.child('createdAt').isNumber()"
+      }
+    },
+
+    "user_settings": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
       }
     }
   }
