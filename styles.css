@@ -21,6 +21,8 @@
   --shadow: 0 8px 25px rgba(0,0,0,.3);
 }
 
+/* GLOBAL */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -40,7 +42,10 @@ body {
   overflow-x: hidden;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font: inherit;
 }
 
@@ -48,65 +53,65 @@ button {
   cursor: pointer;
 }
 
-/* HEADER */
+/* =====================================================
+   SMART HEADER — SINGLE INSTANCE
+   ===================================================== */
 
 .app-header {
   width: 100%;
   height: 72px;
-  padding: 0 12px;
+  min-height: 64px;
+  padding: 0 9px;
+  margin: 0;
+
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0;
+  justify-content: flex-start;
+  gap: 5px;
+
   position: sticky;
   top: 0;
   z-index: 1000;
+
   background: var(--header);
   border: none;
+  border-radius: 0;
+
   box-shadow: 0 5px 18px rgba(0,0,0,.35);
-}
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.brand-logo {
-  display: block;
-  color: #fff;
-  font-size: clamp(21px, 4vw, 31px);
-  font-weight: 900;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  text-shadow: 0 2px 5px rgba(0,0,0,.55);
-  pointer-events: none;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-left: auto;
-  padding-right: 3px;
+  overflow: hidden;
 }
 
 /* HAMBURGER */
 
 #menuToggle {
-  width: auto;
-  min-width: 0;
-  height: auto;
-  min-height: 0;
+  width: 32px;
+  min-width: 32px;
+  height: 44px;
+  min-height: 44px;
+
   padding: 0;
-  flex: 0 0 auto;
+  margin: 0;
+
+  flex: 0 0 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   color: #fff;
   background: transparent;
+
   border: none;
   border-radius: 0;
   box-shadow: none;
+
   font-size: 27px;
+  font-weight: 900;
   line-height: 1;
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #menuToggle:hover,
@@ -116,68 +121,166 @@ button {
   transform: none;
 }
 
-/* UJJWAL CONNECTION LIGHT */
+#menuToggle:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* BRAND */
+
+.brand-logo {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  display: block;
+
+  color: #fff;
+  font-family: Arial, "Noto Sans", sans-serif;
+
+  font-size: clamp(22px, 8.5vw, 72px);
+  font-weight: 900;
+
+  letter-spacing: -1px;
+  line-height: 1;
+
+  text-align: left;
+  white-space: nowrap;
+
+  overflow: hidden;
+  text-overflow: clip;
+
+  text-shadow:
+    0 2px 5px rgba(0,0,0,.65),
+    0 0 12px rgba(255,255,255,.12);
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* RIGHT CONNECTION LIGHT AREA */
+
+.header-right {
+  width: 13px;
+  min-width: 13px;
+  height: 100%;
+
+  flex: 0 0 13px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-left: 2px;
+}
+
+/* FIREBASE INDICATOR */
 
 .online-indicator {
   display: block;
+
   width: 9px;
   height: 9px;
+
   min-width: 9px;
+  min-height: 9px;
+
   border-radius: 50%;
+
   background: #fff;
-  box-shadow: 0 0 5px rgba(255,255,255,.45);
-  transition: background .25s ease, box-shadow .25s ease;
+
+  box-shadow:
+    0 0 5px rgba(255,255,255,.45);
+
+  transition:
+    background .25s ease,
+    box-shadow .25s ease,
+    opacity .25s ease;
 }
+
+/* OFFLINE WHITE LIGHT */
+
+.online-indicator.offline {
+  background: #fff;
+
+  box-shadow:
+    0 0 5px rgba(255,255,255,.5);
+
+  animation: none;
+}
+
+/* ONLINE GREEN LIGHT */
 
 .online-indicator.online {
   background: var(--green);
+
   box-shadow:
     0 0 5px var(--green),
     0 0 12px var(--green),
     0 0 20px rgba(0,255,85,.8);
-  animation: ujjwalGlow 1.5s ease-in-out infinite;
-}
 
-.online-indicator.offline {
-  background: #fff;
-  box-shadow: 0 0 5px rgba(255,255,255,.5);
-  animation: none;
+  animation: ujjwalGlow 1.5s ease-in-out infinite;
 }
 
 @keyframes ujjwalGlow {
   0%, 100% {
     opacity: 1;
-    box-shadow: 0 0 5px var(--green), 0 0 12px var(--green);
+
+    box-shadow:
+      0 0 5px var(--green),
+      0 0 12px var(--green);
   }
+
   50% {
     opacity: .65;
-    box-shadow: 0 0 3px var(--green), 0 0 7px var(--green);
+
+    box-shadow:
+      0 0 3px var(--green),
+      0 0 7px var(--green);
   }
 }
 
-/* GENERAL BUTTONS */
+/* =====================================================
+   GENERAL BUTTONS
+   ===================================================== */
 
 .gold-button,
 .gold-action,
 .primary-button {
   min-height: 44px;
   padding: 10px 16px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
+
   text-align: center;
-  background: linear-gradient(145deg,#ffe99c 0%,#e9b949 42%,#bd8420 100%);
+
+  background:
+    linear-gradient(
+      145deg,
+      #ffe99c 0%,
+      #e9b949 42%,
+      #bd8420 100%
+    );
+
   color: #17120a;
+
   border: 1px solid #ffdf87;
   border-radius: 10px;
+
   font-weight: 800;
   font-size: 14px;
+
   box-shadow:
     0 4px 0 #956515,
     0 7px 12px rgba(0,0,0,.35),
     inset 0 2px 3px rgba(255,255,255,.6);
-  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+
+  transition:
+    transform .12s ease,
+    box-shadow .12s ease,
+    filter .12s ease;
 }
 
 .gold-button:hover,
@@ -189,12 +292,13 @@ button {
 .gold-button:active,
 .gold-action:active {
   transform: translateY(3px);
+
   box-shadow:
     0 1px 0 #80530e,
     inset 0 4px 8px rgba(0,0,0,.4);
 }
 
-/* ONLY ICON BUTTONS USE 60x60 */
+/* ICON BUTTONS */
 
 .icon-button,
 .feature-icon-button {
@@ -202,17 +306,21 @@ button {
   height: 60px;
   min-width: 60px;
   min-height: 60px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-/* LAYOUT */
+/* =====================================================
+   MAIN LAYOUT
+   ===================================================== */
 
 .main-content {
   width: 100%;
   max-width: 1200px;
   min-width: 0;
+
   margin: 0 auto;
   padding: 16px;
 }
@@ -235,6 +343,7 @@ button {
 .app-page {
   display: none;
   width: 100%;
+
   animation: pageAppear .25s ease;
 }
 
@@ -243,11 +352,20 @@ button {
 }
 
 @keyframes pageAppear {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* CARDS */
+/* =====================================================
+   CARDS
+   ===================================================== */
 
 .content-card,
 .post-card,
@@ -255,10 +373,13 @@ button {
 .chat-card,
 .media-card {
   background: var(--surface);
+
   border: 1px solid var(--border);
   border-radius: var(--radius);
+
   padding: 18px;
   margin-bottom: 16px;
+
   box-shadow: var(--shadow);
 }
 
@@ -270,22 +391,30 @@ button {
 .section-title {
   font-size: 21px;
   font-weight: 800;
+
   margin-bottom: 17px;
+
   color: var(--gold-light);
 }
 
-/* INPUTS */
+/* =====================================================
+   INPUTS
+   ===================================================== */
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 textarea,
 select {
   width: 100%;
   padding: 13px;
+
   border: 1px solid var(--border);
   border-radius: 11px;
+
   outline: none;
+
   background: #0b1425;
   color: white;
+
   margin: 7px 0 12px;
 }
 
@@ -293,7 +422,9 @@ input:focus,
 textarea:focus,
 select:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(233,185,73,.15);
+
+  box-shadow:
+    0 0 0 2px rgba(233,185,73,.15);
 }
 
 textarea {
@@ -328,7 +459,9 @@ form button {
   margin: 6px 4px 6px 0;
 }
 
-/* POST COMPOSER */
+/* =====================================================
+   POST COMPOSER
+   ===================================================== */
 
 .post-composer {
   padding: 18px;
@@ -344,8 +477,10 @@ form button {
 .avatar {
   width: 42px;
   height: 42px;
+
   display: grid;
   place-items: center;
+
   border-radius: 50%;
   background: var(--surface-2);
 }
@@ -380,8 +515,10 @@ form button {
 .profile-avatar {
   width: 48px;
   height: 48px;
+
   border-radius: 50%;
   object-fit: cover;
+
   background: var(--surface-2);
 }
 
@@ -404,9 +541,12 @@ form button {
 .post-media {
   width: 100%;
   max-height: 650px;
+
   object-fit: contain;
+
   border-radius: 13px;
   background: #05080e;
+
   margin-bottom: 13px;
 }
 
@@ -415,16 +555,21 @@ form button {
   padding-top: 12px;
 }
 
-/* PROFILE */
+/* =====================================================
+   PROFILE
+   ===================================================== */
 
 .cover-photo {
   width: 100%;
   min-height: 150px;
+
   border-radius: 14px;
   background: var(--surface-2);
+
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
+
   padding: 12px;
 }
 
@@ -436,11 +581,15 @@ form button {
 .profile-avatar-upload {
   display: inline-grid;
   place-items: center;
+
   width: 100px;
   height: 100px;
+
   border-radius: 50%;
   border: 4px solid var(--gold);
+
   background: var(--surface-2);
+
   font-size: 35px;
   cursor: pointer;
 }
@@ -448,28 +597,38 @@ form button {
 .profile-stats {
   display: flex;
   flex-wrap: wrap;
+
   justify-content: center;
   gap: 16px;
+
   margin: 15px 0;
+
   color: var(--muted);
 }
 
-/* FRIENDS AND MARKETPLACE */
+/* =====================================================
+   FRIENDS AND MARKETPLACE
+   ===================================================== */
 
 .friend-grid,
 .media-grid,
 .market-grid,
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(3, minmax(0,1fr));
+
   gap: 13px;
 }
 
 .friend-item,
 .market-item {
   background: var(--surface-2);
+
   padding: 14px;
   border-radius: 13px;
+
   text-align: center;
 }
 
@@ -477,22 +636,30 @@ form button {
 .market-item img {
   width: 100%;
   aspect-ratio: 1;
+
   object-fit: cover;
   border-radius: 11px;
 }
 
-/* CHAT */
+/* =====================================================
+   CHAT
+   ===================================================== */
 
 .chat-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0,1fr);
+
+  grid-template-columns:
+    280px minmax(0,1fr);
+
   gap: 12px;
 }
 
 .chat-sidebar,
 .chat-window {
   min-width: 0;
+
   background: var(--surface);
+
   padding: 14px;
   border-radius: var(--radius);
 }
@@ -505,9 +672,12 @@ form button {
 
 .chat-message {
   max-width: 80%;
+
   padding: 12px;
   border-radius: 13px;
+
   margin: 9px 0;
+
   background: var(--surface-2);
 }
 
@@ -528,11 +698,16 @@ form button {
   min-width: 120px;
 }
 
-/* MEDIA */
+/* =====================================================
+   MEDIA
+   ===================================================== */
 
 .media-gallery {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(3,minmax(0,1fr));
+
   gap: 12px;
 }
 
@@ -550,12 +725,17 @@ form button {
   margin-bottom: 15px;
 }
 
-/* EXPLORE AND SERVICES */
+/* =====================================================
+   EXPLORE AND SERVICES
+   ===================================================== */
 
 .explore-grid,
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+
   gap: 13px;
 }
 
@@ -563,9 +743,12 @@ form button {
 .service-item,
 .technology-item {
   padding: 16px;
+
   border-radius: 15px;
+
   background: var(--surface-2);
   color: white;
+
   margin-bottom: 9px;
 }
 
@@ -580,21 +763,35 @@ form button {
   color: var(--muted);
 }
 
-/* SIDE MENU */
+/* =====================================================
+   SIDE MENU
+   ===================================================== */
 
 .side-menu {
   position: fixed;
+
   top: 0;
   left: 0;
+
   z-index: 1500;
+
   width: min(320px,85vw);
+  height: 100vh;
   height: 100dvh;
+
   overflow-y: auto;
+
   padding: 18px;
+
   background: var(--surface);
+
   border-right: 1px solid var(--border);
-  box-shadow: 12px 0 30px rgba(0,0,0,.4);
+
+  box-shadow:
+    12px 0 30px rgba(0,0,0,.4);
+
   transform: translateX(-110%);
+
   transition: transform .25s ease;
 }
 
@@ -606,6 +803,7 @@ form button {
   display: flex;
   justify-content: space-between;
   align-items: center;
+
   gap: 10px;
   margin-bottom: 20px;
 }
@@ -629,29 +827,44 @@ form button {
 
 .dropdown-menu {
   position: fixed;
+
   z-index: 1600;
+
   top: 70px;
   right: 10px;
+
   padding: 10px;
+
   border-radius: 12px;
+
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
-/* BOTTOM NAVIGATION */
+/* =====================================================
+   BOTTOM NAVIGATION
+   ===================================================== */
 
 .bottom-navigation {
   display: none;
+
   position: fixed;
+
   z-index: 900;
+
   bottom: 0;
   left: 0;
+
   width: 100%;
   min-height: 68px;
+
   background: var(--header);
+
   border-top: 1px solid var(--border);
+
   justify-content: space-around;
   align-items: center;
+
   gap: 5px;
   padding: 5px;
 }
@@ -659,20 +872,29 @@ form button {
 .bottom-navigation button {
   width: 48px;
   height: 48px;
+
   min-width: 48px;
   min-height: 48px;
+
   padding: 4px;
+
   border-radius: 10px;
 }
 
-/* MODAL */
+/* =====================================================
+   MODAL
+   ===================================================== */
 
 .modal {
   position: fixed;
   inset: 0;
+
   z-index: 2000;
+
   padding: 20px;
+
   background: rgba(0,0,0,.78);
+
   align-items: center;
   justify-content: center;
 }
@@ -688,28 +910,43 @@ form button {
 .modal-content {
   width: 100%;
   max-width: 450px;
+
   max-height: 90vh;
   overflow-y: auto;
+
   padding: 22px;
+
   background: var(--surface);
+
   border: 1px solid var(--border);
   border-radius: 18px;
+
   box-shadow: var(--shadow);
 }
 
-/* TOAST */
+/* =====================================================
+   TOAST
+   ===================================================== */
 
 .app-toast {
   position: fixed;
+
   z-index: 3000;
+
   bottom: 85px;
   left: 50%;
+
   transform: translateX(-50%);
+
   max-width: calc(100% - 30px);
+
   padding: 13px 20px;
+
   border-radius: 12px;
+
   background: #26364d;
   color: white;
+
   display: none;
 }
 
@@ -717,17 +954,24 @@ form button {
   display: block;
 }
 
-/* LOADING */
+/* =====================================================
+   LOADING
+   ===================================================== */
 
 .app-loading {
   position: fixed;
   inset: 0;
+
   z-index: 4000;
+
   display: flex;
   flex-direction: column;
+
   align-items: center;
   justify-content: center;
+
   gap: 15px;
+
   background: rgba(0,0,0,.8);
 }
 
@@ -738,24 +982,33 @@ form button {
 .loading-spinner {
   width: 42px;
   height: 42px;
+
   border: 4px solid rgba(255,255,255,.2);
   border-top-color: var(--gold);
+
   border-radius: 50%;
+
   animation: spin .8s linear infinite;
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* STATUS */
+/* =====================================================
+   STATUS
+   ===================================================== */
 
 #postStatus,
 #profileStatus,
 #settingsStatus,
 #authStatus {
   color: var(--gold-light);
+
   margin-top: 10px;
+
   overflow-wrap: anywhere;
 }
 
@@ -769,9 +1022,12 @@ button:disabled {
   filter: grayscale(.4);
 }
 
-/* MOBILE */
+/* =====================================================
+   TABLET AND MOBILE
+   ===================================================== */
 
 @media (max-width: 800px) {
+
   .main-content {
     padding: 12px;
     padding-bottom: 85px;
@@ -789,23 +1045,40 @@ button:disabled {
   .media-grid,
   .market-grid,
   .product-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
   }
 }
 
+/* MOBILE HEADER AND CONTENT */
+
 @media (max-width: 480px) {
+
   .app-header {
     height: 64px;
-    padding: 0 8px;
+    min-height: 64px;
+
+    padding: 0 7px;
+    gap: 5px;
   }
 
-  .header-left {
-    gap: 4px;
+  #menuToggle {
+    width: 30px;
+    min-width: 30px;
+    flex-basis: 30px;
+
+    font-size: 25px;
   }
 
   .brand-logo {
-    font-size: 20px;
-    letter-spacing: 0;
+    font-size: clamp(21px, 8.5vw, 40px);
+    letter-spacing: -.8px;
+  }
+
+  .header-right {
+    width: 12px;
+    min-width: 12px;
+    flex-basis: 12px;
   }
 
   .content-card,
@@ -815,7 +1088,8 @@ button:disabled {
   }
 
   .media-gallery {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
   }
 
   .explore-grid,
@@ -824,7 +1098,20 @@ button:disabled {
   }
 }
 
-/* ACCESSIBILITY */
+/* EXTRA SMALL DEVICES */
+
+@media (max-width: 340px) {
+
+  .brand-logo {
+    font-size: 20px;
+    letter-spacing: -.9px;
+  }
+
+}
+
+/* =====================================================
+   ACCESSIBILITY
+   ===================================================== */
 
 button:focus-visible,
 input:focus-visible,
@@ -835,271 +1122,14 @@ select:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
-
-
-
-/* ==================================================
-   AYNA BOOK
-   ULTIMATE SMART HEADER
-   RESPONSIVE BRAND + FIREBASE STATUS
-   ================================================== */
-
-.app-header {
-  width: 100%;
-  height: 72px;
-  min-height: 64px;
-
-  padding: 0 9px;
-  margin: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-
-  gap: 5px;
-
-  position: sticky;
-  top: 0;
-  z-index: 10000;
-
-  box-sizing: border-box;
-
-  background: #06152D;
-
-  border: none;
-  border-radius: 0;
-
-  box-shadow:
-    0 5px 20px rgba(0,0,0,.35);
-
-  overflow: hidden;
-}
-
-/* MENU BUTTON */
-
-#menuToggle {
-  width: 32px;
-  min-width: 32px;
-  height: 44px;
-
-  padding: 0;
-  margin: 0;
-
-  flex: 0 0 32px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: transparent;
-  color: #ffffff;
-
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-
-  font-size: 27px;
-  font-weight: 900;
-  line-height: 1;
-
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#menuToggle:focus-visible {
-  outline: 2px solid #00ff66;
-  outline-offset: 2px;
-}
-
-/* AYNA BOOK BRAND */
-
-.brand-logo {
-  flex: 1 1 auto;
-  min-width: 0;
-
-  display: block;
-
-  color: #ffffff;
-
-  font-family:
-    Arial,
-    "Noto Sans",
-    sans-serif;
-
-  font-size: clamp(22px, 8.5vw, 72px);
-
-  font-weight: 900;
-
-  letter-spacing: -1px;
-  line-height: 1;
-
-  text-align: left;
-
-  white-space: nowrap;
-
-  overflow: hidden;
-  text-overflow: clip;
-
-  text-shadow:
-    0 2px 5px rgba(0,0,0,.65),
-    0 0 12px rgba(255,255,255,.12);
-
-  pointer-events: none;
-  user-select: none;
-}
-
-/* RIGHT STATUS AREA */
-
-.header-right {
-  width: 13px;
-  min-width: 13px;
-  height: 100%;
-
-  flex: 0 0 13px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin-left: 2px;
-}
-
-/* FIREBASE INDICATOR */
-
-.online-indicator {
-  width: 9px;
-  height: 9px;
-
-  min-width: 9px;
-  min-height: 9px;
-
-  display: block;
-
-  border-radius: 50%;
-
-  transition:
-    background .3s ease,
-    box-shadow .3s ease,
-    opacity .3s ease;
-}
-
-/* OFFLINE WHITE LIGHT */
-
-.online-indicator.offline {
-  background: #ffffff;
-
-  box-shadow:
-    0 0 4px rgba(255,255,255,.65);
-}
-
-/* ONLINE GREEN LIGHT */
-
-.online-indicator.online {
-  background: #00ff66;
-
-  box-shadow:
-    0 0 5px #00ff66,
-    0 0 12px #00ff66,
-    0 0 20px rgba(0,255,102,.8);
-
-  animation: aynaGreenGlow 1.5s ease-in-out infinite;
-}
-
-/* GREEN GLOW ANIMATION */
-
-@keyframes aynaGreenGlow {
-  0%, 100% {
-    opacity: 1;
-
-    box-shadow:
-      0 0 5px #00ff66,
-      0 0 12px #00ff66;
   }
 
-  50% {
-    opacity: .65;
-
-    box-shadow:
-      0 0 3px #00ff66,
-      0 0 8px #00ff66;
-  }
-}
-
-/* TABLET */
-
-@media (min-width: 600px) {
-  .app-header {
-    height: 76px;
-    padding: 0 12px;
-  }
-
-  #menuToggle {
-    width: 36px;
-    min-width: 36px;
-    flex-basis: 36px;
-    font-size: 29px;
-  }
-
-  .brand-logo {
-    font-size: clamp(36px, 6vw, 64px);
-  }
-}
-
-/* MOBILE */
-
-@media (max-width: 480px) {
-  .app-header {
-    height: 64px;
-    min-height: 64px;
-    padding: 0 7px;
-    gap: 5px;
-  }
-
-  #menuToggle {
-    width: 30px;
-    min-width: 30px;
-    flex-basis: 30px;
-    font-size: 25px;
-  }
-
-  .brand-logo {
-    font-size: clamp(22px, 8.5vw, 40px);
-    letter-spacing: -.8px;
-  }
-
-  .header-right {
-    width: 12px;
-    min-width: 12px;
-    flex-basis: 12px;
-  }
-}
-
-/* EXTRA SMALL MOBILE */
-
-@media (max-width: 340px) {
-  .brand-logo {
-    font-size: 21px;
-    letter-spacing: -.9px;
-  }
-}
-
-/* REDUCED MOTION ACCESSIBILITY */
-
-@media (prefers-reduced-motion: reduce) {
-  .online-indicator.online {
-    animation: none;
-  }
-
-  .online-indicator {
-    transition: none;
-  }
-}
-
-  }
 }
