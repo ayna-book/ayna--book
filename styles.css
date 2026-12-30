@@ -1,6 +1,6 @@
 
 /* =====================================================
-   AYNA BOOK — MODERN SOCIAL PLATFORM
+   AYNA BOOK — PREMIUM 3D SOCIAL PLATFORM
    FILE: styles.css
    ===================================================== */
 
@@ -9,12 +9,17 @@
   --surface: #111a2b;
   --surface-2: #19253a;
   --header: #0b1425;
+
   --gold: #e9b949;
   --gold-light: #ffdc80;
+  --gold-dark: #956515;
+
   --text: #ffffff;
+  --black: #17120a;
   --muted: #a8b3c7;
   --green: #20ed78;
   --danger: #ff4c62;
+
   --border: rgba(255,255,255,.09);
   --radius: 17px;
   --shadow: 0 8px 25px rgba(0,0,0,.3);
@@ -39,7 +44,10 @@ body {
   overflow-x: hidden;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font: inherit;
 }
 
@@ -47,106 +55,214 @@ button {
   cursor: pointer;
 }
 
-/* HEADER */
+/* =========================================
+   HEADER — AYNA BOOK 3D BRAND
+   ========================================= */
 
 .app-header {
   width: 100%;
   height: 72px;
-  padding: 0 14px;
-  background: var(--header);
+  padding: 0 12px;
+
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+
+  gap: 0;
+
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 4px 16px rgba(0,0,0,.3);
+
+  background: linear-gradient(
+    180deg,
+    #101d32,
+    #080f1d
+  );
+
+  border-bottom: 2px solid var(--gold);
+
+  box-shadow:
+    0 5px 18px rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,255,255,.08);
 }
 
-.header-left,
-.header-right {
+/* Header left group */
+
+.header-left {
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: flex-start;
+  gap: 5px;
 }
+
+/* Hide unwanted header elements */
+
+.header-right,
+.online-indicator,
+.profileShortcut,
+#profileShortcut,
+#threeDotMenu,
+#onlineIndicator {
+  display: none !important;
+}
+
+/* AYNA BOOK raised 3D logo */
 
 .brand-logo {
-  color: #fff;
-  font-size: clamp(21px, 3vw, 31px);
+  display: block;
+
+  color: #ffffff;
+
+  font-size: clamp(21px, 4vw, 31px);
   font-weight: 1000;
+
   letter-spacing: 1px;
   white-space: nowrap;
+
   text-shadow:
-    1px 1px 0 #aaa,
-    2px 2px 0 #777,
-    3px 3px 0 #444,
-    4px 5px 8px rgba(0,0,0,.9);
+    1px 1px 0 #d7d7d7,
+    2px 2px 0 #aaaaaa,
+    3px 3px 0 #888888,
+    4px 4px 0 #555555,
+    5px 5px 0 #333333,
+    6px 7px 12px rgba(0,0,0,.95),
+    0 0 12px rgba(255,255,255,.15);
 }
 
-.icon-button {
-  width: 43px;
-  height: 43px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--surface-2);
-  color: white;
-  font-size: 23px;
-  display: grid;
-  place-items: center;
-  transition: .2s;
+/* =========================================
+   UNIVERSAL 60x60 PREMIUM GOLD BUTTONS
+   ========================================= */
+
+button,
+.gold-button,
+.gold-action,
+.primary-button,
+.icon-button,
+.composer-actions button,
+.post-actions button,
+.bottom-navigation button,
+.side-menu button {
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+
+  flex: 0 0 60px !important;
+
+  padding: 5px !important;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+
+  background: linear-gradient(
+    145deg,
+    #ffe99c 0%,
+    #e9b949 42%,
+    #bd8420 100%
+  ) !important;
+
+  color: #17120a !important;
+
+  border: 1px solid #ffdf87 !important;
+  border-radius: 10px;
+
+  font-weight: 900;
+  font-size: 12px;
+  line-height: 1.15;
+
+  box-shadow:
+    0 5px 0 #956515,
+    0 8px 14px rgba(0,0,0,.45),
+    inset 0 2px 3px rgba(255,255,255,.6),
+    inset 0 -3px 4px rgba(100,60,0,.25);
+
+  transition:
+    transform .12s ease,
+    box-shadow .12s ease,
+    filter .12s ease;
 }
 
-.icon-button:hover {
-  background: #293a56;
+/* Hover: raised appearance */
+
+button:hover {
+  filter: brightness(1.12);
+
+  box-shadow:
+    0 7px 0 #956515,
+    0 12px 18px rgba(0,0,0,.5),
+    inset 0 2px 3px rgba(255,255,255,.65);
+
   transform: translateY(-2px);
 }
 
-.online-indicator {
-  width: 12px;
-  height: 12px;
-  background: var(--green);
-  border-radius: 50%;
-  box-shadow: 0 0 10px var(--green);
+/* Press: button sinks inward */
+
+button:active {
+  transform: translateY(4px) !important;
+
+  box-shadow:
+    0 1px 0 #80530e,
+    inset 0 4px 8px rgba(0,0,0,.4),
+    inset 0 1px 2px rgba(255,255,255,.25) !important;
 }
 
-/* MAIN LAYOUT */
+/* Hamburger button */
+
+#menuToggle {
+  width: 60px !important;
+  height: 60px !important;
+
+  font-size: 26px;
+  border-radius: 10px;
+}
+
+/* =========================================
+   MAIN LAYOUT
+   ========================================= */
 
 .app-layout {
   width: 100%;
   max-width: 1500px;
+
   margin: auto;
+
   display: grid;
   grid-template-columns: 245px minmax(0, 1fr);
+
   gap: 16px;
   padding: 16px;
 }
 
 .side-menu {
   background: var(--surface);
+
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+
   padding: 14px;
+
   height: fit-content;
+
   position: sticky;
   top: 88px;
 }
 
 .side-menu button {
-  width: 100%;
-  padding: 14px;
-  margin-bottom: 7px;
-  border: none;
-  border-radius: 12px;
-  color: var(--text);
-  background: transparent;
-  text-align: left;
-  font-size: 15px;
-  transition: .2s;
+  margin-bottom: 8px;
+  border-radius: 10px;
 }
 
-.side-menu button:hover,
 .side-menu button.active {
-  background: var(--surface-2);
-  color: var(--gold-light);
+  outline: 2px solid var(--gold-dark);
 }
 
 .main-content {
@@ -154,7 +270,9 @@ button {
   min-width: 0;
 }
 
-/* PAGE SYSTEM */
+/* =========================================
+   PAGE SYSTEM
+   ========================================= */
 
 .app-page {
   display: none;
@@ -171,13 +289,16 @@ button {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* CARDS */
+/* =========================================
+   CARDS
+   ========================================= */
 
 .content-card,
 .post-card,
@@ -185,72 +306,44 @@ button {
 .chat-card,
 .media-card {
   background: var(--surface);
+
   border: 1px solid var(--border);
   border-radius: var(--radius);
+
   padding: 18px;
   margin-bottom: 16px;
+
   box-shadow: var(--shadow);
 }
 
 .section-title {
   font-size: 21px;
   font-weight: 800;
+
   margin-bottom: 17px;
+
   color: var(--gold-light);
 }
 
-/* GOLD BUTTONS */
-
-.gold-button,
-.gold-action {
-  min-width: 60px;
-  min-height: 60px;
-  padding: 10px;
-  background: linear-gradient(145deg, #ffdf87, #d69b28);
-  color: #1b1608;
-  border: 0;
-  border-radius: 13px;
-  font-weight: 800;
-  box-shadow:
-    0 5px 0 #956515,
-    0 8px 15px rgba(0,0,0,.3);
-  transition: .15s;
-}
-
-.gold-button:hover,
-.gold-action:hover {
-  filter: brightness(1.1);
-  transform: translateY(-2px);
-}
-
-.gold-button:active,
-.gold-action:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #956515;
-}
-
-.primary-button {
-  min-height: 46px;
-  padding: 11px 20px;
-  border: none;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #f6d16d, #d79b28);
-  color: #211800;
-  font-weight: 800;
-}
-
-/* INPUTS */
+/* =========================================
+   INPUTS
+   ========================================= */
 
 input,
 textarea,
 select {
   width: 100%;
+
   padding: 13px;
+
   border: 1px solid var(--border);
   border-radius: 11px;
+
   outline: none;
+
   background: #0b1425;
   color: white;
+
   margin: 7px 0 12px;
 }
 
@@ -258,7 +351,9 @@ input:focus,
 textarea:focus,
 select:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(233,185,73,.12);
+
+  box-shadow:
+    0 0 0 2px rgba(233,185,73,.15);
 }
 
 textarea {
@@ -270,11 +365,15 @@ input[type="file"] {
   padding: 10px;
 }
 
-/* POST COMPOSER */
+/* =========================================
+   POST COMPOSER
+   ========================================= */
 
 .post-composer {
   background: var(--surface);
+
   border-radius: var(--radius);
+
   padding: 18px;
   margin-bottom: 17px;
 }
@@ -282,21 +381,15 @@ input[type="file"] {
 .composer-actions {
   display: flex;
   flex-wrap: wrap;
+
   gap: 9px;
   margin-top: 12px;
-}
-
-.composer-actions button {
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: white;
-  background: var(--surface-2);
 }
 
 .post-header {
   display: flex;
   align-items: center;
+
   gap: 12px;
   margin-bottom: 14px;
 }
@@ -305,8 +398,10 @@ input[type="file"] {
 .profile-avatar {
   width: 48px;
   height: 48px;
+
   border-radius: 50%;
   object-fit: cover;
+
   background: var(--surface-2);
 }
 
@@ -317,11 +412,13 @@ input[type="file"] {
 .post-time {
   color: var(--muted);
   font-size: 12px;
+
   margin-top: 4px;
 }
 
 .post-content {
   line-height: 1.7;
+
   overflow-wrap: anywhere;
   margin-bottom: 14px;
 }
@@ -329,41 +426,35 @@ input[type="file"] {
 .post-media {
   width: 100%;
   max-height: 650px;
+
   object-fit: contain;
+
   border-radius: 13px;
   background: #05080e;
+
   margin-bottom: 13px;
 }
 
 .post-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+
   gap: 7px;
+
   border-top: 1px solid var(--border);
   padding-top: 12px;
 }
 
-.post-actions button {
-  flex: 1;
-  min-width: 65px;
-  padding: 10px 5px;
-  color: var(--muted);
-  border: none;
-  border-radius: 9px;
-  background: var(--surface-2);
-}
-
-.post-actions button:hover {
-  color: var(--gold-light);
-}
-
-/* PROFILE */
+/* =========================================
+   PROFILE
+   ========================================= */
 
 .profile-cover {
   width: 100%;
   height: 220px;
+
   object-fit: cover;
+
   border-radius: 14px;
   background: var(--surface-2);
 }
@@ -376,27 +467,37 @@ input[type="file"] {
 .profile-avatar-large {
   width: 120px;
   height: 120px;
+
   border-radius: 50%;
   object-fit: cover;
+
   border: 4px solid var(--gold);
+
   margin-top: -65px;
   background: var(--surface);
 }
 
-/* FRIENDS */
+/* =========================================
+   FRIENDS AND MARKETPLACE
+   ========================================= */
 
 .friend-grid,
 .media-grid,
 .market-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
   gap: 13px;
 }
 
 .friend-item,
 .market-item {
   background: var(--surface-2);
+
   padding: 14px;
+
   border-radius: 13px;
   text-align: center;
 }
@@ -404,31 +505,42 @@ input[type="file"] {
 .friend-item img,
 .market-item img {
   width: 100%;
+
   aspect-ratio: 1;
   object-fit: cover;
+
   border-radius: 11px;
 }
 
-/* CHAT */
+/* =========================================
+   CHAT
+   ========================================= */
 
 .chat-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0,1fr);
+
+  grid-template-columns:
+    280px minmax(0,1fr);
+
   gap: 12px;
 }
 
 .chat-list,
 .chat-window {
   background: var(--surface);
+
   padding: 14px;
   border-radius: var(--radius);
 }
 
 .chat-message {
   max-width: 80%;
+
   padding: 12px;
+
   border-radius: 13px;
   margin: 9px 0;
+
   background: var(--surface-2);
 }
 
@@ -437,36 +549,50 @@ input[type="file"] {
   background: #72551b;
 }
 
-/* MEDIA */
+/* =========================================
+   MEDIA CENTER
+   ========================================= */
 
 .media-grid {
-  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-columns:
+    repeat(3, minmax(0,1fr));
 }
 
 .media-grid img,
 .media-grid video {
   width: 100%;
+
   aspect-ratio: 1;
   object-fit: cover;
+
   border-radius: 12px;
 }
 
-/* EXPLORE AND SERVICES */
+/* =========================================
+   EXPLORE AND SMART SERVICES
+   ========================================= */
 
 .explore-grid,
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(2, minmax(0,1fr));
+
   gap: 13px;
 }
 
 .explore-item,
 .service-item {
   padding: 20px;
+
   min-height: 110px;
+
   border-radius: 15px;
+
   background: var(--surface-2);
   color: white;
+
   text-align: center;
 }
 
@@ -475,43 +601,65 @@ input[type="file"] {
   border: 1px solid var(--gold);
 }
 
-/* BOTTOM NAVIGATION */
+/* =========================================
+   BOTTOM NAVIGATION
+   ========================================= */
 
 .bottom-navigation {
   display: none;
+
   position: fixed;
   z-index: 900;
+
   bottom: 0;
   left: 0;
+
   width: 100%;
-  height: 65px;
+  min-height: 75px;
+
   background: var(--header);
-  border-top: 1px solid var(--border);
+
+  border-top: 1px solid var(--gold);
+
   justify-content: space-around;
   align-items: center;
-}
 
-.bottom-navigation button {
-  background: transparent;
-  color: var(--muted);
-  border: 0;
-  font-size: 21px;
-  padding: 10px;
+  gap: 5px;
+  padding: 5px;
 }
 
 .bottom-navigation button.active {
-  color: var(--gold-light);
+  outline: 2px solid var(--gold-dark);
 }
 
-/* MODAL */
+/* =========================================
+   SIDE MENU
+   ========================================= */
+
+#sideMenu {
+  z-index: 1500;
+}
+
+#sideMenu.active {
+  display: block;
+}
+
+/* =========================================
+   MODAL
+   ========================================= */
 
 .modal {
   display: none;
+
   position: fixed;
   inset: 0;
+
   z-index: 2000;
+
   padding: 20px;
+
   background: rgba(0,0,0,.78);
+
   align-items: center;
   justify-content: center;
 }
@@ -523,26 +671,38 @@ input[type="file"] {
 .modal-content {
   width: 100%;
   max-width: 450px;
+
   max-height: 90vh;
   overflow-y: auto;
+
   padding: 22px;
+
   background: var(--surface);
+
   border-radius: 18px;
   box-shadow: var(--shadow);
 }
 
-/* TOAST AND LOADING */
+/* =========================================
+   TOAST AND LOADING
+   ========================================= */
 
 .toast {
   position: fixed;
   z-index: 3000;
+
   bottom: 85px;
   left: 50%;
+
   transform: translateX(-50%);
+
   padding: 13px 20px;
+
   border-radius: 12px;
+
   background: #26364d;
   color: white;
+
   display: none;
 }
 
@@ -555,9 +715,12 @@ input[type="file"] {
   pointer-events: none;
 }
 
-/* MOBILE */
+/* =========================================
+   MOBILE RESPONSIVE
+   ========================================= */
 
 @media (max-width: 800px) {
+
   .app-layout {
     display: block;
     padding: 10px;
@@ -572,7 +735,7 @@ input[type="file"] {
   }
 
   .main-content {
-    padding-bottom: 75px;
+    padding-bottom: 85px;
   }
 
   .chat-layout {
@@ -582,35 +745,25 @@ input[type="file"] {
   .friend-grid,
   .media-grid,
   .market-grid {
-    grid-template-columns: repeat(2, minmax(0,1fr));
+    grid-template-columns:
+      repeat(2, minmax(0,1fr));
   }
 }
 
 @media (max-width: 480px) {
+
   .app-header {
-    height: 62px;
-    padding: 0 8px;
+    height: 72px;
+    padding: 0 7px;
   }
 
-  .header-left,
-  .header-right {
-    gap: 6px;
+  .header-left {
+    gap: 5px;
   }
 
   .brand-logo {
-    font-size: 19px;
+    font-size: 20px;
     letter-spacing: 0;
-  }
-
-  .icon-button {
-    width: 36px;
-    height: 36px;
-    font-size: 19px;
-  }
-
-  .online-indicator {
-    width: 9px;
-    height: 9px;
   }
 
   .content-card,
@@ -623,24 +776,28 @@ input[type="file"] {
   .service-grid {
     grid-template-columns: 1fr 1fr;
   }
-
-  .gold-button,
-  .gold-action {
-    min-width: 48px;
-    min-height: 48px;
-  }
 }
 
-/* ACCESSIBILITY */
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
 
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
 }
 
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  filter: grayscale(.4);
+}
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
