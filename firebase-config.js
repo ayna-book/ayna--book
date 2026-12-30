@@ -1,57 +1,219 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+/* =====================================================
+   AYNA BOOK
+   FILE: firebase-config.js
+   Firebase Configuration
+   ===================================================== */
+
+// Firebase SDK imports
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
   getAuth,
   setPersistence,
   browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  getDatabase
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+  getDatabase,
+  ref,
+  set,
+  get,
+  update,
+  push,
+  remove,
+  onValue,
+  query,
+  orderByChild,
+  limitToLast,
+  runTransaction
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
 
 import {
-  getAnalytics,
-  isSupported
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
+  getFirestore,
+  collection,
+  doc,
+  addDoc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-// AYNA BOOK Firebase Configuration
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+
+import {
+  getMessaging,
+  getToken,
+  onMessage
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-messaging.js";
+
+// =====================================================
+// 1. YOUR FIREBASE PROJECT CONFIGURATION
+// =====================================================
+
 const firebaseConfig = {
-  apiKey: "AIzaSyAIW4FK9Il2yct-tOSCKuSodso8KN2UsTA",
-  authDomain: "ayna-book.firebaseapp.com",
-  databaseURL: "https://ayna-book-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ayna-book",
-  storageBucket: "ayna-book.firebasestorage.app",
-  messagingSenderId: "805601138500",
-  appId: "1:805601138500:web:47acdc90cb0cb521626911",
-  measurementId: "G-RKHHSKNB4B"
+
+  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
+
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+
+  databaseURL:
+    "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+
+  projectId: "YOUR_PROJECT_ID",
+
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+
+  appId: "YOUR_FIREBASE_APP_ID"
+
 };
 
-// Initialize Firebase
-export const app = initializeApp(firebaseConfig);
+// =====================================================
+// 2. INITIALIZE FIREBASE
+// =====================================================
+
+const app = initializeApp(firebaseConfig);
 
 // Authentication
-export const auth = getAuth(app);
+const auth = getAuth(app);
 
-// Local login persistence
-export const authReady = setPersistence(
-  auth,
-  browserLocalPersistence
-);
+// Keep login session on browser
+setPersistence(auth, browserLocalPersistence)
+  .catch(error => {
+    console.error("Authentication persistence error:", error);
+  });
 
 // Realtime Database
-export const db = getDatabase(app);
+const database = getDatabase(app);
 
-// Analytics (only when supported)
-export const analyticsReady = isSupported()
-  .then(supported => supported ? getAnalytics(app) : null)
-  .catch(() => null);
+// Cloud Firestore
+const firestore = getFirestore(app);
 
-// Project information
-export const AYNA_CONFIG = Object.freeze({
-  name: "AYNA BOOK",
-  projectId: "ayna-book",
-  version: "2.0.0",
-  environment: "production"
-});
+// Firebase Storage
+const storage = getStorage(app);
+
+// =====================================================
+// 3. EXPORT SERVICES
+// =====================================================
+
+export {
+  app,
+  auth,
+  database,
+  firestore,
+  storage
+};
+
+// =====================================================
+// 4. EXPORT DATABASE FUNCTIONS
+// =====================================================
+
+export {
+  ref,
+  set,
+  get,
+  update,
+  push,
+  remove,
+  onValue,
+  query,
+  orderByChild,
+  limitToLast,
+  runTransaction
+};
+
+// =====================================================
+// 5. EXPORT FIRESTORE FUNCTIONS
+// =====================================================
+
+export {
+  collection,
+  doc,
+  addDoc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp
+};
+
+// =====================================================
+// 6. EXPORT STORAGE FUNCTIONS
+// =====================================================
+
+export {
+  storageRef,
+  uploadBytes,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject
+};
+
+// =====================================================
+// 7. FIREBASE CLOUD MESSAGING
+// Initialize only when supported and configured.
+// =====================================================
+
+let messaging = null;
+
+if (
+  typeof window !== "undefined" &&
+  "serviceWorker" in navigator &&
+  "Notification" in window &&
+  firebaseConfig.messagingSenderId !== "YOUR_MESSAGING_SENDER_ID"
+) {
+  try {
+    messaging = getMessaging(app);
+  } catch (error) {
+    console.warn("Firebase Messaging unavailable:", error);
+  }
+}
+
+export { messaging, getToken, onMessage };
+
+// =====================================================
+// 8. AYNA BOOK APP INFORMATION
+// =====================================================
+
+export const AYNA_BOOK_CONFIG = {
+  appName: "AYNA BOOK",
+  version: "1.0.0",
+  platform: "Global Social Media",
+  defaultLanguage: "bn",
+  supportedLanguages: [
+    "bn",
+    "en",
+    "ar",
+    "hi",
+    "ur",
+    "fr",
+    "es",
+    "de",
+    "zh",
+    "ja"
+  ],
+  features: {
+    authentication: true,
+    realtimeDatabase: true,
+    firestore: true,
+    mediaStorage: true,
+    notifications: true,
+    globalFeed: true,
+    messaging: true,
+    aiIntegration: true
+  }
+};
+
+console.log("AYNA BOOK Firebase module loaded.");
