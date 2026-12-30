@@ -354,6 +354,7 @@
           <button class="gold-button" type="button" data-ai-prompt="আয়না বুকের জন্য একটি আকর্ষণীয় পোস্ট লিখে দাও।">✨ পোস্ট লিখুন</button>
           <button class="gold-button" type="button" data-ai-prompt="আজকের আবহাওয়া ও কৃষি পরামর্শ দাও।">🌱 কৃষি পরামর্শ</button>
           <button class="gold-button" type="button" data-ai-prompt="আমার ইংরেজি অনুশীলনে সাহায্য করো।">📘 শিক্ষা সহায়তা</button>
+          <button class="gold-button" type="button" data-ai-prompt="আয়না বুকের জন্মদিনে মানবতার দৃষ্টান্ত নিয়ে একটি শুভেচ্ছা বার্তা দাও।" data-ai-send="true">🎉 জন্মদিন শুভেচ্ছা</button>
         </div>
 
         <div id="aiConversation" class="message-container" aria-live="polite"></div>
@@ -498,7 +499,7 @@
 
 </div>
 
-<!-- FIREBASE LIVE CONNECTION + SMART UI & AI HOOKS -->
+<!-- FIREBASE LIVE CONNECTION + NAVIGATION & AUTH MODAL FALLBACK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
@@ -533,26 +534,81 @@
     console.warn("Firebase init skipped:", err);
   }
 
-  // AI Quick Prompt Buttons
+  // Page switching helper
+  function openPage(pageId) {
+    if (!pageId) return;
+    document.querySelectorAll(".app-page").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === `page-${pageId}`);
+    });
+    const sideMenu = document.getElementById("sideMenu");
+    const menuToggle = document.getElementById("menuToggle");
+    if (sideMenu) {
+      sideMenu.classList.remove("open");
+      sideMenu.setAttribute("aria-hidden", "true");
+    }
+    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll("[data-page]").forEach((btn) => {
+    btn.addEventListener("click", () => openPage(btn.dataset.page));
+  });
+
+  // Side menu toggle
+  const menuToggle = document.getElementById("menuToggle");
+  const closeMenu = document.getElementById("closeMenu");
+  const sideMenu = document.getElementById("sideMenu");
+
+  menuToggle?.addEventListener("click", () => {
+    const isOpen = sideMenu?.classList.toggle("open");
+    sideMenu?.setAttribute("aria-hidden", String(!isOpen));
+    menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
+  });
+
+  closeMenu?.addEventListener("click", () => {
+    sideMenu?.classList.remove("open");
+    sideMenu?.setAttribute("aria-hidden", "true");
+    menuToggle?.setAttribute("aria-expanded", "false");
+  });
+
+  // Auth modal tab toggle & close
+  const authModal = document.getElementById("authModal");
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+
+  document.getElementById("showLogin")?.addEventListener("click", () => {
+    loginForm?.removeAttribute("hidden");
+    registerForm?.setAttribute("hidden", "");
+  });
+
+  document.getElementById("showRegister")?.addEventListener("click", () => {
+    registerForm?.removeAttribute("hidden");
+    loginForm?.setAttribute("hidden", "");
+  });
+
+  document.getElementById("closeAuthModal")?.addEventListener("click", () => {
+    authModal?.setAttribute("hidden", "");
+  });
+
+  // Quick prompt chips (supports optional data-ai-send="true")
   document.querySelectorAll("[data-ai-prompt]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const promptInput = document.getElementById("aiPrompt");
-      if (promptInput) {
-        promptInput.value = btn.dataset.aiPrompt || "";
-        promptInput.focus();
+      const aiForm = document.getElementById("aiForm");
+      if (!promptInput) return;
+
+      promptInput.value = btn.dataset.aiPrompt || "";
+      promptInput.focus();
+
+      if (btn.dataset.aiSend === "true") {
+        aiForm?.requestSubmit();
       }
     });
   });
-
-  // Expose lightweight AI helper hook for app.js
-  window.AYNA_AI = window.AYNA_AI || {
-    async ask(prompt) {
-      return `AYNA AI প্রস্তুত। আপনার প্রশ্ন: "${prompt}" (লাইভ AI API যুক্ত করতে app.js-এ endpoint সংযোগ করুন।)`;
-    }
-  };
 </script>
 
-<!-- MAIN APPLICATION SCRIPT -->
+<!-- AYNA AI MODULE & MAIN APPLICATION SCRIPT -->
+<script type="module" src="./ayna-ai.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
