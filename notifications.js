@@ -1,222 +1,825 @@
 
+/* =========================================================
+   AYNA BOOK
+   SMART NOTIFICATION MANAGER
+   File: notifications.js
+   Firebase SDK: 12.6.0
+
+   FEATURES:
+   1. Firebase Cloud Messaging
+   2. Browser Notification Permission
+   3. FCM Device Token Registration
+   4. Realtime Database Token Storage
+   5. Foreground Notifications
+   6. Background Notification Support
+   7. Notification Event Dispatch
+   8. Device Token Removal
+   9. Notification Permission Status
+   10. Authentication Integration
+   ========================================================= */
+
+"use strict";
+
+/* =========================================================
+   1. FIREBASE IMPORTS
+   ========================================================= */
+
 import {
-  getDatabase,
+  auth,
+  database,
+  messaging,
+  messagingReady,
   ref,
-  push,
   set,
-  get,
-  update,
-  onValue,
-  query,
-  orderByChild,
-  limitToLast
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+  remove,
+  databaseTimestamp,
+  getToken,
+  onMessage
+} from "./firebase-config.js";
 
-import { auth } from "./firebase.js";
+/* =========================================================
+   2. CONFIGURATION
+   ========================================================= */
 
-const database = getDatabase();
+const NOTIFICATION_CONFIG = Object.freeze({
 
-const NOTIFICATION_LIMIT = 50;
+  appName: "AYNA BOOK",
 
-function getNotificationPath() {
-  const user = auth.currentUser;
+  vapidKey: "YOUR_FIREBASE_VAPID_PUBLIC_KEY",
 
-  if (!user) {
-    throw new Error("প্রথমে লগইন করুন।");
-  }
+  workerFile: "./firebase-messaging-sw.js",
 
-  return `notifications/${user.uid}`;
-}
+  workerScope: "./firebase-messaging/",
 
-// CREATE NOTIFICATION
+  tokenPath: "user_notification_tokens",
 
-export async function createNotification(
-  userId,
-  title,
-  message,
-  type = "general"
-) {
-  if (!userId || !title || !message) {
-    throw new Error("নোটিফিকেশনের তথ্য অসম্পূর্ণ।");
-  }
+  icon: "./icons/icon-192.png",
 
-  const notificationRef = push(
-    ref(database, `notifications/${userId}`)
+  badge: "./icons/badge-72.png"
+
+});
+
+/* =========================================================
+   3. INTERNAL STATE
+   ========================================================= */
+
+let activeToken = null;
+
+let activeTokenUserId = null;
+
+let foregroundListener = null;
+
+let initializationPromise = null;
+
+/* =========================================================
+   4. BROWSER SUPPORT CHECK
+   ========================================================= */
+
+export function isNotificationSupported() {
+
+  return (
+    typeof window !== "undefined" &&
+    "Notification" in window &&
+    "serviceWorker" in navigator &&
+    "crypto" in window &&
+    Boolean(window.crypto.subtle)
   );
 
-  await set(notificationRef, {
-    id: notificationRef.key,
-    title,
-    message,
-    type,
-    read: false,
-    createdAt: Date.now()
-  });
-
-  return notificationRef.key;
 }
 
-// GET NOTIFICATIONS
+/* =========================================================
+   5. NOTIFICATION PERMISSION STATUS
+   ========================================================= */
 
-export async function getNotifications() {
-  const path = getNotificationPath();
+export function getNotificationStatus() {
 
-  const snapshot = await get(
-    query(
-      ref(database, path),
-      orderByChild("createdAt"),
-      limitToLast(NOTIFICATION_LIMIT)
+  if (!isNotificationSupported()) {
+    return "unsupported";
+  }
+
+  return Notification.permission;
+
+}
+
+/* =========================================================
+   6. TOKEN HASH GENERATOR
+   ========================================================= */
+
+async function createTokenId(token) {
+
+  if (!token) {
+    throw new Error("FCM token পাওয়া যায়নি।");
+  }
+
+  const data = new TextEncoder().encode(token);
+
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    data
+  );
+
+  return Array.from(new Uint8Array(hash))
+    .map(byte =>
+      byte.toString(16).padStart(2, "0")
     )
-  );
+    .join("");
 
-  if (!snapshot.exists()) {
-    return [];
-  }
-
-  const notifications = [];
-
-  snapshot.forEach((child) => {
-    notifications.push(child.val());
-  });
-
-  return notifications.reverse();
 }
 
-// LISTEN TO NOTIFICATIONS
+/* =========================================================
+   7. REQUEST NOTIFICATION PERMISSION
+   ========================================================= */
 
-export function listenNotifications(callback) {
-  const user = auth.currentUser;
+export async function requestNotificationPermission() {
 
-  if (!user) {
-    throw new Error("প্রথমে লগইন করুন।");
-  }
+  if (!isNotificationSupported()) {
 
-  const notificationQuery = query(
-    ref(database, `notifications/${user.uid}`),
-    orderByChild("createdAt"),
-    limitToLast(NOTIFICATION_LIMIT)
-  );
-
-  return onValue(notificationQuery, (snapshot) => {
-    const notifications = [];
-
-    snapshot.forEach((child) => {
-      notifications.push(child.val());
-    });
-
-    callback(notifications.reverse());
-  });
-}
-
-// MARK AS READ
-
-export async function markNotificationRead(notificationId) {
-  if (!notificationId) return;
-
-  const path =
-    `${getNotificationPath()}/${notificationId}`;
-
-  await update(ref(database, path), {
-    read: true
-  });
-}
-
-// MARK ALL AS READ
-
-export async function markAllNotificationsRead() {
-  const notifications = await getNotifications();
-
-  const updates = {};
-
-  notifications.forEach((notification) => {
-    if (notification.id) {
-      updates[`${notification.id}/read`] = true;
-    }
-  });
-
-  if (Object.keys(updates).length > 0) {
-    await update(
-      ref(database, getNotificationPath()),
-      updates
+    throw new Error(
+      "আপনার ব্রাউজারে Notification অথবা Service Worker সমর্থিত নয়।"
     );
+
   }
+
+  if (Notification.permission === "granted") {
+    return true;
+  }
+
+  if (Notification.permission === "denied") {
+
+    throw new Error(
+      "ব্রাউজার সেটিংস থেকে AYNA BOOK-এর Notification অনুমতি চালু করুন।"
+    );
+
+  }
+
+  const permission =
+    await Notification.requestPermission();
+
+  if (permission !== "granted") {
+
+    throw new Error(
+      "নোটিফিকেশন অনুমতি পাওয়া যায়নি।"
+    );
+
+  }
+
+  return true;
+
 }
 
-// UNREAD COUNT
+/* =========================================================
+   8. REGISTER FIREBASE MESSAGING SERVICE WORKER
+   ========================================================= */
 
-export async function getUnreadCount() {
-  const notifications = await getNotifications();
+export async function registerMessagingWorker() {
 
-  return notifications.filter(
-    notification => !notification.read
-  ).length;
+  if (!("serviceWorker" in navigator)) {
+
+    throw new Error(
+      "Service Worker সমর্থিত নয়।"
+    );
+
+  }
+
+  const registration =
+    await navigator.serviceWorker.register(
+      NOTIFICATION_CONFIG.workerFile,
+      {
+        scope: NOTIFICATION_CONFIG.workerScope
+      }
+    );
+
+  await navigator.serviceWorker.ready;
+
+  return registration;
+
 }
 
-// DISPLAY NOTIFICATIONS
+/* =========================================================
+   9. SAVE DEVICE TOKEN TO REALTIME DATABASE
+   ========================================================= */
 
-export function displayNotifications(
-  containerId = "notificationList"
+async function saveDeviceToken(user, token) {
+
+  if (!user?.uid) {
+
+    throw new Error(
+      "ব্যবহারকারীর UID পাওয়া যায়নি।"
+    );
+
+  }
+
+  if (!token) {
+
+    throw new Error(
+      "FCM device token পাওয়া যায়নি।"
+    );
+
+  }
+
+  const tokenId = await createTokenId(token);
+
+  const tokenRef = ref(
+    database,
+    `${NOTIFICATION_CONFIG.tokenPath}/${user.uid}/${tokenId}`
+  );
+
+  await set(tokenRef, {
+
+    token: token,
+
+    platform: "web",
+
+    app: NOTIFICATION_CONFIG.appName,
+
+    createdAt: databaseTimestamp(),
+
+    updatedAt: databaseTimestamp(),
+
+    enabled: true
+
+  });
+
+  activeToken = token;
+
+  activeTokenUserId = user.uid;
+
+  return tokenId;
+
+}
+
+/* =========================================================
+   10. FOREGROUND MESSAGE HANDLER
+   ========================================================= */
+
+export function listenForegroundMessages() {
+
+  if (!messaging) {
+
+    throw new Error(
+      "Firebase Messaging চালু নেই।"
+    );
+
+  }
+
+  if (foregroundListener) {
+
+    foregroundListener();
+
+    foregroundListener = null;
+
+  }
+
+  foregroundListener = onMessage(
+    messaging,
+    async payload => {
+
+      try {
+
+        console.log(
+          "AYNA BOOK foreground message:",
+          payload
+        );
+
+        const notification =
+          payload.notification || {};
+
+        const data =
+          payload.data || {};
+
+        const title =
+          notification.title ||
+          data.title ||
+          "AYNA BOOK";
+
+        const body =
+          notification.body ||
+          data.body ||
+          "আপনার জন্য নতুন আপডেট এসেছে।";
+
+        const notificationDetail = {
+
+          title,
+
+          body,
+
+          data,
+
+          receivedAt: Date.now()
+
+        };
+
+        /*
+         * App hidden:
+         * Show browser notification if permission exists.
+         */
+
+        if (
+          Notification.permission === "granted" &&
+          document.visibilityState === "hidden"
+        ) {
+
+          const registration =
+            await navigator.serviceWorker.getRegistration(
+              NOTIFICATION_CONFIG.workerScope
+            );
+
+          if (registration) {
+
+            await registration.showNotification(
+              title,
+              {
+
+                body,
+
+                icon: NOTIFICATION_CONFIG.icon,
+
+                badge: NOTIFICATION_CONFIG.badge,
+
+                tag:
+                  data.tag ||
+                  "ayna-book-notification",
+
+                data: {
+
+                  url: data.url || "./"
+
+                }
+
+              }
+            );
+
+            return;
+
+          }
+
+        }
+
+        /*
+         * App visible:
+         * Dispatch notification event.
+         */
+
+        window.dispatchEvent(
+          new CustomEvent(
+            "ayna:notification",
+            {
+              detail: notificationDetail
+            }
+          )
+        );
+
+      } catch (error) {
+
+        console.error(
+          "AYNA BOOK foreground notification error:",
+          error
+        );
+
+      }
+
+    }
+  );
+
+  return foregroundListener;
+
+}
+
+/* =========================================================
+   11. ENABLE NOTIFICATIONS
+   ========================================================= */
+
+export async function enableNotifications(
+  user = auth.currentUser
 ) {
-  const container = document.getElementById(containerId);
 
-  if (!container) return;
+  try {
 
-  return listenNotifications((notifications) => {
-    container.replaceChildren();
+    if (!user) {
 
-    if (notifications.length === 0) {
-      const empty = document.createElement("p");
-      empty.textContent = "কোনো নতুন নোটিফিকেশন নেই।";
-      container.appendChild(empty);
-      return;
+      throw new Error(
+        "প্রথমে AYNA BOOK-এ লগইন করুন।"
+      );
+
     }
 
-    notifications.forEach((notification) => {
-      const item = document.createElement("div");
+    if (!isNotificationSupported()) {
 
-      item.className = notification.read
-        ? "notification read"
-        : "notification unread";
+      throw new Error(
+        "এই ডিভাইস বা ব্রাউজারে Notification সমর্থিত নয়।"
+      );
 
-      const title = document.createElement("h4");
-      title.textContent = notification.title || "Notification";
+    }
 
-      const message = document.createElement("p");
-      message.textContent = notification.message || "";
+    if (
+      NOTIFICATION_CONFIG.vapidKey ===
+      "YOUR_FIREBASE_VAPID_PUBLIC_KEY"
+    ) {
 
-      const button = document.createElement("button");
+      throw new Error(
+        "Firebase Console থেকে VAPID Public Key যুক্ত করুন।"
+      );
 
-      button.textContent = notification.read
-        ? "পড়া হয়েছে"
-        : "পড়ুন";
+    }
 
-      button.disabled = Boolean(notification.read);
+    if (
+      !messagingReady ||
+      typeof messagingReady.then !== "function"
+    ) {
 
-      button.addEventListener("click", async () => {
-        try {
-          await markNotificationRead(notification.id);
-        } catch (error) {
-          console.error(error);
-          alert("নোটিফিকেশন আপডেট করা যায়নি।");
-        }
-      });
+      throw new Error(
+        "Firebase Messaging initialization পাওয়া যায়নি।"
+      );
 
-      item.append(title, message, button);
-      container.appendChild(item);
-    });
-  });
+    }
+
+    await messagingReady;
+
+    if (!messaging) {
+
+      throw new Error(
+        "Firebase Messaging চালু করা যায়নি।"
+      );
+
+    }
+
+    await requestNotificationPermission();
+
+    const registration =
+      await registerMessagingWorker();
+
+    const token = await getToken(
+      messaging,
+      {
+
+        vapidKey:
+          NOTIFICATION_CONFIG.vapidKey,
+
+        serviceWorkerRegistration:
+          registration
+
+      }
+    );
+
+    if (!token) {
+
+      throw new Error(
+        "FCM Token তৈরি হয়নি।"
+      );
+
+    }
+
+    await saveDeviceToken(
+      user,
+      token
+    );
+
+    listenForegroundMessages();
+
+    console.info(
+      "AYNA BOOK notifications enabled."
+    );
+
+    return {
+
+      success: true,
+
+      message:
+        "AYNA BOOK নোটিফিকেশন সফলভাবে সক্রিয় হয়েছে।",
+
+      status: getNotificationStatus()
+
+    };
+
+  } catch (error) {
+
+    console.error(
+      "AYNA BOOK notification error:",
+      error
+    );
+
+    return {
+
+      success: false,
+
+      message:
+        error?.message ||
+        "নোটিফিকেশন চালু করা যায়নি।"
+
+    };
+
+  }
+
 }
 
-// GLOBAL ACCESS
+/* =========================================================
+   12. REMOVE CURRENT DEVICE TOKEN
+   ========================================================= */
 
-window.AYNA_NOTIFICATIONS = {
-  createNotification,
-  getNotifications,
-  listenNotifications,
-  markNotificationRead,
-  markAllNotificationsRead,
-  getUnreadCount,
-  displayNotifications
+export async function removeCurrentDeviceToken(
+  user = auth.currentUser
+) {
+
+  try {
+
+    if (!user?.uid) {
+      return false;
+    }
+
+    if (!activeToken) {
+      return false;
+    }
+
+    if (activeTokenUserId !== user.uid) {
+
+      throw new Error(
+        "বর্তমান ব্যবহারকারীর টোকেনের সঙ্গে মিল নেই।"
+      );
+
+    }
+
+    const tokenId =
+      await createTokenId(activeToken);
+
+    const tokenRef = ref(
+      database,
+      `${NOTIFICATION_CONFIG.tokenPath}/${user.uid}/${tokenId}`
+    );
+
+    await remove(tokenRef);
+
+    activeToken = null;
+
+    activeTokenUserId = null;
+
+    if (foregroundListener) {
+
+      foregroundListener();
+
+      foregroundListener = null;
+
+    }
+
+    console.info(
+      "AYNA BOOK device token removed."
+    );
+
+    return true;
+
+  } catch (error) {
+
+    console.error(
+      "AYNA BOOK token removal error:",
+      error
+    );
+
+    return false;
+
+  }
+
+}
+
+/* =========================================================
+   13. STOP FOREGROUND LISTENER
+   ========================================================= */
+
+export function stopForegroundNotifications() {
+
+  if (foregroundListener) {
+
+    foregroundListener();
+
+    foregroundListener = null;
+
+    return true;
+
+  }
+
+  return false;
+
+}
+
+/* =========================================================
+   14. INITIALIZE NOTIFICATIONS AFTER LOGIN
+   ========================================================= */
+
+export async function initializeNotifications(user) {
+
+  try {
+
+    if (!user) {
+
+      return {
+
+        success: false,
+
+        message:
+          "ব্যবহারকারী লগইন করেননি।"
+
+      };
+
+    }
+
+    if (!isNotificationSupported()) {
+
+      return {
+
+        success: false,
+
+        message:
+          "এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।"
+
+      };
+
+    }
+
+    /*
+     * Do not unexpectedly request permission
+     * during automatic login initialization.
+     */
+
+    if (Notification.permission !== "granted") {
+
+      return {
+
+        success: false,
+
+        message:
+          "নোটিফিকেশন চালু করতে ব্যবহারকারীর অনুমতি প্রয়োজন।"
+
+      };
+
+    }
+
+    return await enableNotifications(user);
+
+  } catch (error) {
+
+    console.error(
+      "AYNA BOOK notification initialization error:",
+      error
+    );
+
+    return {
+
+      success: false,
+
+      message:
+        error?.message ||
+        "নোটিফিকেশন initialization ব্যর্থ হয়েছে।"
+
+    };
+
+  }
+
+}
+
+/* =========================================================
+   15. AUTHENTICATION INITIALIZATION
+   ========================================================= */
+
+export function initializeNotificationSystem() {
+
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  initializationPromise = import(
+    "./firebase-config.js"
+  ).then(({ onAuthStateChanged }) => {
+
+    if (typeof onAuthStateChanged !== "function") {
+      return null;
+    }
+
+    return onAuthStateChanged(
+      auth,
+      user => {
+
+        if (!user) {
+
+          stopForegroundNotifications();
+
+          activeToken = null;
+
+          activeTokenUserId = null;
+
+          return;
+
+        }
+
+        /*
+         * Automatically initialize only when
+         * permission has already been granted.
+         */
+
+        if (
+          isNotificationSupported() &&
+          Notification.permission === "granted"
+        ) {
+
+          initializeNotifications(user);
+
+        }
+
+      }
+    );
+
+  }).catch(error => {
+
+    initializationPromise = null;
+
+    console.error(
+      "AYNA BOOK auth notification setup error:",
+      error
+    );
+
+    return null;
+
+  });
+
+  return initializationPromise;
+
+}
+
+/* =========================================================
+   16. NOTIFICATION EVENT LISTENER EXAMPLE
+   ========================================================= */
+
+export function onAynaNotification(callback) {
+
+  if (typeof callback !== "function") {
+
+    throw new Error(
+      "Notification callback অবশ্যই function হতে হবে।"
+    );
+
+  }
+
+  const handler = event => {
+
+    callback(event.detail);
+
+  };
+
+  window.addEventListener(
+    "ayna:notification",
+    handler
+  );
+
+  return () => {
+
+    window.removeEventListener(
+      "ayna:notification",
+      handler
+    );
+
+  };
+
+}
+
+/* =========================================================
+   17. SYSTEM STATUS
+   ========================================================= */
+
+export function getNotificationSystemInfo() {
+
+  return {
+
+    supported:
+      isNotificationSupported(),
+
+    permission:
+      getNotificationStatus(),
+
+    firebaseMessaging:
+      Boolean(messaging),
+
+    tokenRegistered:
+      Boolean(activeToken),
+
+    authenticated:
+      Boolean(auth.currentUser),
+
+    app:
+      NOTIFICATION_CONFIG.appName
+
+  };
+
+}
+
+/* =========================================================
+   18. EXPORT CONFIGURATION
+   ========================================================= */
+
+export {
+  NOTIFICATION_CONFIG
 };
 
-console.log("AYNA BOOK Notification System Ready");
+/* =========================================================
+   19. INITIALIZATION MESSAGE
+   ========================================================= */
+
+console.info(
+  "AYNA BOOK Smart Notification Manager loaded."
+);
