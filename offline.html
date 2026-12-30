@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>AYNA BOOK | Offline</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #090909;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .offline-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 35px 24px;
+      border: 1px solid #b58b35;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #181818, #080808);
+      box-shadow: 0 15px 45px rgba(0,0,0,.6);
+    }
+
+    .brand {
+      margin: 0 0 28px;
+      color: #e8c46b;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-shadow: 2px 3px 0 #594019;
+    }
+
+    .offline-icon {
+      width: 85px;
+      height: 85px;
+      margin: 0 auto 22px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #c9a34d;
+      border-radius: 50%;
+      color: #e8c46b;
+      font-size: 42px;
+    }
+
+    h2 {
+      color: #e8c46b;
+      font-size: 23px;
+    }
+
+    p {
+      color: #ccc;
+      line-height: 1.8;
+    }
+
+    button {
+      min-height: 54px;
+      margin-top: 20px;
+      padding: 0 25px;
+      border: 1px solid #f2d17b;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #f5d77e, #a87920);
+      color: #111;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #674714;
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #674714;
+    }
+
+    #connectionStatus {
+      margin-top: 20px;
+      color: #e8c46b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="offline-card">
+    <h1 class="brand">AYNA BOOK</h1>
+
+    <div class="offline-icon" aria-hidden="true">
+      &#9888;
+    </div>
+
+    <h2>ইন্টারনেট সংযোগ নেই</h2>
+
+    <p>
+      আপনার ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে।
+      সংযোগ ফিরে এলে আবার AYNA BOOK ব্যবহার করতে পারবেন।
+    </p>
+
+    <button id="retryButton" type="button">
+      আবার চেষ্টা করুন
+    </button>
+
+    <div id="connectionStatus" aria-live="polite">
+      সংযোগের অপেক্ষায়...
+    </div>
+  </main>
+
+  <script>
+    const status = document.getElementById("connectionStatus");
+
+    function checkConnection() {
+      if (navigator.onLine) {
+        status.textContent =
+          "সংযোগ পাওয়া গেছে। অ্যাপ খোলা হচ্ছে...";
+
+        setTimeout(() => {
+          window.location.replace("./index.html");
+        }, 700);
+      } else {
+        status.textContent =
+          "এখনো ইন্টারনেট সংযোগ পাওয়া যায়নি।";
+      }
+    }
+
+    document.getElementById("retryButton")
+      .addEventListener("click", checkConnection);
+
+    window.addEventListener("online", checkConnection);
+
+    window.addEventListener("offline", () => {
+      status.textContent = "ইন্টারনেট সংযোগ বিচ্ছিন্ন।";
+    });
+  </script>
+</body>
+</html>
