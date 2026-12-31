@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#06152D">
+
+  <meta name="description"
+        content="AYNA BOOK offline page">
+
+  <title>AYNA BOOK — Offline</title>
+
+  <style>
+    :root {
+      --bg: #080D18;
+      --navy: #06152D;
+      --gold: #E9B949;
+      --white: #FFFFFF;
+      --green: #00FF55;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(
+          circle at top,
+          #10264A 0%,
+          var(--bg) 65%
+        );
+      color: var(--white);
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .offline-container {
+      width: 100%;
+      max-width: 520px;
+      padding: 35px 22px;
+      background: var(--navy);
+      border: 1px solid rgba(233, 185, 73, .35);
+      border-radius: 20px;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, .45);
+    }
+
+    .brand {
+      margin: 0 0 25px;
+      color: var(--white);
+      font-size: clamp(36px, 10vw, 64px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      text-shadow:
+        2px 3px 0 #657080,
+        4px 6px 12px rgba(0, 0, 0, .8);
+    }
+
+    .connection-icon {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--gold);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 44px;
+      font-weight: bold;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 25px;
+    }
+
+    p {
+      color: #D6DCE8;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .status {
+      margin: 20px 0;
+      color: #FFCF68;
+      font-weight: bold;
+    }
+
+    .status.online {
+      color: var(--green);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 25px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(
+        145deg,
+        #FFE18A,
+        #E9B949,
+        #B98722
+      );
+      color: #111111;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #8C6518,
+        0 10px 18px rgba(0, 0, 0, .35);
+      transition: transform .12s, box-shadow .12s;
+    }
+
+    button:active {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 #8C6518,
+        0 3px 8px rgba(0, 0, 0, .3);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--white);
+      outline-offset: 4px;
+    }
+
+    .footer {
+      margin-top: 30px;
+      color: #8793A8;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="offline-container">
+
+    <h1 class="brand">AYNA BOOK</h1>
+
+    <div class="connection-icon"
+         aria-hidden="true">
+      !
+    </div>
+
+    <h2>ইন্টারনেট সংযোগ নেই</h2>
+
+    <p>
+      আপনার ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে।
+      সংযোগ ফিরে এলে আবার AYNA BOOK ব্যবহার করতে পারবেন।
+    </p>
+
+    <p class="status" id="connectionStatus"
+       role="status" aria-live="polite">
+      সংযোগ পরীক্ষা করা হচ্ছে...
+    </p>
+
+    <div class="actions">
+
+      <button id="retryButton" type="button">
+        ↻ আবার চেষ্টা করুন
+      </button>
+
+      <button id="homeButton" type="button">
+        AYNA BOOK-এ ফিরে যান
+      </button>
+
+    </div>
+
+    <div class="footer">
+      AYNA BOOK · Global Social Platform
+      <br>
+      আপনার সংযোগ নিরাপদ রাখুন।
+    </div>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    const statusElement =
+      document.getElementById("connectionStatus");
+
+    const retryButton =
+      document.getElementById("retryButton");
+
+    const homeButton =
+      document.getElementById("homeButton");
+
+    function updateConnectionStatus() {
+      if (navigator.onLine) {
+        statusElement.textContent =
+          "ইন্টারনেট সংযোগ পাওয়া গেছে।";
+
+        statusElement.classList.add("online");
+      } else {
+        statusElement.textContent =
+          "আপনি বর্তমানে অফলাইনে আছেন।";
+
+        statusElement.classList.remove("online");
+      }
+    }
+
+    async function retryConnection() {
+      statusElement.textContent =
+        "সংযোগ পরীক্ষা করা হচ্ছে...";
+
+      try {
+        const response = await fetch(
+          "/version.json?check=" + Date.now(),
+          {
+            method: "GET",
+            cache: "no-store"
+          }
+        );
+
+        if (response.ok) {
+          statusElement.textContent =
+            "সংযোগ পাওয়া গেছে। অ্যাপ খুলছে...";
+
+          statusElement.classList.add("online");
+
+          window.location.replace("/");
+          return;
+        }
+
+        throw new Error("Server unavailable");
+
+      } catch (error) {
+        statusElement.textContent =
+          "সার্ভারে সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।";
+
+        statusElement.classList.remove("online");
+      }
+    }
+
+    retryButton.addEventListener(
+      "click",
+      retryConnection
+    );
+
+    homeButton.addEventListener(
+      "click",
+      () => {
+        window.location.href = "/";
+      }
+    );
+
+    window.addEventListener(
+      "online",
+      retryConnection
+    );
+
+    window.addEventListener(
+      "offline",
+      updateConnectionStatus
+    );
+
+    updateConnectionStatus();
+  </script>
+
+</body>
+</html>
