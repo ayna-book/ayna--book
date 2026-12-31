@@ -1,8 +1,8 @@
 
 /* ============================================================
-   AYNA BOOK — ULTIMATE SOCIAL PLATFORM
+   AYNA BOOK — SMART SOCIAL PLATFORM
    File: app.js
-   Version: 4.1.0
+   Version: 4.2.0
    Firebase SDK: 12.6.0
    ============================================================ */
 
@@ -22,7 +22,6 @@ import {
   orderByChild,
   limitToLast,
   runTransaction,
-  databaseTimestamp,
   storageRef,
   uploadBytesResumable,
   getDownloadURL
@@ -40,18 +39,18 @@ import {
 
 
 /* ============================================================
-   1. APPLICATION CONFIGURATION
+   1. CONFIGURATION
    ============================================================ */
 
 const AYNA = Object.freeze({
   name: "AYNA BOOK",
-  version: "4.1.0",
+  version: "4.2.0",
 
   feedLimit: 50,
   messageLimit: 100,
+
   mediaLimit: 100 * 1024 * 1024,
   imageLimit: 10 * 1024 * 1024,
-  profileImageLimit: 5 * 1024 * 1024,
 
   aiEndpoint: "/api/ai/assistant",
 
@@ -87,20 +86,18 @@ const state = {
   user: null,
   profile: null,
 
-  currentPage: "home",
+  currentPage: "login",
   currentConversation: null,
 
   feed: [],
   friends: [],
-  conversations: [],
   products: [],
   cart: {},
-
   savedPosts: {},
   media: [],
 
-  listeners: [],
-  loading: false
+  listeners: new Map(),
+  initialized: false
 };
 
 
@@ -140,7 +137,6 @@ function notify(message, type = "info") {
   if (!box) {
     box = document.createElement("div");
     box.id = "aynaToast";
-    box.className = "ayna-toast";
     document.body.appendChild(box);
   }
 
@@ -155,52 +151,40 @@ function notify(message, type = "info") {
   }, 3500);
 }
 
+function showLoading(show, message = "লোড হচ্ছে...") {
+  const loader = $("aynaLoading");
+
+  if (!loader) return;
+
+  loader.textContent = message;
+  loader.hidden = !show;
+}
+
 function setStatus(connected) {
   const light = $("connectionLight");
 
-  if (light) {
-    light.style.background = connected ? "#00e676" : "#ffffff";
-    light.title = connected ? "Connected" : "Disconnected";
-  }
+  if (!light) return;
+
+  light.style.background =
+    connected ? "#00e676" : "#ffffff";
+
+  light.title =
+    connected ? "Firebase Connected" : "Disconnected";
+
+  light.setAttribute(
+    "aria-label",
+    connected ? "সংযুক্ত" : "সংযোগ বিচ্ছিন্ন"
+  );
 }
 
 function requireLogin() {
   if (!state.user) {
-    notify("প্রথমে Login করুন।", "warning");
+    notify("প্রথমে লগইন করুন।", "warning");
     openPage("login");
     return false;
   }
 
   return true;
-}
-
-function stopListeners() {
-  state.listeners.forEach(unsubscribe => {
-    try {
-      unsubscribe();
-    } catch (error) {
-      console.warn(error);
-    }
-  });
-
-  state.listeners = [];
-}
-
-function listen(path, callback, options = {}) {
-  const target = db(path);
-
-  const unsubscribe = onValue(
-    target,
-    snapshot => callback(snapshot.val(), snapshot),
-    error => {
-      console.error("Database listener:", error);
-      if (!options.silent) notify("ডেটা লোড করা যায়নি।");
-    }
-  );
-
-  state.listeners.push(unsubscribe);
-
-  return unsubscribe;
 }
 
 function formatDate(timestamp) {
@@ -209,27 +193,95 @@ function formatDate(timestamp) {
   return new Date(timestamp).toLocaleString("bn-BD");
 }
 
-function generateId() {
-  return push(db("temporary_ids")).key;
+function firebaseError(error) {
+  const errors = {
+    "auth/email-already-in-use":
+      "এই ইমেইল আগে থেকেই ব্যবহৃত হচ্ছে।",
+
+    "auth/invalid-email":
+      "ইমেইল ঠিকানা সঠিক নয়।",
+
+    "auth/weak-password":
+      "পাসওয়ার্ড আরও শক্তিশালী করুন।",
+
+    "auth/user-not-found":
+      "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+
+    "auth/wrong-password":
+      "পাসওয়ার্ড সঠিক নয়।",
+
+    "auth/invalid-credential":
+      "লগইন তথ্য সঠিক নয়।",
+
+    "auth/network-request-failed":
+      "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+
+    "auth/too-many-requests":
+      "অনেকবার চেষ্টা হয়েছে। পরে চেষ্টা করুন।",
+
+    "PERMISSION_DENIED":
+      "Firebase Database Rules অনুমতি দেয়নি।",
+
+    "storage/unauthorized":
+      "Firebase Storage Rules অনুমতি দেয়নি।",
+
+    "storage/canceled":
+      "আপলোড বাতিল হয়েছে।"
+  };
+
+  return errors[error?.code] ||
+    error?.message ||
+    "একটি সমস্যা হয়েছে।";
 }
 
 
 /* ============================================================
-   4. LOADING
+   4. FIREBASE LISTENER MANAGEMENT
    ============================================================ */
 
-function showLoading(show, message = "লোড হচ্ছে...") {
-  let loader = $("aynaLoading");
+function stopListener(key) {
+  const unsubscribe = state.listeners.get(key);
 
-  if (!loader) {
-    loader = document.createElement("div");
-    loader.id = "aynaLoading";
-    loader.className = "ayna-loading";
-    document.body.appendChild(loader);
+  if (unsubscribe) {
+    unsubscribe();
+    state.listeners.delete(key);
+  }
+}
+
+function stopAllListeners() {
+  for (const unsubscribe of state.listeners.values()) {
+    try {
+      unsubscribe();
+    } catch (error) {
+      console.warn(error);
+    }
   }
 
-  loader.textContent = message;
-  loader.hidden = !show;
+  state.listeners.clear();
+}
+
+function listen(key, path, callback, options = {}) {
+  stopListener(key);
+
+  const unsubscribe = onValue(
+    db(path),
+
+    snapshot => {
+      callback(snapshot.val(), snapshot);
+    },
+
+    error => {
+      console.error("Firebase listener:", error);
+
+      if (!options.silent) {
+        notify(firebaseError(error));
+      }
+    }
+  );
+
+  state.listeners.set(key, unsubscribe);
+
+  return unsubscribe;
 }
 
 
@@ -243,25 +295,20 @@ async function registerUser(event) {
   const name = textValue("registerName");
   const email = textValue("registerEmail");
   const password = textValue("registerPassword");
-  const confirm = textValue("confirmPassword");
 
   if (!name || !email || !password) {
-    return notify("সব তথ্য পূরণ করুন।", "warning");
+    return notify("সব তথ্য পূরণ করুন।");
   }
 
   if (password.length < 8) {
-    return notify("Password কমপক্ষে ৮ অক্ষরের হতে হবে।");
-  }
-
-  if (password !== confirm) {
-    return notify("Password মিলছে না।");
+    return notify("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
   }
 
   if ($("acceptTerms") && !$("acceptTerms").checked) {
     return notify("শর্তাবলিতে সম্মতি দিন।");
   }
 
-  showLoading(true);
+  showLoading(true, "অ্যাকাউন্ট তৈরি হচ্ছে...");
 
   try {
     const result = await createUserWithEmailAndPassword(
@@ -290,13 +337,11 @@ async function registerUser(event) {
       console.warn("Verification email:", error);
     }
 
-    notify("Registration সফল হয়েছে।", "success");
-
-    openPage("home");
+    notify("রেজিস্ট্রেশন সফল হয়েছে।", "success");
 
   } catch (error) {
     console.error(error);
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   } finally {
     showLoading(false);
   }
@@ -310,21 +355,19 @@ async function loginUser(event) {
   const password = textValue("loginPassword");
 
   if (!email || !password) {
-    return notify("Email ও Password লিখুন।");
+    return notify("ইমেইল ও পাসওয়ার্ড লিখুন।");
   }
 
-  showLoading(true);
+  showLoading(true, "লগইন হচ্ছে...");
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
 
-    notify("Login সফল হয়েছে।", "success");
-
-    openPage("home");
+    notify("লগইন সফল হয়েছে।", "success");
 
   } catch (error) {
     console.error(error);
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   } finally {
     showLoading(false);
   }
@@ -333,19 +376,22 @@ async function loginUser(event) {
 
 async function logoutUser() {
   try {
-    stopListeners();
+    stopAllListeners();
 
     await signOut(auth);
 
     state.user = null;
     state.profile = null;
-
-    notify("Logout সম্পন্ন হয়েছে।");
+    state.feed = [];
+    state.friends = [];
+    state.cart = {};
 
     openPage("login");
 
+    notify("লগআউট সম্পন্ন হয়েছে।");
+
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -353,40 +399,22 @@ async function logoutUser() {
 async function resetPassword(event) {
   event?.preventDefault();
 
-  const email = textValue("loginEmail");
+  const email =
+    textValue("resetEmail") ||
+    textValue("loginEmail");
 
   if (!email) {
-    return notify("আপনার Email লিখুন।");
+    return notify("আপনার ইমেইল লিখুন।");
   }
 
   try {
     await sendPasswordResetEmail(auth, email);
 
-    notify("Password reset email পাঠানো হয়েছে।");
+    notify("পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
-}
-
-
-function getFirebaseError(error) {
-  const errors = {
-    "auth/email-already-in-use": "এই Email আগে থেকেই ব্যবহৃত হচ্ছে।",
-    "auth/invalid-email": "Email সঠিক নয়।",
-    "auth/weak-password": "Password আরও শক্তিশালী করুন।",
-    "auth/user-not-found": "এই Email-এর কোনো Account পাওয়া যায়নি।",
-    "auth/wrong-password": "Password সঠিক নয়।",
-    "auth/invalid-credential": "Login তথ্য সঠিক নয়।",
-    "auth/network-request-failed": "Internet connection পরীক্ষা করুন।",
-    "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। পরে চেষ্টা করুন।",
-    "PERMISSION_DENIED": "Firebase Database Rules অনুমতি দেয়নি।"
-  };
-
-  return errors[error?.code] ||
-    errors[error?.message] ||
-    error?.message ||
-    "একটি সমস্যা হয়েছে।";
 }
 
 
@@ -400,20 +428,19 @@ function setupPasswordToggle() {
 
     input.dataset.toggleReady = "true";
 
-    const button = document.createElement("button");
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
 
-    button.type = "button";
-    button.textContent = "Show";
-    button.className = "password-toggle";
+    checkbox.type = "checkbox";
 
-    button.addEventListener("click", () => {
-      const hidden = input.type === "password";
-
-      input.type = hidden ? "text" : "password";
-      button.textContent = hidden ? "Hide" : "Show";
+    checkbox.addEventListener("change", () => {
+      input.type = checkbox.checked ? "text" : "password";
     });
 
-    input.insertAdjacentElement("afterend", button);
+    label.appendChild(checkbox);
+    label.append(" পাসওয়ার্ড দেখান");
+
+    input.insertAdjacentElement("afterend", label);
   });
 }
 
@@ -426,17 +453,23 @@ async function loadProfile() {
   if (!state.user) return;
 
   try {
-    const snapshot = await get(db(`users/${state.user.uid}`));
+    const snapshot = await get(
+      db(`users/${state.user.uid}`)
+    );
 
     state.profile = snapshot.val() || {
+      uid: state.user.uid,
       name: state.user.displayName || "",
-      email: state.user.email || ""
+      email: state.user.email || "",
+      bio: "",
+      photoURL: ""
     };
 
     renderProfile();
 
   } catch (error) {
     console.error(error);
+    notify(firebaseError(error));
   }
 }
 
@@ -448,11 +481,14 @@ function renderProfile() {
 
   container.innerHTML = `
     <div class="profile-card">
-      <img
-        src="${escapeHTML(state.profile.photoURL || "")}"
-        alt="Profile"
-        class="profile-avatar"
-      >
+
+      ${
+        state.profile.photoURL
+          ? `<img class="profile-avatar"
+                  src="${escapeHTML(state.profile.photoURL)}"
+                  alt="Profile photo">`
+          : ""
+      }
 
       <h2>${escapeHTML(state.profile.name)}</h2>
 
@@ -460,24 +496,31 @@ function renderProfile() {
 
       <p>${escapeHTML(state.profile.bio || "")}</p>
 
-      <button id="editProfileButton">Edit Profile</button>
     </div>
   `;
-
-  $("editProfileButton")?.addEventListener("click", editProfile);
 }
 
 
 async function editProfile() {
   if (!requireLogin()) return;
 
-  const name = prompt("আপনার নাম:", state.profile?.name || "");
+  const name = prompt(
+    "আপনার নাম:",
+    state.profile?.name || ""
+  );
 
   if (name === null) return;
 
-  const bio = prompt("আপনার পরিচিতি:", state.profile?.bio || "");
+  const bio = prompt(
+    "আপনার পরিচিতি:",
+    state.profile?.bio || ""
+  );
 
   if (bio === null) return;
+
+  if (!name.trim()) {
+    return notify("নাম খালি রাখা যাবে না।");
+  }
 
   try {
     await update(db(`users/${state.user.uid}`), {
@@ -492,16 +535,16 @@ async function editProfile() {
 
     await loadProfile();
 
-    notify("Profile আপডেট হয়েছে।", "success");
+    notify("প্রোফাইল আপডেট হয়েছে।", "success");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
 
 /* ============================================================
-   8. FILE UPLOAD
+   8. MEDIA UPLOAD
    ============================================================ */
 
 async function uploadFile(file, folder = "media") {
@@ -510,7 +553,7 @@ async function uploadFile(file, folder = "media") {
   if (!file) return null;
 
   if (file.size > AYNA.mediaLimit) {
-    notify("ফাইলের আকার ১০০ MB-এর বেশি।");
+    notify("ফাইল ১০০ MB-এর বেশি হতে পারবে না।");
     return null;
   }
 
@@ -525,7 +568,10 @@ async function uploadFile(file, folder = "media") {
     return null;
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const safeName = file.name.replace(
+    /[^a-zA-Z0-9._-]/g,
+    "_"
+  );
 
   const path =
     `${folder}/${state.user.uid}/${Date.now()}_${safeName}`;
@@ -539,20 +585,19 @@ async function uploadFile(file, folder = "media") {
       "state_changed",
 
       snapshot => {
-        const percent =
-          snapshot.bytesTransferred /
-          snapshot.totalBytes * 100;
-
         const progress = $("uploadProgress");
 
         if (progress) {
-          progress.value = percent;
+          progress.value =
+            snapshot.totalBytes
+              ? snapshot.bytesTransferred /
+                snapshot.totalBytes * 100
+              : 0;
         }
       },
 
       error => {
         console.error(error);
-        notify("Upload ব্যর্থ: " + getFirebaseError(error));
         reject(error);
       },
 
@@ -578,7 +623,7 @@ async function uploadFile(file, folder = "media") {
 
 
 /* ============================================================
-   9. POST CREATION
+   9. CREATE POST
    ============================================================ */
 
 async function createPost(event) {
@@ -588,47 +633,48 @@ async function createPost(event) {
 
   const content = textValue("postText");
 
-  const fileInput = $("postMedia");
-  const file = fileInput?.files?.[0] || null;
+  const file = $("postMedia")?.files?.[0] || null;
 
   if (!content && !file) {
-    return notify("Post-এর জন্য কিছু লিখুন অথবা Media দিন।");
+    return notify("লেখা অথবা মিডিয়া যোগ করুন।");
   }
 
-  showLoading(true, "Post প্রকাশ হচ্ছে...");
+  showLoading(true, "পোস্ট প্রকাশ হচ্ছে...");
 
   try {
     let media = null;
 
     if (file) {
       media = await uploadFile(file, "posts");
+
+      if (!media) {
+        throw new Error("Media upload failed");
+      }
     }
 
     const postRef = push(db("posts"));
 
     const post = {
       id: postRef.key,
-
       uid: state.user.uid,
 
-      author: state.profile?.name ||
+      author:
+        state.profile?.name ||
         state.user.displayName ||
         "AYNA BOOK User",
 
       photoURL: state.profile?.photoURL || "",
 
       text: content,
-
       media,
 
-      audience: $("postAudience")?.value || "public",
+      audience:
+        $("postAudience")?.value || "public",
 
       createdAt: Date.now(),
-
       updatedAt: Date.now(),
 
       reactions: {},
-
       commentCount: 0,
 
       status: "active"
@@ -636,14 +682,17 @@ async function createPost(event) {
 
     await set(postRef, post);
 
-    if ($("postText")) $("postText").value = "";
-    if (fileInput) fileInput.value = "";
+    $("postText").value = "";
 
-    notify("Post প্রকাশিত হয়েছে।", "success");
+    if ($("postMedia")) {
+      $("postMedia").value = "";
+    }
+
+    notify("পোস্ট প্রকাশিত হয়েছে।", "success");
 
   } catch (error) {
     console.error(error);
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   } finally {
     showLoading(false);
   }
@@ -655,11 +704,15 @@ async function createPost(event) {
    ============================================================ */
 
 function loadFeed() {
+  if (!state.user) return;
+
   const postsQuery = query(
     db("posts"),
     orderByChild("createdAt"),
     limitToLast(AYNA.feedLimit)
   );
+
+  stopListener("feed");
 
   const unsubscribe = onValue(
     postsQuery,
@@ -672,20 +725,22 @@ function loadFeed() {
           if (post.status === "deleted") return false;
 
           return post.audience === "public" ||
-            post.uid === state.user?.uid;
+            post.uid === state.user.uid;
         })
-        .sort((a, b) => b.createdAt - a.createdAt);
+        .sort((a, b) =>
+          (b.createdAt || 0) - (a.createdAt || 0)
+        );
 
       renderFeed();
     },
 
     error => {
       console.error(error);
-      notify("Feed লোড করা যায়নি।");
+      notify(firebaseError(error));
     }
   );
 
-  state.listeners.push(unsubscribe);
+  state.listeners.set("feed", unsubscribe);
 }
 
 
@@ -695,7 +750,7 @@ function renderFeed() {
   if (!container) return;
 
   if (!state.feed.length) {
-    container.innerHTML = "<p>এখনো কোনো Post নেই।</p>";
+    container.innerHTML = "<p>এখনো কোনো পোস্ট নেই।</p>";
     return;
   }
 
@@ -711,25 +766,31 @@ function renderPost(post) {
   let mediaHTML = "";
 
   if (post.media?.url) {
-    if (post.media.type.startsWith("image/")) {
+    const url = escapeHTML(post.media.url);
+
+    if (post.media.type?.startsWith("image/")) {
       mediaHTML = `
-        <img
-          class="post-media"
-          src="${escapeHTML(post.media.url)}"
-          alt="Post image"
-          loading="lazy"
-        >
+        <img class="post-media"
+             src="${url}"
+             alt="Post image"
+             loading="lazy">
       `;
-    } else if (post.media.type.startsWith("video/")) {
+    }
+
+    if (post.media.type?.startsWith("video/")) {
       mediaHTML = `
-        <video class="post-media" controls preload="metadata">
-          <source src="${escapeHTML(post.media.url)}">
+        <video class="post-media"
+               controls
+               preload="metadata">
+          <source src="${url}">
         </video>
       `;
-    } else if (post.media.type.startsWith("audio/")) {
+    }
+
+    if (post.media.type?.startsWith("audio/")) {
       mediaHTML = `
         <audio controls preload="metadata">
-          <source src="${escapeHTML(post.media.url)}">
+          <source src="${url}">
         </audio>
       `;
     }
@@ -738,10 +799,12 @@ function renderPost(post) {
   const liked =
     post.reactions?.[state.user?.uid] === "like";
 
-  const saved = !!state.savedPosts?.[post.id];
+  const saved =
+    !!state.savedPosts?.[post.id];
 
   return `
-    <article class="post-card" id="post-${escapeHTML(post.id)}">
+    <article class="post-card"
+             id="post-${escapeHTML(post.id)}">
 
       <header class="post-header">
 
@@ -749,80 +812,79 @@ function renderPost(post) {
 
         <time>${escapeHTML(formatDate(post.createdAt))}</time>
 
-        <button
-          type="button"
-          data-post-menu="${escapeHTML(post.id)}"
-        >⋮</button>
+        <button type="button"
+                data-post-menu="${escapeHTML(post.id)}">
+          ⋮
+        </button>
 
       </header>
 
       <div class="post-content">
-        ${escapeHTML(post.text).replace(/\n/g, "<br>")}
+        ${escapeHTML(post.text || "").replace(/\n/g, "<br>")}
       </div>
 
       ${mediaHTML}
 
       <div class="post-actions">
 
-        <button
-          data-action="like"
-          data-id="${escapeHTML(post.id)}"
-        >${liked ? "❤️ Liked" : "👍 Like"}</button>
+        <button data-action="like"
+                data-id="${escapeHTML(post.id)}">
+          ${liked ? "❤️ Like" : "👍 Like"}
+        </button>
 
-        <button
-          data-action="comment"
-          data-id="${escapeHTML(post.id)}"
-        >💬 Comment</button>
+        <button data-action="comment"
+                data-id="${escapeHTML(post.id)}">
+          💬 Comment
+        </button>
 
-        <button
-          data-action="share"
-          data-id="${escapeHTML(post.id)}"
-        >↗ Share</button>
+        <button data-action="share"
+                data-id="${escapeHTML(post.id)}">
+          ↗ Share
+        </button>
 
-        <button
-          data-action="save"
-          data-id="${escapeHTML(post.id)}"
-        >${saved ? "★ Saved" : "☆ Save"}</button>
+        <button data-action="save"
+                data-id="${escapeHTML(post.id)}">
+          ${saved ? "★ Saved" : "☆ Save"}
+        </button>
 
       </div>
 
-      <div
-        class="post-menu"
-        id="post-menu-${escapeHTML(post.id)}"
-        hidden
-      >
+      <div class="post-menu"
+           id="post-menu-${escapeHTML(post.id)}"
+           hidden>
 
-        ${owner ? `
-          <button data-action="edit" data-id="${escapeHTML(post.id)}">
-            Edit Post
-          </button>
+        ${
+          owner
+            ? `
+              <button data-action="edit"
+                      data-id="${escapeHTML(post.id)}">
+                Edit
+              </button>
 
-          <button data-action="delete" data-id="${escapeHTML(post.id)}">
-            Delete Post
-          </button>
-        ` : ""}
+              <button data-action="delete"
+                      data-id="${escapeHTML(post.id)}">
+                Delete
+              </button>
+            `
+            : ""
+        }
 
-        <button data-action="copy" data-id="${escapeHTML(post.id)}">
+        <button data-action="copy"
+                data-id="${escapeHTML(post.id)}">
           Copy Text
-        </button>
-
-        <button data-action="save" data-id="${escapeHTML(post.id)}">
-          Save Post
         </button>
 
       </div>
 
       <div class="comment-area">
 
-        <input
-          id="comment-${escapeHTML(post.id)}"
-          placeholder="Write a comment..."
-        >
+        <input id="comment-${escapeHTML(post.id)}"
+               placeholder="মন্তব্য লিখুন...">
 
-        <button
-          data-action="send-comment"
-          data-id="${escapeHTML(post.id)}"
-        >Send</button>
+        <button data-action="send-comment"
+                data-id="${escapeHTML(post.id)}">
+          পাঠান
+        </button>
 
       </div>
 
@@ -838,14 +900,15 @@ function renderPost(post) {
 async function toggleLike(postId) {
   if (!requireLogin()) return;
 
-  const target = db(`posts/${postId}/reactions/${state.user.uid}`);
-
   try {
-    await runTransaction(target, current => {
-      return current === "like" ? null : "like";
-    });
+    await runTransaction(
+      db(`posts/${postId}/reactions/${state.user.uid}`),
+
+      current => current === "like" ? null : "like"
+    );
+
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -869,13 +932,14 @@ async function toggleSavePost(postId) {
         savedAt: Date.now()
       });
 
-      notify("Post Save হয়েছে।", "success");
+      notify("পোস্ট সেভ হয়েছে।", "success");
     }
 
     await loadSavedPosts();
+    renderFeed();
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -897,37 +961,50 @@ async function loadSavedPosts() {
 
 
 async function copyPost(postId) {
-  const post = state.feed.find(item => item.id === postId);
+  const post = state.feed.find(
+    item => item.id === postId
+  );
 
   if (!post) return;
 
+  const content = post.text || "";
+
   try {
-    await navigator.clipboard.writeText(post.text || "");
-    notify("শুধু Post-এর লেখা Copy হয়েছে।", "success");
+    await navigator.clipboard.writeText(content);
+
+    notify("শুধু পোস্টের লেখা কপি হয়েছে।", "success");
+
   } catch {
     const input = document.createElement("textarea");
 
-    input.value = post.text || "";
+    input.value = content;
+
     document.body.appendChild(input);
 
     input.select();
+
     document.execCommand("copy");
 
     input.remove();
 
-    notify("Post Text Copy হয়েছে।");
+    notify("পোস্টের লেখা কপি হয়েছে।");
   }
 }
 
 
 async function editPost(postId) {
-  const post = state.feed.find(item => item.id === postId);
+  const post = state.feed.find(
+    item => item.id === postId
+  );
 
   if (!post || post.uid !== state.user?.uid) {
-    return notify("এই Post সম্পাদনার অনুমতি নেই।");
+    return notify("এই পোস্ট সম্পাদনার অনুমতি নেই।");
   }
 
-  const text = prompt("Post সম্পাদনা করুন:", post.text || "");
+  const text = prompt(
+    "পোস্ট সম্পাদনা করুন:",
+    post.text || ""
+  );
 
   if (text === null) return;
 
@@ -937,22 +1014,26 @@ async function editPost(postId) {
       updatedAt: Date.now()
     });
 
-    notify("Post আপডেট হয়েছে।", "success");
+    notify("পোস্ট আপডেট হয়েছে।", "success");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
 
 async function deletePost(postId) {
-  const post = state.feed.find(item => item.id === postId);
+  const post = state.feed.find(
+    item => item.id === postId
+  );
 
   if (!post || post.uid !== state.user?.uid) {
-    return notify("এই Post মুছতে পারবেন না।");
+    return notify("এই পোস্ট মুছতে পারবেন না।");
   }
 
-  if (!confirm("আপনি কি Post মুছে ফেলতে চান?")) return;
+  if (!confirm("আপনি কি পোস্টটি মুছে ফেলতে চান?")) {
+    return;
+  }
 
   try {
     await update(db(`posts/${postId}`), {
@@ -960,10 +1041,10 @@ async function deletePost(postId) {
       deletedAt: Date.now()
     });
 
-    notify("Post মুছে ফেলা হয়েছে।");
+    notify("পোস্ট মুছে ফেলা হয়েছে।");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -996,38 +1077,41 @@ async function addComment(postId) {
       count => (count || 0) + 1
     );
 
-    notify("Comment পাঠানো হয়েছে।");
+    notify("মন্তব্য পাঠানো হয়েছে।");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
 
 async function sharePost(postId) {
-  const post = state.feed.find(item => item.id === postId);
+  const post = state.feed.find(
+    item => item.id === postId
+  );
 
   if (!post) return;
 
   const shareData = {
     title: "AYNA BOOK",
     text: post.text || "AYNA BOOK Post",
-    url: location.origin + location.pathname + "#post-" + postId
+    url:
+      location.origin +
+      location.pathname +
+      "#post-" +
+      postId
   };
 
   try {
     if (navigator.share) {
       await navigator.share(shareData);
     } else {
-      await navigator.clipboard.writeText(
-        shareData.url
-      );
-
-      notify("Post Link Copy হয়েছে।");
+      await navigator.clipboard.writeText(shareData.url);
+      notify("পোস্ট লিংক কপি হয়েছে।");
     }
   } catch (error) {
     if (error.name !== "AbortError") {
-      notify("Share করা যায়নি।");
+      notify("শেয়ার করা যায়নি।");
     }
   }
 }
@@ -1042,9 +1126,14 @@ async function searchUsers(event) {
 
   if (!requireLogin()) return;
 
-  const term = textValue("friendSearch").toLowerCase();
+  const term = (
+    textValue("friendSearchInput") ||
+    textValue("friendSearch")
+  ).toLowerCase();
 
-  if (!term) return;
+  if (!term) {
+    return notify("নাম অথবা ইমেইল লিখুন।");
+  }
 
   try {
     const snapshot = await get(db("users"));
@@ -1065,18 +1154,21 @@ async function searchUsers(event) {
 
     container.innerHTML = users.map(user => `
       <div class="friend-card">
+
         <strong>${escapeHTML(user.name)}</strong>
+
         <p>${escapeHTML(user.email)}</p>
 
-        <button
-          data-friend-action="request"
-          data-uid="${escapeHTML(user.uid)}"
-        >Add Friend</button>
+        <button data-friend-action="request"
+                data-uid="${escapeHTML(user.uid)}">
+          Add Friend
+        </button>
+
       </div>
     `).join("");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -1084,23 +1176,21 @@ async function searchUsers(event) {
 async function sendFriendRequest(uid) {
   if (!requireLogin() || uid === state.user.uid) return;
 
-  const request = {
-    from: state.user.uid,
-    to: uid,
-    status: "pending",
-    createdAt: Date.now()
-  };
-
   try {
     await set(
       db(`friend_requests/${uid}/${state.user.uid}`),
-      request
+      {
+        from: state.user.uid,
+        to: uid,
+        status: "pending",
+        createdAt: Date.now()
+      }
     );
 
     notify("Friend Request পাঠানো হয়েছে।");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -1123,32 +1213,42 @@ async function acceptFriendRequest(uid) {
     notify("Friend Request গ্রহণ করা হয়েছে।");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
 
-async function loadFriends() {
+function loadFriends() {
   if (!state.user) return;
 
-  listen(`friends/${state.user.uid}`, async data => {
-    const ids = Object.keys(data || {});
+  listen(
+    "friends",
+    `friends/${state.user.uid}`,
 
-    if (!ids.length) {
-      state.friends = [];
-      renderFriends();
-      return;
+    async data => {
+      const ids = Object.keys(data || {});
+
+      if (!ids.length) {
+        state.friends = [];
+        renderFriends();
+        return;
+      }
+
+      try {
+        const snapshot = await get(db("users"));
+        const users = snapshot.val() || {};
+
+        state.friends = ids
+          .map(uid => users[uid])
+          .filter(Boolean);
+
+        renderFriends();
+
+      } catch (error) {
+        console.error(error);
+      }
     }
-
-    const snapshot = await get(db("users"));
-    const users = snapshot.val() || {};
-
-    state.friends = ids
-      .map(uid => users[uid])
-      .filter(Boolean);
-
-    renderFriends();
-  });
+  );
 }
 
 
@@ -1159,10 +1259,13 @@ function renderFriends() {
 
   container.innerHTML = state.friends.map(friend => `
     <div class="friend-card">
+
       <strong>${escapeHTML(friend.name)}</strong>
-      <button
-        data-chat-user="${escapeHTML(friend.uid)}"
-      >Message</button>
+
+      <button data-chat-user="${escapeHTML(friend.uid)}">
+        Message
+      </button>
+
     </div>
   `).join("");
 }
@@ -1177,7 +1280,7 @@ function conversationId(uid1, uid2) {
 }
 
 
-async function openConversation(uid) {
+function openConversation(uid) {
   if (!requireLogin()) return;
 
   const id = conversationId(state.user.uid, uid);
@@ -1200,16 +1303,26 @@ function loadMessages(id) {
     limitToLast(AYNA.messageLimit)
   );
 
-  const unsubscribe = onValue(target, snapshot => {
-    const data = snapshot.val() || {};
+  stopListener("messages");
 
-    const messages = Object.values(data)
-      .sort((a, b) => a.createdAt - b.createdAt);
+  const unsubscribe = onValue(
+    target,
 
-    renderMessages(messages);
-  });
+    snapshot => {
+      const data = snapshot.val() || {};
 
-  state.listeners.push(unsubscribe);
+      const messages = Object.values(data)
+        .sort((a, b) => a.createdAt - b.createdAt);
+
+      renderMessages(messages);
+    },
+
+    error => {
+      notify(firebaseError(error));
+    }
+  );
+
+  state.listeners.set("messages", unsubscribe);
 }
 
 
@@ -1220,7 +1333,7 @@ function renderMessages(messages) {
 
   container.innerHTML = messages.map(message => `
     <div class="message ${
-      message.uid === state.user.uid ? "mine" : "theirs"
+      message.uid === state.user?.uid ? "mine" : "theirs"
     }">
 
       <p>${escapeHTML(message.text || "")}</p>
@@ -1252,15 +1365,13 @@ async function sendMessage(event) {
 
   const messageRef = push(db(`messages/${id}`));
 
-  const message = {
-    id: messageRef.key,
-    uid: state.user.uid,
-    text,
-    createdAt: Date.now()
-  };
-
   try {
-    await set(messageRef, message);
+    await set(messageRef, {
+      id: messageRef.key,
+      uid: state.user.uid,
+      text,
+      createdAt: Date.now()
+    });
 
     input.value = "";
 
@@ -1270,6 +1381,7 @@ async function sendMessage(event) {
       id,
       lastMessage: text,
       updatedAt: Date.now(),
+
       participants: {
         [state.user.uid]: true,
         [otherUid]: true
@@ -1289,7 +1401,7 @@ async function sendMessage(event) {
     await update(db(""), updates);
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -1306,11 +1418,13 @@ async function uploadMedia(event) {
   const input = $("mediaUpload");
   const file = input?.files?.[0];
 
-  if (!file) return notify("Media নির্বাচন করুন।");
+  if (!file) {
+    return notify("মিডিয়া নির্বাচন করুন।");
+  }
+
+  showLoading(true, "মিডিয়া আপলোড হচ্ছে...");
 
   try {
-    showLoading(true, "Media Upload হচ্ছে...");
-
     const uploaded = await uploadFile(file, "media");
 
     if (!uploaded) return;
@@ -1324,12 +1438,12 @@ async function uploadMedia(event) {
       createdAt: Date.now()
     });
 
-    notify("Media Upload সম্পন্ন হয়েছে।", "success");
+    notify("মিডিয়া আপলোড সম্পন্ন হয়েছে।", "success");
 
     input.value = "";
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   } finally {
     showLoading(false);
   }
@@ -1337,8 +1451,11 @@ async function uploadMedia(event) {
 
 
 function loadMedia() {
-  listen("media", data => {
+  if (!state.user) return;
+
+  listen("media", "media", data => {
     state.media = Object.values(data || {})
+      .filter(item => item.uid === state.user.uid)
       .sort((a, b) => b.createdAt - a.createdAt);
 
     renderMedia();
@@ -1352,28 +1469,28 @@ function renderMedia() {
   if (!container) return;
 
   container.innerHTML = state.media.map(item => {
+    const url = escapeHTML(item.url);
+
     if (item.type?.startsWith("image/")) {
       return `
-        <img
-          src="${escapeHTML(item.url)}"
-          alt="${escapeHTML(item.name)}"
-          loading="lazy"
-        >
+        <img src="${url}"
+             alt="${escapeHTML(item.name)}"
+             loading="lazy">
       `;
     }
 
     if (item.type?.startsWith("video/")) {
       return `
-        <video controls>
-          <source src="${escapeHTML(item.url)}">
+        <video controls preload="metadata">
+          <source src="${url}">
         </video>
       `;
     }
 
     if (item.type?.startsWith("audio/")) {
       return `
-        <audio controls>
-          <source src="${escapeHTML(item.url)}">
+        <audio controls preload="metadata">
+          <source src="${url}">
         </audio>
       `;
     }
@@ -1394,17 +1511,30 @@ function loadMarketplace() {
     limitToLast(100)
   );
 
-  const unsubscribe = onValue(target, snapshot => {
-    const data = snapshot.val() || {};
+  stopListener("marketplace");
 
-    state.products = Object.values(data)
-      .filter(product => product.status !== "deleted")
-      .sort((a, b) => b.createdAt - a.createdAt);
+  const unsubscribe = onValue(
+    target,
 
-    renderMarketplace();
-  });
+    snapshot => {
+      const data = snapshot.val() || {};
 
-  state.listeners.push(unsubscribe);
+      state.products = Object.values(data)
+        .filter(product => product.status !== "deleted")
+        .sort((a, b) =>
+          (b.createdAt || 0) - (a.createdAt || 0)
+        );
+
+      renderMarketplace();
+      renderCart();
+    },
+
+    error => {
+      notify(firebaseError(error));
+    }
+  );
+
+  state.listeners.set("marketplace", unsubscribe);
 }
 
 
@@ -1412,6 +1542,11 @@ function renderMarketplace() {
   const container = $("marketplaceProducts");
 
   if (!container) return;
+
+  if (!state.products.length) {
+    container.innerHTML = "<p>এখনো কোনো পণ্য প্রকাশিত হয়নি।</p>";
+    return;
+  }
 
   container.innerHTML = state.products.map(product => `
     <article class="product-card">
@@ -1425,9 +1560,9 @@ function renderMarketplace() {
         ${escapeHTML(product.price)}
       </strong>
 
-      <button
-        data-cart-add="${escapeHTML(product.id)}"
-      >Add to Cart</button>
+      <button data-cart-add="${escapeHTML(product.id)}">
+        Add to Cart
+      </button>
 
     </article>
   `).join("");
@@ -1444,7 +1579,7 @@ async function addProduct(event) {
   const description = textValue("productDescription");
 
   if (!name || !Number.isFinite(price) || price < 0) {
-    return notify("সঠিক Product Name ও Price দিন।");
+    return notify("সঠিক পণ্যের নাম ও দাম দিন।");
   }
 
   try {
@@ -1453,22 +1588,24 @@ async function addProduct(event) {
     await set(productRef, {
       id: productRef.key,
       ownerUid: state.user.uid,
+
       name,
       price,
       currency: "BDT",
       description,
+
       status: "active",
       createdAt: Date.now()
     });
 
-    notify("Product প্রকাশিত হয়েছে।", "success");
+    notify("পণ্য প্রকাশিত হয়েছে।", "success");
 
     $("productName").value = "";
     $("productPrice").value = "";
     $("productDescription").value = "";
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
@@ -1481,26 +1618,26 @@ async function addToCart(productId) {
       `shopping_carts/${state.user.uid}/${productId}`
     );
 
-    await runTransaction(target, current => {
-      return {
-        quantity: (current?.quantity || 0) + 1,
-        updatedAt: Date.now()
-      };
-    });
+    await runTransaction(target, current => ({
+      quantity: (current?.quantity || 0) + 1,
+      updatedAt: Date.now()
+    }));
 
-    notify("Cart-এ যোগ হয়েছে।");
+    notify("কার্টে যোগ হয়েছে।");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
 
-async function loadCart() {
+function loadCart() {
   if (!state.user) return;
 
   listen(
+    "cart",
     `shopping_carts/${state.user.uid}`,
+
     data => {
       state.cart = data || {};
       renderCart();
@@ -1516,17 +1653,27 @@ function renderCart() {
 
   const items = Object.entries(state.cart);
 
+  if (!items.length) {
+    container.innerHTML = "<p>আপনার কার্ট খালি।</p>";
+    return;
+  }
+
   container.innerHTML = items.map(([id, item]) => {
     const product = state.products.find(p => p.id === id);
 
     return `
       <div class="cart-item">
+
         <span>${escapeHTML(product?.name || id)}</span>
-        <span>Quantity: ${Number(item.quantity || 0)}</span>
+
+        <span>
+          Quantity: ${Number(item.quantity || 0)}
+        </span>
 
         <button data-cart-remove="${escapeHTML(id)}">
           Remove
         </button>
+
       </div>
     `;
   }).join("");
@@ -1541,20 +1688,70 @@ async function removeCartItem(productId) {
       db(`shopping_carts/${state.user.uid}/${productId}`)
     );
 
-    notify("Cart থেকে সরানো হয়েছে।");
+    notify("কার্ট থেকে সরানো হয়েছে।");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
 
 /* ============================================================
-   16. AI ASSISTANT
+   16. MARKETPLACE SEARCH
+   ============================================================ */
+
+function initializeMarketplaceSearch() {
+  const form = $("productSearchForm");
+  const input = $("productSearchInput");
+
+  if (!form || !input) return;
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const term = input.value.trim().toLowerCase();
+
+    const filtered = state.products.filter(product =>
+      product.name?.toLowerCase().includes(term) ||
+      product.description?.toLowerCase().includes(term)
+    );
+
+    const container = $("marketplaceProducts");
+
+    if (!container) return;
+
+    container.innerHTML = filtered.map(product => `
+      <article class="product-card">
+
+        <h3>${escapeHTML(product.name)}</h3>
+
+        <p>${escapeHTML(product.description || "")}</p>
+
+        <strong>
+          ${escapeHTML(product.currency || "BDT")}
+          ${escapeHTML(product.price)}
+        </strong>
+
+        <button data-cart-add="${escapeHTML(product.id)}">
+          Add to Cart
+        </button>
+
+      </article>
+    `).join("");
+
+    if (!filtered.length) {
+      container.innerHTML = "<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+    }
+  });
+}
+
+
+/* ============================================================
+   17. AI ASSISTANT
    ============================================================ */
 
 async function askAI(question) {
-  if (!question?.trim()) return;
+  if (!question?.trim()) return null;
 
   const output = $("aiResponse");
 
@@ -1578,7 +1775,9 @@ async function askAI(question) {
     });
 
     if (!response.ok) {
-      throw new Error("AI backend error: " + response.status);
+      throw new Error(
+        "AI backend error: " + response.status
+      );
     }
 
     const result = await response.json();
@@ -1628,7 +1827,7 @@ async function submitAI(event) {
 
 
 /* ============================================================
-   17. SETTINGS
+   18. SETTINGS
    ============================================================ */
 
 async function saveSettings(event) {
@@ -1637,7 +1836,6 @@ async function saveSettings(event) {
   if (!requireLogin()) return;
 
   const theme = $("themeSelect")?.value || "dark";
-
   const language = $("languageSelect")?.value || "bn";
 
   try {
@@ -1652,16 +1850,16 @@ async function saveSettings(event) {
 
     document.documentElement.dataset.theme = theme;
 
-    notify("Settings সংরক্ষণ হয়েছে।", "success");
+    notify("সেটিংস সংরক্ষণ হয়েছে।", "success");
 
   } catch (error) {
-    notify(getFirebaseError(error));
+    notify(firebaseError(error));
   }
 }
 
 
 /* ============================================================
-   18. RADIO / TV BROADCAST INTEGRATION
+   19. RADIO / TV
    ============================================================ */
 
 function initializeBroadcast() {
@@ -1675,17 +1873,22 @@ function initializeBroadcast() {
     return;
   }
 
-  console.info(
-    "AYNA BOOK: broadcast.js is not connected yet."
-  );
+  console.warn("broadcast.js সংযুক্ত পাওয়া যায়নি।");
 }
 
 
 /* ============================================================
-   19. PAGE NAVIGATION
+   20. PAGE NAVIGATION
    ============================================================ */
 
 function openPage(page) {
+  const target = $(`page-${page}`);
+
+  if (!target) {
+    console.warn("Page not found:", page);
+    return;
+  }
+
   state.currentPage = page;
 
   $$(".app-page").forEach(element => {
@@ -1721,7 +1924,6 @@ function openPage(page) {
       break;
 
     case "settings":
-      loadProfile();
       break;
 
     case "chat":
@@ -1730,15 +1932,19 @@ function openPage(page) {
     default:
       break;
   }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 
 /* ============================================================
-   20. EVENT DELEGATION
+   21. EVENT DELEGATION
    ============================================================ */
 
 document.addEventListener("click", async event => {
-
   const pageButton = event.target.closest("[data-page]");
 
   if (pageButton) {
@@ -1746,13 +1952,11 @@ document.addEventListener("click", async event => {
     return;
   }
 
-
   const postMenuButton =
     event.target.closest("[data-post-menu]");
 
   if (postMenuButton) {
     const id = postMenuButton.dataset.postMenu;
-
     const menu = $(`post-menu-${id}`);
 
     if (menu) {
@@ -1762,7 +1966,6 @@ document.addEventListener("click", async event => {
     return;
   }
 
-
   const postAction = event.target.closest("[data-action]");
 
   if (postAction) {
@@ -1770,7 +1973,6 @@ document.addEventListener("click", async event => {
     const id = postAction.dataset.id;
 
     switch (action) {
-
       case "like":
         await toggleLike(id);
         break;
@@ -1802,12 +2004,10 @@ document.addEventListener("click", async event => {
       case "comment":
         $(`comment-${id}`)?.focus();
         break;
-
     }
 
     return;
   }
-
 
   const cartAdd = event.target.closest("[data-cart-add]");
 
@@ -1815,7 +2015,6 @@ document.addEventListener("click", async event => {
     await addToCart(cartAdd.dataset.cartAdd);
     return;
   }
-
 
   const cartRemove =
     event.target.closest("[data-cart-remove]");
@@ -1825,7 +2024,6 @@ document.addEventListener("click", async event => {
     return;
   }
 
-
   const friendRequest =
     event.target.closest("[data-friend-action='request']");
 
@@ -1834,18 +2032,17 @@ document.addEventListener("click", async event => {
     return;
   }
 
-
   const chatUser = event.target.closest("[data-chat-user]");
 
   if (chatUser) {
-    await openConversation(chatUser.dataset.chatUser);
+    openConversation(chatUser.dataset.chatUser);
   }
 
 });
 
 
 /* ============================================================
-   21. FORM EVENT CONNECTIONS
+   22. FORM CONNECTIONS
    ============================================================ */
 
 function bindForm(id, callback) {
@@ -1857,49 +2054,42 @@ function bindClick(id, callback) {
 }
 
 function initializeForms() {
-
   bindForm("registerForm", registerUser);
-
   bindForm("loginForm", loginUser);
-
   bindForm("resetPasswordForm", resetPassword);
 
   bindForm("postForm", createPost);
-
   bindForm("friendSearchForm", searchUsers);
-
   bindForm("messageForm", sendMessage);
 
   bindForm("mediaUploadForm", uploadMedia);
-
   bindForm("productForm", addProduct);
-
   bindForm("aiForm", submitAI);
-
   bindForm("settingsForm", saveSettings);
 
   bindClick("logoutButton", logoutUser);
+  bindClick("editProfileButton", editProfile);
 
+  initializeMarketplaceSearch();
   setupPasswordToggle();
-
 }
 
 
 /* ============================================================
-   22. AUTH STATE OBSERVER
+   23. AUTH STATE OBSERVER
    ============================================================ */
 
 function initializeAuth() {
-
   onAuthStateChanged(auth, async user => {
-
-    stopListeners();
+    stopAllListeners();
 
     state.user = user;
 
     if (!user) {
-
       state.profile = null;
+      state.feed = [];
+      state.friends = [];
+      state.cart = {};
 
       openPage("login");
 
@@ -1907,36 +2097,28 @@ function initializeAuth() {
     }
 
     try {
-
       await loadProfile();
-
       await loadSavedPosts();
 
       openPage("home");
 
       loadFriends();
-
       loadCart();
 
     } catch (error) {
-
       console.error("Authentication initialization:", error);
 
-      notify("Account প্রস্তুত করতে সমস্যা হয়েছে।");
-
+      notify("অ্যাকাউন্ট প্রস্তুত করতে সমস্যা হয়েছে।");
     }
-
   });
-
 }
 
 
 /* ============================================================
-   23. DATABASE CONNECTION STATUS
+   24. FIREBASE CONNECTION
    ============================================================ */
 
 function initializeConnection() {
-
   onValue(
     db(".info/connected"),
 
@@ -1949,16 +2131,14 @@ function initializeConnection() {
       setStatus(false);
     }
   );
-
 }
 
 
 /* ============================================================
-   24. SWIPE NAVIGATION
+   25. SWIPE NAVIGATION
    ============================================================ */
 
 function initializeSwipeNavigation() {
-
   let startX = 0;
   let startY = 0;
 
@@ -1974,6 +2154,9 @@ function initializeSwipeNavigation() {
   ];
 
   document.addEventListener("touchstart", event => {
+    if (event.target.closest("input,textarea,select,video,audio")) {
+      return;
+    }
 
     const touch = event.changedTouches[0];
 
@@ -1984,7 +2167,6 @@ function initializeSwipeNavigation() {
 
 
   document.addEventListener("touchend", event => {
-
     const touch = event.changedTouches[0];
 
     const deltaX = touch.clientX - startX;
@@ -2010,22 +2192,17 @@ function initializeSwipeNavigation() {
     }
 
   }, { passive: true });
-
 }
 
 
 /* ============================================================
-   25. SERVICE WORKER
+   26. SERVICE WORKER
    ============================================================ */
 
 async function initializeServiceWorker() {
-
-  if (!("serviceWorker" in navigator)) {
-    return;
-  }
+  if (!("serviceWorker" in navigator)) return;
 
   try {
-
     const registration =
       await navigator.serviceWorker.register(
         "/service-worker.js"
@@ -2039,33 +2216,30 @@ async function initializeServiceWorker() {
     await registration.update();
 
   } catch (error) {
-
     console.warn(
-      "AYNA BOOK Service Worker unavailable:",
+      "Service Worker unavailable:",
       error
     );
-
   }
-
 }
 
 
 /* ============================================================
-   26. INITIALIZATION
+   27. INITIALIZATION
    ============================================================ */
 
 async function initializeAYNA() {
+  if (state.initialized) return;
+
+  state.initialized = true;
 
   try {
-
     showLoading(true, "AYNA BOOK চালু হচ্ছে...");
 
     await authReady;
 
     initializeForms();
-
     initializeConnection();
-
     initializeSwipeNavigation();
 
     initializeBroadcast();
@@ -2075,95 +2249,73 @@ async function initializeAYNA() {
     initializeAuth();
 
     console.info(
-      "AYNA BOOK initialized.",
+      "AYNA BOOK initialized:",
       AYNA.version
     );
 
   } catch (error) {
-
     console.error(
       "AYNA BOOK initialization failed:",
       error
     );
 
-    notify("অ্যাপ চালু করতে সমস্যা হয়েছে।");
+    notify(firebaseError(error));
 
   } finally {
-
     showLoading(false);
-
   }
-
 }
 
 
 /* ============================================================
-   27. GLOBAL APPLICATION API
+   28. GLOBAL APPLICATION API
    ============================================================ */
 
 window.AYNA_BOOK = Object.freeze({
-
   version: AYNA.version,
 
   openPage,
 
   login: loginUser,
-
   register: registerUser,
-
   logout: logoutUser,
 
   createPost,
-
   editPost,
-
   deletePost,
-
   copyPost,
-
   sharePost,
 
   toggleLike,
-
   toggleSavePost,
-
   addComment,
 
   searchUsers,
-
   sendFriendRequest,
-
   acceptFriendRequest,
 
   sendMessage,
-
   uploadMedia,
 
   addProduct,
-
   addToCart,
+  removeCartItem,
 
   askAI,
-
   saveSettings
-
 });
 
 
 /* ============================================================
-   28. START APPLICATION
+   29. START
    ============================================================ */
 
 if (document.readyState === "loading") {
-
   document.addEventListener(
     "DOMContentLoaded",
     initializeAYNA,
     { once: true }
   );
-
 } else {
-
   initializeAYNA();
-
 }
