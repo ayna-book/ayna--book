@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -40,6 +39,8 @@
       flex:0 0 13px; width:13px; height:13px;
       border-radius:50%; background:white;
     }
+    .online-indicator.online { background:#22c55e; box-shadow:0 0 8px #22c55e; }
+    .online-indicator.offline { background:#ef4444; }
     .app-page { min-height:65vh; }
     .form-card,.content-card {
       margin:12px 0; padding:16px;
@@ -102,11 +103,23 @@
       margin:12px 0; padding:14px;
       background:#15243a; border-radius:10px;
     }
-    .post-card button,.product-card button {
-      margin:4px;
-    }
+    .post-card button,.product-card button { margin:4px; }
     .status-message { color:#fff0ad; }
     .page-heading { margin:12px 0; }
+
+    /* Profile cover & avatar preview */
+    .profile-cover-box {
+      position:relative; width:100%; min-height:150px;
+      border-radius:10px; background:#080d18;
+      border:1px solid #59677b; overflow:hidden; margin-bottom:12px;
+    }
+    .profile-cover-box img { width:100%; height:160px; object-fit:cover; display:block; }
+    .profile-avatar-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:10px 0; }
+    .profile-avatar-preview {
+      width:86px; height:86px; border-radius:50%;
+      object-fit:cover; border:2px solid #e9b949; background:#080d18;
+    }
+    .photo-upload-controls { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
   </style>
 </head>
 
@@ -196,6 +209,7 @@
       <button type="submit">রিসেট লিংক পাঠান</button>
     </form>
   </div>
+  <p id="authStatus" class="status-message" aria-live="polite"></p>
 </section>
 
 <!-- HOME PAGE -->
@@ -236,9 +250,31 @@
 <!-- PROFILE PAGE -->
 <section id="page-profile" class="app-page" hidden>
   <h1 class="page-heading">👤 আমার প্রোফাইল</h1>
-  <div class="content-card" id="profileContent">
-    প্রোফাইল লোড হচ্ছে...
+
+  <div class="content-card">
+    <div class="profile-cover-box" id="coverPhoto">
+      <img id="coverPreviewImg" src="" alt="কভার ছবি প্রিভিউ" hidden>
+    </div>
+    <div class="profile-avatar-row">
+      <img id="avatarPreviewImg" class="profile-avatar-preview" src="" alt="প্রোফাইল ছবি প্রিভিউ" hidden>
+      <div id="profileContent">প্রোফাইল লোড হচ্ছে...</div>
+    </div>
+
+    <div class="photo-upload-controls">
+      <label class="gold-button" style="display:inline-flex;align-items:center;">
+        প্রোফাইল ছবি নির্বাচন
+        <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+      </label>
+      <label class="gold-button" style="display:inline-flex;align-items:center;">
+        কভার ছবি নির্বাচন
+        <input id="coverInput" type="file" accept="image/*" hidden>
+      </label>
+      <button type="button" id="saveProfilePhotosBtn">ছবি Firebase-এ সংরক্ষণ</button>
+    </div>
+    <progress id="profileUploadProgress" value="0" max="100" style="width:100%"></progress>
+    <p id="profilePhotoStatus" class="status-message"></p>
   </div>
+
   <div class="content-card">
     <button type="button" id="editProfileButton">
       প্রোফাইল সম্পাদনা
@@ -405,7 +441,6 @@
            aria-label="পণ্য খুঁজুন">
 
     <div class="essential-index">
-
       <details open>
         <summary>১. 🍚 খাদ্যশস্য ও খাবার</summary>
         <ul>
@@ -416,224 +451,28 @@
           <li>মসলা, চা, কফি, পানীয় জল, শিশুখাদ্য</li>
         </ul>
       </details>
-
-      <details>
-        <summary>২. 🥬 শাকসবজি ও ফলমূল</summary>
-        <ul>
-          <li>আলু, পেঁয়াজ, রসুন, বেগুন, টমেটো</li>
-          <li>লাউ, কুমড়া, করলা, শসা, গাজর</li>
-          <li>শাক, ফুলকপি, বাঁধাকপি, বরবটি</li>
-          <li>আম, কলা, পেয়ারা, পেঁপে, কাঁঠাল</li>
-          <li>আপেল, কমলা, আঙুর, লিচু, খেজুর</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>৩. 🐟 মাছ ও সামুদ্রিক খাদ্য</summary>
-        <ul>
-          <li>রুই, কাতলা, মৃগেল, তেলাপিয়া, পাঙ্গাস</li>
-          <li>ইলিশ, শিং, মাগুর, কৈ, শোল, পাবদা</li>
-          <li>চিংড়ি, কাঁকড়া, লবস্টার, সামুদ্রিক মাছ</li>
-          <li>শুঁটকি, মাছের পোনা, মাছের খাদ্য</li>
-          <li>জাল, নৌকা, মাছ সংরক্ষণ ও পরিবহন সরঞ্জাম</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>৪. 🥩 মাংস, ডিম ও দুগ্ধজাত পণ্য</summary>
-        <ul>
-          <li>গরু, মহিষ, ছাগল, ভেড়া ও হাঁস-মুরগির মাংস</li>
-          <li>মুরগি, হাঁস, কোয়েল ও অন্যান্য ডিম</li>
-          <li>দুধ, দই, পনির, মাখন, ঘি</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>৫. 🐄 গবাদিপশু ও প্রাণিসম্পদ</summary>
-        <ul>
-          <li>গরু, মহিষ, ছাগল, ভেড়া, দুম্বা</li>
-          <li>মুরগি, হাঁস, কবুতর, কোয়েল, টার্কি</li>
-          <li>পশুখাদ্য, পোলট্রি ফিড, খামারের সরঞ্জাম</li>
-          <li>হ্যাচারি, দুধ দোহন ও পশু পরিচর্যা</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>৬. 🌾 কৃষি ও কৃষি উপকরণ</summary>
-        <ul>
-          <li>বীজ, চারা, জৈব সার, অনুমোদিত সার</li>
-          <li>ট্রাক্টর, পাওয়ার টিলার, হারভেস্টার</li>
-          <li>সেচ পাম্প, পাইপ, স্প্রিংকলার</li>
-          <li>কোদাল, কাস্তে, কৃষি যন্ত্র ও ফসল সংরক্ষণ</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>৭. 🏠 বাড়ি ও গৃহস্থালি</summary>
-        <ul>
-          <li>বাড়ি, ফ্ল্যাট, জমি, দোকান, গুদাম</li>
-          <li>খাট, বিছানা, সোফা, চেয়ার, টেবিল</li>
-          <li>রান্নার পাত্র, চুলা, ফ্রিজ, ফ্যান</li>
-          <li>পানির ট্যাংক, ফিল্টার, পরিষ্কারক সামগ্রী</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>৮. 👕 পোশাক ও ব্যক্তিগত ব্যবহার</summary>
-        <ul>
-          <li>শার্ট, প্যান্ট, পাঞ্জাবি, লুঙ্গি, শাড়ি</li>
-          <li>সালোয়ার-কামিজ, শিশু ও কর্মক্ষেত্রের পোশাক</li>
-          <li>জুতা, স্যান্ডেল, ব্যাগ, ঘড়ি, চশমা</li>
-          <li>কাপড়, সুতা, সেলাই সরঞ্জাম</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>৯. 🧼 স্বাস্থ্য ও পরিচ্ছন্নতা</summary>
-        <ul>
-          <li>সাবান, শ্যাম্পু, টুথপেস্ট, স্যানিটারি পণ্য</li>
-          <li>ডায়াপার, টিস্যু, স্যানিটাইজার</li>
-          <li>প্রাথমিক চিকিৎসা ও চিকিৎসা সরঞ্জাম</li>
-          <li>হুইলচেয়ার, ওয়াকার, শ্রবণ ও দৃষ্টিসহায়ক পণ্য</li>
-          <li>অনুমোদিত ওষুধ ও চিকিৎসাসেবা</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১০. 📱 ইলেকট্রনিকস ও প্রযুক্তি</summary>
-        <ul>
-          <li>মোবাইল, কম্পিউটার, ল্যাপটপ, ট্যাবলেট</li>
-          <li>টেলিভিশন, স্মার্ট টিভি, রেডিও</li>
-          <li>স্পিকার, মাইক্রোফোন, ক্যামেরা</li>
-          <li>রাউটার, মডেম, ব্যাটারি, চার্জার</li>
-          <li>স্মার্টওয়াচ, রোবট, ড্রোন, 3D প্রিন্টার</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১১. 🚗 যানবাহন ও পরিবহন</summary>
-        <ul>
-          <li>সাইকেল, মোটরসাইকেল, গাড়ি, বাস, ট্রাক</li>
-          <li>রিকশা, অটোরিকশা, পিকআপ, অ্যাম্বুলেন্স</li>
-          <li>নৌকা, জাহাজ, ফেরি ও বৈধ বিমানসেবা</li>
-          <li>যন্ত্রাংশ, টায়ার, ব্যাটারি, মেরামত সেবা</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১২. 🧱 নির্মাণসামগ্রী</summary>
-        <ul>
-          <li>সিমেন্ট, রড, ইট, বালু, পাথর</li>
-          <li>টাইলস, কাঠ, দরজা, জানালা, রং</li>
-          <li>পাইপ, বৈদ্যুতিক তার, স্যানিটারি সামগ্রী</li>
-          <li>ড্রিল, ওয়েল্ডিং মেশিন, নির্মাণ সরঞ্জাম</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১৩. ⚡ বিদ্যুৎ ও জ্বালানি</summary>
-        <ul>
-          <li>সোলার প্যানেল, ইনভার্টার, ব্যাটারি</li>
-          <li>জেনারেটর, ইউপিএস, আইপিএস</li>
-          <li>অনুমোদিত গ্যাস, জ্বালানি ও লুব্রিকেন্ট</li>
-          <li>বায়োগ্যাস, বায়ু ও জলবিদ্যুৎ প্রযুক্তি</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১৪. 🏫 শিক্ষা ও অফিস সামগ্রী</summary>
-        <ul>
-          <li>বই, খাতা, কাগজ, কলম, পেন্সিল</li>
-          <li>স্কুল ব্যাগ, শিক্ষা উপকরণ, ল্যাব সরঞ্জাম</li>
-          <li>কম্পিউটার শিক্ষা, অনলাইন কোর্স</li>
-          <li>অফিস ফাইল, প্রিন্টার, আসবাব</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১৫. 🏭 শিল্প ও কারখানার সরঞ্জাম</summary>
-        <ul>
-          <li>মেশিন, মোটর, পাম্প, কম্প্রেসর</li>
-          <li>প্যাকেজিং, কার্টন, বোতল, কাঁচামাল</li>
-          <li>কোল্ড স্টোরেজ, উৎপাদন ও মেরামত সরঞ্জাম</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১৬. 💰 স্বর্ণ, রূপা ও বৈদেশিক মুদ্রা</summary>
-        <ul>
-          <li>স্বর্ণ, রূপা, প্লাটিনাম, হীরা, রত্ন</li>
-          <li>গয়না, বার, কয়েন ও মূল্যবান ধাতু</li>
-          <li>ডলার, ইউরো, পাউন্ড, রিয়াল, দিরহাম, রুপি</li>
-          <li>স্থানীয় ও বিশ্ববাজারের যাচাইকৃত মূল্যতথ্য</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১৭. 🧸 শিশু ও প্রবীণদের পণ্য</summary>
-        <ul>
-          <li>শিশুর পোশাক, খেলনা, বই, বেবি কট</li>
-          <li>স্ট্রলার, কার সিট, শিশুযত্ন পণ্য</li>
-          <li>প্রবীণদের সহায়ক যন্ত্র ও চলাচল সরঞ্জাম</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১৮. 🐕 পোষা প্রাণী</summary>
-        <ul>
-          <li>পোষা বিড়াল, কুকুর, পাখি ও মাছ</li>
-          <li>খাবার, খাঁচা, পরিচর্যা ও চিকিৎসাসেবা</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>১৯. 🎨 বিনোদন ও খেলাধুলা</summary>
-        <ul>
-          <li>রেডিও, টেলিভিশন, বৈধ সম্প্রচারসেবা</li>
-          <li>বাদ্যযন্ত্র, বই, শিল্পকর্ম</li>
-          <li>ফুটবল, ক্রিকেট, ব্যায়াম ও ফিটনেস সরঞ্জাম</li>
-          <li>ভ্রমণ, ক্যাম্পিং ও সাংস্কৃতিক সেবা</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>২০. 🛡️ নিরাপত্তা ও জরুরি পণ্য</summary>
-        <ul>
-          <li>অগ্নিনির্বাপক, জরুরি আলো, টর্চ</li>
-          <li>প্রাথমিক চিকিৎসা ও দুর্যোগ মোকাবিলা সামগ্রী</li>
-          <li>লাইফ জ্যাকেট, তাঁবু, উদ্ধার সরঞ্জাম</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>২১. 🚿 পানি ও পরিবেশ</summary>
-        <ul>
-          <li>বিশুদ্ধ পানি, ফিল্টার, RO ও UV</li>
-          <li>পানি পরীক্ষা, বর্জ্য ব্যবস্থাপনা</li>
-          <li>পুনর্ব্যবহার, কম্পোস্ট ও পরিবেশবান্ধব পণ্য</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>২২. 🧰 পেশা, শ্রম ও দৈনন্দিন সেবা</summary>
-        <ul>
-          <li>কৃষি, নির্মাণ, কারিগরি ও পরিবহন শ্রম</li>
-          <li>ইলেকট্রিশিয়ান, প্লাম্বার, মেকানিক</li>
-          <li>শিক্ষক, প্রশিক্ষক, চিকিৎসা ও পরিচর্যা সেবা</li>
-          <li>অনুবাদ, ডিজাইন, সফটওয়্যার ও মেরামত</li>
-        </ul>
-      </details>
-
-      <details>
-        <summary>২৩. 🌐 ডিজিটাল সেবা ও যোগাযোগ</summary>
-        <ul>
-          <li>ইন্টারনেট, মোবাইল ডাটা, টেলিযোগাযোগ</li>
-          <li>ডোমেইন, হোস্টিং, ক্লাউড, ইমেইল</li>
-          <li>ভিডিও কনফারেন্স, ডিজিটাল পেমেন্ট</li>
-          <li>অনলাইন শিক্ষা, AI, অনুবাদ ও অ্যাক্সেসিবিলিটি</li>
-        </ul>
-      </details>
-
+      <details><summary>২. 🥬 শাকসবজি ও ফলমূল</summary><ul><li>আলু, পেঁয়াজ, রসুন, বেগুন, টমেটো</li><li>লাউ, কুমড়া, করলা, শসা, গাজর</li><li>শাক, ফুলকপি, বাঁধাকপি, বরবটি</li><li>আম, কলা, পেয়ারা, পেঁপে, কাঁঠাল</li><li>আপেল, কমলা, আঙুর, লিচু, খেজুর</li></ul></details>
+      <details><summary>৩. 🐟 মাছ ও সামুদ্রিক খাদ্য</summary><ul><li>রুই, কাতলা, মৃগেল, তেলাপিয়া, পাঙ্গাস</li><li>ইলিশ, শিং, মাগুর, কৈ, শোল, পাবদা</li><li>চিংড়ি, কাঁকড়া, লবস্টার, সামুদ্রিক মাছ</li><li>শুঁটকি, মাছের পোনা, মাছের খাদ্য</li><li>জাল, নৌকা, মাছ সংরক্ষণ ও পরিবহন সরঞ্জাম</li></ul></details>
+      <details><summary>৪. 🥩 মাংস, ডিম ও দুগ্ধজাত পণ্য</summary><ul><li>গরু, মহিষ, ছাগল, ভেড়া ও হাঁস-মুরগির মাংস</li><li>মুরগি, হাঁস, কোয়েল ও অন্যান্য ডিম</li><li>দুধ, দই, পনির, মাখন, ঘি</li></ul></details>
+      <details><summary>৫. 🐄 গবাদিপশু ও প্রাণিসম্পদ</summary><ul><li>গরু, মহিষ, ছাগল, ভেড়া, দুম্বা</li><li>মুরগি, হাঁস, কবুতর, কোয়েল, টার্কি</li><li>পশুখাদ্য, পোলট্রি ফিড, খামারের সরঞ্জাম</li><li>হ্যাচারি, দুধ দোহন ও পশু পরিচর্যা</li></ul></details>
+      <details><summary>৬. 🌾 কৃষি ও কৃষি উপকরণ</summary><ul><li>বীজ, চারা, জৈব সার, অনুমোদিত সার</li><li>ট্রাক্টর, পাওয়ার টিলার, হারভেস্টার</li><li>সেচ পাম্প, পাইপ, স্প্রিংকলার</li><li>কোদাল, কাস্তে, কৃষি যন্ত্র ও ফসল সংরক্ষণ</li></ul></details>
+      <details><summary>৭. 🏠 বাড়ি ও গৃহস্থালি</summary><ul><li>বাড়ি, ফ্ল্যাট, জমি, দোকান, গুদাম</li><li>খাট, বিছানা, সোফা, চেয়ার, টেবিল</li><li>রান্নার পাত্র, চুলা, ফ্রিজ, ফ্যান</li><li>পানির ট্যাংক, ফিল্টার, পরিষ্কারক সামগ্রী</li></ul></details>
+      <details><summary>৮. 👕 পোশাক ও ব্যক্তিগত ব্যবহার</summary><ul><li>শার্ট, প্যান্ট, পাঞ্জাবি, লুঙ্গি, শাড়ি</li><li>সালোয়ার-কামিজ, শিশু ও কর্মক্ষেত্রের পোশাক</li><li>জুতা, স্যান্ডেল, ব্যাগ, ঘড়ি, চশমা</li><li>কাপড়, সুতা, সেলাই সরঞ্জাম</li></ul></details>
+      <details><summary>৯. 🧼 স্বাস্থ্য ও পরিচ্ছন্নতা</summary><ul><li>সাবান, শ্যাম্পু, টুথপেস্ট, স্যানিটারি পণ্য</li><li>ডায়াপার, টিস্যু, স্যানিটাইজার</li><li>প্রাথমিক চিকিৎসা ও চিকিৎসা সরঞ্জাম</li><li>হুইলচেয়ার, ওয়াকার, শ্রবণ ও দৃষ্টিসহায়ক পণ্য</li><li>অনুমোদিত ওষুধ ও চিকিৎসাসেবা</li></ul></details>
+      <details><summary>১০. 📱 ইলেকট্রনিকস ও প্রযুক্তি</summary><ul><li>মোবাইল, কম্পিউটার, ল্যাপটপ, ট্যাবলেট</li><li>টেলিভিশন, স্মার্ট টিভি, রেডিও</li><li>স্পিকার, মাইক্রোফোন, ক্যামেরা</li><li>রাউটার, মডেম, ব্যাটারি, চার্জার</li><li>স্মার্টওয়াচ, রোবট, ড্রোন, 3D প্রিন্টার</li></ul></details>
+      <details><summary>১১. 🚗 যানবাহন ও পরিবহন</summary><ul><li>সাইকেল, মোটরসাইকেল, গাড়ি, বাস, ট্রাক</li><li>রিকশা, অটোরিকশা, পিকআপ, অ্যাম্বুলেন্স</li><li>নৌকা, জাহাজ, ফেরি ও বৈধ বিমানসেবা</li><li>যন্ত্রাংশ, টায়ার, ব্যাটারি, মেরামত সেবা</li></ul></details>
+      <details><summary>১২. 🧱 নির্মাণসামগ্রী</summary><ul><li>সিমেন্ট, রড, ইট, বালু, পাথর</li><li>টাইলস, কাঠ, দরজা, জানালা, রং</li><li>পাইপ, বৈদ্যুতিক তার, স্যানিটারি সামগ্রী</li><li>ড্রিল, ওয়েল্ডিং মেশিন, নির্মাণ সরঞ্জাম</li></ul></details>
+      <details><summary>১৩. ⚡ বিদ্যুৎ ও জ্বালানি</summary><ul><li>সোলার প্যানেল, ইনভার্টার, ব্যাটারি</li><li>জেনারেটর, ইউপিএস, আইপিএস</li><li>অনুমোদিত গ্যাস, জ্বালানি ও লুব্রিকেন্ট</li><li>বায়োগ্যাস, বায়ু ও জলবিদ্যুৎ প্রযুক্তি</li></ul></details>
+      <details><summary>১৪. 🏫 শিক্ষা ও অফিস সামগ্রী</summary><ul><li>বই, খাতা, কাগজ, কলম, পেন্সিল</li><li>স্কুল ব্যাগ, শিক্ষা উপকরণ, ল্যাব সরঞ্জাম</li><li>কম্পিউটার শিক্ষা, অনলাইন কোর্স</li><li>অফিস ফাইল, প্রিন্টার, আসবাব</li></ul></details>
+      <details><summary>১৫. 🏭 শিল্প ও কারখানার সরঞ্জাম</summary><ul><li>মেশিন, মোটর, পাম্প, কম্প্রেসর</li><li>প্যাকেজিং, কার্টন, বোতল, কাঁচামাল</li><li>কোল্ড স্টোরেজ, উৎপাদন ও মেরামত সরঞ্জাম</li></ul></details>
+      <details><summary>১৬. 💰 স্বর্ণ, রূপা ও বৈদেশিক মুদ্রা</summary><ul><li>স্বর্ণ, রূপা, প্লাটিনাম, হীরা, রত্ন</li><li>গয়না, বার, কয়েন ও মূল্যবান ধাতু</li><li>ডলার, ইউরো, পাউন্ড, রিয়াল, দিরহাম, রুপি</li><li>স্থানীয় ও বিশ্ববাজারের যাচাইকৃত মূল্যতথ্য</li></ul></details>
+      <details><summary>১৭. 🧸 শিশু ও প্রবীণদের পণ্য</summary><ul><li>শিশুর পোশাক, খেলনা, বই, বেবি কট</li><li>স্ট্রলার, কার সিট, শিশুযত্ন পণ্য</li><li>প্রবীণদের সহায়ক যন্ত্র ও চলাচল সরঞ্জাম</li></ul></details>
+      <details><summary>১৮. 🐕 পোষা প্রাণী</summary><ul><li>পোষা বিড়াল, কুকুর, পাখি ও মাছ</li><li>খাবার, খাঁচা, পরিচর্যা ও চিকিৎসাসেবা</li></ul></details>
+      <details><summary>১৯. 🎨 বিনোদন ও খেলাধুলা</summary><ul><li>রেডিও, টেলিভিশন, বৈধ সম্প্রচারসেবা</li><li>বাদ্যযন্ত্র, বই, শিল্পকর্ম</li><li>ফুটবল, ক্রিকেট, ব্যায়াম ও ফিটনেস সরঞ্জাম</li><li>ভ্রমণ, ক্যাম্পিং ও সাংস্কৃতিক সেবা</li></ul></details>
+      <details><summary>২০. 🛡️ নিরাপত্তা ও জরুরি পণ্য</summary><ul><li>অগ্নিনির্বাপক, জরুরি আলো, টর্চ</li><li>প্রাথমিক চিকিৎসা ও দুর্যোগ মোকাবিলা সামগ্রী</li><li>লাইফ জ্যাকেট, তাঁবু, উদ্ধার সরঞ্জাম</li></ul></details>
+      <details><summary>২১. 🚿 পানি ও পরিবেশ</summary><ul><li>বিশুদ্ধ পানি, ফিল্টার, RO ও UV</li><li>পানি পরীক্ষা, বর্জ্য ব্যবস্থাপনা</li><li>পুনর্ব্যবহার, কম্পোস্ট ও পরিবেশবান্ধব পণ্য</li></ul></details>
+      <details><summary>২২. 🧰 পেশা, শ্রম ও দৈনন্দিন সেবা</summary><ul><li>কৃষি, নির্মাণ, কারিগরি ও পরিবহন শ্রম</li><li>ইলেকট্রিশিয়ান, প্লাম্বার, মেকানিক</li><li>শিক্ষক, প্রশিক্ষক, চিকিৎসা ও পরিচর্যা সেবা</li><li>অনুবাদ, ডিজাইন, সফটওয়্যার ও মেরামত</li></ul></details>
+      <details><summary>২৩. 🌐 ডিজিটাল সেবা ও যোগাযোগ</summary><ul><li>ইন্টারনেট, মোবাইল ডাটা, টেলিযোগাযোগ</li><li>ডোমেইন, হোস্টিং, ক্লাউড, ইমেইল</li><li>ভিডিও কনফারেন্স, ডিজিটাল পেমেন্ট</li><li>অনলাইন শিক্ষা, AI, অনুবাদ ও অ্যাক্সেসিবিলিটি</li></ul></details>
     </div>
   </div>
 
@@ -706,10 +545,11 @@
 
 <!-- BROADCAST MUST LOAD BEFORE APP MODULE -->
 <script src="./broadcast.js"></script>
+<script type="module" src="./firebase-config.js"></script>
 <script type="module" src="./app.js"></script>
 
 <script>
-  // Side drawer
+  // Side drawer, password toggle, essential goods search & instant photo preview
   (() => {
     const menu = document.getElementById("sideMenu");
     const overlay = document.getElementById("drawerOverlay");
@@ -731,15 +571,23 @@
       if (event.target.closest("[data-page]")) closeMenu();
     });
 
-    // Password show/hide
     document.addEventListener("change", event => {
       const toggle = event.target.closest("[data-password-toggle]");
-      if (!toggle) return;
-      const input = document.getElementById(toggle.dataset.passwordToggle);
-      if (input) input.type = toggle.checked ? "text" : "password";
+      if (toggle) {
+        const input = document.getElementById(toggle.dataset.passwordToggle);
+        if (input) input.type = toggle.checked ? "text" : "password";
+      }
+
+      if (event.target.id === "profilePhotoInput" && event.target.files?.[0]) {
+        const img = document.getElementById("avatarPreviewImg");
+        if (img) { img.src = URL.createObjectURL(event.target.files[0]); img.hidden = false; }
+      }
+      if (event.target.id === "coverInput" && event.target.files?.[0]) {
+        const img = document.getElementById("coverPreviewImg");
+        if (img) { img.src = URL.createObjectURL(event.target.files[0]); img.hidden = false; }
+      }
     });
 
-    // Marketplace product index search
     const search = document.getElementById("essentialGoodsSearch");
     const index = document.getElementById("globalEssentialGoods");
 
