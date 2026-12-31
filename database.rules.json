@@ -1,109 +1,98 @@
-
 {
   "rules": {
-    ".read": false,
-    ".write": false,
-
     "users": {
+      ".read": "auth != null",
       "$uid": {
-        ".read": "auth != null && (auth.uid === $uid || data.child('publicProfile').val() === true)",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "auth != null && auth.uid == $uid"
       }
     },
-
     "posts": {
       ".indexOn": ["createdAt"],
+      ".read": "auth != null",
       "$postId": {
-        ".read": "auth != null && (data.child('audience').val() === 'public' || data.child('ownerUid').val() === auth.uid)",
-        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid))"
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() == auth.uid || newData.child('reactions').exists() || newData.child('commentCount').exists())",
+        "reactions": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid"
+          }
+        },
+        "commentCount": {
+          ".write": "auth != null"
+        }
       }
     },
-
     "post_comments": {
       "$postId": {
-        "$commentId": {
-          ".read": "auth != null",
-          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid))"
-        }
+        ".read": "auth != null",
+        ".write": "auth != null"
       }
     },
-
-    "reactions": {
-      "$postId": {
-        "$uid": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid"
-        }
-      }
-    },
-
     "saved_posts": {
       "$uid": {
-        "$postId": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid"
-        }
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
       }
     },
-
-    "friend_requests": {
-      "$requestId": {
-        ".read": "auth != null && (data.child('fromUid').val() === auth.uid || data.child('toUid').val() === auth.uid)",
-        ".write": "auth != null && ((!data.exists() && newData.child('fromUid').val() === auth.uid) || (data.exists() && (data.child('fromUid').val() === auth.uid || data.child('toUid').val() === auth.uid)))"
-      }
-    },
-
     "friends": {
       "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
         "$friendUid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && (auth.uid === $uid || auth.uid === $friendUid)"
+          ".write": "auth != null && (auth.uid == $uid || auth.uid == $friendUid)"
         }
       }
     },
-
-    "conversations": {
-      "$conversationId": {
-        ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
-        ".write": "auth != null && ((!data.exists() && newData.child('members').child(auth.uid).val() === true) || (data.exists() && data.child('members').child(auth.uid).val() === true))"
+    "friend_requests": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$fromUid": {
+          ".write": "auth != null && (auth.uid == $uid || auth.uid == $fromUid)"
+        }
       }
     },
-
     "messages": {
       "$conversationId": {
-        ".read": "auth != null && root.child('conversations').child($conversationId).child('members').child(auth.uid).val() === true",
-        "$messageId": {
-          ".write": "auth != null && root.child('conversations').child($conversationId).child('members').child(auth.uid).val() === true && ((!data.exists() && newData.child('senderUid').val() === auth.uid) || (data.exists() && data.child('senderUid').val() === auth.uid))"
+        ".indexOn": ["createdAt"],
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "conversations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$conversationId": {
+          ".write": "auth != null"
         }
       }
     },
-
+    "media": {
+      ".read": "auth != null",
+      "$mediaId": {
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() == auth.uid)"
+      }
+    },
     "products": {
       ".indexOn": ["createdAt"],
+      ".read": "auth != null",
       "$productId": {
-        ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid))"
+        ".write": "auth != null && (!data.exists() || data.child('ownerUid').val() == auth.uid)"
       }
     },
-
     "shopping_carts": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
       }
     },
-
-    "media": {
-      "$mediaId": {
-        ".read": "auth != null && (data.child('ownerUid').val() === auth.uid || data.child('visibility').val() === 'public')",
-        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid))"
-      }
-    },
-
-    "settings": {
+    "user_settings": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "quantum_vault": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
       }
     }
   }
