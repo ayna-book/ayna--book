@@ -1,237 +1,497 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#06152D">
-  <meta name="description" content="AYNA BOOK — Global AI-Powered Social Media Platform">
-  <title>AYNA BOOK | Global AI Social Network</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <meta name="description" content="AYNA BOOK — AI, যোগাযোগ, শিক্ষা, ব্যবসা, কৃষি ও ভবিষ্যৎ প্রযুক্তির সমন্বিত বৈশ্বিক ডিজিটাল প্ল্যাটফর্ম।" />
+  <title>AYNA BOOK — Smart Global Platform</title>
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-soft: #101728;
+      --card: rgba(18, 26, 44, 0.92);
+      --border: rgba(245, 197, 66, 0.28);
+      --gold: #f5c542;
+      --gold-dark: #c9971c;
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --danger: #ff4d6d;
+      --success: #22c55e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #16213e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky; top: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #ef4444; box-shadow: 0 0 10px #ef4444;
+      display: inline-block;
+    }
+    .brand-dot.online { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Buttons */
+    .gold-button, .gold-action, .primary-button {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090d16; border: none; border-radius: 10px;
+      padding: 9px 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+    }
+    .gold-button:hover, .gold-action:hover, .primary-button:hover {
+      box-shadow: 0 6px 18px rgba(245, 197, 66, 0.28);
+    }
+    .ayna-3d-btn.is-pressed { transform: scale(0.95) translateY(1px); }
+    .danger { background: var(--danger) !important; color: #fff !important; }
+    .icon-btn {
+      background: var(--bg-soft); color: var(--gold);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; cursor: pointer; font-size: 16px;
+    }
+
+    /* Side Menu */
+    .side-menu {
+      position: fixed; top: 0; left: -290px; width: 280px; height: 100vh;
+      background: #0b1120; border-right: 1px solid var(--border);
+      z-index: 1200; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+      transition: left 0.25s ease; overflow-y: auto;
+    }
+    .side-menu.open { left: 0; }
+    .side-menu-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .side-menu button[data-page] {
+      text-align: left; background: var(--bg-soft); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08); padding: 11px 14px;
+      border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .side-menu button[data-page]:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Layout & Pages */
+    main { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .app-page { display: none; animation: fadeIn 0.2s ease; }
+    .app-page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .content-card, .post-card, .technology-group {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    input, textarea, select {
+      width: 100%; background: #090e1a; color: var(--text);
+      border: 1px solid rgba(245, 197, 66, 0.25); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; margin-top: 8px;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .row > * { flex: 1; min-width: 120px; }
+
+    /* Post Cards */
+    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .post-header-left { display: flex; align-items: center; gap: 10px; }
+    .post-avatar, .profile-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
+    .post-time { font-size: 12px; color: var(--muted); }
+    .post-content { margin: 10px 0; line-height: 1.6; white-space: pre-wrap; }
+    .post-media { width: 100%; max-height: 460px; object-fit: cover; border-radius: 12px; margin-top: 8px; }
+    .post-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .post-menu-wrap, .react-wrap { position: relative; }
+    .post-more-btn { background: transparent; color: var(--gold); border: none; font-size: 20px; cursor: pointer; }
+    .post-dropdown, .react-picker {
+      display: none; position: absolute; right: 0; top: 110%; z-index: 50;
+      background: #0d1528; border: 1px solid var(--border); border-radius: 10px; padding: 6px; min-width: 185px;
+    }
+    .react-picker { left: 0; right: auto; bottom: 110%; top: auto; min-width: max-content; }
+    .post-dropdown.open { display: flex; flex-direction: column; gap: 6px; }
+    .react-picker.open { display: flex; gap: 4px; }
+    .post-dropdown button { background: transparent; color: var(--text); border: none; text-align: left; padding: 8px; border-radius: 8px; cursor: pointer; }
+    .post-dropdown button:hover { background: rgba(245,197,66,0.14); }
+    .comment-item { padding: 8px 10px; background: rgba(255,255,255,0.04); border-radius: 8px; margin-top: 6px; font-size: 14px; }
+
+    /* Profile */
+    .cover-photo {
+      height: 150px; border-radius: 12px;
+      background: linear-gradient(135deg, #1b2a4a, #0b1120);
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .profile-stats { display: flex; gap: 18px; margin: 10px 0; color: var(--gold); font-weight: 700; }
+
+    /* Chat */
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+    .chat-message { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.07); max-width: 82%; align-self: flex-start; }
+    .chat-message.mine { background: rgba(245,197,66,0.18); border: 1px solid var(--border); align-self: flex-end; }
+    .chat-media { max-width: 240px; border-radius: 8px; margin-top: 6px; display: block; }
+
+    /* Media & Roadmap */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .media-grid img, .media-grid video { width: 100%; border-radius: 10px; }
+    .technology-group h3 { color: var(--gold); margin-bottom: 4px; }
+    .technology-phase { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .technology-group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; list-style: none; }
+    .technology-group li { background: rgba(255,255,255,0.04); padding: 7px 10px; border-radius: 8px; font-size: 13px; border: 1px solid rgba(255,255,255,0.06); }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: flex; align-items: center; justify-content: center; z-index: 1500; padding: 16px;
+    }
+    .modal[hidden] { display: none !important; }
+    .modal-card { width: 100%; max-width: 420px; background: #0d1526; border: 1px solid var(--gold); border-radius: var(--radius); padding: 20px; }
+    .password-visibility { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
+
+    /* Bottom Nav */
+    .bottom-navigation {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 900;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      background: rgba(7, 11, 20, 0.95); border-top: 1px solid var(--border); padding: 8px;
+    }
+    .bottom-navigation button {
+      background: transparent; color: var(--muted); border: none;
+      font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px 2px; border-radius: 8px;
+    }
+    .bottom-navigation button:hover { color: var(--gold); background: rgba(245,197,66,0.08); }
+
+    /* Toast & Loading */
+    .toast {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: #090d16; padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 2000;
+    }
+    .toast.show { opacity: 1; }
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(7, 11, 20, 0.65);
+      display: flex; align-items: center; justify-content: center; z-index: 1900;
+      color: var(--gold); font-weight: 700; font-size: 18px;
+    }
+    .loading-overlay[hidden] { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .friend-item, .market-item, .explore-item { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
 </head>
 <body>
-<div id="aynaApp">
-  <header class="app-header" id="appHeader">
-    <button id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
-    <div class="brand-logo" id="brandLogo">AYNA BOOK</div>
-    <div class="header-right">
-      <span id="onlineIndicator" class="online-indicator offline" role="status" aria-label="Firebase disconnected"></span>
+
+  <!-- Loading Overlay -->
+  <div id="appLoading" class="loading-overlay" hidden>লোড হচ্ছে...</div>
+
+  <!-- Header -->
+  <header class="top-header">
+    <div class="brand">
+      <button id="menuToggle" class="icon-btn" aria-expanded="false" aria-label="মেনু">☰</button>
+      <span>AYNA BOOK</span>
+      <span id="onlineIndicator" class="brand-dot" title="সংযোগ পরীক্ষা হচ্ছে"></span>
+    </div>
+    <div class="header-actions">
+      <button class="gold-button" data-page="ai">🤖 AI</button>
+      <button class="icon-btn" data-page="technology" title="ভবিষ্যৎ প্রযুক্তি">🚀</button>
     </div>
   </header>
 
-  <aside id="sideMenu" class="side-menu" aria-hidden="true">
-    <div class="menu-heading">
-      <h2>AYNA BOOK</h2>
-      <button id="closeMenu" class="square-btn" type="button" aria-label="Close menu">✕</button>
+  <!-- Side Menu -->
+  <nav id="sideMenu" class="side-menu" aria-label="প্রধান মেনু">
+    <div class="side-menu-head">
+      <strong style="color:var(--gold)">AYNA BOOK v3.3.0</strong>
+      <button id="closeMenu" class="icon-btn">✕</button>
     </div>
-    <nav class="main-navigation">
-      <button type="button" data-page="home">🏠 Home</button>
-      <button type="button" data-page="profile">👤 Profile</button>
-      <button type="button" data-page="friends">👥 Friends</button>
-      <button type="button" data-page="chat">💬 Chat</button>
-      <button type="button" data-page="media">🎬 Media</button>
-      <button type="button" data-page="explore">🌍 Explore</button>
-      <button type="button" data-page="marketplace">🛍 Marketplace</button>
-      <button type="button" data-page="services">🤖 AI Services</button>
-    </nav>
-    <div class="menu-footer">
-      <button type="button" data-page="settings">⚙ Settings</button>
-      <button id="menuLogout" type="button">🚪 Logout</button>
-    </div>
-  </aside>
-
-  <main id="mainContent" class="main-content">
-    <section id="page-home" class="app-page active">
-      <div class="page-heading">
-        <h1>Home Feed</h1>
-        <p>Welcome to your global AI-powered social world.</p>
-      </div>
-      <div class="content-card post-composer">
-        <div class="composer-user">
-          <span class="avatar">👤</span>
-          <span id="composerUsername">What's happening in your world?</span>
-        </div>
-        <textarea id="postText" placeholder="লিখুন অথবা AI দিয়ে পোস্ট তৈরি করুন..." maxlength="10000"></textarea>
-        <div class="composer-tools">
-          <label class="gold-action">📷 <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
-          <label class="gold-action">🎬 <input id="videoInput" type="file" accept="video/mp4,video/webm" hidden></label>
-          <label class="gold-action">🎵 <input id="audioInput" type="file" accept="audio/*" hidden></label>
-          <button id="aiPostAssist" class="gold-action" type="button">✨ AI</button>
-        </div>
-        <div id="selectedMedia" class="selected-media"></div>
-        <div class="composer-footer">
-          <select id="postAudience">
-            <option value="public">Public</option>
-            <option value="friends">Friends</option>
-            <option value="private">Only me</option>
-          </select>
-          <button id="publishPost" class="gold-button" type="button">Publish</button>
-        </div>
-        <p id="postStatus" role="status"></p>
-      </div>
-      <div id="feedContainer" class="feed-container">
-        <div class="content-card">Loading posts...</div>
-      </div>
-      <button id="loadMorePosts" class="gold-button" type="button">Load More</button>
-    </section>
-
-    <section id="page-profile" class="app-page">
-      <div class="page-heading"><h1>My Profile</h1></div>
-      <div class="content-card">
-        <div id="coverPhoto" class="cover-photo">
-          <label class="gold-action">Cover <input id="coverInput" type="file" accept="image/*" hidden></label>
-        </div>
-        <div class="profile-details">
-          <label class="profile-avatar-upload"><span id="profileAvatar">👤</span><input id="profilePhotoInput" type="file" accept="image/*" hidden></label>
-          <h2 id="profileName">Your Name</h2>
-          <p id="profileUsername">@username</p>
-          <div class="profile-stats">
-            <span>Posts: <b id="profilePostCount">0</b></span>
-            <span>Followers: <b id="followerCount">0</b></span>
-            <span>Following: <b id="followingCount">0</b></span>
-          </div>
-        </div>
-        <form id="profileForm">
-          <label for="displayName">Full Name</label><input id="displayName" type="text">
-          <label for="username">Username</label><input id="username" type="text">
-          <label for="bio">Biography</label><textarea id="bio"></textarea>
-          <label for="location">Location</label><input id="location" type="text">
-          <label for="website">Website</label><input id="website" type="url">
-          <button class="gold-button" type="submit">Save</button>
-        </form>
-        <p id="profileStatus"></p>
-      </div>
-    </section>
-
-    <section id="page-friends" class="app-page">
-      <div class="page-heading"><h1>Friends</h1></div>
-      <div class="content-card">
-        <input id="peopleSearch" type="search" placeholder="Search people...">
-        <button id="searchPeopleBtn" class="gold-button" type="button">Search</button>
-      </div>
-      <div class="content-card"><h2>Requests</h2><div id="friendRequests"></div></div>
-      <div class="content-card"><h2>People</h2><div id="peopleResults" class="friend-grid"></div></div>
-      <div class="content-card"><h2>Groups</h2><button id="createGroupBtn" class="gold-button" type="button">Create</button><div id="groupsContainer"></div></div>
-    </section>
-
-    <section id="page-chat" class="app-page">
-      <div class="page-heading"><h1>Chat</h1></div>
-      <div class="content-card chat-layout">
-        <div class="chat-sidebar"><input id="chatSearch" type="search" placeholder="Search..."><div id="conversationList"></div></div>
-        <div class="chat-window">
-          <div id="chatHeader">Select a conversation</div>
-          <div id="messageContainer" class="message-container"></div>
-          <form id="messageForm">
-            <input id="messageInput" type="text" placeholder="Write a message...">
-            <label class="gold-action square-btn">📎<input id="chatMediaInput" type="file" accept="image/*,video/*,audio/*" hidden></label>
-            <button class="gold-button" type="submit">Send</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <section id="page-media" class="app-page">
-      <div class="page-heading"><h1>Media</h1></div>
-      <div class="content-card"><label class="gold-action">Upload <input id="mediaUploadInput" type="file" accept="image/*,video/*,audio/*" multiple hidden></label><div id="mediaUploadStatus"></div></div>
-      <div class="media-tabs">
-        <button class="gold-button" type="button" data-media-filter="all">All</button>
-        <button class="gold-button" type="button" data-media-filter="image">📷</button>
-        <button class="gold-button" type="button" data-media-filter="video">🎬</button>
-        <button class="gold-button" type="button" data-media-filter="audio">🎵</button>
-      </div>
-      <div id="mediaGallery" class="media-gallery"></div>
-    </section>
-
-    <section id="page-explore" class="app-page">
-      <div class="page-heading"><h1>Explore</h1></div>
-      <div class="content-card"><form id="globalSearchForm"><input id="globalSearchInput" type="search" placeholder="Search..."><button class="gold-button" type="submit">Go</button></form></div>
-      <div class="content-card"><h2>Trending</h2><div id="trendingTopics"></div></div>
-      <div class="content-card"><h2>Results</h2><div id="exploreResults"></div></div>
-      <div class="content-card"><h2>AI Picks</h2><div id="aiRecommendations"></div></div>
-    </section>
-
-    <section id="page-marketplace" class="app-page">
-      <div class="page-heading"><h1>Marketplace</h1></div>
-      <div class="content-card"><form id="productSearchForm"><input id="productSearchInput" type="search" placeholder="Search..."><button class="gold-button" type="submit">Go</button></form><button id="addProductBtn" class="gold-button" type="button">Add</button></div>
-      <div id="marketplaceProducts" class="product-grid"></div>
-      <div class="content-card"><h2>Cart</h2><div id="shoppingCart"></div></div>
-    </section>
-
-    <section id="page-services" class="app-page">
-      <div class="page-heading"><h1>Smart Services &amp; AI</h1></div>
-      <div class="content-card">
-        <h2>🤖 AYNA AI</h2>
-        <div class="media-tabs">
-          <button class="gold-button" type="button" data-ai-prompt="আয়না বুকের জন্য একটি মানবিক পোস্ট লিখে দাও।">✨</button>
-          <button class="gold-button" type="button" data-ai-prompt="আজকের কৃষি পরামর্শ দাও।">🌱</button>
-          <button class="gold-button" type="button" data-ai-prompt="ইংরেজি অনুশীলনে সাহায্য করো।">📘</button>
-        </div>
-        <div id="aiConversation" class="message-container"></div>
-        <form id="aiForm"><textarea id="aiPrompt" placeholder="Ask AYNA AI..."></textarea><button class="gold-button" type="submit">Ask</button></form>
-      </div>
-      <div class="content-card"><h2>🌱 Agriculture</h2><input id="cropSearch" type="search" placeholder="Crop..."><button id="cropSearchBtn" class="gold-button" type="button">Ask</button><div id="agricultureResults"></div></div>
-      <div class="content-card"><h2>📻 Radio</h2><audio id="radioPlayer" controls preload="none"></audio><div id="radioStations"></div></div>
-      <div class="content-card"><h2>📺 TV</h2><video id="tvPlayer" controls playsinline></video><div id="tvChannels"></div></div>
-      <div class="content-card"><h2>🚀 Future Tech</h2><div id="futureTechnology"></div></div>
-    </section>
-
-    <section id="page-settings" class="app-page">
-      <div class="page-heading"><h1>Settings</h1></div>
-      <div class="content-card">
-        <label for="languageSelect">Language</label><select id="languageSelect"><option value="bn">বাংলা</option><option value="en">English</option></select>
-        <label for="themeSelect">Theme</label><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option></select>
-        <label><input id="autoplaySetting" type="checkbox"> Autoplay</label>
-        <label><input id="notificationSetting" type="checkbox" checked> Notifications</label>
-        <label><input id="privacySetting" type="checkbox"> Private profile</label>
-        <button id="saveSettingsBtn" class="gold-button" type="button">Save</button>
-        <p id="settingsStatus"></p>
-      </div>
-      <div class="content-card">
-        <button id="verifyEmailBtn" class="gold-button" type="button">Verify</button>
-        <button id="resetPasswordBtn" class="gold-button" type="button">Reset</button>
-        <button id="logoutBtn" class="gold-button" type="button">Logout</button>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-navigation">
-    <button class="gold-action square-btn" type="button" data-page="home">🏠</button>
-    <button class="gold-action square-btn" type="button" data-page="friends">👥</button>
-    <button class="gold-action square-btn" type="button" data-page="chat">💬</button>
-    <button class="gold-action square-btn" type="button" data-page="explore">🌍</button>
-    <button class="gold-action square-btn" type="button" data-page="services">🤖</button>
-    <button class="gold-action square-btn" type="button" data-page="profile">👤</button>
+    <button data-page="home">🏠 হোম ফিড</button>
+    <button data-page="profile">👤 প্রোফাইল</button>
+    <button data-page="friends">🤝 বন্ধু ও সার্চ</button>
+    <button data-page="chat">💬 চ্যাট ও মেসেজ</button>
+    <button data-page="media">🖼️ মিডিয়া গ্যালারি</button>
+    <button data-page="marketplace">🛒 মার্কেটপ্লেস</button>
+    <button data-page="groups">👥 গ্রুপ</button>
+    <button data-page="explore">🌍 এক্সপ্লোর</button>
+    <button data-page="ai">🤖 AYNA AI অ্যাসিস্ট্যান্ট</button>
+    <button data-page="agriculture">🌾 কৃষি সহায়তা (AI)</button>
+    <button data-page="technology">🚀 ৫০ বছরের প্রযুক্তি রোডম্যাপ</button>
+    <button data-page="settings">⚙️ সেটিংস</button>
+    <button id="menuLogout" class="gold-button danger" style="margin-top:auto;">🚪 লগআউট</button>
   </nav>
 
-  <div id="authModal" class="modal" hidden>
-    <div class="modal-content">
-      <button id="closeAuthModal" class="square-btn" type="button">✕</button>
-      <h2>AYNA BOOK</h2>
-      <div class="auth-tabs">
-        <button id="showLogin" class="gold-button" type="button">Login</button>
-        <button id="showRegister" class="gold-button" type="button">Register</button>
+  <!-- Main Content -->
+  <main>
+
+    <!-- HOME -->
+    <section id="page-home" class="app-page active">
+      <div class="content-card">
+        <strong id="composerUsername">AYNA BOOK User</strong>
+        <textarea id="postText" placeholder="আজ কী ভাবছেন? বিশ্বকে জানান..."></textarea>
+        <div id="selectedMedia" class="muted" style="margin-top:6px;"></div>
+        <div class="row">
+          <select id="postAudience">
+            <option value="public">🌍 পাবলিক</option>
+            <option value="private">🔒 প্রাইভেট</option>
+          </select>
+          <label class="icon-btn" style="text-align:center;">🖼️ ছবি <input id="imageInput" type="file" accept="image/*" multiple hidden></label>
+          <label class="icon-btn" style="text-align:center;">🎥 ভিডিও <input id="videoInput" type="file" accept="video/*" multiple hidden></label>
+          <label class="icon-btn" style="text-align:center;">🎵 অডিও <input id="audioInput" type="file" accept="audio/*" multiple hidden></label>
+        </div>
+        <div class="row">
+          <button id="aiPostAssist" type="button" class="gold-button">✨ AI দিয়ে লিখুন</button>
+          <button id="publishPost" type="button" class="primary-button">🚀 পোস্ট করুন</button>
+        </div>
+        <p id="postStatus" class="muted" style="margin-top:6px;"></p>
       </div>
-      <form id="loginForm">
-        <label for="loginEmail">Email</label><input id="loginEmail" type="email" required>
-        <label for="loginPassword">Password</label><input id="loginPassword" type="password" required>
-        <button class="gold-button" type="submit">Login</button>
-        <button id="forgotPasswordBtn" type="button">Forgot?</button>
+
+      <div id="feedContainer"></div>
+      <button id="loadMorePosts" class="gold-button" style="width:100%;">আরও পোস্ট দেখুন</button>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" class="app-page">
+      <div class="content-card">
+        <div id="coverPhoto" class="cover-photo"></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="profileAvatar"><span style="font-size:36px;">👤</span></div>
+          <div>
+            <h2 id="profileName">AYNA BOOK User</h2>
+            <p id="profileUsername" class="muted">@username</p>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <span>পোস্ট: <span id="profilePostCount">0</span></span>
+          <span>বন্ধু: <span id="followerCount">0</span></span>
+        </div>
+        <div class="row">
+          <label class="gold-button" style="text-align:center;">প্রোফাইল ছবি <input id="profilePhotoInput" type="file" accept="image/*" hidden></label>
+          <label class="gold-button" style="text-align:center;">কভার ছবি <input id="coverInput" type="file" accept="image/*" hidden></label>
+        </div>
+      </div>
+
+      <form id="profileForm" class="content-card">
+        <h3>প্রোফাইল তথ্য</h3>
+        <input id="displayName" type="text" placeholder="পূর্ণ নাম" />
+        <input id="username" type="text" placeholder="ইউজারনেম" />
+        <textarea id="bio" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
+        <input id="location" type="text" placeholder="অবস্থান" />
+        <input id="website" type="url" placeholder="ওয়েবসাইট" />
+        <div class="row">
+          <button type="submit" class="primary-button">আপডেট করুন</button>
+          <button id="verifyEmailBtn" type="button" class="gold-button">ইমেইল যাচাই</button>
+          <button id="resetPasswordBtn" type="button" class="gold-button">পাসওয়ার্ড রিসেট</button>
+          <button id="logoutBtn" type="button" class="gold-button danger">লগআউট</button>
+        </div>
       </form>
-      <form id="registerForm" hidden>
-        <label for="registerName">Name</label><input id="registerName" type="text" required>
-        <label for="registerEmail">Email</label><input id="registerEmail" type="email" required>
-        <label for="registerPassword">Password</label><input id="registerPassword" type="password" required minlength="8">
-        <label for="confirmPassword">Confirm</label><input id="confirmPassword" type="password" required minlength="8">
-        <label><input id="acceptTerms" type="checkbox" required> Terms</label>
-        <button class="gold-button" type="submit">Create</button>
+    </section>
+
+    <!-- FRIENDS -->
+    <section id="page-friends" class="app-page">
+      <div class="content-card">
+        <h3>বন্ধু খুঁজুন</h3>
+        <div class="row">
+          <input id="peopleSearch" type="text" placeholder="নাম বা ইউজারনেম লিখুন..." />
+          <button id="searchPeopleBtn" class="gold-button" style="flex:0;">খুঁজুন</button>
+        </div>
+      </div>
+      <div class="content-card">
+        <h3>বন্ধুত্বের অনুরোধ</h3>
+        <div id="friendRequests"></div>
+      </div>
+      <div class="content-card">
+        <h3>বন্ধু ও ফলাফল</h3>
+        <div id="peopleResults"></div>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="page-chat" class="app-page">
+      <div class="content-card">
+        <h3>কথোপকথন</h3>
+        <input id="chatSearch" type="text" placeholder="চ্যাট খুঁজুন..." />
+        <div id="conversationList" class="row" style="flex-direction:column;align-items:stretch;"></div>
+      </div>
+      <div class="content-card">
+        <h4 id="chatHeader">একটি কথোপকথন নির্বাচন করুন</h4>
+        <div id="messageContainer" class="chat-box"></div>
+        <form id="messageForm" class="row">
+          <input id="messageInput" type="text" placeholder="মেসেজ লিখুন..." />
+          <label class="icon-btn" style="flex:0;">📎 <input id="chatMediaInput" type="file" hidden></label>
+          <button type="submit" class="gold-button" style="flex:0;">পাঠান</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MEDIA -->
+    <section id="page-media" class="app-page">
+      <div class="content-card">
+        <h3>মিডিয়া গ্যালারি</h3>
+        <div class="row media-tabs">
+          <button class="gold-button" data-media-filter="all">সব</button>
+          <button class="gold-button" data-media-filter="image">ছবি</button>
+          <button class="gold-button" data-media-filter="video">ভিডিও</button>
+          <button class="gold-button" data-media-filter="audio">অডিও</button>
+        </div>
+        <label class="primary-button" style="display:block;text-align:center;margin-top:10px;">
+          মিডিয়া আপলোড করুন
+          <input id="mediaUploadInput" type="file" multiple hidden>
+        </label>
+        <p id="mediaUploadStatus" class="muted" style="margin-top:6px;"></p>
+        <div id="mediaGallery" class="media-grid"></div>
+      </div>
+    </section>
+
+    <!-- MARKETPLACE -->
+    <section id="page-marketplace" class="app-page">
+      <div class="content-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>মার্কেটপ্লেস</h3>
+          <button id="addProductBtn" class="gold-button">+ পণ্য যোগ করুন</button>
+        </div>
+        <div id="marketplaceProducts" style="margin-top:10px;"></div>
+      </div>
+      <div class="content-card">
+        <h3>শপিং কার্ট</h3>
+        <div id="shoppingCart"></div>
+      </div>
+    </section>
+
+    <!-- GROUPS -->
+    <section id="page-groups" class="app-page">
+      <div class="content-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>কমিউনিটি গ্রুপ</h3>
+          <button id="createGroupBtn" class="gold-button">+ নতুন গ্রুপ</button>
+        </div>
+        <div id="groupsContainer" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- EXPLORE -->
+    <section id="page-explore" class="app-page">
+      <div class="content-card">
+        <h3>ট্রেন্ডিং বিষয়</h3>
+        <p id="trendingTopics" class="muted">লোড হচ্ছে...</p>
+        <p id="aiRecommendations" style="color:var(--gold);margin-top:6px;"></p>
+      </div>
+      <div class="content-card">
+        <h3>পাবলিক এক্সপ্লোর</h3>
+        <div id="exploreResults"></div>
+      </div>
+    </section>
+
+    <!-- AI ASSISTANT -->
+    <section id="page-ai" class="app-page">
+      <div class="content-card">
+        <h3>🤖 AYNA AI অ্যাসিস্ট্যান্ট</h3>
+        <div class="row">
+          <button class="gold-button" data-ai-prompt="আয়না বুকের জন্য একটি অনুপ্রেরণামূলক পোস্ট লেখো">পোস্ট আইডিয়া</button>
+          <button class="gold-button" data-ai-prompt="বাংলাদেশের কৃষির আধুনিক প্রযুক্তি সম্পর্কে বলো">কৃষি তথ্য</button>
+        </div>
+        <div id="aiConversation" class="chat-box"></div>
+        <form id="aiForm" class="row">
+          <input id="aiPrompt" type="text" placeholder="AI-কে যেকোনো প্রশ্ন করুন..." />
+          <button type="submit" class="primary-button" style="flex:0;">জিজ্ঞাসা করুন</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- AGRICULTURE -->
+    <section id="page-agriculture" class="app-page">
+      <div class="content-card">
+        <h3>🌾 স্মার্ট কৃষি সহায়তা (AI)</h3>
+        <div class="row">
+          <input id="cropSearch" type="text" placeholder="ফসলের নাম বা সমস্যা লিখুন (যেমন: ধান, আলু)..." />
+          <button id="cropSearchBtn" class="gold-button" style="flex:0;">পরামর্শ নিন</button>
+        </div>
+        <div id="agricultureResults" class="content-card" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- FUTURE TECHNOLOGY ROADMAP -->
+    <section id="page-technology" class="app-page">
+      <div class="content-card">
+        <h2>🚀 AYNA BOOK — ২০২৬ থেকে ২০৭৬ প্রযুক্তির রোডম্যাপ</h2>
+        <p class="muted">বর্তমান, আগামী ৫–১৫ বছর এবং দীর্ঘমেয়াদি ১৫–৫০ বছরের গবেষণামূলক প্রযুক্তির তালিকা।</p>
+      </div>
+      <div id="futureTechnology"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="page-settings" class="app-page">
+      <div class="content-card">
+        <h3>সেটিংস</h3>
+        <label>ভাষা
+          <select id="languageSelect">
+            <option value="bn">বাংলা</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label>থিম
+          <select id="themeSelect">
+            <option value="dark">ডার্ক গোল্ড</option>
+            <option value="light">লাইট</option>
+          </select>
+        </label>
+        <label class="row"><input id="autoplaySetting" type="checkbox" style="width:auto;" /> ভিডিও অটোপ্লে</label>
+        <label class="row"><input id="notificationSetting" type="checkbox" style="width:auto;" checked /> নোটিফিকেশন</label>
+        <label class="row"><input id="privacySetting" type="checkbox" style="width:auto;" /> প্রাইভেট প্রোফাইল</label>
+        <button id="saveSettingsBtn" class="primary-button" style="width:100%;margin-top:14px;">সেটিংস সংরক্ষণ করুন</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-navigation" aria-label="নিচের নেভিগেশন">
+    <button data-page="home">🏠<br>হোম</button>
+    <button data-page="friends">🤝<br>বন্ধু</button>
+    <button data-page="chat">💬<br>চ্যাট</button>
+    <button data-page="marketplace">🛒<br>মার্কেট</button>
+    <button data-page="profile">👤<br>প্রোফাইল</button>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal" hidden>
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="color:var(--gold)">AYNA BOOK অ্যাকাউন্ট</h3>
+        <button id="closeAuthModal" class="icon-btn">✕</button>
+      </div>
+      <div class="row">
+        <button id="showLogin" class="gold-button">লগইন</button>
+        <button id="showRegister" class="gold-button">রেজিস্টার</button>
+      </div>
+
+      <form id="loginForm" style="margin-top:10px;">
+        <input id="loginEmail" type="email" placeholder="ইমেইল" required />
+        <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড" required />
+        <button type="submit" class="primary-button" style="width:100%;margin-top:10px;">লগইন করুন</button>
+        <button id="forgotPasswordBtn" type="button" class="gold-button" style="width:100%;margin-top:8px;">পাসওয়ার্ড ভুলে গেছেন?</button>
       </form>
-      <p id="authStatus"></p>
+
+      <form id="registerForm" hidden style="margin-top:10px;">
+        <input id="registerName" type="text" placeholder="পূর্ণ নাম" required />
+        <input id="registerEmail" type="email" placeholder="ইমেইল" required />
+        <input id="registerPassword" type="password" placeholder="পাসওয়ার্ড" required />
+        <input id="confirmPassword" type="password" placeholder="পাসওয়ার্ড নিশ্চিত করুন" required />
+        <label class="row" style="font-size:13px;"><input id="acceptTerms" type="checkbox" style="width:auto;" /> শর্তাবলি মেনে নিচ্ছি</label>
+        <button type="submit" class="primary-button" style="width:100%;margin-top:10px;">অ্যাকাউন্ট তৈরি করুন</button>
+      </form>
+
+      <p id="authStatus" class="muted" style="margin-top:10px;color:#ff8fa3;"></p>
     </div>
   </div>
 
-  <div id="appToast" class="app-toast" role="status"></div>
-  <div id="appLoading" class="app-loading" hidden><div class="loading-spinner"></div><p>Loading...</p></div>
-</div>
-<script type="module" src="./app.js"></script>
+  <!-- Toast -->
+  <div id="appToast" class="toast"></div>
+
+  <!-- Main Application Module -->
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
