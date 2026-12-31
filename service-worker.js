@@ -1,461 +1,151 @@
-/* ============================================================
-   AYNA BOOK — SMART SERVICE WORKER
-   File: public/service-worker.js
-   Version: 3.3.0
 
-   Features:
-   - PWA support
-   - Offline application shell
-   - Safe asset caching
-   - Network-first navigation
-   - Cache cleanup
-   - User-approved updates
-   ============================================================ */
+/* =====================================================
+   AYNA BOOK — SERVICE WORKER
+   File: service-worker.js
+   ===================================================== */
 
 "use strict";
 
-
-/* ============================================================
-   CONFIGURATION
-   ============================================================ */
-
-const APP_VERSION = "3.3.0";
-
-const CACHE_PREFIX = "ayna-book-";
-
-const STATIC_CACHE =
-  `${CACHE_PREFIX}static-${APP_VERSION}`;
-
-const PAGE_CACHE =
-  `${CACHE_PREFIX}pages-${APP_VERSION}`;
-
-const OFFLINE_PAGE = "/offline.html";
-
-
-/*
- * Only cache files that should be available offline.
- * Add a path only after confirming that the file exists.
- */
+const CACHE_NAME = "ayna-book-v4-2-0";
 
 const APP_FILES = [
   "/",
   "/index.html",
   "/styles.css",
   "/app.js",
-  "/version.json",
-  "/release-manifest.json",
-  "/manifest.webmanifest",
-  "/offline.html"
+  "/firebase-config.js",
+  "/broadcast.js"
 ];
 
-
-/* ============================================================
-   INSTALL
-   ============================================================ */
-
+/* INSTALL */
 self.addEventListener("install", event => {
   event.waitUntil(
-    (async () => {
-      const cache = await caches.open(STATIC_CACHE);
-
-      /*
-       * Cache files individually.
-       * One missing optional file must not stop installation.
-       */
-
-      await Promise.all(
-        APP_FILES.map(async path => {
-          try {
-            const response = await fetch(path, {
-              cache: "reload"
-            });
-
-            if (
-              response.ok &&
-              response.type === "basic"
-            ) {
-              await cache.put(
-                path,
-                response.clone()
-              );
-            }
-
-          } catch (error) {
-            console.warn(
-              "[AYNA BOOK SW] Could not cache:",
-              path
-            );
-          }
-        })
-      );
-
-      console.info(
-        "[AYNA BOOK SW] Installed:",
-        APP_VERSION
-      );
-
-      /*
-       * Deliberately do not call skipWaiting here.
-       * The update manager asks for approval first.
-       */
-    })()
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .catch(error => {
+        console.error("AYNA cache install error:", error);
+      })
   );
+
+  self.skipWaiting();
 });
 
-
-/* ============================================================
-   ACTIVATE
-   ============================================================ */
-
+/* ACTIVATE */
 self.addEventListener("activate", event => {
   event.waitUntil(
-    (async () => {
-      const cacheNames = await caches.keys();
-
-      const oldCaches = cacheNames.filter(name => {
-        return (
-          name.startsWith(CACHE_PREFIX) &&
-          name !== STATIC_CACHE &&
-          name !== PAGE_CACHE
-        );
-      });
-
-      await Promise.all(
-        oldCaches.map(name => caches.delete(name))
-      );
-
-      await self.clients.claim();
-
-      console.info(
-        "[AYNA BOOK SW] Activated:",
-        APP_VERSION
-      );
-    })()
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key =>
+            key.startsWith("ayna-book-") &&
+            key !== CACHE_NAME
+          )
+          .map(key => caches.delete(key))
+      )
+    )
   );
+
+  self.clients.claim();
 });
 
-
-/* ============================================================
-   USER-APPROVED UPDATE MESSAGE
-   ============================================================ */
-
-self.addEventListener("message", event => {
-  const message = event.data;
-
-  if (
-    message &&
-    message.type === "SKIP_WAITING"
-  ) {
-    event.waitUntil(
-      self.skipWaiting()
-    );
-  }
-});
-
-
-/* ============================================================
-   NETWORK-FIRST PAGE NAVIGATION
-   ============================================================ */
-
-async function handleNavigation(request) {
-  try {
-    const response = await fetch(request);
-
-    if (
-      response.ok &&
-      response.type === "basic"
-    ) {
-      const cache = await caches.open(PAGE_CACHE);
-
-      await cache.put(
-        request,
-        response.clone()
-      );
-    }
-
-    return response;
-
-  } catch (error) {
-    const cachedPage = await caches.match(request);
-
-    if (cachedPage) {
-      return cachedPage;
-    }
-
-    const cachedHome = await caches.match(
-      "/index.html"
-    );
-
-    if (cachedHome) {
-      return cachedHome;
-    }
-
-    const offlinePage = await caches.match(
-      OFFLINE_PAGE
-    );
-
-    if (offlinePage) {
-      return offlinePage;
-    }
-
-    return new Response(
-      "AYNA BOOK is offline. Please reconnect to the internet.",
-      {
-        status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=utf-8"
-        }
-      }
-    );
-  }
-}
-
-
-/* ============================================================
-   STATIC ASSET CACHE-FIRST
-   ============================================================ */
-
-async function handleStaticAsset(request) {
-  const cached = await caches.match(request);
-
-  if (cached) {
-    return cached;
-  }
-
-  try {
-    const response = await fetch(request);
-
-    if (
-      response.ok &&
-      response.type === "basic"
-    ) {
-      const cache = await caches.open(STATIC_CACHE);
-
-      await cache.put(
-        request,
-        response.clone()
-      );
-    }
-
-    return response;
-
-  } catch (error) {
-    return new Response(
-      "Resource unavailable offline.",
-      {
-        status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=utf-8"
-        }
-      }
-    );
-  }
-}
-
-
-/* ============================================================
-   NETWORK-ONLY REQUESTS
-   ============================================================ */
-
-function isNetworkOnlyRequest(url, request) {
-  if (request.method !== "GET") {
-    return true;
-  }
-
-  /*
-   * Firebase, APIs, authentication, messaging,
-   * and external services must use the network.
-   */
-
-  if (
-    url.hostname.includes("googleapis.com") ||
-    url.hostname.includes("firebaseio.com") ||
-    url.hostname.includes("firebasestorage.app") ||
-    url.hostname.includes("gstatic.com")
-  ) {
-    return true;
-  }
-
-  if (
-    url.pathname.startsWith("/api/") ||
-    url.pathname.startsWith("/__/")
-  ) {
-    return true;
-  }
-
-  return false;
-}
-
-
-/* ============================================================
-   FETCH ROUTER
-   ============================================================ */
-
+/* FETCH */
 self.addEventListener("fetch", event => {
   const request = event.request;
 
-  if (request.method !== "GET") {
-    return;
-  }
+  if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
-  /*
-   * Do not intercept external websites.
-   */
-
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
-  /*
-   * Never cache API or Firebase requests.
-   */
-
-  if (isNetworkOnlyRequest(url, request)) {
-    return;
-  }
-
-  /*
-   * Version files must always be fetched fresh.
-   */
-
+  // Firebase ও অন্য API request cache করা হবে না।
   if (
-    url.pathname === "/version.json" ||
-    url.pathname === "/release-manifest.json" ||
-    url.pathname === "/service-worker.js"
+    url.hostname.includes("googleapis.com") ||
+    url.hostname.includes("firebaseio.com") ||
+    url.hostname.includes("firebasestorage.googleapis.com")
   ) {
-    event.respondWith(
-      fetch(request, {
-        cache: "no-store"
-      })
-    );
-
     return;
   }
 
-  /*
-   * HTML page navigation.
-   */
-
-  if (request.mode === "navigate") {
+  // একই origin-এর app files
+  if (url.origin === self.location.origin) {
     event.respondWith(
-      handleNavigation(request)
-    );
+      fetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
 
-    return;
-  }
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(request, copy);
+            });
+          }
 
-  /*
-   * Application static assets.
-   */
-
-  event.respondWith(
-    handleStaticAsset(request)
-  );
-});
-
-
-/* ============================================================
-   BACKGROUND SYNC
-   ============================================================ */
-
-/*
- * Background Sync is optional.
- * It does not automatically publish offline posts.
- */
-
-self.addEventListener("sync", event => {
-  if (event.tag === "ayna-book-background-sync") {
-    event.waitUntil(
-      Promise.resolve()
+          return response;
+        })
+        .catch(() =>
+          caches.match(request).then(cached =>
+            cached || caches.match("/index.html")
+          )
+        )
     );
   }
 });
 
+/* BACKGROUND MESSAGE */
+self.addEventListener("message", event => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
 
-/* ============================================================
-   PUSH NOTIFICATIONS
-   ============================================================ */
-
+/* PUSH NOTIFICATION */
 self.addEventListener("push", event => {
   let data = {};
 
   try {
-    data = event.data
-      ? event.data.json()
-      : {};
-  } catch (error) {
+    data = event.data ? event.data.json() : {};
+  } catch {
     data = {
       title: "AYNA BOOK",
-      body: "আপনার নতুন নোটিফিকেশন এসেছে।"
+      body: event.data?.text() || "আপনার নতুন বিজ্ঞপ্তি এসেছে।"
     };
   }
 
-  const title = data.title || "AYNA BOOK";
+  const title = data.notification?.title ||
+    data.title || "AYNA BOOK";
 
   const options = {
-    body: data.body || "আপনার নতুন নোটিফিকেশন এসেছে।",
+    body: data.notification?.body ||
+      data.body || "নতুন আপডেট এসেছে।",
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
-    data: {
-      url: data.url || "/"
+    data: data.data || {
+      url: "/"
     }
   };
 
   event.waitUntil(
-    self.registration.showNotification(
-      title,
-      options
-    )
+    self.registration.showNotification(title, options)
   );
 });
 
+/* NOTIFICATION CLICK */
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
 
-/* ============================================================
-   NOTIFICATION CLICK
-   ============================================================ */
+  const target = event.notification.data?.url || "/";
 
-self.addEventListener(
-  "notificationclick",
-  event => {
-    event.notification.close();
-
-    const targetUrl =
-      event.notification.data?.url || "/";
-
-    event.waitUntil(
-      (async () => {
-        const clientsList =
-          await self.clients.matchAll({
-            type: "window",
-            includeUncontrolled: true
-          });
-
-        for (const client of clientsList) {
-          if ("focus" in client) {
-            await client.focus();
-
-            if ("navigate" in client) {
-              await client.navigate(targetUrl);
-            }
-
-            return;
-          }
+  event.waitUntil(
+    clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then(windowClients => {
+      for (const client of windowClients) {
+        if ("focus" in client) {
+          client.navigate(target);
+          return client.focus();
         }
+      }
 
-        await self.clients.openWindow(targetUrl);
-      })()
-    );
-  }
-);
-
-
-/* ============================================================
-   END
-   ============================================================ */
-
-console.info(
-  "[AYNA BOOK SW] Service Worker loaded:",
-  APP_VERSION
-);
+      return clients.openWindow(target);
+    })
+  );
+});
