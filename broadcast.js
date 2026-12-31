@@ -1,249 +1,91 @@
-
-/* =====================================================
-   AYNA BOOK — RADIO & TELEVISION
+/* ============================================================
+   AYNA BOOK — BROADCAST (RADIO & TV) MODULE
    File: broadcast.js
-   ===================================================== */
+   ============================================================ */
 
 (() => {
-  "use strict";
-
-  const KEY = "AYNA_BROADCAST_STATIONS_V1";
-
-  const state = {
-    stations: [],
-    current: null,
-    type: "radio",
-    hls: null
+  const CHANNELS = {
+    radio: [
+      { name: "AYNA Radio 1 (Stream URL যুক্ত করুন)", url: "" },
+      { name: "AYNA News Radio", url: "" }
+    ],
+    tv: [
+      { name: "AYNA Live TV (HLS/MP4 URL যুক্ত করুন)", url: "" }
+    ]
   };
 
-  const $ = (selector, root = document) =>
-    root.querySelector(selector);
+  function createBroadcastUI() {
+    const mediaPage = document.getElementById("page-media");
+    if (!mediaPage || document.getElementById("aynaBroadcastCard")) return;
 
-  function loadStations() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
-      state.stations = Array.isArray(saved) ? saved : [];
-    } catch {
-      state.stations = [];
-    }
-  }
-
-  function saveStations() {
-    localStorage.setItem(KEY, JSON.stringify(state.stations));
-  }
-
-  function safeText(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
-  }
-
-  function validUrl(value) {
-    try {
-      const url = new URL(value);
-      return url.protocol === "https:" || url.protocol === "http:";
-    } catch {
-      return false;
-    }
-  }
-
-  function stop() {
-    const audio = $("#aynaBroadcastAudio");
-    const video = $("#aynaBroadcastVideo");
-
-    if (state.hls) {
-      state.hls.destroy();
-      state.hls = null;
-    }
-
-    [audio, video].forEach(player => {
-      if (player) {
-        player.pause();
-        player.removeAttribute("src");
-        player.load();
-      }
-    });
-
-    state.current = null;
-  }
-
-  function playerElement() {
-    return state.type === "tv"
-      ? $("#aynaBroadcastVideo")
-      : $("#aynaBroadcastAudio");
-  }
-
-  function play(station) {
-    if (!station || !validUrl(station.url)) {
-      alert("সঠিক HTTP বা HTTPS stream URL দিন।");
-      return;
-    }
-
-    stop();
-    state.current = station;
-
-    const player = playerElement();
-    if (!player) return;
-
-    const isHls = /\.m3u8($|\?)/i.test(station.url);
-
-    if (isHls && window.Hls && window.Hls.isSupported()) {
-      state.hls = new window.Hls();
-      state.hls.loadSource(station.url);
-      state.hls.attachMedia(player);
-      state.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-        player.play().catch(() => {
-          alert("চালাতে Play চাপুন অথবা stream URL পরীক্ষা করুন।");
-        });
-      });
-    } else {
-      player.src = station.url;
-      player.play().catch(() => {
-        alert("এই stream চালানো যাচ্ছে না। URL, format বা CORS পরীক্ষা করুন।");
-      });
-    }
-
-    const status = $("#aynaBroadcastStatus");
-    if (status) status.textContent = "চলছে: " + station.name;
-  }
-
-  function render() {
-    const list = $("#aynaBroadcastList");
-    if (!list) return;
-
-    const items = state.stations.filter(item => item.type === state.type);
-
-    list.innerHTML = items.length
-      ? items.map(item => `
-          <div class="ayna-broadcast-item">
-            <span>${safeText(item.name)}</span>
-            <button type="button" data-play="${safeText(item.id)}">▶ চালান</button>
-            <button type="button" data-delete="${safeText(item.id)}">মুছুন</button>
-          </div>
-        `).join("")
-      : "<p>এখনো কোনো স্টেশন যোগ করা হয়নি।</p>";
-  }
-
-  function addStation() {
-    const name = $("#aynaBroadcastName")?.value.trim();
-    const url = $("#aynaBroadcastUrl")?.value.trim();
-
-    if (!name || !url || !validUrl(url)) {
-      alert("স্টেশনের নাম এবং সঠিক HTTP/HTTPS URL দিন।");
-      return;
-    }
-
-    state.stations.push({
-      id: window.crypto?.randomUUID?.() ||
-        "station-" + Date.now() + "-" + Math.random().toString(36).slice(2),
-      name,
-      url,
-      type: state.type,
-      createdAt: Date.now()
-    });
-
-    saveStations();
-    $("#aynaBroadcastName").value = "";
-    $("#aynaBroadcastUrl").value = "";
-    render();
-  }
-
-  function createUI() {
-    if ($("#aynaBroadcastApp")) return;
-
-    const host =
-      $("#page-media") ||
-      $("#page-home") ||
-      document.body;
-
-    const section = document.createElement("section");
-    section.id = "aynaBroadcastApp";
-    section.className = "ayna-broadcast";
-
-    section.innerHTML = `
-      <h2>AYNA BOOK — রেডিও ও টেলিভিশন</h2>
-
-      <div class="ayna-broadcast-tabs">
-        <button type="button" id="aynaRadioTab">📻 রেডিও</button>
-        <button type="button" id="aynaTvTab">📺 টেলিভিশন</button>
+    const card = document.createElement("div");
+    card.id = "aynaBroadcastCard";
+    card.className = "content-card";
+    card.innerHTML = `
+      <h2>📻 লাইভ রেডিও ও টেলিভিশন</h2>
+      <p style="margin:6px 0;opacity:.85;">আপনার বৈধ লাইভ স্ট্রিম (MP3 / HLS / MP4) লিংক দিয়ে এখানে সম্প্রচার চালাতে পারবেন।</p>
+      <label for="broadcastStreamUrl">স্ট্রিম লিংক (URL)</label>
+      <input id="broadcastStreamUrl" type="url" placeholder="https://example.com/live-stream.mp3 অথবা .mp4">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+        <button type="button" id="playRadioBtn" class="gold-button">📻 রেডিও চালান</button>
+        <button type="button" id="playTvBtn" class="gold-button">📺 টিভি চালান</button>
+        <button type="button" id="stopBroadcastBtn" class="gold-button">⏹ বন্ধ করুন</button>
       </div>
-
-      <p id="aynaBroadcastStatus">কোনো স্টেশন চালু নেই</p>
-
-      <audio id="aynaBroadcastAudio" controls playsinline></audio>
-      <video id="aynaBroadcastVideo" controls playsinline
-        style="display:none;max-width:100%;width:100%;"></video>
-
-      <h3>নতুন স্টেশন যোগ করুন</h3>
-      <input id="aynaBroadcastName" type="text"
-        placeholder="স্টেশনের নাম">
-      <input id="aynaBroadcastUrl" type="url"
-        placeholder="HTTPS stream URL">
-      <button type="button" id="aynaBroadcastAdd">স্টেশন যোগ করুন</button>
-
-      <h3>স্টেশন তালিকা</h3>
-      <div id="aynaBroadcastList"></div>
+      <p id="broadcastStatus" class="status-message"></p>
+      <audio id="aynaRadioPlayer" controls style="width:100%;margin-top:8px;" hidden></audio>
+      <video id="aynaTvPlayer" controls playsinline style="width:100%;margin-top:8px;border-radius:10px;" hidden></video>
     `;
 
-    host.appendChild(section);
+    mediaPage.appendChild(card);
 
-    $("#aynaRadioTab").addEventListener("click", () => {
-      stop();
-      state.type = "radio";
-      $("#aynaBroadcastAudio").style.display = "block";
-      $("#aynaBroadcastVideo").style.display = "none";
-      render();
-    });
+    const urlInput = document.getElementById("broadcastStreamUrl");
+    const statusEl = document.getElementById("broadcastStatus");
+    const radio = document.getElementById("aynaRadioPlayer");
+    const tv = document.getElementById("aynaTvPlayer");
 
-    $("#aynaTvTab").addEventListener("click", () => {
-      stop();
-      state.type = "tv";
-      $("#aynaBroadcastAudio").style.display = "none";
-      $("#aynaBroadcastVideo").style.display = "block";
-      render();
-    });
+    function stopAll() {
+      radio.pause();
+      radio.src = "";
+      radio.hidden = true;
+      tv.pause();
+      tv.src = "";
+      tv.hidden = true;
+      statusEl.textContent = "সম্প্রচার বন্ধ করা হয়েছে।";
+    }
 
-    $("#aynaBroadcastAdd").addEventListener("click", addStation);
-
-    $("#aynaBroadcastList").addEventListener("click", event => {
-      const playId = event.target.dataset.play;
-      const deleteId = event.target.dataset.delete;
-
-      if (playId) {
-        const station = state.stations.find(item => item.id === playId);
-        play(station);
+    document.getElementById("playRadioBtn")?.addEventListener("click", () => {
+      const url = urlInput.value.trim() || CHANNELS.radio[0]?.url;
+      if (!url) {
+        statusEl.textContent = "আগে একটি বৈধ অডিও/রেডিও স্ট্রিম URL দিন।";
+        return;
       }
-
-      if (deleteId) {
-        stop();
-        state.stations = state.stations.filter(item => item.id !== deleteId);
-        saveStations();
-        render();
-      }
+      stopAll();
+      radio.src = url;
+      radio.hidden = false;
+      radio.play().catch(() => {});
+      statusEl.textContent = "রেডিও সম্প্রচার চালু হয়েছে।";
     });
+
+    document.getElementById("playTvBtn")?.addEventListener("click", () => {
+      const url = urlInput.value.trim() || CHANNELS.tv[0]?.url;
+      if (!url) {
+        statusEl.textContent = "আগে একটি বৈধ ভিডিও/টিভি স্ট্রিম URL দিন।";
+        return;
+      }
+      stopAll();
+      tv.src = url;
+      tv.hidden = false;
+      tv.play().catch(() => {});
+      statusEl.textContent = "টিভি সম্প্রচার চালু হয়েছে।";
+    });
+
+    document.getElementById("stopBroadcastBtn")?.addEventListener("click", stopAll);
   }
 
-  function init() {
-    loadStations();
-    createUI();
-    render();
-  }
+  window.AYNA_BROADCAST = {
+    channels: CHANNELS,
+    init: createBroadcastUI
+  };
 
-  window.AYNA_BROADCAST = Object.freeze({
-    init,
-    play,
-    stop,
-    render
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
-  } else {
-    init();
-  }
-
+  window.AYNA_BROADCAST_INIT = createBroadcastUI;
 })();
