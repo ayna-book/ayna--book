@@ -1,4 +1,4 @@
-
+Writing
 rules_version = '2';
 
 service cloud.firestore {
@@ -16,8 +16,10 @@ service cloud.firestore {
     match /posts/{postId} {
 
       allow read: if signedIn()
-        && (resource.data.visibility == "public"
-        || resource.data.authorId == request.auth.uid);
+        && (
+          resource.data.visibility == "public"
+          || resource.data.authorId == request.auth.uid
+        );
 
       allow create: if signedIn()
         && request.resource.data.authorId == request.auth.uid
