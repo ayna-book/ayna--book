@@ -98,11 +98,8 @@ export const app = getApps().length
 /* 3. FIREBASE SERVICES */
 
 export const auth = getAuth(app);
-
 export const database = getDatabase(app);
-
 export const firestore = getFirestore(app);
-
 export const storage = getStorage(app);
 
 
@@ -128,7 +125,6 @@ export const authReady = setPersistence(
 export const analyticsReady = isSupported()
   .then(supported => {
     if (!supported) return null;
-
     return getAnalytics(app);
   })
   .catch(error => {
@@ -136,7 +132,6 @@ export const analyticsReady = isSupported()
       "AYNA BOOK: Analytics unavailable:",
       error
     );
-
     return null;
   });
 
@@ -163,7 +158,6 @@ export const messagingReady = (async () => {
     }
 
     messaging = getMessaging(app);
-
     return messaging;
 
   } catch (error) {
@@ -171,7 +165,6 @@ export const messagingReady = (async () => {
       "AYNA BOOK: Messaging unavailable:",
       error
     );
-
     return null;
   }
 })();
