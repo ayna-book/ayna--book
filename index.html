@@ -5,47 +5,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b2545">
-  <title>AYNA BOOK — Global Digital Platform</title>
+  <title>AYNA BOOK — Global AI & Firebase Platform</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
 </head>
 <body>
   <header class="topbar">
     <button class="icon-btn" id="menuToggle" aria-label="মেনু">☰</button>
-    <a class="brand" href="#" data-go="home">AYNA BOOK</a>
+    <div class="brand-box">
+      <a class="brand" href="#" data-go="home">AYNA BOOK</a>
+    </div>
     <div class="topbar-right">
       <span id="connLabel" style="font-size:0.75rem;">অফলাইন</span>
-      <span class="status-dot" id="connDot" aria-label="সংযোগের অবস্থা"></span>
+      <span class="status-dot" id="connDot" aria-label="সংযোগ"></span>
     </div>
   </header>
 
   <aside class="side-menu" id="sideMenu" aria-hidden="true">
     <div class="side-head">
       <strong>AYNA BOOK</strong>
-      <button class="icon-btn" id="closeMenu" style="color:#0b2545;" aria-label="বন্ধ করুন">✕</button>
+      <button class="icon-btn" id="closeMenu" style="color:#0b2545;border-color:#bfd9f5;" aria-label="বন্ধ করুন">✕</button>
     </div>
-    <button class="nav-link active" data-go="home">1. Home (হোম)</button>
-    <button class="nav-link" data-go="discover">2. Discover (খুঁজুন)</button>
-    <button class="nav-link" data-go="media">3. Media (রেডিও/টিভি)</button>
-    <button class="nav-link" data-go="messenger">4. Messenger (চ্যাট)</button>
+    <button class="nav-link active" data-go="home">1. Home (হোম + AI)</button>
+    <button class="nav-link" data-go="discover">2. Discover (AI সার্চ)</button>
+    <button class="nav-link" data-go="media">3. Media (রেডিও/টিভি + সিরিয়াল)</button>
+    <button class="nav-link" data-go="messenger">4. Messenger (চ্যাট + AI)</button>
     <button class="nav-link" data-go="marketplace">5. Marketplace (পণ্য ও মূল্য)</button>
     <button class="nav-link" data-go="smartworld">6. Smart World (GPS/আবহাওয়া/বিমান)</button>
-    <button class="nav-link" data-go="knowledge">7. Knowledge (জ্ঞান ও শিক্ষা)</button>
-    <button class="nav-link" data-go="profile">8. Profile & Settings (প্রোফাইল ও নিরাপত্তা)</button>
+    <button class="nav-link" data-go="knowledge">7. Knowledge (সব ৪৮ বিভাগ ও AI)</button>
+    <button class="nav-link" data-go="profile">8. Profile & AI Settings</button>
     <button class="btn-danger" id="sideLogoutBtn" style="margin-top:auto;">লগআউট</button>
   </aside>
   <div class="menu-scrim" id="menuScrim" hidden></div>
 
   <main class="main">
-    <!-- AUTHENTICATION AREA -->
+    <!-- AUTH -->
     <section id="authArea" class="card-white">
       <h1>AYNA BOOK-এ স্বাগতম</h1>
-      <p class="muted">নিরাপত্তা নীতি: আপনার আসল পাসওয়ার্ড কখনো Firebase Database বা Local Storage-এ সংরক্ষণ করা হয় না।</p>
+      <p class="muted">আপনার আসল পাসওয়ার্ড কখনো Firebase Database বা Local Storage-এ সংরক্ষণ করা হয় না।</p>
       <div class="row">
         <button type="button" class="btn" id="tabLoginBtn">লগইন</button>
         <button type="button" class="btn-outline" id="tabRegisterBtn">নতুন অ্যাকাউন্ট</button>
       </div>
-
       <form id="loginForm">
         <h2>লগইন</h2>
         <label for="loginEmail">ইমেইল</label>
@@ -56,37 +57,36 @@
           <button type="button" class="btn-outline btn-sm" data-pw-toggle="loginPassword">দেখুন</button>
         </div>
         <label style="display:flex;align-items:center;gap:6px;font-weight:500;">
-          <input id="rememberEmail" type="checkbox" style="width:auto;"> শুধু ইমেইল মনে রাখুন (পাসওয়ার্ড নয়)
+          <input id="rememberEmail" type="checkbox" style="width:auto;"> শুধু ইমেইল মনে রাখুন
         </label>
         <div class="row">
           <button type="submit" class="btn">লগইন করুন</button>
-          <button type="button" class="btn-outline" id="resetPwBtn">পাসওয়ার্ড রিসেট ইমেইল</button>
+          <button type="button" class="btn-outline" id="resetPwBtn">পাসওয়ার্ড রিসেট</button>
         </div>
-        <p class="muted" id="loginMsg" role="status"></p>
+        <p class="muted" id="loginMsg"></p>
       </form>
-
       <form id="registerForm" hidden>
-        <h2>রেজিস্ট্রেশন</h2>
+        <h2>নতুন অ্যাকাউন্ট তৈরি</h2>
         <label for="regName">পূর্ণ নাম</label>
-        <input id="regName" type="text" autocomplete="name" required>
+        <input id="regName" type="text" required>
         <label for="regEmail">ইমেইল</label>
-        <input id="regEmail" type="email" autocomplete="email" required>
+        <input id="regEmail" type="email" required>
         <label for="regPassword">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
         <div class="pw-wrap">
-          <input id="regPassword" type="password" minlength="6" autocomplete="new-password" required>
+          <input id="regPassword" type="password" minlength="6" required>
           <button type="button" class="btn-outline btn-sm" data-pw-toggle="regPassword">দেখুন</button>
         </div>
         <label for="regConfirm">পাসওয়ার্ড নিশ্চিত করুন</label>
         <div class="pw-wrap">
-          <input id="regConfirm" type="password" minlength="6" autocomplete="new-password" required>
+          <input id="regConfirm" type="password" minlength="6" required>
           <button type="button" class="btn-outline btn-sm" data-pw-toggle="regConfirm">দেখুন</button>
         </div>
-        <button type="submit" class="btn" style="margin-top:10px;">অ্যাকাউন্ট তৈরি করুন</button>
-        <p class="muted" id="regMsg" role="status"></p>
+        <button type="submit" class="btn" style="margin-top:10px;">রেজিস্ট্রেশন করুন</button>
+        <p class="muted" id="regMsg"></p>
       </form>
     </section>
 
-    <!-- AUTHENTICATED 8-PAGE APP -->
+    <!-- 8-PAGE APP -->
     <div id="appShell" hidden>
       <!-- PAGE 1: HOME -->
       <section class="page" data-page="home">
@@ -96,14 +96,22 @@
             <span>স্বাগতম, <strong id="topUserName">ব্যবহারকারী</strong></span>
             <span class="muted" id="homeWeatherSummary">আবহাওয়া: লোড হচ্ছে…</span>
           </div>
+          <div class="row">
+            <input id="quickAiPrompt" type="text" placeholder="AI সহকারীকে যেকোনো প্রশ্ন লিখুন…">
+            <button type="button" class="btn-ai" id="quickAiBtn">✨ AI</button>
+          </div>
+          <div id="quickAiOutput" class="ai-answer" hidden></div>
         </div>
+
         <form id="postForm" class="card">
           <label for="postText">নতুন পোস্ট</label>
-          <textarea id="postText" rows="3" maxlength="5000" placeholder="বাস্তব তথ্য বা আপডেট লিখুন…"></textarea>
+          <textarea id="postText" rows="3" maxlength="5000" placeholder="আজ কী লিখতে বা ছবি পোস্ট করতে চান?"></textarea>
           <div class="row">
             <button type="submit" class="btn">পোস্ট প্রকাশ</button>
             <button type="button" class="btn-secondary" id="pickMediaBtn">ছবি/অডিও/ভিডিও</button>
+            <button type="button" class="btn-ai" id="aiImprovePostBtn">✨ AI সাজান</button>
           </div>
+          <p class="muted" id="selectedMediaLabel"></p>
           <input id="postMediaInput" type="file" accept="image/*,video/*,audio/*" hidden>
           <progress id="uploadProgress" max="100" value="0" style="width:100%;margin-top:8px;" hidden></progress>
         </form>
@@ -112,31 +120,32 @@
 
       <!-- PAGE 2: DISCOVER -->
       <section class="page" data-page="discover" hidden>
-        <h1>ডিসকভার (সার্চ)</h1>
+        <h1>ডিসকভার ও AI সার্চ</h1>
         <div class="card">
           <div class="row" style="margin-top:0;">
-            <input id="globalSearchInput" type="search" placeholder="মানুষ, পোস্ট বা পণ্য খুঁজুন…">
+            <input id="globalSearchInput" type="search" placeholder="পোস্ট, পণ্য বা ৪৮টি প্রযুক্তি বিভাগ খুঁজুন…">
             <button type="button" class="btn" id="globalSearchBtn">খুঁজুন</button>
+            <button type="button" class="btn-ai" id="aiDiscoverBtn">✨ AI</button>
           </div>
         </div>
-        <div id="discoverResults" class="card-white"><p class="muted">অনুসন্ধান করতে উপরে নাম বা শব্দ লিখুন।</p></div>
+        <div id="discoverResults" class="card-white"><p class="muted">খুঁজতে উপরে লিখুন।</p></div>
       </section>
 
-      <!-- PAGE 3: MEDIA (RADIO & TV WITH SERIAL + M3U + HLS) -->
+      <!-- PAGE 3: MEDIA -->
       <section class="page" data-page="media" hidden>
         <h1>মিডিয়া — রেডিও ও টেলিভিশন</h1>
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-top:0;">
             <strong id="nowPlayingLabel">একটি চ্যানেল চালু করুন</strong>
-            <button type="button" class="btn-danger btn-sm" id="stopMediaBtn">বন্ধ</button>
+            <button type="button" class="btn-danger" id="stopMediaBtn">বন্ধ</button>
           </div>
           <div class="row">
             <input id="jumpSerialInput" type="number" min="1" placeholder="সিরিয়াল নম্বর (যেমন: 1)">
-            <button type="button" class="btn btn-sm" id="jumpSerialBtn">নম্বরে চালান</button>
+            <button type="button" class="btn" id="jumpSerialBtn">চালান</button>
           </div>
           <video id="tvPlayer" controls playsinline hidden></video>
           <audio id="radioPlayer" controls hidden></audio>
-          <p class="muted" id="mediaStatus">আসল `.m3u8`, `.mp4`, `.mp3` বা `.aac` লাইভ স্ট্রিম URL যুক্ত করুন।</p>
+          <p class="muted" id="mediaStatus">আসল `.m3u8`, `.mp4`, `.mp3` বা `.aac` লাইভ স্ট্রিম URL যোগ করুন।</p>
         </div>
 
         <form id="channelForm" class="card">
@@ -146,24 +155,18 @@
             <div><label for="chName">চ্যানেলের নাম</label><input id="chName" type="text" required></div>
             <div>
               <label for="chType">ধরন</label>
-              <select id="chType">
-                <option value="tv">টেলিভিশন</option>
-                <option value="radio">রেডিও</option>
-              </select>
+              <select id="chType"><option value="tv">টেলিভিশন</option><option value="radio">রেডিও</option></select>
             </div>
           </div>
-          <label for="chUrl">লাইভ স্ট্রিম URL (https://...)</label>
+          <label for="chUrl">লাইভ স্ট্রিম URL</label>
           <input id="chUrl" type="url" placeholder="https://..." required>
           <div class="row">
             <button type="submit" class="btn">সংরক্ষণ</button>
-            <button type="button" class="btn-outline" id="importM3uBtn">M3U প্লেলিস্ট ইম্পোর্ট</button>
+            <button type="button" class="btn-outline" id="importM3uBtn">M3U ইম্পোর্ট</button>
             <input id="m3uInput" type="file" accept=".m3u,.m3u8,.txt" hidden>
           </div>
         </form>
-        <div class="card">
-          <h2>সংরক্ষিত চ্যানেল তালিকা</h2>
-          <div id="channelList"><p class="muted">চ্যানেল লোড হচ্ছে…</p></div>
-        </div>
+        <div class="card"><h2>চ্যানেল তালিকা</h2><div id="channelList"></div></div>
       </section>
 
       <!-- PAGE 4: MESSENGER -->
@@ -173,16 +176,17 @@
         <form id="chatForm" class="card row">
           <input id="chatInput" type="text" maxlength="2000" placeholder="বার্তা লিখুন…" required>
           <button type="submit" class="btn">পাঠান</button>
+          <button type="button" class="btn-ai" id="aiChatHelperBtn">✨ AI</button>
         </form>
       </section>
 
-      <!-- PAGE 5: MARKETPLACE & PRICE DIRECTORY -->
+      <!-- PAGE 5: MARKETPLACE -->
       <section class="page" data-page="marketplace" hidden>
         <h1>মার্কেটপ্লেস ও দৈনিক মূল্য তালিকা</h1>
         <form id="marketForm" class="card">
-          <h2>নতুন পণ্য / মূল্য রেকর্ড যোগ করুন</h2>
+          <h2>নতুন পণ্য / মূল্য রেকর্ড</h2>
           <div class="grid-3">
-            <div><label for="mkSku">Product ID / SKU</label><input id="mkSku" type="text" placeholder="স্বয়ংক্রিয়"></div>
+            <div><label for="mkSku">SKU / সিরিয়াল</label><input id="mkSku" type="text" placeholder="স্বয়ংক্রিয়"></div>
             <div><label for="mkName">পণ্যের নাম</label><input id="mkName" type="text" required></div>
             <div>
               <label for="mkCategory">ক্যাটাগরি</label>
@@ -199,21 +203,22 @@
           </div>
           <div class="grid-3">
             <div><label for="mkRetail">খুচরা মূল্য (৳)</label><input id="mkRetail" type="number" min="0" step="0.01" required></div>
-            <div><label for="mkWholesale">পাইকারি মূল্য (৳)</label><input id="mkWholesale" type="number" min="0" step="0.01" placeholder="ঐচ্ছিক"></div>
-            <div><label for="mkUnit">একক / প্যাক সাইজ</label><input id="mkUnit" type="text" value="প্রতি কেজি"></div>
+            <div><label for="mkWholesale">পাইকারি মূল্য (৳)</label><input id="mkWholesale" type="number" min="0" step="0.01"></div>
+            <div><label for="mkUnit">একক</label><input id="mkUnit" type="text" value="প্রতি কেজি"></div>
           </div>
           <div class="grid-2">
-            <div><label for="mkMarket">বাজার / দেশ</label><input id="mkMarket" type="text" placeholder="যেমন: বাংলাদেশ"></div>
-            <div><label for="mkSource">তথ্যের উৎস (Source Name)</label><input id="mkSource" type="text" placeholder="যাচাইকৃত উৎস লিখুন" required></div>
+            <div><label for="mkMarket">বাজার / দেশ</label><input id="mkMarket" type="text" placeholder="Bangladesh"></div>
+            <div><label for="mkSource">তথ্যের উৎস</label><input id="mkSource" type="text" placeholder="যাচাইকৃত উৎস" required></div>
           </div>
           <div class="row">
-            <button type="submit" class="btn">সংরক্ষণ করুন</button>
-            <button type="button" class="btn-outline" id="importCsvBtn">CSV বাল্ক আপলোড</button>
+            <button type="submit" class="btn">সংরক্ষণ</button>
+            <button type="button" class="btn-outline" id="importCsvBtn">CSV আপলোড</button>
             <button type="button" class="btn-outline" id="exportCsvBtn">CSV এক্সপোর্ট</button>
+            <button type="button" class="btn-ai" id="aiMarketAnalyzeBtn">✨ AI বিশ্লেষণ</button>
             <input id="csvInput" type="file" accept=".csv" hidden>
           </div>
+          <div id="aiMarketOutput" class="ai-answer" hidden></div>
         </form>
-
         <div class="card">
           <div class="grid-2">
             <input id="mkSearch" type="search" placeholder="পণ্য, SKU বা উৎস খুঁজুন…">
@@ -230,19 +235,15 @@
           </div>
           <div class="table-wrap" style="margin-top:10px;">
             <table>
-              <thead>
-                <tr><th>SKU</th><th>পণ্য</th><th>খুচরা / পাইকারি</th><th>উৎস ও সময়</th><th></th></tr>
-              </thead>
-              <tbody id="marketBody">
-                <tr><td colspan="5" class="muted">তথ্য পাওয়া যায়নি।</td></tr>
-              </tbody>
+              <thead><tr><th>SKU</th><th>পণ্য</th><th>খুচরা / পাইকারি</th><th>উৎস ও সময়</th><th></th></tr></thead>
+              <tbody id="marketBody"><tr><td colspan="5" class="muted">তথ্য পাওয়া যায়নি।</td></tr></tbody>
             </table>
           </div>
           <div class="row" id="mkPager" style="justify-content:center;"></div>
         </div>
       </section>
 
-      <!-- PAGE 6: SMART WORLD (REAL GPS, COMPASS, WEATHER, OPENSKY) -->
+      <!-- PAGE 6: SMART WORLD -->
       <section class="page" data-page="smartworld" hidden>
         <h1>Smart World — GPS, আবহাওয়া ও বেসামরিক বিমান</h1>
         <div class="card">
@@ -255,7 +256,7 @@
                 <div class="needle" id="compassNeedle"><div class="n-top"></div><div class="n-bot"></div></div>
               </div>
               <strong id="headingText">--°</strong>
-              <button type="button" class="btn-outline btn-sm" id="enableCompassBtn">কম্পাস সেন্সর চালু</button>
+              <button type="button" class="btn-outline" id="enableCompassBtn">কম্পাস চালু</button>
             </div>
             <div>
               <div class="grid-2">
@@ -272,23 +273,23 @@
 
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-top:0;">
-            <h2>লাইভ আবহাওয়া (Open-Meteo API)</h2>
-            <button type="button" class="btn btn-sm" id="refreshWeatherBtn">আপডেট</button>
+            <h2>লাইভ আবহাওয়া (Open-Meteo)</h2>
+            <button type="button" class="btn" id="refreshWeatherBtn">আপডেট</button>
           </div>
           <div class="grid-4">
             <div class="metric"><small>তাপমাত্রা</small><strong id="wTemp">--°C</strong></div>
             <div class="metric"><small>আর্দ্রতা</small><strong id="wHum">--%</strong></div>
-            <div class="metric"><small>বাতাস</small><strong id="wWind">-- কিমি/ঘ</strong></div>
+            <div class="metric"><small>বাতাস</small><strong id="wWind">--</strong></div>
             <div class="metric"><small>অবস্থা</small><strong id="wDesc">--</strong></div>
           </div>
         </div>
 
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-top:0;">
-            <h2>লাইভ বেসামরিক বিমান ট্র্যাকার (OpenSky Network)</h2>
-            <button type="button" class="btn btn-sm" id="fetchFlightsBtn">এলাকার বিমান খুঁজুন</button>
+            <h2>লাইভ বেসামরিক বিমান (OpenSky Network)</h2>
+            <button type="button" class="btn" id="fetchFlightsBtn">বিমান খুঁজুন</button>
           </div>
-          <p class="muted" id="flightStatus">GPS অবস্থান অনুযায়ী প্রকাশ্য ADS-B ডেটা আনা হয়। কোনো কাল্পনিক/সামরিক রাডার এতে নেই।</p>
+          <p class="muted" id="flightStatus">কোনো কাল্পনিক সামরিক রাডার এতে নেই।</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>কলসাইন</th><th>দেশ</th><th>উচ্চতা (মি.)</th><th>গতি (কিমি/ঘ)</th><th>অবস্থান</th></tr></thead>
@@ -298,76 +299,74 @@
         </div>
       </section>
 
-      <!-- PAGE 7: KNOWLEDGE (PUBLIC & EDUCATIONAL) -->
+      <!-- PAGE 7: KNOWLEDGE & ALL 48 BLUEPRINT MODULES -->
       <section class="page" data-page="knowledge" hidden>
-        <h1>Knowledge — শিক্ষা ও নিরাপদ প্রযুক্তি তথ্য</h1>
+        <h1>Knowledge ও ৪৮-বিভাগ প্রযুক্তি তালিকা (2027–2127)</h1>
         <div class="card">
-          <h2>সামরিক রাডার ও বিমান চলাচল (প্রকাশ্য ও শিক্ষামূলক)</h2>
-          <p>রাডার (Radio Detection and Ranging) রেডিও তরঙ্গ পাঠিয়ে তার প্রতিফলন থেকে কোনো বস্তুর দূরত্ব ও গতি পরিমাপ করে। বেসামরিক বিমান চলাচলে <strong>ADS-B</strong> সিস্টেম ও আবহাওয়া পর্যবেক্ষণে ডপলার রাডার ব্যবহৃত হয়। গোপন সামরিক রাডারের লাইভ অবস্থান বা নিয়ন্ত্রণ ব্যবস্থা জনসাধারণের জন্য উন্মুক্ত নয়।</p>
-        </div>
-        <div class="card">
-          <h2>GNSS ও সিগন্যাল নিরাপত্তা (Anti-Jamming Resilience)</h2>
-          <p>GPS/GNSS সিগন্যাল বিঘ্নিত হলে ব্যবহারকারীকে সতর্ক করা এবং বিকল্প হিসেবে Wi-Fi, মোবাইল নেটওয়ার্ক, অফলাইন ম্যাপ ও কম্পাস ব্যবহারের পরামর্শ দেওয়া নিরাপদ ও বৈধ পদ্ধতি। কোনো জ্যামিং ডিভাইস বা যোগাযোগ ব্যাহত করার প্রযুক্তি এতে যুক্ত নেই।</p>
-        </div>
-        <div class="card">
-          <h2>ওষুধের মূল্য ও তথ্য নীতিমালা</h2>
-          <p>ওষুধের মূল্যতালিকা কেবল তথ্যের জন্য—এটি চিকিৎসা পরামর্শ নয়। প্রেসক্রিপশন ওষুধ কেনা ও ব্যবহারের জন্য চিকিৎসকের পরামর্শ এবং অনুমোদিত সরকারি নিয়ন্ত্রক সংস্থার তথ্য অনুসরণ করুন।</p>
+          <div class="row" style="margin-top:0;">
+            <input id="bpSearch" type="search" placeholder="যেকোনো বিভাগ খুঁজুন (যেমন: AI, Radar, Medicine, GPS)…">
+            <select id="bpFilter" style="max-width:170px;">
+              <option value="all">সব স্ট্যাটাস</option>
+              <option value="live">সচল (Live)</option>
+              <option value="api">API/লাইসেন্স লাগবে</option>
+              <option value="future">ভবিষ্যৎ (2027–2127)</option>
+            </select>
+          </div>
+          <div id="blueprintList" style="margin-top:10px;"></div>
         </div>
       </section>
 
-      <!-- PAGE 8: PROFILE & SMART SECURITY SETTINGS -->
+      <!-- PAGE 8: PROFILE & AI SETTINGS -->
       <section class="page" data-page="profile" hidden>
-        <h1>প্রোফাইল ও স্মার্ট সেটিংস</h1>
-        <div class="notice">
-          সতর্কতা: শুধু প্রোফাইলে Private নির্বাচন করলেই সব ডেটা স্বয়ংক্রিয়ভাবে গোপন হয় না; প্রকৃত গোপনীয়তার জন্য Firebase Database Rules আপডেট করা জরুরি। আপনার আসল পাসওয়ার্ড কখনোই Database বা Local Storage-এ সংরক্ষণ করা হয় না।
+        <h1>প্রোফাইল, নিরাপত্তা ও AI সেটিংস</h1>
+        <div class="card">
+          <h2>Gemini Live AI সংযোগ (ঐচ্ছিক)</h2>
+          <p class="muted">নিজের Google AI Studio API Key বসালে সব `✨ AI` বাটন সরাসরি আসল Gemini AI-তে উত্তর দেবে। কী শুধু আপনার ফোনের Local Storage-এ থাকবে।</p>
+          <div class="row">
+            <input id="geminiApiKeyInput" type="password" placeholder="AIza... (আপনার Gemini API Key)">
+            <button type="button" class="btn-ai" id="saveAiKeyBtn">AI সেভ</button>
+          </div>
         </div>
 
         <form id="profileForm" class="card">
           <h2>প্রোফাইল সম্পাদনা</h2>
-          <label for="pfName">পূর্ণ নাম</label>
-          <input id="pfName" type="text" required>
-          <label for="pfPhotoUrl">প্রোফাইল ছবির URL (https://...)</label>
-          <input id="pfPhotoUrl" type="url" placeholder="https://...">
-          <label for="pfCountry">দেশ</label>
-          <input id="pfCountry" type="text" placeholder="Bangladesh">
-          <label for="pfBio">পরিচিতি (Bio)</label>
-          <textarea id="pfBio" rows="3"></textarea>
-          <label for="pfPrivacy">প্রোফাইল প্রাইভেসি</label>
+          <label for="pfName">পূর্ণ নাম</label><input id="pfName" type="text" required>
+          <label for="pfPhotoUrl">ছবির URL</label><input id="pfPhotoUrl" type="url" placeholder="https://...">
+          <label for="pfCountry">দেশ</label><input id="pfCountry" type="text" placeholder="Bangladesh">
+          <label for="pfBio">পরিচিতি</label><textarea id="pfBio" rows="3"></textarea>
+          <label for="pfPrivacy">প্রাইভেসি</label>
           <select id="pfPrivacy">
-            <option value="public">Public (সবার জন্য)</option>
-            <option value="friends">Friends-only (শুধু বন্ধু)</option>
-            <option value="private">Private (ব্যক্তিগত)</option>
+            <option value="public">Public</option>
+            <option value="friends">Friends-only</option>
+            <option value="private">Private</option>
           </select>
-          <button type="submit" class="btn" style="margin-top:10px;">প্রোফাইল ও প্রাইভেসি সংরক্ষণ</button>
+          <button type="submit" class="btn" style="margin-top:10px;">সংরক্ষণ করুন</button>
         </form>
 
         <form id="emailChangeForm" class="card">
-          <h2>ইমেইল পরিবর্তনের যাচাইকরণ অনুরোধ</h2>
-          <label for="newEmailInput">নতুন ইমেইল</label>
-          <input id="newEmailInput" type="email" required>
-          <label for="emailConfirmPw">বর্তমান পাসওয়ার্ড (যাচাইয়ের জন্য)</label>
-          <input id="emailConfirmPw" type="password" required>
-          <button type="submit" class="btn" style="margin-top:10px;">যাচাইকরণ লিংক পাঠান</button>
+          <h2>ইমেইল পরিবর্তন যাচাইকরণ</h2>
+          <label for="newEmailInput">নতুন ইমেইল</label><input id="newEmailInput" type="email" required>
+          <label for="emailConfirmPw">বর্তমান পাসওয়ার্ড</label><input id="emailConfirmPw" type="password" required>
+          <button type="submit" class="btn" style="margin-top:10px;">লিংক পাঠান</button>
         </form>
 
         <form id="pwChangeForm" class="card">
           <h2>পাসওয়ার্ড পরিবর্তন</h2>
-          <label for="oldPw">পুরোনো পাসওয়ার্ড</label>
-          <input id="oldPw" type="password" required>
-          <label for="newPw">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+          <label for="oldPw">পুরোনো পাসওয়ার্ড</label><input id="oldPw" type="password" required>
+          <label for="newPw">নতুন পাসওয়ার্ড</label>
           <div class="pw-wrap">
             <input id="newPw" type="password" minlength="6" required>
             <button type="button" class="btn-outline btn-sm" data-pw-toggle="newPw">দেখুন</button>
           </div>
-          <button type="submit" class="btn" style="margin-top:10px;">নতুন পাসওয়ার্ড সেট করুন</button>
+          <button type="submit" class="btn" style="margin-top:10px;">পাসওয়ার্ড সেট</button>
         </form>
 
         <div class="card">
-          <h2>অ্যাকাউন্ট ডাউনলোড, বন্ধ ও মুছে ফেলা</h2>
+          <h2>অ্যাকাউন্ট কন্ট্রোল</h2>
           <div class="row">
-            <button type="button" class="btn-outline" id="downloadMyDataBtn">আমার ডেটা ডাউনলোড (JSON)</button>
-            <button type="button" class="btn-outline" id="deactivateBtn">অ্যাকাউন্ট সাময়িক বন্ধ</button>
-            <button type="button" class="btn-danger" id="deleteAccountBtn">স্থায়ীভাবে মুছে ফেলুন</button>
+            <button type="button" class="btn-outline" id="downloadMyDataBtn">ডেটা ডাউনলোড</button>
+            <button type="button" class="btn-outline" id="deactivateBtn">সাময়িক বন্ধ</button>
+            <button type="button" class="btn-danger" id="deleteAccountBtn">স্থায়ী মুছে ফেলা</button>
             <button type="button" class="btn-secondary" id="logoutBtn">লগআউট</button>
           </div>
         </div>
@@ -375,14 +374,14 @@
     </div>
   </main>
 
-  <nav class="bottom-nav" id="bottomNav" aria-label="প্রধান নেভিগেশন" hidden>
+  <nav class="bottom-nav" id="bottomNav" hidden>
     <button class="nav-btn active" data-go="home"><span>⌂</span><small>Home</small></button>
     <button class="nav-btn" data-go="discover"><span>⌕</span><small>Discover</small></button>
     <button class="nav-btn" data-go="media"><span>▶</span><small>Media</small></button>
     <button class="nav-btn" data-go="messenger"><span>✉</span><small>Chat</small></button>
     <button class="nav-btn" data-go="marketplace"><span>🛒</span><small>Market</small></button>
     <button class="nav-btn" data-go="smartworld"><span>🛰</span><small>World</small></button>
-    <button class="nav-btn" data-go="knowledge"><span>📘</span><small>Learn</small></button>
+    <button class="nav-btn" data-go="knowledge"><span>📘</span><small>48 Mod</small></button>
     <button class="nav-btn" data-go="profile"><span>👤</span><small>Profile</small></button>
   </nav>
 
