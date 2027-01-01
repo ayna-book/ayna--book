@@ -1,0 +1,1376 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="AYNA BOOK Smart Digital Account Control Center">
+<title>AYNA BOOK | Smart Settings</title>
+
+<link rel="stylesheet" href="./styles.css">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#050505;
+  --panel:#111318;
+  --panel2:#191c23;
+  --gold:#d6aa3b;
+  --gold2:#ffe8a0;
+  --white:#fff;
+  --muted:#a8abb4;
+  --border:#343943;
+  --danger:#a92d35;
+  --success:#168d55;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  min-height:100vh;
+}
+
+button,input,select,textarea {font:inherit}
+
+.topbar {
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 16px;
+  background:#080d19;
+  box-shadow:0 4px 18px #0008;
+}
+
+.brand {
+  color:#fff;
+  font-size:clamp(22px,5vw,35px);
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:2px 3px 3px #777;
+}
+
+.top-actions {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.connection-light {
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#aaa;
+  box-shadow:0 0 9px #aaa;
+}
+
+.connection-light.online {
+  background:#00ed83;
+  box-shadow:0 0 13px #00ed83;
+}
+
+.icon-button {
+  width:45px;
+  height:45px;
+  border:1px solid #f4d783;
+  border-radius:9px;
+  background:linear-gradient(145deg,#ffe9a6,#b47e1d);
+  color:#111;
+  font-weight:900;
+  cursor:pointer;
+  box-shadow:2px 3px 5px #000;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:18px;
+  width:min(1450px,96%);
+  margin:20px auto;
+}
+
+.sidebar {
+  position:sticky;
+  top:82px;
+  height:calc(100vh - 100px);
+  overflow:auto;
+  padding:14px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+}
+
+.sidebar h3 {
+  color:var(--gold2);
+  margin:8px 8px 15px;
+}
+
+.nav-button {
+  display:flex;
+  align-items:center;
+  width:100%;
+  padding:13px;
+  margin:5px 0;
+  color:#fff;
+  text-align:left;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:transparent;
+  cursor:pointer;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  background:#252018;
+  border-color:#b88d35;
+  color:var(--gold2);
+}
+
+.content {min-width:0}
+
+.hero {
+  padding:23px;
+  margin-bottom:18px;
+  border:1px solid #6f5525;
+  border-radius:15px;
+  background:
+    radial-gradient(circle at 90% 20%,#55401966,transparent 35%),
+    linear-gradient(135deg,#151923,#08090d);
+}
+
+.hero h1 {
+  margin:0 0 8px;
+  font-size:clamp(23px,4vw,32px);
+  color:var(--gold2);
+}
+
+.hero p {
+  color:var(--muted);
+  line-height:1.7;
+  margin:0;
+}
+
+.status-card {
+  padding:13px 15px;
+  margin-bottom:18px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel);
+  color:var(--gold2);
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.settings-section {
+  display:none;
+  padding:20px;
+  margin-bottom:18px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--panel);
+}
+
+.settings-section.active {display:block}
+
+.section-title {
+  margin:0 0 17px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+  color:var(--gold2);
+  font-size:21px;
+}
+
+.description {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+.field {margin:15px 0}
+
+.field label {
+  display:block;
+  margin-bottom:7px;
+  font-size:14px;
+  color:#eee;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width:100%;
+  min-height:45px;
+  padding:11px 13px;
+  border:1px solid #444b58;
+  border-radius:8px;
+  outline:none;
+  background:#080a0e;
+  color:#fff;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color:var(--gold);
+  box-shadow:0 0 0 2px #d6aa3b22;
+}
+
+.field textarea {
+  min-height:105px;
+  resize:vertical;
+}
+
+.gold-button {
+  min-height:45px;
+  padding:11px 17px;
+  margin:6px 5px 6px 0;
+  border:1px solid #fff0b2;
+  border-radius:8px;
+  background:linear-gradient(145deg,#ffebaa,#d2a13a 55%,#986719);
+  color:#111;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:2px 3px 5px #000;
+}
+
+.gold-button:active {
+  transform:translateY(2px);
+  box-shadow:0 1px 2px #000;
+}
+
+.danger-button {
+  background:linear-gradient(145deg,#d64c52,#76151b);
+  border-color:#ed8b8b;
+  color:#fff;
+}
+
+.secondary-button {
+  background:#252a34;
+  border:1px solid #505765;
+  color:#fff;
+}
+
+.profile-cover {
+  height:170px;
+  width:100%;
+  object-fit:cover;
+  background:#252832;
+  border-radius:11px;
+}
+
+.profile-avatar {
+  width:110px;
+  height:110px;
+  margin-top:-55px;
+  margin-left:20px;
+  position:relative;
+  object-fit:cover;
+  border-radius:50%;
+  border:4px solid var(--panel);
+  background:#30343d;
+}
+
+.file-preview {
+  width:100%;
+  max-height:180px;
+  object-fit:contain;
+  margin-top:10px;
+  border-radius:8px;
+  background:#080808;
+}
+
+.grid-two {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.setting-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.setting-item:last-child {border-bottom:0}
+
+.setting-item span {
+  line-height:1.5;
+  font-size:14px;
+}
+
+.setting-item input[type=checkbox] {
+  width:22px;
+  height:22px;
+  accent-color:var(--gold);
+  flex-shrink:0;
+}
+
+.setting-item select {
+  width:min(180px,48%);
+  padding:9px;
+  border:1px solid #555;
+  border-radius:7px;
+  color:#fff;
+  background:#080a0e;
+}
+
+.password-row {
+  display:flex;
+  gap:7px;
+}
+
+.password-row input {flex:1;min-width:0}
+
+.password-row button {
+  min-width:65px;
+  margin:0;
+}
+
+.feature-card {
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel2);
+  margin:12px 0;
+}
+
+.feature-card h3 {
+  margin:0 0 8px;
+  color:var(--gold2);
+  font-size:16px;
+}
+
+.feature-card p {
+  margin:0;
+  color:var(--muted);
+  line-height:1.6;
+  font-size:13px;
+}
+
+.badge {
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#333;
+  color:#eee;
+  font-size:11px;
+}
+
+.badge.ready {
+  background:#12452e;
+  color:#8df0b6;
+}
+
+.badge.pending {
+  background:#51401b;
+  color:#ffe29a;
+}
+
+.danger-zone {
+  padding:16px;
+  margin-top:15px;
+  border:1px solid #813238;
+  border-radius:10px;
+  background:#281215;
+}
+
+#statusMessage {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.footer {
+  padding:22px 10px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+}
+
+@media(max-width:850px) {
+  .layout {grid-template-columns:1fr}
+  .sidebar {
+    position:static;
+    height:auto;
+    display:flex;
+    gap:5px;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  .sidebar h3 {display:none}
+  .nav-button {width:auto;flex-shrink:0}
+}
+
+@media(max-width:520px) {
+  .layout {width:94%;margin:12px auto}
+  .settings-section {padding:14px}
+  .grid-two {grid-template-columns:1fr}
+  .hero {padding:17px}
+  .brand {font-size:21px}
+  .topbar {padding:10px}
+  .setting-item {align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">AYNA BOOK</div>
+  <div class="top-actions">
+    <span id="connectionLight" class="connection-light"></span>
+    <button class="icon-button" id="backButton" type="button"
+      aria-label="মূল পেজে ফিরে যান">←</button>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <h3>SMART CONTROL</h3>
+
+  <button class="nav-button active" data-section="overview">◈ Overview</button>
+  <button class="nav-button" data-section="profile">♙ Profile</button>
+  <button class="nav-button" data-section="account">◎ Account</button>
+  <button class="nav-button" data-section="password">♙ Password</button>
+  <button class="nav-button" data-section="privacy">◉ Privacy</button>
+  <button class="nav-button" data-section="security">♢ Security</button>
+  <button class="nav-button" data-section="sessions">▣ Devices</button>
+  <button class="nav-button" data-section="notifications">♧ Notifications</button>
+  <button class="nav-button" data-section="appearance">◐ Appearance</button>
+  <button class="nav-button" data-section="language">文 Language</button>
+  <button class="nav-button" data-section="data">▤ Data & Download</button>
+  <button class="nav-button" data-section="danger">⚠ Account Control</button>
+</aside>
+
+<main class="content">
+
+<div class="hero">
+  <h1>Smart Digital Control Center</h1>
+  <p>
+    আপনার AYNA BOOK অ্যাকাউন্ট, প্রোফাইল, নিরাপত্তা,
+    গোপনীয়তা, ডিভাইস ও ডিজিটাল অভিজ্ঞতা এক জায়গা থেকে নিয়ন্ত্রণ করুন।
+  </p>
+</div>
+
+<div id="statusMessage" class="status-card" role="status" aria-live="polite">
+  Firebase সংযোগের অপেক্ষায়...
+</div>
+
+<!-- OVERVIEW -->
+<section id="overview" class="settings-section active">
+  <h2 class="section-title">◈ Smart Overview</h2>
+
+  <div class="feature-card">
+    <h3>Account Information</h3>
+    <p id="overviewName">ব্যবহারকারীর তথ্য লোড হচ্ছে...</p>
+    <p id="overviewEmail"></p>
+    <p id="overviewUID"></p>
+  </div>
+
+  <div class="grid-two">
+    <div class="feature-card">
+      <h3>Profile</h3>
+      <span class="badge ready">প্রোফাইল বিভাগ</span>
+      <p>নাম, ছবি, কভার, দেশ ও Bio নিয়ন্ত্রণ করুন।</p>
+    </div>
+    <div class="feature-card">
+      <h3>Privacy</h3>
+      <span class="badge ready">সেটিংস</span>
+      <p>কে আপনার তথ্য দেখতে পারবে তা নির্ধারণ করুন।</p>
+    </div>
+    <div class="feature-card">
+      <h3>Security</h3>
+      <span class="badge pending">অতিরিক্ত সেটআপ প্রয়োজন</span>
+      <p>Passkey, MFA এবং সেশন নিয়ন্ত্রণ।</p>
+    </div>
+    <div class="feature-card">
+      <h3>Account Data</h3>
+      <span class="badge ready">প্রোফাইল এক্সপোর্ট</span>
+      <p>আপনার পাওয়া প্রোফাইল তথ্য ডাউনলোড করুন।</p>
+    </div>
+  </div>
+
+  <button class="gold-button" data-open="profile">প্রোফাইল সম্পাদনা</button>
+  <button class="gold-button" data-open="security">নিরাপত্তা দেখুন</button>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="settings-section">
+  <h2 class="section-title">♙ Smart Profile Settings</h2>
+
+  <img id="coverPreview" class="profile-cover" alt="কভার ছবি">
+  <img id="avatarPreview" class="profile-avatar" alt="প্রোফাইল ছবি">
+
+  <form id="profileForm">
+    <div class="field">
+      <label for="displayName">সম্পূর্ণ নাম</label>
+      <input id="displayName" maxlength="80" autocomplete="name" required>
+    </div>
+
+    <div class="grid-two">
+      <div class="field">
+        <label for="country">দেশ</label>
+        <input id="country" maxlength="80" autocomplete="country-name">
+      </div>
+      <div class="field">
+        <label for="phoneNumber">ফোন নম্বর</label>
+        <input id="phoneNumber" type="tel" autocomplete="tel"
+          placeholder="+880...">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="bio">Bio</label>
+      <textarea id="bio" maxlength="500"
+        placeholder="নিজের সম্পর্কে লিখুন..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="profilePhoto">নতুন প্রোফাইল ছবি</label>
+      <input id="profilePhoto" type="file" accept="image/*">
+      <img id="profileFilePreview" class="file-preview" alt="নতুন প্রোফাইল ছবি">
+    </div>
+
+    <div class="field">
+      <label for="coverPhoto">নতুন কভার ছবি</label>
+      <input id="coverPhoto" type="file" accept="image/*">
+      <img id="coverFilePreview" class="file-preview" alt="নতুন কভার ছবি">
+    </div>
+
+    <button class="gold-button" type="submit">প্রোফাইল সংরক্ষণ</button>
+  </form>
+
+  <p class="description">
+    নির্বাচিত ছবি বর্তমানে প্রিভিউ হবে। স্থায়ী ছবি আপলোডের জন্য
+    অনুমোদিত Storage বা নিরাপদ মিডিয়া সার্ভিস সংযুক্ত করতে হবে।
+  </p>
+</section>
+
+<!-- ACCOUNT -->
+<section id="account" class="settings-section">
+  <h2 class="section-title">◎ Account Settings</h2>
+
+  <div class="field">
+    <label>বর্তমান ইমেইল</label>
+    <input id="currentEmail" type="email" readonly>
+  </div>
+
+  <div class="field">
+    <label for="newEmail">নতুন ইমেইল</label>
+    <input id="newEmail" type="email" autocomplete="email">
+  </div>
+
+  <button class="gold-button" id="changeEmailButton" type="button">
+    ইমেইল যাচাইকরণ পাঠান
+  </button>
+
+  <div class="feature-card">
+    <h3>ইমেইল যাচাইকরণ</h3>
+    <p id="emailVerificationStatus">যাচাই অবস্থা লোড হচ্ছে...</p>
+  </div>
+
+  <div class="field">
+    <label for="resetEmail">পাসওয়ার্ড রিসেট ইমেইল</label>
+    <input id="resetEmail" type="email">
+  </div>
+
+  <button class="gold-button" id="resetPasswordButton" type="button">
+    পাসওয়ার্ড রিসেট পাঠান
+  </button>
+
+  <div class="field">
+    <label for="rememberEmail">ইমেইল মনে রাখুন</label>
+    <input id="rememberEmail" type="checkbox">
+  </div>
+
+  <button class="gold-button secondary-button" id="logoutButton" type="button">
+    লগআউট
+  </button>
+</section>
+
+<!-- PASSWORD -->
+<section id="password" class="settings-section">
+  <h2 class="section-title">♙ Password & Authentication</h2>
+
+  <div class="field">
+    <label for="oldPassword">বর্তমান পাসওয়ার্ড</label>
+    <div class="password-row">
+      <input id="oldPassword" type="password" autocomplete="current-password">
+      <button class="gold-button" type="button"
+        data-toggle="oldPassword">Show</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="newPassword">নতুন পাসওয়ার্ড</label>
+    <div class="password-row">
+      <input id="newPassword" type="password"
+        autocomplete="new-password" minlength="8">
+      <button class="gold-button" type="button"
+        data-toggle="newPassword">Show</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="confirmPassword">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+    <div class="password-row">
+      <input id="confirmPassword" type="password"
+        autocomplete="new-password" minlength="8">
+      <button class="gold-button" type="button"
+        data-toggle="confirmPassword">Show</button>
+    </div>
+  </div>
+
+  <button class="gold-button" id="changePasswordButton" type="button">
+    পাসওয়ার্ড পরিবর্তন
+  </button>
+
+  <div class="feature-card">
+    <h3>Password Safety</h3>
+    <p>
+      আসল পাসওয়ার্ড Firebase Database বা Local Storage-এ রাখা হবে না।
+      পাসওয়ার্ড পরিবর্তনে Firebase Authentication-এর নিরাপদ
+      পুনরায় পরিচয় যাচাই ব্যবহার করা হবে।
+    </p>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy" class="settings-section">
+  <h2 class="section-title">◉ Privacy & Visibility</h2>
+
+  <div class="field">
+    <label for="profileVisibility">প্রোফাইল দৃশ্যমানতা</label>
+    <select id="profileVisibility">
+      <option value="public">Public</option>
+      <option value="friends">Friends only</option>
+      <option value="private">Private</option>
+    </select>
+  </div>
+
+  <div class="setting-item">
+    <span>প্রোফাইল ছবি</span>
+    <select id="photoVisibility">
+      <option value="public">সবাই</option>
+      <option value="friends">বন্ধুরা</option>
+      <option value="private">শুধু আমি</option>
+    </select>
+  </div>
+
+  <div class="setting-item">
+    <span>পোস্ট</span>
+    <select id="postVisibility">
+      <option value="public">সবাই</option>
+      <option value="friends">বন্ধুরা</option>
+      <option value="private">শুধু আমি</option>
+    </select>
+  </div>
+
+  <div class="setting-item">
+    <span>ফোন নম্বর</span>
+    <select id="phoneVisibility">
+      <option value="public">সবাই</option>
+      <option value="friends">বন্ধুরা</option>
+      <option value="private" selected>শুধু আমি</option>
+    </select>
+  </div>
+
+  <div class="setting-item">
+    <span>ইমেইল</span>
+    <select id="emailVisibility">
+      <option value="public">সবাই</option>
+      <option value="friends">বন্ধুরা</option>
+      <option value="private" selected>শুধু আমি</option>
+    </select>
+  </div>
+
+  <button class="gold-button" id="savePrivacyButton" type="button">
+    গোপনীয়তা সংরক্ষণ
+  </button>
+
+  <p class="description">
+    এখানে পছন্দ সংরক্ষণ হয়। বাস্তবে তথ্য গোপন রাখতে
+    Firebase Rules এবং অ্যাপের ডেটা-রিডিং কোডেও অনুমতি প্রয়োগ করতে হবে।
+  </p>
+</section>
+
+<!-- SECURITY -->
+<section id="security" class="settings-section">
+  <h2 class="section-title">♢ Advanced Security Center</h2>
+
+  <div class="feature-card">
+    <h3>Two-Factor Authentication</h3>
+    <span class="badge pending">সেটআপ প্রয়োজন</span>
+    <p>দ্বিতীয় ধাপের পরিচয় যাচাইয়ের ব্যবস্থা।</p>
+    <button class="gold-button" type="button" disabled>
+      MFA সংযোগের অপেক্ষায়
+    </button>
+  </div>
+
+  <div class="feature-card">
+    <h3>Passkey / Fingerprint / Face ID</h3>
+    <span class="badge pending">WebAuthn প্রয়োজন</span>
+    <p>
+      ডিভাইসের নিরাপদ Authentication ব্যবহার করতে হবে।
+      AYNA BOOK কোনো বায়োমেট্রিক তথ্য সংগ্রহ করবে না।
+    </p>
+    <button class="gold-button" type="button" disabled>
+      Passkey সংযোগের অপেক্ষায়
+    </button>
+  </div>
+
+  <div class="feature-card">
+    <h3>Login Alerts</h3>
+    <span class="badge pending">সার্ভার সেটআপ প্রয়োজন</span>
+    <p>নতুন ডিভাইস থেকে লগইনের সতর্কতা।</p>
+  </div>
+
+  <div class="feature-card">
+    <h3>Account Protection</h3>
+    <p>
+      শক্তিশালী পাসওয়ার্ড, ইমেইল যাচাই, নিরাপদ Rules এবং
+      পুনরায় পরিচয় যাচাই ব্যবহার করুন।
+    </p>
+  </div>
+</section>
+
+<!-- SESSIONS -->
+<section id="sessions" class="settings-section">
+  <h2 class="section-title">▣ Devices & Active Sessions</h2>
+
+  <div class="feature-card">
+    <h3>Active Sessions</h3>
+    <span class="badge pending">সার্ভার ইন্টিগ্রেশন প্রয়োজন</span>
+    <p>
+      Firebase Authentication-এর সাধারণ ক্লায়েন্ট SDK দিয়ে
+      সব ডিভাইসের পূর্ণ session তালিকা ও দূরবর্তী লগআউট পাওয়া যায় না।
+      নিরাপদ server-side session management প্রয়োজন।
+    </p>
+  </div>
+
+  <div class="feature-card">
+    <h3>Login History</h3>
+    <span class="badge pending">সার্ভার লগ প্রয়োজন</span>
+    <p>নতুন লগইন, ডিভাইস ও নিরাপত্তা ইভেন্টের রেকর্ড।</p>
+  </div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section id="notifications" class="settings-section">
+  <h2 class="section-title">♧ Notification Control</h2>
+
+  <div class="setting-item">
+    <span>সাধারণ নোটিফিকেশন</span>
+    <input id="notifyGeneral" type="checkbox" checked>
+  </div>
+
+  <div class="setting-item">
+    <span>বন্ধু ও মেসেজ</span>
+    <input id="notifyMessages" type="checkbox" checked>
+  </div>
+
+  <div class="setting-item">
+    <span>Marketplace আপডেট</span>
+    <input id="notifyMarket" type="checkbox" checked>
+  </div>
+
+  <div class="setting-item">
+    <span>নিরাপত্তা সতর্কতা</span>
+    <input id="notifySecurity" type="checkbox" checked>
+  </div>
+
+  <button class="gold-button" id="saveNotificationButton" type="button">
+    নোটিফিকেশন পছন্দ সংরক্ষণ
+  </button>
+
+  <p class="description">
+    এই পছন্দগুলো Database-এ সংরক্ষণ করা হবে। প্রকৃত Push Notification
+    পেতে Firebase Cloud Messaging এবং Service Worker সংযুক্ত করতে হবে।
+  </p>
+</section>
+
+<!-- APPEARANCE -->
+<section id="appearance" class="settings-section">
+  <h2 class="section-title">◐ Appearance & Display</h2>
+
+  <div class="field">
+    <label for="themeSelect">থিম</label>
+    <select id="themeSelect">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="auto">Auto</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="fontSize">লেখার আকার</label>
+    <select id="fontSize">
+      <option value="normal">Normal</option>
+      <option value="large">Large</option>
+      <option value="extra-large">Extra Large</option>
+    </select>
+  </div>
+
+  <div class="setting-item">
+    <span>High Contrast</span>
+    <input id="highContrast" type="checkbox">
+  </div>
+
+  <div class="setting-item">
+    <span>Eye Comfort</span>
+    <input id="eyeComfort" type="checkbox">
+  </div>
+
+  <button class="gold-button" id="saveAppearanceButton" type="button">
+    Display Settings সংরক্ষণ
+  </button>
+</section>
+
+<!-- LANGUAGE -->
+<section id="language" class="settings-section">
+  <h2 class="section-title">文 Language & Accessibility</h2>
+
+  <div class="field">
+    <label for="languageSelect">অ্যাপের ভাষা</label>
+    <select id="languageSelect">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+      <option value="hi">हिन्दी</option>
+      <option value="ur">اردو</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="zh">中文</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+
+  <div class="setting-item">
+    <span>Screen Reader Support</span>
+    <input id="screenReader" type="checkbox">
+  </div>
+
+  <div class="setting-item">
+    <span>Voice Assistance</span>
+    <input id="voiceAssist" type="checkbox">
+  </div>
+
+  <div class="setting-item">
+    <span>Captions / Subtitles</span>
+    <input id="captions" type="checkbox">
+  </div>
+
+  <button class="gold-button" id="saveLanguageButton" type="button">
+    ভাষা ও Accessibility সংরক্ষণ
+  </button>
+
+  <p class="description">
+    এখানে ভাষা পছন্দ সংরক্ষণ হয়। সম্পূর্ণ অনুবাদ, Voice Assistant
+    এবং সাবটাইটেল চালাতে সংশ্লিষ্ট মডিউল সংযুক্ত করতে হবে।
+  </p>
+</section>
+
+<!-- DATA -->
+<section id="data" class="settings-section">
+  <h2 class="section-title">▤ Data & Account Download</h2>
+
+  <div class="feature-card">
+    <h3>Download My Information</h3>
+    <p>
+      আপনার অ্যাকাউন্টের প্রোফাইল তথ্য JSON ফাইলে ডাউনলোড করুন।
+    </p>
+    <button class="gold-button" id="downloadAccountButton" type="button">
+      তথ্য ডাউনলোড
+    </button>
+  </div>
+
+  <div class="feature-card">
+    <h3>Data Protection</h3>
+    <p>
+      পাসওয়ার্ড, বায়োমেট্রিক তথ্য বা ব্যক্তিগত Authentication
+      গোপন তথ্য এই এক্সপোর্ট ফাইলে রাখা হবে না।
+    </p>
+  </div>
+</section>
+
+<!-- ACCOUNT CONTROL -->
+<section id="danger" class="settings-section">
+  <h2 class="section-title">⚠ Account Control Center</h2>
+
+  <div class="feature-card">
+    <h3>Logout</h3>
+    <p>বর্তমান ডিভাইস থেকে লগআউট করুন।</p>
+    <button class="gold-button" id="logoutButton2" type="button">
+      Logout
+    </button>
+  </div>
+
+  <div class="danger-zone">
+    <h3>সাময়িকভাবে অ্যাকাউন্ট বন্ধ</h3>
+    <p class="description">
+      অ্যাকাউন্ট সাময়িক বন্ধের জন্য সার্ভার-সাইড ব্যবস্থা,
+      পুনরায় পরিচয় যাচাই এবং পুনরুদ্ধার প্রক্রিয়া প্রয়োজন।
+    </p>
+    <button class="gold-button danger-button"
+      id="deactivateAccountButton" type="button">
+      সাময়িক বন্ধের অনুরোধ
+    </button>
+  </div>
+
+  <div class="danger-zone">
+    <h3>স্থায়ীভাবে অ্যাকাউন্ট মুছে ফেলুন</h3>
+    <p class="description">
+      এটি অপরিবর্তনীয় কাজ হতে পারে। সংশ্লিষ্ট পোস্ট, ছবি, মেসেজ,
+      Marketplace তথ্য এবং অন্যান্য ডেটা মুছে ফেলার নীতি নির্ধারণ
+      করে নিরাপদ সার্ভার ব্যবস্থা প্রয়োজন।
+    </p>
+    <button class="gold-button danger-button"
+      id="deleteAccountButton" type="button">
+      স্থায়ী মুছে ফেলার অনুরোধ
+    </button>
+  </div>
+</section>
+
+<div class="footer">
+  AYNA BOOK SMART DIGITAL CONTROL CENTER<br>
+  Account • Privacy • Security • Accessibility
+</div>
+
+</main>
+</div>
+
+<script type="module">
+import {
+  auth, authReady, database, ref, get, update
+} from "./firebase-config.js";
+
+import {
+  onAuthStateChanged,
+  updateProfile,
+  verifyBeforeUpdateEmail,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
+  sendPasswordResetEmail,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+const statusBox = $("statusMessage");
+
+let currentUser = null;
+let loadedProfile = {};
+let previewUrls = [];
+
+function say(text) {
+  statusBox.textContent = text;
+}
+
+function clean(value) {
+  return String(value ?? "").trim();
+}
+
+function requireUser() {
+  if (!currentUser) throw new Error("প্রথমে লগইন করুন।");
+  return currentUser;
+}
+
+function showSection(id) {
+  document.querySelectorAll(".settings-section")
+    .forEach(section => section.classList.toggle(
+      "active", section.id === id
+    ));
+
+  document.querySelectorAll(".nav-button")
+    .forEach(button => button.classList.toggle(
+      "active", button.dataset.section === id
+    ));
+
+  if (id) history.replaceState(null, "", "#" + id);
+}
+
+document.querySelectorAll("[data-section]").forEach(button => {
+  button.addEventListener("click", () => showSection(button.dataset.section));
+});
+
+document.querySelectorAll("[data-open]").forEach(button => {
+  button.addEventListener("click", () => showSection(button.dataset.open));
+});
+
+const initialSection = location.hash.slice(1);
+if ($(initialSection)) showSection(initialSection);
+
+$("backButton").addEventListener("click", () => {
+  location.href = "./index.html";
+});
+
+// Password show/hide
+document.querySelectorAll("[data-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = $(button.dataset.toggle);
+    const visible = input.type === "text";
+    input.type = visible ? "password" : "text";
+    button.textContent = visible ? "Show" : "Hide";
+  });
+});
+
+// Safe image preview only
+function previewFile(inputId, imageId) {
+  $(inputId).addEventListener("change", () => {
+    const file = $(inputId).files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+      say("ছবির ফাইল দিন এবং ৫ MB-এর মধ্যে রাখুন।");
+      $(inputId).value = "";
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    previewUrls.push(url);
+    $(imageId).src = url;
+  });
+}
+
+previewFile("profilePhoto", "profileFilePreview");
+previewFile("coverPhoto", "coverFilePreview");
+
+async function loadSettings(user) {
+  const snapshot = await get(ref(database, `users/${user.uid}`));
+  loadedProfile = snapshot.exists() ? snapshot.val() : {};
+
+  $("displayName").value = user.displayName || loadedProfile.displayName || "";
+  $("currentEmail").value = user.email || "";
+  $("resetEmail").value = user.email || "";
+  $("country").value = loadedProfile.country || "";
+  $("phoneNumber").value = loadedProfile.phoneNumber || "";
+  $("bio").value = loadedProfile.bio || "";
+
+  $("overviewName").textContent =
+    "নাম: " + (user.displayName || loadedProfile.displayName || "নাম দেওয়া হয়নি");
+  $("overviewEmail").textContent = "ইমেইল: " + (user.email || "নেই");
+  $("overviewUID").textContent = "Account ID: " + user.uid;
+
+  $("emailVerificationStatus").textContent =
+    user.emailVerified ? "ইমেইল যাচাই করা হয়েছে।" :
+    "ইমেইল এখনো যাচাই করা হয়নি।";
+
+  if (loadedProfile.photoURL) {
+    $("avatarPreview").src = loadedProfile.photoURL;
+  }
+  if (loadedProfile.coverURL) {
+    $("coverPreview").src = loadedProfile.coverURL;
+  }
+
+  const p = loadedProfile.privacy || {};
+  $("profileVisibility").value = p.profile || "public";
+  $("photoVisibility").value = p.photo || "public";
+  $("postVisibility").value = p.post || "public";
+  $("phoneVisibility").value = p.phone || "private";
+  $("emailVisibility").value = p.email || "private";
+
+  const n = loadedProfile.notifications || {};
+  $("notifyGeneral").checked = n.general !== false;
+  $("notifyMessages").checked = n.messages !== false;
+  $("notifyMarket").checked = n.market !== false;
+  $("notifySecurity").checked = n.security !== false;
+
+  const a = loadedProfile.appearance || {};
+  $("themeSelect").value = a.theme || "dark";
+  $("fontSize").value = a.fontSize || "normal";
+  $("highContrast").checked = !!a.highContrast;
+  $("eyeComfort").checked = !!a.eyeComfort;
+
+  const l = loadedProfile.accessibility || {};
+  $("languageSelect").value = l.language || "bn";
+  $("screenReader").checked = !!l.screenReader;
+  $("voiceAssist").checked = !!l.voiceAssist;
+  $("captions").checked = !!l.captions;
+
+  $("rememberEmail").checked =
+    localStorage.getItem("ayna_remember_email") === "yes";
+}
+
+// Profile save
+$("profileForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  try {
+    const user = requireUser();
+    const displayName = clean($("displayName").value);
+
+    if (!displayName) throw new Error("নাম লিখুন।");
+
+    await updateProfile(user, { displayName });
+
+    await update(ref(database, `users/${user.uid}`), {
+      displayName,
+      country: clean($("country").value),
+      phoneNumber: clean($("phoneNumber").value),
+      bio: clean($("bio").value),
+      updatedAt: Date.now()
+    });
+
+    say("প্রোফাইলের তথ্য সংরক্ষণ হয়েছে।");
+    await loadSettings(user);
+  } catch (error) {
+    say(error.message || "প্রোফাইল সংরক্ষণ ব্যর্থ হয়েছে।");
+  }
+});
+
+// Email change
+$("changeEmailButton").addEventListener("click", async () => {
+  try {
+    const user = requireUser();
+    const email = clean($("newEmail").value);
+
+    if (!email) throw new Error("নতুন ইমেইল লিখুন।");
+    if (email === user.email) throw new Error("এটি বর্তমান ইমেইল।");
+
+    await verifyBeforeUpdateEmail(user, email);
+    say("নতুন ইমেইলে যাচাইকরণ লিংক পাঠানো হয়েছে।");
+  } catch (error) {
+    say(error.message || "ইমেইল পরিবর্তনের অনুরোধ ব্যর্থ হয়েছে।");
+  }
+});
+
+// Password reset
+$("resetPasswordButton").addEventListener("click", async () => {
+  try {
+    const email = clean($("resetEmail").value);
+    if (!email) throw new Error("ইমেইল লিখুন।");
+
+    await sendPasswordResetEmail(auth, email);
+    say("পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।");
+  } catch (error) {
+    say(error.message || "রিসেট ইমেইল পাঠানো যায়নি।");
+  }
+});
+
+// Password change
+$("changePasswordButton").addEventListener("click", async () => {
+  try {
+    const user = requireUser();
+    const oldPassword = $("oldPassword").value;
+    const newPassword = $("newPassword").value;
+    const confirm = $("confirmPassword").value;
+
+    if (!user.email) throw new Error("ইমেইল-ভিত্তিক অ্যাকাউন্ট প্রয়োজন।");
+    if (!oldPassword || !newPassword) throw new Error("পাসওয়ার্ড লিখুন।");
+    if (newPassword.length < 8) throw new Error("কমপক্ষে ৮ অক্ষর দিন।");
+    if (newPassword !== confirm) throw new Error("পাসওয়ার্ড মিলছে না।");
+
+    const credential = EmailAuthProvider.credential(user.email, oldPassword);
+    await reauthenticateWithCredential(user, credential);
+    await updatePassword(user, newPassword);
+
+    $("oldPassword").value = "";
+    $("newPassword").value = "";
+    $("confirmPassword").value = "";
+
+    say("পাসওয়ার্ড পরিবর্তন সফল হয়েছে।");
+  } catch (error) {
+    say(error.message || "পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে।");
+  }
+});
+
+// Privacy
+$("savePrivacyButton").addEventListener("click", async () => {
+  try {
+    const user = requireUser();
+
+    await update(ref(database, `users/${user.uid}/privacy`), {
+      profile: $("profileVisibility").value,
+      photo: $("photoVisibility").value,
+      post: $("postVisibility").value,
+      phone: $("phoneVisibility").value,
+      email: $("emailVisibility").value
+    });
+
+    say("গোপনীয়তার পছন্দ সংরক্ষণ হয়েছে। Firebase Rules-এও নিয়ন্ত্রণ লাগবে।");
+  } catch (error) {
+    say(error.message || "গোপনীয়তা সংরক্ষণ ব্যর্থ হয়েছে।");
+  }
+});
+
+// Notification preferences
+$("saveNotificationButton").addEventListener("click", async () => {
+  try {
+    const user = requireUser();
+
+    await update(ref(database, `users/${user.uid}/notifications`), {
+      general: $("notifyGeneral").checked,
+      messages: $("notifyMessages").checked,
+      market: $("notifyMarket").checked,
+      security: $("notifySecurity").checked
+    });
+
+    say("নোটিফিকেশন পছন্দ সংরক্ষণ হয়েছে।");
+  } catch (error) {
+    say(error.message || "নোটিফিকেশন পছন্দ সংরক্ষণ ব্যর্থ হয়েছে।");
+  }
+});
+
+// Appearance preferences
+$("saveAppearanceButton").addEventListener("click", async () => {
+  try {
+    const user = requireUser();
+
+    const appearance = {
+      theme: $("themeSelect").value,
+      fontSize: $("fontSize").value,
+      highContrast: $("highContrast").checked,
+      eyeComfort: $("eyeComfort").checked
+    };
+
+    await update(ref(database, `users/${user.uid}/appearance`), appearance);
+    localStorage.setItem("ayna_appearance", JSON.stringify(appearance));
+
+    say("Display Settings সংরক্ষণ হয়েছে।");
+  } catch (error) {
+    say(error.message || "Display Settings সংরক্ষণ ব্যর্থ হয়েছে।");
+  }
+});
+
+// Language and accessibility
+$("saveLanguageButton").addEventListener("click", async () => {
+  try {
+    const user = requireUser();
+
+    await update(ref(database, `users/${user.uid}/accessibility`), {
+      language: $("languageSelect").value,
+      screenReader: $("screenReader").checked,
+      voiceAssist: $("voiceAssist").checked,
+      captions: $("captions").checked
+    });
+
+    say("ভাষা ও Accessibility পছন্দ সংরক্ষণ হয়েছে।");
+  } catch (error) {
+    say(error.message || "সংরক্ষণ ব্যর্থ হয়েছে।");
+  }
+});
+
+// Remember email only, never password
+$("rememberEmail").addEventListener("change", () => {
+  if ($("rememberEmail").checked && currentUser?.email) {
+    localStorage.setItem("ayna_remember_email", "yes");
+    localStorage.setItem("ayna_login_email", currentUser.email);
+  } else {
+    localStorage.removeItem("ayna_remember_email");
+    localStorage.removeItem("ayna_login_email");
+  }
+});
+
+// Account data export
+$("downloadAccountButton").addEventListener("click", async () => {
+  try {
+    const user = requireUser();
+    const snapshot = await get(ref(database, `users/${user.uid}`));
+    const profile = snapshot.exists() ? snapshot.val() : {};
+
+    const exportData = {
+      account: {
+        uid: user.uid,
+        email: user.email || null,
+        displayName: user.displayName || null,
+        emailVerified: !!user.emailVerified
+      },
+      profile,
+      exportedAt: new Date().toISOString()
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(exportData, null, 2)],
+      {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "AYNA-BOOK-account-data.json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    say("প্রোফাইল তথ্যের JSON ডাউনলোড শুরু হয়েছে।");
+  } catch (error) {
+    say(error.message || "ডাউনলোড ব্যর্থ হয়েছে।");
+  }
+});
+
+// Logout
+async function logout() {
+  try {
+    await signOut(auth);
+    location.href = "./index.html";
+  } catch (error) {
+    say(error.message || "লগআউট ব্যর্থ হয়েছে।");
+  }
+}
+
+$("logoutButton").addEventListener("click", logout);
+$("logoutButton2").addEventListener("click", logout);
+
+// Safe account action placeholders
+$("deactivateAccountButton").addEventListener("click", () => {
+  say(
+    "সাময়িক বন্ধ করার সার্ভার ব্যবস্থা এখনো যুক্ত হয়নি। " +
+    "কোনো অ্যাকাউন্ট পরিবর্তন করা হয়নি।"
+  );
+});
+
+$("deleteAccountButton").addEventListener("click", () => {
+  const confirmed = confirm(
+    "স্থায়ী মুছে ফেলার অনুরোধের বিষয়ে জানতে চান? " +
+    "এই সংস্করণে অ্যাকাউন্ট মুছে ফেলা সক্রিয় নয়।"
+  );
+
+  if (confirmed) {
+    say(
+      "স্থায়ী মুছে ফেলার সার্ভার ব্যবস্থা এখনো যুক্ত হয়নি। " +
+      "আপনার অ্যাকাউন্ট মুছে ফেলা হয়নি।"
+    );
+  }
+});
+
+// Authentication state
+try {
+  await authReady;
+
+  onAuthStateChanged(auth, async user => {
+    currentUser = user;
+
+    if (!user) {
+      $("connectionLight").classList.remove("online");
+      say("লগইন করা নেই। মূল পেজে ফিরে গিয়ে লগইন করুন।");
+      return;
+    }
+
+    try {
+      await loadSettings(user);
+      $("connectionLight").classList.add("online");
+      say("AYNA BOOK Settings সংযুক্ত হয়েছে।");
+    } catch (error) {
+      say(error.message || "সেটিংস লোড করা যায়নি।");
+    }
+  });
+} catch (error) {
+  say(error.message || "Firebase সংযোগ ব্যর্থ হয়েছে।");
+}
+</script>
+
+</body>
+</html>
