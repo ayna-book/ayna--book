@@ -1,3 +1,4 @@
+```javascript
 /* =========================================================
    AYNA BOOK — PRODUCTION FIREBASE + AI CORE
    File: app.js | Project: ayna-book (asia-southeast1)
@@ -76,28 +77,53 @@ const formatMoney = n => Number.isFinite(Number(n)) ? `৳${Number(n).toLocaleSt
 
 /* -------------------- REAL GEMINI AI + SMART LOCAL ASSISTANT -------------------- */
 
+function getSavedAiKey() {
+  try { return localStorage.getItem("aynabook_gemini_key") || ""; } catch { return ""; }
+}
+function getSavedAiModel() {
+  try { return localStorage.getItem("aynabook_gemini_model") || "gemini-2.0-flash"; } catch { return "gemini-2.0-flash"; }
+}
+function updateAiBadge(statusText, cls) {
+  const b = $("geminiConnBadge");
+  if (!b) return;
+  b.textContent = statusText;
+  b.className = `status-pill ${cls}`;
+}
+
 async function askAI(promptText, targetElId) {
   const out = targetElId ? $(targetElId) : null;
-  const apiKey = (() => { try { return localStorage.getItem("aynabook_gemini_key") || ""; } catch { return ""; } })();
+  const apiKey = getSavedAiKey();
+  const model = getSavedAiModel();
 
   if (out) { out.hidden = false; out.textContent = "AI বিশ্লেষণ করছে…"; }
   if (apiKey) {
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ contents: [{ parts: [{ text: `বাংলায় সংক্ষিপ্ত ও নির্ভুল উত্তর দাও: ${promptText}` }] }] })
       });
       const json = await res.json();
+      if (json?.error?.message) {
+        const errMsg = `Gemini API ত্রুটি: ${json.error.message}`;
+        updateAiBadge("ত্রুটি", "st-api");
+        if (out) out.textContent = errMsg; else toast(errMsg, 4500);
+        return errMsg;
+      }
       const reply = json?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (reply) {
+        updateAiBadge("লাইভ সংযুক্ত", "st-live");
         if (out) out.textContent = reply;
         else toast(reply.slice(0, 140), 5000);
         return reply;
       }
-    } catch {}
+    } catch {
+      const netMsg = "ইন্টারনেট সংযোগ বা API Key যাচাই করুন।";
+      if (out) out.textContent = netMsg; else toast(netMsg, 4000);
+      return netMsg;
+    }
   }
-  const msg = "লাইভ AI উত্তরের জন্য Profile → AI সেটিংস থেকে আপনার Google AI Studio Gemini API Key সংরক্ষণ করুন।";
+  const msg = "লাইভ AI উত্তরের জন্য Profile → Gemini Live AI থেকে আপনার Google AI Studio API Key সংরক্ষণ করুন।";
   if (out) out.textContent = msg;
   else toast(msg, 4500);
   return msg;
@@ -105,12 +131,45 @@ async function askAI(promptText, targetElId) {
 
 on("saveAiKeyBtn", "click", () => {
   const key = val("geminiApiKeyInput");
+  const model = $("geminiModelSelect")?.value || "gemini-2.0-flash";
   try {
-    if (key) { localStorage.setItem("aynabook_gemini_key", key); toast("Gemini AI API Key সংরক্ষিত হয়েছে।"); }
-    else { localStorage.removeItem("aynabook_gemini_key"); toast("API Key মুছে ফেলা হয়েছে।"); }
+    localStorage.setItem("aynabook_gemini_model", model);
+    if (key) {
+      localStorage.setItem("aynabook_gemini_key", key);
+      updateAiBadge("কী সংরক্ষিত", "st-future");
+      toast("Gemini AI API Key ও মডেল সংরক্ষিত হয়েছে।");
+    } else {
+      localStorage.removeItem("aynabook_gemini_key");
+      updateAiBadge("সংযুক্ত নয়", "st-api");
+      toast("API Key মুছে ফেলা হয়েছে।");
+    }
   } catch {}
 });
-try { const k = localStorage.getItem("aynabook_gemini_key"); if (k && $("geminiApiKeyInput")) $("geminiApiKeyInput").value = k; } catch {}
+
+on("testAiKeyBtn", "click", () => {
+  if (!getSavedAiKey() && val("geminiApiKeyInput")) {
+    try { localStorage.setItem("aynabook_gemini_key", val("geminiApiKeyInput")); } catch {}
+  }
+  askAI("এক বাক্যে বলো: AYNA BOOK Gemini Live AI সংযোগ সফল হয়েছে।", "geminiTestOutput");
+});
+
+on("clearAiKeyBtn", "click", () => {
+  try { localStorage.removeItem("aynabook_gemini_key"); } catch {}
+  if ($("geminiApiKeyInput")) $("geminiApiKeyInput").value = "";
+  if ($("geminiTestOutput")) { $("geminiTestOutput").hidden = true; $("geminiTestOutput").textContent = ""; }
+  updateAiBadge("সংযুক্ত নয়", "st-api");
+  toast("API Key মুছে ফেলা হয়েছে।");
+});
+
+try {
+  const k = getSavedAiKey();
+  const m = getSavedAiModel();
+  if ($("geminiModelSelect")) $("geminiModelSelect").value = m;
+  if (k && $("geminiApiKeyInput")) {
+    $("geminiApiKeyInput").value = k;
+    updateAiBadge("কী সংরক্ষিত", "st-future");
+  }
+} catch {}
 
 on("quickAiBtn", "click", () => { const q = val("quickAiPrompt"); if (q) askAI(q, "quickAiOutput"); });
 on("aiImprovePostBtn", "click", async () => {
@@ -580,3 +639,4 @@ onAuthStateChanged(auth, user => {
     subscribeFeed(); fetchWeather(23.81, 90.41); showPage("home");
   } else { stopStream(); stopAllListeners(); setOnline(false); }
 });
+```
