@@ -4,1096 +4,390 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#060912">
-  <title>AYNA BOOK PRO — স্মার্ট ডিজিটাল কমান্ড ও সোশ্যাল প্ল্যাটফর্ম</title>
-  <style>
-    :root {
-      --bg: #050811;
-      --bg-grad: radial-gradient(circle at top right, rgba(245,197,66,0.09), transparent 42%),
-                 radial-gradient(circle at bottom left, rgba(0,229,255,0.06), transparent 40%);
-      --surface: rgba(16, 22, 38, 0.92);
-      --surface-2: rgba(24, 33, 56, 0.95);
-      --border: rgba(245, 197, 66, 0.28);
-      --gold: #f5c542;
-      --gold-2: #d49b1a;
-      --text: #f3f6ff;
-      --muted: #98a4c2;
-      --radar-green: #00f59b;
-      --radar-cyan: #24e6ff;
-      --radar-amber: #ffb300;
-      --danger: #ff4d5a;
-      --up: #ff6b6b;
-      --down: #00e676;
-      --shadow: 0 10px 30px rgba(0,0,0,0.45);
-    }
-
-    body.high-contrast {
-      --bg: #000000;
-      --bg-grad: none;
-      --surface: #0a0a0a;
-      --surface-2: #141414;
-      --border: #ffd700;
-      --text: #ffffff;
-      --muted: #d8d8d8;
-    }
-
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0;
-      background-color: var(--bg);
-      background-image: var(--bg-grad);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-    body { padding-top: 60px; padding-bottom: 82px; }
-
-    /* Topbar */
-    .topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 58px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px;
-      background: rgba(5, 8, 17, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      z-index: 40;
-    }
-    .brand {
-      color: var(--gold); text-decoration: none;
-      font-weight: 900; letter-spacing: 0.08em; font-size: 1.08rem;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .brand-badge {
-      font-size: 0.65rem; padding: 2px 6px; border-radius: 6px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #0b0e18; font-weight: 800; letter-spacing: 0.04em;
-    }
-    .topbar-right { display: flex; align-items: center; gap: 10px; }
-    .clock-pill {
-      font-size: 0.74rem; color: var(--radar-cyan);
-      padding: 3px 8px; border-radius: 999px;
-      border: 1px solid rgba(36, 230, 255, 0.35);
-      background: rgba(36, 230, 255, 0.08);
-      font-variant-numeric: tabular-nums;
-    }
-    .connection-light {
-      width: 11px; height: 11px; border-radius: 50%;
-      background: #00f56a; box-shadow: 0 0 10px #00f56a;
-    }
-    .plain-button {
-      background: transparent; color: var(--text);
-      border: none; font-size: 1.35rem; cursor: pointer; padding: 6px;
-    }
-
-    /* Side Menu */
-    .side-menu {
-      position: fixed; top: 0; left: -280px; width: 270px; height: 100%;
-      background: #0c1222; border-right: 1px solid var(--border);
-      z-index: 60; padding: 14px; display: flex; flex-direction: column;
-      gap: 6px; transition: left 0.22s ease; overflow-y: auto;
-      box-shadow: var(--shadow);
-    }
-    .side-menu.open { left: 0; }
-    .side-menu-head {
-      display: flex; align-items: center; justify-content: space-between;
-      color: var(--gold); margin-bottom: 8px; padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .side-menu button:not(.plain-button) {
-      text-align: left; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid transparent; background: var(--surface-2);
-      color: var(--text); font-size: 0.94rem; cursor: pointer;
-    }
-    .side-menu button.active {
-      border-color: var(--gold); color: var(--gold);
-      background: rgba(245,197,66,0.1);
-    }
-    .menu-scrim {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50;
-    }
-
-    /* Main Layout */
-    .main-content { max-width: 820px; margin: 0 auto; padding: 12px; }
-    .panel, .post-card, .hero-strip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-    .hero-strip {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap;
-      background: linear-gradient(135deg, rgba(245,197,66,0.12), rgba(16,22,38,0.95));
-    }
-    h1 { font-size: 1.26rem; margin: 4px 0 12px; color: var(--gold); }
-    h2 { font-size: 1.02rem; margin: 0 0 10px; color: var(--gold); }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 8px 0 4px; }
-    input, textarea, select {
-      width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 0.95rem; outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--gold); }
-
-    .gold-button {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #0b0e18; font-weight: 800; border: none; border-radius: 10px;
-      padding: 9px 14px; cursor: pointer; margin-top: 8px;
-    }
-    .gold-button.small-button { padding: 6px 10px; font-size: 0.83rem; margin-top: 0; }
-    .outline-btn {
-      background: rgba(255,255,255,0.04); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 12px; font-size: 0.84rem; cursor: pointer;
-    }
-    .outline-btn.active {
-      border-color: var(--radar-cyan); color: var(--radar-cyan);
-      background: rgba(36,230,255,0.12);
-    }
-    .action-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-    .action-row input[type="text"] { flex: 1; min-width: 150px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 560px) {
-      .grid-2, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 380px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-    .muted { color: var(--muted); font-size: 0.84rem; }
-
-    /* Quick Command Tiles */
-    .quick-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px; margin-bottom: 12px;
-    }
-    @media (max-width: 480px) { .quick-grid { grid-template-columns: repeat(2, 1fr); } }
-    .quick-tile {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 8px; text-align: center;
-      cursor: pointer; transition: transform 0.15s, border-color 0.15s;
-    }
-    .quick-tile:hover { transform: translateY(-2px); border-color: var(--gold); }
-    .quick-tile strong { display: block; color: var(--gold); font-size: 0.9rem; margin-top: 2px; }
-    .quick-tile small { color: var(--muted); font-size: 0.74rem; }
-
-    /* Radar Canvas & HUD */
-    .radar-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-    }
-    #radarCanvas {
-      width: 100%; max-width: 360px; aspect-ratio: 1 / 1;
-      border-radius: 50%; background: #030907;
-      border: 2px solid var(--radar-green);
-      box-shadow: 0 0 28px rgba(0, 245, 155, 0.2), inset 0 0 36px rgba(0, 245, 155, 0.12);
-    }
-    .sim-banner {
-      width: 100%; font-size: 0.78rem; padding: 6px 10px; border-radius: 10px;
-      border: 1px dashed rgba(255, 179, 0, 0.55);
-      background: rgba(255, 179, 0, 0.08); color: #ffd470;
-      text-align: center;
-    }
-    .metric-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; text-align: center;
-    }
-    .metric-box small { display: block; color: var(--muted); font-size: 0.75rem; }
-    .metric-box strong {
-      display: block; color: var(--gold); font-size: 1.02rem;
-      font-variant-numeric: tabular-nums; margin-top: 2px;
-    }
-
-    /* Digital Compass */
-    .compass-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0;
-    }
-    .compass-dial {
-      position: relative; width: 220px; height: 220px; border-radius: 50%;
-      background: radial-gradient(circle at center, #141c33 0%, #070a14 75%);
-      border: 2px solid var(--gold);
-      box-shadow: 0 0 24px rgba(245,197,66,0.18), inset 0 0 24px rgba(0,0,0,0.6);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .compass-label {
-      position: absolute; font-weight: 800; font-size: 0.9rem; color: var(--muted);
-    }
-    .compass-n { top: 8px; color: var(--danger); }
-    .compass-s { bottom: 8px; }
-    .compass-e { right: 12px; }
-    .compass-w { left: 12px; }
-    .compass-needle {
-      position: absolute; width: 6px; height: 150px;
-      transition: transform 0.16s ease-out;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    }
-    .needle-north {
-      width: 0; height: 0;
-      border-left: 9px solid transparent; border-right: 9px solid transparent;
-      border-bottom: 70px solid var(--danger);
-    }
-    .needle-south {
-      width: 0; height: 0;
-      border-left: 9px solid transparent; border-right: 9px solid transparent;
-      border-top: 70px solid #d0d7ec;
-    }
-    .compass-hub {
-      position: absolute; width: 16px; height: 16px; border-radius: 50%;
-      background: var(--gold); border: 2px solid #0b0e18; z-index: 2;
-    }
-    .heading-readout {
-      font-size: 1.5rem; font-weight: 900; color: var(--gold);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Posts, Chat, Cards, Tables */
-    .post-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .post-text { white-space: pre-wrap; margin-bottom: 8px; }
-    .post-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .post-actions button {
-      background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 10px; cursor: pointer;
-    }
-    .post-comment {
-      background: var(--surface-2); padding: 6px 10px; border-radius: 8px;
-      margin: 6px 0 0; font-size: 0.9rem;
-    }
-    .chat-messages {
-      max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-    }
-    .chat-message {
-      background: var(--surface-2); padding: 8px 12px; border-radius: 10px; max-width: 88%;
-    }
-    .chat-message.own { align-self: flex-end; border: 1px solid var(--gold); }
-    .chat-message p { margin: 2px 0; }
-    .item-card {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; margin-top: 8px; flex-wrap: wrap;
-    }
-    .price-tag { color: var(--gold); font-weight: 800; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
-    .badge-up { background: rgba(255,107,107,0.16); color: var(--up); }
-    .badge-down { background: rgba(0,230,118,0.16); color: var(--down); }
-    .badge-flat { background: rgba(154,164,191,0.18); color: var(--muted); }
-    .badge-cyan { background: rgba(36,230,255,0.15); color: var(--radar-cyan); }
-    .badge-green { background: rgba(0,245,155,0.15); color: var(--radar-green); }
-    .badge-amber { background: rgba(255,179,0,0.18); color: var(--radar-amber); }
-
-    .table-wrap { overflow-x: auto; }
-    .price-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    .price-table th, .price-table td {
-      text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .price-table th { color: var(--gold); }
-
-    /* Media Player */
-    .tv-box {
-      width: 100%; min-height: 165px; border-radius: 12px;
-      background: radial-gradient(circle at center, #182342 0%, #070b14 100%);
-      border: 1px solid var(--border); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 8px; text-align: center;
-      padding: 12px; margin: 8px 0;
-    }
-    .eq-bars { display: flex; gap: 4px; height: 22px; align-items: flex-end; }
-    .eq-bars span { width: 5px; background: var(--gold); border-radius: 3px; animation: eq 0.85s ease-in-out infinite; }
-    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
-    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
-    .eq-bars span:nth-child(4) { animation-delay: 0.1s; }
-    .eq-bars.paused span { animation: none; height: 5px !important; opacity: 0.4; }
-    @keyframes eq { 0%,100%{height:6px;} 50%{height:22px;} }
-    video, audio { width: 100%; border-radius: 10px; margin-top: 6px; }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 68px;
-      background: rgba(5, 8, 17, 0.97); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(7, 1fr); z-index: 40;
-      backdrop-filter: blur(10px);
-    }
-    .nav-button {
-      background: transparent; color: var(--muted); border: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; font-size: 0.68rem; cursor: pointer; padding: 4px 1px;
-    }
-    .nav-button span { font-size: 1.05rem; }
-    .nav-button.active { color: var(--gold); }
-
-    .toast {
-      position: fixed; left: 50%; bottom: 84px;
-      transform: translateX(-50%) translateY(20px);
-      background: #141d35; color: var(--text); border: 1px solid var(--gold);
-      border-radius: 10px; padding: 10px 16px; font-size: 0.88rem;
-      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 100; max-width: 90vw;
-      text-align: center;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  </style>
+  <meta name="theme-color" content="#0b2545">
+  <title>AYNA BOOK — Global Digital Platform</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <button class="plain-button" id="menuToggle" aria-label="মেনু">☰</button>
-    <a class="brand" href="#" data-go="home">AYNA BOOK <span class="brand-badge">PRO</span></a>
+    <button class="icon-btn" id="menuToggle" aria-label="মেনু">☰</button>
+    <a class="brand" href="#" data-go="home">AYNA BOOK</a>
     <div class="topbar-right">
-      <span class="clock-pill" id="liveClock">00:00:00</span>
-      <span class="connection-light" id="connectionLight" title="সিস্টেম সক্রিয়"></span>
+      <span id="connLabel" style="font-size:0.75rem;">অফলাইন</span>
+      <span class="status-dot" id="connDot" aria-label="সংযোগের অবস্থা"></span>
     </div>
   </header>
 
   <aside class="side-menu" id="sideMenu" aria-hidden="true">
-    <div class="side-menu-head">
-      <strong>AYNA BOOK PRO</strong>
-      <button id="closeMenu" class="plain-button" aria-label="বন্ধ করুন">✕</button>
+    <div class="side-head">
+      <strong>AYNA BOOK</strong>
+      <button class="icon-btn" id="closeMenu" style="color:#0b2545;" aria-label="বন্ধ করুন">✕</button>
     </div>
-    <button data-go="home" class="active">🏠 হোম ও কমান্ড ড্যাশবোর্ড</button>
-    <button data-go="radar">📡 রাডার ও বিমান চলাচল</button>
-    <button data-go="weather">🌦 আবহাওয়া রাডার</button>
-    <button data-go="gps">🧭 জিপিএস ও কম্পাস</button>
-    <button data-go="radioTv">📺 রেডিও ও টেলিভিশন</button>
-    <button data-go="marketplace">🛒 মার্কেটপ্লেস</button>
-    <button data-go="prices">৳ দৈনিক মূল্য তালিকা</button>
-    <button data-go="chat">💬 গ্লোবাল চ্যাট</button>
-    <button data-go="profile">👤 প্রোফাইল</button>
-    <button data-go="settings">⚙ সেটিংস</button>
+    <button class="nav-link active" data-go="home">1. Home (হোম)</button>
+    <button class="nav-link" data-go="discover">2. Discover (খুঁজুন)</button>
+    <button class="nav-link" data-go="media">3. Media (রেডিও/টিভি)</button>
+    <button class="nav-link" data-go="messenger">4. Messenger (চ্যাট)</button>
+    <button class="nav-link" data-go="marketplace">5. Marketplace (পণ্য ও মূল্য)</button>
+    <button class="nav-link" data-go="smartworld">6. Smart World (GPS/আবহাওয়া/বিমান)</button>
+    <button class="nav-link" data-go="knowledge">7. Knowledge (জ্ঞান ও শিক্ষা)</button>
+    <button class="nav-link" data-go="profile">8. Profile & Settings (প্রোফাইল ও নিরাপত্তা)</button>
+    <button class="btn-danger" id="sideLogoutBtn" style="margin-top:auto;">লগআউট</button>
   </aside>
   <div class="menu-scrim" id="menuScrim" hidden></div>
 
-  <main class="main-content">
-    <section class="hero-strip">
-      <div>
-        <strong id="greetingUser">স্বাগতম, AYNA ব্যবহারকারী</strong>
-        <div class="muted">সব মডিউল এক ফাইলে সচল • লোকাল সেভ সক্রিয়</div>
+  <main class="main">
+    <!-- AUTHENTICATION AREA -->
+    <section id="authArea" class="card-white">
+      <h1>AYNA BOOK-এ স্বাগতম</h1>
+      <p class="muted">নিরাপত্তা নীতি: আপনার আসল পাসওয়ার্ড কখনো Firebase Database বা Local Storage-এ সংরক্ষণ করা হয় না।</p>
+      <div class="row">
+        <button type="button" class="btn" id="tabLoginBtn">লগইন</button>
+        <button type="button" class="btn-outline" id="tabRegisterBtn">নতুন অ্যাকাউন্ট</button>
       </div>
-      <span class="badge badge-green">সিস্টেম সচল</span>
-    </section>
 
-    <div class="quick-grid">
-      <div class="quick-tile" data-go="radar">📡<strong>রাডার সেন্টার</strong><small>বেসামরিক / ট্যাকটিক্যাল</small></div>
-      <div class="quick-tile" data-go="weather">🌦<strong>আবহাওয়া</strong><small id="tileTemp">তাপমাত্রা লোড…</small></div>
-      <div class="quick-tile" data-go="gps">🧭<strong>GPS ও কম্পাস</strong><small id="tileHeading">0° উত্তর</small></div>
-      <div class="quick-tile" data-go="prices">৳<strong>দৈনিক বাজার দর</strong><small id="tilePriceCount">৫ পণ্য</small></div>
-    </div>
-
-    <!-- HOME FEED -->
-    <section class="page" data-page="home">
-      <h1>হোম ফিড</h1>
-      <form id="postForm" class="panel">
-        <label for="postText">নতুন পোস্ট লিখুন</label>
-        <textarea id="postText" rows="3" placeholder="আজ কী শেয়ার করতে চান?"></textarea>
-        <button class="gold-button" type="submit">পোস্ট প্রকাশ করুন</button>
+      <form id="loginForm">
+        <h2>লগইন</h2>
+        <label for="loginEmail">ইমেইল</label>
+        <input id="loginEmail" type="email" autocomplete="email" required>
+        <label for="loginPassword">পাসওয়ার্ড</label>
+        <div class="pw-wrap">
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+          <button type="button" class="btn-outline btn-sm" data-pw-toggle="loginPassword">দেখুন</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:500;">
+          <input id="rememberEmail" type="checkbox" style="width:auto;"> শুধু ইমেইল মনে রাখুন (পাসওয়ার্ড নয়)
+        </label>
+        <div class="row">
+          <button type="submit" class="btn">লগইন করুন</button>
+          <button type="button" class="btn-outline" id="resetPwBtn">পাসওয়ার্ড রিসেট ইমেইল</button>
+        </div>
+        <p class="muted" id="loginMsg" role="status"></p>
       </form>
-      <div id="postFeed"></div>
+
+      <form id="registerForm" hidden>
+        <h2>রেজিস্ট্রেশন</h2>
+        <label for="regName">পূর্ণ নাম</label>
+        <input id="regName" type="text" autocomplete="name" required>
+        <label for="regEmail">ইমেইল</label>
+        <input id="regEmail" type="email" autocomplete="email" required>
+        <label for="regPassword">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+        <div class="pw-wrap">
+          <input id="regPassword" type="password" minlength="6" autocomplete="new-password" required>
+          <button type="button" class="btn-outline btn-sm" data-pw-toggle="regPassword">দেখুন</button>
+        </div>
+        <label for="regConfirm">পাসওয়ার্ড নিশ্চিত করুন</label>
+        <div class="pw-wrap">
+          <input id="regConfirm" type="password" minlength="6" autocomplete="new-password" required>
+          <button type="button" class="btn-outline btn-sm" data-pw-toggle="regConfirm">দেখুন</button>
+        </div>
+        <button type="submit" class="btn" style="margin-top:10px;">অ্যাকাউন্ট তৈরি করুন</button>
+        <p class="muted" id="regMsg" role="status"></p>
+      </form>
     </section>
 
-    <!-- RADAR & AVIATION CENTER -->
-    <section class="page" data-page="radar" hidden>
-      <h1>রাডার ও বিমান চলাচল কমান্ড</h1>
-      <div class="panel">
-        <div class="sim-banner">
-          সতর্কতা: এটি ডেমো/সিমুলেশন রাডার প্রদর্শনী (আসল সামরিক রাডার বা লাইভ ADS-B ডেটা নয়)।
-        </div>
-        <div class="action-row" style="justify-content:center;margin-bottom:10px;">
-          <button type="button" class="outline-btn active" data-radar-mode="civil">✈ বেসামরিক বিমান</button>
-          <button type="button" class="outline-btn" data-radar-mode="tactical">🛡 ট্যাকটিক্যাল (ডেমো)</button>
-          <button type="button" class="outline-btn" data-radar-mode="weather">🌦 আবহাওয়া রাডার</button>
-        </div>
-        <div class="radar-wrap">
-          <canvas id="radarCanvas" width="380" height="380"></canvas>
-          <div class="action-row">
-            <button type="button" class="outline-btn" data-radar-range="50">৫০ কিমি</button>
-            <button type="button" class="outline-btn active" data-radar-range="150">১৫০ কিমি</button>
-            <button type="button" class="outline-btn" data-radar-range="300">৩০০ কিমি</button>
-            <button type="button" class="gold-button small-button" id="toggleRadarSweep">বিরতি</button>
+    <!-- AUTHENTICATED 8-PAGE APP -->
+    <div id="appShell" hidden>
+      <!-- PAGE 1: HOME -->
+      <section class="page" data-page="home">
+        <h1>হোম</h1>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-top:0;">
+            <span>স্বাগতম, <strong id="topUserName">ব্যবহারকারী</strong></span>
+            <span class="muted" id="homeWeatherSummary">আবহাওয়া: লোড হচ্ছে…</span>
           </div>
         </div>
-      </div>
-
-      <div class="panel">
-        <h2>শনাক্তকৃত ট্র্যাক তালিকা (সিমুলেশন)</h2>
-        <div class="table-wrap">
-          <table class="price-table">
-            <thead>
-              <tr><th>কলসাইন</th><th>ধরন</th><th>উচ্চতা / তথ্য</th><th>গতি</th><th>কোণ</th></tr>
-            </thead>
-            <tbody id="radarTrackBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- WEATHER RADAR -->
-    <section class="page" data-page="weather" hidden>
-      <h1>আবহাওয়া ও বায়ুপ্রবাহ</h1>
-      <div class="panel">
-        <div class="action-row" style="justify-content:space-between;margin-top:0;">
-          <strong id="weatherLocationLabel">অবস্থান: অপেক্ষা করছে…</strong>
-          <button type="button" class="gold-button small-button" id="refreshWeatherBtn">লাইভ আবহাওয়া আপডেট</button>
-        </div>
-        <div class="grid-4" style="margin-top:12px;">
-          <div class="metric-box"><small>তাপমাত্রা</small><strong id="wTemp">--°C</strong></div>
-          <div class="metric-box"><small>আর্দ্রতা</small><strong id="wHumidity">--%</strong></div>
-          <div class="metric-box"><small>বাতাসের গতি</small><strong id="wWind">-- কিমি/ঘ</strong></div>
-          <div class="metric-box"><small>অবস্থা</small><strong id="wDesc">অজানা</strong></div>
-        </div>
-        <p class="muted" id="weatherNote" style="margin-top:10px;">GPS চালু থাকলে Open-Meteo থেকে সরাসরি লাইভ আবহাওয়া আনা হবে; ইন্টারনেট না থাকলে ডেমো তথ্য দেখানো হবে।</p>
-      </div>
-      <div class="panel">
-        <h2>আবহাওয়া রাডার শর্টকাট</h2>
-        <p class="muted">বৃষ্টিপাতের সুইপ অ্যানিমেশন দেখতে রাডার সেন্টারের “আবহাওয়া রাডার” মোডে যান।</p>
-        <button type="button" class="gold-button small-button" id="openWeatherRadarBtn">আবহাওয়া রাডার খুলুন</button>
-      </div>
-    </section>
-
-    <!-- GPS & DIGITAL COMPASS -->
-    <section class="page" data-page="gps" hidden>
-      <h1>লাইভ জিপিএস ও ডিজিটাল কম্পাস</h1>
-      <div class="panel">
-        <div class="compass-wrap">
-          <div class="compass-dial">
-            <span class="compass-label compass-n">উ (N)</span>
-            <span class="compass-label compass-s">দ (S)</span>
-            <span class="compass-label compass-e">পূ (E)</span>
-            <span class="compass-label compass-w">প (W)</span>
-            <div class="compass-needle" id="compassNeedle">
-              <div class="needle-north"></div>
-              <div class="needle-south"></div>
-            </div>
-            <div class="compass-hub"></div>
+        <form id="postForm" class="card">
+          <label for="postText">নতুন পোস্ট</label>
+          <textarea id="postText" rows="3" maxlength="5000" placeholder="বাস্তব তথ্য বা আপডেট লিখুন…"></textarea>
+          <div class="row">
+            <button type="submit" class="btn">পোস্ট প্রকাশ</button>
+            <button type="button" class="btn-secondary" id="pickMediaBtn">ছবি/অডিও/ভিডিও</button>
           </div>
-          <div class="heading-readout" id="headingReadout">0° উত্তর</div>
-          <div class="action-row">
-            <button type="button" class="gold-button small-button" id="enableCompassBtn">সেন্সর কম্পাস চালু</button>
-            <button type="button" class="outline-btn" id="getGpsBtn">GPS অবস্থান নিন</button>
-          </div>
-          <div style="width:100%;max-width:300px;">
-            <label for="manualHeading">ম্যানুয়াল কম্পাস পরীক্ষা (সেন্সর না থাকলে)</label>
-            <input id="manualHeading" type="range" min="0" max="359" value="0">
+          <input id="postMediaInput" type="file" accept="image/*,video/*,audio/*" hidden>
+          <progress id="uploadProgress" max="100" value="0" style="width:100%;margin-top:8px;" hidden></progress>
+        </form>
+        <div id="postFeed"><p class="muted">ফিড লোড হচ্ছে…</p></div>
+      </section>
+
+      <!-- PAGE 2: DISCOVER -->
+      <section class="page" data-page="discover" hidden>
+        <h1>ডিসকভার (সার্চ)</h1>
+        <div class="card">
+          <div class="row" style="margin-top:0;">
+            <input id="globalSearchInput" type="search" placeholder="মানুষ, পোস্ট বা পণ্য খুঁজুন…">
+            <button type="button" class="btn" id="globalSearchBtn">খুঁজুন</button>
           </div>
         </div>
-      </div>
+        <div id="discoverResults" class="card-white"><p class="muted">অনুসন্ধান করতে উপরে নাম বা শব্দ লিখুন।</p></div>
+      </section>
 
-      <div class="panel">
-        <h2>জিপিএস টেলিমেট্রি</h2>
-        <div class="grid-2">
-          <div class="metric-box"><small>অক্ষাংশ (Latitude)</small><strong id="gpsLat">--</strong></div>
-          <div class="metric-box"><small>দ্রাঘিমাংশ (Longitude)</small><strong id="gpsLng">--</strong></div>
-          <div class="metric-box"><small>উচ্চতা (Altitude)</small><strong id="gpsAlt">--</strong></div>
-          <div class="metric-box"><small>নির্ভুলতা (Accuracy)</small><strong id="gpsAcc">--</strong></div>
-        </div>
-        <p class="muted" id="gpsStatus" style="margin-top:8px;">অবস্থান জানতে “GPS অবস্থান নিন” বোতামে চাপ দিন।</p>
-      </div>
-    </section>
-
-    <!-- RADIO & TV -->
-    <section class="page" data-page="radioTv" hidden>
-      <h1>রেডিও ও টেলিভিশন</h1>
-      <div class="panel">
-        <strong id="nowPlayingTitle">একটি চ্যানেল নির্বাচন করুন</strong>
-        <div class="tv-box">
-          <div id="playerIcon" style="font-size:2rem;">📺</div>
-          <div id="playerLabel" class="muted">চ্যানেল চালু করুন বা নিজের https:// স্ট্রিম URL যোগ করুন</div>
-          <div class="eq-bars paused" id="eqBars"><span></span><span></span><span></span><span></span></div>
+      <!-- PAGE 3: MEDIA (RADIO & TV WITH SERIAL + M3U + HLS) -->
+      <section class="page" data-page="media" hidden>
+        <h1>মিডিয়া — রেডিও ও টেলিভিশন</h1>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-top:0;">
+            <strong id="nowPlayingLabel">একটি চ্যানেল চালু করুন</strong>
+            <button type="button" class="btn-danger btn-sm" id="stopMediaBtn">বন্ধ</button>
+          </div>
+          <div class="row">
+            <input id="jumpSerialInput" type="number" min="1" placeholder="সিরিয়াল নম্বর (যেমন: 1)">
+            <button type="button" class="btn btn-sm" id="jumpSerialBtn">নম্বরে চালান</button>
+          </div>
           <video id="tvPlayer" controls playsinline hidden></video>
           <audio id="radioPlayer" controls hidden></audio>
+          <p class="muted" id="mediaStatus">আসল `.m3u8`, `.mp4`, `.mp3` বা `.aac` লাইভ স্ট্রিম URL যুক্ত করুন।</p>
         </div>
-        <button type="button" class="gold-button small-button" id="stopStreamBtn">স্ট্রিম বন্ধ করুন</button>
-      </div>
 
-      <form id="channelForm" class="panel">
-        <h2>নতুন চ্যানেল যোগ করুন</h2>
-        <div class="grid-2">
-          <div>
-            <label for="channelName">চ্যানেলের নাম</label>
-            <input id="channelName" type="text" placeholder="যেমন: বাংলা এফএম" required>
+        <form id="channelForm" class="card">
+          <h2>সিরিয়ালসহ নতুন চ্যানেল যোগ করুন</h2>
+          <div class="grid-3">
+            <div><label for="chSerial">সিরিয়াল নং</label><input id="chSerial" type="number" min="1" placeholder="স্বয়ংক্রিয়"></div>
+            <div><label for="chName">চ্যানেলের নাম</label><input id="chName" type="text" required></div>
+            <div>
+              <label for="chType">ধরন</label>
+              <select id="chType">
+                <option value="tv">টেলিভিশন</option>
+                <option value="radio">রেডিও</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label for="channelType">ধরন</label>
-            <select id="channelType">
-              <option value="radio">রেডিও</option>
-              <option value="tv">টেলিভিশন</option>
-            </select>
+          <label for="chUrl">লাইভ স্ট্রিম URL (https://...)</label>
+          <input id="chUrl" type="url" placeholder="https://..." required>
+          <div class="row">
+            <button type="submit" class="btn">সংরক্ষণ</button>
+            <button type="button" class="btn-outline" id="importM3uBtn">M3U প্লেলিস্ট ইম্পোর্ট</button>
+            <input id="m3uInput" type="file" accept=".m3u,.m3u8,.txt" hidden>
           </div>
+        </form>
+        <div class="card">
+          <h2>সংরক্ষিত চ্যানেল তালিকা</h2>
+          <div id="channelList"><p class="muted">চ্যানেল লোড হচ্ছে…</p></div>
         </div>
-        <label for="channelUrl">লাইভ স্ট্রিম URL (ঐচ্ছিক ডেমো মোডে)</label>
-        <input id="channelUrl" type="url" placeholder="https://example.com/stream.mp3">
-        <button type="submit" class="gold-button">চ্যানেল সংরক্ষণ</button>
-      </form>
-      <div class="panel"><h2>চ্যানেল তালিকা</h2><div id="channelList"></div></div>
-    </section>
+      </section>
 
-    <!-- MARKETPLACE -->
-    <section class="page" data-page="marketplace" hidden>
-      <h1>মার্কেটপ্লেস</h1>
-      <form id="marketForm" class="panel">
-        <h2>নতুন পণ্য যুক্ত করুন</h2>
-        <div class="grid-2">
-          <div><label for="marketTitle">পণ্যের নাম</label><input id="marketTitle" type="text" required></div>
-          <div><label for="marketPrice">মূল্য (৳)</label><input id="marketPrice" type="number" min="0" required></div>
-        </div>
-        <div class="grid-2">
-          <div><label for="marketUnit">একক</label><input id="marketUnit" type="text" value="কেজি"></div>
-          <div>
-            <label for="marketCategory">ক্যাটাগরি</label>
-            <select id="marketCategory">
-              <option value="খাদ্য ও বাজার">খাদ্য ও বাজার</option>
-              <option value="কৃষিপণ্য">কৃষিপণ্য</option>
+      <!-- PAGE 4: MESSENGER -->
+      <section class="page" data-page="messenger" hidden>
+        <h1>মেসেঞ্জার (গ্লোবাল রুম)</h1>
+        <div class="chat-box" id="chatMessages"><p class="muted">বার্তা লোড হচ্ছে…</p></div>
+        <form id="chatForm" class="card row">
+          <input id="chatInput" type="text" maxlength="2000" placeholder="বার্তা লিখুন…" required>
+          <button type="submit" class="btn">পাঠান</button>
+        </form>
+      </section>
+
+      <!-- PAGE 5: MARKETPLACE & PRICE DIRECTORY -->
+      <section class="page" data-page="marketplace" hidden>
+        <h1>মার্কেটপ্লেস ও দৈনিক মূল্য তালিকা</h1>
+        <form id="marketForm" class="card">
+          <h2>নতুন পণ্য / মূল্য রেকর্ড যোগ করুন</h2>
+          <div class="grid-3">
+            <div><label for="mkSku">Product ID / SKU</label><input id="mkSku" type="text" placeholder="স্বয়ংক্রিয়"></div>
+            <div><label for="mkName">পণ্যের নাম</label><input id="mkName" type="text" required></div>
+            <div>
+              <label for="mkCategory">ক্যাটাগরি</label>
+              <select id="mkCategory">
+                <option value="মুদি ও খাদ্যপণ্য">মুদি ও খাদ্যপণ্য</option>
+                <option value="ওষুধ ও স্বাস্থ্য">ওষুধ ও স্বাস্থ্য</option>
+                <option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
+                <option value="পোশাক ও জুতা">পোশাক ও জুতা</option>
+                <option value="নির্মাণ সামগ্রী">নির্মাণ সামগ্রী</option>
+                <option value="কৃষিপণ্য">কৃষিপণ্য</option>
+                <option value="অন্যান্য">অন্যান্য</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div><label for="mkRetail">খুচরা মূল্য (৳)</label><input id="mkRetail" type="number" min="0" step="0.01" required></div>
+            <div><label for="mkWholesale">পাইকারি মূল্য (৳)</label><input id="mkWholesale" type="number" min="0" step="0.01" placeholder="ঐচ্ছিক"></div>
+            <div><label for="mkUnit">একক / প্যাক সাইজ</label><input id="mkUnit" type="text" value="প্রতি কেজি"></div>
+          </div>
+          <div class="grid-2">
+            <div><label for="mkMarket">বাজার / দেশ</label><input id="mkMarket" type="text" placeholder="যেমন: বাংলাদেশ"></div>
+            <div><label for="mkSource">তথ্যের উৎস (Source Name)</label><input id="mkSource" type="text" placeholder="যাচাইকৃত উৎস লিখুন" required></div>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn">সংরক্ষণ করুন</button>
+            <button type="button" class="btn-outline" id="importCsvBtn">CSV বাল্ক আপলোড</button>
+            <button type="button" class="btn-outline" id="exportCsvBtn">CSV এক্সপোর্ট</button>
+            <input id="csvInput" type="file" accept=".csv" hidden>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="grid-2">
+            <input id="mkSearch" type="search" placeholder="পণ্য, SKU বা উৎস খুঁজুন…">
+            <select id="mkFilter">
+              <option value="all">সব ক্যাটাগরি</option>
+              <option value="মুদি ও খাদ্যপণ্য">মুদি ও খাদ্যপণ্য</option>
+              <option value="ওষুধ ও স্বাস্থ্য">ওষুধ ও স্বাস্থ্য</option>
               <option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
-              <option value="পোশাক">পোশাক</option>
-              <option value="সেবা">সেবা</option>
+              <option value="পোশাক ও জুতা">পোশাক ও জুতা</option>
+              <option value="নির্মাণ সামগ্রী">নির্মাণ সামগ্রী</option>
+              <option value="কৃষিপণ্য">কৃষিপণ্য</option>
+              <option value="অন্যান্য">অন্যান্য</option>
             </select>
           </div>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr><th>SKU</th><th>পণ্য</th><th>খুচরা / পাইকারি</th><th>উৎস ও সময়</th><th></th></tr>
+              </thead>
+              <tbody id="marketBody">
+                <tr><td colspan="5" class="muted">তথ্য পাওয়া যায়নি।</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row" id="mkPager" style="justify-content:center;"></div>
         </div>
-        <label for="marketContact">যোগাযোগ</label>
-        <input id="marketContact" type="text" placeholder="০১৭XX-XXXXXX">
-        <button type="submit" class="gold-button">মার্কেটপ্লেসে প্রকাশ</button>
-      </form>
-      <div class="panel">
-        <input id="marketSearch" type="search" placeholder="পণ্য খুঁজুন…">
-        <div id="marketList"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- DAILY PRICES -->
-    <section class="page" data-page="prices" hidden>
-      <h1>দৈনিক পণ্যের মূল্য তালিকা</h1>
-      <form id="priceForm" class="panel">
-        <h2>দাম যোগ বা আপডেট করুন</h2>
-        <div class="grid-3">
-          <div><label for="priceItemName">পণ্য</label><input id="priceItemName" type="text" placeholder="যেমন: আলু" required></div>
-          <div><label for="priceCurrent">আজকের দাম (৳)</label><input id="priceCurrent" type="number" min="0" required></div>
-          <div><label for="priceItemUnit">একক</label><input id="priceItemUnit" type="text" value="কেজি"></div>
+      <!-- PAGE 6: SMART WORLD (REAL GPS, COMPASS, WEATHER, OPENSKY) -->
+      <section class="page" data-page="smartworld" hidden>
+        <h1>Smart World — GPS, আবহাওয়া ও বেসামরিক বিমান</h1>
+        <div class="card">
+          <h2>বাস্তব GPS ও ডিজিটাল কম্পাস</h2>
+          <div class="grid-2">
+            <div class="compass-wrap">
+              <div class="compass-dial">
+                <span class="c-lbl c-n">উ</span><span class="c-lbl c-s">দ</span>
+                <span class="c-lbl c-e">পূ</span><span class="c-lbl c-w">প</span>
+                <div class="needle" id="compassNeedle"><div class="n-top"></div><div class="n-bot"></div></div>
+              </div>
+              <strong id="headingText">--°</strong>
+              <button type="button" class="btn-outline btn-sm" id="enableCompassBtn">কম্পাস সেন্সর চালু</button>
+            </div>
+            <div>
+              <div class="grid-2">
+                <div class="metric"><small>অক্ষাংশ</small><strong id="gpsLat">--</strong></div>
+                <div class="metric"><small>দ্রাঘিমাংশ</small><strong id="gpsLng">--</strong></div>
+                <div class="metric"><small>উচ্চতা</small><strong id="gpsAlt">--</strong></div>
+                <div class="metric"><small>নির্ভুলতা</small><strong id="gpsAcc">--</strong></div>
+              </div>
+              <div class="row"><button type="button" class="btn" id="getGpsBtn">বাস্তব GPS নিন</button></div>
+              <p class="muted" id="gpsStatus">ব্যবহারকারীর অনুমতি নিয়ে অবস্থান সংগ্রহ করা হয়।</p>
+            </div>
+          </div>
         </div>
-        <button type="submit" class="gold-button">মূল্য আপডেট করুন</button>
-      </form>
-      <div class="panel">
-        <strong id="todayPriceDate"></strong>
-        <div class="table-wrap" style="margin-top:8px;">
-          <table class="price-table">
-            <thead><tr><th>পণ্য</th><th>আজকের দাম</th><th>পরিবর্তন</th></tr></thead>
-            <tbody id="priceTableBody"></tbody>
-          </table>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-top:0;">
+            <h2>লাইভ আবহাওয়া (Open-Meteo API)</h2>
+            <button type="button" class="btn btn-sm" id="refreshWeatherBtn">আপডেট</button>
+          </div>
+          <div class="grid-4">
+            <div class="metric"><small>তাপমাত্রা</small><strong id="wTemp">--°C</strong></div>
+            <div class="metric"><small>আর্দ্রতা</small><strong id="wHum">--%</strong></div>
+            <div class="metric"><small>বাতাস</small><strong id="wWind">-- কিমি/ঘ</strong></div>
+            <div class="metric"><small>অবস্থা</small><strong id="wDesc">--</strong></div>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- CHAT -->
-    <section class="page" data-page="chat" hidden>
-      <h1>গ্লোবাল চ্যাট</h1>
-      <div id="chatMessages" class="panel chat-messages"></div>
-      <form id="chatForm" class="panel action-row">
-        <input id="chatMessage" type="text" placeholder="মেসেজ লিখুন…" required>
-        <button class="gold-button" type="submit">পাঠান</button>
-      </form>
-    </section>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-top:0;">
+            <h2>লাইভ বেসামরিক বিমান ট্র্যাকার (OpenSky Network)</h2>
+            <button type="button" class="btn btn-sm" id="fetchFlightsBtn">এলাকার বিমান খুঁজুন</button>
+          </div>
+          <p class="muted" id="flightStatus">GPS অবস্থান অনুযায়ী প্রকাশ্য ADS-B ডেটা আনা হয়। কোনো কাল্পনিক/সামরিক রাডার এতে নেই।</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>কলসাইন</th><th>দেশ</th><th>উচ্চতা (মি.)</th><th>গতি (কিমি/ঘ)</th><th>অবস্থান</th></tr></thead>
+              <tbody id="flightBody"><tr><td colspan="5" class="muted">তথ্য পাওয়া যায়নি।</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-    <!-- PROFILE -->
-    <section class="page" data-page="profile" hidden>
-      <h1>আমার প্রোফাইল</h1>
-      <form id="profileForm" class="panel">
-        <label for="profileName">নাম</label>
-        <input id="profileName" type="text" value="AYNA ব্যবহারকারী">
-        <label for="profileBio">পরিচিতি</label>
-        <textarea id="profileBio" rows="3">AYNA BOOK PRO ব্যবহারকারী</textarea>
-        <button class="gold-button" type="submit">প্রোফাইল সংরক্ষণ</button>
-      </form>
-    </section>
+      <!-- PAGE 7: KNOWLEDGE (PUBLIC & EDUCATIONAL) -->
+      <section class="page" data-page="knowledge" hidden>
+        <h1>Knowledge — শিক্ষা ও নিরাপদ প্রযুক্তি তথ্য</h1>
+        <div class="card">
+          <h2>সামরিক রাডার ও বিমান চলাচল (প্রকাশ্য ও শিক্ষামূলক)</h2>
+          <p>রাডার (Radio Detection and Ranging) রেডিও তরঙ্গ পাঠিয়ে তার প্রতিফলন থেকে কোনো বস্তুর দূরত্ব ও গতি পরিমাপ করে। বেসামরিক বিমান চলাচলে <strong>ADS-B</strong> সিস্টেম ও আবহাওয়া পর্যবেক্ষণে ডপলার রাডার ব্যবহৃত হয়। গোপন সামরিক রাডারের লাইভ অবস্থান বা নিয়ন্ত্রণ ব্যবস্থা জনসাধারণের জন্য উন্মুক্ত নয়।</p>
+        </div>
+        <div class="card">
+          <h2>GNSS ও সিগন্যাল নিরাপত্তা (Anti-Jamming Resilience)</h2>
+          <p>GPS/GNSS সিগন্যাল বিঘ্নিত হলে ব্যবহারকারীকে সতর্ক করা এবং বিকল্প হিসেবে Wi-Fi, মোবাইল নেটওয়ার্ক, অফলাইন ম্যাপ ও কম্পাস ব্যবহারের পরামর্শ দেওয়া নিরাপদ ও বৈধ পদ্ধতি। কোনো জ্যামিং ডিভাইস বা যোগাযোগ ব্যাহত করার প্রযুক্তি এতে যুক্ত নেই।</p>
+        </div>
+        <div class="card">
+          <h2>ওষুধের মূল্য ও তথ্য নীতিমালা</h2>
+          <p>ওষুধের মূল্যতালিকা কেবল তথ্যের জন্য—এটি চিকিৎসা পরামর্শ নয়। প্রেসক্রিপশন ওষুধ কেনা ও ব্যবহারের জন্য চিকিৎসকের পরামর্শ এবং অনুমোদিত সরকারি নিয়ন্ত্রক সংস্থার তথ্য অনুসরণ করুন।</p>
+        </div>
+      </section>
 
-    <!-- SETTINGS -->
-    <section class="page" data-page="settings" hidden>
-      <h1>সেটিংস</h1>
-      <div class="panel">
-        <label for="themeSelect">রঙের ধরন</label>
-        <select id="themeSelect">
-          <option value="dark">কালো ও সোনালি (প্রিমিয়াম)</option>
-          <option value="contrast">উচ্চ কনট্রাস্ট</option>
-        </select>
-        <p class="muted" style="margin-top:10px;">এই সিঙ্গেল ফাইলে সব ডেটা ব্রাউজারের লোকাল স্টোরেজে সেভ হয়। অনলাইনে শেয়ার করতে চাইলে আলাদা `firebase-config.js` দিয়ে Firebase Hosting-এ পাবলিশ করুন।</p>
-        <button type="button" class="outline-btn" id="resetDemoBtn">ডেমো ডেটা রিসেট করুন</button>
-      </div>
-    </section>
+      <!-- PAGE 8: PROFILE & SMART SECURITY SETTINGS -->
+      <section class="page" data-page="profile" hidden>
+        <h1>প্রোফাইল ও স্মার্ট সেটিংস</h1>
+        <div class="notice">
+          সতর্কতা: শুধু প্রোফাইলে Private নির্বাচন করলেই সব ডেটা স্বয়ংক্রিয়ভাবে গোপন হয় না; প্রকৃত গোপনীয়তার জন্য Firebase Database Rules আপডেট করা জরুরি। আপনার আসল পাসওয়ার্ড কখনোই Database বা Local Storage-এ সংরক্ষণ করা হয় না।
+        </div>
+
+        <form id="profileForm" class="card">
+          <h2>প্রোফাইল সম্পাদনা</h2>
+          <label for="pfName">পূর্ণ নাম</label>
+          <input id="pfName" type="text" required>
+          <label for="pfPhotoUrl">প্রোফাইল ছবির URL (https://...)</label>
+          <input id="pfPhotoUrl" type="url" placeholder="https://...">
+          <label for="pfCountry">দেশ</label>
+          <input id="pfCountry" type="text" placeholder="Bangladesh">
+          <label for="pfBio">পরিচিতি (Bio)</label>
+          <textarea id="pfBio" rows="3"></textarea>
+          <label for="pfPrivacy">প্রোফাইল প্রাইভেসি</label>
+          <select id="pfPrivacy">
+            <option value="public">Public (সবার জন্য)</option>
+            <option value="friends">Friends-only (শুধু বন্ধু)</option>
+            <option value="private">Private (ব্যক্তিগত)</option>
+          </select>
+          <button type="submit" class="btn" style="margin-top:10px;">প্রোফাইল ও প্রাইভেসি সংরক্ষণ</button>
+        </form>
+
+        <form id="emailChangeForm" class="card">
+          <h2>ইমেইল পরিবর্তনের যাচাইকরণ অনুরোধ</h2>
+          <label for="newEmailInput">নতুন ইমেইল</label>
+          <input id="newEmailInput" type="email" required>
+          <label for="emailConfirmPw">বর্তমান পাসওয়ার্ড (যাচাইয়ের জন্য)</label>
+          <input id="emailConfirmPw" type="password" required>
+          <button type="submit" class="btn" style="margin-top:10px;">যাচাইকরণ লিংক পাঠান</button>
+        </form>
+
+        <form id="pwChangeForm" class="card">
+          <h2>পাসওয়ার্ড পরিবর্তন</h2>
+          <label for="oldPw">পুরোনো পাসওয়ার্ড</label>
+          <input id="oldPw" type="password" required>
+          <label for="newPw">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+          <div class="pw-wrap">
+            <input id="newPw" type="password" minlength="6" required>
+            <button type="button" class="btn-outline btn-sm" data-pw-toggle="newPw">দেখুন</button>
+          </div>
+          <button type="submit" class="btn" style="margin-top:10px;">নতুন পাসওয়ার্ড সেট করুন</button>
+        </form>
+
+        <div class="card">
+          <h2>অ্যাকাউন্ট ডাউনলোড, বন্ধ ও মুছে ফেলা</h2>
+          <div class="row">
+            <button type="button" class="btn-outline" id="downloadMyDataBtn">আমার ডেটা ডাউনলোড (JSON)</button>
+            <button type="button" class="btn-outline" id="deactivateBtn">অ্যাকাউন্ট সাময়িক বন্ধ</button>
+            <button type="button" class="btn-danger" id="deleteAccountBtn">স্থায়ীভাবে মুছে ফেলুন</button>
+            <button type="button" class="btn-secondary" id="logoutBtn">লগআউট</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-button active" data-go="home"><span>🏠</span><small>হোম</small></button>
-    <button class="nav-button" data-go="radar"><span>📡</span><small>রাডার</small></button>
-    <button class="nav-button" data-go="weather"><span>🌦</span><small>আবহাওয়া</small></button>
-    <button class="nav-button" data-go="gps"><span>🧭</span><small>GPS</small></button>
-    <button class="nav-button" data-go="radioTv"><span>📺</span><small>টিভি</small></button>
-    <button class="nav-button" data-go="marketplace"><span>🛒</span><small>মার্কেট</small></button>
-    <button class="nav-button" data-go="prices"><span>৳</span><small>মূল্য</small></button>
+  <nav class="bottom-nav" id="bottomNav" aria-label="প্রধান নেভিগেশন" hidden>
+    <button class="nav-btn active" data-go="home"><span>⌂</span><small>Home</small></button>
+    <button class="nav-btn" data-go="discover"><span>⌕</span><small>Discover</small></button>
+    <button class="nav-btn" data-go="media"><span>▶</span><small>Media</small></button>
+    <button class="nav-btn" data-go="messenger"><span>✉</span><small>Chat</small></button>
+    <button class="nav-btn" data-go="marketplace"><span>🛒</span><small>Market</small></button>
+    <button class="nav-btn" data-go="smartworld"><span>🛰</span><small>World</small></button>
+    <button class="nav-btn" data-go="knowledge"><span>📘</span><small>Learn</small></button>
+    <button class="nav-btn" data-go="profile"><span>👤</span><small>Profile</small></button>
   </nav>
 
   <div id="toast" class="toast" role="status"></div>
-
-  <script>
-    const $ = id => document.getElementById(id);
-    const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const money = n => "৳" + Number(n || 0).toLocaleString("bn-BD", { maximumFractionDigits: 2 });
-
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toast.t);
-      toast.t = setTimeout(() => el.classList.remove("show"), 2600);
-    }
-
-    /* Live Clock */
-    function updateClock() {
-      const d = new Date();
-      $("liveClock").textContent = d.toTimeString().slice(0, 8);
-    }
-    updateClock();
-    setInterval(updateClock, 1000);
-
-    /* Persistent Local State */
-    const STORAGE_KEY = "aynabook_pro_v1";
-    const defaultData = {
-      profile: { name: "AYNA ব্যবহারকারী", bio: "AYNA BOOK PRO ব্যবহারকারী" },
-      posts: [
-        { id: "1", author: "AYNA BOOK PRO", text: "স্বাগতম! আপনার সব মডিউল—রাডার (সিমুলেশন), বেসামরিক বিমান চলাচল, আবহাওয়া, GPS কম্পাস, রেডিও/টিভি, মার্কেটপ্লেস ও দৈনিক মূল্য তালিকা—একটি সিঙ্গেল প্রিমিয়াম ফাইলে সচল আছে।", likes: 18, liked: false, comments: ["অসাধারণ ইন্টারফেস!"] }
-      ],
-      channels: [
-        { id: "c1", name: "AYNA বাংলা রেডিও (ডেমো)", type: "radio", url: "" },
-        { id: "c2", name: "AYNA লাইভ নিউজ টিভি (ডেমো)", type: "tv", url: "" }
-      ],
-      market: [
-        { id: "m1", title: "মিনিকেট চাল (৫ কেজি)", price: 375, unit: "বস্তা", category: "খাদ্য ও বাজার", contact: "০১৭১১-০০০০০১" },
-        { id: "m2", title: "দেশি সরিষার তেল", price: 280, unit: "লিটার", category: "খাদ্য ও বাজার", contact: "০১৮১১-০০০০০২" }
-      ],
-      prices: [
-        { name: "মিনিকেট চাল", unit: "কেজি", cur: 75, prev: 75 },
-        { name: "আলু", unit: "কেজি", cur: 40, prev: 45 },
-        { name: "পেঁয়াজ (দেশি)", unit: "কেজি", cur: 95, prev: 90 },
-        { name: "ডিম (ফার্ম)", unit: "হালি", cur: 52, prev: 56 },
-        { name: "সয়াবিন তেল", unit: "লিটার", cur: 175, prev: 175 }
-      ],
-      chats: [
-        { author: "সিস্টেম", text: "গ্লোবাল চ্যাট রুমে স্বাগতম।", own: false }
-      ]
-    };
-
-    let data;
-    try {
-      data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
-    } catch {
-      data = structuredClone(defaultData);
-    }
-    const saveData = () => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
-    };
-
-    /* Navigation */
-    function showPage(page) {
-      document.querySelectorAll(".page[data-page]").forEach(el => {
-        el.hidden = el.dataset.page !== page;
-      });
-      document.querySelectorAll("[data-go]").forEach(el => {
-        el.classList.toggle("active", el.dataset.go === page);
-      });
-      $("sideMenu").classList.remove("open");
-      $("menuScrim").hidden = true;
-    }
-
-    document.addEventListener("click", e => {
-      const go = e.target.closest("[data-go]");
-      if (go) { e.preventDefault(); showPage(go.dataset.go); }
-    });
-    $("menuToggle").onclick = () => { $("sideMenu").classList.add("open"); $("menuScrim").hidden = false; };
-    $("closeMenu").onclick = () => { $("sideMenu").classList.remove("open"); $("menuScrim").hidden = true; };
-    $("menuScrim").onclick = () => { $("sideMenu").classList.remove("open"); $("menuScrim").hidden = true; };
-
-    /* Home Feed */
-    function renderPosts() {
-      $("postFeed").innerHTML = data.posts.map(p => `
-        <article class="post-card">
-          <div class="post-head"><strong>${safe(p.author)}</strong></div>
-          <div class="post-text">${safe(p.text)}</div>
-          <div class="post-actions">
-            <button onclick="toggleLike('${p.id}')">${p.liked ? "❤️ পছন্দ" : "♡ লাইক"} (${p.likes})</button>
-            <button onclick="addComment('${p.id}')">💬 মন্তব্য (${p.comments.length})</button>
-          </div>
-          ${p.comments.map(c => `<p class="post-comment">${safe(c)}</p>`).join("")}
-        </article>
-      `).join("");
-    }
-    window.toggleLike = id => {
-      const p = data.posts.find(x => x.id === id);
-      if (!p) return;
-      p.liked = !p.liked;
-      p.likes += p.liked ? 1 : -1;
-      saveData(); renderPosts();
-    };
-    window.addComment = id => {
-      const p = data.posts.find(x => x.id === id);
-      if (!p) return;
-      const t = prompt("মন্তব্য লিখুন:");
-      if (t && t.trim()) { p.comments.push(t.trim()); saveData(); renderPosts(); }
-    };
-    $("postForm").onsubmit = e => {
-      e.preventDefault();
-      const t = $("postText").value.trim();
-      if (!t) return;
-      data.posts.unshift({ id: String(Date.now()), author: data.profile.name, text: t, likes: 0, liked: false, comments: [] });
-      $("postText").value = "";
-      saveData(); renderPosts(); toast("পোস্ট প্রকাশ হয়েছে।");
-    };
-
-    /* Radar Canvas Simulation */
-    const radar = {
-      mode: "civil",
-      range: 150,
-      angle: 0,
-      running: true,
-      tracks: [
-        { call: "BG-104", mode: "civil", type: "বেসামরিক ফ্লাইট", r: 0.42, a: 0.7, speed: 0.0022, alt: "৩৪,০০০ ফুট", spd: "৮৩০ কিমি/ঘ" },
-        { call: "US-212", mode: "civil", type: "বেসামরিক ফ্লাইট", r: 0.68, a: 2.3, speed: -0.0018, alt: "২৮,৫০০ ফুট", spd: "৭৭০ কিমি/ঘ" },
-        { call: "NV-07", mode: "civil", type: "কার্গো বিমান", r: 0.52, a: 4.5, speed: 0.0014, alt: "৩১,০০০ ফুট", spd: "৭২০ কিমি/ঘ" },
-        { call: "TAC-SIM-1", mode: "tactical", type: "সিমুলেটেড ট্র্যাক", r: 0.35, a: 1.2, speed: 0.003, alt: "ডেমো সেক্টর A", spd: "সিমুলেশন" },
-        { call: "TAC-SIM-2", mode: "tactical", type: "সিমুলেটেড ট্র্যাক", r: 0.75, a: 3.8, speed: -0.0024, alt: "ডেমো সেক্টর C", spd: "সিমুলেশন" },
-        { call: "CLD-01", mode: "weather", type: "বৃষ্টিবলয়", r: 0.48, a: 5.1, speed: 0.0008, alt: "মাঝারি বৃষ্টি", spd: "১৮ কিমি/ঘ" },
-        { call: "STM-02", mode: "weather", type: "দমকা বাতাস", r: 0.65, a: 1.9, speed: 0.001, alt: "ঘন মেঘ", spd: "২৮ কিমি/ঘ" }
-      ]
-    };
-
-    const rCanvas = $("radarCanvas");
-    const rCtx = rCanvas.getContext("2d");
-
-    function radarColor() {
-      if (radar.mode === "tactical") return "#ffb300";
-      if (radar.mode === "weather") return "#24e6ff";
-      return "#00f59b";
-    }
-
-    function drawRadar() {
-      const w = rCanvas.width, h = rCanvas.height;
-      const cx = w / 2, cy = h / 2, R = w / 2 - 12;
-      const col = radarColor();
-
-      rCtx.fillStyle = "rgba(3, 9, 7, 0.22)";
-      rCtx.fillRect(0, 0, w, h);
-
-      // Rings
-      rCtx.strokeStyle = col + "44";
-      rCtx.lineWidth = 1;
-      [0.25, 0.5, 0.75, 1].forEach(f => {
-        rCtx.beginPath();
-        rCtx.arc(cx, cy, R * f, 0, Math.PI * 2);
-        rCtx.stroke();
-      });
-
-      // Crosshairs
-      rCtx.beginPath();
-      rCtx.moveTo(cx - R, cy); rCtx.lineTo(cx + R, cy);
-      rCtx.moveTo(cx, cy - R); rCtx.lineTo(cx, cy + R);
-      rCtx.stroke();
-
-      // Sweep beam
-      rCtx.save();
-      rCtx.translate(cx, cy);
-      rCtx.rotate(radar.angle);
-      const grad = rCtx.createLinearGradient(0, 0, R, 0);
-      grad.addColorStop(0, col + "00");
-      grad.addColorStop(1, col + "88");
-      rCtx.fillStyle = grad;
-      rCtx.beginPath();
-      rCtx.moveTo(0, 0);
-      rCtx.arc(0, 0, R, -0.35, 0);
-      rCtx.closePath();
-      rCtx.fill();
-      rCtx.restore();
-
-      // Weather clouds overlay
-      if (radar.mode === "weather") {
-        radar.tracks.filter(t => t.mode === "weather").forEach(t => {
-          const x = cx + Math.cos(t.a) * (R * t.r);
-          const y = cy + Math.sin(t.a) * (R * t.r);
-          const cg = rCtx.createRadialGradient(x, y, 4, x, y, 42);
-          cg.addColorStop(0, "rgba(36, 230, 255, 0.55)");
-          cg.addColorStop(0.55, "rgba(0, 180, 216, 0.25)");
-          cg.addColorStop(1, "rgba(0, 180, 216, 0)");
-          rCtx.fillStyle = cg;
-          rCtx.beginPath();
-          rCtx.arc(x, y, 42, 0, Math.PI * 2);
-          rCtx.fill();
-        });
-      }
-
-      // Active blips
-      radar.tracks.forEach(t => {
-        if (radar.running) t.a = (t.a + t.speed + Math.PI * 2) % (Math.PI * 2);
-        if (t.mode !== radar.mode) return;
-        const x = cx + Math.cos(t.a) * (R * t.r);
-        const y = cy + Math.sin(t.a) * (R * t.r);
-        rCtx.fillStyle = col;
-        rCtx.beginPath();
-        rCtx.arc(x, y, 4.5, 0, Math.PI * 2);
-        rCtx.fill();
-        rCtx.font = "bold 11px system-ui";
-        rCtx.fillText(t.call, x + 7, y + 4);
-      });
-
-      // Range label
-      rCtx.fillStyle = col;
-      rCtx.font = "11px system-ui";
-      rCtx.fillText(`${radar.range} কিমি`, cx + 6, cy - R + 16);
-
-      if (radar.running) radar.angle = (radar.angle + 0.032) % (Math.PI * 2);
-      requestAnimationFrame(drawRadar);
-    }
-
-    function renderRadarTable() {
-      const list = radar.tracks.filter(t => t.mode === radar.mode);
-      $("radarTrackBody").innerHTML = list.map(t => {
-        const deg = Math.round((t.a * 180) / Math.PI) % 360;
-        return `<tr><td><strong>${safe(t.call)}</strong></td><td>${safe(t.type)}</td><td>${safe(t.alt)}</td><td>${safe(t.spd)}</td><td>${deg}°</td></tr>`;
-      }).join("");
-    }
-
-    document.querySelectorAll("[data-radar-mode]").forEach(btn => {
-      btn.onclick = () => {
-        radar.mode = btn.dataset.radarMode;
-        document.querySelectorAll("[data-radar-mode]").forEach(b => b.classList.toggle("active", b === btn));
-        rCanvas.style.borderColor = radarColor();
-        renderRadarTable();
-      };
-    });
-    document.querySelectorAll("[data-radar-range]").forEach(btn => {
-      btn.onclick = () => {
-        radar.range = Number(btn.dataset.radarRange);
-        document.querySelectorAll("[data-radar-range]").forEach(b => b.classList.toggle("active", b === btn));
-      };
-    });
-    $("toggleRadarSweep").onclick = () => {
-      radar.running = !radar.running;
-      $("toggleRadarSweep").textContent = radar.running ? "বিরতি" : "চালু করুন";
-    };
-    $("openWeatherRadarBtn").onclick = () => {
-      showPage("radar");
-      document.querySelector('[data-radar-mode="weather"]').click();
-    };
-    renderRadarTable();
-    setInterval(renderRadarTable, 1200);
-    drawRadar();
-
-    /* Weather (Live Open-Meteo with graceful fallback) */
-    const weatherMap = code => {
-      if (code === 0) return "পরিষ্কার";
-      if (code <= 3) return "আংশিক মেঘলা";
-      if (code <= 49) return "কুয়াশা";
-      if (code <= 69) return "বৃষ্টি";
-      if (code <= 99) return "বজ্রবৃষ্টি";
-      return "স্বাভাবিক";
-    };
-
-    async function fetchWeather(lat = 21.21, lng = 92.15, label = "বাংলাদেশ (ডিফল্ট)") {
-      $("weatherLocationLabel").textContent = `অবস্থান: ${label}`;
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`);
-        const json = await res.json();
-        const cur = json.current;
-        $("wTemp").textContent = `${Math.round(cur.temperature_2m)}°C`;
-        $("wHumidity").textContent = `${Math.round(cur.relative_humidity_2m)}%`;
-        $("wWind").textContent = `${Math.round(cur.wind_speed_10m)} কিমি/ঘ`;
-        $("wDesc").textContent = weatherMap(cur.weather_code);
-        $("tileTemp").textContent = `${Math.round(cur.temperature_2m)}°C • ${weatherMap(cur.weather_code)}`;
-        $("weatherNote").textContent = "Open-Meteo থেকে সরাসরি লাইভ আবহাওয়া আপডেট হয়েছে।";
-      } catch {
-        $("wTemp").textContent = "২৬°C";
-        $("wHumidity").textContent = "৬৮%";
-        $("wWind").textContent = "১২ কিমি/ঘ";
-        $("wDesc").textContent = "পরিষ্কার (ডেমো)";
-        $("tileTemp").textContent = "২৬°C (ডেমো)";
-        $("weatherNote").textContent = "অফলাইন/প্রিভিউ মোডে আনুমানিক ডেমো আবহাওয়া দেখানো হচ্ছে।";
-      }
-    }
-    $("refreshWeatherBtn").onclick = () => {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          pos => fetchWeather(pos.coords.latitude, pos.coords.longitude, `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`),
-          () => fetchWeather()
-        );
-      } else fetchWeather();
-    };
-    fetchWeather();
-
-    /* Compass & GPS */
-    function dirName(deg) {
-      const dirs = ["উত্তর", "উত্তর-পূর্ব", "পূর্ব", "দক্ষিণ-পূর্ব", "দক্ষিণ", "দক্ষিণ-পশ্চিম", "পশ্চিম", "উত্তর-পশ্চিম"];
-      return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
-    }
-    function setCompass(deg) {
-      const d = ((Math.round(deg) % 360) + 360) % 360;
-      $("compassNeedle").style.transform = `rotate(${-d}deg)`;
-      const text = `${d}° ${dirName(d)}`;
-      $("headingReadout").textContent = text;
-      $("tileHeading").textContent = text;
-    }
-    $("manualHeading").oninput = e => setCompass(Number(e.target.value));
-    $("enableCompassBtn").onclick = async () => {
-      try {
-        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-          const perm = await DeviceOrientationEvent.requestPermission();
-          if (perm !== "granted") return toast("কম্পাস সেন্সরের অনুমতি পাওয়া যায়নি।");
-        }
-        window.addEventListener("deviceorientation", e => {
-          const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.alpha != null ? 360 - e.alpha : null);
-          if (h != null) setCompass(h);
-        });
-        toast("সেন্সর কম্পাস সক্রিয় হয়েছে।");
-      } catch {
-        toast("এই ডিভাইসে কম্পাস সেন্সর পাওয়া যায়নি। ম্যানুয়াল স্লাইডার ব্যবহার করুন।");
-      }
-    };
-    $("getGpsBtn").onclick = () => {
-      if (!navigator.geolocation) return toast("এই ব্রাউজারে GPS সমর্থিত নয়।");
-      $("gpsStatus").textContent = "GPS সিগন্যাল খোঁজা হচ্ছে…";
-      navigator.geolocation.getCurrentPosition(pos => {
-        const c = pos.coords;
-        $("gpsLat").textContent = c.latitude.toFixed(5);
-        $("gpsLng").textContent = c.longitude.toFixed(5);
-        $("gpsAlt").textContent = c.altitude != null ? `${Math.round(c.altitude)} মি.` : "প্রযোজ্য নয়";
-        $("gpsAcc").textContent = `±${Math.round(c.accuracy)} মি.`;
-        $("gpsStatus").textContent = "লাইভ GPS অবস্থান সফলভাবে পাওয়া গেছে।";
-        fetchWeather(c.latitude, c.longitude, `${c.latitude.toFixed(2)}, ${c.longitude.toFixed(2)}`);
-      }, () => {
-        $("gpsStatus").textContent = "GPS অনুমতি দেওয়া হয়নি বা সিগন্যাল পাওয়া যায়নি।";
-      }, { enableHighAccuracy: true, timeout: 10000 });
-    };
-
-    /* Radio & TV */
-    function renderChannels() {
-      $("channelList").innerHTML = data.channels.map(c => `
-        <div class="item-card">
-          <div><strong>${safe(c.name)}</strong><div class="muted">${c.type === "tv" ? "📺 টিভি" : "📻 রেডিও"}</div></div>
-          <button class="gold-button small-button" onclick="playCh('${c.id}')">চালান</button>
-        </div>
-      `).join("");
-    }
-    window.playCh = id => {
-      const c = data.channels.find(x => x.id === id);
-      if (!c) return;
-      stopCh();
-      $("nowPlayingTitle").textContent = c.name;
-      $("playerIcon").textContent = c.type === "tv" ? "📺" : "📻";
-      $("eqBars").classList.remove("paused");
-      if (c.url) {
-        if (c.type === "tv") { $("tvPlayer").hidden = false; $("tvPlayer").src = c.url; $("tvPlayer").play().catch(() => {}); }
-        else { $("radioPlayer").hidden = false; $("radioPlayer").src = c.url; $("radioPlayer").play().catch(() => {}); }
-        $("playerLabel").textContent = `${c.name} লাইভ স্ট্রিম চালু`;
-      } else {
-        $("playerLabel").textContent = `${c.name} চালু (আসল https:// URL যোগ করলে সরাসরি চলবে)`;
-      }
-    };
-    function stopCh() {
-      ["tvPlayer", "radioPlayer"].forEach(id => { $(id).pause(); $(id).removeAttribute("src"); $(id).hidden = true; });
-      $("eqBars").classList.add("paused");
-      $("nowPlayingTitle").textContent = "একটি চ্যানেল নির্বাচন করুন";
-    }
-    $("stopStreamBtn").onclick = stopCh;
-    $("channelForm").onsubmit = e => {
-      e.preventDefault();
-      data.channels.unshift({ id: "c" + Date.now(), name: $("channelName").value.trim(), type: $("channelType").value, url: $("channelUrl").value.trim() });
-      $("channelName").value = ""; $("channelUrl").value = "";
-      saveData(); renderChannels(); toast("চ্যানেল সংরক্ষণ হয়েছে।");
-    };
-
-    /* Marketplace */
-    function renderMarket() {
-      const q = $("marketSearch").value.trim().toLowerCase();
-      const list = data.market.filter(m => !q || (m.title + m.category + m.contact).toLowerCase().includes(q));
-      $("marketList").innerHTML = list.map(m => `
-        <div class="item-card">
-          <div>
-            <strong>${safe(m.title)}</strong>
-            <div class="price-tag">${safe(money(m.price))} / ${safe(m.unit)}</div>
-            <small class="muted">${safe(m.category)} • ${safe(m.contact)}</small>
-          </div>
-          <button class="gold-button small-button" onclick="toast('যোগাযোগ: ${safe(m.contact)}')">যোগাযোগ</button>
-        </div>
-      `).join("") || '<p class="muted">কোনো পণ্য পাওয়া যায়নি।</p>';
-    }
-    $("marketSearch").oninput = renderMarket;
-    $("marketForm").onsubmit = e => {
-      e.preventDefault();
-      data.market.unshift({
-        id: "m" + Date.now(), title: $("marketTitle").value.trim(),
-        price: Number($("marketPrice").value), unit: $("marketUnit").value.trim() || "পিস",
-        category: $("marketCategory").value, contact: $("marketContact").value.trim() || "দেওয়া হয়নি"
-      });
-      $("marketTitle").value = ""; $("marketPrice").value = "";
-      saveData(); renderMarket(); toast("পণ্য যুক্ত হয়েছে।");
-    };
-
-    /* Daily Prices */
-    function renderPrices() {
-      $("todayPriceDate").textContent = "আজকের তারিখ: " + new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
-      $("tilePriceCount").textContent = `${data.prices.length.toLocaleString("bn-BD")} পণ্য`;
-      $("priceTableBody").innerHTML = data.prices.map(p => {
-        const d = p.cur - p.prev;
-        const badge = d > 0 ? `<span class="badge badge-up">↑ +${safe(money(d))}</span>`
-          : d < 0 ? `<span class="badge badge-down">↓ -${safe(money(Math.abs(d)))}</span>`
-          : `<span class="badge badge-flat">— অপরিবর্তিত</span>`;
-        return `<tr><td><strong>${safe(p.name)}</strong></td><td class="price-tag">${safe(money(p.cur))} <small class="muted">/ ${safe(p.unit)}</small></td><td>${badge}</td></tr>`;
-      }).join("");
-    }
-    $("priceForm").onsubmit = e => {
-      e.preventDefault();
-      const name = $("priceItemName").value.trim();
-      const cur = Number($("priceCurrent").value);
-      const unit = $("priceItemUnit").value.trim() || "কেজি";
-      const ex = data.prices.find(p => p.name === name);
-      if (ex) { ex.prev = ex.cur; ex.cur = cur; ex.unit = unit; }
-      else data.prices.unshift({ name, unit, cur, prev: cur });
-      $("priceItemName").value = ""; $("priceCurrent").value = "";
-      saveData(); renderPrices(); toast("মূল্য তালিকা আপডেট হয়েছে।");
-    };
-
-    /* Chat */
-    function renderChat() {
-      $("chatMessages").innerHTML = data.chats.map(m => `<div class="chat-message${m.own ? " own" : ""}"><strong>${safe(m.author)}</strong><p>${safe(m.text)}</p></div>`).join("");
-      $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
-    }
-    $("chatForm").onsubmit = e => {
-      e.preventDefault();
-      const t = $("chatMessage").value.trim();
-      if (!t) return;
-      data.chats.push({ author: data.profile.name, text: t, own: true });
-      $("chatMessage").value = "";
-      saveData(); renderChat();
-    };
-
-    /* Profile & Settings */
-    $("profileForm").onsubmit = e => {
-      e.preventDefault();
-      data.profile.name = $("profileName").value.trim() || "AYNA ব্যবহারকারী";
-      data.profile.bio = $("profileBio").value.trim();
-      $("greetingUser").textContent = `স্বাগতম, ${data.profile.name}`;
-      saveData(); toast("প্রোফাইল সংরক্ষণ হয়েছে।");
-    };
-    $("themeSelect").onchange = e => {
-      document.body.classList.toggle("high-contrast", e.target.value === "contrast");
-    };
-    $("resetDemoBtn").onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      data = structuredClone(defaultData);
-      renderAll();
-      toast("ডেমো ডেটা রিসেট হয়েছে।");
-    };
-
-    function renderAll() {
-      $("greetingUser").textContent = `স্বাগতম, ${data.profile.name}`;
-      $("profileName").value = data.profile.name;
-      $("profileBio").value = data.profile.bio;
-      renderPosts(); renderChannels(); renderMarket(); renderPrices(); renderChat();
-    }
-    renderAll();
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
 ```
