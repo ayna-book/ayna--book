@@ -320,12 +320,27 @@
       <section class="page" data-page="profile" hidden>
         <h1>প্রোফাইল, নিরাপত্তা ও AI সেটিংস</h1>
         <div class="card">
-          <h2>Gemini Live AI সংযোগ (ঐচ্ছিক)</h2>
-          <p class="muted">নিজের Google AI Studio API Key বসালে সব `✨ AI` বাটন সরাসরি আসল Gemini AI-তে উত্তর দেবে। কী শুধু আপনার ফোনের Local Storage-এ থাকবে।</p>
-          <div class="row">
-            <input id="geminiApiKeyInput" type="password" placeholder="AIza... (আপনার Gemini API Key)">
-            <button type="button" class="btn-ai" id="saveAiKeyBtn">AI সেভ</button>
+          <div class="row" style="justify-content:space-between;margin-top:0;">
+            <h2 style="margin:0;">Gemini Live AI</h2>
+            <span class="status-pill st-api" id="geminiConnBadge">সংযুক্ত নয়</span>
           </div>
+          <p class="muted">Google AI Studio থেকে পাওয়া আপনার Gemini API Key এখানে বসান। এটি শুধু আপনার ডিভাইসের Local Storage-এ থাকবে; কখনো Firebase Database-এ পাঠানো হবে না।</p>
+          <label for="geminiModelSelect">AI মডেল</label>
+          <select id="geminiModelSelect">
+            <option value="gemini-2.0-flash">gemini-2.0-flash (দ্রুত ও আধুনিক)</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash (হালকা ও স্থিতিশীল)</option>
+          </select>
+          <label for="geminiApiKeyInput">Gemini API Key</label>
+          <div class="pw-wrap">
+            <input id="geminiApiKeyInput" type="password" placeholder="AIza... (আপনার API Key পেস্ট করুন)">
+            <button type="button" class="btn-outline btn-sm" data-pw-toggle="geminiApiKeyInput">দেখুন</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-ai" id="saveAiKeyBtn">AI সেভ</button>
+            <button type="button" class="btn" id="testAiKeyBtn">সংযোগ পরীক্ষা</button>
+            <button type="button" class="btn-danger" id="clearAiKeyBtn">মুছুন</button>
+          </div>
+          <div id="geminiTestOutput" class="ai-answer" hidden></div>
         </div>
 
         <form id="profileForm" class="card">
